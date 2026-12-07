@@ -37,6 +37,20 @@ export function useMe() {
   return rows?.find((m) => m.isMe) ?? null;
 }
 
+/** Personas activas del hogar, por orden de entrada. */
+export function useMembers() {
+  const { data } = useLiveQuery(
+    live(
+      db
+        .select()
+        .from(members)
+        .where(isNull(members.deletedAt))
+        .orderBy(members.createdAt, members.id),
+    ),
+  );
+  return (data ?? []) as unknown as (typeof members.$inferSelect)[];
+}
+
 export function useRooms() {
   const { data } = useLiveQuery(live(roomsQuery(db)));
   return (data ?? []) as unknown as ReturnType<ReturnType<typeof roomsQuery>['all']>;

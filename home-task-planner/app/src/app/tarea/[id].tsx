@@ -16,6 +16,7 @@ import { ensureNotificationPermission } from '@/notifications/setup';
 import { Button, Card, FieldLabel } from '@/ui/components';
 import { MinutesSheet } from '@/ui/MinutesSheet';
 import { pickTime } from '@/ui/pickTime';
+import { ShareCard } from '@/ui/ShareCard';
 import { TaskForm } from '@/ui/TaskForm';
 import { colors, spacing } from '@/ui/theme';
 
@@ -97,6 +98,14 @@ export default function EditarTarea() {
                 : 'Aún no se ha hecho. '}
               {`Próxima: ${formatRelativeDay(view.due, today)}.`}
             </Text>
+          )}
+          {me && (
+            <ShareCard
+              task={row}
+              doneToday={view?.doneTodayId != null}
+              meId={me.id}
+              onDone={() => router.back()}
+            />
           )}
           <Card style={{ gap: spacing.sm }}>
             <FieldLabel>Aviso diario</FieldLabel>

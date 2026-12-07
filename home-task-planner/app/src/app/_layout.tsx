@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 
 import '@/db/client';
 import { NotificationBridge } from '@/notifications/NotificationBridge';
+import { SyncBridge } from '@/sync/SyncBridge';
 import { colors } from '@/ui/theme';
 
 export default function RootLayout() {
@@ -10,6 +11,7 @@ export default function RootLayout() {
     <>
       <StatusBar style="dark" />
       <NotificationBridge />
+      <SyncBridge />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: colors.background },
@@ -46,6 +48,11 @@ export default function RootLayout() {
           options={{ title: 'Editar rutina', presentation: 'modal' }}
         />
         <Stack.Screen name="rutina/recorrer" options={{ title: 'Rutina' }} />
+        <Stack.Screen name="unirse" options={{ title: 'Unirme a un hogar' }} />
+        <Stack.Screen
+          name="invitar"
+          options={{ title: 'Invitar a alguien', presentation: 'modal' }}
+        />
       </Stack>
     </>
   );

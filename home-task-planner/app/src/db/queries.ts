@@ -2,7 +2,15 @@ import { and, asc, eq, isNull, max } from 'drizzle-orm';
 
 import type { ISODate } from '@/domain/dates';
 
-import { completions, rooms, routines, routineTasks, taskReminders, tasks } from './schema';
+import {
+  completionMembers,
+  completions,
+  rooms,
+  routines,
+  routineTasks,
+  taskReminders,
+  tasks,
+} from './schema';
 import type { Db } from './types';
 
 /** Consultas que la UI observa con `useLiveQuery`. */
@@ -25,8 +33,13 @@ export const lastDoneQuery = (db: Db) =>
 
 export const doneOnQuery = (db: Db, day: ISODate) =>
   db
-    .select({ id: completions.id, taskId: completions.taskId })
+    .select({
+      id: completions.id,
+      taskId: completions.taskId,
+      memberId: completionMembers.memberId,
+    })
     .from(completions)
+    .leftJoin(completionMembers, eq(completionMembers.completionId, completions.id))
     .where(and(eq(completions.doneOn, day), isNull(completions.deletedAt)));
 
 export const remindersQuery = (db: Db) =>

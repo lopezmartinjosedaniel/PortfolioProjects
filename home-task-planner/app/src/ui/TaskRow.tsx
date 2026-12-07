@@ -5,6 +5,7 @@ import type { TaskView } from '@/db/views';
 import { frequencyLabel } from '@/domain/schedule';
 
 import { IconButton, ProgressBar, urgencyColor } from './components';
+import { MemberBadge, type Assignee } from './MemberBadge';
 import { colors, radius, spacing } from './theme';
 
 type Props = {
@@ -13,6 +14,8 @@ type Props = {
   onPostpone?: () => void;
   onTimer?: () => void;
   onOpen?: () => void;
+  /** Quién la tiene (solo se muestra si el hogar es compartido). */
+  assignee?: Assignee | null;
 };
 
 export function taskMeta(task: TaskView): string {
@@ -24,7 +27,7 @@ export function taskMeta(task: TaskView): string {
   return `${task.roomName} · ${frequencyLabel(task.frequencyDays)} · ~${task.estMinutes} min`;
 }
 
-export function TaskRow({ task, onToggle, onPostpone, onTimer, onOpen }: Props) {
+export function TaskRow({ task, onToggle, onPostpone, onTimer, onOpen, assignee }: Props) {
   const done = task.doneTodayId !== null;
   const overdue = !done && task.status === 'overdue';
   return (
@@ -58,6 +61,7 @@ export function TaskRow({ task, onToggle, onPostpone, onTimer, onOpen }: Props) 
           />
         )}
       </Pressable>
+      {assignee && <MemberBadge who={assignee} />}
       {onTimer && !done && (
         <IconButton
           icon="stopwatch-outline"

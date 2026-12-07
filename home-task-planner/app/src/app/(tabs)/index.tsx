@@ -5,13 +5,14 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
-import { useMe, useTaskViews } from '@/db/hooks';
+import { useMe, useMembers, useTaskViews } from '@/db/hooks';
 import { completeTask, postponeTask, setPostponedUntil, undoCompletion } from '@/db/repo';
-import { todayLists, type TaskView } from '@/db/views';
+import { splitByAssignee, todayLists, type TaskView } from '@/db/views';
 import { formatLongDate, formatRelativeDay, type ISODate } from '@/domain/dates';
 import { beginTimer } from '@/lib/timerActions';
 import { useToday } from '@/lib/useToday';
 import { Card, EmptyState, ProgressBar, SectionTitle } from '@/ui/components';
+import type { Assignee } from '@/ui/MemberBadge';
 import { PostponeSheet } from '@/ui/PostponeSheet';
 import { Snackbar } from '@/ui/Snackbar';
 import { TaskRow } from '@/ui/TaskRow';
@@ -24,7 +25,27 @@ export default function HoyScreen() {
   const today = useToday();
   const me = useMe();
   const { views } = useTaskViews(today);
-  const lists = todayLists(views);
+  const people = useMembers();
+  const shared = people.length > 1;
+  const all = todayLists(views);
+  // En un hogar compartido, arriba lo mío (y lo conjunto); lo del resto va aparte.
+  const split = (list: TaskView[]) => splitByAssignee(list, shared ? (me?.id ?? null) : null);
+  const lists = {
+    overdue: split(all.overdue).mine,
+    today: split(all.today).mine,
+    done: all.done,
+  };
+  const others = shared ? [...split(all.overdue).others, ...split(all.today).others] : [];
+  const otherNames = people
+    .filter((p) => p.id !== me?.id)
+    .map((p) => p.name)
+    .join(' y ');
+  const assigneeOf = (t: TaskView): Assignee | null => {
+    if (!shared) return null;
+    if (t.mode === 'joint') return 'joint';
+    const p = people.find((m) => m.id === t.assignedMemberId);
+    return p ? { name: p.name, color: p.color } : null;
+  };
   const [postponing, setPostponing] = useState<TaskView | null>(null);
   const [undo, setUndo] = useState<Undo | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -63,7 +84,7 @@ export default function HoyScreen() {
     });
   };
 
-  const total = lists.overdue.length + lists.today.length + lists.done.length;
+  const total = lists.overdue.length + lists.today.length + others.length + lists.done.length;
   const pendingMinutes = [...lists.overdue, ...lists.today].reduce((s, t) => s + t.estMinutes, 0);
   const next = views
     .filter((v) => !v.doneTodayId && v.status === 'upcoming')
@@ -78,6 +99,7 @@ export default function HoyScreen() {
       onPostpone={() => setPostponing(t)}
       onTimer={me ? () => beginTimer(t.id, me.id) : undefined}
       onOpen={() => open(t)}
+      assignee={assigneeOf(t)}
     />
   );
 
@@ -117,7 +139,7 @@ export default function HoyScreen() {
             {lists.today.map(row)}
           </View>
         )}
-        {lists.overdue.length + lists.today.length === 0 && (
+        {lists.overdue.length + lists.today.length === 0 && others.length === 0 && (
           <EmptyState
             title="Todo al día"
             body={
@@ -126,6 +148,17 @@ export default function HoyScreen() {
                 : 'Añade tareas con el botón +.'
             }
           />
+        )}
+        {lists.overdue.length + lists.today.length === 0 && others.length > 0 && (
+          <EmptyState title="Lo tuyo está hecho" body="Queda lo que le toca a la otra persona." />
+        )}
+        {others.length > 0 && (
+          <View style={styles.group}>
+            <SectionTitle>
+              De {otherNames} · {others.length}
+            </SectionTitle>
+            {others.map(row)}
+          </View>
         )}
         {lists.done.length > 0 && (
           <View style={styles.group}>

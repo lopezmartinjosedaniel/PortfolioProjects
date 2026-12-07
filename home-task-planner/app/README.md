@@ -15,8 +15,22 @@ App de planificación de tareas del hogar para parejas. Ver la [especificación]
 | 0 · Base            | Hecha                                                                                                |
 | 1 · Uso en un móvil | Hecha: bienvenida, habitaciones con plantillas, tareas, Hoy con urgencia, hecha / deshacer, aplazar  |
 | 2 · Hábitos         | Hecha: avisos por tarea y hora por defecto, rutinas con modo recorrer, temporizador con notificación |
+| 3 · Pareja          | Hecha: Supabase con usuario anónimo, sync, invitación por QR o enlace, reparto por carga, conjuntas  |
 
-Los datos se guardan en SQLite en el móvil (`hogarin.db`). Desinstalar la app los borra hasta que llegue la sincronización (fase 3).
+Los datos se guardan en SQLite en el móvil (`hogarin.db`) y, si el APK se compiló con Supabase, se sincronizan con el servidor: desinstalar la app ya no borra el hogar compartido (pero sí la identidad de este móvil hasta que llegue la recuperación, fase 5).
+
+## Compartir el hogar (Supabase)
+
+Sin configurar nada, la app funciona sola en un móvil. Para compartir el hogar:
+
+1. Crea un proyecto gratuito en supabase.com.
+2. En _Authentication › Sign In / Providers_, activa **Allow anonymous sign-ins**.
+3. En _SQL Editor_, pega y ejecuta [`../supabase/migrations/20261207000000_hogarin.sql`](../supabase/migrations/20261207000000_hogarin.sql).
+4. En _Project Settings › API_ copia la **Project URL** y la clave **anon / publishable**.
+5. En GitHub: _Settings › Secrets and variables › Actions › Variables_, crea `SUPABASE_URL` y `SUPABASE_ANON_KEY` con esos valores. La clave anon es pública (va dentro del APK); la seguridad la dan las reglas RLS y las funciones del servidor.
+6. Lanza el workflow _Hogarín · Android_ (o haz un push): el APK nuevo ya sincroniza.
+
+Las pruebas del servidor corren en la CI contra un Postgres 16 (`supabase/tests/run.sh`).
 
 ## Desarrollo
 
@@ -41,6 +55,7 @@ src/
 ├── domain/     # reglas de negocio puras y testeadas (fechas, urgencia, avisos, temporizador…)
 ├── lib/        # utilidades (ids, fecha de hoy, reloj, iniciar temporizador)
 ├── notifications/ # canales, avisos programados, notificación del temporizador y acciones
+├── sync/       # cola de cambios, motor de sincronización, cliente de Supabase e invitaciones
 ├── test/       # base de datos SQLite en memoria para los tests
 └── ui/         # tema y componentes compartidos
 ```

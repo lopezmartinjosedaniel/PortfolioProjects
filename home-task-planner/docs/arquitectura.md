@@ -1,6 +1,6 @@
 # Arquitectura técnica — Hogarín
 
-_Versión 0.3 · diciembre 2026 · implementa la [especificación funcional](especificacion-funcional.md) v0.3._
+_Versión 0.4 · diciembre 2026 · implementa la [especificación funcional](especificacion-funcional.md) v0.3._
 
 ## 1. Decisiones
 
@@ -82,19 +82,28 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 
 ## 5. Sincronización
 
-1. **Escritura local**: cada cambio se guarda en SQLite y en una tabla `outbox` (tabla, id, fila).
+1. **Escritura local**: cada cambio se guarda en SQLite; unos _triggers_ de SQLite apuntan la tabla y la clave de la fila en `outbox`. Mientras se aplican filas bajadas (`sync_state.applying = 1`) los triggers no actúan, para no devolverlas al servidor. Al subir se lee la fila actual (sin duplicados) y se quita `is_me`, que es solo local.
 2. **Subida**: cuando hay red, la app envía el `outbox` en lotes a la función RPC `sync_push`, que aplica cada fila solo si su `updated_at` es más reciente que el guardado (gana el último cambio) y fija `server_updated_at = now()`.
-3. **Bajada**: `sync_pull(cursor)` devuelve las filas del hogar con `server_updated_at > cursor`; el móvil las aplica y guarda el nuevo cursor. Usar el reloj del servidor para el cursor evita problemas si los relojes de los móviles no coinciden.
-4. **Tiempo real**: un canal de Supabase Realtime por hogar avisa de cambios y dispara una bajada.
+3. **Bajada**: `sync_pull(hogar, cursor)` devuelve las filas de ese hogar (solo si quien llama pertenece a él) con `server_updated_at > cursor`; el móvil las aplica y guarda el nuevo cursor. Usar el reloj del servidor para el cursor evita problemas si los relojes de los móviles no coinciden.
+4. **Tiempo real**: cada subida añade una fila a `sync_events`; la app escucha esa tabla con Realtime (filtrada por hogar) y sincroniza al momento. Además sincroniza al abrirse, 2 s después de cada cambio local y cada 5 minutos con la app abierta.
+   El cursor se guarda con 5 s de solape para no perder filas escritas en transacciones simultáneas; aplicar dos veces la misma fila no cambia nada.
 5. **Borrados**: lógicos (`deleted_at`), para que se propaguen.
 6. **Excepción**: `completions` y `completion_members` solo se añaden, nunca se editan, así que no generan conflictos.
 
 ## 6. Identidad, invitación y seguridad
 
 - **Sin cuentas**: al abrir la app por primera vez se crea un **usuario anónimo** de Supabase; su sesión se guarda en el móvil.
-- **RLS** en todas las tablas: solo se accede a filas cuyo `household_id` pertenece a un `member` con `user_id = auth.uid()`.
+- **RLS** en todas las tablas: solo se **leen** filas cuyo `household_id` pertenece a un `member` con `user_id = auth.uid()`. Nadie escribe directamente en las tablas: todo pasa por las funciones `register_household`, `create_invite`, `accept_invite` y `sync_push`, que comprueban la pertenencia y fijan `user_id` (un móvil no puede hacerse pasar por otra persona).
+- **Salir del hogar**: «Sacar» marca `deleted_at` en el miembro; desde ese momento sus llamadas se rechazan. Su historial se conserva, sus tareas fijas pasan a rotar y las suyas se reparten.
 - **Invitación**: `create_invite()` genera un token aleatorio de 128 bits, guarda solo su hash, caduca en 48 h y es de un solo uso. Se comparte como enlace (`hogarin://unirse?t=…`) o QR. `accept_invite(token)` crea el miembro.
 - **Código de recuperación**: se genera en el móvil y se guarda en `expo-secure-store`; el servidor solo guarda su hash. `recover(code)` vincula el miembro al nuevo usuario anónimo. Con límite de intentos.
+
+### Reparto (fase 3)
+
+- Cada tarea tiene un modo: **rotar**, **siempre una persona** o **juntos**, y un responsable (`assigned_member_id`).
+- Al completar una tarea que rota, pasa a quien menos **carga** lleva: minutos × factor de intensidad (1 · 1,25 · 1,5) de los últimos 14 días. Las conjuntas cuentan enteras para cada participante. La carga de quien entró hace menos de 14 días se escala a 14 días. Con menos de un 15 % de diferencia se considera empate y le toca a quien la hizo hace más tiempo.
+- Reasignar a mano cambia el responsable hasta la próxima vez que se complete. Deshacer devuelve el responsable anterior (`prev_assigned_member_id`).
+- En **Hoy**, cada persona ve primero lo suyo, lo conjunto y lo aún sin asignar, y debajo «De …» lo de la otra persona.
 
 ## 7. Avisos (Android)
 
@@ -152,5 +161,5 @@ Cada fase termina con un APK que se descarga de la release «hogarin-latest» y 
 
 - Un **móvil Android** con «Instalar apps desconocidas» permitido para el navegador o gestor de archivos.
 - Nada más para las fases 0–2: el APK lo genera GitHub Actions. Una **cuenta de Expo** (gratis) solo si más adelante se usa EAS Update.
-- Un **proyecto de Supabase** (gratis), a partir de la fase 3. En el plan gratuito, un proyecto sin actividad durante varios días se pausa; con uso diario no ocurre.
+- Un **proyecto de Supabase** (gratis), a partir de la fase 3: los pasos están en el README de la app. En el plan gratuito, un proyecto sin actividad durante varios días se pausa; con uso diario no ocurre.
 - Opcional: un ordenador con Node.js para ver cambios al instante con un _development build_. Sin ordenador, cada cambio llega como APK nuevo.

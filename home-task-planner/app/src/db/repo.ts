@@ -7,6 +7,7 @@ import type { ISODate } from '@/domain/dates';
 import { newId } from '@/lib/id';
 
 import { completionMembers, completions, households, members, rooms, tasks } from './schema';
+import { assignPending, jointParticipants, reassignTask } from './sharing';
 import type { Db } from './types';
 
 const stamp = (now: Date) => {
@@ -66,6 +67,7 @@ export function createHousehold(db: Db, input: CreateHouseholdInput): string {
       });
     });
   });
+  assignPending(db, input.today, input.now);
   return householdId;
 }
 
@@ -112,6 +114,7 @@ export function addRoom(db: Db, input: AddRoomInput): string {
   db.transaction((tx) => {
     id = insertRoom(tx as unknown as Db, input);
   });
+  assignPending(db, input.today, input.now);
   return id;
 }
 
@@ -165,7 +168,9 @@ function insertTask(db: Db, input: TaskInput): string {
 export function createTask(db: Db, input: TaskInput): string {
   if (!input.title.trim()) throw new Error('La tarea necesita un nombre');
   if (input.frequencyDays < 1) throw new RangeError('La frecuencia mínima es 1 día');
-  return insertTask(db, input);
+  const id = insertTask(db, input);
+  reassignTask(db, id, input.today, input.now);
+  return id;
 }
 
 export type TaskPatch = Partial<
@@ -243,6 +248,8 @@ type CompleteInput = {
   now: Date;
   /** Minutos reales (temporizador o a mano). Sin ellos se guarda la duración estimada. */
   minutes?: number;
+  /** «La hicimos juntos»: cuenta entera para todas las personas del hogar. */
+  together?: boolean;
 };
 
 /** Marca la tarea como hecha hoy. Devuelve el id del registro, para poder deshacer. */
@@ -254,6 +261,10 @@ export function completeTask(db: Db, input: CompleteInput): string {
   }
   const id = newId();
   const iso = input.now.toISOString();
+  const joint = task.mode === 'joint' || input.together === true;
+  const memberIds = joint
+    ? [...new Set([input.memberId, ...jointParticipants(db)])]
+    : [input.memberId];
   db.transaction((tx) => {
     tx.insert(completions)
       .values({
@@ -264,18 +275,24 @@ export function completeTask(db: Db, input: CompleteInput): string {
         completedAt: iso,
         minutes: input.minutes ?? task.estMinutes,
         timed: input.minutes !== undefined,
+        isJoint: joint,
         prevPostponedUntil: task.postponedUntil,
         prevPinnedDate: task.pinnedDate,
+        prevAssignedMemberId: task.assignedMemberId,
         ...stamp(input.now),
       })
       .run();
-    tx.insert(completionMembers).values({ completionId: id, memberId: input.memberId }).run();
+    for (const memberId of memberIds) {
+      tx.insert(completionMembers).values({ completionId: id, memberId }).run();
+    }
     tx.update(tasks)
       .set({ postponedUntil: null, pinnedDate: null, updatedAt: iso })
       .where(eq(tasks.id, task.id))
       .run();
   });
   if (input.minutes !== undefined) refreshEstimate(db, task.id);
+  // La próxima vez le toca a quien corresponda por carga (espec. M6).
+  reassignTask(db, task.id, input.today, input.now);
   return id;
 }
 
@@ -290,7 +307,12 @@ export function undoCompletion(db: Db, completionId: string, now: Date) {
       .where(eq(completions.id, c.id))
       .run();
     tx.update(tasks)
-      .set({ postponedUntil: c.prevPostponedUntil, pinnedDate: c.prevPinnedDate, updatedAt: iso })
+      .set({
+        postponedUntil: c.prevPostponedUntil,
+        pinnedDate: c.prevPinnedDate,
+        assignedMemberId: c.prevAssignedMemberId,
+        updatedAt: iso,
+      })
       .where(eq(tasks.id, c.taskId))
       .run();
   });

@@ -4,10 +4,12 @@ on:
   push:
     paths:
       - 'home-task-planner/app/**'
+      - 'home-task-planner/supabase/**'
       - '.github/workflows/hogarin-android.yml'
   pull_request:
     paths:
       - 'home-task-planner/app/**'
+      - 'home-task-planner/supabase/**'
       - '.github/workflows/hogarin-android.yml'
   workflow_dispatch:
 
@@ -33,9 +35,29 @@ jobs:
       - run: npm ci
       - run: npm run check
 
+  server:
+    name: Pruebas del servidor (Postgres)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Migración y pruebas
+        working-directory: home-task-planner/supabase
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: tests/run.sh
+
   apk:
     name: Generar APK
-    needs: check
+    needs: [check, server]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
@@ -54,9 +76,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci
       - name: Generar proyecto Android (prebuild)
+        # La URL y la clave pública de Supabase son variables del repositorio (no secretos):
+        # la clave «anon» va dentro del APK y la protegen las reglas RLS del servidor.
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
         run: npx expo prebuild --platform android --no-install
       - name: Compilar APK
         working-directory: home-task-planner/app/android
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
       - name: Renombrar APK
         run: cp android/app/build/outputs/apk/release/app-release.apk hogarin.apk

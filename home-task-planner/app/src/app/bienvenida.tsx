@@ -45,7 +45,9 @@ export default function Bienvenida() {
         <Text accessibilityRole="header" style={styles.title}>
           Vamos a preparar tu hogar
         </Text>
-        <Text style={styles.body}>Sin cuentas ni contraseñas. Todo se guarda en tu móvil.</Text>
+        <Text style={styles.body}>
+          Sin cuentas ni contraseñas. Si ya tienes una invitación, únete abajo.
+        </Text>
 
         <TextField label="Nombre del hogar" value={home} onChangeText={setHome} />
         <TextField
@@ -75,6 +77,11 @@ export default function Bienvenida() {
       </ScrollView>
       <View style={styles.footer}>
         <Button label="Crear mi hogar" onPress={create} disabled={!canCreate} />
+        <Button
+          label="Me han invitado a un hogar"
+          variant="secondary"
+          onPress={() => router.push('/unirse')}
+        />
       </View>
     </SafeAreaView>
   );
@@ -97,6 +104,7 @@ const styles = StyleSheet.create({
   footer: {
     padding: spacing.xl,
     paddingTop: spacing.md,
+    gap: spacing.sm,
     borderTopWidth: 1,
     borderTopColor: colors.divider,
   },

@@ -1,12 +1,16 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { AppState, Linking, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, AppState, Linking, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
 import { setDefaultReminder } from '@/db/habitsRepo';
-import { useHousehold, useMe } from '@/db/hooks';
+import { useHousehold, useMe, useMembers, useTaskViews } from '@/db/hooks';
+import { currentLoads, removeMember } from '@/db/sharing';
+import { toISODate } from '@/domain/dates';
+import { loadPoints } from '@/domain/rotation';
 import { formatTime } from '@/domain/time';
+import { useToday } from '@/lib/useToday';
 import { scheduledReminderCount, sendTestReminder } from '@/notifications/schedule';
 import {
   ensureNotificationPermission,
@@ -15,7 +19,9 @@ import {
   requestExactAlarmPermission,
   type PermissionState,
 } from '@/notifications/setup';
+import { syncNow, useSyncStatus, type SyncStatus } from '@/sync/manager';
 import { Button, Card, FieldLabel, SectionTitle } from '@/ui/components';
+import { MemberBadge } from '@/ui/MemberBadge';
 import { pickTime } from '@/ui/pickTime';
 import { colors, spacing } from '@/ui/theme';
 
@@ -43,9 +49,24 @@ function useNotificationStatus() {
   return { status, refresh };
 }
 
+function syncText(s: SyncStatus): string {
+  if (s.phase === 'syncing') return 'Sincronizando…';
+  const last = s.lastSyncAt
+    ? `Última vez: ${new Date(s.lastSyncAt).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}.`
+    : 'Aún no se ha sincronizado.';
+  const pending = s.pending > 0 ? ` ${s.pending} cambios por subir.` : '';
+  return `${last}${pending}`;
+}
+
 export default function HogarScreen() {
   const { household } = useHousehold();
   const me = useMe();
+  const people = useMembers();
+  const today = useToday();
+  // Suscribe la pantalla a los cambios de tareas para que la carga se recalcule al completar.
+  useTaskViews(today);
+  const loads = currentLoads(db, today);
+  const sync = useSyncStatus();
   const { status, refresh } = useNotificationStatus();
   const [testSent, setTestSent] = useState(false);
   if (!household || !me) return null;
@@ -160,18 +181,74 @@ export default function HogarScreen() {
           />
         </Card>
 
-        <SectionTitle>Tú</SectionTitle>
-        <Card style={{ gap: spacing.xs }}>
-          <Text style={styles.strong}>{me.name}</Text>
-          <Text style={styles.help}>Los avisos de este móvil son los tuyos.</Text>
+        <SectionTitle>Personas</SectionTitle>
+        <Card style={{ gap: spacing.md }}>
+          {people.map((p) => (
+            <View key={p.id} style={styles.row}>
+              <MemberBadge who={{ name: p.name, color: p.color }} size={32} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.strong}>
+                  {p.name}
+                  {p.id === me.id ? ' (tú)' : ''}
+                </Text>
+                <Text style={styles.help}>
+                  {loadPoints(loads.get(p.id) ?? 0)} puntos de carga en 14 días
+                </Text>
+              </View>
+              {p.id !== me.id && (
+                <Button
+                  label="Sacar"
+                  variant="secondary"
+                  onPress={() =>
+                    Alert.alert(
+                      'Sacar del hogar',
+                      `${p.name} dejará de ver el hogar. Su historial se conserva y sus tareas se reparten.`,
+                      [
+                        { text: 'Cancelar', style: 'cancel' },
+                        {
+                          text: 'Sacar',
+                          style: 'destructive',
+                          onPress: () => {
+                            const now = new Date();
+                            removeMember(db, p.id, toISODate(now), now);
+                          },
+                        },
+                      ],
+                    )
+                  }
+                />
+              )}
+            </View>
+          ))}
+          <Text style={styles.help}>
+            Las tareas que rotan van a quien menos carga lleva (minutos × intensidad, últimos 14
+            días). Las conjuntas cuentan enteras para cada uno.
+          </Text>
+          {sync.configured && people.length < 4 && (
+            <Button label="Invitar a alguien" onPress={() => router.push('/invitar')} />
+          )}
         </Card>
 
-        <SectionTitle>Próximamente</SectionTitle>
-        <Card style={{ gap: spacing.xs }}>
-          <Text style={styles.help}>
-            · Invitar a tu pareja por enlace o QR{'\n'}· Reparto por carga y apartado «Ambos»{'\n'}·
-            Ausencias, vacaciones y copia de seguridad
-          </Text>
+        <SectionTitle>Sincronización</SectionTitle>
+        <Card style={{ gap: spacing.sm }}>
+          {sync.configured ? (
+            <>
+              <Text style={styles.help}>{syncText(sync)}</Text>
+              {sync.phase === 'error' && sync.error && (
+                <Text style={[styles.help, { color: '#B23A0B' }]}>Error: {sync.error}</Text>
+              )}
+              <Button
+                label="Sincronizar ahora"
+                variant="secondary"
+                disabled={sync.phase === 'syncing'}
+                onPress={() => void syncNow()}
+              />
+            </>
+          ) : (
+            <Text style={styles.help}>
+              Esta versión no tiene servidor configurado: el hogar solo está en este móvil.
+            </Text>
+          )}
         </Card>
       </ScrollView>
     </SafeAreaView>

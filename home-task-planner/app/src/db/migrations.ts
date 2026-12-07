@@ -5,6 +5,28 @@
  */
 const sync = `created_at TEXT NOT NULL, updated_at TEXT NOT NULL, server_updated_at TEXT, deleted_at TEXT`;
 
+/** Tablas que se sincronizan con el servidor y su clave primaria. */
+export const SYNCED_TABLES: { name: string; pk: string[] }[] = [
+  { name: 'households', pk: ['id'] },
+  { name: 'members', pk: ['id'] },
+  { name: 'rooms', pk: ['id'] },
+  { name: 'tasks', pk: ['id'] },
+  { name: 'completions', pk: ['id'] },
+  { name: 'completion_members', pk: ['completion_id', 'member_id'] },
+  { name: 'task_reminders', pk: ['id'] },
+  { name: 'routines', pk: ['id'] },
+  { name: 'routine_tasks', pk: ['id'] },
+];
+
+function outboxTriggers({ name, pk }: { name: string; pk: string[] }): string[] {
+  const key = `json_array(${pk.map((c) => `NEW.${c}`).join(', ')})`;
+  const when = `WHEN (SELECT applying FROM sync_state WHERE id = 1) = 0`;
+  return ['INSERT', 'UPDATE'].map(
+    (event) =>
+      `CREATE TRIGGER outbox_${name}_${event.toLowerCase()} AFTER ${event} ON ${name} ${when} BEGIN INSERT INTO outbox (table_name, pk) VALUES ('${name}', ${key}); END`,
+  );
+}
+
 export const MIGRATIONS: string[][] = [
   [
     `CREATE TABLE households (id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, ${sync})`,
@@ -25,6 +47,18 @@ export const MIGRATIONS: string[][] = [
     `CREATE TABLE active_timer (id TEXT PRIMARY KEY NOT NULL, member_id TEXT NOT NULL, task_id TEXT NOT NULL, routine_id TEXT, started_at INTEGER NOT NULL, paused_at INTEGER, paused_ms INTEGER NOT NULL DEFAULT 0)`,
     `CREATE INDEX idx_task_reminders_task ON task_reminders(task_id, member_id)`,
     `CREATE INDEX idx_routine_tasks_routine ON routine_tasks(routine_id, position)`,
+  ],
+  // 3 · Fase 3: pareja, reparto y sincronización.
+  [
+    `ALTER TABLE members ADD COLUMN user_id TEXT`,
+    `ALTER TABLE tasks ADD COLUMN assigned_member_id TEXT`,
+    `ALTER TABLE completions ADD COLUMN prev_assigned_member_id TEXT`,
+    // Cola de cambios locales pendientes de subir. La rellenan los triggers.
+    `CREATE TABLE outbox (seq INTEGER PRIMARY KEY AUTOINCREMENT, table_name TEXT NOT NULL, pk TEXT NOT NULL)`,
+    // applying = 1 mientras se aplican cambios bajados del servidor: no vuelven a la cola.
+    `CREATE TABLE sync_state (id INTEGER PRIMARY KEY CHECK (id = 1), applying INTEGER NOT NULL DEFAULT 0, cursor TEXT, last_sync_at TEXT, last_error TEXT)`,
+    `INSERT INTO sync_state (id, applying) VALUES (1, 0)`,
+    ...SYNCED_TABLES.flatMap(outboxTriggers),
   ],
 ];
 

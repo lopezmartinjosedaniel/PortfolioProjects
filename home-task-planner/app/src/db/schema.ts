@@ -24,6 +24,8 @@ export const members = sqliteTable('members', {
   isMe: integer('is_me', { mode: 'boolean' }).notNull().default(false),
   /** Hora de aviso por defecto (minutos desde las 00:00); null = solo avisos con hora propia. */
   defaultReminderMinutes: integer('default_reminder_minutes'),
+  /** Usuario anónimo de Supabase de esta persona (null hasta sincronizar). */
+  userId: text('user_id'),
   ...syncColumns,
 });
 
@@ -57,6 +59,8 @@ export const tasks = sqliteTable('tasks', {
   startDate: text('start_date').notNull(),
   postponedUntil: text('postponed_until'),
   pinnedDate: text('pinned_date'),
+  /** A quién le toca la próxima vez (tareas rotativas o fijas). */
+  assignedMemberId: text('assigned_member_id'),
   ...syncColumns,
 });
 
@@ -77,6 +81,7 @@ export const completions = sqliteTable('completions', {
   /** Aplazamiento que tenía la tarea antes de completarla, para poder deshacer. */
   prevPostponedUntil: text('prev_postponed_until'),
   prevPinnedDate: text('prev_pinned_date'),
+  prevAssignedMemberId: text('prev_assigned_member_id'),
   ...syncColumns,
 });
 
@@ -155,6 +160,23 @@ export const activeTimer = sqliteTable('active_timer', {
   pausedMs: integer('paused_ms').notNull().default(0),
 });
 
+/** Cambios locales pendientes de subir (los añaden triggers de SQLite). */
+export const outbox = sqliteTable('outbox', {
+  seq: integer('seq').primaryKey({ autoIncrement: true }),
+  tableName: text('table_name').notNull(),
+  /** Clave primaria como array JSON. */
+  pk: text('pk').notNull(),
+});
+
+export const syncState = sqliteTable('sync_state', {
+  id: integer('id').primaryKey(),
+  applying: integer('applying').notNull().default(0),
+  /** Marca del servidor hasta la que ya se ha bajado. */
+  cursor: text('cursor'),
+  lastSyncAt: text('last_sync_at'),
+  lastError: text('last_error'),
+});
+
 export const schema = {
   households,
   members,
@@ -166,4 +188,6 @@ export const schema = {
   routines,
   routineTasks,
   activeTimer,
+  outbox,
+  syncState,
 };

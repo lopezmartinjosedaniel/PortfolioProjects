@@ -2,7 +2,7 @@
   "expo": {
     "name": "Hogarín",
     "slug": "hogarin",
-    "version": "0.2.2",
+    "version": "0.3.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -15,7 +15,8 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "app.hogarin",
-      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"]
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
     },
     "plugins": [
       "expo-router",
@@ -29,6 +30,14 @@
         {
           "icon": "./assets/android-icon-monochrome.png",
           "color": "#2E7D5B"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Hogarín usa la cámara solo para leer el QR de una invitación.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
         }
       ]
     ],

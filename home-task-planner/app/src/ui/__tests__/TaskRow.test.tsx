@@ -19,6 +19,9 @@ const task: TaskView = {
   urgency: 9 / 7,
   postponedUntil: null,
   doneTodayId: null,
+  mode: 'rotating',
+  assignedMemberId: null,
+  doneTodayBy: [],
 };
 
 describe('TaskRow', () => {

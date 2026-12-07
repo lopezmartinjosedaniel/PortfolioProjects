@@ -24,13 +24,19 @@ export type TaskView = {
   postponedUntil: ISODate | null;
   /** Registro de hoy (para deshacer), si se hizo hoy. */
   doneTodayId: string | null;
+  /** rotating · fixed · joint */
+  mode: 'rotating' | 'fixed' | 'joint';
+  /** A quién le toca (null en las conjuntas). */
+  assignedMemberId: string | null;
+  /** Quién la hizo hoy (si se hizo). */
+  doneTodayBy: string[];
 };
 
 type Input = {
   tasks: TaskRow[];
   rooms: RoomRow[];
   lastDone: { taskId: string; lastDone: string | null }[];
-  doneToday: { id: string; taskId: string }[];
+  doneToday: { id: string; taskId: string; memberId?: string | null }[];
   today: ISODate;
 };
 
@@ -38,6 +44,13 @@ export function buildTaskViews({ tasks, rooms, lastDone, doneToday, today }: Inp
   const roomNames = new Map(rooms.map((r) => [r.id, r.name]));
   const last = new Map(lastDone.map((l) => [l.taskId, l.lastDone]));
   const done = new Map(doneToday.map((d) => [d.taskId, d.id]));
+  const doneBy = new Map<string, string[]>();
+  for (const d of doneToday) {
+    if (!d.memberId) continue;
+    const list = doneBy.get(d.taskId) ?? [];
+    if (!list.includes(d.memberId)) list.push(d.memberId);
+    doneBy.set(d.taskId, list);
+  }
   return tasks
     .filter((t) => roomNames.has(t.roomId))
     .map((t) => {
@@ -66,6 +79,9 @@ export function buildTaskViews({ tasks, rooms, lastDone, doneToday, today }: Inp
         urgency: urgencyOn(lastDoneOn, t.frequencyDays, today),
         postponedUntil: t.postponedUntil,
         doneTodayId: done.get(t.id) ?? null,
+        mode: t.mode as TaskView['mode'],
+        assignedMemberId: t.assignedMemberId,
+        doneTodayBy: doneBy.get(t.id) ?? [],
       };
     });
 }
@@ -170,4 +186,21 @@ export function buildRoutineViews(
       pendingMinutes: pending.reduce((s, v) => s + v.estMinutes, 0),
     };
   });
+}
+
+export type SplitLists = { mine: TaskView[]; others: TaskView[] };
+
+/**
+ * Reparte las tareas pendientes de hoy: las mías (asignadas a mí, conjuntas o aún sin
+ * nadie) y las del resto. Sin `myId` (hogar de una persona) todo es «mío».
+ */
+export function splitByAssignee(views: TaskView[], myId: string | null): SplitLists {
+  if (myId === null) return { mine: views, others: [] };
+  const mine: TaskView[] = [];
+  const others: TaskView[] = [];
+  for (const v of views) {
+    const isMine = v.mode === 'joint' || v.assignedMemberId === null || v.assignedMemberId === myId;
+    (isMine ? mine : others).push(v);
+  }
+  return { mine, others };
 }

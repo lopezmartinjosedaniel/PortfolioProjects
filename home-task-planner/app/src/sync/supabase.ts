@@ -1,0 +1,103 @@
+import 'react-native-url-polyfill/auto';
+import 'expo-sqlite/localStorage/install';
+
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { AppState } from 'react-native';
+
+import type { SyncRow, SyncTransport } from './engine';
+
+/**
+ * Conexión con Supabase. La URL y la clave pública se fijan al compilar el APK
+ * (variables EXPO_PUBLIC_…, que la CI toma de las variables del repositorio).
+ * Sin ellas la app funciona igual, solo que sin compartir el hogar.
+ */
+const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+
+export const syncConfigured = Boolean(url && anonKey);
+
+export const supabase: SupabaseClient | null = syncConfigured
+  ? createClient(url!, anonKey!, {
+      auth: {
+        storage: localStorage,
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: false,
+      },
+    })
+  : null;
+
+if (supabase) {
+  // Recomendado en React Native: refrescar la sesión solo con la app delante.
+  AppState.addEventListener('change', (state) => {
+    if (state === 'active') supabase.auth.startAutoRefresh();
+    else supabase.auth.stopAutoRefresh();
+  });
+}
+
+function client(): SupabaseClient {
+  if (!supabase) throw new Error('La sincronización no está configurada en esta versión');
+  return supabase;
+}
+
+/** Usuario anónimo de este móvil; lo crea la primera vez (sin email ni contraseña). */
+export async function ensureUserId(): Promise<string> {
+  const sb = client();
+  const { data } = await sb.auth.getSession();
+  if (data.session?.user) return data.session.user.id;
+  const { data: signed, error } = await sb.auth.signInAnonymously();
+  if (error || !signed.user) throw new Error(error?.message ?? 'No se pudo iniciar sesión');
+  return signed.user.id;
+}
+
+async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+  const { data, error } = await client().rpc(fn, args);
+  if (error) throw new Error(error.message);
+  return data as T;
+}
+
+export const supabaseTransport: SyncTransport = {
+  push: async (rows: SyncRow[]) => {
+    await rpc('sync_push', { p_rows: rows });
+  },
+  pull: async (householdId, cursor) => {
+    const result = await rpc<{ rows: SyncRow[]; cursor: string | null }>('sync_pull', {
+      p_household: householdId,
+      p_cursor: cursor,
+    });
+    return { rows: result.rows ?? [], cursor: result.cursor ?? cursor };
+  },
+};
+
+export function registerHousehold(household: object, member: object) {
+  return rpc<null>('register_household', { p_household: household, p_member: member });
+}
+
+export function createInvite(householdId: string) {
+  return rpc<string>('create_invite', { p_household: householdId });
+}
+
+export function acceptInvite(token: string, member: object) {
+  return rpc<string>('accept_invite', { p_token: token, p_member: member });
+}
+
+/** Escucha los avisos de cambios del hogar (Realtime). Devuelve cómo dejar de escuchar. */
+export function listenHousehold(householdId: string, onChange: () => void): () => void {
+  if (!supabase) return () => undefined;
+  const channel = supabase
+    .channel(`hogar-${householdId}`)
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'sync_events',
+        filter: `household_id=eq.${householdId}`,
+      },
+      onChange,
+    )
+    .subscribe();
+  return () => {
+    supabase?.removeChannel(channel).catch(() => undefined);
+  };
+}

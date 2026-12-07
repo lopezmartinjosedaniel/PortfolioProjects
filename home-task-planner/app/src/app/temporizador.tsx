@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import { clearTimer, pauseTimer, resumeTimer } from '@/db/habitsRepo';
-import { useActiveTimer, useTaskViews } from '@/db/hooks';
+import { useActiveTimer, useMembers, useTaskViews } from '@/db/hooks';
 import { completeTask } from '@/db/repo';
 import { formatRelativeDay, toISODate } from '@/domain/dates';
 import { elapsedMs, formatClock, minutesFromMs } from '@/domain/timer';
@@ -26,6 +26,8 @@ export default function TemporizadorScreen() {
   const now = useNow();
   const [confirming, setConfirming] = useState<number | null>(null);
   const [finished, setFinished] = useState<Finished | null>(null);
+  const [together, setTogether] = useState(false);
+  const shared = useMembers().length > 1;
 
   if (finished) {
     const view = views.find((v) => v.id === finished.taskId);
@@ -69,6 +71,7 @@ export default function TemporizadorScreen() {
       today: toISODate(at),
       now: at,
       minutes,
+      together,
     });
     clearTimer(db);
     setConfirming(null);
@@ -114,6 +117,19 @@ export default function TemporizadorScreen() {
         <Text style={styles.hint}>Sigue contando aunque cierres la app.</Text>
       </Card>
 
+      {shared && task?.mode !== 'joint' && (
+        <View style={styles.together}>
+          <Text style={styles.togetherLabel}>La hacemos juntos</Text>
+          <Switch
+            accessibilityLabel="La hacemos juntos"
+            value={together}
+            onValueChange={setTogether}
+            trackColor={{ true: colors.primary, false: colors.border }}
+            thumbColor={colors.surface}
+          />
+        </View>
+      )}
+
       <View style={{ gap: spacing.md }}>
         <View style={styles.buttons}>
           <Button
@@ -158,6 +174,8 @@ const styles = StyleSheet.create({
   hint: { fontSize: 12, color: colors.textSecondary },
   buttons: { flexDirection: 'row', gap: spacing.md },
   done: { gap: spacing.sm, backgroundColor: colors.primarySoft },
+  together: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  togetherLabel: { fontSize: 15, fontWeight: '600', color: colors.ink },
   doneTitle: { fontSize: 24, fontWeight: '700', color: colors.primaryDark },
   doneBody: { fontSize: 14, color: colors.inkMuted },
 });

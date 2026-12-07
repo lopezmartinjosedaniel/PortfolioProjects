@@ -1,0 +1,213 @@
+import { eq, sql } from 'drizzle-orm';
+import { useSyncExternalStore } from 'react';
+
+import { db } from '@/db/client';
+import { getHousehold, getMe } from '@/db/repo';
+import { members } from '@/db/schema';
+import { assignPending } from '@/db/sharing';
+import { toISODate } from '@/domain/dates';
+
+import { newId } from '@/lib/id';
+
+import {
+  enqueueAll,
+  getSyncState,
+  pendingChanges,
+  resetLocalData,
+  setSyncResult,
+  syncOnce,
+} from './engine';
+import {
+  acceptInvite,
+  createInvite,
+  ensureUserId,
+  registerHousehold,
+  supabaseTransport,
+  syncConfigured,
+} from './supabase';
+
+/** Colores de las personas; quien crea el hogar tiene el verde (ME_COLOR). */
+export const MEMBER_COLORS = ['#3B5BA9', '#E3A33B', '#8E44AD', '#C2410C'];
+
+export type SyncStatus = {
+  configured: boolean;
+  phase: 'off' | 'idle' | 'syncing' | 'error';
+  lastSyncAt: string | null;
+  error: string | null;
+  pending: number;
+};
+
+let status: SyncStatus = {
+  configured: syncConfigured,
+  phase: syncConfigured ? 'idle' : 'off',
+  lastSyncAt: null,
+  error: null,
+  pending: 0,
+};
+const listeners = new Set<() => void>();
+
+function setStatus(patch: Partial<SyncStatus>) {
+  status = { ...status, ...patch };
+  listeners.forEach((l) => l());
+}
+
+export function useSyncStatus(): SyncStatus {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => status,
+  );
+}
+
+/** Carga el estado guardado (última sincronización, error) al arrancar. */
+export function loadSyncStatus() {
+  const saved = getSyncState(db);
+  setStatus({
+    lastSyncAt: saved.lastSyncAt,
+    error: saved.lastError,
+    pending: pendingChanges(db),
+    phase: !syncConfigured ? 'off' : saved.lastError ? 'error' : 'idle',
+  });
+}
+
+function rawRow(table: 'households' | 'members', id: string) {
+  const [row] = db.all(sql`SELECT * FROM ${sql.identifier(table)} WHERE id = ${id}`) as Record<
+    string,
+    unknown
+  >[];
+  return row;
+}
+
+/**
+ * La primera vez que un hogar creado en este móvil se conecta: lo registra en el
+ * servidor con su creador y pone en la cola todo lo que ya existía.
+ */
+async function connectHousehold(userId: string) {
+  const household = getHousehold(db);
+  const me = getMe(db);
+  if (!household || !me || me.userId === userId) return;
+  await registerHousehold(rawRow('households', household.id), rawRow('members', me.id));
+  db.update(members)
+    .set({ userId, updatedAt: new Date().toISOString() })
+    .where(eq(members.id, me.id))
+    .run();
+  enqueueAll(db);
+}
+
+async function runOnce() {
+  if (!getHousehold(db) || !getMe(db)) return;
+  setStatus({ phase: 'syncing', pending: pendingChanges(db) });
+  try {
+    const userId = await ensureUserId();
+    await connectHousehold(userId);
+    await syncOnce(db, supabaseTransport, userId);
+    // Lo bajado puede traer tareas o personas nuevas: se asignan y se suben.
+    const now = new Date();
+    if (assignPending(db, toISODate(now), now) > 0) {
+      await syncOnce(db, supabaseTransport, userId);
+    }
+    const saved = getSyncState(db);
+    setStatus({ phase: 'idle', error: null, lastSyncAt: saved.lastSyncAt, pending: 0 });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    setSyncResult(db, { error: message });
+    setStatus({ phase: 'error', error: message, pending: pendingChanges(db) });
+  }
+}
+
+let running: Promise<void> | null = null;
+let again = false;
+
+/** Sincroniza ahora (si ya hay una en marcha, repite al terminar). */
+export function syncNow(): Promise<void> {
+  if (!syncConfigured) return Promise.resolve();
+  if (running) {
+    again = true;
+    return running;
+  }
+  running = (async () => {
+    do {
+      again = false;
+      await runOnce();
+    } while (again);
+  })().finally(() => {
+    running = null;
+  });
+  return running;
+}
+
+let timer: ReturnType<typeof setTimeout> | null = null;
+
+/** Sincroniza dentro de un momento, agrupando varios cambios seguidos. */
+export function syncSoon(delayMs = 2000) {
+  if (!syncConfigured) return;
+  if (timer) clearTimeout(timer);
+  timer = setTimeout(() => {
+    timer = null;
+    syncNow().catch(() => undefined);
+  }, delayMs);
+  setStatus({ pending: pendingChanges(db) });
+}
+
+/** Crea una invitación para este hogar (válida 48 h, de un solo uso). */
+export async function inviteToHousehold(): Promise<string> {
+  const household = getHousehold(db);
+  if (!household) throw new Error('No hay hogar');
+  // El hogar tiene que existir en el servidor antes de invitar.
+  await syncNow();
+  if (getSyncState(db).lastError) throw new Error(getSyncState(db).lastError!);
+  return createInvite(household.id);
+}
+
+/**
+ * Se une al hogar de una invitación. Lo que hubiera en este móvil se borra: se
+ * sustituye por el hogar compartido.
+ */
+export async function joinHousehold(token: string, name: string): Promise<void> {
+  if (running) await running;
+  setStatus({ phase: 'syncing' });
+  try {
+    const userId = await ensureUserId();
+    const now = new Date().toISOString();
+    const householdId = await acceptInvite(token, {
+      id: newId(),
+      name: name.trim(),
+      color: MEMBER_COLORS[0],
+      created_at: now,
+      updated_at: now,
+    });
+    resetLocalData(db);
+    await syncOnce(db, supabaseTransport, userId, { householdId });
+    pickDistinctColor();
+    await syncOnce(db, supabaseTransport, userId);
+    const saved = getSyncState(db);
+    setStatus({ phase: 'idle', error: null, lastSyncAt: saved.lastSyncAt, pending: 0 });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    setStatus({ phase: 'error', error: message });
+    throw e;
+  }
+}
+
+/** Si mi color coincide con el de otra persona, cojo uno libre. */
+function pickDistinctColor() {
+  const me = getMe(db);
+  if (!me) return;
+  const taken = new Set(
+    db
+      .select()
+      .from(members)
+      .all()
+      .filter((m) => m.id !== me.id && !m.deletedAt)
+      .map((m) => m.color),
+  );
+  if (!taken.has(me.color)) return;
+  const free = MEMBER_COLORS.find((c) => !taken.has(c));
+  if (!free) return;
+  db.update(members)
+    .set({ color: free, updatedAt: new Date().toISOString() })
+    .where(eq(members.id, me.id))
+    .run();
+}
