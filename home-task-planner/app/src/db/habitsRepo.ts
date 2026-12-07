@@ -1,9 +1,10 @@
-import { and, asc, eq, isNull } from 'drizzle-orm';
+import { and, asc, eq, isNotNull, isNull } from 'drizzle-orm';
 
 import type { DayMinutes, DaysMask } from '@/domain/time';
 import { newId } from '@/lib/id';
 
 import { activeTimer, members, routines, routineTasks, taskReminders, tasks } from './schema';
+import { notifyTimerChanged } from './timerStore';
 import type { Db } from './types';
 
 const stamp = (now: Date) => {
@@ -217,7 +218,7 @@ export function startTimer(
   input: { memberId: string; taskId: string; routineId?: string | null; now: Date },
 ) {
   db.transaction((tx) => {
-    tx.delete(activeTimer).run();
+    tx.delete(activeTimer).where(isNotNull(activeTimer.id)).run();
     tx.insert(activeTimer)
       .values({
         id: newId(),
@@ -230,12 +231,14 @@ export function startTimer(
       })
       .run();
   });
+  notifyTimerChanged();
 }
 
 export function pauseTimer(db: Db, now: Date) {
   const t = getActiveTimer(db);
   if (!t || t.pausedAt !== null) return;
   db.update(activeTimer).set({ pausedAt: now.getTime() }).where(eq(activeTimer.id, t.id)).run();
+  notifyTimerChanged();
 }
 
 export function resumeTimer(db: Db, now: Date) {
@@ -245,8 +248,11 @@ export function resumeTimer(db: Db, now: Date) {
     .set({ pausedAt: null, pausedMs: t.pausedMs + Math.max(0, now.getTime() - t.pausedAt) })
     .where(eq(activeTimer.id, t.id))
     .run();
+  notifyTimerChanged();
 }
 
 export function clearTimer(db: Db) {
-  db.delete(activeTimer).run();
+  // Con WHERE para que SQLite no use el borrado rápido, que no avisa de cambios.
+  db.delete(activeTimer).where(isNotNull(activeTimer.id)).run();
+  notifyTimerChanged();
 }

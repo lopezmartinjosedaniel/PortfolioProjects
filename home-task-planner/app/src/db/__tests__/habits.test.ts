@@ -33,6 +33,7 @@ import {
   updateTask,
 } from '../repo';
 import { buildRoutineViews, buildTaskViews } from '../views';
+import { subscribeTimer } from '../timerStore';
 import { WEEKDAYS_MASK } from '@/domain/time';
 import { createTestDb } from '@/test/testDb';
 
@@ -193,6 +194,23 @@ describe('rutinas', () => {
 });
 
 describe('temporizador y estimación', () => {
+  it('avisa a todas las vistas de cada cambio, también al terminar', () => {
+    const { db, me, byTitle } = setup();
+    const taskId = byTitle('Fregar los platos').id;
+    const seen: (string | null)[] = [];
+    const unsubscribe = subscribeTimer(() => {
+      const t = getActiveTimer(db);
+      seen.push(t ? (t.pausedAt === null ? 'running' : 'paused') : null);
+    });
+    startTimer(db, { memberId: me.id, taskId, now: NOW });
+    pauseTimer(db, NOW);
+    resumeTimer(db, NOW);
+    clearTimer(db);
+    unsubscribe();
+    startTimer(db, { memberId: me.id, taskId, now: NOW });
+    expect(seen).toEqual(['running', 'paused', 'running', null]);
+  });
+
   it('pausa y reanuda guardando instantes', () => {
     const { db, me, byTitle } = setup();
     const taskId = byTitle('Fregar los platos').id;

@@ -1,12 +1,11 @@
 import { isNull } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
-import { useMemo } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 
 import type { ISODate } from '@/domain/dates';
 
 import { db } from './client';
 import {
-  activeTimerQuery,
   doneOnQuery,
   lastDoneQuery,
   remindersQuery,
@@ -15,7 +14,9 @@ import {
   routineTasksQuery,
   tasksQuery,
 } from './queries';
+import { getActiveTimer } from './habitsRepo';
 import { households, members } from './schema';
+import { subscribeTimer, timerVersion } from './timerStore';
 import { buildRoomViews, buildRoutineViews, buildTaskViews, type TaskView } from './views';
 
 // useLiveQuery solo acepta el tipo de consulta de expo-sqlite; nuestras consultas son equivalentes.
@@ -85,8 +86,9 @@ export function useRoutineViews(today: ISODate, views: TaskView[]) {
   );
 }
 
+/** Temporizador en marcha (o null). Se actualiza en todas las pantallas a la vez. */
 export function useActiveTimer() {
-  const { data } = useLiveQuery(live(activeTimerQuery(db)));
-  const rows = (data ?? []) as unknown as Rows<typeof activeTimerQuery>;
-  return rows[0] ?? null;
+  const version = useSyncExternalStore(subscribeTimer, timerVersion);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` cambia con cada escritura
+  return useMemo(() => getActiveTimer(db), [version]);
 }

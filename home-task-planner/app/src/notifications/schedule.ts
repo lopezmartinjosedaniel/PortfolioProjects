@@ -59,13 +59,27 @@ export async function sendTestReminder(seconds = 5): Promise<void> {
   });
 }
 
+// Mostrar y ocultar la notificación del temporizador van en cola, en orden:
+// si «ocultar» terminara antes que un «mostrar» anterior, la notificación quedaría colgada.
+let timerQueue: Promise<void> = Promise.resolve();
+function enqueue(op: () => Promise<void>): Promise<void> {
+  const next = timerQueue.then(op);
+  timerQueue = next.catch(() => undefined);
+  return next;
+}
+
+type TimerNotice = { taskTitle: string; paused: boolean; elapsedMs: number; startedAt: Date };
+
 /** Notificación fija mientras hay un temporizador en marcha o en pausa. */
-export async function showTimerNotification(input: {
-  taskTitle: string;
-  paused: boolean;
-  elapsedMs: number;
-  startedAt: Date;
-}): Promise<void> {
+export function showTimerNotification(input: TimerNotice): Promise<void> {
+  return enqueue(() => presentTimer(input));
+}
+
+export function hideTimerNotification(): Promise<void> {
+  return enqueue(() => Notifications.dismissNotificationAsync(TIMER_NOTIFICATION_ID));
+}
+
+async function presentTimer(input: TimerNotice): Promise<void> {
   await setupNotifications();
   const since = input.startedAt.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
   const data: NotificationData = { kind: 'timer' };
@@ -82,8 +96,4 @@ export async function showTimerNotification(input: {
     },
     trigger: { channelId: CHANNEL_TIMER },
   });
-}
-
-export async function hideTimerNotification(): Promise<void> {
-  await Notifications.dismissNotificationAsync(TIMER_NOTIFICATION_ID);
 }
