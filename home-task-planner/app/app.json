@@ -16,7 +16,14 @@
       "predictiveBackGestureEnabled": false,
       "package": "app.hogarin"
     },
-    "plugins": ["expo-router", "expo-status-bar"],
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-sqlite",
+      "@react-native-community/datetimepicker",
+      "expo-font",
+      "expo-asset"
+    ],
     "scheme": "hogarin",
     "platforms": ["android"]
   }

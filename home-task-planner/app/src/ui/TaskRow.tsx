@@ -1,0 +1,92 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import type { TaskView } from '@/db/views';
+import { frequencyLabel } from '@/domain/schedule';
+
+import { IconButton, ProgressBar, urgencyColor } from './components';
+import { colors, radius, spacing } from './theme';
+
+type Props = {
+  task: TaskView;
+  onToggle: () => void;
+  onPostpone?: () => void;
+  onOpen?: () => void;
+};
+
+export function taskMeta(task: TaskView): string {
+  if (task.doneTodayId) return `${task.roomName} · hecha hoy`;
+  if (task.status === 'overdue') {
+    const days = task.overdueDays === 1 ? 'ayer' : `hace ${task.overdueDays} días`;
+    return `Vencida ${days} · ${task.roomName}`;
+  }
+  return `${task.roomName} · ${frequencyLabel(task.frequencyDays)} · ~${task.estMinutes} min`;
+}
+
+export function TaskRow({ task, onToggle, onPostpone, onOpen }: Props) {
+  const done = task.doneTodayId !== null;
+  const overdue = !done && task.status === 'overdue';
+  return (
+    <View style={styles.row}>
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: done }}
+        accessibilityLabel={done ? `Deshacer: ${task.title}` : `Marcar como hecha: ${task.title}`}
+        onPress={onToggle}
+        hitSlop={8}
+        style={[styles.check, done ? styles.checkOn : styles.checkOff]}
+      >
+        {done && <Ionicons name="checkmark" size={18} color={colors.surface} />}
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Editar ${task.title}`}
+        onPress={onOpen}
+        style={styles.body}
+      >
+        <Text style={[styles.title, done && styles.titleDone]} numberOfLines={2}>
+          {task.title}
+        </Text>
+        <Text style={[styles.meta, overdue && { color: '#B23A0B' }]}>{taskMeta(task)}</Text>
+        {!done && (
+          <ProgressBar
+            value={task.urgency}
+            color={urgencyColor(task.urgency)}
+            height={4}
+            width={120}
+          />
+        )}
+      </Pressable>
+      {onPostpone && !done && (
+        <IconButton icon="calendar-outline" label={`Aplazar ${task.title}`} onPress={onPostpone} />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
+    paddingLeft: 14,
+    paddingRight: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  check: {
+    width: 30,
+    height: 30,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+  },
+  checkOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  checkOff: { backgroundColor: colors.surface, borderColor: '#9AA49F' },
+  body: { flex: 1, gap: 4, minHeight: 44, justifyContent: 'center' },
+  title: { fontSize: 15, fontWeight: '600', color: colors.ink },
+  titleDone: { color: colors.textSecondary, textDecorationLine: 'line-through' },
+  meta: { fontSize: 12, color: colors.textSecondary },
+});

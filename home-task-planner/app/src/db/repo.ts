@@ -1,0 +1,264 @@
+import { and, eq, isNull } from 'drizzle-orm';
+
+import { defaultMinutes } from '@/domain/schedule';
+import { roomTemplate, type Intensity, type RoomType } from '@/domain/templates';
+import type { ISODate } from '@/domain/dates';
+import { newId } from '@/lib/id';
+
+import { completionMembers, completions, households, members, rooms, tasks } from './schema';
+import type { Db } from './types';
+
+const stamp = (now: Date) => {
+  const iso = now.toISOString();
+  return { createdAt: iso, updatedAt: iso };
+};
+
+export const ME_COLOR = '#2E7D5B';
+
+export function getHousehold(db: Db) {
+  return db.select().from(households).where(isNull(households.deletedAt)).limit(1).get();
+}
+
+export function getMe(db: Db) {
+  return db
+    .select()
+    .from(members)
+    .where(and(eq(members.isMe, true), isNull(members.deletedAt)))
+    .limit(1)
+    .get();
+}
+
+type CreateHouseholdInput = {
+  name: string;
+  myName: string;
+  roomTypes: RoomType[];
+  today: ISODate;
+  now: Date;
+};
+
+/** Crea el hogar, el miembro «yo» y las habitaciones elegidas con sus tareas de plantilla. */
+export function createHousehold(db: Db, input: CreateHouseholdInput): string {
+  const householdId = newId();
+  db.transaction((tx) => {
+    tx.insert(households)
+      .values({ id: householdId, name: input.name.trim(), ...stamp(input.now) })
+      .run();
+    tx.insert(members)
+      .values({
+        id: newId(),
+        householdId,
+        name: input.myName.trim(),
+        color: ME_COLOR,
+        isMe: true,
+        ...stamp(input.now),
+      })
+      .run();
+    input.roomTypes.forEach((type, index) => {
+      insertRoom(tx as unknown as Db, {
+        householdId,
+        type,
+        name: roomTemplate(type).name,
+        withTemplate: true,
+        sortOrder: index,
+        today: input.today,
+        now: input.now,
+      });
+    });
+  });
+  return householdId;
+}
+
+type AddRoomInput = {
+  householdId: string;
+  type: RoomType;
+  name: string;
+  withTemplate: boolean;
+  sortOrder?: number;
+  today: ISODate;
+  now: Date;
+};
+
+function insertRoom(db: Db, input: AddRoomInput): string {
+  const roomId = newId();
+  db.insert(rooms)
+    .values({
+      id: roomId,
+      householdId: input.householdId,
+      name: input.name.trim(),
+      type: input.type,
+      sortOrder: input.sortOrder ?? Date.now(),
+      ...stamp(input.now),
+    })
+    .run();
+  if (input.withTemplate) {
+    for (const t of roomTemplate(input.type).tasks) {
+      insertTask(db, {
+        householdId: input.householdId,
+        roomId,
+        title: t.title,
+        frequencyDays: t.frequencyDays,
+        intensity: t.intensity,
+        today: input.today,
+        now: input.now,
+      });
+    }
+  }
+  return roomId;
+}
+
+export function addRoom(db: Db, input: AddRoomInput): string {
+  let id = '';
+  db.transaction((tx) => {
+    id = insertRoom(tx as unknown as Db, input);
+  });
+  return id;
+}
+
+export function renameRoom(db: Db, roomId: string, name: string, now: Date) {
+  db.update(rooms)
+    .set({ name: name.trim(), updatedAt: now.toISOString() })
+    .where(eq(rooms.id, roomId))
+    .run();
+}
+
+/** Borrado lógico de la habitación y de sus tareas. */
+export function deleteRoom(db: Db, roomId: string, now: Date) {
+  const iso = now.toISOString();
+  db.transaction((tx) => {
+    tx.update(tasks)
+      .set({ deletedAt: iso, updatedAt: iso })
+      .where(and(eq(tasks.roomId, roomId), isNull(tasks.deletedAt)))
+      .run();
+    tx.update(rooms).set({ deletedAt: iso, updatedAt: iso }).where(eq(rooms.id, roomId)).run();
+  });
+}
+
+export type TaskInput = {
+  householdId: string;
+  roomId: string;
+  title: string;
+  frequencyDays: number;
+  intensity: Intensity;
+  today: ISODate;
+  now: Date;
+};
+
+function insertTask(db: Db, input: TaskInput): string {
+  const id = newId();
+  db.insert(tasks)
+    .values({
+      id,
+      householdId: input.householdId,
+      roomId: input.roomId,
+      title: input.title.trim(),
+      frequencyDays: input.frequencyDays,
+      intensity: input.intensity,
+      estMinutes: defaultMinutes(input.intensity),
+      startDate: input.today,
+      ...stamp(input.now),
+    })
+    .run();
+  return id;
+}
+
+export function createTask(db: Db, input: TaskInput): string {
+  if (!input.title.trim()) throw new Error('La tarea necesita un nombre');
+  if (input.frequencyDays < 1) throw new RangeError('La frecuencia mínima es 1 día');
+  return insertTask(db, input);
+}
+
+export type TaskPatch = Partial<
+  Pick<TaskInput, 'roomId' | 'title' | 'frequencyDays' | 'intensity'>
+>;
+
+export function updateTask(db: Db, taskId: string, patch: TaskPatch, now: Date) {
+  const values: Record<string, unknown> = { updatedAt: now.toISOString() };
+  if (patch.title !== undefined) {
+    if (!patch.title.trim()) throw new Error('La tarea necesita un nombre');
+    values.title = patch.title.trim();
+  }
+  if (patch.roomId !== undefined) values.roomId = patch.roomId;
+  if (patch.frequencyDays !== undefined) {
+    if (patch.frequencyDays < 1) throw new RangeError('La frecuencia mínima es 1 día');
+    values.frequencyDays = patch.frequencyDays;
+  }
+  if (patch.intensity !== undefined) {
+    values.intensity = patch.intensity;
+    values.estMinutes = defaultMinutes(patch.intensity);
+  }
+  db.update(tasks).set(values).where(eq(tasks.id, taskId)).run();
+}
+
+export function deleteTask(db: Db, taskId: string, now: Date) {
+  const iso = now.toISOString();
+  db.update(tasks).set({ deletedAt: iso, updatedAt: iso }).where(eq(tasks.id, taskId)).run();
+}
+
+/** Restaura (o quita, con null) el aplazamiento de una tarea. Lo usa «Deshacer». */
+export function setPostponedUntil(db: Db, taskId: string, until: ISODate | null, now: Date) {
+  db.update(tasks)
+    .set({ postponedUntil: until, updatedAt: now.toISOString() })
+    .where(eq(tasks.id, taskId))
+    .run();
+}
+
+export function postponeTask(db: Db, taskId: string, until: ISODate, now: Date) {
+  db.update(tasks)
+    .set({ postponedUntil: until, pinnedDate: null, updatedAt: now.toISOString() })
+    .where(eq(tasks.id, taskId))
+    .run();
+}
+
+type CompleteInput = {
+  taskId: string;
+  memberId: string;
+  today: ISODate;
+  now: Date;
+  minutes?: number;
+};
+
+/** Marca la tarea como hecha hoy. Devuelve el id del registro, para poder deshacer. */
+export function completeTask(db: Db, input: CompleteInput): string {
+  const task = db.select().from(tasks).where(eq(tasks.id, input.taskId)).get();
+  if (!task || task.deletedAt) throw new Error('La tarea no existe');
+  const id = newId();
+  const iso = input.now.toISOString();
+  db.transaction((tx) => {
+    tx.insert(completions)
+      .values({
+        id,
+        householdId: task.householdId,
+        taskId: task.id,
+        doneOn: input.today,
+        completedAt: iso,
+        minutes: input.minutes ?? task.estMinutes,
+        prevPostponedUntil: task.postponedUntil,
+        prevPinnedDate: task.pinnedDate,
+        ...stamp(input.now),
+      })
+      .run();
+    tx.insert(completionMembers).values({ completionId: id, memberId: input.memberId }).run();
+    tx.update(tasks)
+      .set({ postponedUntil: null, pinnedDate: null, updatedAt: iso })
+      .where(eq(tasks.id, task.id))
+      .run();
+  });
+  return id;
+}
+
+/** Deshace un «hecha»: borra el registro y devuelve a la tarea su aplazamiento o fecha fijada. */
+export function undoCompletion(db: Db, completionId: string, now: Date) {
+  const c = db.select().from(completions).where(eq(completions.id, completionId)).get();
+  if (!c || c.deletedAt) return;
+  const iso = now.toISOString();
+  db.transaction((tx) => {
+    tx.update(completions)
+      .set({ deletedAt: iso, updatedAt: iso })
+      .where(eq(completions.id, c.id))
+      .run();
+    tx.update(tasks)
+      .set({ postponedUntil: c.prevPostponedUntil, pinnedDate: c.prevPinnedDate, updatedAt: iso })
+      .where(eq(tasks.id, c.taskId))
+      .run();
+  });
+}

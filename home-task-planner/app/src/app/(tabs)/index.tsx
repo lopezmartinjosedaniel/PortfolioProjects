@@ -1,0 +1,184 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { db } from '@/db/client';
+import { useMe, useTaskViews } from '@/db/hooks';
+import { completeTask, postponeTask, setPostponedUntil, undoCompletion } from '@/db/repo';
+import { todayLists, type TaskView } from '@/db/views';
+import { formatLongDate, formatRelativeDay, type ISODate } from '@/domain/dates';
+import { useToday } from '@/lib/useToday';
+import { Card, EmptyState, ProgressBar, SectionTitle } from '@/ui/components';
+import { PostponeSheet } from '@/ui/PostponeSheet';
+import { Snackbar } from '@/ui/Snackbar';
+import { TaskRow } from '@/ui/TaskRow';
+import { colors, spacing } from '@/ui/theme';
+
+type Undo = { message: string; run: () => void };
+
+export default function HoyScreen() {
+  const today = useToday();
+  const me = useMe();
+  const { views } = useTaskViews(today);
+  const lists = todayLists(views);
+  const [postponing, setPostponing] = useState<TaskView | null>(null);
+  const [undo, setUndo] = useState<Undo | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
+
+  const showUndo = (u: Undo) => {
+    if (timer.current) clearTimeout(timer.current);
+    setUndo(u);
+    timer.current = setTimeout(() => setUndo(null), 5000);
+  };
+
+  const toggle = (task: TaskView) => {
+    const now = new Date();
+    if (task.doneTodayId) {
+      undoCompletion(db, task.doneTodayId, now);
+      return;
+    }
+    if (!me) return;
+    const completionId = completeTask(db, { taskId: task.id, memberId: me.id, today, now });
+    showUndo({
+      message: `«${task.title}» hecha`,
+      run: () => undoCompletion(db, completionId, new Date()),
+    });
+  };
+
+  const postpone = (until: ISODate) => {
+    if (!postponing) return;
+    const task = postponing;
+    const previous = task.postponedUntil;
+    postponeTask(db, task.id, until, new Date());
+    setPostponing(null);
+    showUndo({
+      message: `Aplazada hasta ${formatRelativeDay(until, today)}`,
+      run: () => setPostponedUntil(db, task.id, previous, new Date()),
+    });
+  };
+
+  const total = lists.overdue.length + lists.today.length + lists.done.length;
+  const pendingMinutes = [...lists.overdue, ...lists.today].reduce((s, t) => s + t.estMinutes, 0);
+  const next = views
+    .filter((v) => !v.doneTodayId && v.status === 'upcoming')
+    .sort((a, b) => a.due.localeCompare(b.due))[0];
+
+  const open = (t: TaskView) => router.push({ pathname: '/tarea/[id]', params: { id: t.id } });
+  const row = (t: TaskView) => (
+    <TaskRow
+      key={t.id}
+      task={t}
+      onToggle={() => toggle(t)}
+      onPostpone={() => setPostponing(t)}
+      onOpen={() => open(t)}
+    />
+  );
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View>
+          <Text style={styles.date}>{formatLongDate(today)}</Text>
+          <Text accessibilityRole="header" style={styles.title}>
+            Hoy
+          </Text>
+        </View>
+
+        {total > 0 && (
+          <Card style={{ gap: spacing.sm, paddingVertical: spacing.md }}>
+            <View style={styles.progressText}>
+              <Text style={styles.strong}>
+                {lists.done.length} de {total} hechas
+              </Text>
+              <Text style={styles.muted}>{pendingMinutes} min pendientes</Text>
+            </View>
+            <ProgressBar value={total ? lists.done.length / total : 0} />
+          </Card>
+        )}
+
+        {lists.overdue.length > 0 && (
+          <View style={styles.group}>
+            <SectionTitle color="#B23A0B">Vencidas · {lists.overdue.length}</SectionTitle>
+            {lists.overdue.map(row)}
+          </View>
+        )}
+        {lists.today.length > 0 && (
+          <View style={styles.group}>
+            <SectionTitle>Para hoy · {lists.today.length}</SectionTitle>
+            {lists.today.map(row)}
+          </View>
+        )}
+        {lists.overdue.length + lists.today.length === 0 && (
+          <EmptyState
+            title="Todo al día"
+            body={
+              next
+                ? `Lo próximo: «${next.title}» ${formatRelativeDay(next.due, today)}.`
+                : 'Añade tareas con el botón +.'
+            }
+          />
+        )}
+        {lists.done.length > 0 && (
+          <View style={styles.group}>
+            <SectionTitle>Hechas hoy · {lists.done.length}</SectionTitle>
+            {lists.done.map(row)}
+          </View>
+        )}
+      </ScrollView>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Nueva tarea"
+        onPress={() => router.push('/tarea/nueva')}
+        style={({ pressed }) => [styles.fab, pressed && { opacity: 0.85 }]}
+      >
+        <Ionicons name="add" size={30} color={colors.surface} />
+      </Pressable>
+
+      {undo && (
+        <Snackbar
+          message={undo.message}
+          action="Deshacer"
+          onAction={() => {
+            undo.run();
+            setUndo(null);
+          }}
+        />
+      )}
+
+      <PostponeSheet
+        title={postponing?.title ?? null}
+        today={today}
+        onPick={postpone}
+        onClose={() => setPostponing(null)}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.xl, paddingBottom: 120, gap: spacing.lg },
+  date: { fontSize: 13, color: colors.textSecondary },
+  title: { fontSize: 30, fontWeight: '700', color: colors.ink, marginTop: 2 },
+  progressText: { flexDirection: 'row', justifyContent: 'space-between' },
+  strong: { fontSize: 14, fontWeight: '700', color: colors.ink },
+  muted: { fontSize: 14, color: colors.textSecondary },
+  group: { gap: spacing.sm },
+  fab: {
+    position: 'absolute',
+    right: spacing.xl,
+    bottom: spacing.xl,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 4,
+  },
+});

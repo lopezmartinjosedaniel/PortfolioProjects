@@ -8,6 +8,16 @@ App de planificación de tareas del hogar para parejas. Ver la [especificación]
 2. Ábrelo y permite «Instalar apps desconocidas» para el navegador o el gestor de archivos.
 3. Cada push que toca `home-task-planner/app/` genera un APK nuevo con GitHub Actions (workflow _Hogarín · Android_). También se puede lanzar a mano desde la pestaña _Actions_.
 
+## Estado
+
+| Fase                | Estado                                                                                              |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
+| 0 · Base            | Hecha                                                                                               |
+| 1 · Uso en un móvil | Hecha: bienvenida, habitaciones con plantillas, tareas, Hoy con urgencia, hecha / deshacer, aplazar |
+| 2 · Hábitos         | Pendiente: avisos, rutinas, temporizador                                                            |
+
+Los datos se guardan en SQLite en el móvil (`hogarin.db`). Desinstalar la app los borra hasta que llegue la sincronización (fase 3).
+
 ## Desarrollo
 
 Requisitos: Node.js 22.
@@ -27,7 +37,10 @@ Instalar librerías siempre con `npx expo install <paquete>` para obtener versio
 ```
 src/
 ├── app/        # pantallas (Expo Router): index = Hoy, calendario, rutinas, habitaciones, hogar
-├── domain/     # reglas de negocio puras y testeadas (urgencia, rotación, carga…)
+├── db/         # esquema Drizzle, migraciones SQL, repositorio, consultas y hooks
+├── domain/     # reglas de negocio puras y testeadas (fechas, urgencia, plantillas…)
+├── lib/        # utilidades (ids, fecha de hoy)
+├── test/       # base de datos SQLite en memoria para los tests
 └── ui/         # tema y componentes compartidos
 ```
 

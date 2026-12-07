@@ -1,0 +1,56 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+
+import type { TaskView } from '@/db/views';
+
+import { TaskRow, taskMeta } from '../TaskRow';
+
+const task: TaskView = {
+  id: 't1',
+  title: 'Limpiar el baño',
+  roomId: 'r1',
+  roomName: 'Baño',
+  frequencyDays: 7,
+  intensity: 3,
+  estMinutes: 45,
+  lastDone: '2026-11-28',
+  due: '2026-12-05',
+  status: 'overdue',
+  overdueDays: 2,
+  urgency: 9 / 7,
+  postponedUntil: null,
+  doneTodayId: null,
+};
+
+describe('TaskRow', () => {
+  it('muestra el retraso de una vencida', () => {
+    expect(taskMeta(task)).toBe('Vencida hace 2 días · Baño');
+    expect(taskMeta({ ...task, overdueDays: 1 })).toBe('Vencida ayer · Baño');
+  });
+
+  it('marca, aplaza y abre la tarea', async () => {
+    const onToggle = jest.fn();
+    const onPostpone = jest.fn();
+    const onOpen = jest.fn();
+    await render(
+      <TaskRow task={task} onToggle={onToggle} onPostpone={onPostpone} onOpen={onOpen} />,
+    );
+
+    await fireEvent.press(
+      screen.getByRole('checkbox', { name: 'Marcar como hecha: Limpiar el baño' }),
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Aplazar Limpiar el baño' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Editar Limpiar el baño' }));
+
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    expect(onPostpone).toHaveBeenCalledTimes(1);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it('una tarea hecha hoy no se puede aplazar', async () => {
+    await render(
+      <TaskRow task={{ ...task, doneTodayId: 'c1' }} onToggle={jest.fn()} onPostpone={jest.fn()} />,
+    );
+    expect(screen.getByRole('checkbox', { name: 'Deshacer: Limpiar el baño' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Aplazar Limpiar el baño' })).toBeNull();
+  });
+});

@@ -72,9 +72,9 @@ Mismas tablas en SQLite y en Postgres. Columnas comunes en todas: `id uuid` (gen
 | `task_reminders` | `task_id`, `member_id`, hora |
 | `routines` | nombre, hora, días (máscara L–D), `owner` (miembro u hogar) |
 | `routine_tasks` | `routine_id`, `task_id`, orden |
-| `occurrences` | `task_id` o `routine_id`, `due_date`, `pinned_at` (fecha/hora fijada en calendario), estado, `postponed_to` |
+| `occurrences` | `task_id` o `routine_id`, `due_date`, `pinned_at` (fecha/hora fijada en calendario), estado, `postponed_to`. **Fases 1–2:** no existe todavía; la fecha se calcula al vuelo y `tasks` guarda `postponed_until` y `pinned_date`. Se materializa en la fase 3, cuando cada ocurrencia necesite responsable. |
 | `occurrence_assignees` | `occurrence_id`, `member_id` |
-| `completions` | `occurrence_id`, `completed_at`, `minutes`, `timed` (bool), `is_joint` |
+| `completions` | `task_id` (fases 1–2; `occurrence_id` desde la fase 3), `done_on`, `completed_at`, `minutes`, `timed` (bool), `is_joint`, `prev_postponed_until` / `prev_pinned_date` (para deshacer) |
 | `completion_members` | `completion_id`, `member_id` (las conjuntas tienen varias filas; la carga cuenta entera para cada una) |
 | `invites` (solo servidor) | `token_hash`, `expires_at`, `used_at` |
 
