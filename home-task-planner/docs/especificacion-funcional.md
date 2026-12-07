@@ -1,6 +1,6 @@
 # Especificación funcional — Hogarín (MVP)
 
-_Versión 0.1 · diciembre 2026 · basada en [benchmarking.md](benchmarking.md)._
+_Versión 0.2 · diciembre 2026 · basada en [benchmarking.md](benchmarking.md)._
 
 ## 1. Decisiones de producto
 
@@ -12,23 +12,24 @@ _Versión 0.1 · diciembre 2026 · basada en [benchmarking.md](benchmarking.md).
 | 4 | Esfuerzo | Intensidad 1–3 declarada; la carga se calcula con el tiempo medido (ver §4). |
 | 5 | Habitaciones | Obligatorias, con plantillas de tareas. |
 | 6 | Fuera del MVP | Compras, gastos, dinero, chat. |
-| 7 | Público | **Parejas** que conviven: hogar de 2 miembros. |
+| 7 | Público | **Parejas** que conviven (diseño pensado para 2), pero se pueden **añadir más personas** al hogar. |
 | 8 | Vencidas | Se marcan con días de retraso y se pueden aplazar; sin penalización. |
 | 9 | Avisos | Aviso diario por tarea, **hora configurable por tarea y por persona**, y **rutinas**. |
 | 10 | Ausencias | Vacaciones del hogar y ausencia individual. |
-| 11 | Cuentas | **Sin cuenta**; el hogar se comparte por invitación. |
+| 11 | Cuentas | **Sin cuenta**; el hogar se comparte por invitación. Código de recuperación + **copia de seguridad opcional**. |
 | 12 | Negocio | Gratis. |
-| + | Temporizador | Cronómetro por tarea para estadísticas y para ajustar la rotación. |
+| + | Temporizador | Cronómetro **opcional en todas las tareas** para estadísticas y para ajustar la rotación. |
+| + | Tareas conjuntas | La carga cuenta **entera para cada participante**. Su tiempo y estadísticas van en un apartado propio, **«Ambos»**. |
 | + | Sugerencias | Formulario inicial de preferencias y rutina diaria de cada persona, editable después. |
 
 ## 2. Conceptos
 
-- **Hogar**: nombre, máximo 2 miembros, estado (activo / vacaciones).
+- **Hogar**: nombre, miembros (2 o más), estado (activo / vacaciones), copia de seguridad (activada / no).
 - **Miembro**: nombre, color, dispositivo, preferencias, rutina diaria, ausencias.
 - **Habitación**: nombre, tipo (cocina, baño…) para plantillas.
 - **Tarea**: título, habitación, frecuencia (días), intensidad 1–3, modo (individual rotativa · individual fija · conjunta), hora de aviso por persona, duración estimada.
 - **Ocurrencia**: instancia de una tarea con fecha prevista, responsable(s) y estado (pendiente · hecha · aplazada).
-- **Registro**: ocurrencia completada: quién, cuándo, minutos (cronometrados o estimados).
+- **Registro**: ocurrencia completada: quién (una persona o varias si es conjunta), cuándo, minutos (cronometrados o estimados).
 - **Rutina**: lista ordenada de tareas con franja horaria, días de la semana y dueño (persona u hogar).
 
 ## 3. Historias de usuario y criterios de aceptación
@@ -38,13 +39,20 @@ _Versión 0.1 · diciembre 2026 · basada en [benchmarking.md](benchmarking.md).
 - El hogar se crea solo con nombre del hogar y nombre/color propio; no se pide email ni contraseña.
 - Se genera un **código de recuperación** que se muestra una vez y se puede consultar en Ajustes.
 
-**HU1.2** Como miembro, quiero invitar a mi pareja con un enlace o QR.
+**HU1.2** Como miembro, quiero invitar a mi pareja (u otras personas) con un enlace o QR.
 - La invitación es de un solo uso y caduca a las 48 h.
-- Con 2 miembros la opción de invitar se oculta.
-- Al aceptar, el segundo dispositivo sincroniza tareas, habitaciones y rutinas.
+- Se pueden añadir personas en cualquier momento (Hogar › Invitar); la experiencia está optimizada para 2.
+- Al aceptar, el nuevo dispositivo sincroniza tareas, habitaciones y rutinas, y la persona hace su formulario inicial.
+- Una persona nueva entra en la rotación con carga igual a la media del hogar, para no acaparar tareas al principio.
+- Se puede sacar a una persona del hogar; su historial se conserva en las estadísticas.
 
 **HU1.3** Como miembro que cambia de móvil, quiero recuperar el hogar.
-- Con el código de recuperación, o con una invitación de reingreso generada desde el móvil de la pareja.
+- Con el código de recuperación, o con una invitación de reingreso generada desde el móvil de otro miembro.
+
+**HU1.4** Como miembro, quiero activar una copia de seguridad opcional.
+- Desactivada por defecto; se activa en Hogar › Copia de seguridad.
+- Copia cifrada automática (diaria) en el almacenamiento en la nube del propio móvil, o exportación manual a archivo.
+- Restaurar desde la copia recupera hogar, tareas, rutinas, preferencias e historial.
 
 ### M2 · Formulario inicial y sugerencias
 **HU2.1** Como persona nueva, quiero responder un formulario corto para recibir un plan a mi medida.
@@ -69,7 +77,7 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 ### M4 · Tareas
 **HU4.1** Crear/editar tarea: título, habitación, frecuencia (diaria · semanal · cada X días · mensual), intensidad, modo y avisos.
-- Modo **individual rotativa** (por defecto), **individual fija** (siempre la misma persona) o **conjunta** (los dos a la vez).
+- Modo **individual rotativa** (por defecto), **individual fija** (siempre la misma persona) o **conjunta** (dos o más personas a la vez; con 2 miembros, «Ambos»).
 - Duración estimada inicial según intensidad (10 / 25 / 45 min) hasta tener mediciones.
 
 ### M5 · Planificación y vencidas
@@ -83,18 +91,21 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Cualquiera puede **reasignar** una ocurrencia o **hacer una tarea ajena**; la carga cuenta para quien la hizo.
 
 **HU6.2** Como pareja, queremos marcar tareas que hacemos juntos.
-- Una tarea conjunta aparece en el «Hoy» de los dos con ambos avatares.
-- Cualquiera puede iniciar el temporizador o completarla; se registra para los dos.
+- Una tarea conjunta aparece en el «Hoy» de los participantes con sus avatares.
+- Cualquiera puede iniciar el temporizador o completarla; se registra para todos los participantes.
+- La carga cuenta **entera para cada participante** (si limpian juntos 40 min, cada uno suma 40 min).
 - Una ocurrencia individual puede convertirse en conjunta al completarla («La hicimos juntos»).
 
 ### M7 · Temporizador
 **HU7.1** Como persona, quiero cronometrar una tarea para saber cuánto me lleva.
+- El temporizador está disponible en **todas las tareas y siempre es opcional**: la app no lo propone ni lo exige.
 - Iniciar desde la fila de la tarea o su detalle; pausar, reanudar, terminar.
 - Sigue contando con la app cerrada (notificación persistente con el tiempo).
 - Al terminar: marca la tarea como hecha y guarda los minutos; se pueden corregir antes de guardar.
 - Si se olvida, se puede introducir el tiempo a mano al completar.
 - Una medición > 3× la mediana de esa tarea se guarda pero no cuenta para la estimación.
 - Si se completa sin temporizador se usa la duración estimada.
+- En tareas conjuntas el tiempo se guarda en el apartado **«Ambos»**: tiene su propia media por tarea, separada de las medias individuales.
 
 ### M8 · Rutinas
 **HU8.1** Como persona, quiero agrupar tareas en rutinas para hacerlas seguidas.
@@ -115,8 +126,10 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - **Ausencia individual** (fechas): la persona sale de la rotación; sus tareas del hogar se reasignan a la pareja y sus rutinas personales se pausan. La carga se normaliza por días presentes.
 
 ### M11 · Estadísticas
-- Minutos por persona (semana / mes) y % del reparto.
-- Tiempo medio por tarea y por habitación; evolución.
+Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Juntos», agrupado por combinación de personas).
+- Minutos por persona (semana / mes) y % del reparto; la carga individual incluye las tareas conjuntas completas.
+- «Ambos»: minutos hechos juntos, tareas conjuntas más frecuentes, tiempo medio por tarea conjunta.
+- Tiempo medio por tarea y por habitación, separando individual y «Ambos»; evolución.
 - % de tareas a tiempo, racha del hogar.
 - Aviso «reparto desequilibrado» si la diferencia de carga supera el 15 % en 14 días.
 
@@ -127,19 +140,19 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 | Urgencia | `días desde la última vez / frecuencia_días` (0–100 %; > 100 % = vencida). Congelada en vacaciones. |
 | Próxima fecha | `fecha completada + frecuencia_días`. |
 | Estado de habitación | `100 % − media(min(urgencia, 100 %))` de sus tareas. |
-| Duración estimada | Mediana de las últimas 5 mediciones válidas; sin datos: 10 / 25 / 45 min según intensidad. |
-| Carga de un registro | `minutos × factor de intensidad` (1 → 1,0 · 2 → 1,25 · 3 → 1,5). Conjunta: cuenta completa para cada uno. |
+| Duración estimada | Mediana de las últimas 5 mediciones válidas de esa persona (o de «Ambos» si es conjunta); sin datos: 10 / 25 / 45 min según intensidad. |
+| Carga de un registro | `minutos × factor de intensidad` (1 → 1,0 · 2 → 1,25 · 3 → 1,5). Conjunta: cuenta **entera para cada participante**. |
 | Carga de una persona | Suma de cargas de los últimos 14 días ÷ días presentes × 14. |
 | Rotación | Se asigna a quien tenga menos carga y esté disponible. Si la diferencia es < 15 %, se prefiere a quien marcó «me gusta» (o a quien no marcó «prefiero evitar»); empate: quien la hizo hace más tiempo. |
 | Puntos mostrados | `round(carga / 10)`. |
 
 ## 5. Fuera de alcance (MVP)
 
-Lista de la compra, gastos, recompensas con dinero, chat, hogares de más de 2 miembros, cuentas infantiles, varios hogares por persona.
+Lista de la compra, gastos, recompensas con dinero, chat, cuentas infantiles, varios hogares por persona.
 
-## 6. Preguntas abiertas
+## 6. Decisiones cerradas en la v0.2
 
-1. En una tarea conjunta, ¿la carga cuenta completa para cada uno (propuesta actual) o se reparte?
-2. ¿El temporizador debe proponerse por defecto en tareas largas (intensidad 3) o ser siempre opcional?
-3. Sincronización sin cuenta: ¿basta con el código de recuperación o se ofrece copia de seguridad opcional?
-4. ¿Límite estricto de 2 miembros o dejar el modelo preparado para más (compañeros de piso) aunque la UI sea para parejas?
+1. Tareas conjuntas: carga entera para cada participante; tiempo y estadísticas en el apartado «Ambos».
+2. Temporizador: opcional en todas las tareas.
+3. Sin cuenta: código de recuperación + copia de seguridad opcional.
+4. Se pueden añadir personas; la experiencia está optimizada para parejas.

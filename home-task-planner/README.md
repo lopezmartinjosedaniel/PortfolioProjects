@@ -18,7 +18,7 @@ Punto de partida del proyecto: investigación de mercado, benchmarking y mock de
 | **Nueva tarea** | Habitación, frecuencia, intensidad, modo (rotativa · fija · conjunta), hora de aviso por persona. |
 | **Hogar** | Carga por persona en minutos, reparto, ausencias y vacaciones, invitación. |
 
-Público: **parejas** (hogar de 2). Sin cuenta, gratis. **Fuera del MVP:** compras, gastos, dinero, chat.
+Público: **parejas** (se pueden añadir más personas). Sin cuenta (copia de seguridad opcional), gratis. **Fuera del MVP:** compras, gastos, dinero, chat.
 
 ## Reglas y modelo de datos
 
