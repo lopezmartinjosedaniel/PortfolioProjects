@@ -4,26 +4,22 @@ Punto de partida del proyecto: investigación de mercado, benchmarking y mock de
 
 - **Mock design (lienzo interactivo):** https://claude.ai/artifact/VzacEtJSFp5pD5XSC8QKuZ
 - **Benchmarking completo:** [docs/benchmarking.md](docs/benchmarking.md)
+- **Especificación funcional:** [docs/especificacion-funcional.md](docs/especificacion-funcional.md)
 
 ## Alcance del MVP
 
 | Pantalla | Qué resuelve |
 |---|---|
-| **Hoy** | Lista única de lo que toca hoy + vencidas; marcar en un toque; filtro por persona; progreso y racha. |
-| **Habitaciones** | Estado (%) de cada estancia según la urgencia de sus tareas; plantillas al crear una habitación. |
-| **Nueva tarea** | Nombre, habitación, frecuencia (diaria / semanal / cada X días / mensual), rotación automática, esfuerzo en puntos. |
-| **Hogar** | Carga semanal por miembro, aviso de reparto equilibrado, invitaciones, recordatorios, modo vacaciones. |
+| **Bienvenida** | Formulario inicial de rutina diaria y preferencias → sugerencias de tareas, reparto y horas de aviso. |
+| **Hoy** | Vencidas + de hoy; marcar en un toque; tareas conjuntas; temporizador; rutina del momento. |
+| **Temporizador** | Cronómetro por tarea; alimenta estadísticas y la rotación por carga. |
+| **Rutinas** | Tareas agrupadas por franja horaria con un único aviso y modo «recorrer rutina». |
+| **Habitaciones** | Estado (%) de cada estancia según la urgencia de sus tareas; plantillas. |
+| **Nueva tarea** | Habitación, frecuencia, intensidad, modo (rotativa · fija · conjunta), hora de aviso por persona. |
+| **Hogar** | Carga por persona en minutos, reparto, ausencias y vacaciones, invitación. |
 
-**Fuera del MVP:** lista de la compra, gastos compartidos, recompensas con dinero, chat.
+Público: **parejas** (hogar de 2). Sin cuenta, gratis. **Fuera del MVP:** compras, gastos, dinero, chat.
 
-## Modelo de datos inicial (borrador)
+## Reglas y modelo de datos
 
-- `Hogar` (id, nombre, código de invitación)
-- `Miembro` (id, hogar, nombre, color)
-- `Habitación` (id, hogar, nombre)
-- `Tarea` (id, habitación, título, frecuencia_días, esfuerzo 1–3, rotación: bool, asignada_a, última_vez_hecha)
-- `Registro` (id, tarea, miembro, fecha, puntos)
-
-**Urgencia** = días desde `última_vez_hecha` / `frecuencia_días` (0–100 %; >100 % = vencida).
-**Estado de una habitación** = 100 % − media de la urgencia de sus tareas.
-**Rotación**: al completar, la tarea pasa al miembro con menos puntos en los últimos 7 días.
+Ver [especificación funcional](docs/especificacion-funcional.md), §2 y §4.
