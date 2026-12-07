@@ -1,0 +1,76 @@
+name: Hogarín · Android
+
+on:
+  push:
+    paths:
+      - 'home-task-planner/app/**'
+      - '.github/workflows/hogarin-android.yml'
+  pull_request:
+    paths:
+      - 'home-task-planner/app/**'
+      - '.github/workflows/hogarin-android.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: hogarin-android-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: home-task-planner/app
+
+jobs:
+  check:
+    name: Tipos, lint, formato y tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: home-task-planner/app/package-lock.json
+      - run: npm ci
+      - run: npm run check
+
+  apk:
+    name: Generar APK
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: home-task-planner/app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - name: Generar proyecto Android (prebuild)
+        run: npx expo prebuild --platform android --no-install
+      - name: Compilar APK
+        working-directory: home-task-planner/app/android
+        run: ./gradlew assembleRelease --no-daemon
+      - name: Renombrar APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk hogarin.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hogarin-apk
+          path: home-task-planner/app/hogarin.apk
+      - name: Publicar en la release «hogarin-latest»
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete hogarin-latest --yes --cleanup-tag || true
+          gh release create hogarin-latest hogarin.apk \
+            --target "${{ github.sha }}" \
+            --prerelease \
+            --title "Hogarín · último APK" \
+            --notes "APK de uso propio generado desde ${{ github.ref_name }} (${{ github.sha }}). Descárgalo en el móvil Android e instálalo."

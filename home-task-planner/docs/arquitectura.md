@@ -1,6 +1,6 @@
 # Arquitectura técnica — Hogarín
 
-_Versión 0.1 · diciembre 2026 · implementa la [especificación funcional](especificacion-funcional.md) v0.3._
+_Versión 0.2 · diciembre 2026 · implementa la [especificación funcional](especificacion-funcional.md) v0.3._
 
 ## 1. Decisiones
 
@@ -12,7 +12,7 @@ _Versión 0.1 · diciembre 2026 · implementa la [especificación funcional](esp
 | Datos en el móvil | **SQLite** (`expo-sqlite`) + **Drizzle ORM**. | Funciona sin conexión; las estadísticas son consultas SQL. |
 | Servidor | **Supabase** (Postgres, usuarios anónimos, RLS, Realtime). | Sin cuentas de usuario, SQL también en el servidor, plan gratuito suficiente para un hogar. |
 | Sincronización | Propia y sencilla: cola de cambios + «gana el último cambio». | 2–3 personas: los conflictos son raros. Se puede sustituir por PowerSync sin rehacer la app. |
-| Builds | **EAS Build** (perfil `preview` → APK) + **EAS Update** para enviar cambios sin reinstalar. | No hace falta Android Studio. |
+| Builds | **GitHub Actions** compila el APK (`expo prebuild` + Gradle) en cada push y lo publica en la release «hogarin-latest». **EAS Update** queda como opción futura para enviar cambios sin reinstalar. | Sin cuenta de Expo, sin ordenador ni Android Studio. |
 
 ## 2. Stack
 
@@ -29,7 +29,7 @@ _Versión 0.1 · diciembre 2026 · implementa la [especificación funcional](esp
 | Copia de seguridad | `expo-file-system` + selector de documentos de Android (Google Drive) y cifrado AES-GCM |
 | Gráficos | `react-native-gifted-charts` o `victory-native` |
 | Calidad | ESLint, Prettier, `tsc --noEmit`, Jest + `jest-expo` + React Native Testing Library |
-| CI | GitHub Actions: tipos, lint y tests en cada push |
+| CI | GitHub Actions (`.github/workflows/hogarin-android.yml`): tipos, lint, formato y tests en cada push; después, APK |
 
 ## 3. Arquitectura
 
@@ -143,11 +143,11 @@ home-task-planner/app/
 | **4 · Visión** | Calendario (semana y mes, planificación), estadísticas y «Ambos» | Historial y planificación |
 | **5 · Personalización** | Formulario inicial y sugerencias, ausencias y vacaciones, recuperación, copia de seguridad | MVP completo |
 
-Cada fase termina con un APK (o una actualización por EAS Update) que se prueba en el móvil.
+Cada fase termina con un APK que se descarga de la release «hogarin-latest» y se prueba en el móvil.
 
 ## 12. Qué hace falta para empezar
 
 - Un **móvil Android** con «Instalar apps desconocidas» permitido para el navegador o gestor de archivos.
-- Una **cuenta de Expo** (gratis), para EAS Build y EAS Update.
+- Nada más para las fases 0–2: el APK lo genera GitHub Actions. Una **cuenta de Expo** (gratis) solo si más adelante se usa EAS Update.
 - Un **proyecto de Supabase** (gratis), a partir de la fase 3. En el plan gratuito, un proyecto sin actividad durante varios días se pausa; con uso diario no ocurre.
-- Opcional: un ordenador con Node.js para ver cambios al instante con un _development build_. Sin ordenador, cada cambio se recibe por EAS Update.
+- Opcional: un ordenador con Node.js para ver cambios al instante con un _development build_. Sin ordenador, cada cambio llega como APK nuevo.

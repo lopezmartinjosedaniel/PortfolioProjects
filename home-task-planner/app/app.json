@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Hogarín",
+    "slug": "hogarin",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E3F1EA",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "app.hogarin"
+    },
+    "plugins": ["expo-router", "expo-status-bar"],
+    "scheme": "hogarin",
+    "platforms": ["android"]
+  }
+}
