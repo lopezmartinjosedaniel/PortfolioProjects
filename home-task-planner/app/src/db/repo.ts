@@ -1,6 +1,7 @@
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, isNull } from 'drizzle-orm';
 
 import { defaultMinutes } from '@/domain/schedule';
+import { estimateMinutes } from '@/domain/timer';
 import { roomTemplate, type Intensity, type RoomType } from '@/domain/templates';
 import type { ISODate } from '@/domain/dates';
 import { newId } from '@/lib/id';
@@ -182,11 +183,37 @@ export function updateTask(db: Db, taskId: string, patch: TaskPatch, now: Date) 
     if (patch.frequencyDays < 1) throw new RangeError('La frecuencia mínima es 1 día');
     values.frequencyDays = patch.frequencyDays;
   }
-  if (patch.intensity !== undefined) {
-    values.intensity = patch.intensity;
-    values.estMinutes = defaultMinutes(patch.intensity);
-  }
+  if (patch.intensity !== undefined) values.intensity = patch.intensity;
   db.update(tasks).set(values).where(eq(tasks.id, taskId)).run();
+  if (patch.intensity !== undefined) refreshEstimate(db, taskId);
+}
+
+/**
+ * Recalcula la duración estimada con las mediciones (temporizador o tiempo a mano).
+ * Las tareas hechas en conjunto no cuentan: van al apartado «Ambos» (fase 3).
+ */
+export function refreshEstimate(db: Db, taskId: string) {
+  const task = db.select().from(tasks).where(eq(tasks.id, taskId)).get();
+  if (!task) return;
+  const measured = db
+    .select({ minutes: completions.minutes })
+    .from(completions)
+    .where(
+      and(
+        eq(completions.taskId, taskId),
+        eq(completions.timed, true),
+        eq(completions.isJoint, false),
+        isNull(completions.deletedAt),
+      ),
+    )
+    .orderBy(desc(completions.completedAt))
+    .limit(50)
+    .all()
+    .map((r) => r.minutes);
+  const est = estimateMinutes(measured, task.intensity as Intensity);
+  if (est !== task.estMinutes) {
+    db.update(tasks).set({ estMinutes: est }).where(eq(tasks.id, taskId)).run();
+  }
 }
 
 export function deleteTask(db: Db, taskId: string, now: Date) {
@@ -214,6 +241,7 @@ type CompleteInput = {
   memberId: string;
   today: ISODate;
   now: Date;
+  /** Minutos reales (temporizador o a mano). Sin ellos se guarda la duración estimada. */
   minutes?: number;
 };
 
@@ -221,6 +249,9 @@ type CompleteInput = {
 export function completeTask(db: Db, input: CompleteInput): string {
   const task = db.select().from(tasks).where(eq(tasks.id, input.taskId)).get();
   if (!task || task.deletedAt) throw new Error('La tarea no existe');
+  if (input.minutes !== undefined && !(input.minutes >= 1 && input.minutes <= 24 * 60)) {
+    throw new RangeError('Los minutos deben estar entre 1 y 1440');
+  }
   const id = newId();
   const iso = input.now.toISOString();
   db.transaction((tx) => {
@@ -232,6 +263,7 @@ export function completeTask(db: Db, input: CompleteInput): string {
         doneOn: input.today,
         completedAt: iso,
         minutes: input.minutes ?? task.estMinutes,
+        timed: input.minutes !== undefined,
         prevPostponedUntil: task.postponedUntil,
         prevPinnedDate: task.pinnedDate,
         ...stamp(input.now),
@@ -243,6 +275,7 @@ export function completeTask(db: Db, input: CompleteInput): string {
       .where(eq(tasks.id, task.id))
       .run();
   });
+  if (input.minutes !== undefined) refreshEstimate(db, task.id);
   return id;
 }
 
@@ -261,4 +294,5 @@ export function undoCompletion(db: Db, completionId: string, now: Date) {
       .where(eq(tasks.id, c.taskId))
       .run();
   });
+  if (c.timed) refreshEstimate(db, c.taskId);
 }

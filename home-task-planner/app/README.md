@@ -14,7 +14,7 @@ App de planificación de tareas del hogar para parejas. Ver la [especificación]
 | ------------------- | --------------------------------------------------------------------------------------------------- |
 | 0 · Base            | Hecha                                                                                               |
 | 1 · Uso en un móvil | Hecha: bienvenida, habitaciones con plantillas, tareas, Hoy con urgencia, hecha / deshacer, aplazar |
-| 2 · Hábitos         | Pendiente: avisos, rutinas, temporizador                                                            |
+| 2 · Hábitos         | Hecha: avisos por tarea y hora por defecto, rutinas con modo recorrer, temporizador con notificación |
 
 Los datos se guardan en SQLite en el móvil (`hogarin.db`). Desinstalar la app los borra hasta que llegue la sincronización (fase 3).
 
@@ -38,8 +38,9 @@ Instalar librerías siempre con `npx expo install <paquete>` para obtener versio
 src/
 ├── app/        # pantallas (Expo Router): index = Hoy, calendario, rutinas, habitaciones, hogar
 ├── db/         # esquema Drizzle, migraciones SQL, repositorio, consultas y hooks
-├── domain/     # reglas de negocio puras y testeadas (fechas, urgencia, plantillas…)
-├── lib/        # utilidades (ids, fecha de hoy)
+├── domain/     # reglas de negocio puras y testeadas (fechas, urgencia, avisos, temporizador…)
+├── lib/        # utilidades (ids, fecha de hoy, reloj, iniciar temporizador)
+├── notifications/ # canales, avisos programados, notificación del temporizador y acciones
 ├── test/       # base de datos SQLite en memoria para los tests
 └── ui/         # tema y componentes compartidos
 ```

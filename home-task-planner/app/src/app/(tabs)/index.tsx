@@ -9,11 +9,13 @@ import { useMe, useTaskViews } from '@/db/hooks';
 import { completeTask, postponeTask, setPostponedUntil, undoCompletion } from '@/db/repo';
 import { todayLists, type TaskView } from '@/db/views';
 import { formatLongDate, formatRelativeDay, type ISODate } from '@/domain/dates';
+import { beginTimer } from '@/lib/timerActions';
 import { useToday } from '@/lib/useToday';
 import { Card, EmptyState, ProgressBar, SectionTitle } from '@/ui/components';
 import { PostponeSheet } from '@/ui/PostponeSheet';
 import { Snackbar } from '@/ui/Snackbar';
 import { TaskRow } from '@/ui/TaskRow';
+import { TimerBanner } from '@/ui/TimerBanner';
 import { colors, spacing } from '@/ui/theme';
 
 type Undo = { message: string; run: () => void };
@@ -74,6 +76,7 @@ export default function HoyScreen() {
       task={t}
       onToggle={() => toggle(t)}
       onPostpone={() => setPostponing(t)}
+      onTimer={me ? () => beginTimer(t.id, me.id) : undefined}
       onOpen={() => open(t)}
     />
   );
@@ -87,6 +90,8 @@ export default function HoyScreen() {
             Hoy
           </Text>
         </View>
+
+        <TimerBanner views={views} />
 
         {total > 0 && (
           <Card style={{ gap: spacing.sm, paddingVertical: spacing.md }}>

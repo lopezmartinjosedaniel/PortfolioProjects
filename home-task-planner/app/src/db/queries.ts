@@ -2,7 +2,15 @@ import { and, asc, eq, isNull, max } from 'drizzle-orm';
 
 import type { ISODate } from '@/domain/dates';
 
-import { completions, rooms, tasks } from './schema';
+import {
+  activeTimer,
+  completions,
+  rooms,
+  routines,
+  routineTasks,
+  taskReminders,
+  tasks,
+} from './schema';
 import type { Db } from './types';
 
 /** Consultas que la UI observa con `useLiveQuery`. */
@@ -28,3 +36,24 @@ export const doneOnQuery = (db: Db, day: ISODate) =>
     .select({ id: completions.id, taskId: completions.taskId })
     .from(completions)
     .where(and(eq(completions.doneOn, day), isNull(completions.deletedAt)));
+
+export const remindersQuery = (db: Db) =>
+  db.select().from(taskReminders).where(isNull(taskReminders.deletedAt));
+
+export const routinesQuery = (db: Db) =>
+  db
+    .select()
+    .from(routines)
+    .where(isNull(routines.deletedAt))
+    .orderBy(asc(routines.timeMinutes), asc(routines.name));
+
+/** Tareas de las rutinas (sin las tareas borradas), en orden. */
+export const routineTasksQuery = (db: Db) =>
+  db
+    .select({ routineId: routineTasks.routineId, taskId: routineTasks.taskId })
+    .from(routineTasks)
+    .innerJoin(tasks, eq(tasks.id, routineTasks.taskId))
+    .where(and(isNull(routineTasks.deletedAt), isNull(tasks.deletedAt)))
+    .orderBy(asc(routineTasks.routineId), asc(routineTasks.position));
+
+export const activeTimerQuery = (db: Db) => db.select().from(activeTimer).limit(1);

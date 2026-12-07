@@ -31,8 +31,15 @@ describe('TaskRow', () => {
     const onToggle = jest.fn();
     const onPostpone = jest.fn();
     const onOpen = jest.fn();
+    const onTimer = jest.fn();
     await render(
-      <TaskRow task={task} onToggle={onToggle} onPostpone={onPostpone} onOpen={onOpen} />,
+      <TaskRow
+        task={task}
+        onToggle={onToggle}
+        onPostpone={onPostpone}
+        onTimer={onTimer}
+        onOpen={onOpen}
+      />,
     );
 
     await fireEvent.press(
@@ -40,16 +47,24 @@ describe('TaskRow', () => {
     );
     await fireEvent.press(screen.getByRole('button', { name: 'Aplazar Limpiar el baño' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Editar Limpiar el baño' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Cronometrar Limpiar el baño' }));
 
     expect(onToggle).toHaveBeenCalledTimes(1);
     expect(onPostpone).toHaveBeenCalledTimes(1);
     expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onTimer).toHaveBeenCalledTimes(1);
   });
 
-  it('una tarea hecha hoy no se puede aplazar', async () => {
+  it('una tarea hecha hoy no se puede aplazar ni cronometrar', async () => {
     await render(
-      <TaskRow task={{ ...task, doneTodayId: 'c1' }} onToggle={jest.fn()} onPostpone={jest.fn()} />,
+      <TaskRow
+        task={{ ...task, doneTodayId: 'c1' }}
+        onToggle={jest.fn()}
+        onPostpone={jest.fn()}
+        onTimer={jest.fn()}
+      />,
     );
+    expect(screen.queryByRole('button', { name: 'Cronometrar Limpiar el baño' })).toBeNull();
     expect(screen.getByRole('checkbox', { name: 'Deshacer: Limpiar el baño' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Aplazar Limpiar el baño' })).toBeNull();
   });

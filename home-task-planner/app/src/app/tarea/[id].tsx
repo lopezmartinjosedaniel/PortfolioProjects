@@ -1,14 +1,21 @@
 import { eq } from 'drizzle-orm';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
-import { useRooms, useTaskViews } from '@/db/hooks';
-import { deleteTask, updateTask } from '@/db/repo';
+import { setTaskReminder } from '@/db/habitsRepo';
+import { useMe, useReminders, useRooms, useRoutineViews, useTaskViews } from '@/db/hooks';
+import { completeTask, deleteTask, updateTask } from '@/db/repo';
 import { tasks } from '@/db/schema';
-import { formatRelativeDay } from '@/domain/dates';
+import { formatRelativeDay, toISODate } from '@/domain/dates';
+import { formatTime } from '@/domain/time';
+import { beginTimer } from '@/lib/timerActions';
 import { useToday } from '@/lib/useToday';
-import { Button } from '@/ui/components';
+import { ensureNotificationPermission } from '@/notifications/setup';
+import { Button, Card, FieldLabel } from '@/ui/components';
+import { MinutesSheet } from '@/ui/MinutesSheet';
+import { pickTime } from '@/ui/pickTime';
 import { TaskForm } from '@/ui/TaskForm';
 import { colors, spacing } from '@/ui/theme';
 
@@ -17,9 +24,42 @@ export default function EditarTarea() {
   const today = useToday();
   const rooms = useRooms();
   const { views } = useTaskViews(today);
+  const routines = useRoutineViews(today, views);
+  const reminders = useReminders();
+  const me = useMe();
+  const [manual, setManual] = useState(false);
   const view = views.find((v) => v.id === id);
   const row = db.select().from(tasks).where(eq(tasks.id, id)).get();
   if (!row || row.deletedAt || rooms.length === 0) return null;
+
+  const own = me ? reminders.find((r) => r.taskId === row.id && r.memberId === me.id) : undefined;
+  const routine = routines.find(
+    (r) => r.enabled && r.timeMinutes !== null && r.tasks.some((t) => t.id === row.id),
+  );
+  let reminderText = 'Sin aviso. Elige una hora o define una hora por defecto en Hogar.';
+  if (own) reminderText = `Cada día que toque, a las ${formatTime(own.timeMinutes)}.`;
+  else if (me?.defaultReminderMinutes != null) {
+    reminderText = `A tu hora por defecto: ${formatTime(me.defaultReminderMinutes)}.`;
+  }
+  if (routine) {
+    reminderText = `Los días de «${routine.name}» avisa la rutina a las ${formatTime(routine.timeMinutes!)}. ${own ? `Los demás días, a las ${formatTime(own.timeMinutes)}.` : ''}`;
+  }
+
+  const chooseTime = () => {
+    if (!me) return;
+    pickTime(own?.timeMinutes ?? me.defaultReminderMinutes ?? 9 * 60, (minutes) => {
+      setTaskReminder(db, { taskId: row.id, memberId: me.id, minutes, now: new Date() });
+      ensureNotificationPermission().catch(() => undefined);
+    });
+  };
+
+  const saveManual = (minutes: number) => {
+    if (!me) return;
+    const now = new Date();
+    completeTask(db, { taskId: row.id, memberId: me.id, today: toISODate(now), now, minutes });
+    setManual(false);
+    router.back();
+  };
 
   const remove = () =>
     Alert.alert('Eliminar tarea', `¿Eliminar «${row.title}»? Su historial se conserva.`, [
@@ -58,7 +98,62 @@ export default function EditarTarea() {
               {`Próxima: ${formatRelativeDay(view.due, today)}.`}
             </Text>
           )}
+          <Card style={{ gap: spacing.sm }}>
+            <FieldLabel>Aviso diario</FieldLabel>
+            <Text style={{ fontSize: 14, color: colors.ink }}>{reminderText}</Text>
+            <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+              <Button
+                label={own ? 'Cambiar hora' : 'Elegir hora'}
+                variant="secondary"
+                style={{ flex: 1 }}
+                onPress={chooseTime}
+              />
+              {own && me && (
+                <Button
+                  label="Quitar"
+                  variant="secondary"
+                  style={{ flex: 1 }}
+                  onPress={() =>
+                    setTaskReminder(db, {
+                      taskId: row.id,
+                      memberId: me.id,
+                      minutes: null,
+                      now: new Date(),
+                    })
+                  }
+                />
+              )}
+            </View>
+          </Card>
+          <Card style={{ gap: spacing.sm }}>
+            <FieldLabel>Tiempo</FieldLabel>
+            <Text style={{ fontSize: 14, color: colors.ink }}>
+              Estimado ~{row.estMinutes} min. Se ajusta con lo que midas.
+            </Text>
+            <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+              <Button
+                label="Cronometrar"
+                variant="secondary"
+                style={{ flex: 1 }}
+                onPress={() => me && beginTimer(row.id, me.id)}
+              />
+              <Button
+                label="Hecha, con tiempo…"
+                variant="secondary"
+                style={{ flex: 1 }}
+                onPress={() => setManual(true)}
+              />
+            </View>
+          </Card>
           <Button label="Eliminar tarea" variant="danger" onPress={remove} />
+          <MinutesSheet
+            title={manual ? row.title : null}
+            kicker="Marcar hecha · ¿cuánto ha llevado?"
+            initial={row.estMinutes}
+            saveLabel="Guardar y marcar hecha"
+            onSave={saveManual}
+            onClose={() => setManual(false)}
+          />
         </View>
       }
     />

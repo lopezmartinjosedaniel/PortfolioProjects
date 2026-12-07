@@ -22,6 +22,8 @@ export const members = sqliteTable('members', {
   name: text('name').notNull(),
   color: text('color').notNull(),
   isMe: integer('is_me', { mode: 'boolean' }).notNull().default(false),
+  /** Hora de aviso por defecto (minutos desde las 00:00); null = solo avisos con hora propia. */
+  defaultReminderMinutes: integer('default_reminder_minutes'),
   ...syncColumns,
 });
 
@@ -91,4 +93,77 @@ export const completionMembers = sqliteTable(
   (t) => [primaryKey({ columns: [t.completionId, t.memberId] })],
 );
 
-export const schema = { households, members, rooms, tasks, completions, completionMembers };
+/** Hora de aviso de una tarea para una persona (una como máximo). */
+export const taskReminders = sqliteTable('task_reminders', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  taskId: text('task_id')
+    .notNull()
+    .references(() => tasks.id),
+  memberId: text('member_id')
+    .notNull()
+    .references(() => members.id),
+  timeMinutes: integer('time_minutes').notNull(),
+  ...syncColumns,
+});
+
+export const routines = sqliteTable('routines', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  name: text('name').notNull(),
+  /** Hora del aviso (minutos desde las 00:00); null = sin aviso. */
+  timeMinutes: integer('time_minutes'),
+  /** Días de la semana: lunes = bit 0 … domingo = bit 6. */
+  daysMask: integer('days_mask').notNull(),
+  /** Dueño: un miembro, o null si es de todo el hogar. */
+  ownerMemberId: text('owner_member_id'),
+  enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+  ...syncColumns,
+});
+
+export const routineTasks = sqliteTable('routine_tasks', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  routineId: text('routine_id')
+    .notNull()
+    .references(() => routines.id),
+  taskId: text('task_id')
+    .notNull()
+    .references(() => tasks.id),
+  position: integer('position').notNull(),
+  ...syncColumns,
+});
+
+/**
+ * Temporizador en marcha en este móvil (como mucho uno). Solo local: no se sincroniza.
+ * Se guardan instantes, no un contador, para que el tiempo sea correcto aunque se cierre la app.
+ */
+export const activeTimer = sqliteTable('active_timer', {
+  id: text('id').primaryKey(),
+  memberId: text('member_id').notNull(),
+  taskId: text('task_id').notNull(),
+  /** Rutina que se está recorriendo, si se inició desde el modo rutina. */
+  routineId: text('routine_id'),
+  startedAt: integer('started_at').notNull(),
+  pausedAt: integer('paused_at'),
+  pausedMs: integer('paused_ms').notNull().default(0),
+});
+
+export const schema = {
+  households,
+  members,
+  rooms,
+  tasks,
+  completions,
+  completionMembers,
+  taskReminders,
+  routines,
+  routineTasks,
+  activeTimer,
+};

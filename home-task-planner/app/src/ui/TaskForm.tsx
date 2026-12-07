@@ -105,7 +105,7 @@ export function TaskForm({ initial, rooms, submitLabel, onSubmit, extra }: Props
             ))}
           </View>
           <Text style={styles.hint}>
-            Sirve para estimar el tiempo hasta que uses el temporizador (fase 2).
+            Sirve para estimar el tiempo hasta que lo midas con el temporizador.
           </Text>
         </View>
         {extra}

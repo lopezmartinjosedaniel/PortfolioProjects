@@ -11,6 +11,7 @@ type Props = {
   task: TaskView;
   onToggle: () => void;
   onPostpone?: () => void;
+  onTimer?: () => void;
   onOpen?: () => void;
 };
 
@@ -23,7 +24,7 @@ export function taskMeta(task: TaskView): string {
   return `${task.roomName} · ${frequencyLabel(task.frequencyDays)} · ~${task.estMinutes} min`;
 }
 
-export function TaskRow({ task, onToggle, onPostpone, onOpen }: Props) {
+export function TaskRow({ task, onToggle, onPostpone, onTimer, onOpen }: Props) {
   const done = task.doneTodayId !== null;
   const overdue = !done && task.status === 'overdue';
   return (
@@ -57,6 +58,13 @@ export function TaskRow({ task, onToggle, onPostpone, onOpen }: Props) {
           />
         )}
       </Pressable>
+      {onTimer && !done && (
+        <IconButton
+          icon="stopwatch-outline"
+          label={`Cronometrar ${task.title}`}
+          onPress={onTimer}
+        />
+      )}
       {onPostpone && !done && (
         <IconButton icon="calendar-outline" label={`Aplazar ${task.title}`} onPress={onPostpone} />
       )}

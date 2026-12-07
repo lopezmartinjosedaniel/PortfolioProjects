@@ -1,0 +1,89 @@
+import * as Notifications from 'expo-notifications';
+
+import type { PlannedReminder } from '@/domain/reminders';
+import { formatClock } from '@/domain/timer';
+
+import {
+  CATEGORY_ROUTINE,
+  CATEGORY_TASK,
+  CHANNEL_REMINDERS,
+  CHANNEL_TIMER,
+  setupNotifications,
+  TIMER_NOTIFICATION_ID,
+  type NotificationData,
+} from './setup';
+
+/**
+ * Sustituye los avisos programados por los del plan.
+ * Se llama al abrir la app y cada vez que cambian tareas, avisos o rutinas.
+ */
+export async function replaceScheduledReminders(plan: PlannedReminder[]): Promise<void> {
+  await setupNotifications();
+  await Notifications.cancelAllScheduledNotificationsAsync();
+  for (const r of plan) {
+    const data: NotificationData =
+      r.kind === 'task'
+        ? { kind: 'task', taskId: r.targetId }
+        : { kind: 'routine', routineId: r.targetId };
+    await Notifications.scheduleNotificationAsync({
+      identifier: r.id,
+      content: {
+        title: r.title,
+        body: r.body,
+        data,
+        categoryIdentifier: r.kind === 'task' ? CATEGORY_TASK : CATEGORY_ROUTINE,
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: r.at,
+        channelId: CHANNEL_REMINDERS,
+      },
+    });
+  }
+}
+
+export async function scheduledReminderCount(): Promise<number> {
+  return (await Notifications.getAllScheduledNotificationsAsync()).length;
+}
+
+/** Aviso de prueba dentro de unos segundos, para comprobar permisos y batería. */
+export async function sendTestReminder(seconds = 5): Promise<void> {
+  await setupNotifications();
+  await Notifications.scheduleNotificationAsync({
+    content: { title: 'Aviso de prueba', body: 'Así te avisará Hogarín de tus tareas.' },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+      seconds,
+      channelId: CHANNEL_REMINDERS,
+    },
+  });
+}
+
+/** Notificación fija mientras hay un temporizador en marcha o en pausa. */
+export async function showTimerNotification(input: {
+  taskTitle: string;
+  paused: boolean;
+  elapsedMs: number;
+  startedAt: Date;
+}): Promise<void> {
+  await setupNotifications();
+  const since = input.startedAt.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  const data: NotificationData = { kind: 'timer' };
+  await Notifications.scheduleNotificationAsync({
+    identifier: TIMER_NOTIFICATION_ID,
+    content: {
+      title: input.paused ? `En pausa · ${input.taskTitle}` : `Cronometrando · ${input.taskTitle}`,
+      body: input.paused
+        ? `Llevas ${formatClock(input.elapsedMs)}. Toca para reanudar o terminar.`
+        : `Empezaste a las ${since}. Toca para ver el tiempo o terminar.`,
+      data,
+      sticky: true,
+      autoDismiss: false,
+    },
+    trigger: { channelId: CHANNEL_TIMER },
+  });
+}
+
+export async function hideTimerNotification(): Promise<void> {
+  await Notifications.dismissNotificationAsync(TIMER_NOTIFICATION_ID);
+}

@@ -1,6 +1,6 @@
 # Arquitectura técnica — Hogarín
 
-_Versión 0.2 · diciembre 2026 · implementa la [especificación funcional](especificacion-funcional.md) v0.3._
+_Versión 0.3 · diciembre 2026 · implementa la [especificación funcional](especificacion-funcional.md) v0.3._
 
 ## 1. Decisiones
 
@@ -21,8 +21,7 @@ _Versión 0.2 · diciembre 2026 · implementa la [especificación funcional](esp
 | Navegación | Expo Router (pestañas Hoy · Calendario · Rutinas · Habitaciones · Hogar) |
 | Base de datos local | `expo-sqlite` + `drizzle-orm` (consultas reactivas con `useLiveQuery`) + migraciones de Drizzle |
 | Servidor | `@supabase/supabase-js` (auth anónima, RPC, Realtime) |
-| Avisos | `expo-notifications` (avisos locales programados) |
-| Temporizador en segundo plano | Servicio en primer plano de Android con notificación persistente (p. ej. `notifee`; a validar en la fase 2) |
+| Avisos y temporizador | `expo-notifications`: avisos locales programados y notificación fija del temporizador |
 | Tareas en segundo plano | `expo-background-task` (reprogramar avisos, copia de seguridad) |
 | Invitación | `expo-linking` (enlace), `react-native-qrcode-svg` (mostrar QR), `expo-camera` (leer QR) |
 | Secretos en el móvil | `expo-secure-store` (código de recuperación, claves) |
@@ -63,20 +62,21 @@ Mismas tablas en SQLite y en Postgres. Columnas comunes en todas: `id uuid` (gen
 | Tabla | Campos principales |
 |---|---|
 | `households` | nombre, `vacation_from`, `vacation_to` |
-| `members` | `user_id` (usuario anónimo de Supabase), nombre, color, `recovery_hash`, `removed_at` |
+| `members` | `user_id` (usuario anónimo de Supabase), nombre, color, `default_reminder_minutes` (hora de aviso por defecto), `recovery_hash`, `removed_at` |
 | `member_profiles` | hora de levantarse y acostarse, días y horario fuera de casa, nivel de exigencia |
 | `member_task_prefs` | `member_id`, tipo de tarea, preferencia (gusta · igual · evitar) |
 | `absences` | `member_id`, desde, hasta |
 | `rooms` | nombre, tipo, orden |
 | `tasks` | `room_id`, título, `frequency_days`, `intensity` (1–3), `mode` (rotating · fixed · joint), `fixed_member_id`, `est_minutes` |
-| `task_reminders` | `task_id`, `member_id`, hora |
-| `routines` | nombre, hora, días (máscara L–D), `owner` (miembro u hogar) |
-| `routine_tasks` | `routine_id`, `task_id`, orden |
+| `task_reminders` | `task_id`, `member_id`, `time_minutes` (una hora por tarea y persona) |
+| `routines` | nombre, `time_minutes` (null = sin aviso), `days_mask` (lunes = bit 0), `owner_member_id` (null = hogar), `enabled` |
+| `routine_tasks` | `routine_id`, `task_id`, `position` |
 | `occurrences` | `task_id` o `routine_id`, `due_date`, `pinned_at` (fecha/hora fijada en calendario), estado, `postponed_to`. **Fases 1–2:** no existe todavía; la fecha se calcula al vuelo y `tasks` guarda `postponed_until` y `pinned_date`. Se materializa en la fase 3, cuando cada ocurrencia necesite responsable. |
 | `occurrence_assignees` | `occurrence_id`, `member_id` |
-| `completions` | `task_id` (fases 1–2; `occurrence_id` desde la fase 3), `done_on`, `completed_at`, `minutes`, `timed` (bool), `is_joint`, `prev_postponed_until` / `prev_pinned_date` (para deshacer) |
+| `completions` | `task_id` (fases 1–2; `occurrence_id` desde la fase 3), `done_on`, `completed_at`, `minutes`, `timed` (minutos medidos con temporizador o escritos a mano), `is_joint`, `prev_postponed_until` / `prev_pinned_date` (para deshacer) |
 | `completion_members` | `completion_id`, `member_id` (las conjuntas tienen varias filas; la carga cuenta entera para cada una) |
 | `invites` (solo servidor) | `token_hash`, `expires_at`, `used_at` |
+| `active_timer` (solo móvil) | `task_id`, `routine_id`, `started_at`, `paused_at`, `paused_ms`. No se sincroniza ni lleva columnas de sincronización. |
 
 Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL sobre `completions` + `completion_members`** en el propio móvil.
 
@@ -98,15 +98,18 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 
 ## 7. Avisos (Android)
 
-- **Ventana deslizante**: se programan solo los avisos de las próximas 48 h y se recalculan al abrir la app, tras cada sincronización y una vez al día en segundo plano.
+- **Ventana deslizante**: se programan los avisos de los **próximos 7 días** (máx. 60), suponiendo que nada se completa, y se recalculan cada vez que cambian tareas, avisos o rutinas, al abrir la app y al cambiar de día (`src/domain/reminders.ts`, `src/notifications/`). Con 7 días no hace falta tarea en segundo plano mientras se abra la app al menos una vez por semana; tras la sincronización (fase 3) se añadirá `expo-background-task` para recalcular cuando el otro miembro cambie algo.
+- **Hora de cada aviso**: la propia de la tarea para esa persona; si no tiene, la hora por defecto de la persona (Hogar › Avisos); si tampoco, no avisa. Las vencidas repiten un aviso al día.
 - Las tareas dentro de una rutina usan el aviso de la rutina; se respetan las horas de sueño y fuera de casa salvo hora fijada a mano.
-- Acciones en la notificación: «Hecha», «Aplazar», «Iniciar temporizador».
-- Permisos: notificaciones (Android 13+) y alarmas exactas. Algunos fabricantes (Xiaomi, Huawei, Samsung) cierran apps en segundo plano: la app guiará para quitarla de la optimización de batería.
+- Acciones en la notificación: «Hecha», «Aplazar a mañana», «Temporizador» (rutinas: «Empezar rutina»). Las acciones abren la app y se aplican al llegar, porque con la app cerrada del todo Android no entrega la respuesta a JavaScript.
+- Permisos: notificaciones (Android 13+) y alarmas exactas (`SCHEDULE_EXACT_ALARM`, se concede desde Hogar; sin él los avisos pueden llegar unos minutos tarde). Algunos fabricantes (Xiaomi, Huawei, Samsung) cierran apps en segundo plano: la app guiará para quitarla de la optimización de batería.
 
 ## 8. Temporizador
 
 - Se guarda la **hora de inicio** (y las pausas) en SQLite, no un contador: el tiempo es correcto aunque Android cierre la app.
-- Mientras corre, un **servicio en primer plano** muestra una notificación persistente con el cronómetro y botones Pausar / Terminar.
+- Mientras corre o está en pausa se muestra una **notificación fija** que abre el temporizador (desde Android 14 se puede deslizar; el temporizador sigue contando igual). **Decisión de la fase 2:** no se usa un servicio en primer plano (`notifee`): como el tiempo se calcula desde los instantes guardados, no hace falta mantener la app viva, y se evita un permiso y una librería más. La contrapartida es que la notificación no muestra un cronómetro que avanza, sino la hora de inicio.
+- Al terminar se confirman o corrigen los minutos; también se pueden escribir a mano al completar. La duración estimada de la tarea se recalcula con la mediana de las 5 últimas mediciones válidas (`src/domain/timer.ts`).
+- **Modo rutina**: recorre las tareas pendientes en orden; cada «Hecha · siguiente» guarda el tiempo y arranca el temporizador de la siguiente. Si se cierra la app, retoma en la tarea que se estaba cronometrando.
 
 ## 9. Copia de seguridad
 
@@ -123,8 +126,7 @@ home-task-planner/app/
 │   ├── domain/          # reglas puras: urgencia, rotación, carga, previsión
 │   ├── db/              # esquema Drizzle, migraciones, repositorios
 │   ├── sync/            # outbox, push, pull, realtime
-│   ├── notifications/   # planificador de avisos
-│   ├── timer/           # servicio del temporizador
+│   ├── notifications/   # avisos programados, notificación del temporizador y acciones
 │   └── ui/              # componentes y tema (colores del mock)
 ├── supabase/
 │   ├── migrations/      # SQL: tablas, RLS, funciones RPC

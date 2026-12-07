@@ -2,12 +2,14 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import '@/db/client';
+import { NotificationBridge } from '@/notifications/NotificationBridge';
 import { colors } from '@/ui/theme';
 
 export default function RootLayout() {
   return (
     <>
       <StatusBar style="dark" />
+      <NotificationBridge />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: colors.background },
@@ -31,6 +33,19 @@ export default function RootLayout() {
           options={{ title: 'Nueva habitación', presentation: 'modal' }}
         />
         <Stack.Screen name="habitacion/[id]" options={{ title: 'Habitación' }} />
+        <Stack.Screen
+          name="temporizador"
+          options={{ title: 'Temporizador', presentation: 'modal' }}
+        />
+        <Stack.Screen
+          name="rutina/nueva"
+          options={{ title: 'Nueva rutina', presentation: 'modal' }}
+        />
+        <Stack.Screen
+          name="rutina/[id]"
+          options={{ title: 'Editar rutina', presentation: 'modal' }}
+        />
+        <Stack.Screen name="rutina/recorrer" options={{ title: 'Rutina' }} />
       </Stack>
     </>
   );

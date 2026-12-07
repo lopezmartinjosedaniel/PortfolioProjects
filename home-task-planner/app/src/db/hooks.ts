@@ -5,9 +5,18 @@ import { useMemo } from 'react';
 import type { ISODate } from '@/domain/dates';
 
 import { db } from './client';
-import { doneOnQuery, lastDoneQuery, roomsQuery, tasksQuery } from './queries';
+import {
+  activeTimerQuery,
+  doneOnQuery,
+  lastDoneQuery,
+  remindersQuery,
+  roomsQuery,
+  routinesQuery,
+  routineTasksQuery,
+  tasksQuery,
+} from './queries';
 import { households, members } from './schema';
-import { buildRoomViews, buildTaskViews } from './views';
+import { buildRoomViews, buildRoutineViews, buildTaskViews, type TaskView } from './views';
 
 // useLiveQuery solo acepta el tipo de consulta de expo-sqlite; nuestras consultas son equivalentes.
 type Live = Parameters<typeof useLiveQuery>[0];
@@ -49,4 +58,35 @@ export function useTaskViews(today: ISODate) {
     });
     return { views, rooms, roomViews: buildRoomViews(rooms, views) };
   }, [taskRows, rooms, lastDone, doneToday, today]);
+}
+
+type Rows<Q extends (...args: never[]) => { all: () => unknown }> = ReturnType<
+  ReturnType<Q>['all']
+>;
+
+export function useReminders() {
+  const { data } = useLiveQuery(live(remindersQuery(db)));
+  return (data ?? []) as unknown as Rows<typeof remindersQuery>;
+}
+
+/** Rutinas con sus tareas y su estado para `today`. */
+export function useRoutineViews(today: ISODate, views: TaskView[]) {
+  const { data: routineRows } = useLiveQuery(live(routinesQuery(db)));
+  const { data: links } = useLiveQuery(live(routineTasksQuery(db)));
+  return useMemo(
+    () =>
+      buildRoutineViews(
+        (routineRows ?? []) as unknown as Rows<typeof routinesQuery>,
+        (links ?? []) as unknown as Rows<typeof routineTasksQuery>,
+        views,
+        today,
+      ),
+    [routineRows, links, views, today],
+  );
+}
+
+export function useActiveTimer() {
+  const { data } = useLiveQuery(live(activeTimerQuery(db)));
+  const rows = (data ?? []) as unknown as Rows<typeof activeTimerQuery>;
+  return rows[0] ?? null;
 }

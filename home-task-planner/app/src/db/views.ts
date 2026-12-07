@@ -1,8 +1,9 @@
 import type { ISODate } from '@/domain/dates';
 import { dueDate, dueStatus, overdueDays, urgencyOn, type DueStatus } from '@/domain/schedule';
+import { maskIncludes } from '@/domain/time';
 import { roomCleanliness } from '@/domain/urgency';
 
-import type { rooms, tasks } from './schema';
+import type { rooms, routines, tasks } from './schema';
 
 type TaskRow = typeof tasks.$inferSelect;
 type RoomRow = typeof rooms.$inferSelect;
@@ -117,4 +118,56 @@ export function houseCleanliness(roomViews: RoomView[]): number {
   const withTasks = roomViews.filter((r) => r.taskCount > 0);
   if (withTasks.length === 0) return 1;
   return withTasks.reduce((s, r) => s + r.cleanliness, 0) / withTasks.length;
+}
+
+type RoutineRow = typeof routines.$inferSelect;
+
+export type RoutineView = {
+  id: string;
+  name: string;
+  timeMinutes: number | null;
+  daysMask: number;
+  ownerMemberId: string | null;
+  enabled: boolean;
+  /** Todas sus tareas, en orden. */
+  tasks: TaskView[];
+  /** Hoy es uno de sus días. */
+  activeToday: boolean;
+  /** Tareas que tocan hoy (o vencidas) y siguen pendientes, en orden. */
+  pending: TaskView[];
+  doneToday: TaskView[];
+  /** Tareas que no tocan hoy. */
+  notToday: TaskView[];
+  pendingMinutes: number;
+};
+
+/** Rutinas con sus tareas y el estado de hoy (espec. M8: cada día muestra solo lo que toca). */
+export function buildRoutineViews(
+  routineRows: RoutineRow[],
+  links: { routineId: string; taskId: string }[],
+  views: TaskView[],
+  today: ISODate,
+): RoutineView[] {
+  const byId = new Map(views.map((v) => [v.id, v]));
+  return routineRows.map((r) => {
+    const own = links
+      .filter((l) => l.routineId === r.id)
+      .map((l) => byId.get(l.taskId))
+      .filter((v): v is TaskView => v !== undefined);
+    const pending = own.filter((v) => !v.doneTodayId && v.due <= today);
+    return {
+      id: r.id,
+      name: r.name,
+      timeMinutes: r.timeMinutes,
+      daysMask: r.daysMask,
+      ownerMemberId: r.ownerMemberId,
+      enabled: r.enabled,
+      tasks: own,
+      activeToday: r.enabled && maskIncludes(r.daysMask, today),
+      pending,
+      doneToday: own.filter((v) => v.doneTodayId),
+      notToday: own.filter((v) => !v.doneTodayId && v.due > today),
+      pendingMinutes: pending.reduce((s, v) => s + v.estMinutes, 0),
+    };
+  });
 }

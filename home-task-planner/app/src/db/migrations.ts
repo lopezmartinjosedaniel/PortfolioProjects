@@ -16,6 +16,16 @@ export const MIGRATIONS: string[][] = [
     `CREATE INDEX idx_tasks_room ON tasks(room_id)`,
     `CREATE INDEX idx_completions_task ON completions(task_id, done_on)`,
   ],
+  // 2 · Fase 2: avisos, rutinas y temporizador.
+  [
+    `ALTER TABLE members ADD COLUMN default_reminder_minutes INTEGER`,
+    `CREATE TABLE task_reminders (id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL REFERENCES households(id), task_id TEXT NOT NULL REFERENCES tasks(id), member_id TEXT NOT NULL REFERENCES members(id), time_minutes INTEGER NOT NULL CHECK (time_minutes BETWEEN 0 AND 1439), ${sync})`,
+    `CREATE TABLE routines (id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL REFERENCES households(id), name TEXT NOT NULL, time_minutes INTEGER CHECK (time_minutes BETWEEN 0 AND 1439), days_mask INTEGER NOT NULL CHECK (days_mask BETWEEN 0 AND 127), owner_member_id TEXT REFERENCES members(id), enabled INTEGER NOT NULL DEFAULT 1, ${sync})`,
+    `CREATE TABLE routine_tasks (id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL REFERENCES households(id), routine_id TEXT NOT NULL REFERENCES routines(id), task_id TEXT NOT NULL REFERENCES tasks(id), position INTEGER NOT NULL, ${sync})`,
+    `CREATE TABLE active_timer (id TEXT PRIMARY KEY NOT NULL, member_id TEXT NOT NULL, task_id TEXT NOT NULL, routine_id TEXT, started_at INTEGER NOT NULL, paused_at INTEGER, paused_ms INTEGER NOT NULL DEFAULT 0)`,
+    `CREATE INDEX idx_task_reminders_task ON task_reminders(task_id, member_id)`,
+    `CREATE INDEX idx_routine_tasks_routine ON routine_tasks(routine_id, position)`,
+  ],
 ];
 
 export type SqlRunner = {
