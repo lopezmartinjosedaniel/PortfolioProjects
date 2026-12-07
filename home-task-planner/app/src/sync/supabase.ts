@@ -11,8 +11,17 @@ import type { SyncRow, SyncTransport } from './engine';
  * (variables EXPO_PUBLIC_…, que la CI toma de las variables del repositorio).
  * Sin ellas la app funciona igual, solo que sin compartir el hogar.
  */
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+const url = projectUrl(process.env.EXPO_PUBLIC_SUPABASE_URL);
+const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim();
+
+/**
+ * Deja solo `https://<proyecto>.supabase.co`: si se copió la URL con una ruta
+ * (`/rest/v1/`) o con barra final, Supabase responde «Invalid path specified».
+ */
+export function projectUrl(raw: string | undefined): string | undefined {
+  const match = /^\s*(https?:\/\/[^/\s?#]+)/i.exec(raw ?? '');
+  return match ? match[1] : undefined;
+}
 
 export const syncConfigured = Boolean(url && anonKey);
 
