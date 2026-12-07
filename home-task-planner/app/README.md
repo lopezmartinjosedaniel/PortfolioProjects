@@ -10,10 +10,10 @@ App de planificación de tareas del hogar para parejas. Ver la [especificación]
 
 ## Estado
 
-| Fase                | Estado                                                                                              |
-| ------------------- | --------------------------------------------------------------------------------------------------- |
-| 0 · Base            | Hecha                                                                                               |
-| 1 · Uso en un móvil | Hecha: bienvenida, habitaciones con plantillas, tareas, Hoy con urgencia, hecha / deshacer, aplazar |
+| Fase                | Estado                                                                                               |
+| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| 0 · Base            | Hecha                                                                                                |
+| 1 · Uso en un móvil | Hecha: bienvenida, habitaciones con plantillas, tareas, Hoy con urgencia, hecha / deshacer, aplazar  |
 | 2 · Hábitos         | Hecha: avisos por tarea y hora por defecto, rutinas con modo recorrer, temporizador con notificación |
 
 Los datos se guardan en SQLite en el móvil (`hogarin.db`). Desinstalar la app los borra hasta que llegue la sincronización (fase 3).
