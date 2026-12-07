@@ -13,6 +13,7 @@ Punto de partida del proyecto: investigación de mercado, benchmarking y mock de
 | **Bienvenida** | Formulario inicial de rutina diaria y preferencias → sugerencias de tareas, reparto y horas de aviso. |
 | **Hoy** | Vencidas + de hoy; marcar en un toque; tareas conjuntas; temporizador; rutina del momento. |
 | **Temporizador** | Cronómetro por tarea; alimenta estadísticas y la rotación por carga. |
+| **Calendario** | Quién hizo qué cada día (semana / mes) y planificación de tareas y rutinas por día, hora y persona. |
 | **Rutinas** | Tareas agrupadas por franja horaria con un único aviso y modo «recorrer rutina». |
 | **Habitaciones** | Estado (%) de cada estancia según la urgencia de sus tareas; plantillas. |
 | **Nueva tarea** | Habitación, frecuencia, intensidad, modo (rotativa · fija · conjunta), hora de aviso por persona. |

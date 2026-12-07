@@ -1,6 +1,6 @@
 # Especificación funcional — Hogarín (MVP)
 
-_Versión 0.2 · diciembre 2026 · basada en [benchmarking.md](benchmarking.md)._
+_Versión 0.3 · diciembre 2026 · basada en [benchmarking.md](benchmarking.md)._
 
 ## 1. Decisiones de producto
 
@@ -20,6 +20,7 @@ _Versión 0.2 · diciembre 2026 · basada en [benchmarking.md](benchmarking.md).
 | 12 | Negocio | Gratis. |
 | + | Temporizador | Cronómetro **opcional en todas las tareas** para estadísticas y para ajustar la rotación. |
 | + | Tareas conjuntas | La carga cuenta **entera para cada participante**. Su tiempo y estadísticas van en un apartado propio, **«Ambos»**. |
+| + | Calendario | Historial de quién hizo qué cada día y **planificación** de tareas y rutinas por fecha, hora y persona. |
 | + | Sugerencias | Formulario inicial de preferencias y rutina diaria de cada persona, editable después. |
 
 ## 2. Conceptos
@@ -28,7 +29,7 @@ _Versión 0.2 · diciembre 2026 · basada en [benchmarking.md](benchmarking.md).
 - **Miembro**: nombre, color, dispositivo, preferencias, rutina diaria, ausencias.
 - **Habitación**: nombre, tipo (cocina, baño…) para plantillas.
 - **Tarea**: título, habitación, frecuencia (días), intensidad 1–3, modo (individual rotativa · individual fija · conjunta), hora de aviso por persona, duración estimada.
-- **Ocurrencia**: instancia de una tarea con fecha prevista, responsable(s) y estado (pendiente · hecha · aplazada).
+- **Ocurrencia**: instancia de una tarea o rutina con fecha prevista, responsable(s), estado (pendiente · hecha · aplazada) y, si se planificó a mano, **fecha/hora fijadas**.
 - **Registro**: ocurrencia completada: quién (una persona o varias si es conjunta), cuándo, minutos (cronometrados o estimados).
 - **Rutina**: lista ordenada de tareas con franja horaria, días de la semana y dueño (persona u hogar).
 
@@ -133,26 +134,52 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 - % de tareas a tiempo, racha del hogar.
 - Aviso «reparto desequilibrado» si la diferencia de carga supera el 15 % en 14 días.
 
+### M12 · Calendario
+**HU12.1** Como miembro, quiero ver quién hizo qué cada día.
+- Vista **semana** (tira de 7 días) y vista **mes**; navegar a semanas y meses anteriores.
+- Cada día muestra puntos de color por persona (y color «Ambos» para conjuntas) con lo completado.
+- Al elegir un día pasado: lista de lo hecho con hora, persona(s), minutos y si se cronometró.
+- Filtro por persona: Todos · cada miembro · Ambos.
+- La vista mes colorea cada día según los minutos dedicados (más oscuro = más tiempo).
+- Las ausencias y vacaciones se ven como franjas sobre los días afectados.
+
+**HU12.2** Como miembro, quiero planificar una tarea en un día y hora concretos.
+- Los días futuros muestran lo **previsto**: tareas por urgencia/frecuencia y rutinas, en orden de hora.
+- «Planificar» en una tarea permite fijar **día, hora y responsable** (persona, Ambos o «Rotación»).
+- Una tarea planificada a mano conserva su fecha aunque la urgencia cambie; su aviso pasa a la hora fijada.
+- Se puede añadir desde el calendario una tarea existente a un día («+ Planificar aquí»).
+- Las ocurrencias planificadas a mano se marcan con un icono de chincheta.
+
+**HU12.3** Como miembro, quiero planificar rutinas en el calendario.
+- Las rutinas aparecen en sus días y hora.
+- Al moverlas se elige **«Solo esta vez»** (cambia esa ocurrencia) o **«Toda la serie»** (cambia días/hora de la rutina).
+- Al mover una rutina se mueven con ella las tareas que contiene ese día.
+
+**HU12.4** Como pareja, queremos ver si un día está sobrecargado.
+- Cada día futuro muestra los minutos previstos por persona; si una persona supera su tiempo libre declarado en el formulario inicial, se avisa y se sugiere otro día.
+
 ## 4. Reglas de cálculo
 
 | Regla | Definición |
 |---|---|
 | Urgencia | `días desde la última vez / frecuencia_días` (0–100 %; > 100 % = vencida). Congelada en vacaciones. |
-| Próxima fecha | `fecha completada + frecuencia_días`. |
+| Próxima fecha | `fecha completada + frecuencia_días`, salvo que la ocurrencia tenga **fecha fijada** en el calendario, que manda. Tras completarse, la siguiente vuelve a calcularse por frecuencia. |
 | Estado de habitación | `100 % − media(min(urgencia, 100 %))` de sus tareas. |
 | Duración estimada | Mediana de las últimas 5 mediciones válidas de esa persona (o de «Ambos» si es conjunta); sin datos: 10 / 25 / 45 min según intensidad. |
 | Carga de un registro | `minutos × factor de intensidad` (1 → 1,0 · 2 → 1,25 · 3 → 1,5). Conjunta: cuenta **entera para cada participante**. |
 | Carga de una persona | Suma de cargas de los últimos 14 días ÷ días presentes × 14. |
 | Rotación | Se asigna a quien tenga menos carga y esté disponible. Si la diferencia es < 15 %, se prefiere a quien marcó «me gusta» (o a quien no marcó «prefiero evitar»); empate: quien la hizo hace más tiempo. |
 | Puntos mostrados | `round(carga / 10)`. |
+| Previsión diaria | Suma de duraciones estimadas de lo previsto para cada persona ese día (conjuntas cuentan para cada participante). |
 
 ## 5. Fuera de alcance (MVP)
 
 Lista de la compra, gastos, recompensas con dinero, chat, cuentas infantiles, varios hogares por persona.
 
-## 6. Decisiones cerradas en la v0.2
+## 6. Decisiones cerradas en la v0.2 y v0.3
 
 1. Tareas conjuntas: carga entera para cada participante; tiempo y estadísticas en el apartado «Ambos».
 2. Temporizador: opcional en todas las tareas.
 3. Sin cuenta: código de recuperación + copia de seguridad opcional.
 4. Se pueden añadir personas; la experiencia está optimizada para parejas.
+5. Calendario con historial diario por persona y planificación manual de tareas y rutinas (v0.3).
