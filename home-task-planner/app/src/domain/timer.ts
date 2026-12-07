@@ -51,3 +51,11 @@ export function estimateMinutes(measurements: number[], intensity: 1 | 2 | 3): n
   const valid = measurements.filter((m) => m <= limit).slice(0, 5);
   return Math.max(1, Math.round(median(valid)));
 }
+
+/**
+ * Huella del estado del temporizador. Viaja en su notificación: si al pulsar un botón
+ * el estado ya cambió (p. ej. una pulsación repetida o atrasada), la acción se ignora.
+ */
+export function timerStamp(timer: TimerState & { id: string }): string {
+  return `${timer.id}|${timer.pausedAt ?? ''}|${timer.pausedMs}`;
+}

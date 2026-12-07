@@ -6,6 +6,8 @@ import { formatClock } from '@/domain/timer';
 import {
   CATEGORY_ROUTINE,
   CATEGORY_TASK,
+  CATEGORY_TIMER_PAUSED,
+  CATEGORY_TIMER_RUNNING,
   CHANNEL_REMINDERS,
   CHANNEL_TIMER,
   setupNotifications,
@@ -68,7 +70,14 @@ function enqueue(op: () => Promise<void>): Promise<void> {
   return next;
 }
 
-type TimerNotice = { taskTitle: string; paused: boolean; elapsedMs: number; startedAt: Date };
+export type TimerNotice = {
+  taskTitle: string;
+  paused: boolean;
+  elapsedMs: number;
+  startedAt: Date;
+  /** Estado del temporizador al mostrarla: un botón pulsado con otro estado se ignora. */
+  stamp: string;
+};
 
 /** Notificación fija mientras hay un temporizador en marcha o en pausa. */
 export function showTimerNotification(input: TimerNotice): Promise<void> {
@@ -82,14 +91,15 @@ export function hideTimerNotification(): Promise<void> {
 async function presentTimer(input: TimerNotice): Promise<void> {
   await setupNotifications();
   const since = input.startedAt.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-  const data: NotificationData = { kind: 'timer' };
+  const data: NotificationData = { kind: 'timer', stamp: input.stamp };
   await Notifications.scheduleNotificationAsync({
     identifier: TIMER_NOTIFICATION_ID,
     content: {
+      categoryIdentifier: input.paused ? CATEGORY_TIMER_PAUSED : CATEGORY_TIMER_RUNNING,
       title: input.paused ? `En pausa · ${input.taskTitle}` : `Cronometrando · ${input.taskTitle}`,
       body: input.paused
-        ? `Llevas ${formatClock(input.elapsedMs)}. Toca para reanudar o terminar.`
-        : `Empezaste a las ${since}. Toca para ver el tiempo o terminar.`,
+        ? `Llevas ${formatClock(input.elapsedMs)}.`
+        : `Empezaste a las ${since}. Toca para ver el tiempo.`,
       data,
       sticky: true,
       autoDismiss: false,

@@ -10,14 +10,9 @@ import { completeTask, getMe, postponeTask } from '@/db/repo';
 import type { TaskView } from '@/db/views';
 import { addDays, toISODate, type ISODate } from '@/domain/dates';
 import { planReminders } from '@/domain/reminders';
-import { elapsedMs } from '@/domain/timer';
 import { useToday } from '@/lib/useToday';
 
-import {
-  hideTimerNotification,
-  replaceScheduledReminders,
-  showTimerNotification,
-} from './schedule';
+import { replaceScheduledReminders } from './schedule';
 import {
   ACTION_DONE,
   ACTION_POSTPONE,
@@ -25,6 +20,7 @@ import {
   setupNotifications,
   type NotificationData,
 } from './setup';
+import { handleTimerAction, isTimerAction, refreshTimerNotification } from './timerNotification';
 
 const warn = (what: string) => (error: unknown) => console.warn(`[avisos] ${what}`, error);
 
@@ -76,39 +72,35 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
   }, [plan]);
 }
 
-/** Muestra u oculta la notificación fija del temporizador. */
-function useTimerNotification(views: TaskView[]) {
+/** Muestra, actualiza u oculta la notificación fija del temporizador. */
+function useTimerNotification() {
   const timer = useActiveTimer();
-  const title = timer ? views.find((v) => v.id === timer.taskId)?.title : undefined;
-
   useEffect(() => {
-    if (!timer) {
-      hideTimerNotification().catch(warn('no se pudo ocultar el temporizador'));
-      return;
-    }
-    if (!title) return;
-    showTimerNotification({
-      taskTitle: title,
-      paused: timer.pausedAt !== null,
-      elapsedMs: elapsedMs(timer, Date.now()),
-      startedAt: new Date(timer.startedAt),
-    }).catch(warn('no se pudo mostrar el temporizador'));
-  }, [timer, title]);
+    refreshTimerNotification().catch(warn('no se pudo actualizar el temporizador'));
+  }, [timer]);
 }
 
 /** Acciones de las notificaciones: «Hecha», «Aplazar», «Temporizador», «Empezar rutina» o tocarla. */
 function handleResponse(response: Notifications.NotificationResponse) {
   const data = response.notification.request.content.data as NotificationData | undefined;
   const action = response.actionIdentifier;
+
+  // Botones del temporizador. Con la app en segundo plano también los atiende la tarea
+  // en segundo plano; la huella del estado evita aplicarlos dos veces.
+  if (isTimerAction(action)) {
+    handleTimerAction(action, data).catch(warn('no se pudo aplicar la acción'));
+    return;
+  }
+  if (data?.kind === 'timer') {
+    // La notificación fija se queda: solo se abre el temporizador.
+    router.navigate('/temporizador');
+    return;
+  }
+
   Notifications.dismissNotificationAsync(response.notification.request.identifier).catch(
     warn('no se pudo cerrar la notificación'),
   );
   if (!data) return;
-
-  if (data.kind === 'timer') {
-    router.navigate('/temporizador');
-    return;
-  }
   if (data.kind === 'routine') {
     router.navigate({ pathname: '/rutina/recorrer', params: { id: data.routineId } });
     return;
@@ -162,7 +154,7 @@ export function NotificationBridge() {
   const today = useToday();
   const { views } = useTaskViews(today);
   useReminderSync(today, views);
-  useTimerNotification(views);
+  useTimerNotification();
   useNotificationResponses();
   return null;
 }

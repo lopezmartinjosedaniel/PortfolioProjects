@@ -8,17 +8,32 @@ export const CHANNEL_TIMER = 'temporizador';
 
 export const CATEGORY_TASK = 'tarea';
 export const CATEGORY_ROUTINE = 'rutina';
+export const CATEGORY_TIMER_RUNNING = 'temporizador-en-marcha';
+export const CATEGORY_TIMER_PAUSED = 'temporizador-en-pausa';
 
 export const ACTION_DONE = 'hecha';
 export const ACTION_POSTPONE = 'aplazar';
 export const ACTION_TIMER = 'temporizador';
 export const ACTION_START_ROUTINE = 'empezar';
+export const ACTION_TIMER_PAUSE = 'temporizador-pausar';
+export const ACTION_TIMER_RESUME = 'temporizador-reanudar';
+export const ACTION_TIMER_STOP = 'temporizador-detener';
+export const ACTION_TIMER_DONE = 'temporizador-hecha';
+export const TIMER_ACTIONS = [
+  ACTION_TIMER_PAUSE,
+  ACTION_TIMER_RESUME,
+  ACTION_TIMER_STOP,
+  ACTION_TIMER_DONE,
+] as const;
+export type TimerAction = (typeof TIMER_ACTIONS)[number];
 
 export const TIMER_NOTIFICATION_ID = 'temporizador-en-marcha';
 
 /** Datos que viajan en cada notificación para saber qué hacer al tocarla. */
 export type NotificationData =
-  { kind: 'task'; taskId: string } | { kind: 'routine'; routineId: string } | { kind: 'timer' };
+  | { kind: 'task'; taskId: string }
+  | { kind: 'routine'; routineId: string }
+  | { kind: 'timer'; stamp?: string };
 
 let ready: Promise<void> | null = null;
 
@@ -54,6 +69,18 @@ export function setupNotifications(): Promise<void> {
       { identifier: ACTION_DONE, buttonTitle: 'Hecha' },
       { identifier: ACTION_POSTPONE, buttonTitle: 'Aplazar a mañana' },
       { identifier: ACTION_TIMER, buttonTitle: 'Temporizador' },
+    ]);
+    // Botones del temporizador: se atienden sin abrir la app (tarea en segundo plano).
+    const background = { opensAppToForeground: false };
+    await Notifications.setNotificationCategoryAsync(CATEGORY_TIMER_RUNNING, [
+      { identifier: ACTION_TIMER_PAUSE, buttonTitle: 'Pausar', options: background },
+      { identifier: ACTION_TIMER_STOP, buttonTitle: 'Detener', options: background },
+      { identifier: ACTION_TIMER_DONE, buttonTitle: 'Hecha', options: background },
+    ]);
+    await Notifications.setNotificationCategoryAsync(CATEGORY_TIMER_PAUSED, [
+      { identifier: ACTION_TIMER_RESUME, buttonTitle: 'Reanudar', options: background },
+      { identifier: ACTION_TIMER_STOP, buttonTitle: 'Detener', options: background },
+      { identifier: ACTION_TIMER_DONE, buttonTitle: 'Hecha', options: background },
     ]);
     await Notifications.setNotificationCategoryAsync(CATEGORY_ROUTINE, [
       { identifier: ACTION_START_ROUTINE, buttonTitle: 'Empezar rutina' },

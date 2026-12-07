@@ -22,7 +22,7 @@ _Versión 0.3 · diciembre 2026 · implementa la [especificación funcional](esp
 | Base de datos local | `expo-sqlite` + `drizzle-orm` (consultas reactivas con `useLiveQuery`) + migraciones de Drizzle |
 | Servidor | `@supabase/supabase-js` (auth anónima, RPC, Realtime) |
 | Avisos y temporizador | `expo-notifications`: avisos locales programados y notificación fija del temporizador |
-| Tareas en segundo plano | `expo-background-task` (reprogramar avisos, copia de seguridad) |
+| Tareas en segundo plano | `expo-task-manager` (botones de notificación con la app cerrada); `expo-background-task` más adelante (reprogramar avisos, copia de seguridad) |
 | Invitación | `expo-linking` (enlace), `react-native-qrcode-svg` (mostrar QR), `expo-camera` (leer QR) |
 | Secretos en el móvil | `expo-secure-store` (código de recuperación, claves) |
 | Copia de seguridad | `expo-file-system` + selector de documentos de Android (Google Drive) y cifrado AES-GCM |
@@ -108,7 +108,8 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 
 - Se guarda la **hora de inicio** (y las pausas) en SQLite, no un contador: el tiempo es correcto aunque Android cierre la app.
 - Mientras corre o está en pausa se muestra una **notificación fija** que abre el temporizador (desde Android 14 se puede deslizar; el temporizador sigue contando igual). **Decisión de la fase 2:** no se usa un servicio en primer plano (`notifee`): como el tiempo se calcula desde los instantes guardados, no hace falta mantener la app viva, y se evita un permiso y una librería más. La contrapartida es que la notificación no muestra un cronómetro que avanza, sino la hora de inicio.
-- Al terminar se confirman o corrigen los minutos; también se pueden escribir a mano al completar. La duración estimada de la tarea se recalcula con la mediana de las 5 últimas mediciones válidas (`src/domain/timer.ts`).
+- **Botones en la notificación**: Pausar / Reanudar, Detener (descarta el tiempo) y Hecha (guarda los minutos medidos y marca la tarea; en una rutina pasa a la siguiente). Funcionan sin abrir la app, también con la app cerrada: los atiende una tarea en segundo plano de `expo-task-manager` registrada con `Notifications.registerTaskAsync` en `index.ts`, antes de arrancar la app. La notificación lleva una huella del estado del temporizador y un botón solo se aplica si el estado no ha cambiado, para que una pulsación repetida, o entregada a la vez a la tarea y a la app, no se aplique dos veces (`src/db/timerCommands.ts`).
+- Al terminar desde la app se confirman o corrigen los minutos; también se pueden escribir a mano al completar. La duración estimada de la tarea se recalcula con la mediana de las 5 últimas mediciones válidas (`src/domain/timer.ts`).
 - **Modo rutina**: recorre las tareas pendientes en orden; cada «Hecha · siguiente» guarda el tiempo y arranca el temporizador de la siguiente. Si se cierra la app, retoma en la tarea que se estaba cronometrando.
 
 ## 9. Copia de seguridad

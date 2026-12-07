@@ -3,10 +3,13 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { and, eq, isNull } from 'drizzle-orm';
+
 import { db } from '@/db/client';
 import { clearTimer, getActiveTimer, pauseTimer, resumeTimer, startTimer } from '@/db/habitsRepo';
 import { useActiveTimer, useMe, useRoutineViews, useTaskViews } from '@/db/hooks';
 import { completeTask } from '@/db/repo';
+import { completions } from '@/db/schema';
 import { toISODate } from '@/domain/dates';
 import { elapsedMs, formatClock, minutesFromMs } from '@/domain/timer';
 import { useNow } from '@/lib/useNow';
@@ -17,7 +20,23 @@ import { colors, spacing } from '@/ui/theme';
 
 type Result = { taskId: string; title: string; minutes: number | null };
 
-/** Modo rutina (espec. M8): recorre las tareas en orden con temporizador encadenado. */
+/** Minutos registrados hoy por tarea (suma, por si se hizo dos veces). */
+function minutesToday(today: string): Map<string, number> {
+  const rows = db
+    .select({ taskId: completions.taskId, minutes: completions.minutes })
+    .from(completions)
+    .where(and(eq(completions.doneOn, today), isNull(completions.deletedAt)))
+    .all();
+  const out = new Map<string, number>();
+  rows.forEach((r) => out.set(r.taskId, (out.get(r.taskId) ?? 0) + r.minutes));
+  return out;
+}
+
+/**
+ * Modo rutina (espec. M8): recorre las tareas en orden con temporizador encadenado.
+ * La posición sale del temporizador guardado, así que la rutina sigue bien aunque
+ * se pulse «Hecha» o «Detener» en la notificación con la app cerrada.
+ */
 export default function RecorrerRutina() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const today = useToday();
@@ -30,9 +49,9 @@ export default function RecorrerRutina() {
 
   // Lista fija al empezar: completar tareas no la reordena.
   const [queue, setQueue] = useState<string[] | null>(null);
-  const [index, setIndex] = useState(0);
-  const [results, setResults] = useState<Result[]>([]);
-  const [finished, setFinished] = useState(false);
+  // Posición cuando no hay temporizador de la rutina (p. ej. tras «Saltar» o «Detener»).
+  const [cursor, setCursor] = useState(0);
+  const [stopped, setStopped] = useState(false);
   const asked = useRef(false);
 
   useEffect(() => {
@@ -41,7 +60,7 @@ export default function RecorrerRutina() {
     const current = getActiveTimer(db);
     const begin = (start: number) => {
       setQueue(ids);
-      setIndex(start);
+      setCursor(start);
       if (ids.length === 0) return;
       const existing = getActiveTimer(db);
       if (!(existing?.routineId === routine.id && existing.taskId === ids[start])) {
@@ -75,42 +94,48 @@ export default function RecorrerRutina() {
   }, [queue, routine, me]);
 
   if (!routine || !me) return null;
+  const header = <Stack.Screen options={{ title: routine.name }} />;
+  if (!queue) return header;
 
   const byId = new Map(views.map((v) => [v.id, v]));
-  const total = queue?.length ?? 0;
+  const total = queue.length;
+  const isDone = (taskId: string) => !!byId.get(taskId)?.doneTodayId;
 
-  const advance = (result: Result) => {
-    const nextResults = [...results, result];
-    setResults(nextResults);
-    const next = index + 1;
-    if (!queue || next >= queue.length) {
+  // Posición actual: la tarea que se cronometra; si no hay, la primera sin hacer desde el cursor.
+  const timerPos = timer?.routineId === routine.id ? queue.indexOf(timer.taskId) : -1;
+  let pos = timerPos >= 0 ? timerPos : cursor;
+  if (timerPos < 0) while (pos < total && isDone(queue[pos])) pos++;
+  const finished = stopped || pos >= total;
+
+  const startAt = (index: number) => {
+    setCursor(index);
+    if (index < total) {
+      startTimer(db, {
+        memberId: me.id,
+        taskId: queue[index],
+        routineId: routine.id,
+        now: new Date(),
+      });
+    } else {
       clearTimer(db);
-      setFinished(true);
-      return;
     }
-    setIndex(next);
-    startTimer(db, {
-      memberId: me.id,
-      taskId: queue[next],
-      routineId: routine.id,
-      now: new Date(),
-    });
   };
 
   const done = () => {
-    if (!queue || !timer) return;
+    if (!timer || timerPos < 0) return;
     const at = new Date();
     const minutes = minutesFromMs(elapsedMs(timer, at.getTime()));
-    const taskId = queue[index];
-    completeTask(db, { taskId, memberId: me.id, today: toISODate(at), now: at, minutes });
-    advance({ taskId, title: byId.get(taskId)?.title ?? 'Tarea', minutes });
+    completeTask(db, {
+      taskId: queue[pos],
+      memberId: me.id,
+      today: toISODate(at),
+      now: at,
+      minutes,
+    });
+    startAt(pos + 1);
   };
 
-  const skip = () => {
-    if (!queue) return;
-    const taskId = queue[index];
-    advance({ taskId, title: byId.get(taskId)?.title ?? 'Tarea', minutes: null });
-  };
+  const skip = () => startAt(pos + 1);
 
   const stop = () =>
     Alert.alert('Terminar la rutina', 'La tarea actual no se marcará como hecha.', [
@@ -119,15 +144,19 @@ export default function RecorrerRutina() {
         text: 'Terminar',
         style: 'destructive',
         onPress: () => {
-          clearTimer(db);
-          setFinished(true);
+          if (timer?.routineId === routine.id) clearTimer(db);
+          setStopped(true);
         },
       },
     ]);
 
-  const header = <Stack.Screen options={{ title: routine.name }} />;
-
-  if (finished || (queue && queue.length === 0)) {
+  if (finished) {
+    const minutesByTask = minutesToday(today);
+    const results: Result[] = queue.slice(0, Math.min(pos, total)).map((taskId) => ({
+      taskId,
+      title: byId.get(taskId)?.title ?? 'Tarea',
+      minutes: isDone(taskId) ? (minutesByTask.get(taskId) ?? 0) : null,
+    }));
     const doneResults = results.filter((r) => r.minutes !== null);
     const minutes = doneResults.reduce((s, r) => s + (r.minutes ?? 0), 0);
     const skipped = results.length - doneResults.length;
@@ -166,21 +195,19 @@ export default function RecorrerRutina() {
     );
   }
 
-  if (!queue) return header;
-
-  const current = byId.get(queue[index]);
-  const isCurrentTimer = timer?.taskId === queue[index];
-  const ms = timer && isCurrentTimer ? elapsedMs(timer, now) : 0;
-  const nextTask = byId.get(queue[index + 1] ?? '');
+  const current = byId.get(queue[pos]);
+  const timing = timerPos >= 0 && timer !== null;
+  const ms = timing ? elapsedMs(timer, now) : 0;
+  const nextTask = byId.get(queue[pos + 1] ?? '');
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
       {header}
       <View style={{ gap: spacing.sm }}>
         <Text style={styles.muted}>
-          Tarea {index + 1} de {total}
+          Tarea {pos + 1} de {total}
         </Text>
-        <ProgressBar value={index / total} />
+        <ProgressBar value={pos / total} />
       </View>
 
       <View style={{ gap: spacing.xs }}>
@@ -192,25 +219,31 @@ export default function RecorrerRutina() {
         <Text
           accessibilityRole="timer"
           accessibilityLabel={`Tiempo: ${formatClock(ms)}`}
-          style={[styles.clock, !running && { color: colors.textSecondary }]}
+          style={[styles.clock, !(timing && running) && { color: colors.textSecondary }]}
         >
           {formatClock(ms)}
         </Text>
         <Text style={styles.muted}>
-          {running ? 'En marcha' : 'En pausa'}
+          {!timing ? 'Detenido' : running ? 'En marcha' : 'En pausa'}
           {current ? ` · estimado ~${current.estMinutes} min` : ''}
         </Text>
       </Card>
 
       <View style={{ gap: spacing.md }}>
-        <Button label="Hecha · siguiente" onPress={done} disabled={!isCurrentTimer} />
+        {timing ? (
+          <Button label="Hecha · siguiente" onPress={done} />
+        ) : (
+          <Button label="Cronometrar esta tarea" onPress={() => startAt(pos)} />
+        )}
         <View style={styles.row}>
-          <Button
-            label={running ? 'Pausar' : 'Reanudar'}
-            variant="secondary"
-            style={{ flex: 1 }}
-            onPress={() => (running ? pauseTimer(db, new Date()) : resumeTimer(db, new Date()))}
-          />
+          {timing && (
+            <Button
+              label={running ? 'Pausar' : 'Reanudar'}
+              variant="secondary"
+              style={{ flex: 1 }}
+              onPress={() => (running ? pauseTimer(db, new Date()) : resumeTimer(db, new Date()))}
+            />
+          )}
           <Button label="Saltar" variant="secondary" style={{ flex: 1 }} onPress={skip} />
         </View>
         <Button label="Terminar rutina" variant="danger" onPress={stop} />
