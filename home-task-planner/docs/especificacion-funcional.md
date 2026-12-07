@@ -140,7 +140,10 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 - Cada día muestra puntos de color por persona (y color «Ambos» para conjuntas) con lo completado.
 - Al elegir un día pasado: lista de lo hecho con hora, persona(s), minutos y si se cronometró.
 - Filtro por persona: Todos · cada miembro · Ambos.
-- La vista mes colorea cada día según los minutos dedicados (más oscuro = más tiempo).
+- **Vista mes**: cuadrícula del mes; los días pasados se colorean según los minutos dedicados (5 tonos, más oscuro = más tiempo) y los futuros se muestran con borde discontinuo y los minutos previstos.
+  - Al tocar un día: resumen con minutos de cada persona y de «Ambos», número de tareas y, si es hoy, lo que queda.
+  - «Ver el día en la semana» abre ese día en la vista semana para ver el detalle o planificar.
+  - Totales del mes: minutos hechos, minutos previstos y % del reparto.
 - Las ausencias y vacaciones se ven como franjas sobre los días afectados.
 
 **HU12.2** Como miembro, quiero planificar una tarea en un día y hora concretos.
