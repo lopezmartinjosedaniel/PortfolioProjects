@@ -4,6 +4,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Switch, Text, View } from 'r
 
 import { backupSettings, disableAutoBackup, enableAutoBackup, shareBackup } from '@/backup/service';
 import { Button, Card, FieldLabel } from '@/ui/components';
+import { ErrorCard } from '@/ui/ErrorCard';
 import { RecoveryCard } from '@/ui/RecoveryCard';
 import { colors, spacing } from '@/ui/theme';
 
@@ -17,15 +18,17 @@ export default function Copia() {
   const [settings, setSettings] = useState(backupSettings);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   const run = async (work: () => Promise<unknown>, done: string) => {
     setBusy(true);
     setMessage(null);
+    setError(null);
     try {
       const ok = await work();
       if (ok !== false) setMessage(done);
     } catch (e) {
-      setMessage(`No se ha podido: ${e instanceof Error ? e.message : String(e)}`);
+      setError(e);
     } finally {
       setSettings(backupSettings());
       setBusy(false);
@@ -84,6 +87,7 @@ export default function Copia() {
 
       {busy && <ActivityIndicator color={colors.primary} />}
       {message && <Text style={styles.body}>{message}</Text>}
+      {error !== null && <ErrorCard error={error} />}
 
       <RecoveryCard />
 

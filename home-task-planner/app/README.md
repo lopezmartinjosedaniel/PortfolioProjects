@@ -10,15 +10,16 @@ App de planificación de tareas del hogar para parejas. Ver la [especificación]
 
 ## Estado
 
-| Fase                | Estado                                                                                                                            |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| 0 · Base            | Hecha                                                                                                                             |
-| 1 · Uso en un móvil | Hecha: bienvenida, habitaciones con plantillas, tareas, Hoy con urgencia, hecha / deshacer, aplazar                               |
-| 2 · Hábitos         | Hecha: avisos por tarea y hora por defecto, rutinas con modo recorrer, temporizador con notificación                              |
-| 3 · Pareja          | Hecha: Supabase con usuario anónimo, sync, invitación por QR o enlace, reparto por carga, conjuntas                               |
-| 4 · Visión          | Hecha: calendario semana y mes (historial, previsión, filtro por persona y «Ambos»), planificar día, hora y persona, estadísticas |
-| 5 · Personalización | Hecha: formulario de rutina y preferencias con sugerencias, ausencias y vacaciones, código de recuperación, copia cifrada         |
-| Mejoras             | Widget «Hoy» en la pantalla de inicio con «Hecha» en un toque; arreglos de previsión, sugerencias y restauración                  |
+| Fase                | Estado                                                                                                                                        |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 · Base            | Hecha                                                                                                                                         |
+| 1 · Uso en un móvil | Hecha: bienvenida, habitaciones con plantillas, tareas, Hoy con urgencia, hecha / deshacer, aplazar                                           |
+| 2 · Hábitos         | Hecha: avisos por tarea y hora por defecto, rutinas con modo recorrer, temporizador con notificación                                          |
+| 3 · Pareja          | Hecha: Supabase con usuario anónimo, sync, invitación por QR o enlace, reparto por carga, conjuntas                                           |
+| 4 · Visión          | Hecha: calendario semana y mes (historial, previsión, filtro por persona y «Ambos»), planificar día, hora y persona, estadísticas             |
+| 5 · Personalización | Hecha: formulario de rutina y preferencias con sugerencias, ausencias y vacaciones, código de recuperación, copia cifrada                     |
+| Mejoras             | Widget «Hoy» en la pantalla de inicio con «Hecha» en un toque; arreglos de previsión, sugerencias y restauración                              |
+| Mejoras 0.7         | Errores explicados en español con qué hacer; corregir días pasados desde el calendario (borrar, cambiar quién o minutos, apuntar lo olvidado) |
 
 Los datos se guardan en SQLite en el móvil (`hogarin.db`) y, si el APK se compiló con Supabase, se sincronizan con el servidor: desinstalar la app no borra el hogar compartido, y con el **código de recuperación** (Hogar › Seguridad) se recupera en otro móvil desde «Recuperar mi hogar» en la bienvenida. Sin servidor, la **copia de seguridad cifrada** (Hogar › Copia de seguridad) guarda el hogar en un archivo.
 

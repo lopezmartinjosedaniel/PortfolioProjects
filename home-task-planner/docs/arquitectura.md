@@ -136,6 +136,13 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - Acciones en la notificación: «Hecha», «Aplazar a mañana», «Temporizador» (rutinas: «Empezar rutina»). Las acciones abren la app y se aplican al llegar, porque con la app cerrada del todo Android no entrega la respuesta a JavaScript.
 - Permisos: notificaciones (Android 13+) y alarmas exactas (`SCHEDULE_EXACT_ALARM`, se concede desde Hogar; sin él los avisos pueden llegar unos minutos tarde). Algunos fabricantes (Xiaomi, Huawei, Samsung) cierran apps en segundo plano: la app guiará para quitarla de la optimización de batería.
 
+### Corregir días pasados y errores
+
+- Tocar un registro en el calendario permite cambiar quién lo hizo y los minutos, o borrarlo; «+ Apuntar algo que se hizo» registra una tarea en ese día (hasta hoy) (`db/history.ts`).
+- Solo el registro más reciente de una tarea manda sobre su estado: borrarlo es como «Deshacer» (vuelven el aplazamiento, la fecha fijada y el responsable) y apuntar uno más reciente que el último hace que la tarea siga desde ese día. Tocar registros antiguos cambia el historial y las estadísticas, pero no lo que pasó después.
+- Como `completion_members` solo se añade en el servidor, cambiar quién lo hizo sustituye el registro por uno nuevo (el viejo queda borrado).
+- Los errores de sincronización, invitación, recuperación y copia se traducen en `sync/errors.ts` (qué ha pasado, qué hacer y el detalle técnico) y se muestran con `ui/ErrorCard.tsx`.
+
 ### Widget «Hoy»
 
 - Hecho con `react-native-android-widget` (plugin de Expo; el widget se dibuja desde JavaScript con sus componentes `FlexWidget`, `TextWidget` y `ListWidget`).

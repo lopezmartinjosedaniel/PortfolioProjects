@@ -23,6 +23,7 @@ import { syncNow, useSyncStatus, type SyncStatus } from '@/sync/manager';
 import { Button, Card, FieldLabel, SectionTitle } from '@/ui/components';
 import { MemberBadge } from '@/ui/MemberBadge';
 import { pickTime } from '@/ui/pickTime';
+import { ErrorCard } from '@/ui/ErrorCard';
 import { RecoveryCard } from '@/ui/RecoveryCard';
 import { colors, spacing } from '@/ui/theme';
 
@@ -68,8 +69,6 @@ export default function HogarScreen() {
   useTaskViews(today);
   const loads = currentLoads(db, today);
   const sync = useSyncStatus();
-  // Solo cuando el servidor dice que este móvil no es del hogar sirve recuperar con el código.
-  const lostAccess = sync.phase === 'error' && /pertenec/i.test(sync.error ?? '');
   const { status, refresh } = useNotificationStatus();
   const [testSent, setTestSent] = useState(false);
   if (!household || !me) return null;
@@ -276,22 +275,7 @@ export default function HogarScreen() {
           {sync.configured ? (
             <>
               <Text style={styles.help}>{syncText(sync)}</Text>
-              {sync.phase === 'error' && sync.error && (
-                <Text style={[styles.help, { color: '#B23A0B' }]}>Error: {sync.error}</Text>
-              )}
-              {lostAccess && (
-                <Text style={styles.help}>
-                  Este móvil ya no tiene acceso al hogar en el servidor (por ejemplo, tras
-                  reinstalar la app). Recupéralo con tu código de recuperación.
-                </Text>
-              )}
-              {lostAccess && (
-                <Button
-                  label="Recuperar con el código"
-                  variant="secondary"
-                  onPress={() => router.push('/recuperar')}
-                />
-              )}
+              {sync.phase === 'error' && sync.error && <ErrorCard error={sync.error} />}
               <Button
                 label="Sincronizar ahora"
                 variant="secondary"

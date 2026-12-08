@@ -7,7 +7,8 @@ import { useHousehold } from '@/db/hooks';
 import { joinHousehold } from '@/sync/manager';
 import { formatInviteCode, parseInvite } from '@/sync/invite';
 import { syncConfigured } from '@/sync/supabase';
-import { Button, Card, FieldLabel, TextField } from '@/ui/components';
+import { Button, Card, TextField } from '@/ui/components';
+import { ErrorCard } from '@/ui/ErrorCard';
 import { colors, spacing } from '@/ui/theme';
 
 /** Unirse a un hogar con el enlace, el QR o el código de una invitación. */
@@ -118,12 +119,7 @@ export default function Unirse() {
         placeholder="Por ejemplo, Luis"
       />
 
-      {error && (
-        <Card>
-          <FieldLabel>No se ha podido</FieldLabel>
-          <Text style={styles.body}>{error}</Text>
-        </Card>
-      )}
+      {error && <ErrorCard error={error} />}
       {busy ? (
         <ActivityIndicator color={colors.primary} />
       ) : (

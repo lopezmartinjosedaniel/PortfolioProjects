@@ -64,6 +64,10 @@ export default function RootLayout() {
         <Stack.Screen name="ausencias" options={{ title: 'Ausencias y vacaciones' }} />
         <Stack.Screen name="recuperar" options={{ title: 'Recuperar mi hogar' }} />
         <Stack.Screen name="copia" options={{ title: 'Copia de seguridad' }} />
+        <Stack.Screen
+          name="registro"
+          options={{ title: 'Corregir el día', presentation: 'modal' }}
+        />
       </Stack>
     </>
   );

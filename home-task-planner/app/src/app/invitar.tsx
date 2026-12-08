@@ -8,6 +8,7 @@ import { inviteToHousehold } from '@/sync/manager';
 import { formatInviteCode, inviteLink } from '@/sync/invite';
 import { syncConfigured } from '@/sync/supabase';
 import { Button, Card, FieldLabel } from '@/ui/components';
+import { ErrorCard } from '@/ui/ErrorCard';
 import { colors, spacing } from '@/ui/theme';
 
 type State =
@@ -62,13 +63,7 @@ export default function Invitar() {
           : 'La otra persona instala Hogarín y, en la bienvenida, toca «Me han invitado a un hogar». Sirve una sola vez y caduca en 48 horas.'}
       </Text>
       {state.kind === 'loading' && <ActivityIndicator color={colors.primary} />}
-      {state.kind === 'error' && (
-        <Card style={{ gap: spacing.sm }}>
-          <FieldLabel>No se ha podido crear la invitación</FieldLabel>
-          <Text style={styles.body}>{state.message}</Text>
-          <Button label="Reintentar" variant="secondary" onPress={retry} />
-        </Card>
-      )}
+      {state.kind === 'error' && <ErrorCard error={state.message} onRetry={retry} />}
       {state.kind === 'ready' && (
         <>
           <View style={styles.qr}>

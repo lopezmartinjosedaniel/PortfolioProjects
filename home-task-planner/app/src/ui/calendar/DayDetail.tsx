@@ -52,7 +52,16 @@ export function DayDetail({ day, today, done, planned, routines, views, people }
           {done.map((r) => {
             const who: (Assignee | null)[] = r.isJoint ? ['joint'] : r.memberIds.map(person);
             return (
-              <View key={r.id} style={styles.row}>
+              <Pressable
+                key={r.id}
+                accessibilityRole="button"
+                accessibilityLabel={`${r.title}, ${r.minutes} minutos`}
+                accessibilityHint="Corregir quién la hizo o los minutos, o borrarla"
+                onPress={() =>
+                  router.push({ pathname: '/registro', params: { id: r.id, date: day } })
+                }
+                style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
+              >
                 <Text style={styles.time}>{localTime(r.completedAt)}</Text>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.title}>{r.title}</Text>
@@ -64,9 +73,14 @@ export function DayDetail({ day, today, done, planned, routines, views, people }
                   <Ionicons name="stopwatch-outline" size={16} color={colors.textSecondary} />
                 )}
                 {shared && who.map((w, i) => w && <MemberBadge key={i} who={w} />)}
-              </View>
+              </Pressable>
             );
           })}
+          <Button
+            label="+ Apuntar algo que se hizo"
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/registro', params: { date: day } })}
+          />
         </View>
       )}
 

@@ -7,7 +7,8 @@ import { formatRecoveryCode, isValidRecoveryCode } from '@/domain/recovery';
 import { pickBackupFile, restoreBackup } from '@/backup/service';
 import { recoverHousehold } from '@/sync/manager';
 import { syncConfigured } from '@/sync/supabase';
-import { Button, Card, FieldLabel, SectionTitle, TextField } from '@/ui/components';
+import { Button, SectionTitle, TextField } from '@/ui/components';
+import { ErrorCard } from '@/ui/ErrorCard';
 import { colors, spacing } from '@/ui/theme';
 
 /**
@@ -97,12 +98,7 @@ export default function Recuperar() {
         </Text>
       )}
 
-      {error && (
-        <Card style={{ gap: spacing.xs }}>
-          <FieldLabel>No se ha podido</FieldLabel>
-          <Text style={styles.body}>{error}</Text>
-        </Card>
-      )}
+      {error && <ErrorCard error={error} />}
 
       {busy ? (
         <ActivityIndicator color={colors.primary} />
