@@ -19,7 +19,7 @@ Punto de partida del proyecto: investigación de mercado, benchmarking y mock de
 | **Rutinas** | Tareas agrupadas por franja horaria con un único aviso y modo «recorrer rutina». |
 | **Habitaciones** | Estado (%) de cada estancia según la urgencia de sus tareas; plantillas. |
 | **Nueva tarea** | Habitación, frecuencia, intensidad, modo (rotativa · fija · conjunta), hora de aviso por persona. |
-| **Hogar** | Carga por persona en minutos, reparto, ausencias y vacaciones, invitación. |
+| **Hogar** | Carga por persona en minutos, reparto, ausencias y vacaciones, invitación y aspecto (claro, oscuro o automático). |
 
 Público: **parejas** (se pueden añadir más personas). Sin cuenta (copia de seguridad opcional), gratis. **Fuera del MVP:** compras, gastos, dinero, chat.
 

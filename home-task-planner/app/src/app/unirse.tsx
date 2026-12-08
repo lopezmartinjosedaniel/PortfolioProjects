@@ -108,7 +108,7 @@ export default function Unirse() {
         placeholder="hogarin://unirse?t=…"
       />
       {code.length > 0 && (
-        <Text style={[styles.help, !token && { color: '#B23A0B' }]}>
+        <Text style={[styles.help, !token && { color: colors.danger }]}>
           {token ? `Código: ${formatInviteCode(token)}` : 'Ese código no es válido.'}
         </Text>
       )}

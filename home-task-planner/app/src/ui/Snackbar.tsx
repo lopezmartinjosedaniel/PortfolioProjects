@@ -41,5 +41,5 @@ const styles = StyleSheet.create({
   },
   text: { flex: 1, color: colors.surface, fontSize: 14 },
   action: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.md },
-  actionLabel: { color: '#8FD3B4', fontWeight: '700', fontSize: 15 },
+  actionLabel: { color: colors.onInkAccent, fontWeight: '700', fontSize: 15 },
 });

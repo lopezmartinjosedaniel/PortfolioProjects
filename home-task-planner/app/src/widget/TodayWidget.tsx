@@ -54,7 +54,7 @@ function Row({ item }: { item: WidgetItem }) {
           text={`${item.roomName} · ${lateText(item.overdueDays)}`}
           maxLines={1}
           truncate="END"
-          style={{ fontSize: 12, color: late ? '#B23A0B' : colors.textSecondary }}
+          style={{ fontSize: 12, color: late ? colors.danger : colors.textSecondary }}
         />
       </FlexWidget>
     </FlexWidget>

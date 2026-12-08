@@ -41,7 +41,7 @@ export function MemberBadge({ who, size = 26 }: { who: Assignee; size?: number }
 
 const styles = StyleSheet.create({
   circle: { alignItems: 'center', justifyContent: 'center' },
-  initial: { color: colors.surface, fontWeight: '700' },
+  initial: { color: colors.onAccent, fontWeight: '700' },
   household: { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.inkMuted },
   pill: {
     paddingHorizontal: 8,

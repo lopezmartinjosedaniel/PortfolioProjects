@@ -1,3 +1,5 @@
+// localStorage síncrono antes que nada: el tema (ui/theme.ts) se elige al cargar.
+import 'expo-sqlite/localStorage/install';
 // La tarea en segundo plano de las notificaciones debe definirse antes de arrancar la app.
 import './src/notifications/backgroundTask';
 import 'expo-router/entry';

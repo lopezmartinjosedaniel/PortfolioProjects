@@ -143,7 +143,7 @@ export function DayDetail({ day, today, done, planned, routines, views, people }
                 )}
                 <View style={{ flex: 1 }}>
                   <Text style={styles.title}>{v.title}</Text>
-                  <Text style={[styles.meta, o.overdue && { color: '#B23A0B' }]}>
+                  <Text style={[styles.meta, o.overdue && { color: colors.danger }]}>
                     {o.overdue ? 'Vencida · ' : ''}
                     {v.roomName} · ~{o.estMinutes} min
                     {shared && o.who.kind === 'rotation' ? ' · por rotación' : ''}

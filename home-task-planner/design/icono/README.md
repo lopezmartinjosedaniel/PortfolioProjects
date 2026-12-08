@@ -6,7 +6,7 @@ iconos temáticos y las notificaciones, pantalla de arranque y favicon) con Play
 
 ```sh
 cd design/icono && NODE_PATH=$(npm root -g) node generar.js   # deja los PNG en out/
-cp out/{icon,android-icon-*,splash-icon,favicon}.png ../../app/assets/
+cp out/{icon,android-icon-*,splash-icon*,favicon}.png ../../app/assets/
 ```
 
 `vista-previa.png` muestra cómo queda con las máscaras del launcher y en el arranque.

@@ -190,6 +190,13 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - Al terminar desde la app se confirman o corrigen los minutos; también se pueden escribir a mano al completar. La duración estimada de la tarea se recalcula con la mediana de las 5 últimas mediciones válidas (`src/domain/timer.ts`).
 - **Modo rutina**: recorre las tareas pendientes en orden; cada «Hecha · siguiente» guarda el tiempo y arranca el temporizador de la siguiente. Si se cierra la app, retoma en la tarea que se estaba cronometrando.
 
+## 8 bis. Tema claro y oscuro
+
+- Las dos paletas están en `src/ui/theme.ts` con los mismos nombres; un test comprueba que no falta ninguno y que los textos tienen contraste ≥ 4,5:1 sobre el fondo y las tarjetas.
+- La paleta se elige **al cargar el JS**, porque los estilos (`StyleSheet.create`) se crean una sola vez por módulo. La preferencia (`auto` · `light` · `dark`) se guarda en el `localStorage` síncrono de `expo-sqlite` (instalado al principio de `index.ts`, también para la tarea del widget), no en SQLite, para poder leerla antes del primer render.
+- `ThemeBridge` escucha los cambios de tema del sistema y la vuelta a primer plano; si el tema resultante cambia, recarga el JS con `Updates.reloadAsync()` de `expo-updates` (con las actualizaciones por OTA desactivadas: solo se usa para recargar). Fuera del APK (Expo Go) la recarga no está disponible y el cambio se ve al reabrir.
+- `Appearance.setColorScheme` fija el tema nativo (diálogos, selector de fecha) y `expo-system-ui` el fondo de la ventana; la pantalla de arranque tiene versión oscura (`splash-icon-dark.png`, generada en `design/icono`).
+
 ## 9. Copia de seguridad
 
 - Opcional y desactivada por defecto (Hogar › Copia de seguridad). El archivo es un JSON con todas las tablas sincronizadas, cifrado con **AES-256-GCM** (`@noble/ciphers`) y una clave derivada del código de recuperación con **scrypt** (N = 2¹⁴, r = 8, p = 1, sal aleatoria). Sin el código no se puede leer, y un código equivocado se detecta (falla la autenticación de GCM).

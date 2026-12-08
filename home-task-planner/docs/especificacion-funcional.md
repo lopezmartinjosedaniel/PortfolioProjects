@@ -182,6 +182,11 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 **HU12.4** Como pareja, queremos ver si un día está sobrecargado.
 - Cada día futuro muestra los minutos previstos por persona; si una persona supera su tiempo libre declarado en el formulario inicial, se avisa y se sugiere otro día.
 
+**HU12.5** Como miembro, quiero usar la app en modo oscuro.
+- Hogar › Aspecto: **Automático** (sigue el tema del sistema, por defecto), **Claro** u **Oscuro**. La elección es de cada móvil y no se sincroniza.
+- Al cambiar de tema la app se recarga un instante; el arranque, la barra de estado, el widget y los colores de personas y de la vista mes siguen el tema.
+- Los textos mantienen un contraste mínimo de 4,5:1 en los dos temas (comprobado en los tests).
+
 ## 4. Reglas de cálculo
 
 | Regla | Definición |

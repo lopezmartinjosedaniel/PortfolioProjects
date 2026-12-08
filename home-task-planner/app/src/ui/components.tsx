@@ -36,7 +36,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, style }:
         style={[
           styles.buttonLabel,
           variant === 'primary' && { color: colors.surface },
-          variant === 'danger' && { color: '#8A2F08' },
+          variant === 'danger' && { color: colors.dangerText },
         ]}
       >
         {label}
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
   },
   buttonPrimary: { backgroundColor: colors.primary },
   buttonSecondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  buttonDanger: { backgroundColor: '#FBE9DF' },
+  buttonDanger: { backgroundColor: colors.dangerSoft },
   buttonLabel: { fontSize: 16, fontWeight: '700', color: colors.ink },
   iconButton: {
     width: 44,

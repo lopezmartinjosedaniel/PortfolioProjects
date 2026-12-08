@@ -12,7 +12,8 @@ import { colors, radius, spacing } from '@/ui/theme';
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const tone = (v: number) =>
   v < 0.5 ? colors.urgencyHigh : v < 0.7 ? colors.urgencyMid : colors.urgencyLow;
-const toneText = (v: number) => (v < 0.5 ? '#B23A0B' : v < 0.7 ? '#8A5A0B' : colors.primaryDark);
+const toneText = (v: number) =>
+  v < 0.5 ? colors.danger : v < 0.7 ? colors.warningText : colors.primaryDark;
 
 function pendingLabel(r: RoomView) {
   if (r.taskCount === 0) return 'Sin tareas';
@@ -107,7 +108,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   summaryPct: { fontSize: 34, fontWeight: '700', color: colors.surface },
-  summaryText: { flex: 1, fontSize: 13, lineHeight: 19, color: '#D5DBD8' },
+  summaryText: { flex: 1, fontSize: 13, lineHeight: 19, color: colors.onInkMuted },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   card: {
     width: '47.8%',
@@ -131,7 +132,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: '#9AA49F',
+    borderColor: colors.control,
     alignItems: 'center',
     justifyContent: 'center',
   },

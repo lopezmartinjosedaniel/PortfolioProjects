@@ -207,7 +207,7 @@ export default function HoyScreen() {
 
         {lists.overdue.length > 0 && (
           <View style={styles.group}>
-            <SectionTitle color="#B23A0B">Vencidas · {lists.overdue.length}</SectionTitle>
+            <SectionTitle color={colors.danger}>Vencidas · {lists.overdue.length}</SectionTitle>
             {lists.overdue.map(row)}
           </View>
         )}

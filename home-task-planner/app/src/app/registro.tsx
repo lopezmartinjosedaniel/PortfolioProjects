@@ -179,7 +179,7 @@ function RecordForm({
           onChangeText={setMinutesText}
           keyboardType="number-pad"
         />
-        <Text style={[styles.help, !validMinutes && { color: '#B23A0B' }]}>
+        <Text style={[styles.help, !validMinutes && { color: colors.danger }]}>
           {validMinutes
             ? 'Si los cambias, cuentan como medidos y ajustan la duración estimada de la tarea.'
             : 'Escribe entre 1 y 1440 minutos.'}

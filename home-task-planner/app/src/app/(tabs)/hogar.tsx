@@ -23,7 +23,9 @@ import {
   type PermissionState,
 } from '@/notifications/setup';
 import { syncNow, useSyncStatus, type SyncStatus } from '@/sync/manager';
-import { Button, Card, FieldLabel, SectionTitle } from '@/ui/components';
+import { Button, Card, Chip, FieldLabel, SectionTitle } from '@/ui/components';
+import { setThemePreference } from '@/ui/ThemeBridge';
+import { readThemePreference, type ThemePreference } from '@/ui/theme';
 import { MemberBadge } from '@/ui/MemberBadge';
 import { pickTime } from '@/ui/pickTime';
 import { ErrorCard } from '@/ui/ErrorCard';
@@ -63,11 +65,18 @@ function syncText(s: SyncStatus): string {
   return `${last}${pending}`;
 }
 
+const THEMES: { value: ThemePreference; label: string }[] = [
+  { value: 'auto', label: 'Automático' },
+  { value: 'light', label: 'Claro' },
+  { value: 'dark', label: 'Oscuro' },
+];
+
 export default function HogarScreen() {
   const { household } = useHousehold();
   const me = useMe();
   const weeklyOn = useLocalSetting(WEEKLY_NOTICE_KEY) !== 'off';
   const bringOn = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
+  const [theme, setTheme] = useState<ThemePreference>(readThemePreference);
   const people = useMembers();
   const today = useToday();
   // Suscribe la pantalla a los cambios de tareas para que la carga se recalcule al completar.
@@ -220,6 +229,27 @@ export default function HogarScreen() {
             variant="secondary"
             onPress={() => Linking.openSettings()}
           />
+        </Card>
+
+        <SectionTitle>Aspecto</SectionTitle>
+        <Card style={{ gap: spacing.md }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+            {THEMES.map((t) => (
+              <Chip
+                key={t.value}
+                label={t.label}
+                selected={theme === t.value}
+                onPress={() => {
+                  setTheme(t.value);
+                  setThemePreference(t.value);
+                }}
+              />
+            ))}
+          </View>
+          <Text style={styles.help}>
+            «Automático» sigue al móvil (también si cambia solo por la noche). Al cambiar, la app se
+            recarga un momento.
+          </Text>
         </Card>
 
         <SectionTitle>Lista de la compra</SectionTitle>

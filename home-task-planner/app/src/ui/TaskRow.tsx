@@ -83,7 +83,7 @@ export function TaskRow({
           {!done && task.pinnedDate === task.due ? ' ' : ''}
           {task.title}
         </Text>
-        <Text style={[styles.meta, overdue && { color: '#B23A0B' }]}>{taskMeta(task)}</Text>
+        <Text style={[styles.meta, overdue && { color: colors.danger }]}>{taskMeta(task)}</Text>
         {note && !done && <Text style={styles.note}>{note}</Text>}
         {!done && (
           <ProgressBar
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   checkOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  checkOff: { backgroundColor: colors.surface, borderColor: '#9AA49F' },
+  checkOff: { backgroundColor: colors.surface, borderColor: colors.control },
   body: { flex: 1, gap: 4, minHeight: 44, justifyContent: 'center' },
   title: { fontSize: 15, fontWeight: '600', color: colors.ink },
   titleDone: { color: colors.textSecondary, textDecorationLine: 'line-through' },

@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import { BackupBridge } from '@/backup/BackupBridge';
@@ -7,12 +7,27 @@ import { NotificationBridge } from '@/notifications/NotificationBridge';
 import { RequestsBridge } from '@/notifications/RequestsBridge';
 import { SyncBridge } from '@/sync/SyncBridge';
 import { WidgetBridge } from '@/widget/WidgetBridge';
-import { colors } from '@/ui/theme';
+import { ThemeBridge } from '@/ui/ThemeBridge';
+import { colors, isDark } from '@/ui/theme';
+
+const base = isDark ? DarkTheme : DefaultTheme;
+const navTheme = {
+  ...base,
+  colors: {
+    ...base.colors,
+    primary: colors.primary,
+    background: colors.background,
+    card: colors.surface,
+    text: colors.ink,
+    border: colors.divider,
+  },
+};
 
 export default function RootLayout() {
   return (
-    <>
-      <StatusBar style="dark" />
+    <ThemeProvider value={navTheme}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <ThemeBridge />
       <NotificationBridge />
       <RequestsBridge />
       <SyncBridge />
@@ -73,6 +88,6 @@ export default function RootLayout() {
           options={{ title: 'Corregir el día', presentation: 'modal' }}
         />
       </Stack>
-    </>
+    </ThemeProvider>
   );
 }

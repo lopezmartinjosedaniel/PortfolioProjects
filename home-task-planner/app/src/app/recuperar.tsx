@@ -93,7 +93,7 @@ export default function Recuperar() {
         placeholder="ABCD EFGH JKMN PQRS TWXY"
       />
       {code.length > 0 && (
-        <Text style={[styles.help, !valid && { color: '#B23A0B' }]}>
+        <Text style={[styles.help, !valid && { color: colors.danger }]}>
           {valid ? formatRecoveryCode(code) : 'Al código le faltan o le sobran caracteres.'}
         </Text>
       )}

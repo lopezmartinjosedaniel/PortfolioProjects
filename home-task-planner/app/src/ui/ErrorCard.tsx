@@ -36,7 +36,7 @@ export function ErrorCard({
 
 const styles = StyleSheet.create({
   card: { gap: spacing.sm, borderLeftWidth: 5, borderLeftColor: colors.urgencyHigh },
-  title: { fontSize: 15, fontWeight: '700', color: '#8A2F08' },
+  title: { fontSize: 15, fontWeight: '700', color: colors.dangerText },
   help: { fontSize: 13, lineHeight: 19, color: colors.ink },
   detail: { fontSize: 12, color: colors.textSecondary },
 });

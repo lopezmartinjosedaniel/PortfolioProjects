@@ -10,10 +10,7 @@ F1 (pedir a otra persona que haga una tarea) está hecha desde la versión 0.8.0
 F2 (resumen semanal) está hecha desde la versión 0.9.0: ver HU11.4 en la especificación.
 
 F3 (tareas puntuales) está hecha desde la versión 0.10.0: ver HU4.2 en la especificación.
-
-## F4. Modo oscuro
-
-La app sigue el tema del sistema; la paleta de personas y de la vista mes se comprueba también en oscuro.
+F4 (modo oscuro) está hecho desde la versión 0.12.0: ver HU12.5 en la especificación y el apartado 8 bis de la arquitectura.
 
 ## F5. Ampliaciones a valorar
 

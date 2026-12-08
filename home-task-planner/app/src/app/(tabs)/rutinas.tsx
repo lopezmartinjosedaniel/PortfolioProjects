@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: '#9AA49F',
+    borderColor: colors.control,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

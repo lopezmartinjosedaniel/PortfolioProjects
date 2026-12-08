@@ -374,12 +374,12 @@ const styles = StyleSheet.create({
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   swatch: { width: 10, height: 10, borderRadius: 5 },
   warning: {
-    backgroundColor: '#FFF4E0',
+    backgroundColor: colors.warningSoft,
     borderRadius: radius.sm,
     padding: spacing.md,
     gap: 2,
   },
-  warningTitle: { fontSize: 14, fontWeight: '700', color: '#8A4B08' },
+  warningTitle: { fontSize: 14, fontWeight: '700', color: colors.warningText },
   bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
   barCol: { flex: 1, alignItems: 'stretch', gap: 4 },
   barArea: {

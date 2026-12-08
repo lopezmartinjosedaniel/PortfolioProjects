@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
   },
-  label: { fontSize: 12, color: '#D5DBD8' },
+  label: { fontSize: 12, color: colors.onInkMuted },
   title: { fontSize: 15, fontWeight: '700', color: colors.surface },
   clock: { fontSize: 22, fontWeight: '700', color: colors.surface, fontVariant: ['tabular-nums'] },
 });

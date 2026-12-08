@@ -2,7 +2,6 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 
 const GREEN = '#2E7D5B';
-const DARK = '#1F5A41';
 // Casa con tejado de esquinas redondeadas y un ✓ dentro (viewBox 100×100).
 const HOUSE =
   'M45.6 15.6 Q50 12 54.4 15.6 L86.2 41.8 Q89 44.2 89 48 L89 80 Q89 87 82 87 L18 87 Q11 87 11 80 L11 48 Q11 44.2 13.8 41.8 Z';
@@ -30,6 +29,8 @@ const OUT = {
   'android-icon-foreground.png': svg({ size: 1024, bg: null, house: '#FFFFFF', check: GREEN, scale: 0.52 }),
   'android-icon-monochrome.png': svg({ size: 1024, bg: null, house: '#FFFFFF', check: null, scale: 0.52, cutCheck: true }),
   'splash-icon.png': svg({ size: 1024, bg: null, house: GREEN, check: '#FFFFFF', scale: 0.8 }),
+  // Arranque en modo oscuro: el verde claro de la paleta oscura y el ✓ del fondo.
+  'splash-icon-dark.png': svg({ size: 1024, bg: null, house: '#5BBE8F', check: '#121614', scale: 0.8 }),
   'favicon.png': svg({ size: 48, bg: GREEN, house: '#FFFFFF', check: GREEN, scale: 0.76 }),
   'preview.png': null,
 };
