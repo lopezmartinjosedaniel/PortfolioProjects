@@ -61,7 +61,10 @@ export function VersionCard() {
         <Text style={styles.text}>Tienes la versión {installed}.</Text>
       </Pressable>
       {notAdmin && (
-        <Text style={styles.help}>El modo de prueba es solo para quien creó el hogar.</Text>
+        <Text style={styles.help}>
+          El modo de prueba es solo para admins: quien creó el hogar y quien esa persona elija en
+          Personas.
+        </Text>
       )}
       {admin && testMode && (
         <Button

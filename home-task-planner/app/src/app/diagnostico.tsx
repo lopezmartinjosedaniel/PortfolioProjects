@@ -20,7 +20,12 @@ export default function DiagnosticoScreen() {
   const [filter, setFilter] = useState<LogLevel | 'all'>('all');
   const [entries, setEntries] = useState<LogEntry[]>(() => readLog(db));
   if (!isAdmin(db)) {
-    return <EmptyState title="Solo para el admin" body="El registro es de quien creó el hogar." />;
+    return (
+      <EmptyState
+        title="Solo para el admin"
+        body="El registro es para quien creó el hogar y los admins que elija."
+      />
+    );
   }
   const shown = filter === 'all' ? entries : entries.filter((e) => e.level === filter);
 

@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 
-import { isAdmin } from '../admin';
+import { adminIds, isAdmin, isOwner, parseAdminIds, setAdmin } from '../admin';
 import { createHousehold, getMe } from '../repo';
 import { members } from '../schema';
 import { createTestDb } from '@/test/testDb';
@@ -36,5 +36,72 @@ describe('admin del hogar', () => {
     db.update(members).set({ isMe: false }).run();
     db.update(members).set({ isMe: true }).where(eq(members.id, 'luis')).run();
     expect(isAdmin(db)).toBe(false);
+  });
+});
+
+describe('admins elegidos', () => {
+  function setup() {
+    const db = createTestDb();
+    createHousehold(db, {
+      name: 'Casa',
+      myName: 'Ana',
+      roomTypes: ['cocina'],
+      today: '2026-11-01',
+      now: new Date('2026-11-01T10:00:00Z'),
+    });
+    const me = getMe(db)!;
+    for (const [id, at] of [
+      ['luis', '2026-11-05'],
+      ['eva', '2026-11-06'],
+    ])
+      db.insert(members)
+        .values({
+          id,
+          householdId: me.householdId,
+          name: id,
+          color: '#3B5BA9',
+          isMe: false,
+          createdAt: `${at}T00:00:00.000Z`,
+          updatedAt: `${at}T00:00:00.000Z`,
+        })
+        .run();
+    return { db, ana: me.id };
+  }
+  const becomeMe = (db: ReturnType<typeof createTestDb>, id: string) => {
+    db.update(members).set({ isMe: false }).run();
+    db.update(members).set({ isMe: true }).where(eq(members.id, id)).run();
+  };
+
+  it('quien creó el hogar elige admins y puede quitarlos', () => {
+    const { db, ana } = setup();
+    expect(adminIds(db)).toEqual([ana]);
+    setAdmin(db, 'luis', true, new Date('2026-11-07T00:00:00Z'));
+    expect(adminIds(db)).toEqual([ana, 'luis']);
+    becomeMe(db, 'luis');
+    expect(isAdmin(db)).toBe(true);
+    expect(isOwner(db)).toBe(false);
+    becomeMe(db, 'eva');
+    expect(isAdmin(db)).toBe(false);
+    becomeMe(db, ana);
+    setAdmin(db, 'luis', false, new Date('2026-11-08T00:00:00Z'));
+    expect(adminIds(db)).toEqual([ana]);
+  });
+
+  it('nadie más puede elegir admins', () => {
+    const { db } = setup();
+    becomeMe(db, 'luis');
+    expect(() => setAdmin(db, 'luis', true, new Date())).toThrow();
+  });
+
+  it('quien sale del hogar deja de ser admin y la lista rota se ignora', () => {
+    const { db, ana } = setup();
+    setAdmin(db, 'luis', true, new Date());
+    db.update(members)
+      .set({ deletedAt: '2026-11-09T00:00:00.000Z' })
+      .where(eq(members.id, 'luis'))
+      .run();
+    expect(adminIds(db)).toEqual([ana]);
+    expect(parseAdminIds('no es json')).toEqual([]);
+    expect(parseAdminIds('["a",3]')).toEqual(['a']);
   });
 });

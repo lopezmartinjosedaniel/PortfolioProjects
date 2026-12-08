@@ -5,7 +5,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
 import { setDefaultReminder } from '@/db/habitsRepo';
-import { useHousehold, useLocalSetting, useMe, useMembers, useTaskViews } from '@/db/hooks';
+import { ownerMemberId, setAdmin } from '@/db/admin';
+import {
+  useChosenAdmins,
+  useHousehold,
+  useLocalSetting,
+  useMe,
+  useMembers,
+  useTaskViews,
+} from '@/db/hooks';
 import { currentLoads, removeMember } from '@/db/sharing';
 import { toISODate } from '@/domain/dates';
 import { loadPoints } from '@/domain/rotation';
@@ -80,6 +88,9 @@ export default function HogarScreen() {
   const bringOn = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
   const [theme, setTheme] = useState<ThemePreference>(readThemePreference);
   const people = useMembers();
+  const chosenAdmins = useChosenAdmins();
+  // Quien creó el hogar: la persona más antigua (useMembers ya refresca al cambiar).
+  const owner = people.length ? ownerMemberId(db) : null;
   const today = useToday();
   // Suscribe la pantalla a los cambios de tareas para que la carga se recalcule al completar.
   useTaskViews(today);
@@ -290,6 +301,20 @@ export default function HogarScreen() {
                 <Text style={styles.help}>
                   {loadPoints(loads.get(p.id) ?? 0)} puntos de carga en 14 días
                 </Text>
+                {p.id === owner ? (
+                  <Text style={styles.admin}>Admin · creó el hogar</Text>
+                ) : me.id === owner ? (
+                  <View style={styles.adminRow}>
+                    <Text style={styles.help}>Admin</Text>
+                    <Switch
+                      accessibilityLabel={`Admin: ${p.name}`}
+                      value={chosenAdmins.includes(p.id)}
+                      onValueChange={(v) => setAdmin(db, p.id, v, new Date())}
+                    />
+                  </View>
+                ) : chosenAdmins.includes(p.id) ? (
+                  <Text style={styles.admin}>Admin</Text>
+                ) : null}
               </View>
               {p.id !== me.id && sync.configured && (
                 <Button
@@ -389,4 +414,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   strong: { fontWeight: '700', color: colors.ink },
+  admin: { fontSize: 12, fontWeight: '700', color: colors.primary, marginTop: 2 },
+  adminRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

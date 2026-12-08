@@ -34,6 +34,10 @@ with checks(comprobacion, ok) as (
   select '0.10 · tasks.one_off', exists (select 1 from information_schema.columns
     where table_schema = 'public' and table_name = 'tasks' and column_name = 'one_off')
   union all
+  select '0.17 · admins del hogar (household_settings.admin_member_ids)', exists (select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'household_settings' and column_name = 'admin_member_ids')
+    and exists (select 1 from pg_trigger where tgname = 'household_settings_admins')
+  union all
   select 'schema_status(): no falta ninguna migración',
     to_regprocedure('public.schema_status()') is not null
     and public.schema_status() -> 'missing' = '[]'::jsonb

@@ -225,6 +225,8 @@ export const householdSettings = sqliteTable('household_settings', {
     .notNull()
     .references(() => households.id),
   strictness: text('strictness').notNull().default('normal'),
+  /** Admins elegidos por quien creó el hogar (JSON con ids de persona). Ver db/admin.ts. */
+  adminMemberIds: text('admin_member_ids').default('[]'),
   ...syncColumns,
 });
 

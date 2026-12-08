@@ -108,6 +108,9 @@ Cómo usarla:
 - [ ] **5.11** Deja Hoy sin vencidas varios días seguidos (o haz tareas hasta pasar de 50).
   - **Debe pasar:** al alcanzar un nivel sale el aviso de trofeo de platino, una sola vez.
 
+- [ ] **5.12** En el móvil de quien creó el hogar, Hogar › Personas › activa «Admin» en otra persona y sincroniza.
+  - **Debe pasar:** en el móvil de esa persona sale «Admin» y los 7 toques en la versión abren el modo de prueba. Al desactivarlo, se le dice que es solo para admins. En su móvil no hay interruptores.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

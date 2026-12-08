@@ -179,8 +179,9 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 
 ### M13 · Admin y modo de prueba
 **HU13.1** Como admin del hogar, quiero probar partes de la app sin esperar ni tocar datos reales.
-- Admin es quien creó el hogar (la persona más antigua); se deduce de los datos, sin nada en el servidor.
-- Se entra con 7 toques seguidos en «Tienes la versión…» (Hogar › Versión); a quien no es admin se le dice que es solo para quien creó el hogar. Mientras está activo, Hogar › Versión muestra el botón «Modo de prueba».
+- Quien creó el hogar (la persona más antigua) es **siempre admin** y elige a otros admins en Hogar › Personas (interruptor «Admin» en cada persona; solo lo ve esa persona). Los demás ven la etiqueta «Admin» en quien lo sea. Quien sale del hogar deja de ser admin.
+- La lista se sincroniza; el servidor solo acepta cambios de la lista si los sube quien creó el hogar.
+- Se entra con 7 toques seguidos en «Tienes la versión…» (Hogar › Versión); a quien no es admin se le dice que es solo para admins. Mientras está activo, Hogar › Versión muestra el botón «Modo de prueba».
 - Permite: lanzar un trofeo de cada nivel, simular valores de logros, volver a celebrar lo conseguido, enviar avisos de prueba (tarea, petición y resumen semanal) que se comportan como los reales, simular que hay versión nueva, volver a ver las novedades, ver el estado de la sincronización y sincronizar, ver cómo se explican los errores, redibujar el widget, ver cuántas filas hay en cada tabla y borrar ajustes de este móvil.
 - Nada de esto cambia tareas ni se sincroniza.
 

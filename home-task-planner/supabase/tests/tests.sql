@@ -154,6 +154,23 @@ select (public.sync_pull('h1', null) ->> 'cursor')::timestamptz as cur \gset
 select pg_temp.check(jsonb_array_length(public.sync_pull('h1', :'cur'::timestamptz + interval '10 seconds') -> 'rows') = 0,
   'sin cambios nuevos no baja nada');
 
+-- Admins: solo quien creó el hogar (Ana) elige a los admins.
+select pg_temp.as_user(:luis);
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","admin_member_ids":"[\"m-luis\"]","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T01:00:00.000Z"}}]');
+select pg_temp.check((select admin_member_ids = '[]' from public.household_settings where id = 'h1'),
+  'otra persona no se hace admin a sí misma');
+reset role;
+select pg_temp.check(public.household_owner('h1') = 'm-ana', 'quien creó el hogar es la persona más antigua');
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","admin_member_ids":"[\"m-luis\"]","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T02:00:00.000Z"}}]');
+select pg_temp.check((select admin_member_ids = '["m-luis"]' from public.household_settings where id = 'h1'),
+  'quien creó el hogar elige admins');
+select pg_temp.as_user(:luis);
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"relaxed","admin_member_ids":"[]","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T03:00:00.000Z"}}]');
+select pg_temp.check((select admin_member_ids = '["m-luis"]' and strictness = 'relaxed' from public.household_settings where id = 'h1'),
+  'otra persona cambia ajustes pero no la lista de admins');
+select pg_temp.as_user(:ana);
+
 -- Sacar a Luis le quita el acceso.
 select public.sync_push('[{"table":"members","row":{"id":"m-luis","household_id":"h1","name":"Luis M.","color":"#3B5BA9","created_at":"x","updated_at":"2026-12-09T00:00:00.000Z","deleted_at":"2026-12-09T00:00:00.000Z"}}]');
 select pg_temp.as_user(:luis);

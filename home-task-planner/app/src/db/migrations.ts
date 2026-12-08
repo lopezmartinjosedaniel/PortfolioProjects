@@ -95,6 +95,8 @@ export const MIGRATIONS: string[][] = [
   [
     `CREATE TABLE app_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, level TEXT NOT NULL, source TEXT NOT NULL, message TEXT NOT NULL, detail TEXT)`,
   ],
+  // 9 · Admins que elige quien creó el hogar (JSON con ids de persona).
+  [`ALTER TABLE household_settings ADD COLUMN admin_member_ids TEXT DEFAULT '[]'`],
 ];
 
 export type SqlRunner = {

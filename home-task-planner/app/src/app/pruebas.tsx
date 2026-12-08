@@ -54,7 +54,10 @@ export default function PruebasScreen() {
 
   if (!isAdmin(db)) {
     return (
-      <EmptyState title="Solo para el admin" body="El modo de prueba es de quien creó el hogar." />
+      <EmptyState
+        title="Solo para el admin"
+        body="El modo de prueba es para quien creó el hogar y los admins que elija."
+      />
     );
   }
 

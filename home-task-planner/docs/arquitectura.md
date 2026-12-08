@@ -209,7 +209,7 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 ## 9 bis. Registro, modo de prueba y trofeos
 
 - **Registro** (`lib/log.ts`): tabla local `app_log` (migración local 8, no se sincroniza). `installLog.ts` se importa al principio de `index.ts`, así que también registra en las tareas en segundo plano. Envuelve `console.warn` / `console.error` y el manejador global de errores (`ErrorUtils`), y hay `log.info/warn/error` en sincronización, avisos, widget, versión y trofeos. Guarda las últimas 1000 entradas; si escribir falla, no hace nada (nunca rompe la app). En los tests no hay base de datos y no escribe.
-- **Admin** (`db/admin.ts`): la persona con `created_at` más antiguo del hogar.
+- **Admin** (`db/admin.ts`): la persona con `created_at` más antiguo del hogar (`ownerMemberId`), siempre, más las que elija en `household_settings.admin_member_ids` (JSON; migración local 9 y `20261215000000_admins.sql`). Un trigger del servidor (`household_settings_admins`) conserva la lista anterior si la sube otra persona, así que nadie se hace admin a sí mismo.
 - **Modo de prueba** (`app/pruebas.tsx`, `lib/testMode.ts`): solo escribe ajustes locales (`local_settings`) y avisos locales; nunca tablas sincronizadas.
 - **Retos** (`domain/challenges.ts`, `db/challengesData.ts`): se calculan con los registros desde el lunes o el día 1 (lo que sea antes) y con los mismos «días al día» que los logros.
 - **Trofeos**: `AchievementWatcher` (en el layout) compara logros y retos conseguidos con los vistos (`logros.vistos`, `retos.vistos`; estos últimos se podan al cambiar de periodo) y manda los nuevos a una cola (`ui/trophies.ts`) que enseña `TrophyToast`, encima de toda la navegación.

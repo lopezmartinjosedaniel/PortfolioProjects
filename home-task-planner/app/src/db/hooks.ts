@@ -18,6 +18,7 @@ import {
 import { getActiveTimer } from './habitsRepo';
 import { absencesQuery } from './personalRepo';
 import { requestsQuery } from './requests';
+import { parseAdminIds } from './admin';
 import { householdSettings, households, localSettings, members, profiles } from './schema';
 import { subscribeTimer, timerVersion } from './timerStore';
 import {
@@ -154,6 +155,13 @@ export function useStrictness() {
   const { data } = useLiveQuery(live(db.select().from(householdSettings)));
   const rows = data as unknown as (typeof householdSettings.$inferSelect)[];
   return (rows?.[0]?.strictness ?? 'normal') as 'relaxed' | 'normal' | 'demanding';
+}
+
+/** Admins elegidos por quien creó el hogar (sin contar a esa persona). */
+export function useChosenAdmins(): string[] {
+  const { data } = useLiveQuery(live(db.select().from(householdSettings)));
+  const rows = data as unknown as (typeof householdSettings.$inferSelect)[];
+  return parseAdminIds(rows?.[0]?.adminMemberIds);
 }
 
 /** Peticiones (todas, las más nuevas primero). */

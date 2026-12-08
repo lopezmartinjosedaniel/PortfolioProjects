@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.17.0",
+    "cambios": [
+      "Quien creó el hogar es siempre admin y puede hacer admin a otras personas en Hogar › Personas.",
+      "Los admins elegidos también entran en el modo de prueba y el registro."
+    ]
+  },
+  {
     "version": "0.16.0",
     "cambios": [
       "Retos diarios (bronce), semanales (plata) y mensuales (oro), ajustados a vuestra casa.",
