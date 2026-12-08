@@ -1,6 +1,13 @@
 import { eq } from 'drizzle-orm';
 
-import { achievementsData } from '../achievementsData';
+import {
+  ACHIEVEMENTS_SEEN_KEY,
+  achievementsData,
+  setAchievementsDemo,
+  startAchievementsDemo,
+  stopAchievementsDemo,
+} from '../achievementsData';
+import { getLocal, setLocal } from '../personalRepo';
 import { completeTask, createHousehold, getMe } from '../repo';
 import { tasks } from '../schema';
 import { createTestDb } from '@/test/testDb';
@@ -39,5 +46,22 @@ describe('logros con la base de datos', () => {
   it('sin historial no hay nada', () => {
     const { totals } = achievementsData(createTestDb(), '2026-12-06');
     expect(totals).toMatchObject({ completions: 0, minutes: 0, activityBest: 0 });
+  });
+
+  it('el modo de prueba simula valores y al salir deja todo como estaba', () => {
+    const db = createTestDb();
+    setLocal(db, ACHIEVEMENTS_SEEN_KEY, 'tareas:50');
+    startAchievementsDemo(db, '2026-12-06');
+    expect(achievementsData(db, '2026-12-06')).toMatchObject({ demo: true });
+    setAchievementsDemo(db, { aldia: 7 });
+    setLocal(db, ACHIEVEMENTS_SEEN_KEY, 'tareas:50,aldia:3,aldia:7');
+    const demo = achievementsData(db, '2026-12-06');
+    expect(demo.list.find((p) => p.family.id === 'aldia')).toMatchObject({ reached: 7 });
+    stopAchievementsDemo(db);
+    expect(achievementsData(db, '2026-12-06')).toMatchObject({
+      demo: false,
+      totals: { completions: 0 },
+    });
+    expect(getLocal(db, ACHIEVEMENTS_SEEN_KEY)).toBe('tareas:50');
   });
 });

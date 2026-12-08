@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { achievementsData } from '@/db/achievementsData';
+import { ACHIEVEMENTS_DEMO_KEY, achievementsData } from '@/db/achievementsData';
 import { db } from '@/db/client';
-import { useTaskViews } from '@/db/hooks';
+import { useLocalSetting, useTaskViews } from '@/db/hooks';
 import { useToday } from '@/lib/useToday';
 import { Card, ProgressBar, SectionTitle } from '@/ui/components';
 import { colors, spacing } from '@/ui/theme';
@@ -12,16 +12,22 @@ import { colors, spacing } from '@/ui/theme';
 export default function LogrosScreen() {
   const today = useToday();
   const { views } = useTaskViews(today);
-  const { totals, list } = useMemo(
+  const demoSetting = useLocalSetting(ACHIEVEMENTS_DEMO_KEY);
+  const { totals, list, demo } = useMemo(
     () => achievementsData(db, today),
     // Se recalcula cuando cambian las tareas.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [today, views],
+    [today, views, demoSetting],
   );
   const { current, best, total } = totals.runs;
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
+      {demo && (
+        <Text style={styles.demo}>
+          Modo de prueba: los valores son simulados. Se cambian y se quitan en Hogar.
+        </Text>
+      )}
       <Card style={styles.hero}>
         <Text style={styles.big}>
           {current}
@@ -76,5 +82,6 @@ const styles = StyleSheet.create({
   title: { fontSize: 16, fontWeight: '700', color: colors.ink },
   stars: { fontSize: 16, color: colors.statusPending, letterSpacing: 2 },
   body: { fontSize: 14, color: colors.ink },
+  demo: { fontSize: 13, fontWeight: '600', color: colors.warningText },
   help: { fontSize: 13, lineHeight: 19, color: colors.textSecondary, textAlign: 'left' },
 });

@@ -3,6 +3,10 @@ import { asc, isNull } from 'drizzle-orm';
 import {
   activityBest,
   dayStates,
+  demoFrom,
+  demoTotals,
+  parseDemo,
+  type DemoValues,
   MAX_DAYS,
   progress,
   runs,
@@ -12,15 +16,27 @@ import {
 } from '@/domain/achievements';
 import { addDays, type ISODate } from '@/domain/dates';
 
-import { loadAbsences } from './personalRepo';
+import { getLocal, loadAbsences, setLocal } from './personalRepo';
 import { tasksQuery } from './queries';
 import { completions } from './schema';
 import type { Db } from './types';
 
-export type AchievementsData = { totals: Totals; list: FamilyProgress[] };
+/** Ajustes de este móvil para el modo de prueba de logros. */
+export const ACHIEVEMENTS_DEMO_KEY = 'logros.prueba';
+export const ACHIEVEMENTS_SEEN_KEY = 'logros.vistos';
+/** Copia de los vistos reales mientras dura el modo de prueba. */
+export const ACHIEVEMENTS_SEEN_BACKUP_KEY = 'logros.vistos.real';
+
+export type AchievementsData = { totals: Totals; list: FamilyProgress[]; demo: boolean };
 
 /** Logros del hogar con todo el historial del móvil (hasta ayer: hoy aún no ha acabado). */
 export function achievementsData(db: Db, today: ISODate): AchievementsData {
+  // Modo de prueba: no se lee ni se escribe nada del historial, solo se simulan los valores.
+  const demo = parseDemo(getLocal(db, ACHIEVEMENTS_DEMO_KEY));
+  if (demo) {
+    const totals = demoTotals(demo);
+    return { totals, list: progress(totals), demo: true };
+  }
   const done = db
     .select({
       taskId: completions.taskId,
@@ -61,5 +77,25 @@ export function achievementsData(db: Db, today: ISODate): AchievementsData {
     completions: done.length,
     minutes: done.reduce((s, c) => s + c.minutes, 0),
   };
-  return { totals, list: progress(totals) };
+  return { totals, list: progress(totals), demo: false };
+}
+
+/** Entra en el modo de prueba partiendo de los valores reales y guarda los logros vistos. */
+export function startAchievementsDemo(db: Db, today: ISODate) {
+  const real = achievementsData(db, today);
+  if (real.demo) return;
+  setLocal(db, ACHIEVEMENTS_SEEN_BACKUP_KEY, getLocal(db, ACHIEVEMENTS_SEEN_KEY) ?? '');
+  setLocal(db, ACHIEVEMENTS_DEMO_KEY, JSON.stringify(demoFrom(real.list)));
+}
+
+export function setAchievementsDemo(db: Db, values: DemoValues) {
+  setLocal(db, ACHIEVEMENTS_DEMO_KEY, JSON.stringify(values));
+}
+
+/** Sale del modo de prueba y deja los logros vistos como estaban antes. */
+export function stopAchievementsDemo(db: Db) {
+  const backup = getLocal(db, ACHIEVEMENTS_SEEN_BACKUP_KEY);
+  setLocal(db, ACHIEVEMENTS_SEEN_KEY, backup ? backup : null);
+  setLocal(db, ACHIEVEMENTS_SEEN_BACKUP_KEY, null);
+  setLocal(db, ACHIEVEMENTS_DEMO_KEY, null);
 }

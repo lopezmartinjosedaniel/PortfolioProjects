@@ -93,7 +93,9 @@ Cómo usarla:
 
 - [ ] **5.9** Hogar › Logros del hogar, y tócalo para ver el detalle.
   - **Debe pasar:** la racha «al día» tiene sentido con lo que recordáis de los últimos días, y cada logro muestra lo que falta. Lo mismo en los dos móviles.
-- [ ] **5.10** Deja Hoy sin vencidas varios días seguidos (o haz tareas hasta pasar de 50).
+- [ ] **5.10** Hogar › Versión: toca 7 veces seguidas «Tienes la versión…». En Logros del hogar, pulsa «+» en Al día.
+  - **Debe pasar:** la siguiente insignia pasa de gris a color y Hoy muestra «Nuevo logro del hogar (prueba)». «Salir del modo de prueba» vuelve a los valores reales y no queda nada en el otro móvil.
+- [ ] **5.11** Deja Hoy sin vencidas varios días seguidos (o haz tareas hasta pasar de 50).
   - **Debe pasar:** al alcanzar un nivel, Hoy muestra «Nuevo logro del hogar» una sola vez.
 
 ## 6. Corregir días pasados

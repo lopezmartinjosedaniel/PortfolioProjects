@@ -3,12 +3,18 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { achievementsData } from '@/db/achievementsData';
+import {
+  ACHIEVEMENTS_DEMO_KEY,
+  achievementsData,
+  setAchievementsDemo,
+  stopAchievementsDemo,
+} from '@/db/achievementsData';
 import { db } from '@/db/client';
-import { useTaskViews } from '@/db/hooks';
-import { shortNumber } from '@/domain/achievements';
+import { useLocalSetting, useTaskViews } from '@/db/hooks';
+import { demoFrom, shortNumber, stepValue } from '@/domain/achievements';
 import type { ISODate } from '@/domain/dates';
 
+import { Button } from './components';
 import { colors, radius, spacing } from './theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -28,64 +34,111 @@ const ICONS: Record<string, IconName> = {
  */
 export function AchievementBadges({ today }: { today: ISODate }) {
   const { views } = useTaskViews(today);
-  const { list, totals } = useMemo(
+  const demoSetting = useLocalSetting(ACHIEVEMENTS_DEMO_KEY);
+  const { list, totals, demo } = useMemo(
     () => achievementsData(db, today),
     // Se recalcula cuando cambian las tareas.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [today, views],
+    [today, views, demoSetting],
   );
   const got = list.reduce((n, p) => n + p.family.levels.filter((l) => p.value >= l).length, 0);
   const all = list.reduce((n, p) => n + p.family.levels.length, 0);
 
+  const step = (familyId: string, dir: 1 | -1) => {
+    const values = demoFrom(list);
+    const p = list.find((x) => x.family.id === familyId)!;
+    setAchievementsDemo(db, { ...values, [familyId]: stepValue(p.family.levels, p.value, dir) });
+  };
+
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Logros del hogar: ${got} de ${all}. Ver el detalle`}
-      onPress={() => router.push('/logros')}
-      style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}
-    >
-      <View style={styles.header}>
-        <Text style={styles.summary}>
-          {got} de {all} · racha al día: {totals.runs.current}{' '}
-          {totals.runs.current === 1 ? 'día' : 'días'}
-        </Text>
-        <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
-      </View>
-      {list.map((p, i) => {
-        const color = colors.badges[i % colors.badges.length];
-        return (
-          <View key={p.family.id} style={styles.row}>
-            <Ionicons
-              name={ICONS[p.family.id] ?? 'star'}
-              size={18}
-              color={p.reached ? color : colors.control}
-              style={styles.icon}
-            />
-            <View style={styles.badges}>
-              {p.family.levels.map((l) => {
-                const on = p.value >= l;
-                return (
-                  <View
-                    key={l}
-                    accessibilityLabel={`${p.family.label(l)}: ${on ? 'conseguido' : 'pendiente'}`}
-                    style={[
-                      styles.badge,
-                      on ? { backgroundColor: color } : { backgroundColor: colors.track },
-                    ]}
-                  >
-                    <Text
-                      style={[styles.badgeText, { color: on ? colors.onBadge : colors.control }]}
+    <View style={{ gap: spacing.sm }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Logros del hogar: ${got} de ${all}. Ver el detalle`}
+        onPress={() => router.push('/logros')}
+        style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}
+      >
+        <View style={styles.header}>
+          <Text style={styles.summary}>
+            {got} de {all} · racha al día: {totals.runs.current}{' '}
+            {totals.runs.current === 1 ? 'día' : 'días'}
+            {demo ? ' · prueba' : ''}
+          </Text>
+          <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+        </View>
+        {list.map((p, i) => {
+          const color = colors.badges[i % colors.badges.length];
+          return (
+            <View key={p.family.id} style={styles.row}>
+              <Ionicons
+                name={ICONS[p.family.id] ?? 'star'}
+                size={18}
+                color={p.reached ? color : colors.control}
+                style={styles.icon}
+              />
+              <View style={styles.badges}>
+                {p.family.levels.map((l) => {
+                  const on = p.value >= l;
+                  return (
+                    <View
+                      key={l}
+                      accessibilityLabel={`${p.family.label(l)}: ${on ? 'conseguido' : 'pendiente'}`}
+                      style={[
+                        styles.badge,
+                        on ? { backgroundColor: color } : { backgroundColor: colors.track },
+                      ]}
                     >
-                      {shortNumber(l)}
-                    </Text>
-                  </View>
-                );
-              })}
+                      <Text
+                        style={[styles.badgeText, { color: on ? colors.onBadge : colors.control }]}
+                      >
+                        {shortNumber(l)}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
             </View>
-          </View>
-        );
-      })}
-    </Pressable>
+          );
+        })}
+      </Pressable>
+      {demo && (
+        <View style={styles.demo}>
+          <Text style={styles.demoTitle}>Modo de prueba de logros</Text>
+          <Text style={styles.demoHelp}>
+            Los valores son simulados y solo en este móvil: no se toca el historial ni se sincroniza
+            nada. «+» lleva al siguiente nivel (Hoy lo celebra) y «−» lo quita.
+          </Text>
+          {list.map((p) => (
+            <View key={p.family.id} style={styles.demoRow}>
+              <Text style={styles.demoLabel}>
+                {p.family.title}: {p.value}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Bajar ${p.family.title}`}
+                onPress={() => step(p.family.id, -1)}
+                style={styles.stepButton}
+              >
+                <Ionicons name="remove" size={20} color={colors.ink} />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Subir ${p.family.title}`}
+                onPress={() => step(p.family.id, 1)}
+                style={styles.stepButton}
+              >
+                <Ionicons name="add" size={20} color={colors.ink} />
+              </Pressable>
+            </View>
+          ))}
+          <Button
+            label="Salir del modo de prueba"
+            variant="secondary"
+            onPress={() => stopAchievementsDemo(db)}
+          />
+        </View>
+      )}
+    </View>
   );
 }
 
@@ -110,4 +163,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   badgeText: { fontSize: 12, fontWeight: '700' },
+  demo: {
+    backgroundColor: colors.warningSoft,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    gap: spacing.sm,
+  },
+  demoTitle: { fontSize: 15, fontWeight: '700', color: colors.warningText },
+  demoHelp: { fontSize: 13, lineHeight: 19, color: colors.ink },
+  demoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  demoLabel: { flex: 1, fontSize: 14, color: colors.ink },
+  stepButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

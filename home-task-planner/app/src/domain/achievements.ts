@@ -219,3 +219,38 @@ export function shortNumber(n: number): string {
   if (n < 1000) return String(n);
   return `${String(n / 1000).replace('.', ',')}k`;
 }
+
+/** Valores simulados del modo de prueba (Hogar › tocar 7 veces la versión), por familia. */
+export type DemoValues = Record<string, number>;
+
+export function demoTotals(v: DemoValues): Totals {
+  const n = (id: string) => Math.max(0, Math.floor(v[id] ?? 0));
+  return {
+    runs: { current: n('aldia'), best: n('aldia'), total: n('aldia'), perfectWeeks: n('semanas') },
+    activityBest: n('constancia'),
+    completions: n('tareas'),
+    minutes: n('horas') * 60,
+  };
+}
+
+export function parseDemo(value: string | null): DemoValues | null {
+  if (!value) return null;
+  try {
+    const v = JSON.parse(value) as unknown;
+    return v && typeof v === 'object' ? (v as DemoValues) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Valores de partida del modo de prueba: los reales. */
+export function demoFrom(list: FamilyProgress[]): DemoValues {
+  return Object.fromEntries(list.map((p) => [p.family.id, p.value]));
+}
+
+/** «+» salta justo al siguiente nivel; «−», a quedarse a uno del nivel conseguido. */
+export function stepValue(levels: number[], value: number, dir: 1 | -1): number {
+  if (dir === 1) return levels.find((l) => l > value) ?? value;
+  const below = [...levels].reverse().find((l) => l <= value);
+  return below === undefined ? 0 : below - 1;
+}

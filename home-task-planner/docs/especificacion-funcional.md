@@ -167,6 +167,7 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 - Estadísticas › **Logros del hogar**: la racha actual, la mejor, y cada logro con sus estrellas y lo que falta para el siguiente.
 - Hoy celebra cada logro nuevo una vez («Ver logros» o «¡Bien!»). Los que ya había al instalar la versión no se celebran.
 - Se calcula en el móvil con el historial sincronizado (hasta 400 días), así que los dos móviles ven lo mismo.
+- **Modo de prueba oculto**: 7 toques seguidos en «Tienes la versión…» (Hogar › Versión). En Hogar › Logros aparecen «−» y «+» por familia para simular valores (parten de los reales) y ver cómo se ganan y se celebran. No toca el historial ni sincroniza; «Salir del modo de prueba» deja todo como estaba, también los logros ya celebrados.
 
 **HU12.1** Como miembro, quiero ver quién hizo qué cada día.
 - Vista **semana** (tira de 7 días) y vista **mes**; navegar a semanas y meses anteriores.

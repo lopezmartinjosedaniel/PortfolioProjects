@@ -4,6 +4,9 @@ import {
   progress,
   runs,
   shortNumber,
+  demoTotals,
+  parseDemo,
+  stepValue,
   unlockedIds,
   type TaskHistory,
 } from '../achievements';
@@ -93,5 +96,26 @@ describe('logros del hogar', () => {
     expect(shortNumber(365)).toBe('365');
     expect(shortNumber(1000)).toBe('1k');
     expect(shortNumber(2500)).toBe('2,5k');
+  });
+
+  it('modo de prueba: valores simulados y pasos de nivel en nivel', () => {
+    const t = demoTotals({ aldia: 7, semanas: 1, constancia: 2, tareas: 50, horas: 10 });
+    expect(unlockedIds(progress(t))).toEqual([
+      'aldia:3',
+      'aldia:7',
+      'semanas:1',
+      'tareas:50',
+      'horas:10',
+    ]);
+    expect(parseDemo('{"aldia":3}')).toEqual({ aldia: 3 });
+    expect(parseDemo('roto')).toBeNull();
+    expect(parseDemo(null)).toBeNull();
+    const levels = [3, 7, 14];
+    expect(stepValue(levels, 0, 1)).toBe(3);
+    expect(stepValue(levels, 5, 1)).toBe(7);
+    expect(stepValue(levels, 14, 1)).toBe(14);
+    expect(stepValue(levels, 7, -1)).toBe(6);
+    expect(stepValue(levels, 6, -1)).toBe(2);
+    expect(stepValue(levels, 2, -1)).toBe(0);
   });
 });
