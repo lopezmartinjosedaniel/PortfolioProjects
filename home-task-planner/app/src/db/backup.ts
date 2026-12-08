@@ -44,6 +44,11 @@ export function parseSnapshot(json: string): Snapshot {
   return s;
 }
 
+/** El hogar de la copia ya estaba en el servidor (alguna persona tenía usuario). */
+export function snapshotWasSynced(s: Snapshot): boolean {
+  return (s.tables.members ?? []).some((m) => m.user_id != null);
+}
+
 /**
  * Sustituye los datos de este móvil por los de la copia (espec. HU1.4) y los pone
  * en la cola para subirlos: en el servidor gana el cambio más reciente.

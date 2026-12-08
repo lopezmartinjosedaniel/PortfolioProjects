@@ -1,6 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 
-import { exportSnapshot, importSnapshot, parseSnapshot } from '../backup';
+import { exportSnapshot, importSnapshot, parseSnapshot, snapshotWasSynced } from '../backup';
 import { doneOnQuery, lastDoneQuery, roomsQuery, tasksQuery } from '../queries';
 import {
   addAbsence,
@@ -178,6 +178,13 @@ describe('copia de seguridad', () => {
     expect(
       (other.all(sql`SELECT COUNT(*) AS n FROM outbox`) as { n: number }[])[0].n,
     ).toBeGreaterThan(0);
+  });
+
+  it('sabe si el hogar de la copia estaba en el servidor', () => {
+    const { db, ana } = setup();
+    expect(snapshotWasSynced(exportSnapshot(db, NOW))).toBe(false);
+    db.update(members).set({ userId: 'u1' }).where(eq(members.id, ana.id)).run();
+    expect(snapshotWasSynced(exportSnapshot(db, NOW))).toBe(true);
   });
 
   it('rechaza un archivo que no es una copia', () => {

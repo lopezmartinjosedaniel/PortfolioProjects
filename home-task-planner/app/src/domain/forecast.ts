@@ -1,4 +1,5 @@
-import { addDays, type ISODate } from './dates';
+import { afterVacation, frozenDue, isAway, type Absence } from './absences';
+import type { ISODate } from './dates';
 import { maskIncludes, type DayMinutes, type DaysMask } from './time';
 
 export type ForecastTask = {
@@ -39,22 +40,40 @@ function whoFor(t: ForecastTask, first: boolean): ForecastWho {
   return { kind: 'rotation' };
 }
 
+export type ForecastOptions = {
+  /** Vacaciones y ausencias (espec. M10). */
+  absences?: Absence[];
+  /** Personas del hogar, por orden: a quién pasa lo de quien no está. */
+  memberIds?: string[];
+};
+
+/** Si la persona prevista no está ese día, pasa a la primera que sí está (o a rotación). */
+function presentWho(who: ForecastWho, day: ISODate, opts: ForecastOptions): ForecastWho {
+  const { absences = [], memberIds = [] } = opts;
+  if (who.kind !== 'member' || !isAway(absences, who.memberId, day)) return who;
+  const other = memberIds.find((id) => !isAway(absences, id, day));
+  return other ? { kind: 'member', memberId: other } : { kind: 'rotation' };
+}
+
 /**
  * Lo previsto entre `from` y `to` (desde hoy), suponiendo que cada tarea se hace el
  * día que toca: la siguiente vez es esa fecha + frecuencia (espec. §4, previsión diaria).
- * Lo vencido aparece hoy.
+ * Lo vencido aparece hoy. En vacaciones del hogar no se prevé nada (la urgencia se
+ * congela) y lo de una persona ausente lo hace quien está.
  */
 export function forecastTasks(
   tasks: ForecastTask[],
   from: ISODate,
   to: ISODate,
   today: ISODate,
+  opts: ForecastOptions = {},
 ): Occurrence[] {
+  const absences = opts.absences ?? [];
   const start = from < today ? today : from;
   const out: Occurrence[] = [];
   for (const t of tasks) {
     const overdue = t.due < today;
-    let day = overdue ? today : t.due;
+    let day = afterVacation(absences, overdue ? today : t.due);
     let first = true;
     while (day <= to) {
       if (day >= start) {
@@ -67,10 +86,10 @@ export function forecastTasks(
           pinned,
           timeMinutes: pinned ? t.pinnedMinutes : null,
           estMinutes: t.estMinutes,
-          who: whoFor(t, first),
+          who: presentWho(whoFor(t, first), day, opts),
         });
       }
-      day = addDays(day, Math.max(1, t.frequencyDays));
+      day = frozenDue(absences, day, Math.max(1, t.frequencyDays));
       first = false;
     }
   }

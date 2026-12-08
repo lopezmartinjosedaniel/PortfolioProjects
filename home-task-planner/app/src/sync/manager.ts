@@ -179,17 +179,26 @@ async function registerRecoveryCode() {
  * móvil se sustituye; el móvil anterior pierde el acceso.
  */
 export async function recoverHousehold(code: string): Promise<void> {
+  if (!(await tryRecoverHousehold(code))) throw new Error('El código no es válido');
+}
+
+/** Como recoverHousehold, pero devuelve false (sin tocar nada) si el servidor no conoce el código. */
+export async function tryRecoverHousehold(code: string): Promise<boolean> {
   if (running) await running;
   setStatus({ phase: 'syncing' });
   try {
     const userId = await ensureUserId();
     const found = await recover(code);
-    if (!found) throw new Error('El código no es válido');
+    if (!found) {
+      loadSyncStatus();
+      return false;
+    }
     resetLocalData(db);
     await syncOnce(db, supabaseTransport, userId, { householdId: found.household_id });
     await setRecoveryCode(code, found.member_id);
     const saved = getSyncState(db);
     setStatus({ phase: 'idle', error: null, lastSyncAt: saved.lastSyncAt, pending: 0 });
+    return true;
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     setStatus({ phase: 'error', error: message });

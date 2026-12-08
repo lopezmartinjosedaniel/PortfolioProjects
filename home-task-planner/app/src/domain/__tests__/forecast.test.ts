@@ -101,3 +101,35 @@ describe('previsión', () => {
     ]);
   });
 });
+
+describe('previsión con vacaciones y ausencias', () => {
+  it('en vacaciones no prevé nada y la frecuencia se congela', () => {
+    const occ = forecastTasks(
+      [task({ due: '2026-12-09', frequencyDays: 3 })],
+      TODAY,
+      '2026-12-20',
+      TODAY,
+      { absences: [{ memberId: null, startDate: '2026-12-10', endDate: '2026-12-13' }] },
+    );
+    // 9 → (3 días activos: 14, 15, 16) → 16 → 19.
+    expect(occ.map((o) => o.date)).toEqual(['2026-12-09', '2026-12-16', '2026-12-19']);
+  });
+
+  it('lo de quien está fuera lo hace quien está', () => {
+    const occ = forecastTasks(
+      [task({ mode: 'fixed', fixedMemberId: 'ana', assignedMemberId: 'ana', frequencyDays: 2 })],
+      TODAY,
+      '2026-12-12',
+      TODAY,
+      {
+        absences: [{ memberId: 'ana', startDate: '2026-12-10', endDate: '2026-12-10' }],
+        memberIds: ['ana', 'luis'],
+      },
+    );
+    expect(occ.map((o) => [o.date, o.who])).toEqual([
+      ['2026-12-08', { kind: 'member', memberId: 'ana' }],
+      ['2026-12-10', { kind: 'member', memberId: 'luis' }],
+      ['2026-12-12', { kind: 'member', memberId: 'ana' }],
+    ]);
+  });
+});

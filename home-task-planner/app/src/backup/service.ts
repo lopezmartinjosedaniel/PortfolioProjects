@@ -8,12 +8,14 @@ import {
 } from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 
-import { exportSnapshot, importSnapshot, parseSnapshot } from '@/db/backup';
+import { exportSnapshot, importSnapshot, parseSnapshot, snapshotWasSynced } from '@/db/backup';
 import { db } from '@/db/client';
 import { getLocal, setLocal } from '@/db/personalRepo';
 import { decryptBackup, encryptBackup } from '@/domain/backupCrypto';
 import { toISODate } from '@/domain/dates';
-import { ensureRecoveryCode } from '@/lib/secrets';
+import { ensureRecoveryCode, setRecoveryCode } from '@/lib/secrets';
+import { tryRecoverHousehold } from '@/sync/manager';
+import { syncConfigured } from '@/sync/supabase';
 
 /**
  * Copia de seguridad opcional (espec. HU1.4), cifrada con el código de recuperación.
@@ -104,8 +106,26 @@ export async function pickBackupFile(): Promise<string | null> {
   return readAsStringAsync(result.assets[0].uri);
 }
 
-/** Descifra con el código y sustituye los datos de este móvil por los de la copia. */
-export function restoreBackup(file: string, code: string) {
+export type RestoreResult =
+  /** El hogar estaba en el servidor y se ha recuperado de allí (más reciente que la copia). */
+  | 'server'
+  /** Se han puesto los datos de la copia. */
+  | 'file'
+  /** Datos de la copia, pero el servidor ya no reconoce el código: no se podrá sincronizar. */
+  | 'file-unlinked';
+
+/**
+ * Restaura con el código (espec. HU1.4). Si el hogar de la copia estaba compartido y
+ * el servidor reconoce el código, se recupera del servidor, que tiene lo último; si
+ * no, se ponen los datos de la copia.
+ */
+export async function restoreBackup(file: string, code: string): Promise<RestoreResult> {
+  // Descifrar primero comprueba el código y el archivo antes de tocar nada.
   const snapshot = parseSnapshot(decryptBackup(file, code));
+  const synced = syncConfigured && snapshotWasSynced(snapshot);
+  if (synced && (await tryRecoverHousehold(code))) return 'server';
   importSnapshot(db, snapshot);
+  // Las copias se cifran con el código: se queda como código de este móvil.
+  await setRecoveryCode(code, null);
+  return synced ? 'file-unlinked' : 'file';
 }

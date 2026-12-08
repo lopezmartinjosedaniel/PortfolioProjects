@@ -5,7 +5,6 @@ import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text } from 'react-na
 import { useHousehold } from '@/db/hooks';
 import { formatRecoveryCode, isValidRecoveryCode } from '@/domain/recovery';
 import { pickBackupFile, restoreBackup } from '@/backup/service';
-import { setRecoveryCode } from '@/lib/secrets';
 import { recoverHousehold } from '@/sync/manager';
 import { syncConfigured } from '@/sync/supabase';
 import { Button, Card, FieldLabel, SectionTitle, TextField } from '@/ui/components';
@@ -65,10 +64,18 @@ export default function Recuperar() {
     });
     if (!file) return;
     confirm('el de la copia', async () => {
-      restoreBackup(file, code);
-      // Las copias se cifran con el código: se queda como código de este móvil.
-      // Con servidor, se vuelve a registrar al sincronizar.
-      await setRecoveryCode(code, null);
+      const result = await restoreBackup(file, code);
+      if (result === 'server') {
+        Alert.alert(
+          'Recuperado del servidor',
+          'Tu hogar seguía en el servidor con este código, así que se ha recuperado de allí, con los últimos cambios.',
+        );
+      } else if (result === 'file-unlinked') {
+        Alert.alert(
+          'Copia restaurada sin compartir',
+          'El servidor ya no reconoce este código, así que este móvil no podrá sincronizar el hogar. Para volver a compartirlo, pide a la otra persona una invitación de «Nuevo móvil» desde Hogar › Personas.',
+        );
+      }
     });
   };
 

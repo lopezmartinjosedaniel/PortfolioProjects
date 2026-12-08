@@ -56,16 +56,17 @@ export default function CalendarioScreen() {
   const absences = useAbsences();
 
   // El React Compiler memoiza estos cálculos entre renders.
-  const occ = forecastTasks(views.map(toForecastTask), from, to, today);
+  const occ = forecastTasks(views.map(toForecastTask), from, to, today, {
+    absences,
+    memberIds: people.map((p) => p.id),
+  });
   const doneByDay = byDay(filterHistory(history, filter));
   const plannedByDay = byDay(filterForecast(occ, filter));
   const viewMap = new Map(views.map((v) => [v.id, v]));
 
   const memberIds = people.map((p) => p.id);
   const doneOn = (d: ISODate) => doneByDay.get(d) ?? [];
-  // En vacaciones del hogar la urgencia se congela: no se prevé nada esos días.
-  const plannedOn = (d: ISODate) =>
-    d >= today && onVacation(absences, d) ? [] : (plannedByDay.get(d) ?? []);
+  const plannedOn = (d: ISODate) => plannedByDay.get(d) ?? [];
   const awayOn = (d: ISODate): string | null => {
     if (onVacation(absences, d)) return 'Vacaciones';
     const names = people

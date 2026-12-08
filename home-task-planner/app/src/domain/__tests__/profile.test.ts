@@ -62,6 +62,16 @@ describe('sugerencias', () => {
     ]);
   });
 
+  it('no toca las frecuencias cambiadas a mano', () => {
+    const tasks = [
+      { id: 'a', title: 'Fregar el suelo', frequencyDays: 11 }, // la de «relajado»
+      { id: 'b', title: 'Limpiar la nevera', frequencyDays: 20 }, // a mano
+    ];
+    expect(frequencySuggestions(tasks, 'normal')).toEqual([
+      { taskId: 'a', title: 'Fregar el suelo', from: 11, to: 7 },
+    ]);
+  });
+
   it('propone rutinas con las tareas diarias que existen y no repite', () => {
     const tasks = [
       { id: 'cama', title: 'Hacer la cama' },

@@ -28,7 +28,11 @@ export function suggestedFrequency(base: number, strictness: Strictness): number
 
 export type FrequencySuggestion = { taskId: string; title: string; from: number; to: number };
 
-/** Tareas de plantilla cuya frecuencia no coincide con la sugerida para la exigencia. */
+/**
+ * Tareas de plantilla cuya frecuencia no coincide con la sugerida para la exigencia.
+ * Solo las que siguen con una frecuencia de la plantilla (la base o la de alguna
+ * exigencia): una frecuencia elegida a mano no se toca.
+ */
 export function frequencySuggestions(
   tasks: { id: string; title: string; frequencyDays: number }[],
   strictness: Strictness,
@@ -37,6 +41,10 @@ export function frequencySuggestions(
   for (const t of tasks) {
     const base = TEMPLATE_FREQUENCY.get(t.title);
     if (base === undefined) continue;
+    const ours = (Object.keys(STRICTNESS_FACTOR) as Strictness[]).map((k) =>
+      suggestedFrequency(base, k),
+    );
+    if (!ours.includes(t.frequencyDays)) continue;
     const to = suggestedFrequency(base, strictness);
     if (to !== t.frequencyDays)
       out.push({ taskId: t.id, title: t.title, from: t.frequencyDays, to });

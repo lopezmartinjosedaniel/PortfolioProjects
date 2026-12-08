@@ -277,6 +277,19 @@ export default function HogarScreen() {
               {sync.phase === 'error' && sync.error && (
                 <Text style={[styles.help, { color: '#B23A0B' }]}>Error: {sync.error}</Text>
               )}
+              {sync.phase === 'error' && (
+                <Text style={styles.help}>
+                  Si has reinstalado la app o cambiado de móvil y el error sigue, recupera el hogar
+                  con tu código de recuperación.
+                </Text>
+              )}
+              {sync.phase === 'error' && (
+                <Button
+                  label="Recuperar con el código"
+                  variant="secondary"
+                  onPress={() => router.push('/recuperar')}
+                />
+              )}
               <Button
                 label="Sincronizar ahora"
                 variant="secondary"
