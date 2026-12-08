@@ -5,9 +5,11 @@ import { useEffect, useMemo, useRef } from 'react';
 import { db } from '@/db/client';
 import { getActiveTimer, startTimer } from '@/db/habitsRepo';
 import {
+  useAbsences,
   useActiveTimer,
   useMe,
   useMembers,
+  useProfileRow,
   useReminders,
   useRoutineViews,
   useTaskViews,
@@ -37,6 +39,8 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
   const reminders = useReminders();
   const routines = useRoutineViews(today, views);
   const shared = useMembers().length > 1;
+  const absences = useAbsences();
+  const profile = useProfileRow(me?.id ?? null);
   const lastSignature = useRef<string | null>(null);
 
   const plan = useMemo(() => {
@@ -48,6 +52,9 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
       today,
       now: new Date(),
       defaultMinutes: me.defaultReminderMinutes,
+      memberId: me.id,
+      absences,
+      routine: profile && !profile.deletedAt ? profile : null,
       // En un hogar compartido solo avisan las mías, las conjuntas y las aún sin nadie.
       tasks: splitByAssignee(views, shared ? me.id : null).mine.map((v) => ({
         id: v.id,
@@ -68,7 +75,7 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
           taskIds: r.tasks.map((t) => t.id),
         })),
     });
-  }, [me, reminders, routines, views, today, shared]);
+  }, [me, reminders, routines, views, today, shared, absences, profile]);
 
   useEffect(() => {
     if (!plan) return;

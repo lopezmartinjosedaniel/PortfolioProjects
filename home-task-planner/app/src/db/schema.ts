@@ -181,6 +181,53 @@ export const syncState = sqliteTable('sync_state', {
   lastError: text('last_error'),
 });
 
+/** Vacaciones del hogar (memberId null) o ausencia de una persona; días incluidos. */
+export const absences = sqliteTable('absences', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  memberId: text('member_id'),
+  startDate: text('start_date').notNull(),
+  endDate: text('end_date').notNull(),
+  ...syncColumns,
+});
+
+/** Formulario inicial de una persona (id = id de la persona). */
+export const profiles = sqliteTable('profiles', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  wakeMinutes: integer('wake_minutes'),
+  sleepMinutes: integer('sleep_minutes'),
+  /** Días fuera de casa (lunes = bit 0) y su horario. */
+  awayMask: integer('away_mask').notNull().default(0),
+  awayFrom: integer('away_from'),
+  awayTo: integer('away_to'),
+  teleworkMask: integer('telework_mask').notNull().default(0),
+  /** JSON { "<título>": "like" | "avoid" }. */
+  preferences: text('preferences').notNull().default('{}'),
+  completedAt: text('completed_at'),
+  ...syncColumns,
+});
+
+/** Ajustes del hogar (id = id del hogar). */
+export const householdSettings = sqliteTable('household_settings', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  strictness: text('strictness').notNull().default('normal'),
+  ...syncColumns,
+});
+
+/** Ajustes solo de este móvil. */
+export const localSettings = sqliteTable('local_settings', {
+  key: text('key').primaryKey(),
+  value: text('value'),
+});
+
 export const schema = {
   households,
   members,
@@ -194,4 +241,8 @@ export const schema = {
   activeTimer,
   outbox,
   syncState,
+  absences,
+  profiles,
+  householdSettings,
+  localSettings,
 };

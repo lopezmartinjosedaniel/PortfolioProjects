@@ -49,7 +49,7 @@ export default function Unirse() {
     try {
       await joinHousehold(token, name);
       if (router.canDismiss()) router.dismissAll();
-      router.replace('/');
+      router.replace({ pathname: '/perfil', params: { inicial: '1' } });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

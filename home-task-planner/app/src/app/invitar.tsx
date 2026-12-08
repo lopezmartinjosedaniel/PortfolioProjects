@@ -1,8 +1,9 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
-import { useHousehold } from '@/db/hooks';
+import { useHousehold, useMembers } from '@/db/hooks';
 import { inviteToHousehold } from '@/sync/manager';
 import { formatInviteCode, inviteLink } from '@/sync/invite';
 import { syncConfigured } from '@/sync/supabase';
@@ -14,6 +15,9 @@ type State =
 
 /** Crea una invitación de un solo uso y la muestra como QR, enlace y código. */
 export default function Invitar() {
+  const { member } = useLocalSearchParams<{ member?: string }>();
+  const memberId = member ?? null;
+  const person = useMembers().find((m) => m.id === memberId);
   const { household } = useHousehold();
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -21,7 +25,7 @@ export default function Invitar() {
   useEffect(() => {
     if (!syncConfigured) return;
     let alive = true;
-    inviteToHousehold()
+    inviteToHousehold(memberId)
       .then((token) => alive && setState({ kind: 'ready', token }))
       .catch(
         (e: unknown) =>
@@ -30,7 +34,7 @@ export default function Invitar() {
     return () => {
       alive = false;
     };
-  }, [attempt]);
+  }, [attempt, memberId]);
 
   if (!syncConfigured) {
     return (
@@ -53,8 +57,9 @@ export default function Invitar() {
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <Text style={styles.body}>
-        La otra persona instala Hogarín y, en la bienvenida, toca «Me han invitado a un hogar».
-        Sirve una sola vez y caduca en 48 horas.
+        {person
+          ? `Para que ${person.name} vuelva a entrar en un móvil nuevo, conservando su historial. En ese móvil, en la bienvenida, toca «Me han invitado a un hogar». Su móvil anterior deja de tener acceso. Sirve una sola vez y caduca en 48 horas.`
+          : 'La otra persona instala Hogarín y, en la bienvenida, toca «Me han invitado a un hogar». Sirve una sola vez y caduca en 48 horas.'}
       </Text>
       {state.kind === 'loading' && <ActivityIndicator color={colors.primary} />}
       {state.kind === 'error' && (

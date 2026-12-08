@@ -61,11 +61,13 @@ Mismas tablas en SQLite y en Postgres. Columnas comunes en todas: `id uuid` (gen
 
 | Tabla | Campos principales |
 |---|---|
-| `households` | nombre, `vacation_from`, `vacation_to` |
-| `members` | `user_id` (usuario anónimo de Supabase), nombre, color, `default_reminder_minutes` (hora de aviso por defecto), `recovery_hash`, `removed_at` |
-| `member_profiles` | hora de levantarse y acostarse, días y horario fuera de casa, nivel de exigencia |
-| `member_task_prefs` | `member_id`, tipo de tarea, preferencia (gusta · igual · evitar) |
-| `absences` | `member_id`, desde, hasta |
+| `households` | nombre |
+| `members` | `user_id` (usuario anónimo de Supabase), nombre, color, `default_reminder_minutes` (hora de aviso por defecto) |
+| `profiles` | uno por persona (`id` = miembro): hora de levantarse y acostarse, días y horario fuera de casa, días de teletrabajo, preferencias por título de tarea (JSON: gusta · evitar), `completed_at` |
+| `household_settings` | uno por hogar (`id` = hogar): exigencia (relajado · normal · exigente) |
+| `absences` | `member_id` (null = vacaciones de todo el hogar), `start_date`, `end_date` (incluidos) |
+| `member_recovery` (solo servidor) | `member_id`, hash del código de recuperación; `recovery_attempts` para el límite de intentos |
+| `local_settings` (solo móvil) | ajustes de este móvil (copia diaria: carpeta, archivo, última copia). No se sincroniza. |
 | `rooms` | nombre, tipo, orden |
 | `tasks` | `room_id`, título, `frequency_days`, `intensity` (1–3), `mode` (rotating · fixed · joint), `fixed_member_id`, `est_minutes` |
 | `task_reminders` | `task_id`, `member_id`, `time_minutes` (una hora por tarea y persona) |
@@ -75,7 +77,7 @@ Mismas tablas en SQLite y en Postgres. Columnas comunes en todas: `id uuid` (gen
 | `occurrence_assignees` | `occurrence_id`, `member_id` |
 | `completions` | `task_id` (fases 1–2; `occurrence_id` desde la fase 3), `done_on`, `completed_at`, `minutes`, `timed` (minutos medidos con temporizador o escritos a mano), `is_joint`, `prev_postponed_until` / `prev_pinned_date` (para deshacer) |
 | `completion_members` | `completion_id`, `member_id` (las conjuntas tienen varias filas; la carga cuenta entera para cada una) |
-| `invites` (solo servidor) | `token_hash`, `expires_at`, `used_at` |
+| `invites` (solo servidor) | `token_hash`, `expires_at`, `used_at`, `member_id` (invitación de reingreso) |
 | `active_timer` (solo móvil) | `task_id`, `routine_id`, `started_at`, `paused_at`, `paused_ms`. No se sincroniza ni lleva columnas de sincronización. |
 
 Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL sobre `completions` + `completion_members`** en el propio móvil.
@@ -96,7 +98,8 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - **RLS** en todas las tablas: solo se **leen** filas cuyo `household_id` pertenece a un `member` con `user_id = auth.uid()`. Nadie escribe directamente en las tablas: todo pasa por las funciones `register_household`, `create_invite`, `accept_invite` y `sync_push`, que comprueban la pertenencia y fijan `user_id` (un móvil no puede hacerse pasar por otra persona).
 - **Salir del hogar**: «Sacar» marca `deleted_at` en el miembro; desde ese momento sus llamadas se rechazan. Su historial se conserva, sus tareas fijas pasan a rotar y las suyas se reparten.
 - **Invitación**: `create_invite()` genera un token aleatorio de 128 bits, guarda solo su hash, caduca en 48 h y es de un solo uso. Se comparte como enlace (`hogarin://unirse?t=…`) o QR. `accept_invite(token)` crea el miembro.
-- **Código de recuperación**: se genera en el móvil y se guarda en `expo-secure-store`; el servidor solo guarda su hash. `recover(code)` vincula el miembro al nuevo usuario anónimo. Con límite de intentos.
+- **Código de recuperación**: 20 símbolos (alfabeto sin caracteres confundibles, ~98 bits) generados en el móvil y guardados en `expo-secure-store`. `set_recovery(miembro, código)` guarda solo su SHA-256 (solo lo puede llamar esa persona); al cambiarlo, el anterior deja de valer. `recover(código)` vincula el miembro al nuevo usuario anónimo y el móvil anterior pierde el acceso. Máximo 10 intentos por usuario y hora; un código incorrecto devuelve null (no un error) para que el intento quede apuntado.
+- **Reingreso**: desde Hogar › Personas › «Nuevo móvil» se crea una invitación ligada a esa persona (`create_invite(hogar, miembro)`); al aceptarla, el nuevo móvil pasa a ser esa persona, con su historial, sin crear otra.
 
 ### Reparto (fase 3)
 
@@ -114,6 +117,16 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - **Estadísticas**: minutos y % del reparto (las conjuntas cuentan enteras para cada persona), apartado «Ambos», evolución de 8 semanas, medias por habitación y por tarea, % a tiempo (hecha antes o el día que tocaba) y racha (días seguidos con algo hecho). Aviso de reparto desequilibrado si la carga de 14 días difiere más de un 15 %.
 - **Colores**: verde para quien crea el hogar, después azul, naranja y magenta; el ámbar es solo para «Ambos». Paleta comprobada para daltonismo.
 - **Avisos en pareja**: cada móvil solo avisa de las tareas de su persona, las conjuntas y las aún sin asignar.
+
+### Personalización (fase 5)
+
+- **Formulario inicial** (opcional, se puede saltar y rehacer desde Hogar): hora de levantarse y acostarse, días y horario fuera de casa, teletrabajo, exigencia del hogar y «me gusta / prefiero evitar» por tarea.
+- **Sugerencias** (`domain/suggestions.ts`), que se aplican solo si se marcan: frecuencias de las tareas de plantilla según la exigencia (×1,5 relajado, ×0,7 exigente), hora de aviso por defecto (al volver a casa o una hora después de levantarse) y rutinas «Mañana» y «Antes de cenar».
+- **Avisos**: la hora por defecto se aparta del sueño y de las horas fuera de casa (pasa al final de la franja; si ya es hora de dormir, ese día no avisa). Las horas elegidas a mano (de la tarea, fijada en el calendario o de una rutina) se respetan.
+- **Preferencias**: solo deshacen empates en el reparto (dentro del 15 %): primero quien la prefiere, después indiferente y por último quien la evita. No cambian quién lleva más carga.
+- **Vacaciones del hogar**: la urgencia se congela (los días de vacaciones no cuentan; lo que tocaría durante ellas pasa al día siguiente de volver), el calendario no prevé nada y no hay avisos.
+- **Ausencia de una persona**: no se le asigna nada esos días (lo suyo, también lo fijo, va a quien está), no recibe avisos y su carga se compara solo con los días que estuvo. Las conjuntas hechas en su ausencia cuentan solo para quien estaba.
+- **Calendario y Hoy**: los días de vacaciones o ausencia llevan una franja gris (neutra, distinta de los colores de las personas); Hoy muestra un aviso mientras duran.
 
 ## 7. Avisos (Android)
 
@@ -133,8 +146,10 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 
 ## 9. Copia de seguridad
 
-- Desactivada por defecto. Al activarla: exportación cifrada (AES-GCM, clave derivada del código de recuperación) a un archivo que el usuario elige en Google Drive.
-- Se hace automáticamente al abrir la app si la última tiene más de 24 h. Restaurar importa el archivo y sincroniza.
+- Opcional y desactivada por defecto (Hogar › Copia de seguridad). El archivo es un JSON con todas las tablas sincronizadas, cifrado con **AES-256-GCM** (`@noble/ciphers`) y una clave derivada del código de recuperación con **scrypt** (N = 2¹⁴, r = 8, p = 1, sal aleatoria). Sin el código no se puede leer, y un código equivocado se detecta (falla la autenticación de GCM).
+- **Manual**: «Hacer una copia y guardarla…» abre el menú de compartir de Android (Drive, Archivos, correo…).
+- **Diaria**: se elige una carpeta con el selector del sistema (Storage Access Framework; Android recuerda el permiso) y la app sobrescribe allí `hogarin-copia.json` al abrirse si la última copia tiene más de 24 h. Si Drive no aparece en el selector, se usa la copia manual.
+- **Restaurar** (Bienvenida › Recuperar mi hogar, o desde la pantalla de copia): se elige el archivo, se descifra con el código y sustituye los datos del móvil. En un hogar compartido es mejor recuperar desde el servidor con el código, porque la copia puede estar desfasada.
 
 ## 10. Estructura del proyecto
 
@@ -145,7 +160,8 @@ home-task-planner/app/
 ├── src/
 │   ├── domain/          # reglas puras: urgencia, rotación, carga, previsión
 │   ├── db/              # esquema Drizzle, migraciones, repositorios
-│   ├── sync/            # outbox, push, pull, realtime
+│   ├── sync/            # outbox, push, pull, realtime, recuperación
+│   ├── backup/          # copia cifrada: compartir, carpeta diaria, restaurar
 │   ├── notifications/   # avisos programados, notificación del temporizador y acciones
 │   └── ui/              # componentes y tema (colores del mock)
 ├── supabase/

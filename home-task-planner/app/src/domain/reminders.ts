@@ -1,4 +1,6 @@
+import { isAway, type Absence } from './absences';
 import { addDays, diffDays, type ISODate } from './dates';
+import { quietAdjust, type DailyRoutine } from './profile';
 import { atTime, maskIncludes, type DayMinutes, type DaysMask } from './time';
 
 export type ReminderTask = {
@@ -44,6 +46,11 @@ type PlanInput = {
   days?: number;
   /** Máximo de avisos programados (Android limita las alarmas por app). */
   max?: number;
+  /** Persona a la que se avisa y sus ausencias: los días fuera no avisa nada. */
+  memberId?: string;
+  absences?: Absence[];
+  /** Rutina diaria: la hora por defecto se aparta del sueño y de las horas fuera. */
+  routine?: DailyRoutine | null;
 };
 
 function overdueText(due: ISODate, day: ISODate): string {
@@ -57,16 +64,23 @@ function overdueText(due: ISODate, day: ISODate): string {
  * Avisos de los próximos días (espec. M9), suponiendo que nada se completa:
  * - una tarea pendiente avisa una vez al día a su hora, y repite mientras esté vencida;
  * - las tareas de una rutina activa ese día usan el aviso de la rutina, que es uno solo;
- * - una rutina sin tareas pendientes ese día no avisa.
+ * - una rutina sin tareas pendientes ese día no avisa;
+ * - los días de vacaciones o de ausencia de la persona no avisa (espec. M10);
+ * - la hora por defecto no cae mientras duerme ni cuando está fuera de casa.
  */
 export function planReminders(input: PlanInput): PlannedReminder[] {
   const { today, now, tasks, routines, defaultMinutes, days = 7, max = 60 } = input;
+  const { memberId, absences = [], routine = null } = input;
   const byId = new Map(tasks.map((t) => [t.id, t]));
   const out: PlannedReminder[] = [];
 
   for (let d = 0; d < days; d++) {
     const day = addDays(today, d);
     const covered = new Set<string>();
+    const away = memberId
+      ? isAway(absences, memberId, day)
+      : absences.some((a) => a.memberId === null && a.startDate <= day && day <= a.endDate);
+    if (away) continue;
 
     for (const r of routines) {
       if (!r.enabled || r.timeMinutes === null || !maskIncludes(r.daysMask, day)) continue;
@@ -91,7 +105,11 @@ export function planReminders(input: PlanInput): PlannedReminder[] {
     for (const t of tasks) {
       const pinnedToday = day === t.due && t.pinnedMinutes != null;
       if ((covered.has(t.id) && !pinnedToday) || t.due > day) continue;
-      const minutes = pinnedToday ? t.pinnedMinutes! : (t.timeMinutes ?? defaultMinutes);
+      // Las horas elegidas a mano (fijada o propia) se respetan; la de por defecto se ajusta.
+      const minutes = pinnedToday
+        ? t.pinnedMinutes!
+        : (t.timeMinutes ??
+          (defaultMinutes === null ? null : quietAdjust(defaultMinutes, routine, day)));
       if (minutes === null) continue;
       const at = atTime(day, minutes);
       if (at <= now) continue;

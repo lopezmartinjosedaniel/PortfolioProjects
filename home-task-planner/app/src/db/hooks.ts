@@ -1,4 +1,4 @@
-import { isNull } from 'drizzle-orm';
+import { eq, isNull } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo, useSyncExternalStore } from 'react';
 
@@ -16,7 +16,8 @@ import {
   tasksQuery,
 } from './queries';
 import { getActiveTimer } from './habitsRepo';
-import { households, members } from './schema';
+import { absencesQuery } from './personalRepo';
+import { householdSettings, households, members, profiles } from './schema';
 import { subscribeTimer, timerVersion } from './timerStore';
 import {
   buildRoomViews,
@@ -69,6 +70,7 @@ export function useTaskViews(today: ISODate) {
   const { data: taskRows } = useLiveQuery(live(tasksQuery(db)));
   const { data: lastDone } = useLiveQuery(live(lastDoneQuery(db)));
   const { data: doneToday } = useLiveQuery(live(doneOnQuery(db, today)), [today]);
+  const absenceRows = useAbsences();
 
   return useMemo(() => {
     const views = buildTaskViews({
@@ -77,9 +79,10 @@ export function useTaskViews(today: ISODate) {
       lastDone: (lastDone ?? []) as unknown as ReturnType<ReturnType<typeof lastDoneQuery>['all']>,
       doneToday: (doneToday ?? []) as unknown as ReturnType<ReturnType<typeof doneOnQuery>['all']>,
       today,
+      absences: absenceRows,
     });
     return { views, rooms, roomViews: buildRoomViews(rooms, views) };
-  }, [taskRows, rooms, lastDone, doneToday, today]);
+  }, [taskRows, rooms, lastDone, doneToday, today, absenceRows]);
 }
 
 type Rows<Q extends (...args: never[]) => { all: () => unknown }> = ReturnType<
@@ -122,4 +125,32 @@ export function useHistory(from: ISODate, to: ISODate) {
       groupHistory((data ?? []) as unknown as ReturnType<ReturnType<typeof historyQuery>['all']>),
     [data],
   );
+}
+
+/** Vacaciones y ausencias (sin las borradas), por fecha de inicio. */
+export function useAbsences() {
+  const { data } = useLiveQuery(live(absencesQuery(db)));
+  return (data ?? []) as unknown as ReturnType<ReturnType<typeof absencesQuery>['all']>;
+}
+
+/** Perfil (formulario inicial) de una persona, o null si no lo ha rellenado. */
+export function useProfileRow(memberId: string | null) {
+  const { data } = useLiveQuery(
+    live(
+      db
+        .select()
+        .from(profiles)
+        .where(eq(profiles.id, memberId ?? '')),
+    ),
+    [memberId],
+  );
+  const rows = data as unknown as (typeof profiles.$inferSelect)[];
+  return rows?.[0] ?? null;
+}
+
+/** Exigencia del hogar. */
+export function useStrictness() {
+  const { data } = useLiveQuery(live(db.select().from(householdSettings)));
+  const rows = data as unknown as (typeof householdSettings.$inferSelect)[];
+  return (rows?.[0]?.strictness ?? 'normal') as 'relaxed' | 'normal' | 'demanding';
 }

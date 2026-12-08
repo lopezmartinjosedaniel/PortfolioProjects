@@ -1,4 +1,5 @@
 import { planReminders, type ReminderRoutine, type ReminderTask } from '../reminders';
+import { addDays } from '../dates';
 import { WEEKDAYS_MASK } from '../time';
 
 // Lunes 7 de diciembre de 2026, 08:00 hora local.
@@ -150,5 +151,52 @@ describe('tareas planificadas', () => {
     const horno = plan.filter((p) => p.targetId === 'horno');
     expect(horno).toHaveLength(1);
     expect(horno[0].at).toEqual(new Date(2026, 11, 9, 18, 0));
+  });
+});
+
+describe('planReminders con ausencias y rutina diaria', () => {
+  const t0 = {
+    id: 'a',
+    title: 'Fregar',
+    roomName: 'Cocina',
+    due: TODAY,
+    timeMinutes: null,
+  };
+  const base = { today: TODAY, now: NOW, tasks: [t0], routines: [], days: 3 };
+
+  it('no avisa los días de vacaciones ni de ausencia propia', () => {
+    const tomorrow = addDays(TODAY, 1);
+    const plan = planReminders({
+      ...base,
+      defaultMinutes: 20 * 60,
+      memberId: 'yo',
+      absences: [
+        { memberId: null, startDate: TODAY, endDate: TODAY },
+        { memberId: 'yo', startDate: tomorrow, endDate: tomorrow },
+        { memberId: 'otra', startDate: addDays(TODAY, 2), endDate: addDays(TODAY, 2) },
+      ],
+    });
+    expect(plan.map((p) => p.id)).toEqual([`t:a:${addDays(TODAY, 2)}`]);
+  });
+
+  it('aparta la hora por defecto de las horas fuera, pero no la propia', () => {
+    const routine = {
+      wakeMinutes: 7 * 60,
+      sleepMinutes: 23 * 60,
+      awayMask: 127,
+      awayFrom: 9 * 60,
+      awayTo: 18 * 60,
+      teleworkMask: 0,
+    };
+    const plan = planReminders({ ...base, days: 1, defaultMinutes: 10 * 60, routine });
+    expect(plan[0].at.getHours()).toBe(18);
+    const own = planReminders({
+      ...base,
+      days: 1,
+      tasks: [{ ...t0, timeMinutes: 10 * 60 + 30 }],
+      defaultMinutes: 10 * 60,
+      routine,
+    });
+    expect(own[0].at.getHours()).toBe(10);
   });
 });

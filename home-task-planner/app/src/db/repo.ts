@@ -268,7 +268,7 @@ export function completeTask(db: Db, input: CompleteInput): string {
   const iso = input.now.toISOString();
   const joint = task.mode === 'joint' || input.together === true;
   const memberIds = joint
-    ? [...new Set([input.memberId, ...jointParticipants(db)])]
+    ? [...new Set([input.memberId, ...jointParticipants(db, input.today)])]
     : [input.memberId];
   db.transaction((tx) => {
     tx.insert(completions)

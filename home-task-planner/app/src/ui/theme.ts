@@ -19,6 +19,9 @@ export const colors = {
   urgencyLow: '#3FA37A',
   urgencyMid: '#E3A33B',
   urgencyHigh: '#C2410C',
+  /** Vacaciones y ausencias en el calendario: neutro, no se confunde con las personas. */
+  vacation: '#8E9BAA',
+  vacationSoft: '#E9EDF1',
 } as const;
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;

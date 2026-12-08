@@ -23,6 +23,7 @@ import { syncNow, useSyncStatus, type SyncStatus } from '@/sync/manager';
 import { Button, Card, FieldLabel, SectionTitle } from '@/ui/components';
 import { MemberBadge } from '@/ui/MemberBadge';
 import { pickTime } from '@/ui/pickTime';
+import { RecoveryCard } from '@/ui/RecoveryCard';
 import { colors, spacing } from '@/ui/theme';
 
 type Status = { permission: PermissionState; exact: boolean; scheduled: number };
@@ -96,6 +97,25 @@ export default function HogarScreen() {
             Hogar
           </Text>
         </View>
+
+        <SectionTitle>Tú</SectionTitle>
+        <Card style={{ gap: spacing.sm }}>
+          <Button
+            label="Mi rutina y preferencias"
+            variant="secondary"
+            onPress={() => router.push('/perfil')}
+          />
+          <Button
+            label="Ver sugerencias"
+            variant="secondary"
+            onPress={() => router.push('/sugerencias')}
+          />
+          <Button
+            label="Ausencias y vacaciones"
+            variant="secondary"
+            onPress={() => router.push('/ausencias')}
+          />
+        </Card>
 
         <SectionTitle>Avisos</SectionTitle>
         <Card style={{ gap: spacing.md }}>
@@ -195,6 +215,13 @@ export default function HogarScreen() {
                   {loadPoints(loads.get(p.id) ?? 0)} puntos de carga en 14 días
                 </Text>
               </View>
+              {p.id !== me.id && sync.configured && (
+                <Button
+                  label="Nuevo móvil"
+                  variant="secondary"
+                  onPress={() => router.push({ pathname: '/invitar', params: { member: p.id } })}
+                />
+              )}
               {p.id !== me.id && (
                 <Button
                   label="Sacar"
@@ -233,6 +260,14 @@ export default function HogarScreen() {
             <Button label="Invitar a alguien" onPress={() => router.push('/invitar')} />
           )}
         </Card>
+
+        <SectionTitle>Seguridad</SectionTitle>
+        <RecoveryCard allowRegenerate />
+        <Button
+          label="Copia de seguridad"
+          variant="secondary"
+          onPress={() => router.push('/copia')}
+        />
 
         <SectionTitle>Sincronización</SectionTitle>
         <Card style={{ gap: spacing.sm }}>

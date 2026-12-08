@@ -13,6 +13,8 @@ type Props = {
   doneMinutes: (day: ISODate) => number;
   forecastMinutes: (day: ISODate) => number;
   onSelect: (day: ISODate) => void;
+  /** Vacaciones o ausencias de ese día, o null. */
+  away?: (day: ISODate) => string | null;
 };
 
 /**
@@ -27,7 +29,11 @@ export function MonthGrid({
   doneMinutes,
   forecastMinutes,
   onSelect,
+  away = () => null,
 }: Props) {
+  const anyAway = monthGrid(month)
+    .flat()
+    .some((d) => d !== null && away(d) !== null);
   return (
     <View style={{ gap: 4 }}>
       <View style={styles.week}>
@@ -46,6 +52,7 @@ export function MonthGrid({
             const level = shadeLevel(done);
             const dark = level >= 4;
             const planned = day >= today ? forecastMinutes(day) : 0;
+            const out = away(day);
             return (
               <Pressable
                 key={day}
@@ -53,7 +60,7 @@ export function MonthGrid({
                 accessibilityState={{ selected: day === selected }}
                 accessibilityLabel={`Día ${parseISODate(day).getDate()}: ${
                   future ? `${planned} minutos previstos` : `${done} minutos hechos`
-                }`}
+                }${out ? `, ${out}` : ''}`}
                 onPress={() => onSelect(day)}
                 style={[
                   styles.cell,
@@ -70,6 +77,7 @@ export function MonthGrid({
                 <Text style={[styles.minutes, dark && { color: colors.surface }]}>
                   {future ? (planned > 0 ? `${planned}′` : '') : done > 0 ? `${done}′` : ''}
                 </Text>
+                {out && <View style={styles.away} />}
               </Pressable>
             );
           })}
@@ -90,6 +98,12 @@ export function MonthGrid({
           </View>
         ))}
       </View>
+      {anyAway && (
+        <View style={styles.legend}>
+          <View style={[styles.swatch, { height: 5, backgroundColor: colors.vacation }]} />
+          <Text style={styles.legendText}>Vacaciones o ausencias</Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -111,6 +125,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 1,
+    overflow: 'hidden',
+  },
+  away: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 4,
+    backgroundColor: colors.vacation,
   },
   future: {
     borderWidth: 1.5,

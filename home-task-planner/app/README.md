@@ -17,8 +17,9 @@ App de planificación de tareas del hogar para parejas. Ver la [especificación]
 | 2 · Hábitos         | Hecha: avisos por tarea y hora por defecto, rutinas con modo recorrer, temporizador con notificación                              |
 | 3 · Pareja          | Hecha: Supabase con usuario anónimo, sync, invitación por QR o enlace, reparto por carga, conjuntas                               |
 | 4 · Visión          | Hecha: calendario semana y mes (historial, previsión, filtro por persona y «Ambos»), planificar día, hora y persona, estadísticas |
+| 5 · Personalización | Hecha: formulario de rutina y preferencias con sugerencias, ausencias y vacaciones, código de recuperación, copia cifrada         |
 
-Los datos se guardan en SQLite en el móvil (`hogarin.db`) y, si el APK se compiló con Supabase, se sincronizan con el servidor: desinstalar la app ya no borra el hogar compartido (pero sí la identidad de este móvil hasta que llegue la recuperación, fase 5).
+Los datos se guardan en SQLite en el móvil (`hogarin.db`) y, si el APK se compiló con Supabase, se sincronizan con el servidor: desinstalar la app no borra el hogar compartido, y con el **código de recuperación** (Hogar › Seguridad) se recupera en otro móvil desde «Recuperar mi hogar» en la bienvenida. Sin servidor, la **copia de seguridad cifrada** (Hogar › Copia de seguridad) guarda el hogar en un archivo.
 
 ## Compartir el hogar (Supabase)
 
@@ -52,9 +53,10 @@ Instalar librerías siempre con `npx expo install <paquete>` para obtener versio
 ```
 src/
 ├── app/        # pantallas (Expo Router): index = Hoy, calendario, rutinas, habitaciones, hogar
+├── backup/     # copia de seguridad cifrada: compartir, copia diaria en carpeta, restaurar
 ├── db/         # esquema Drizzle, migraciones SQL, repositorio, consultas y hooks
 ├── domain/     # reglas de negocio puras y testeadas (fechas, urgencia, avisos, temporizador…)
-├── lib/        # utilidades (ids, fecha de hoy, reloj, iniciar temporizador)
+├── lib/        # utilidades (ids, fecha de hoy, reloj, iniciar temporizador, código de recuperación)
 ├── notifications/ # canales, avisos programados, notificación del temporizador y acciones
 ├── sync/       # cola de cambios, motor de sincronización, cliente de Supabase e invitaciones
 ├── test/       # base de datos SQLite en memoria para los tests

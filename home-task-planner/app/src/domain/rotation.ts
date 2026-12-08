@@ -12,6 +12,8 @@ export type LoadMember = {
   id: string;
   /** Día en que entró en el hogar. */
   joinedOn: ISODate;
+  /** Días ausente dentro de la ventana (no cuentan como presentes). */
+  awayDays?: number;
 };
 
 export type LoadRecord = {
@@ -49,7 +51,8 @@ export function memberLoads(
   }
   const out = new Map<string, number>();
   for (const m of members) {
-    const present = Math.min(LOAD_WINDOW_DAYS, Math.max(1, diffDays(m.joinedOn, today) + 1));
+    const sinceJoin = Math.min(LOAD_WINDOW_DAYS, diffDays(m.joinedOn, today) + 1);
+    const present = Math.max(1, sinceJoin - (m.awayDays ?? 0));
     out.set(m.id, (totals.get(m.id)! / present) * LOAD_WINDOW_DAYS);
   }
   return out;
@@ -59,19 +62,28 @@ export function memberLoads(
  * A quién le toca una tarea rotativa: a quien menos carga lleve.
  * Si las cargas están a menos de un 15 %, se considera empate y gana quien la hizo
  * hace más tiempo (o nunca); después, el orden de la lista.
- * Las preferencias «me gusta / prefiero evitar» entrarán con el formulario (fase 5).
+ * Dentro del empate, las preferencias del formulario (fase 5) mandan antes que eso:
+ * primero quien marcó «me gusta» y por último quien marcó «prefiero evitar».
  */
+export type Preference = 'like' | 'avoid';
+
 export function pickAssignee(
   candidates: string[],
   loads: Map<string, number>,
   lastDoneBy: Map<string, ISODate>,
+  preferences: Map<string, Preference> = new Map(),
 ): string | null {
   if (candidates.length === 0) return null;
   const load = (id: string) => loads.get(id) ?? 0;
   const min = Math.min(...candidates.map(load));
   const tied = candidates.filter((id) => load(id) <= min * (1 + LOAD_TIE_MARGIN) + 1e-9);
   const pool = tied.length > 0 ? tied : candidates;
+  const prefRank = (id: string) => {
+    const p = preferences.get(id);
+    return p === 'like' ? 0 : p === 'avoid' ? 2 : 1;
+  };
   return [...pool].sort((a, b) => {
+    if (prefRank(a) !== prefRank(b)) return prefRank(a) - prefRank(b);
     const la = lastDoneBy.get(a) ?? '';
     const lb = lastDoneBy.get(b) ?? '';
     if (la !== lb) return la < lb ? -1 : 1;

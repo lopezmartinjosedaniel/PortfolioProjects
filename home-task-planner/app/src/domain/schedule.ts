@@ -1,3 +1,4 @@
+import { activeDaysBetween, afterVacation, frozenDue, type Absence } from './absences';
 import { addDays, diffDays, type ISODate } from './dates';
 
 export type TaskSchedule = {
@@ -14,10 +15,15 @@ export type TaskSchedule = {
  * Fecha en la que toca la tarea.
  * Prioridad: fecha fijada → aplazamiento → última vez + frecuencia.
  * Una tarea que nunca se ha hecho toca el día en que se creó (`createdOn`).
+ * Las vacaciones del hogar congelan la cuenta (fase 5).
  */
-export function dueDate(task: TaskSchedule, createdOn: ISODate): ISODate {
+export function dueDate(task: TaskSchedule, createdOn: ISODate, absences: Absence[] = []): ISODate {
   if (task.pinnedDate) return task.pinnedDate;
-  const natural = task.lastDone ? addDays(task.lastDone, task.frequencyDays) : createdOn;
+  const natural = task.lastDone
+    ? absences.length
+      ? frozenDue(absences, task.lastDone, task.frequencyDays)
+      : addDays(task.lastDone, task.frequencyDays)
+    : afterVacation(absences, createdOn);
   if (task.postponedUntil && task.postponedUntil > natural) return task.postponedUntil;
   return natural;
 }
@@ -55,8 +61,19 @@ export function defaultMinutes(intensity: 1 | 2 | 3): number {
   return { 1: 10, 2: 25, 3: 45 }[intensity];
 }
 
-/** Urgencia con fechas ISO: días desde la última vez / frecuencia (sin historial = 1). */
-export function urgencyOn(lastDone: ISODate | null, frequencyDays: number, today: ISODate): number {
+/**
+ * Urgencia con fechas ISO: días desde la última vez / frecuencia (sin historial = 1).
+ * Los días de vacaciones del hogar no cuentan.
+ */
+export function urgencyOn(
+  lastDone: ISODate | null,
+  frequencyDays: number,
+  today: ISODate,
+  absences: Absence[] = [],
+): number {
   if (lastDone === null) return 1;
-  return Math.max(0, diffDays(lastDone, today) / frequencyDays);
+  const days = absences.length
+    ? activeDaysBetween(absences, lastDone, today)
+    : diffDays(lastDone, today);
+  return Math.max(0, days / frequencyDays);
 }

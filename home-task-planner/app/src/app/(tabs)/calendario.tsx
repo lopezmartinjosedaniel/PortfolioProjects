@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useHistory, useMembers, useRoutineViews, useTaskViews } from '@/db/hooks';
+import { useAbsences, useHistory, useMembers, useRoutineViews, useTaskViews } from '@/db/hooks';
+import { covers, onVacation } from '@/domain/absences';
 import {
   addMonths,
   daysInMonth,
@@ -52,6 +53,7 @@ export default function CalendarioScreen() {
   const { views } = useTaskViews(today);
   const routines = useRoutineViews(today, views);
   const history = useHistory(from, to);
+  const absences = useAbsences();
 
   // El React Compiler memoiza estos cálculos entre renders.
   const occ = forecastTasks(views.map(toForecastTask), from, to, today);
@@ -61,7 +63,16 @@ export default function CalendarioScreen() {
 
   const memberIds = people.map((p) => p.id);
   const doneOn = (d: ISODate) => doneByDay.get(d) ?? [];
-  const plannedOn = (d: ISODate) => plannedByDay.get(d) ?? [];
+  // En vacaciones del hogar la urgencia se congela: no se prevé nada esos días.
+  const plannedOn = (d: ISODate) =>
+    d >= today && onVacation(absences, d) ? [] : (plannedByDay.get(d) ?? []);
+  const awayOn = (d: ISODate): string | null => {
+    if (onVacation(absences, d)) return 'Vacaciones';
+    const names = people
+      .filter((p) => absences.some((a) => a.memberId === p.id && covers(a, d)))
+      .map((p) => p.name);
+    return names.length ? `Fuera: ${names.join(', ')}` : null;
+  };
   // Con filtro de persona, solo sus rutinas; con «Ambos», ninguna.
   const routinesFor = (d: ISODate) =>
     routinesOn(routines, d).filter(
@@ -190,6 +201,7 @@ export default function CalendarioScreen() {
               info={(d) => ({
                 dots: dayDots(doneOn(d), people),
                 forecastMinutes: sumMinutes(plannedOn(d)),
+                away: awayOn(d),
               })}
             />
             {shared && (
@@ -204,6 +216,12 @@ export default function CalendarioScreen() {
                   <View style={[styles.dot, { backgroundColor: colors.both }]} />
                   <Text style={styles.legendText}>Ambos</Text>
                 </View>
+              </View>
+            )}
+            {awayOn(selected) && (
+              <View style={styles.awayNote}>
+                <View style={styles.awayBar} />
+                <Text style={styles.legendText}>{awayOn(selected)}</Text>
               </View>
             )}
             {selected !== today && (
@@ -228,6 +246,7 @@ export default function CalendarioScreen() {
               doneMinutes={(d) => sumMinutes(doneOn(d))}
               forecastMinutes={(d) => sumMinutes(plannedOn(d))}
               onSelect={setMonthDay}
+              away={awayOn}
             />
             {monthDay && monthOf(monthDay) === month && (
               <DaySummary lines={summary(monthDay)}>
@@ -284,6 +303,8 @@ const styles = StyleSheet.create({
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   legendText: { fontSize: 12, color: colors.textSecondary },
+  awayNote: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  awayBar: { width: 16, height: 5, borderRadius: 2, backgroundColor: colors.vacation },
   dot: { width: 8, height: 8, borderRadius: 4 },
   section: {
     fontSize: 12,

@@ -127,6 +127,87 @@ do $$ begin
 exception when insufficient_privilege then raise notice 'ok · quien sale del hogar pierde el acceso';
 end $$;
 
+-- ── Fase 5 ──────────────────────────────────────────────────────────────
+\set nuevo '\'00000000-0000-0000-0000-00000000000f\''
+select pg_temp.as_user(:ana);
+select public.sync_push('[
+ {"table":"absences","row":{"id":"a1","household_id":"h1","member_id":null,"start_date":"2026-12-20","end_date":"2026-12-27","created_at":"2026-12-09T00:00:00.000Z","updated_at":"2026-12-09T00:00:00.000Z"}},
+ {"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"demanding","created_at":"2026-12-09T00:00:00.000Z","updated_at":"2026-12-09T00:00:00.000Z"}},
+ {"table":"profiles","row":{"id":"m-ana","household_id":"h1","wake_minutes":420,"sleep_minutes":1380,"away_mask":31,"away_from":540,"away_to":1080,"telework_mask":0,"preferences":"{\"Fregar\":\"like\"}","created_at":"2026-12-09T00:00:00.000Z","updated_at":"2026-12-09T00:00:00.000Z"}}
+]');
+select pg_temp.check((select count(*) = 3 from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
+  where r ->> 'table' in ('absences', 'household_settings', 'profiles')), 'ausencias, ajustes y perfil se sincronizan');
+do $$ begin
+  perform public.sync_push('[{"table":"household_settings","row":{"id":"otro","household_id":"h1","strictness":"normal","created_at":"x","updated_at":"x"}}]');
+  raise exception 'FALLA: ajustes con otro id';
+exception when insufficient_privilege then raise notice 'ok · los ajustes son los del propio hogar';
+end $$;
+do $$ begin
+  perform public.sync_push('[{"table":"profiles","row":{"id":"m-nadie","household_id":"h1","created_at":"x","updated_at":"x"}}]');
+  raise exception 'FALLA: perfil de alguien que no existe';
+exception when insufficient_privilege then raise notice 'ok · el perfil es de una persona del hogar';
+end $$;
+do $$ begin
+  perform public.sync_push('[{"table":"invites","row":{"token_hash":"x"}}]');
+  raise exception 'FALLA: se subió a una tabla no sincronizable';
+exception when insufficient_privilege then raise notice 'ok · solo se suben las tablas sincronizadas';
+end $$;
+
+-- Código de recuperación.
+select public.set_recovery('m-ana', 'ABCD-EFGH-JKLM-NPQR-STUV');
+do $$ begin
+  perform public.set_recovery('m-ana', 'ABC');
+  raise exception 'FALLA: código corto aceptado';
+exception when invalid_parameter_value then raise notice 'ok · el código tiene al menos 20 caracteres';
+end $$;
+select pg_temp.as_user(:eva);
+do $$ begin
+  perform public.set_recovery('m-ana', 'ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ');
+  raise exception 'FALLA: Eva cambió el código de Ana';
+exception when insufficient_privilege then raise notice 'ok · nadie cambia el código de otra persona';
+end $$;
+select pg_temp.check(public.recover('ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ') is null, 'un código inventado no vale');
+
+-- Ana cambia de móvil (usuario nuevo) y recupera el hogar con su código, escrito como sea.
+select pg_temp.as_user(:nuevo);
+select pg_temp.check(public.recover('abcd efgh jklm npqr stuv') ->> 'member_id' = 'm-ana',
+  'el código recupera a la persona');
+select pg_temp.check(jsonb_array_length(public.sync_pull('h1', null) -> 'rows') > 0,
+  'el móvil nuevo ve el hogar');
+select pg_temp.as_user(:ana);
+do $$ begin
+  perform public.sync_pull('h1', null);
+  raise exception 'FALLA: el móvil viejo sigue entrando';
+exception when insufficient_privilege then raise notice 'ok · el móvil anterior pierde el acceso';
+end $$;
+
+-- Invitación de reingreso: desde el móvil nuevo se devuelve el acceso al viejo.
+select pg_temp.as_user(:nuevo);
+select public.create_invite('h1', 'm-ana') as back \gset
+select pg_temp.as_user(:ana);
+select pg_temp.check(public.accept_invite(:'back', '{"id":"no-se-usa"}') = 'h1', 'reingreso aceptado');
+select pg_temp.check((select user_id = :ana::uuid from public.members where id = 'm-ana')
+  and not exists (select 1 from public.members where id = 'no-se-usa'),
+  'el reingreso devuelve la misma persona, sin crear otra');
+
+-- Límite de intentos.
+select pg_temp.as_user(:eva);
+do $$
+declare i int;
+begin
+  -- Eva ya lleva 1 intento: 9 más llegan al límite.
+  for i in 1..9 loop
+    if public.recover('XXXX-XXXX-XXXX-XXXX-XXX' || i) is not null then
+      raise exception 'FALLA: código falso aceptado';
+    end if;
+  end loop;
+  perform public.recover('ABCD-EFGH-JKLM-NPQR-STUV');
+  raise exception 'FALLA: sin límite de intentos';
+exception when raise_exception then
+  if sqlerrm like 'FALLA%' then raise; end if;
+  raise notice 'ok · máximo 10 intentos por hora (%)', sqlerrm;
+end $$;
+
 -- Sin sesión no se puede llamar a nada.
 reset role;
 select set_config('request.jwt.claim.sub', '', false);

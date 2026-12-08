@@ -5,7 +5,8 @@ import { DAY_SHORT } from '@/domain/time';
 
 import { colors, radius, spacing } from '../theme';
 
-type DayInfo = { dots: string[]; forecastMinutes: number };
+/** `away`: vacaciones o ausencias de ese día («Vacaciones», «Fuera: Luis»). */
+type DayInfo = { dots: string[]; forecastMinutes: number; away?: string | null };
 
 type Props = {
   days: ISODate[];
@@ -20,7 +21,7 @@ export function WeekStrip({ days, today, selected, info, onSelect }: Props) {
   return (
     <View style={styles.strip}>
       {days.map((day, i) => {
-        const { dots, forecastMinutes } = info(day);
+        const { dots, forecastMinutes, away } = info(day);
         const isSelected = day === selected;
         const future = day > today;
         return (
@@ -28,7 +29,7 @@ export function WeekStrip({ days, today, selected, info, onSelect }: Props) {
             key={day}
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
-            accessibilityLabel={`${DAY_SHORT[i]} ${parseISODate(day).getDate()}`}
+            accessibilityLabel={`${DAY_SHORT[i]} ${parseISODate(day).getDate()}${away ? `, ${away}` : ''}`}
             onPress={() => onSelect(day)}
             style={[styles.day, isSelected && styles.daySelected]}
           >
@@ -58,6 +59,7 @@ export function WeekStrip({ days, today, selected, info, onSelect }: Props) {
                   ))
               )}
             </View>
+            {away && <View style={styles.away} />}
           </Pressable>
         );
       })}
@@ -75,6 +77,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     gap: 2,
     minHeight: 72,
+    overflow: 'hidden',
+  },
+  away: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 5,
+    backgroundColor: colors.vacation,
   },
   daySelected: { backgroundColor: colors.ink },
   weekday: { fontSize: 11, fontWeight: '600', color: colors.textSecondary },

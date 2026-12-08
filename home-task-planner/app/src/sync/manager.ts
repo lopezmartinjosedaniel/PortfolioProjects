@@ -8,6 +8,13 @@ import { assignPending } from '@/db/sharing';
 import { toISODate } from '@/domain/dates';
 
 import { newId } from '@/lib/id';
+import {
+  ensureRecoveryCode,
+  markRecoveryRegistered,
+  newRecoveryCode,
+  recoveryRegisteredFor,
+  setRecoveryCode,
+} from '@/lib/secrets';
 
 import {
   enqueueAll,
@@ -21,7 +28,9 @@ import {
   acceptInvite,
   createInvite,
   ensureUserId,
+  recover,
   registerHousehold,
+  setRecovery,
   supabaseTransport,
   syncConfigured,
 } from './supabase';
@@ -106,6 +115,7 @@ async function runOnce() {
     const userId = await ensureUserId();
     await connectHousehold(userId);
     await syncOnce(db, supabaseTransport, userId);
+    await registerRecoveryCode();
     // Lo bajado puede traer tareas o personas nuevas: se asignan y se suben.
     const now = new Date();
     if (assignPending(db, toISODate(now), now) > 0) {
@@ -154,14 +164,47 @@ export function syncSoon(delayMs = 2000) {
   setStatus({ pending: pendingChanges(db) });
 }
 
+/** Registra en el servidor el código de recuperación de este móvil, si aún no lo está. */
+async function registerRecoveryCode() {
+  const me = getMe(db);
+  if (!me) return;
+  const code = await ensureRecoveryCode();
+  if ((await recoveryRegisteredFor()) === me.id) return;
+  await setRecovery(me.id, code);
+  await markRecoveryRegistered(me.id);
+}
+
+/**
+ * Recupera el hogar en este móvil con el código (espec. HU1.3). Lo que hubiera en el
+ * móvil se sustituye; el móvil anterior pierde el acceso.
+ */
+export async function recoverHousehold(code: string): Promise<void> {
+  if (running) await running;
+  setStatus({ phase: 'syncing' });
+  try {
+    const userId = await ensureUserId();
+    const found = await recover(code);
+    if (!found) throw new Error('El código no es válido');
+    resetLocalData(db);
+    await syncOnce(db, supabaseTransport, userId, { householdId: found.household_id });
+    await setRecoveryCode(code, found.member_id);
+    const saved = getSyncState(db);
+    setStatus({ phase: 'idle', error: null, lastSyncAt: saved.lastSyncAt, pending: 0 });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    setStatus({ phase: 'error', error: message });
+    throw e;
+  }
+}
+
 /** Crea una invitación para este hogar (válida 48 h, de un solo uso). */
-export async function inviteToHousehold(): Promise<string> {
+export async function inviteToHousehold(memberId: string | null = null): Promise<string> {
   const household = getHousehold(db);
   if (!household) throw new Error('No hay hogar');
   // El hogar tiene que existir en el servidor antes de invitar.
   await syncNow();
   if (getSyncState(db).lastError) throw new Error(getSyncState(db).lastError!);
-  return createInvite(household.id);
+  return createInvite(household.id, memberId);
 }
 
 /**
@@ -182,9 +225,12 @@ export async function joinHousehold(token: string, name: string): Promise<void> 
       updated_at: now,
     });
     resetLocalData(db);
+    // Persona nueva (o la misma en otro móvil): código nuevo, que se registra al sincronizar.
+    await newRecoveryCode();
     await syncOnce(db, supabaseTransport, userId, { householdId });
     pickDistinctColor();
     await syncOnce(db, supabaseTransport, userId);
+    await registerRecoveryCode();
     const saved = getSyncState(db);
     setStatus({ phase: 'idle', error: null, lastSyncAt: saved.lastSyncAt, pending: 0 });
   } catch (e) {

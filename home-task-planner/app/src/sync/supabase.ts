@@ -82,8 +82,18 @@ export function registerHousehold(household: object, member: object) {
   return rpc<null>('register_household', { p_household: household, p_member: member });
 }
 
-export function createInvite(householdId: string) {
-  return rpc<string>('create_invite', { p_household: householdId });
+/** Invitación nueva; con `memberId`, de reingreso para esa persona (cambio de móvil). */
+export function createInvite(householdId: string, memberId: string | null = null) {
+  return rpc<string>('create_invite', { p_household: householdId, p_member: memberId });
+}
+
+export function setRecovery(memberId: string, code: string) {
+  return rpc<null>('set_recovery', { p_member: memberId, p_code: code });
+}
+
+/** Recupera el hogar con un código; null si el código no vale. */
+export function recover(code: string) {
+  return rpc<{ household_id: string; member_id: string } | null>('recover', { p_code: code });
 }
 
 export function acceptInvite(token: string, member: object) {

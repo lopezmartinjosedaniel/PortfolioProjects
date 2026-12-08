@@ -1,9 +1,17 @@
 import { and, eq, gte, isNull } from 'drizzle-orm';
 
+import { awayDays, isAway, type Absence } from '@/domain/absences';
 import { addDays, type ISODate } from '@/domain/dates';
-import { LOAD_WINDOW_DAYS, memberLoads, pickAssignee, type LoadRecord } from '@/domain/rotation';
+import { parsePreferences } from '@/domain/profile';
+import {
+  LOAD_WINDOW_DAYS,
+  memberLoads,
+  pickAssignee,
+  type LoadRecord,
+  type Preference,
+} from '@/domain/rotation';
 
-import { completionMembers, completions, members, tasks } from './schema';
+import { absences, completionMembers, completions, members, profiles, tasks } from './schema';
 import type { Db } from './types';
 
 export type TaskMode = 'rotating' | 'fixed' | 'joint';
@@ -48,14 +56,46 @@ export function loadRecords(db: Db, today: ISODate): LoadRecord[] {
   return [...byId.values()];
 }
 
-/** Carga de 14 días de cada persona activa. */
+function absenceList(db: Db): Absence[] {
+  return db.select().from(absences).where(isNull(absences.deletedAt)).all();
+}
+
+/** Personas del hogar que están hoy (sin ausencia ni vacaciones). */
+export function availableMembers(db: Db, today: ISODate) {
+  const away = absenceList(db);
+  return activeMembers(db).filter((m) => !isAway(away, m.id, today));
+}
+
+/**
+ * Carga de 14 días de cada persona activa, normalizada por los días presentes
+ * (sin contar ausencias ni vacaciones, espec. M10).
+ */
 export function currentLoads(db: Db, today: ISODate) {
   const people = activeMembers(db);
+  const away = absenceList(db);
+  const from = addDays(today, -(LOAD_WINDOW_DAYS - 1));
   return memberLoads(
-    people.map((m) => ({ id: m.id, joinedOn: m.createdAt.slice(0, 10) })),
+    people.map((m) => {
+      const joinedOn = m.createdAt.slice(0, 10);
+      return {
+        id: m.id,
+        joinedOn,
+        awayDays: awayDays(away, m.id, joinedOn > from ? joinedOn : from, today),
+      };
+    }),
     loadRecords(db, today),
     today,
   );
+}
+
+/** Preferencias (me gusta / prefiero evitar) de cada persona para una tarea. */
+function preferencesFor(db: Db, title: string): Map<string, Preference> {
+  const out = new Map<string, Preference>();
+  for (const p of db.select().from(profiles).where(isNull(profiles.deletedAt)).all()) {
+    const pref = parsePreferences(p.preferences)[title];
+    if (pref) out.set(p.id, pref);
+  }
+  return out;
 }
 
 /** Último día en que cada persona hizo una tarea. */
@@ -84,7 +124,7 @@ function computeAssignee(
   if (task.mode === 'fixed' && task.fixedMemberId && activeIds.includes(task.fixedMemberId)) {
     return task.fixedMemberId;
   }
-  return pickAssignee(activeIds, loads, lastDoneBy(db, task.id));
+  return pickAssignee(activeIds, loads, lastDoneBy(db, task.id), preferencesFor(db, task.title));
 }
 
 function setAssigned(db: Db, taskId: string, memberId: string | null, now: Date) {
@@ -98,7 +138,8 @@ function setAssigned(db: Db, taskId: string, memberId: string | null, now: Date)
 export function reassignTask(db: Db, taskId: string, today: ISODate, now: Date) {
   const task = db.select().from(tasks).where(eq(tasks.id, taskId)).get();
   if (!task || task.deletedAt) return;
-  const activeIds = activeMembers(db).map((m) => m.id);
+  const activeIds = availableMembers(db, today).map((m) => m.id);
+  if (activeIds.length === 0) return;
   const next = computeAssignee(db, task, activeIds, currentLoads(db, today));
   if (next !== task.assignedMemberId) setAssigned(db, taskId, next, now);
 }
@@ -108,7 +149,8 @@ export function reassignTask(db: Db, taskId: string, today: ISODate, now: Date) 
  * hogar o con el modo cambiado). No toca las que ya tienen uno: la rotación cambia al completar.
  */
 export function assignPending(db: Db, today: ISODate, now: Date): number {
-  const activeIds = activeMembers(db).map((m) => m.id);
+  // Quien está ausente no recibe tareas; a la vuelta, sus fijas vuelven a él.
+  const activeIds = availableMembers(db, today).map((m) => m.id);
   if (activeIds.length === 0) return 0;
   const loads = currentLoads(db, today);
   let changed = 0;
@@ -177,7 +219,7 @@ export function removeMember(db: Db, memberId: string, today: ISODate, now: Date
   assignPending(db, today, now);
 }
 
-/** Ids de las personas que participan en una conjunta (todas las activas). */
-export function jointParticipants(db: Db): string[] {
-  return activeMembers(db).map((m) => m.id);
+/** Ids de las personas que participan en una conjunta (las que están ese día). */
+export function jointParticipants(db: Db, today?: ISODate): string[] {
+  return (today ? availableMembers(db, today) : activeMembers(db)).map((m) => m.id);
 }

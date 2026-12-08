@@ -5,7 +5,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
-import { useMe, useMembers, useTaskViews } from '@/db/hooks';
+import { useAbsences, useMe, useMembers, useTaskViews } from '@/db/hooks';
+import { covers, onVacation } from '@/domain/absences';
 import { completeTask, postponeTask, setPostponedUntil, undoCompletion } from '@/db/repo';
 import { splitByAssignee, todayLists, type TaskView } from '@/db/views';
 import { formatLongDate, formatRelativeDay, type ISODate } from '@/domain/dates';
@@ -27,6 +28,9 @@ export default function HoyScreen() {
   const { views } = useTaskViews(today);
   const people = useMembers();
   const shared = people.length > 1;
+  const absences = useAbsences();
+  const vacation = onVacation(absences, today);
+  const meAway = me ? absences.find((a) => a.memberId === me.id && covers(a, today)) : undefined;
   const all = todayLists(views);
   // En un hogar compartido, arriba lo mío (y lo conjunto); lo del resto va aparte.
   const split = (list: TaskView[]) => splitByAssignee(list, shared ? (me?.id ?? null) : null);
@@ -114,6 +118,21 @@ export default function HoyScreen() {
         </View>
 
         <TimerBanner views={views} />
+
+        {(vacation || meAway) && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/ausencias')}
+            style={styles.away}
+          >
+            <Ionicons name="airplane-outline" size={22} color={colors.ink} />
+            <Text style={[styles.muted, { flex: 1, color: colors.ink }]}>
+              {vacation
+                ? `De vacaciones hasta el ${formatLongDate(vacation.endDate).toLowerCase()}: no hay avisos y las tareas no se acumulan.`
+                : `Estás fuera hasta el ${formatLongDate(meAway!.endDate).toLowerCase()}: no te toca nada nuevo.`}
+            </Text>
+          </Pressable>
+        )}
 
         {total > 0 && (
           <Card style={{ gap: spacing.sm, paddingVertical: spacing.md }}>
@@ -207,6 +226,16 @@ const styles = StyleSheet.create({
   strong: { fontSize: 14, fontWeight: '700', color: colors.ink },
   muted: { fontSize: 14, color: colors.textSecondary },
   group: { gap: spacing.sm },
+  away: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: 14,
+    backgroundColor: colors.vacationSoft,
+    borderLeftWidth: 5,
+    borderLeftColor: colors.vacation,
+  },
   fab: {
     position: 'absolute',
     right: spacing.xl,

@@ -35,7 +35,7 @@ export default function Bienvenida() {
       today: toISODate(now),
       now,
     });
-    router.replace('/');
+    router.replace({ pathname: '/perfil', params: { inicial: '1' } });
   };
 
   return (
@@ -46,7 +46,8 @@ export default function Bienvenida() {
           Vamos a preparar tu hogar
         </Text>
         <Text style={styles.body}>
-          Sin cuentas ni contraseñas. Si ya tienes una invitación, únete abajo.
+          Sin cuentas ni contraseñas. Si ya tienes una invitación o un código de recuperación,
+          abajo.
         </Text>
 
         <TextField label="Nombre del hogar" value={home} onChangeText={setHome} />
@@ -81,6 +82,11 @@ export default function Bienvenida() {
           label="Me han invitado a un hogar"
           variant="secondary"
           onPress={() => router.push('/unirse')}
+        />
+        <Button
+          label="Recuperar mi hogar"
+          variant="secondary"
+          onPress={() => router.push('/recuperar')}
         />
       </View>
     </SafeAreaView>

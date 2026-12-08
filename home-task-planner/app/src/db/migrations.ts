@@ -16,6 +16,9 @@ export const SYNCED_TABLES: { name: string; pk: string[] }[] = [
   { name: 'task_reminders', pk: ['id'] },
   { name: 'routines', pk: ['id'] },
   { name: 'routine_tasks', pk: ['id'] },
+  { name: 'absences', pk: ['id'] },
+  { name: 'profiles', pk: ['id'] },
+  { name: 'household_settings', pk: ['id'] },
 ];
 
 function outboxTriggers({ name, pk }: { name: string; pk: string[] }): string[] {
@@ -58,12 +61,24 @@ export const MIGRATIONS: string[][] = [
     // applying = 1 mientras se aplican cambios bajados del servidor: no vuelven a la cola.
     `CREATE TABLE sync_state (id INTEGER PRIMARY KEY CHECK (id = 1), applying INTEGER NOT NULL DEFAULT 0, cursor TEXT, last_sync_at TEXT, last_error TEXT)`,
     `INSERT INTO sync_state (id, applying) VALUES (1, 0)`,
-    ...SYNCED_TABLES.flatMap(outboxTriggers),
+    // Las tablas que existían en la migración 3 (no cambia aunque se añadan más).
+    ...SYNCED_TABLES.slice(0, 9).flatMap(outboxTriggers),
   ],
   // 4 · Fase 4: hora fijada al planificar en el calendario.
   [
     `ALTER TABLE tasks ADD COLUMN pinned_minutes INTEGER CHECK (pinned_minutes BETWEEN 0 AND 1439)`,
     `ALTER TABLE completions ADD COLUMN prev_pinned_minutes INTEGER`,
+  ],
+  // 5 · Fase 5: ausencias y vacaciones, formulario inicial, ajustes y copia de seguridad.
+  [
+    `CREATE TABLE absences (id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL REFERENCES households(id), member_id TEXT, start_date TEXT NOT NULL, end_date TEXT NOT NULL, ${sync}, CHECK (end_date >= start_date))`,
+    `CREATE TABLE profiles (id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL REFERENCES households(id), wake_minutes INTEGER, sleep_minutes INTEGER, away_mask INTEGER NOT NULL DEFAULT 0, away_from INTEGER, away_to INTEGER, telework_mask INTEGER NOT NULL DEFAULT 0, preferences TEXT NOT NULL DEFAULT '{}', completed_at TEXT, ${sync})`,
+    `CREATE TABLE household_settings (id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL REFERENCES households(id), strictness TEXT NOT NULL DEFAULT 'normal', ${sync})`,
+    // Ajustes solo de este móvil (copia de seguridad): no se sincronizan.
+    `CREATE TABLE local_settings (key TEXT PRIMARY KEY NOT NULL, value TEXT)`,
+    ...['absences', 'profiles', 'household_settings'].flatMap((name) =>
+      outboxTriggers({ name, pk: ['id'] }),
+    ),
   ],
 ];
 

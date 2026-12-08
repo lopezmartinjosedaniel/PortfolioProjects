@@ -10,6 +10,7 @@ import {
   startTimer,
 } from './habitsRepo';
 import { doneOnQuery, lastDoneQuery, roomsQuery, tasksQuery } from './queries';
+import { loadAbsences } from './personalRepo';
 import { completeTask } from './repo';
 import type { Db } from './types';
 import { buildTaskViews } from './views';
@@ -28,6 +29,7 @@ export function nextRoutineTask(
     lastDone: lastDoneQuery(db).all(),
     doneToday: doneOnQuery(db, today).all(),
     today,
+    absences: loadAbsences(db),
   });
   const pending = new Set(views.filter((v) => !v.doneTodayId && v.due <= today).map((v) => v.id));
   return ids.slice(ids.indexOf(afterTaskId) + 1).find((id) => pending.has(id)) ?? null;

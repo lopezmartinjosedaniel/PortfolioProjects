@@ -1,3 +1,4 @@
+import type { Absence } from '@/domain/absences';
 import type { ISODate } from '@/domain/dates';
 import { dueDate, dueStatus, overdueDays, urgencyOn, type DueStatus } from '@/domain/schedule';
 import type { HistoryRecord } from '@/domain/stats';
@@ -44,9 +45,19 @@ type Input = {
   lastDone: { taskId: string; lastDone: string | null }[];
   doneToday: { id: string; taskId: string; memberId?: string | null }[];
   today: ISODate;
+  /** Vacaciones y ausencias: las del hogar congelan la urgencia (fase 5). */
+  absences?: Absence[];
 };
 
-export function buildTaskViews({ tasks, rooms, lastDone, doneToday, today }: Input): TaskView[] {
+export function buildTaskViews({
+  tasks,
+  rooms,
+  lastDone,
+  doneToday,
+  today,
+  absences = [],
+}: Input): TaskView[] {
+  const vacations = absences.filter((a) => a.memberId === null);
   const roomNames = new Map(rooms.map((r) => [r.id, r.name]));
   const last = new Map(lastDone.map((l) => [l.taskId, l.lastDone]));
   const done = new Map(doneToday.map((d) => [d.taskId, d.id]));
@@ -69,6 +80,7 @@ export function buildTaskViews({ tasks, rooms, lastDone, doneToday, today }: Inp
           postponedUntil: t.postponedUntil,
         },
         t.startDate,
+        vacations,
       );
       return {
         id: t.id,
@@ -82,7 +94,7 @@ export function buildTaskViews({ tasks, rooms, lastDone, doneToday, today }: Inp
         due,
         status: dueStatus(due, today),
         overdueDays: overdueDays(due, today),
-        urgency: urgencyOn(lastDoneOn, t.frequencyDays, today),
+        urgency: urgencyOn(lastDoneOn, t.frequencyDays, today, vacations),
         postponedUntil: t.postponedUntil,
         doneTodayId: done.get(t.id) ?? null,
         mode: t.mode as TaskView['mode'],

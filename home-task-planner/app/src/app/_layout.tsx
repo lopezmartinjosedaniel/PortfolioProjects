@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
+import { BackupBridge } from '@/backup/BackupBridge';
 import '@/db/client';
 import { NotificationBridge } from '@/notifications/NotificationBridge';
 import { SyncBridge } from '@/sync/SyncBridge';
@@ -12,6 +13,7 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <NotificationBridge />
       <SyncBridge />
+      <BackupBridge />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: colors.background },
@@ -55,6 +57,11 @@ export default function RootLayout() {
           name="invitar"
           options={{ title: 'Invitar a alguien', presentation: 'modal' }}
         />
+        <Stack.Screen name="perfil" options={{ title: 'Tu rutina y preferencias' }} />
+        <Stack.Screen name="sugerencias" options={{ title: 'Sugerencias' }} />
+        <Stack.Screen name="ausencias" options={{ title: 'Ausencias y vacaciones' }} />
+        <Stack.Screen name="recuperar" options={{ title: 'Recuperar mi hogar' }} />
+        <Stack.Screen name="copia" options={{ title: 'Copia de seguridad' }} />
       </Stack>
     </>
   );
