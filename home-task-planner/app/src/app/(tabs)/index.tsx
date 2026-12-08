@@ -38,6 +38,7 @@ import { PostponeSheet } from '@/ui/PostponeSheet';
 import { Snackbar } from '@/ui/Snackbar';
 import { TaskRow } from '@/ui/TaskRow';
 import { TimerBanner } from '@/ui/TimerBanner';
+import { UpdateCards } from '@/ui/UpdateCards';
 import { colors, spacing } from '@/ui/theme';
 
 type Undo = { message: string; run: () => void };
@@ -203,6 +204,7 @@ export default function HoyScreen() {
         </View>
 
         <TimerBanner views={views} />
+        <UpdateCards />
 
         {(vacation || meAway) && (
           <Pressable

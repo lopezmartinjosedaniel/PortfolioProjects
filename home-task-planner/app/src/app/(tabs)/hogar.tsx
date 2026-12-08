@@ -24,6 +24,7 @@ import {
 } from '@/notifications/setup';
 import { syncNow, useSyncStatus, type SyncStatus } from '@/sync/manager';
 import { Button, Card, Chip, FieldLabel, SectionTitle } from '@/ui/components';
+import { VersionCard } from '@/ui/VersionCard';
 import { setThemePreference } from '@/ui/ThemeBridge';
 import { readThemePreference, type ThemePreference } from '@/ui/theme';
 import { MemberBadge } from '@/ui/MemberBadge';
@@ -368,6 +369,9 @@ export default function HogarScreen() {
             </Text>
           )}
         </Card>
+
+        <SectionTitle>Versión</SectionTitle>
+        <VersionCard />
       </ScrollView>
     </SafeAreaView>
   );

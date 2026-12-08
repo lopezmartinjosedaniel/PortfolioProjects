@@ -82,6 +82,13 @@ Cómo usarla:
 - [ ] **5.6** En Hoy, cambia «Ordenar por» a Habitación, Tiempo y Esfuerzo, y pliega una sección.
   - **Debe pasar:** se agrupan por habitación o se ordenan de menos a más; la sección plegada solo muestra título y recuento, y sigue plegada al volver a la app.
 
+## 5 bis. Actualizaciones
+
+- [ ] **5.7** Instala la 0.14.0 encima de la 0.13.0 y abre Hoy.
+  - **Debe pasar:** sale «Novedades de la 0.14.0»; tras «Entendido» no vuelve a salir.
+- [ ] **5.8** Hogar › Versión › «Buscar actualizaciones».
+  - **Debe pasar:** dice «Es la última». Cuando la CI publique una versión más nueva, Hoy muestra «Hay una versión nueva» y «Descargar» abre la página.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

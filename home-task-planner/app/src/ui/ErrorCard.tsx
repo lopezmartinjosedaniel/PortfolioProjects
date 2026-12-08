@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, Text } from 'react-native';
 
+import { openDownloadPage } from '@/lib/appUpdate';
 import { explainError } from '@/sync/errors';
 
 import { Button, Card } from './components';
@@ -26,6 +27,9 @@ export function ErrorCard({
       {e.detail && <Text style={styles.detail}>Detalle: {e.detail}</Text>}
       {e.action === 'recover' && (
         <Button label="Recuperar con el código" onPress={() => router.push('/recuperar')} />
+      )}
+      {e.action === 'update' && (
+        <Button label="Abrir la página de descarga" onPress={() => void openDownloadPage()} />
       )}
       {e.action === 'retry' && onRetry && (
         <Button label={retryLabel} variant="secondary" onPress={onRetry} />

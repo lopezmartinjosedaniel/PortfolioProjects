@@ -4,7 +4,7 @@
  */
 import { parseAppUpdate, parseMissingMigrations } from './serverSchema';
 
-export type ErrorAction = 'recover' | 'retry' | 'none';
+export type ErrorAction = 'recover' | 'retry' | 'update' | 'none';
 
 export type FriendlyError = {
   title: string;
@@ -106,8 +106,8 @@ export function explainError(error: unknown): FriendlyError {
   if (min) {
     return {
       title: 'Hay que actualizar la app',
-      help: `El otro móvil ya usa una versión más nueva y esta no entiende todo lo que hay en el hogar. Instala la ${min} o posterior: descarga hogarin.apk de la página de la release «hogarin-latest» en GitHub y ábrelo (se instala encima, sin perder nada). Mientras, los cambios se guardan en este móvil.`,
-      action: 'none',
+      help: `El otro móvil ya usa una versión más nueva y esta no entiende todo lo que hay en el hogar. Instala la ${min} o posterior desde la página de descarga (se instala encima, sin perder nada). Mientras, los cambios se guardan en este móvil.`,
+      action: 'update',
       detail: raw,
     };
   }

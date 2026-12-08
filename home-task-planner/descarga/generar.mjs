@@ -12,7 +12,7 @@ if (!out || !apkUrl) {
 }
 
 const version = JSON.parse(readFileSync(join(here, '../app/app.json'), 'utf8')).expo.version;
-const novedades = JSON.parse(readFileSync(join(here, 'novedades.json'), 'utf8'));
+const novedades = JSON.parse(readFileSync(join(here, '../app/novedades.json'), 'utf8'));
 if (novedades[0]?.version !== version) {
   console.error(`novedades.json no empieza por la versión ${version} de app.json`);
   process.exit(1);
@@ -49,6 +49,11 @@ const html = readFileSync(join(here, 'plantilla.html'), 'utf8')
 
 mkdirSync(join(out, 'hogarin'), { recursive: true });
 writeFileSync(join(out, 'hogarin', 'index.html'), html);
+// Lo que consulta la app para avisar de que hay una versión nueva (lib/appUpdate.ts).
+writeFileSync(
+  join(out, 'hogarin', 'version.json'),
+  JSON.stringify({ version, apk: apkUrl, novedades: novedades.slice(0, 10) }, null, 2) + '\n',
+);
 copyFileSync(join(here, '../app/assets/icon.png'), join(out, 'hogarin', 'icono.png'));
 // La raíz lleva a la página de Hogarín (el resto del portfolio no tiene página).
 writeFileSync(

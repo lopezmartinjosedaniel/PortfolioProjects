@@ -8,6 +8,7 @@ import { RequestsBridge } from '@/notifications/RequestsBridge';
 import { SyncBridge } from '@/sync/SyncBridge';
 import { WidgetBridge } from '@/widget/WidgetBridge';
 import { ThemeBridge } from '@/ui/ThemeBridge';
+import { UpdateBridge } from '@/lib/UpdateBridge';
 import { colors, isDark } from '@/ui/theme';
 
 const base = isDark ? DarkTheme : DefaultTheme;
@@ -33,6 +34,7 @@ export default function RootLayout() {
       <SyncBridge />
       <BackupBridge />
       <WidgetBridge />
+      <UpdateBridge />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: colors.background },

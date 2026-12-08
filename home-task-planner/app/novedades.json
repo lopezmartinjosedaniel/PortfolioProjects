@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.14.0",
+    "cambios": [
+      "Hoy avisa cuando hay una versión nueva, con un botón a la página de descarga.",
+      "Después de actualizar, Hoy enseña una vez las novedades.",
+      "Hogar › Versión: la versión instalada y «Buscar actualizaciones»."
+    ]
+  },
+  {
     "version": "0.13.0",
     "cambios": [
       "Widget con un punto de color por estado (vencida, pendiente, hecha) y las hechas de hoy.",

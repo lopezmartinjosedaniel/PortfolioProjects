@@ -185,6 +185,12 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 **HU12.4** Como pareja, queremos ver si un día está sobrecargado.
 - Cada día futuro muestra los minutos previstos por persona; si una persona supera su tiempo libre declarado en el formulario inicial, se avisa y se sugiere otro día.
 
+**HU12.6** Como miembro, quiero enterarme de que hay una versión nueva y de qué trae.
+- Hoy muestra «Hay una versión nueva» con **Descargar** (abre la página de descarga) y **Ahora no** (no vuelve a avisar de esa versión, sí de la siguiente).
+- Tras instalar una versión nueva, Hoy enseña **una vez** sus novedades (y las de las versiones intermedias).
+- Hogar › Versión: la versión instalada, «Buscar actualizaciones» y la página de descarga.
+- Si el servidor exige una versión más nueva, el aviso de sincronización lleva también a la página de descarga.
+
 **HU12.5** Como miembro, quiero usar la app en modo oscuro.
 - Hogar › Aspecto: **Automático** (sigue el tema del sistema, por defecto), **Claro** u **Oscuro**. La elección es de cada móvil y no se sincroniza.
 - Al cambiar de tema la app se recarga un instante; el arranque, la barra de estado, el widget y los colores de personas y de la vista mes siguen el tema.
