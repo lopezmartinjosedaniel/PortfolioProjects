@@ -86,6 +86,10 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Se reparte, se puede pedir a otra persona, planificar, aplazar y cronometrar como las demás, y avisa a la hora de siempre.
 - Al hacerla desaparece al día siguiente (ese día sigue en «Hechas» para poder deshacer). Queda en el historial y las estadísticas.
 
+**HU4.3** Como hogar que usa Bring! para la compra, queremos llegar a la lista desde Hogarín.
+- Un carrito en Hoy abre Bring!; las tareas de compra («Hacer la compra», «Comprar bombillas») llevan su propio carrito y un botón «Abrir Bring!» en el detalle.
+- Si Bring! no está instalada, se abre su ficha en Google Play. Se puede ocultar en Hogar.
+
 ### M5 · Planificación y vencidas
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.
 - Marcar como hecha en un toque (con o sin temporizador); deshacer durante 5 s.

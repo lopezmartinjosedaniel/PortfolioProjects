@@ -17,7 +17,7 @@ La app sigue el tema del sistema; la paleta de personas y de la vista mes se com
 
 ## F5. Ampliaciones a valorar
 
-- Lista de la compra compartida.
+- ~~Lista de la compra compartida~~: usáis Bring!; desde la 0.11.0 Hogarín la abre (no tiene API pública para leer o escribir la lista).
 - Logros suaves del hogar (rachas «al día»), sin ranking entre personas.
 
 # Deuda técnica

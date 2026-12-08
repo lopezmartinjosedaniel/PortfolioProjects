@@ -19,6 +19,8 @@ type Props = {
   assignee?: Assignee | null;
   /** Línea extra (p. ej. «Se la has pedido a Luis»). */
   note?: string | null;
+  /** Tarea de compra: abre la lista (Bring!) en lugar del temporizador. */
+  onShop?: () => void;
 };
 
 export function taskMeta(task: TaskView): string {
@@ -39,7 +41,16 @@ export function taskMeta(task: TaskView): string {
   return `${task.roomName} · ${how} · ~${task.estMinutes} min${pinned}`;
 }
 
-export function TaskRow({ task, onToggle, onPostpone, onTimer, onOpen, assignee, note }: Props) {
+export function TaskRow({
+  task,
+  onToggle,
+  onPostpone,
+  onTimer,
+  onOpen,
+  assignee,
+  note,
+  onShop,
+}: Props) {
   const done = task.doneTodayId !== null;
   const overdue = !done && task.status === 'overdue';
   return (
@@ -84,7 +95,10 @@ export function TaskRow({ task, onToggle, onPostpone, onTimer, onOpen, assignee,
         )}
       </Pressable>
       {assignee && <MemberBadge who={assignee} />}
-      {onTimer && !done && (
+      {onShop && !done && (
+        <IconButton icon="cart-outline" label="Abrir la lista de la compra" onPress={onShop} />
+      )}
+      {onTimer && !onShop && !done && (
         <IconButton
           icon="stopwatch-outline"
           label={`Cronometrar ${task.title}`}

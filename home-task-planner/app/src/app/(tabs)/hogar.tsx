@@ -12,6 +12,8 @@ import { loadPoints } from '@/domain/rotation';
 import { formatTime } from '@/domain/time';
 import { useToday } from '@/lib/useToday';
 import { setWeeklyNotice, WEEKLY_NOTICE_KEY } from '@/lib/weeklyNotice';
+import { BRING_SHORTCUT_KEY } from '@/lib/bring';
+import { setLocal } from '@/db/personalRepo';
 import { scheduledReminderCount, sendTestReminder } from '@/notifications/schedule';
 import {
   ensureNotificationPermission,
@@ -65,6 +67,7 @@ export default function HogarScreen() {
   const { household } = useHousehold();
   const me = useMe();
   const weeklyOn = useLocalSetting(WEEKLY_NOTICE_KEY) !== 'off';
+  const bringOn = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
   const people = useMembers();
   const today = useToday();
   // Suscribe la pantalla a los cambios de tareas para que la carga se recalcule al completar.
@@ -217,6 +220,26 @@ export default function HogarScreen() {
             variant="secondary"
             onPress={() => Linking.openSettings()}
           />
+        </Card>
+
+        <SectionTitle>Lista de la compra</SectionTitle>
+        <Card style={{ gap: spacing.md }}>
+          <View style={styles.row}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <FieldLabel>Accesos a Bring!</FieldLabel>
+              <Text style={styles.help}>
+                El carrito de Hoy y el de las tareas de compra («Hacer la compra», «Comprar…») abren
+                Bring!. Si no está instalada, abren su ficha en Google Play.
+              </Text>
+            </View>
+            <Switch
+              accessibilityLabel="Accesos a Bring!"
+              value={bringOn}
+              onValueChange={(on) => setLocal(db, BRING_SHORTCUT_KEY, on ? null : 'off')}
+              trackColor={{ true: colors.primary, false: colors.border }}
+              thumbColor={colors.surface}
+            />
+          </View>
         </Card>
 
         <SectionTitle>Personas</SectionTitle>

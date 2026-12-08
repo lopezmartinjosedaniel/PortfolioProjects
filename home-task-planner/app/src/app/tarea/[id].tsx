@@ -11,6 +11,7 @@ import { tasks } from '@/db/schema';
 import { formatRelativeDay, toISODate } from '@/domain/dates';
 import { formatTime } from '@/domain/time';
 import { beginTimer } from '@/lib/timerActions';
+import { isShoppingTask, openBring } from '@/lib/bring';
 import { useToday } from '@/lib/useToday';
 import { ensureNotificationPermission } from '@/notifications/setup';
 import { Button, Card, FieldLabel } from '@/ui/components';
@@ -133,6 +134,15 @@ export default function EditarTarea() {
               meId={me.id}
               onDone={() => router.back()}
             />
+          )}
+          {isShoppingTask(row.title) && (
+            <Card style={{ gap: spacing.sm }}>
+              <FieldLabel>Lista de la compra</FieldLabel>
+              <Text style={{ fontSize: 13, color: colors.textSecondary }}>
+                La lista está en Bring!. Al terminar, marca la tarea como hecha.
+              </Text>
+              <Button label="Abrir Bring!" variant="secondary" onPress={() => void openBring()} />
+            </Card>
           )}
           {me && (
             <RequestCard

@@ -148,6 +148,12 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - Al hacerlas siguen en «Hechas» ese día (para poder deshacer) y desde el día siguiente desaparecen de Hoy, Habitaciones, el calendario previsto y los avisos. No se borran: quedan en el historial y las estadísticas. Deshacer las devuelve.
 - Entran en el reparto, las peticiones y los avisos como cualquier otra; no cuentan para el estado de la habitación ni para las sugerencias de frecuencia. Guardan `frequency_days = 1` para que las versiones anteriores no fallen, y el servidor pide la 0.10.0 (`min_app`).
 
+### Lista de la compra: Bring! (0.11.0)
+
+- Bring! no tiene API pública, así que Hogarín no lee ni escribe su lista: solo la abre (`lib/bring.ts`, con `openApplication` de `expo-intent-launcher` y el paquete `ch.publisheria.bring`). Si no está instalada, abre su ficha en Google Play.
+- Android 11+ solo deja abrir otra app declarada en `<queries>`: lo añade el plugin `plugins/withBringQuery.js`.
+- Carrito en la cabecera de Hoy, en las filas de las tareas de compra (título con «compra», «comprar», «súper»…; sustituye al temporizador) y en su detalle. Hogar › Lista de la compra lo oculta en este móvil.
+
 ### Resumen semanal (0.9.0)
 
 - `domain/weekly.ts` resume una semana (lunes a domingo): tareas y minutos hechos, comparación con la anterior, reparto por persona (las conjuntas cuentan enteras para cada una) y «Juntos», la habitación con más tiempo y la previsión de la semana siguiente con `forecastTasks` (por persona, juntos y por turnos).

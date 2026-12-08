@@ -5,12 +5,20 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
-import { useAbsences, useMe, useMembers, useRequests, useTaskViews } from '@/db/hooks';
+import {
+  useAbsences,
+  useLocalSetting,
+  useMe,
+  useMembers,
+  useRequests,
+  useTaskViews,
+} from '@/db/hooks';
 import { covers, onVacation } from '@/domain/absences';
 import { completeTask, postponeTask, setPostponedUntil, undoCompletion } from '@/db/repo';
 import { splitByAssignee, todayLists, type TaskView } from '@/db/views';
 import { formatLongDate, formatRelativeDay, type ISODate } from '@/domain/dates';
 import { beginTimer } from '@/lib/timerActions';
+import { BRING_SHORTCUT_KEY, isShoppingTask, openBring } from '@/lib/bring';
 import { useInbox } from '@/lib/useInbox';
 import { useToday } from '@/lib/useToday';
 import { Card, EmptyState, ProgressBar, SectionTitle } from '@/ui/components';
@@ -53,6 +61,8 @@ export default function HoyScreen() {
     return p ? { name: p.name, color: p.color } : null;
   };
   const { unseen } = useInbox();
+  const bringShortcut = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
+  const shop = () => void openBring();
   const openRequests = useRequests().filter((r) => r.status === 'open');
   const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? 'Alguien';
   const noteOf = (t: TaskView): string | null => {
@@ -117,6 +127,7 @@ export default function HoyScreen() {
       onOpen={() => open(t)}
       assignee={assigneeOf(t)}
       note={noteOf(t)}
+      onShop={bringShortcut && isShoppingTask(t.title) ? shop : undefined}
     />
   );
 
@@ -130,6 +141,17 @@ export default function HoyScreen() {
               Hoy
             </Text>
           </View>
+          {bringShortcut && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Lista de la compra (Bring!)"
+              onPress={shop}
+              style={styles.bell}
+              hitSlop={8}
+            >
+              <Ionicons name="cart-outline" size={26} color={colors.ink} />
+            </Pressable>
+          )}
           {shared && (
             <Pressable
               accessibilityRole="button"
