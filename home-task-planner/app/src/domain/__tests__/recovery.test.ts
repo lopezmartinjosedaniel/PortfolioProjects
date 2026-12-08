@@ -6,6 +6,8 @@ import {
   generateRecoveryCode,
   isValidRecoveryCode,
   normalizeRecoveryCode,
+  parseCodeCopy,
+  reconnectCode,
 } from '../recovery';
 
 const random = (n: number) => new Uint8Array(randomBytes(n));
@@ -41,5 +43,23 @@ describe('copia cifrada', () => {
     expect(() => decryptBackup(file, 'ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ')).toThrow('no es el de esta copia');
     expect(() => decryptBackup('{"hola":1}', code)).toThrow('no es una copia');
     expect(() => decryptBackup('no json', code)).toThrow('no es una copia');
+  });
+});
+
+describe('reconectar tras reinstalar', () => {
+  const copy = JSON.stringify({ code: 'COPIA', member: 'ana' });
+  it('usa el almacén seguro si es de esa persona', () => {
+    expect(reconnectCode('ana', { code: 'SEGURO', member: 'ana' }, copy)).toBe('SEGURO');
+  });
+  it('si el almacén se perdió, usa la copia de la base de datos', () => {
+    expect(reconnectCode('ana', null, copy)).toBe('COPIA');
+  });
+  it('nunca usa el código de otra persona', () => {
+    expect(reconnectCode('luis', { code: 'SEGURO', member: 'ana' }, copy)).toBeNull();
+  });
+  it('ignora copias rotas', () => {
+    expect(parseCodeCopy('no es json')).toBeNull();
+    expect(parseCodeCopy('{"code":1}')).toBeNull();
+    expect(reconnectCode('ana', null, null)).toBeNull();
   });
 });

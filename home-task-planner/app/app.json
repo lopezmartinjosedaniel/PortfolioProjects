@@ -2,7 +2,7 @@
   "expo": {
     "name": "Hogarín",
     "slug": "hogarin",
-    "version": "0.17.0",
+    "version": "0.18.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -16,7 +16,8 @@
       "predictiveBackGestureEnabled": false,
       "package": "app.hogarin",
       "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
-      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"],
+      "allowBackup": true
     },
     "plugins": [
       "expo-router",
@@ -41,7 +42,13 @@
           "barcodeScannerEnabled": true
         }
       ],
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": false
+        }
+      ],
+      "./plugins/withBackupRules",
       "expo-sharing",
       [
         "react-native-android-widget",

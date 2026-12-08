@@ -49,6 +49,7 @@ _Versión 0.3 · diciembre 2026 · basada en [benchmarking.md](benchmarking.md).
 
 **HU1.3** Como miembro que cambia de móvil, quiero recuperar el hogar.
 - Con el código de recuperación, o con una invitación de reingreso generada desde el móvil de otro miembro.
+- Al reinstalar la app o pasar a un móvil nuevo con la copia de seguridad de Android (Google), el hogar vuelve solo, sin escribir el código. Si no se puede (sin copia de Android o con un código ya cambiado), Hoy avisa arriba de que el móvil no tiene acceso, con el botón para recuperarlo.
 
 **HU1.4** Como miembro, quiero activar una copia de seguridad opcional.
 - Desactivada por defecto; se activa en Hogar › Copia de seguridad.

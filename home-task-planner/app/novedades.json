@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.18.0",
+    "cambios": [
+      "Al reinstalar la app o cambiar de móvil, tu hogar vuelve solo con la copia de seguridad de Android, sin escribir el código.",
+      "Si este móvil pierde el acceso al hogar, Hoy lo avisa arriba con el botón para recuperarlo."
+    ]
+  },
+  {
     "version": "0.17.0",
     "cambios": [
       "Quien creó el hogar es siempre admin y puede hacer admin a otras personas en Hogar › Personas.",

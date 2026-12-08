@@ -3,11 +3,13 @@ import Constants from 'expo-constants';
 import { useSyncExternalStore } from 'react';
 
 import { db } from '@/db/client';
+import { getLocal, setLocal } from '@/db/personalRepo';
 import { getHousehold, getMe } from '@/db/repo';
 import { members } from '@/db/schema';
 import { expireRequests } from '@/db/requests';
 import { assignPending } from '@/db/sharing';
 import { toISODate } from '@/domain/dates';
+import { reconnectCode } from '@/domain/recovery';
 
 import { newId } from '@/lib/id';
 import { log } from '@/lib/log';
@@ -110,6 +112,8 @@ async function connectHousehold(userId: string) {
   const household = getHousehold(db);
   const me = getMe(db);
   if (!household || !me || me.userId === userId) return;
+  // Ya estaba conectado con otra sesión: es una reinstalación o un móvil nuevo.
+  if (me.userId) return reconnectInstall(me.id, userId);
   await registerHousehold(rawRow('households', household.id), rawRow('members', me.id));
   db.update(members)
     .set({ userId, updatedAt: new Date().toISOString() })
@@ -201,14 +205,60 @@ export function syncSoon(delayMs = 2000) {
   setStatus({ pending: pendingChanges(db) });
 }
 
+/**
+ * Copia del código de recuperación en la base de datos del móvil. A diferencia del almacén
+ * seguro (cuyas claves no salen del móvil), esta sí entra en la copia de seguridad de Android:
+ * al reinstalar o pasar a un móvil nuevo, la app recupera el hogar sola (pendientes D4).
+ */
+export const CODE_COPY_KEY = 'recuperacion.copia';
+
+function saveCodeCopy(code: string, member: string) {
+  const raw = JSON.stringify({ code, member });
+  if (getLocal(db, CODE_COPY_KEY) !== raw) setLocal(db, CODE_COPY_KEY, raw);
+}
+
 /** Registra en el servidor el código de recuperación de este móvil, si aún no lo está. */
 async function registerRecoveryCode() {
   const me = getMe(db);
   if (!me) return;
   const code = await ensureRecoveryCode();
-  if ((await recoveryRegisteredFor()) === me.id) return;
-  await setRecovery(me.id, code);
-  await markRecoveryRegistered(me.id);
+  if ((await recoveryRegisteredFor()) !== me.id) {
+    await setRecovery(me.id, code);
+    await markRecoveryRegistered(me.id);
+  }
+  saveCodeCopy(code, me.id);
+}
+
+/** Ya se intentó reconectar en esta sesión de la app (el servidor limita los intentos). */
+let reconnectTried = false;
+
+/**
+ * Los datos del hogar están en el móvil, pero la sesión es otra: se reinstaló la app (y Android
+ * devolvió la copia de seguridad) o se pasó a un móvil nuevo. Recupera el hogar con el código
+ * guardado; si no lo hay o no vale, lo dice para recuperarlo a mano.
+ */
+async function reconnectInstall(meId: string, userId: string) {
+  const secureFor = await recoveryRegisteredFor();
+  const code = reconnectCode(
+    meId,
+    secureFor ? { code: await ensureRecoveryCode(), member: secureFor } : null,
+    getLocal(db, CODE_COPY_KEY),
+  );
+  const lost = new Error(
+    'No perteneces a este hogar desde este móvil (¿se reinstaló la app?). Recupéralo con tu código.',
+  );
+  if (!code || reconnectTried) throw lost;
+  reconnectTried = true;
+  const found = await recover(code);
+  if (!found) {
+    log.warn('sync', 'Reinstalación: el código guardado ya no vale');
+    throw lost;
+  }
+  log.info('sync', 'Reinstalación: hogar recuperado solo con el código guardado');
+  resetLocalData(db);
+  await syncOnce(db, supabaseTransport, userId, { householdId: found.household_id });
+  await setRecoveryCode(code, found.member_id);
+  saveCodeCopy(code, found.member_id);
 }
 
 /**
@@ -233,6 +283,7 @@ export async function tryRecoverHousehold(code: string): Promise<boolean> {
     resetLocalData(db);
     await syncOnce(db, supabaseTransport, userId, { householdId: found.household_id });
     await setRecoveryCode(code, found.member_id);
+    saveCodeCopy(code, found.member_id);
     const saved = getSyncState(db);
     setStatus({ phase: 'idle', error: null, lastSyncAt: saved.lastSyncAt, pending: 0 });
     return true;

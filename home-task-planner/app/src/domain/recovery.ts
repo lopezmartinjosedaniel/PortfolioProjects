@@ -35,3 +35,34 @@ export function isValidRecoveryCode(text: string): boolean {
   const c = normalizeRecoveryCode(text);
   return c.length === CODE_LENGTH && [...c].every((ch) => ALPHABET.includes(ch));
 }
+
+/** Código de recuperación y la persona para la que está registrado. */
+export type CodeCopy = { code: string; member: string };
+
+/** Lee la copia guardada en la base de datos; null si no hay o está rota. */
+export function parseCodeCopy(raw: string | null): CodeCopy | null {
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw) as Partial<CodeCopy>;
+    return typeof v.code === 'string' && typeof v.member === 'string'
+      ? { code: v.code, member: v.member }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Código con el que reconectar a esta persona tras reinstalar: el del almacén seguro si sigue
+ * ahí, si no la copia de la base de datos (que vuelve con la copia de seguridad de Android).
+ * Solo vale un código registrado para esa misma persona: nunca se recupera a otra.
+ */
+export function reconnectCode(
+  meId: string,
+  secure: CodeCopy | null,
+  copyRaw: string | null,
+): string | null {
+  if (secure?.member === meId) return secure.code;
+  const copy = parseCodeCopy(copyRaw);
+  return copy?.member === meId ? copy.code : null;
+}

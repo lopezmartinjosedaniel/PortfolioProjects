@@ -39,6 +39,7 @@ import { Snackbar } from '@/ui/Snackbar';
 import { TaskRow } from '@/ui/TaskRow';
 import { TimerBanner } from '@/ui/TimerBanner';
 import { UpdateCards } from '@/ui/UpdateCards';
+import { LostAccessCard } from '@/ui/LostAccessCard';
 import { colors, spacing } from '@/ui/theme';
 
 type Undo = { message: string; run: () => void };
@@ -205,6 +206,7 @@ export default function HoyScreen() {
 
         <TimerBanner views={views} />
         <UpdateCards />
+        <LostAccessCard />
 
         {(vacation || meAway) && (
           <Pressable

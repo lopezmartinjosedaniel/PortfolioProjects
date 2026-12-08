@@ -111,6 +111,10 @@ Cómo usarla:
 - [ ] **5.12** En el móvil de quien creó el hogar, Hogar › Personas › activa «Admin» en otra persona y sincroniza.
   - **Debe pasar:** en el móvil de esa persona sale «Admin» y los 7 toques en la versión abren el modo de prueba. Al desactivarlo, se le dice que es solo para admins. En su móvil no hay interruptores.
 
+- [ ] **5.13** Con la copia de seguridad de Google activada (Ajustes › Google › Copia de seguridad), pulsa «Crear copia ahora», desinstala Hogarín y vuelve a instalar el APK.
+  - **Debe pasar:** al abrir, está tu hogar y en unos segundos sincroniza sin pedir el código. Si Android no restauró nada, sale la bienvenida (usa «Recuperar mi hogar»).
+  - Con cable también se puede forzar: `adb shell bmgr backupnow app.hogarin`, desinstalar e instalar con `adb install`.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

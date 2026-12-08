@@ -92,7 +92,12 @@ export function tableCounts(): { table: string; rows: number }[] {
 }
 
 export function allLocalSettings() {
-  return db.select().from(localSettings).all();
+  // La copia del código de recuperación no se enseña ni se borra desde aquí.
+  return db
+    .select()
+    .from(localSettings)
+    .all()
+    .filter((s) => s.key !== 'recuperacion.copia');
 }
 
 export function deleteLocalSetting(key: string) {

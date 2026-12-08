@@ -31,9 +31,9 @@ Las etiquetas para lectores de pantalla están puestas, pero nunca se ha probado
 
 Hoy los datos de la copia se ponen, pero ese móvil no puede volver a sincronizar ese hogar (avisa y pide una invitación de «Nuevo móvil»). Mejor: que la restauración se pueda ligar al hogar del servidor sin perder lo de la copia.
 
-## D4. Identidad del móvil tras reinstalar
+## D4. Identidad del móvil tras reinstalar · hecho en 0.18.0
 
-Al desinstalar se pierden la sesión anónima y el código guardado en el móvil, y hay que recuperar con el código a mano. Valorar la copia de seguridad de Android (Auto Backup) para la sesión, o detectar la situación y llevar directamente a «Recuperar mi hogar».
+La copia de seguridad de Android guarda la base de datos (con la sesión y una copia del código) y, al reinstalar, la app recupera el hogar sola; si no puede, Hoy lleva a «Recuperar mi hogar». Ver HU1.3. Falta probarlo en un móvil real (D1): Android solo restaura si la copia de Google está activada y ya se hizo una.
 
 ## D5. Compatibilidad entre versiones de la app · hecho en 0.9.1
 
