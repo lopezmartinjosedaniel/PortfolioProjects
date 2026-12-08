@@ -3,14 +3,26 @@ import { isNull } from 'drizzle-orm';
 import { onVacation } from '@/domain/absences';
 import type { ISODate } from '@/domain/dates';
 
-import { loadAbsences } from './personalRepo';
+import { BRING_SHORTCUT_KEY, isShoppingTask } from '@/domain/shopping';
+
+import { getLocal, loadAbsences } from './personalRepo';
 import { doneOnQuery, lastDoneQuery, roomsQuery, tasksQuery } from './queries';
 import { getMe } from './repo';
 import { members } from './schema';
 import type { Db } from './types';
-import { buildTaskViews, splitByAssignee, todayLists } from './views';
+import { buildTaskViews, splitByAssignee, todayLists, type TaskView } from './views';
 
-export type WidgetItem = { id: string; title: string; roomName: string; overdueDays: number };
+export type WidgetItem = {
+  id: string;
+  title: string;
+  roomName: string;
+  overdueDays: number;
+  status: 'overdue' | 'pending' | 'done';
+  /** Registro de hoy, para deshacer desde el widget. */
+  completionId: string | null;
+  /** Tarea de compra con el atajo a Bring! activado en este móvil. */
+  shopping: boolean;
+};
 
 export type WidgetData =
   | { kind: 'no-home' }
@@ -18,7 +30,8 @@ export type WidgetData =
       kind: 'ready';
       /** Pendientes mías (y conjuntas o sin nadie), las vencidas primero. */
       pending: WidgetItem[];
-      doneToday: number;
+      /** Hechas hoy (solo las de hoy: las de ayer ya no salen). */
+      done: WidgetItem[];
       vacation: boolean;
     };
 
@@ -40,15 +53,20 @@ export function widgetData(db: Db, today: ISODate): WidgetData {
   const vacation = onVacation(absences, today) !== null;
   const lists = todayLists(views);
   const mine = (list: typeof views) => splitByAssignee(list, shared ? me.id : null).mine;
+  const bring = getLocal(db, BRING_SHORTCUT_KEY) !== 'off';
+  const item = (v: TaskView): WidgetItem => ({
+    id: v.id,
+    title: v.title,
+    roomName: v.roomName,
+    overdueDays: v.overdueDays,
+    status: v.doneTodayId ? 'done' : v.overdueDays > 0 ? 'overdue' : 'pending',
+    completionId: v.doneTodayId,
+    shopping: bring && isShoppingTask(v.title),
+  });
   return {
     kind: 'ready',
-    pending: (vacation ? [] : [...mine(lists.overdue), ...mine(lists.today)]).map((v) => ({
-      id: v.id,
-      title: v.title,
-      roomName: v.roomName,
-      overdueDays: v.overdueDays,
-    })),
-    doneToday: lists.done.length,
+    pending: (vacation ? [] : [...mine(lists.overdue), ...mine(lists.today)]).map(item),
+    done: lists.done.map(item),
     vacation,
   };
 }

@@ -179,6 +179,8 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 
 - Hecho con `react-native-android-widget` (plugin de Expo; el widget se dibuja desde JavaScript con sus componentes `FlexWidget`, `TextWidget` y `ListWidget`).
 - Muestra lo mismo que la pantalla Hoy sin lo de la otra persona (`db/widgetData.ts`); en vacaciones solo lo indica.
+- Cada fila lleva un punto de estado (colores `statusOverdue`, `statusPending`, `statusDone` del tema) y, si está pendiente, botones con iconos SVG (`widget/icons.ts`; el widget no puede usar la fuente de iconos). Temporizador, aplazar y Bring! abren la app con un enlace `hogarin://widget?action=…&task=…` (`app/widget.tsx`), que vuelve a Hoy y hace lo mismo que el botón de la fila: aplazar abre la misma hoja (`/?postpone=<id>`) y Bring! se abre desde la app porque Android no deja a una tarea en segundo plano abrir otra app.
+- Tocar el punto de una hecha hoy la deshace (`UNDO`, con el id del registro).
 - «Hecha» lo atiende una tarea en segundo plano (`widget/taskHandler.tsx`, registrada en `index.ts`) sin abrir la app: completa la tarea si no se hizo ya hoy, redibuja, quita el aviso de hoy de esa tarea e intenta sincronizar (máx. 10 s; si no, al abrir la app).
 - Se redibuja cuando cambian las tareas en la app, al salir de ella y cada 30 min (cambio de día).
 

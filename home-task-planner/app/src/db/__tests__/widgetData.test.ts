@@ -1,4 +1,6 @@
-import { addAbsence } from '../personalRepo';
+import { BRING_SHORTCUT_KEY } from '@/domain/shopping';
+
+import { addAbsence, setLocal } from '../personalRepo';
 import { completeTask, createHousehold, getMe } from '../repo';
 import { members, tasks } from '../schema';
 import { setTaskMode } from '../sharing';
@@ -40,7 +42,37 @@ describe('datos del widget', () => {
     const after = widgetData(db, TODAY);
     if (after.kind !== 'ready') throw new Error('sin hogar');
     expect(after.pending.map((p) => p.id)).not.toContain(first.id);
-    expect(after.doneToday).toBe(1);
+    expect(after.done).toEqual([
+      expect.objectContaining({ id: first.id, status: 'done', completionId: expect.any(String) }),
+    ]);
+  });
+
+  it('marca el estado de cada tarea y solo enseña lo hecho hoy', () => {
+    const db = setup();
+    const data = widgetData(db, TODAY);
+    if (data.kind !== 'ready') throw new Error('sin hogar');
+    for (const p of data.pending) {
+      expect(p.status).toBe(p.overdueDays > 0 ? 'overdue' : 'pending');
+    }
+    const task = data.pending[0];
+    const me = getMe(db)!;
+    completeTask(db, { taskId: task.id, memberId: me.id, today: '2026-12-08', now: NOW });
+    const next = widgetData(db, TODAY);
+    if (next.kind !== 'ready') throw new Error('sin hogar');
+    expect(next.done).toEqual([]);
+  });
+
+  it('señala las tareas de compra si el atajo a Bring! está activado', () => {
+    const db = setup();
+    db.update(tasks).set({ title: 'Hacer la compra' }).run();
+    const data = widgetData(db, TODAY);
+    if (data.kind !== 'ready') throw new Error('sin hogar');
+    expect(data.pending.length).toBeGreaterThan(0);
+    expect(data.pending.every((p) => p.shopping)).toBe(true);
+    setLocal(db, BRING_SHORTCUT_KEY, 'off');
+    const off = widgetData(db, TODAY);
+    if (off.kind !== 'ready') throw new Error('sin hogar');
+    expect(off.pending.every((p) => !p.shopping)).toBe(true);
   });
 
   it('en un hogar compartido no enseña lo de la otra persona', () => {

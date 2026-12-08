@@ -73,8 +73,14 @@ Cómo usarla:
   - **Debe pasar:** llega en unos segundos.
 - [ ] **5.2** Empieza el temporizador de una tarea, sal de la app y vuelve.
   - **Debe pasar:** la notificación fija sigue contando. «Hecha» desde la notificación marca la tarea.
-- [ ] **5.3** Widget «Hoy»: el ✓ de una tarea la marca sin abrir la app.
-  - **Debe pasar:** la tarea queda hecha también dentro de la app y en el otro móvil.
+- [ ] **5.3** Widget «Hoy»: toca el punto de una tarea.
+  - **Debe pasar:** el punto pasa de rojo (vencida) o ámbar (pendiente) a verde y la fila baja a las hechas, sin abrir la app. Queda hecha también dentro de la app y en el otro móvil. Tocar el punto verde la deshace.
+- [ ] **5.4** En el widget, toca el temporizador, el calendario y (en una tarea de compra) el carrito.
+  - **Debe pasar:** se abre Hogarín con el temporizador en marcha, con la hoja de aplazar de esa tarea, o Bring!, respectivamente.
+- [ ] **5.5** Al día siguiente, mira el widget.
+  - **Debe pasar:** las hechas de ayer ya no aparecen (puede tardar hasta 30 min tras la medianoche, o abre la app).
+- [ ] **5.6** En Hoy, cambia «Ordenar por» a Habitación, Tiempo y Esfuerzo, y pliega una sección.
+  - **Debe pasar:** se agrupan por habitación o se ordenan de menos a más; la sección plegada solo muestra título y recuento, y sigue plegada al volver a la app.
 
 ## 6. Corregir días pasados
 

@@ -3,12 +3,12 @@ import type { WidgetTaskHandlerProps } from 'react-native-android-widget';
 
 import { db } from '@/db/client';
 import { doneOnQuery } from '@/db/queries';
-import { completeTask, getMe } from '@/db/repo';
+import { completeTask, getMe, undoCompletion } from '@/db/repo';
 import { widgetData } from '@/db/widgetData';
 import { toISODate } from '@/domain/dates';
 import { syncNow } from '@/sync/manager';
 
-import { ACTION_DONE, TodayWidget } from './TodayWidget';
+import { ACTION_DONE, ACTION_UNDO, TodayWidget } from './TodayWidget';
 
 const SYNC_WAIT_MS = 10_000;
 
@@ -35,18 +35,25 @@ export async function widgetTaskHandler(props: WidgetTaskHandlerProps) {
   if (props.widgetAction === 'WIDGET_DELETED') return;
   const now = new Date();
   const today = toISODate(now);
-  let completed = false;
+  let changed = false;
   if (props.widgetAction === 'WIDGET_CLICK' && props.clickAction === ACTION_DONE) {
     const taskId = props.clickActionData?.taskId;
-    if (typeof taskId === 'string') completed = completeFromWidget(taskId, now);
+    if (typeof taskId === 'string') changed = completeFromWidget(taskId, now);
+    // El aviso de hoy de esa tarea sobra; la app reprograma el resto al abrirse.
+    if (changed)
+      await Notifications.cancelScheduledNotificationAsync(`t:${taskId}:${today}`).catch(
+        () => undefined,
+      );
+  }
+  if (props.widgetAction === 'WIDGET_CLICK' && props.clickAction === ACTION_UNDO) {
+    const completionId = props.clickActionData?.completionId;
+    if (typeof completionId === 'string' && completionId) {
+      undoCompletion(db, completionId, now);
+      changed = true;
+    }
   }
   props.renderWidget(<TodayWidget data={widgetData(db, today)} />);
-  if (!completed) return;
-  // El aviso de hoy de esa tarea sobra; la app reprograma el resto al abrirse.
-  const taskId = props.clickActionData?.taskId as string;
-  await Notifications.cancelScheduledNotificationAsync(`t:${taskId}:${today}`).catch(
-    () => undefined,
-  );
+  if (!changed) return;
   // Se sube en cuanto se pueda; si no da tiempo, se sube al abrir la app.
   await Promise.race([
     syncNow().catch(() => undefined),

@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,8 +11,19 @@ import {
   useMe,
   useMembers,
   useRequests,
+  useRooms,
   useTaskViews,
 } from '@/db/hooks';
+import { setLocal } from '@/db/personalRepo';
+import {
+  groupToday,
+  parseCollapsed,
+  parseTodaySort,
+  TODAY_COLLAPSED_KEY,
+  TODAY_SORT_KEY,
+  TODAY_SORTS,
+  toggleCollapsed,
+} from '@/db/todaySort';
 import { covers, onVacation } from '@/domain/absences';
 import { completeTask, postponeTask, setPostponedUntil, undoCompletion } from '@/db/repo';
 import { splitByAssignee, todayLists, type TaskView } from '@/db/views';
@@ -21,7 +32,7 @@ import { beginTimer } from '@/lib/timerActions';
 import { BRING_SHORTCUT_KEY, isShoppingTask, openBring } from '@/lib/bring';
 import { useInbox } from '@/lib/useInbox';
 import { useToday } from '@/lib/useToday';
-import { Card, EmptyState, ProgressBar, SectionTitle } from '@/ui/components';
+import { Card, Chip, CollapsibleSection, EmptyState, ProgressBar } from '@/ui/components';
 import type { Assignee } from '@/ui/MemberBadge';
 import { PostponeSheet } from '@/ui/PostponeSheet';
 import { Snackbar } from '@/ui/Snackbar';
@@ -60,6 +71,13 @@ export default function HoyScreen() {
     const p = people.find((m) => m.id === t.assignedMemberId);
     return p ? { name: p.name, color: p.color } : null;
   };
+  const sort = parseTodaySort(useLocalSetting(TODAY_SORT_KEY));
+  const collapsedSetting = useLocalSetting(TODAY_COLLAPSED_KEY);
+  const collapsed = parseCollapsed(collapsedSetting);
+  const toggleSection = (key: string) =>
+    setLocal(db, TODAY_COLLAPSED_KEY, toggleCollapsed(collapsedSetting, key));
+  const roomOrder = useRooms().map((r) => r.id);
+  const groups = groupToday(lists.overdue, lists.today, sort, roomOrder);
   const { unseen } = useInbox();
   const bringShortcut = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
   const shop = () => void openBring();
@@ -72,7 +90,15 @@ export default function HoyScreen() {
     if (r.toMemberId === me.id) return `${nameOf(r.fromMemberId)} te la pide`;
     return null;
   };
-  const [postponing, setPostponing] = useState<TaskView | null>(null);
+  const [picked, setPicked] = useState<TaskView | null>(null);
+  // «Aplazar» desde el widget llega como ?postpone=<id>: abre la misma hoja.
+  const { postpone: postponeParam } = useLocalSearchParams<{ postpone?: string }>();
+  const fromWidget = postponeParam ? views.find((v) => v.id === postponeParam) : undefined;
+  const postponing = picked ?? (fromWidget && !fromWidget.doneTodayId ? fromWidget : null);
+  const setPostponing = (t: TaskView | null) => {
+    if (!t && postponeParam) router.setParams({ postpone: undefined });
+    setPicked(t);
+  };
   const [undo, setUndo] = useState<Undo | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -205,18 +231,36 @@ export default function HoyScreen() {
           </Card>
         )}
 
-        {lists.overdue.length > 0 && (
-          <View style={styles.group}>
-            <SectionTitle color={colors.danger}>Vencidas · {lists.overdue.length}</SectionTitle>
-            {lists.overdue.map(row)}
-          </View>
+        {lists.overdue.length + lists.today.length > 1 && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.sortRow}
+          >
+            <Text style={styles.muted}>Ordenar por</Text>
+            {TODAY_SORTS.map((o) => (
+              <Chip
+                key={o.value}
+                label={o.label}
+                selected={sort === o.value}
+                onPress={() => setLocal(db, TODAY_SORT_KEY, o.value === 'status' ? null : o.value)}
+              />
+            ))}
+          </ScrollView>
         )}
-        {lists.today.length > 0 && (
-          <View style={styles.group}>
-            <SectionTitle>Para hoy · {lists.today.length}</SectionTitle>
-            {lists.today.map(row)}
-          </View>
-        )}
+
+        {groups.map((g) => (
+          <CollapsibleSection
+            key={g.key}
+            title={g.title}
+            count={g.items.length}
+            color={g.danger ? colors.danger : undefined}
+            collapsed={collapsed.has(g.key)}
+            onToggle={() => toggleSection(g.key)}
+          >
+            {g.items.map(row)}
+          </CollapsibleSection>
+        ))}
         {lists.overdue.length + lists.today.length === 0 && others.length === 0 && (
           <EmptyState
             title="Todo al día"
@@ -231,18 +275,24 @@ export default function HoyScreen() {
           <EmptyState title="Lo tuyo está hecho" body="Queda lo que le toca a la otra persona." />
         )}
         {others.length > 0 && (
-          <View style={styles.group}>
-            <SectionTitle>
-              De {otherNames} · {others.length}
-            </SectionTitle>
+          <CollapsibleSection
+            title={`De ${otherNames}`}
+            count={others.length}
+            collapsed={collapsed.has('others')}
+            onToggle={() => toggleSection('others')}
+          >
             {others.map(row)}
-          </View>
+          </CollapsibleSection>
         )}
         {lists.done.length > 0 && (
-          <View style={styles.group}>
-            <SectionTitle>Hechas hoy · {lists.done.length}</SectionTitle>
+          <CollapsibleSection
+            title="Hechas hoy"
+            count={lists.done.length}
+            collapsed={collapsed.has('done')}
+            onToggle={() => toggleSection('done')}
+          >
             {lists.done.map(row)}
-          </View>
+          </CollapsibleSection>
         )}
       </ScrollView>
 
@@ -301,7 +351,7 @@ const styles = StyleSheet.create({
   progressText: { flexDirection: 'row', justifyContent: 'space-between' },
   strong: { fontSize: 14, fontWeight: '700', color: colors.ink },
   muted: { fontSize: 14, color: colors.textSecondary },
-  group: { gap: spacing.sm },
+  sortRow: { alignItems: 'center', gap: spacing.sm },
   away: {
     flexDirection: 'row',
     alignItems: 'center',

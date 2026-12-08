@@ -136,6 +136,42 @@ export function SectionTitle({
   );
 }
 
+/** Sección plegable: el título y el recuento se ven siempre; el contenido, si está abierta. */
+export function CollapsibleSection({
+  title,
+  count,
+  color = colors.textSecondary,
+  collapsed,
+  onToggle,
+  children,
+}: {
+  title: string;
+  count: number;
+  color?: string;
+  collapsed: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <View style={styles.collapsible}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: !collapsed }}
+        accessibilityLabel={`${title}, ${count}`}
+        accessibilityHint={collapsed ? 'Mostrar' : 'Ocultar'}
+        onPress={onToggle}
+        style={styles.collapsibleHeader}
+      >
+        <Text style={[styles.section, { color, flex: 1 }]}>
+          {title} · {count}
+        </Text>
+        <Ionicons name={collapsed ? 'chevron-down' : 'chevron-up'} size={18} color={color} />
+      </Pressable>
+      {!collapsed && children}
+    </View>
+  );
+}
+
 export function FieldLabel({ children }: { children: ReactNode }) {
   return <Text style={styles.fieldLabel}>{children}</Text>;
 }
@@ -249,6 +285,8 @@ const styles = StyleSheet.create({
   chipOff: { backgroundColor: colors.surface, borderColor: colors.border },
   chipLabel: { fontSize: 14, fontWeight: '600' },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg },
+  collapsible: { gap: spacing.sm },
+  collapsibleHeader: { flexDirection: 'row', alignItems: 'center', minHeight: 32 },
   section: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },
   fieldLabel: { fontSize: 13, fontWeight: '600', color: colors.inkMuted },
   input: {

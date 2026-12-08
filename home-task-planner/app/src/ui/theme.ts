@@ -39,6 +39,10 @@ const light = {
   urgencyLow: '#3FA37A',
   urgencyMid: '#E3A33B',
   urgencyHigh: '#C2410C',
+  /** Puntos de estado del widget: vencida, pendiente y hecha. */
+  statusOverdue: '#D93025',
+  statusPending: '#E8A317',
+  statusDone: '#2E9E6A',
   /** Vacaciones y ausencias en el calendario: neutro, no se confunde con las personas. */
   vacation: '#8E9BAA',
   vacationSoft: '#E9EDF1',
@@ -78,6 +82,9 @@ const dark: Palette = {
   urgencyLow: '#4FB386',
   urgencyMid: '#E3A33B',
   urgencyHigh: '#F0703F',
+  statusOverdue: '#FF6B5E',
+  statusPending: '#F3C66B',
+  statusDone: '#5BBE8F',
   vacation: '#8E9BAA',
   vacationSoft: '#2A3038',
 };

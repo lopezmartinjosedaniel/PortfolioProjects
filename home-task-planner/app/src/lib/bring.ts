@@ -4,10 +4,7 @@ import { Linking } from 'react-native';
 /** Bring! (lista de la compra) en Android. */
 export const BRING_PACKAGE = 'ch.publisheria.bring';
 
-/** Si el título de una tarea es de hacer la compra («Hacer la compra», «Comprar pilas»). */
-export function isShoppingTask(title: string): boolean {
-  return /\bcompra(r|s)?\b|supermercado|\bsúper\b/i.test(title);
-}
+export { BRING_SHORTCUT_KEY, isShoppingTask } from '@/domain/shopping';
 
 /**
  * Abre Bring!; si no está instalada, su ficha en Google Play (o la web si tampoco hay
@@ -27,6 +24,3 @@ export async function openBring(): Promise<'app' | 'store' | 'web'> {
     }
   }
 }
-
-/** Ajuste de este móvil: 'off' para no mostrar el acceso a Bring! en Hoy. */
-export const BRING_SHORTCUT_KEY = 'bring.shortcut';
