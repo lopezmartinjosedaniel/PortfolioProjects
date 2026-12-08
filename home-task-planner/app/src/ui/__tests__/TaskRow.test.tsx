@@ -1,0 +1,97 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+
+import type { TaskView } from '@/db/views';
+
+import { TaskRow, taskMeta } from '../TaskRow';
+
+const task: TaskView = {
+  id: 't1',
+  title: 'Limpiar el baño',
+  roomId: 'r1',
+  roomName: 'Baño',
+  frequencyDays: 7,
+  intensity: 3,
+  estMinutes: 45,
+  lastDone: '2026-11-28',
+  due: '2026-12-05',
+  status: 'overdue',
+  overdueDays: 2,
+  urgency: 9 / 7,
+  postponedUntil: null,
+  doneTodayId: null,
+  mode: 'rotating',
+  assignedMemberId: null,
+  doneTodayBy: [],
+  fixedMemberId: null,
+  startDate: '2026-12-01',
+  pinnedDate: null,
+  pinnedMinutes: null,
+  openToAll: false,
+  oneOff: false,
+};
+
+describe('TaskRow', () => {
+  it('muestra el retraso de una vencida', () => {
+    expect(taskMeta(task)).toBe('Vencida hace 2 días · Baño');
+    expect(taskMeta({ ...task, overdueDays: 1 })).toBe('Vencida ayer · Baño');
+  });
+
+  it('marca, aplaza y abre la tarea', async () => {
+    const onToggle = jest.fn();
+    const onPostpone = jest.fn();
+    const onOpen = jest.fn();
+    const onTimer = jest.fn();
+    await render(
+      <TaskRow
+        task={task}
+        onToggle={onToggle}
+        onPostpone={onPostpone}
+        onTimer={onTimer}
+        onOpen={onOpen}
+      />,
+    );
+
+    await fireEvent.press(
+      screen.getByRole('checkbox', { name: 'Marcar como hecha: Limpiar el baño' }),
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Aplazar Limpiar el baño' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Editar Limpiar el baño' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Cronometrar Limpiar el baño' }));
+
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    expect(onPostpone).toHaveBeenCalledTimes(1);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onTimer).toHaveBeenCalledTimes(1);
+  });
+
+  it('una tarea hecha hoy no se puede aplazar ni cronometrar', async () => {
+    await render(
+      <TaskRow
+        task={{ ...task, doneTodayId: 'c1' }}
+        onToggle={jest.fn()}
+        onPostpone={jest.fn()}
+        onTimer={jest.fn()}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Cronometrar Limpiar el baño' })).toBeNull();
+    expect(screen.getByRole('checkbox', { name: 'Deshacer: Limpiar el baño' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Aplazar Limpiar el baño' })).toBeNull();
+  });
+
+  it('una tarea de compra muestra el carrito además del temporizador y aplazar', async () => {
+    const onShop = jest.fn();
+    await render(
+      <TaskRow
+        task={{ ...task, title: 'Compra' }}
+        onToggle={jest.fn()}
+        onPostpone={jest.fn()}
+        onTimer={jest.fn()}
+        onShop={onShop}
+      />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Abrir la lista de la compra' }));
+    expect(onShop).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Cronometrar Compra' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Aplazar Compra' })).toBeOnTheScreen();
+  });
+});

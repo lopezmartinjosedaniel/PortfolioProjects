@@ -1,0 +1,148 @@
+name: Hogarín · Android
+
+on:
+  push:
+    paths:
+      - 'home-task-planner/app/**'
+      - 'home-task-planner/supabase/**'
+      - 'home-task-planner/descarga/**'
+      - '.github/workflows/hogarin-android.yml'
+  pull_request:
+    paths:
+      - 'home-task-planner/app/**'
+      - 'home-task-planner/supabase/**'
+      - 'home-task-planner/descarga/**'
+      - '.github/workflows/hogarin-android.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: hogarin-android-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: home-task-planner/app
+
+jobs:
+  check:
+    name: Tipos, lint, formato y tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: home-task-planner/app/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - name: Función «avisar» (Firebase, sin red)
+        run: node --experimental-strip-types ../supabase/functions/avisar/fcm.test.mjs
+      - name: Página de descarga (novedades al día con la versión)
+        run: node ../descarga/generar.mjs "$RUNNER_TEMP/pagina" https://example.invalid/hogarin.apk
+
+  server:
+    name: Pruebas del servidor (Postgres)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Migración y pruebas
+        working-directory: home-task-planner/supabase
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: tests/run.sh
+
+  apk:
+    name: Generar APK
+    needs: [check, server]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: home-task-planner/app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - name: Configuración de Firebase (avisos al momento)
+        # Variable del repositorio GOOGLE_SERVICES_JSON: el google-services.json de Firebase.
+        # No es secreto (va dentro del APK). Sin ella, la app funciona sin avisos push.
+        env:
+          GOOGLE_SERVICES_JSON: ${{ vars.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json
+            node -e "JSON.parse(require('fs').readFileSync('google-services.json','utf8'))"
+            echo "Firebase configurado"
+          else
+            echo "Sin GOOGLE_SERVICES_JSON: APK sin avisos push"
+          fi
+      - name: Generar proyecto Android (prebuild)
+        # La URL y la clave pública de Supabase son variables del repositorio (no secretos):
+        # la clave «anon» va dentro del APK y la protegen las reglas RLS del servidor.
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: npx expo prebuild --platform android --no-install
+      - name: Compilar APK
+        working-directory: home-task-planner/app/android
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+      - name: Renombrar APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk hogarin.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hogarin-apk
+          path: home-task-planner/app/hogarin.apk
+      - name: Publicar en la release «hogarin-latest»
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete hogarin-latest --yes --cleanup-tag || true
+          gh release create hogarin-latest hogarin.apk \
+            --target "${{ github.sha }}" \
+            --prerelease \
+            --title "Hogarín · último APK" \
+            --notes "APK de uso propio generado desde ${{ github.ref_name }} (${{ github.sha }}). Descárgalo en el móvil Android e instálalo."
+      - name: Generar la página de descarga
+        run: |
+          node ../descarga/generar.mjs "$RUNNER_TEMP/pagina" \
+            "https://github.com/${{ github.repository }}/releases/download/hogarin-latest/hogarin.apk" \
+            "$(stat -c %s hogarin.apk)" "${{ github.sha }}"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/pagina
+
+  pagina:
+    name: Publicar la página de descarga
+    # GitHub Pages (origen «GitHub Actions»): https://<usuario>.github.io/<repo>/hogarin/
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}hogarin/
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

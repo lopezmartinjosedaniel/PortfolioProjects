@@ -1,0 +1,268 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { and, eq, isNull } from 'drizzle-orm';
+
+import { db } from '@/db/client';
+import { clearTimer, getActiveTimer, pauseTimer, resumeTimer, startTimer } from '@/db/habitsRepo';
+import { useActiveTimer, useMe, useRoutineViews, useTaskViews } from '@/db/hooks';
+import { completeTask } from '@/db/repo';
+import { completions } from '@/db/schema';
+import { toISODate } from '@/domain/dates';
+import { elapsedMs, formatClock, minutesFromMs } from '@/domain/timer';
+import { useNow } from '@/lib/useNow';
+import { useToday } from '@/lib/useToday';
+import { ensureNotificationPermission } from '@/notifications/setup';
+import { Button, Card, EmptyState, ProgressBar } from '@/ui/components';
+import { colors, spacing } from '@/ui/theme';
+
+type Result = { taskId: string; title: string; minutes: number | null };
+
+/** Minutos registrados hoy por tarea (suma, por si se hizo dos veces). */
+function minutesToday(today: string): Map<string, number> {
+  const rows = db
+    .select({ taskId: completions.taskId, minutes: completions.minutes })
+    .from(completions)
+    .where(and(eq(completions.doneOn, today), isNull(completions.deletedAt)))
+    .all();
+  const out = new Map<string, number>();
+  rows.forEach((r) => out.set(r.taskId, (out.get(r.taskId) ?? 0) + r.minutes));
+  return out;
+}
+
+/**
+ * Modo rutina (espec. M8): recorre las tareas en orden con temporizador encadenado.
+ * La posición sale del temporizador guardado, así que la rutina sigue bien aunque
+ * se pulse «Hecha» o «Detener» en la notificación con la app cerrada.
+ */
+export default function RecorrerRutina() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const today = useToday();
+  const me = useMe();
+  const { views } = useTaskViews(today);
+  const routine = useRoutineViews(today, views).find((r) => r.id === id);
+  const timer = useActiveTimer();
+  const running = timer !== null && timer.pausedAt === null;
+  const now = useNow();
+
+  // Lista fija al empezar: completar tareas no la reordena.
+  const [queue, setQueue] = useState<string[] | null>(null);
+  // Posición cuando no hay temporizador de la rutina (p. ej. tras «Saltar» o «Detener»).
+  const [cursor, setCursor] = useState(0);
+  const [stopped, setStopped] = useState(false);
+  const asked = useRef(false);
+
+  useEffect(() => {
+    if (queue || !routine || !me || asked.current) return;
+    const ids = routine.pending.map((t) => t.id);
+    const current = getActiveTimer(db);
+    const begin = (start: number) => {
+      setQueue(ids);
+      setCursor(start);
+      if (ids.length === 0) return;
+      const existing = getActiveTimer(db);
+      if (!(existing?.routineId === routine.id && existing.taskId === ids[start])) {
+        startTimer(db, {
+          memberId: me.id,
+          taskId: ids[start],
+          routineId: routine.id,
+          now: new Date(),
+        });
+      }
+      ensureNotificationPermission().catch(() => undefined);
+    };
+    // Si se cerró la app a mitad de la rutina, se retoma en la tarea que se estaba cronometrando.
+    if (current?.routineId === routine.id && ids.includes(current.taskId)) {
+      begin(ids.indexOf(current.taskId));
+      return;
+    }
+    if (current) {
+      asked.current = true;
+      Alert.alert(
+        'Ya hay un temporizador',
+        'Para empezar la rutina se descartará el temporizador en marcha.',
+        [
+          { text: 'Cancelar', style: 'cancel', onPress: () => router.back() },
+          { text: 'Descartar y empezar', style: 'destructive', onPress: () => begin(0) },
+        ],
+      );
+      return;
+    }
+    begin(0);
+  }, [queue, routine, me]);
+
+  if (!routine || !me) return null;
+  const header = <Stack.Screen options={{ title: routine.name }} />;
+  if (!queue) return header;
+
+  const byId = new Map(views.map((v) => [v.id, v]));
+  const total = queue.length;
+  const isDone = (taskId: string) => !!byId.get(taskId)?.doneTodayId;
+
+  // Posición actual: la tarea que se cronometra; si no hay, la primera sin hacer desde el cursor.
+  const timerPos = timer?.routineId === routine.id ? queue.indexOf(timer.taskId) : -1;
+  let pos = timerPos >= 0 ? timerPos : cursor;
+  if (timerPos < 0) while (pos < total && isDone(queue[pos])) pos++;
+  const finished = stopped || pos >= total;
+
+  const startAt = (index: number) => {
+    setCursor(index);
+    if (index < total) {
+      startTimer(db, {
+        memberId: me.id,
+        taskId: queue[index],
+        routineId: routine.id,
+        now: new Date(),
+      });
+    } else {
+      clearTimer(db);
+    }
+  };
+
+  const done = () => {
+    if (!timer || timerPos < 0) return;
+    const at = new Date();
+    const minutes = minutesFromMs(elapsedMs(timer, at.getTime()));
+    completeTask(db, {
+      taskId: queue[pos],
+      memberId: me.id,
+      today: toISODate(at),
+      now: at,
+      minutes,
+    });
+    startAt(pos + 1);
+  };
+
+  const skip = () => startAt(pos + 1);
+
+  const stop = () =>
+    Alert.alert('Terminar la rutina', 'La tarea actual no se marcará como hecha.', [
+      { text: 'Seguir', style: 'cancel' },
+      {
+        text: 'Terminar',
+        style: 'destructive',
+        onPress: () => {
+          if (timer?.routineId === routine.id) clearTimer(db);
+          setStopped(true);
+        },
+      },
+    ]);
+
+  if (finished) {
+    const minutesByTask = minutesToday(today);
+    const results: Result[] = queue.slice(0, Math.min(pos, total)).map((taskId) => ({
+      taskId,
+      title: byId.get(taskId)?.title ?? 'Tarea',
+      minutes: isDone(taskId) ? (minutesByTask.get(taskId) ?? 0) : null,
+    }));
+    const doneResults = results.filter((r) => r.minutes !== null);
+    const minutes = doneResults.reduce((s, r) => s + (r.minutes ?? 0), 0);
+    const skipped = results.length - doneResults.length;
+    return (
+      <ScrollView contentContainerStyle={styles.screen}>
+        {header}
+        {results.length === 0 ? (
+          <EmptyState title="Nada pendiente" body="Hoy no queda ninguna tarea de esta rutina." />
+        ) : (
+          <Card style={styles.summary}>
+            <Text style={styles.summaryTitle}>
+              {doneResults.length} de {total} hechas · {minutes} min
+            </Text>
+            {skipped > 0 && (
+              <Text style={styles.muted}>
+                {skipped} {skipped === 1 ? 'saltada' : 'saltadas'}: siguen pendientes en Hoy.
+              </Text>
+            )}
+            {results.map((r) => (
+              <View key={r.taskId} style={styles.resultRow}>
+                <Ionicons
+                  name={r.minutes === null ? 'play-skip-forward' : 'checkmark-circle'}
+                  size={20}
+                  color={r.minutes === null ? colors.textSecondary : colors.primary}
+                />
+                <Text style={styles.resultTitle}>{r.title}</Text>
+                <Text style={styles.muted}>
+                  {r.minutes === null ? 'saltada' : `${r.minutes} min`}
+                </Text>
+              </View>
+            ))}
+          </Card>
+        )}
+        <Button label="Volver" onPress={() => router.back()} />
+      </ScrollView>
+    );
+  }
+
+  const current = byId.get(queue[pos]);
+  const timing = timerPos >= 0 && timer !== null;
+  const ms = timing ? elapsedMs(timer, now) : 0;
+  const nextTask = byId.get(queue[pos + 1] ?? '');
+
+  return (
+    <ScrollView contentContainerStyle={styles.screen}>
+      {header}
+      <View style={{ gap: spacing.sm }}>
+        <Text style={styles.muted}>
+          Tarea {pos + 1} de {total}
+        </Text>
+        <ProgressBar value={pos / total} />
+      </View>
+
+      <View style={{ gap: spacing.xs }}>
+        <Text style={styles.muted}>{current?.roomName}</Text>
+        <Text style={styles.title}>{current?.title ?? 'Tarea'}</Text>
+      </View>
+
+      <Card style={styles.clockCard}>
+        <Text
+          accessibilityRole="timer"
+          accessibilityLabel={`Tiempo: ${formatClock(ms)}`}
+          style={[styles.clock, !(timing && running) && { color: colors.textSecondary }]}
+        >
+          {formatClock(ms)}
+        </Text>
+        <Text style={styles.muted}>
+          {!timing ? 'Detenido' : running ? 'En marcha' : 'En pausa'}
+          {current ? ` · estimado ~${current.estMinutes} min` : ''}
+        </Text>
+      </Card>
+
+      <View style={{ gap: spacing.md }}>
+        {timing ? (
+          <Button label="Hecha · siguiente" onPress={done} />
+        ) : (
+          <Button label="Cronometrar esta tarea" onPress={() => startAt(pos)} />
+        )}
+        <View style={styles.row}>
+          {timing && (
+            <Button
+              label={running ? 'Pausar' : 'Reanudar'}
+              variant="secondary"
+              style={{ flex: 1 }}
+              onPress={() => (running ? pauseTimer(db, new Date()) : resumeTimer(db, new Date()))}
+            />
+          )}
+          <Button label="Saltar" variant="secondary" style={{ flex: 1 }} onPress={skip} />
+        </View>
+        <Button label="Terminar rutina" variant="danger" onPress={stop} />
+      </View>
+
+      {nextTask && <Text style={styles.muted}>Después: {nextTask.title}</Text>}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { padding: spacing.xl, gap: spacing.xl, backgroundColor: colors.background, flexGrow: 1 },
+  title: { fontSize: 26, fontWeight: '700', color: colors.ink },
+  muted: { fontSize: 13, color: colors.textSecondary },
+  clockCard: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxl },
+  clock: { fontSize: 64, fontWeight: '700', color: colors.ink, fontVariant: ['tabular-nums'] },
+  row: { flexDirection: 'row', gap: spacing.md },
+  summary: { gap: spacing.md },
+  summaryTitle: { fontSize: 22, fontWeight: '700', color: colors.primaryDark },
+  resultRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  resultTitle: { flex: 1, fontSize: 15, color: colors.ink },
+});

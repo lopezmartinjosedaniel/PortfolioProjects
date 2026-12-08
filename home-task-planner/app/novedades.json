@@ -1,0 +1,93 @@
+[
+  {
+    "version": "0.19.0",
+    "cambios": [
+      "Avisos al momento: las peticiones y los cambios llegan en segundos a los demás móviles, aunque tengan la app cerrada (si el hogar tiene Firebase configurado).",
+      "El aviso no lleva ningún dato del hogar: solo despierta la app para que sincronice."
+    ]
+  },
+  {
+    "version": "0.18.0",
+    "cambios": [
+      "Al reinstalar la app o cambiar de móvil, tu hogar vuelve solo con la copia de seguridad de Android, sin escribir el código.",
+      "Si este móvil pierde el acceso al hogar, Hoy lo avisa arriba con el botón para recuperarlo."
+    ]
+  },
+  {
+    "version": "0.17.0",
+    "cambios": [
+      "Quien creó el hogar es siempre admin y puede hacer admin a otras personas en Hogar › Personas.",
+      "Los admins elegidos también entran en el modo de prueba y el registro."
+    ]
+  },
+  {
+    "version": "0.16.0",
+    "cambios": [
+      "Retos diarios (bronce), semanales (plata) y mensuales (oro), ajustados a vuestra casa.",
+      "Aviso emergente de trofeo al conseguir un reto o un logro.",
+      "Modo de prueba y registro de errores para quien creó el hogar."
+    ]
+  },
+  {
+    "version": "0.15.1",
+    "cambios": [
+      "Hogar › Logros del hogar: todas las insignias de un vistazo, en gris hasta conseguirlas y a color después.",
+      "Modo de prueba de logros (oculto) para verlos sin esperar."
+    ]
+  },
+  {
+    "version": "0.15.0",
+    "cambios": [
+      "Logros del hogar: días al día seguidos, semanas sin vencidas, constancia, tareas y horas.",
+      "Hoy celebra cada logro nuevo; todos están en Estadísticas › Logros del hogar."
+    ]
+  },
+  {
+    "version": "0.14.0",
+    "cambios": [
+      "Hoy avisa cuando hay una versión nueva, con un botón a la página de descarga.",
+      "Después de actualizar, Hoy enseña una vez las novedades.",
+      "Hogar › Versión: la versión instalada y «Buscar actualizaciones»."
+    ]
+  },
+  {
+    "version": "0.13.0",
+    "cambios": [
+      "Widget con un punto de color por estado (vencida, pendiente, hecha) y las hechas de hoy.",
+      "Desde el widget: temporizador, aplazar y Bring! en cada tarea.",
+      "Hoy se puede ordenar por estado, habitación, tiempo o esfuerzo, y sus secciones se pliegan."
+    ]
+  },
+  {
+    "version": "0.12.2",
+    "cambios": ["El botón de guardar de los formularios ya no queda bajo la barra de Android."]
+  },
+  {
+    "version": "0.12.1",
+    "cambios": ["Las tareas de compra muestran carrito, temporizador y aplazar."]
+  },
+  {
+    "version": "0.12.0",
+    "cambios": ["Modo oscuro: Hogar › Aspecto (automático, claro u oscuro)."]
+  },
+  {
+    "version": "0.11.1",
+    "cambios": ["Icono y pantalla de arranque propios."]
+  },
+  {
+    "version": "0.11.0",
+    "cambios": ["Acceso directo a la lista de la compra de Bring!."]
+  },
+  {
+    "version": "0.10.0",
+    "cambios": ["Tareas puntuales: «una vez», con o sin fecha."]
+  },
+  {
+    "version": "0.9.0",
+    "cambios": ["Resumen semanal, con aviso el domingo por la tarde."]
+  },
+  {
+    "version": "0.8.0",
+    "cambios": ["Pedir a la otra persona que haga una tarea, y peticiones y avisos."]
+  }
+]

@@ -1,0 +1,239 @@
+import { and, eq, gte, isNull } from 'drizzle-orm';
+
+import { awayDays, isAway, type Absence } from '@/domain/absences';
+import { addDays, type ISODate } from '@/domain/dates';
+import { parsePreferences } from '@/domain/profile';
+import {
+  LOAD_WINDOW_DAYS,
+  memberLoads,
+  pickAssignee,
+  type LoadRecord,
+  type Preference,
+} from '@/domain/rotation';
+
+import { absences, completionMembers, completions, members, profiles, tasks } from './schema';
+import type { Db } from './types';
+
+export type TaskMode = 'rotating' | 'fixed' | 'joint';
+
+/** Personas del hogar (sin las que salieron), por orden de entrada. */
+export function activeMembers(db: Db) {
+  return db
+    .select()
+    .from(members)
+    .where(isNull(members.deletedAt))
+    .orderBy(members.createdAt, members.id)
+    .all();
+}
+
+/** Registros de los últimos 14 días con quién los hizo, para calcular la carga. */
+export function loadRecords(db: Db, today: ISODate): LoadRecord[] {
+  const from = addDays(today, -(LOAD_WINDOW_DAYS - 1));
+  const rows = db
+    .select({
+      id: completions.id,
+      doneOn: completions.doneOn,
+      minutes: completions.minutes,
+      intensity: tasks.intensity,
+      memberId: completionMembers.memberId,
+    })
+    .from(completions)
+    .innerJoin(tasks, eq(tasks.id, completions.taskId))
+    .innerJoin(completionMembers, eq(completionMembers.completionId, completions.id))
+    .where(and(isNull(completions.deletedAt), gte(completions.doneOn, from)))
+    .all();
+  const byId = new Map<string, LoadRecord>();
+  for (const r of rows) {
+    const rec = byId.get(r.id) ?? {
+      doneOn: r.doneOn,
+      minutes: r.minutes,
+      intensity: r.intensity as 1 | 2 | 3,
+      memberIds: [],
+    };
+    rec.memberIds.push(r.memberId);
+    byId.set(r.id, rec);
+  }
+  return [...byId.values()];
+}
+
+function absenceList(db: Db): Absence[] {
+  return db.select().from(absences).where(isNull(absences.deletedAt)).all();
+}
+
+/** Personas del hogar que están hoy (sin ausencia ni vacaciones). */
+export function availableMembers(db: Db, today: ISODate) {
+  const away = absenceList(db);
+  return activeMembers(db).filter((m) => !isAway(away, m.id, today));
+}
+
+/**
+ * Carga de 14 días de cada persona activa, normalizada por los días presentes
+ * (sin contar ausencias ni vacaciones, espec. M10).
+ */
+export function currentLoads(db: Db, today: ISODate) {
+  const people = activeMembers(db);
+  const away = absenceList(db);
+  const from = addDays(today, -(LOAD_WINDOW_DAYS - 1));
+  return memberLoads(
+    people.map((m) => {
+      const joinedOn = m.createdAt.slice(0, 10);
+      return {
+        id: m.id,
+        joinedOn,
+        awayDays: awayDays(away, m.id, joinedOn > from ? joinedOn : from, today),
+      };
+    }),
+    loadRecords(db, today),
+    today,
+  );
+}
+
+/** Preferencias (me gusta / prefiero evitar) de cada persona para una tarea. */
+function preferencesFor(db: Db, title: string): Map<string, Preference> {
+  const out = new Map<string, Preference>();
+  for (const p of db.select().from(profiles).where(isNull(profiles.deletedAt)).all()) {
+    const pref = parsePreferences(p.preferences)[title];
+    if (pref) out.set(p.id, pref);
+  }
+  return out;
+}
+
+/** Último día en que cada persona hizo una tarea. */
+function lastDoneBy(db: Db, taskId: string): Map<string, ISODate> {
+  const rows = db
+    .select({ memberId: completionMembers.memberId, doneOn: completions.doneOn })
+    .from(completions)
+    .innerJoin(completionMembers, eq(completionMembers.completionId, completions.id))
+    .where(and(eq(completions.taskId, taskId), isNull(completions.deletedAt)))
+    .all();
+  const out = new Map<string, ISODate>();
+  for (const r of rows) {
+    if ((out.get(r.memberId) ?? '') < r.doneOn) out.set(r.memberId, r.doneOn);
+  }
+  return out;
+}
+
+/** Responsable que le corresponde a una tarea según su modo (null en las conjuntas). */
+function computeAssignee(
+  db: Db,
+  task: typeof tasks.$inferSelect,
+  activeIds: string[],
+  loads: Map<string, number>,
+): string | null {
+  if (task.mode === 'joint') return null;
+  if (task.mode === 'fixed' && task.fixedMemberId && activeIds.includes(task.fixedMemberId)) {
+    return task.fixedMemberId;
+  }
+  return pickAssignee(activeIds, loads, lastDoneBy(db, task.id), preferencesFor(db, task.title));
+}
+
+/** Cambia el responsable; con uno nuevo, la tarea deja de estar pendiente del hogar. */
+function setAssigned(
+  db: Db,
+  taskId: string,
+  memberId: string | null,
+  now: Date,
+  openToAll = false,
+) {
+  db.update(tasks)
+    .set({ assignedMemberId: memberId, openToAll, updatedAt: now.toISOString() })
+    .where(eq(tasks.id, taskId))
+    .run();
+}
+
+/** Deja la tarea sin responsable, para quien pueda (petición rechazada o caducada). */
+export function openToHousehold(db: Db, taskId: string, now: Date) {
+  setAssigned(db, taskId, null, now, true);
+}
+
+/** Vuelve a asignar una tarea (tras completarla o cambiar su modo). */
+export function reassignTask(db: Db, taskId: string, today: ISODate, now: Date) {
+  const task = db.select().from(tasks).where(eq(tasks.id, taskId)).get();
+  if (!task || task.deletedAt) return;
+  const activeIds = availableMembers(db, today).map((m) => m.id);
+  if (activeIds.length === 0) return;
+  const next = computeAssignee(db, task, activeIds, currentLoads(db, today));
+  if (next !== task.assignedMemberId || task.openToAll) setAssigned(db, taskId, next, now);
+}
+
+/**
+ * Asigna las tareas que no tienen responsable válido (nuevas, de alguien que salió del
+ * hogar o con el modo cambiado). No toca las que ya tienen uno: la rotación cambia al completar.
+ */
+export function assignPending(db: Db, today: ISODate, now: Date): number {
+  // Quien está ausente no recibe tareas; a la vuelta, sus fijas vuelven a él.
+  const activeIds = availableMembers(db, today).map((m) => m.id);
+  if (activeIds.length === 0) return 0;
+  const loads = currentLoads(db, today);
+  let changed = 0;
+  const rows = db.select().from(tasks).where(isNull(tasks.deletedAt)).all();
+  for (const task of rows) {
+    // Pendiente del hogar: se queda sin responsable hasta que alguien la haga o se la quede.
+    if (task.openToAll && task.mode !== 'joint') continue;
+    const valid =
+      task.mode === 'joint'
+        ? task.assignedMemberId === null
+        : task.assignedMemberId !== null &&
+          activeIds.includes(task.assignedMemberId) &&
+          (task.mode !== 'fixed' ||
+            !task.fixedMemberId ||
+            !activeIds.includes(task.fixedMemberId) ||
+            task.assignedMemberId === task.fixedMemberId);
+    if (valid) continue;
+    const next = computeAssignee(db, task, activeIds, loads);
+    if (next !== task.assignedMemberId) {
+      setAssigned(db, task.id, next, now);
+      changed++;
+    }
+  }
+  return changed;
+}
+
+/** Reasignar a mano una tarea (espec. M6): manda hasta que se complete. */
+export function setAssignee(db: Db, taskId: string, memberId: string, now: Date) {
+  setAssigned(db, taskId, memberId, now);
+}
+
+/** Cambia el modo de reparto de una tarea y la reasigna. */
+export function setTaskMode(
+  db: Db,
+  taskId: string,
+  mode: TaskMode,
+  fixedMemberId: string | null,
+  today: ISODate,
+  now: Date,
+) {
+  db.update(tasks)
+    .set({
+      mode,
+      fixedMemberId: mode === 'fixed' ? fixedMemberId : null,
+      updatedAt: now.toISOString(),
+    })
+    .where(eq(tasks.id, taskId))
+    .run();
+  reassignTask(db, taskId, today, now);
+}
+
+/**
+ * Saca a una persona del hogar. Su historial se conserva; sus tareas fijas pasan a
+ * rotar y las que tenía asignadas se reparten de nuevo.
+ */
+export function removeMember(db: Db, memberId: string, today: ISODate, now: Date) {
+  const iso = now.toISOString();
+  db.transaction((tx) => {
+    tx.update(members)
+      .set({ deletedAt: iso, updatedAt: iso })
+      .where(eq(members.id, memberId))
+      .run();
+    tx.update(tasks)
+      .set({ mode: 'rotating', fixedMemberId: null, updatedAt: iso })
+      .where(and(eq(tasks.fixedMemberId, memberId), isNull(tasks.deletedAt)))
+      .run();
+  });
+  assignPending(db, today, now);
+}
+
+/** Ids de las personas que participan en una conjunta (las que están ese día). */
+export function jointParticipants(db: Db, today?: ISODate): string[] {
+  return (today ? availableMembers(db, today) : activeMembers(db)).map((m) => m.id);
+}

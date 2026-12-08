@@ -1,0 +1,30 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
+import { View } from 'react-native';
+
+import { db } from '@/db/client';
+import { getMe } from '@/db/repo';
+import { openBring } from '@/lib/bring';
+import { beginTimer } from '@/lib/timerActions';
+import { colors } from '@/ui/theme';
+
+/**
+ * Destino de los botones del widget (`hogarin://widget?action=…&task=…`): vuelve a Hoy y hace
+ * lo mismo que el botón equivalente de la fila.
+ */
+export default function WidgetLink() {
+  const { action, task } = useLocalSearchParams<{ action?: string; task?: string }>();
+
+  useEffect(() => {
+    if (action === 'postpone' && task) {
+      router.replace({ pathname: '/', params: { postpone: task } });
+      return;
+    }
+    router.replace('/');
+    const me = getMe(db);
+    if (action === 'timer' && task && me) beginTimer(task, me.id);
+    if (action === 'bring') void openBring();
+  }, [action, task]);
+
+  return <View style={{ flex: 1, backgroundColor: colors.background }} />;
+}

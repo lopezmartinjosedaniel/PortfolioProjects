@@ -1,0 +1,285 @@
+import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+
+import type { RequestStatus } from '@/domain/requests';
+
+/** Columnas comunes para la sincronización (arquitectura §4). */
+const syncColumns = {
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+  serverUpdatedAt: text('server_updated_at'),
+  deletedAt: text('deleted_at'),
+};
+
+export const households = sqliteTable('households', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  ...syncColumns,
+});
+
+export const members = sqliteTable('members', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  name: text('name').notNull(),
+  color: text('color').notNull(),
+  isMe: integer('is_me', { mode: 'boolean' }).notNull().default(false),
+  /** Hora de aviso por defecto (minutos desde las 00:00); null = solo avisos con hora propia. */
+  defaultReminderMinutes: integer('default_reminder_minutes'),
+  /** Usuario anónimo de Supabase de esta persona (null hasta sincronizar). */
+  userId: text('user_id'),
+  ...syncColumns,
+});
+
+export const rooms = sqliteTable('rooms', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  name: text('name').notNull(),
+  type: text('type').notNull(),
+  sortOrder: integer('sort_order').notNull().default(0),
+  ...syncColumns,
+});
+
+export const tasks = sqliteTable('tasks', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  roomId: text('room_id')
+    .notNull()
+    .references(() => rooms.id),
+  title: text('title').notNull(),
+  frequencyDays: integer('frequency_days').notNull(),
+  intensity: integer('intensity').notNull(),
+  /** rotating · fixed · joint (reparto: fase 3). */
+  mode: text('mode').notNull().default('rotating'),
+  fixedMemberId: text('fixed_member_id'),
+  estMinutes: integer('est_minutes').notNull(),
+  /** Día en que se creó: si nunca se ha hecho, toca ese día. */
+  startDate: text('start_date').notNull(),
+  postponedUntil: text('postponed_until'),
+  /** Día fijado a mano en el calendario: manda sobre la frecuencia hasta que se haga. */
+  pinnedDate: text('pinned_date'),
+  /** Hora fijada (minutos desde las 00:00); su aviso pasa a esa hora. */
+  pinnedMinutes: integer('pinned_minutes'),
+  /** Pendiente del hogar: sin responsable a propósito (petición rechazada o caducada). */
+  openToAll: integer('open_to_all', { mode: 'boolean' }).default(false),
+  /** Tarea puntual: se hace una vez; la fecha, si la tiene, es `pinnedDate`. */
+  oneOff: integer('one_off', { mode: 'boolean' }).default(false),
+  /** A quién le toca la próxima vez (tareas rotativas o fijas). */
+  assignedMemberId: text('assigned_member_id'),
+  ...syncColumns,
+});
+
+export const completions = sqliteTable('completions', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  taskId: text('task_id')
+    .notNull()
+    .references(() => tasks.id),
+  /** Día local en que se hizo ('YYYY-MM-DD'). */
+  doneOn: text('done_on').notNull(),
+  completedAt: text('completed_at').notNull(),
+  minutes: integer('minutes').notNull(),
+  timed: integer('timed', { mode: 'boolean' }).notNull().default(false),
+  isJoint: integer('is_joint', { mode: 'boolean' }).notNull().default(false),
+  /** Aplazamiento que tenía la tarea antes de completarla, para poder deshacer. */
+  prevPostponedUntil: text('prev_postponed_until'),
+  prevPinnedDate: text('prev_pinned_date'),
+  prevPinnedMinutes: integer('prev_pinned_minutes'),
+  prevAssignedMemberId: text('prev_assigned_member_id'),
+  ...syncColumns,
+});
+
+export const completionMembers = sqliteTable(
+  'completion_members',
+  {
+    completionId: text('completion_id')
+      .notNull()
+      .references(() => completions.id),
+    memberId: text('member_id')
+      .notNull()
+      .references(() => members.id),
+  },
+  (t) => [primaryKey({ columns: [t.completionId, t.memberId] })],
+);
+
+/** Hora de aviso de una tarea para una persona (una como máximo). */
+export const taskReminders = sqliteTable('task_reminders', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  taskId: text('task_id')
+    .notNull()
+    .references(() => tasks.id),
+  memberId: text('member_id')
+    .notNull()
+    .references(() => members.id),
+  timeMinutes: integer('time_minutes').notNull(),
+  ...syncColumns,
+});
+
+export const routines = sqliteTable('routines', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  name: text('name').notNull(),
+  /** Hora del aviso (minutos desde las 00:00); null = sin aviso. */
+  timeMinutes: integer('time_minutes'),
+  /** Días de la semana: lunes = bit 0 … domingo = bit 6. */
+  daysMask: integer('days_mask').notNull(),
+  /** Dueño: un miembro, o null si es de todo el hogar. */
+  ownerMemberId: text('owner_member_id'),
+  enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+  ...syncColumns,
+});
+
+export const routineTasks = sqliteTable('routine_tasks', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  routineId: text('routine_id')
+    .notNull()
+    .references(() => routines.id),
+  taskId: text('task_id')
+    .notNull()
+    .references(() => tasks.id),
+  position: integer('position').notNull(),
+  ...syncColumns,
+});
+
+/**
+ * Temporizador en marcha en este móvil (como mucho uno). Solo local: no se sincroniza.
+ * Se guardan instantes, no un contador, para que el tiempo sea correcto aunque se cierre la app.
+ */
+export const activeTimer = sqliteTable('active_timer', {
+  id: text('id').primaryKey(),
+  memberId: text('member_id').notNull(),
+  taskId: text('task_id').notNull(),
+  /** Rutina que se está recorriendo, si se inició desde el modo rutina. */
+  routineId: text('routine_id'),
+  startedAt: integer('started_at').notNull(),
+  pausedAt: integer('paused_at'),
+  pausedMs: integer('paused_ms').notNull().default(0),
+});
+
+/** Cambios locales pendientes de subir (los añaden triggers de SQLite). */
+export const outbox = sqliteTable('outbox', {
+  seq: integer('seq').primaryKey({ autoIncrement: true }),
+  tableName: text('table_name').notNull(),
+  /** Clave primaria como array JSON. */
+  pk: text('pk').notNull(),
+});
+
+export const syncState = sqliteTable('sync_state', {
+  id: integer('id').primaryKey(),
+  applying: integer('applying').notNull().default(0),
+  /** Marca del servidor hasta la que ya se ha bajado. */
+  cursor: text('cursor'),
+  lastSyncAt: text('last_sync_at'),
+  lastError: text('last_error'),
+});
+
+/** Vacaciones del hogar (memberId null) o ausencia de una persona; días incluidos. */
+export const absences = sqliteTable('absences', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  memberId: text('member_id'),
+  startDate: text('start_date').notNull(),
+  endDate: text('end_date').notNull(),
+  ...syncColumns,
+});
+
+/** Formulario inicial de una persona (id = id de la persona). */
+export const profiles = sqliteTable('profiles', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  wakeMinutes: integer('wake_minutes'),
+  sleepMinutes: integer('sleep_minutes'),
+  /** Días fuera de casa (lunes = bit 0) y su horario. */
+  awayMask: integer('away_mask').notNull().default(0),
+  awayFrom: integer('away_from'),
+  awayTo: integer('away_to'),
+  teleworkMask: integer('telework_mask').notNull().default(0),
+  /** JSON { "<título>": "like" | "avoid" }. */
+  preferences: text('preferences').notNull().default('{}'),
+  completedAt: text('completed_at'),
+  ...syncColumns,
+});
+
+/** Ajustes del hogar (id = id del hogar). */
+export const householdSettings = sqliteTable('household_settings', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  strictness: text('strictness').notNull().default('normal'),
+  /** Admins elegidos por quien creó el hogar (JSON con ids de persona). Ver db/admin.ts. */
+  adminMemberIds: text('admin_member_ids').default('[]'),
+  ...syncColumns,
+});
+
+/** Petición de hacer una tarea a otra persona (espec. HU6.5). */
+export const taskRequests = sqliteTable('task_requests', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  taskId: text('task_id')
+    .notNull()
+    .references(() => tasks.id),
+  fromMemberId: text('from_member_id').notNull(),
+  toMemberId: text('to_member_id').notNull(),
+  status: text('status').$type<RequestStatus>().notNull().default('open'),
+  expiresAt: text('expires_at').notNull(),
+  respondedAt: text('responded_at'),
+  ...syncColumns,
+});
+
+/** Ajustes solo de este móvil. */
+export const localSettings = sqliteTable('local_settings', {
+  key: text('key').primaryKey(),
+  value: text('value'),
+});
+
+/** Registro de errores y eventos de este móvil (lib/log.ts). No se sincroniza. */
+export const appLog = sqliteTable('app_log', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  at: text('at').notNull(),
+  level: text('level').notNull(),
+  source: text('source').notNull(),
+  message: text('message').notNull(),
+  detail: text('detail'),
+});
+
+export const schema = {
+  taskRequests,
+  households,
+  members,
+  rooms,
+  tasks,
+  completions,
+  completionMembers,
+  taskReminders,
+  routines,
+  routineTasks,
+  activeTimer,
+  outbox,
+  syncState,
+  absences,
+  profiles,
+  householdSettings,
+  localSettings,
+  appLog,
+};

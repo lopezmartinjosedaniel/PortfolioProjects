@@ -1,0 +1,381 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { db } from '@/db/client';
+import {
+  useAbsences,
+  useLocalSetting,
+  useMe,
+  useMembers,
+  useRequests,
+  useRooms,
+  useTaskViews,
+} from '@/db/hooks';
+import { setLocal } from '@/db/personalRepo';
+import {
+  groupToday,
+  parseCollapsed,
+  parseTodaySort,
+  TODAY_COLLAPSED_KEY,
+  TODAY_SORT_KEY,
+  TODAY_SORTS,
+  toggleCollapsed,
+} from '@/db/todaySort';
+import { covers, onVacation } from '@/domain/absences';
+import { completeTask, postponeTask, setPostponedUntil, undoCompletion } from '@/db/repo';
+import { splitByAssignee, todayLists, type TaskView } from '@/db/views';
+import { formatLongDate, formatRelativeDay, type ISODate } from '@/domain/dates';
+import { beginTimer } from '@/lib/timerActions';
+import { BRING_SHORTCUT_KEY, isShoppingTask, openBring } from '@/lib/bring';
+import { useInbox } from '@/lib/useInbox';
+import { useToday } from '@/lib/useToday';
+import { Card, Chip, CollapsibleSection, EmptyState, ProgressBar } from '@/ui/components';
+import type { Assignee } from '@/ui/MemberBadge';
+import { PostponeSheet } from '@/ui/PostponeSheet';
+import { Snackbar } from '@/ui/Snackbar';
+import { TaskRow } from '@/ui/TaskRow';
+import { TimerBanner } from '@/ui/TimerBanner';
+import { UpdateCards } from '@/ui/UpdateCards';
+import { LostAccessCard } from '@/ui/LostAccessCard';
+import { colors, spacing } from '@/ui/theme';
+
+type Undo = { message: string; run: () => void };
+
+export default function HoyScreen() {
+  const today = useToday();
+  const me = useMe();
+  const { views } = useTaskViews(today);
+  const people = useMembers();
+  const shared = people.length > 1;
+  const absences = useAbsences();
+  const vacation = onVacation(absences, today);
+  const meAway = me ? absences.find((a) => a.memberId === me.id && covers(a, today)) : undefined;
+  const all = todayLists(views);
+  // En un hogar compartido, arriba lo mío (y lo conjunto); lo del resto va aparte.
+  const split = (list: TaskView[]) => splitByAssignee(list, shared ? (me?.id ?? null) : null);
+  const lists = {
+    overdue: split(all.overdue).mine,
+    today: split(all.today).mine,
+    done: all.done,
+  };
+  const others = shared ? [...split(all.overdue).others, ...split(all.today).others] : [];
+  const otherNames = people
+    .filter((p) => p.id !== me?.id)
+    .map((p) => p.name)
+    .join(' y ');
+  const assigneeOf = (t: TaskView): Assignee | null => {
+    if (!shared) return null;
+    if (t.mode === 'joint') return 'joint';
+    if (t.openToAll) return 'household';
+    const p = people.find((m) => m.id === t.assignedMemberId);
+    return p ? { name: p.name, color: p.color } : null;
+  };
+  const sort = parseTodaySort(useLocalSetting(TODAY_SORT_KEY));
+  const collapsedSetting = useLocalSetting(TODAY_COLLAPSED_KEY);
+  const collapsed = parseCollapsed(collapsedSetting);
+  const toggleSection = (key: string) =>
+    setLocal(db, TODAY_COLLAPSED_KEY, toggleCollapsed(collapsedSetting, key));
+  const roomOrder = useRooms().map((r) => r.id);
+  const groups = groupToday(lists.overdue, lists.today, sort, roomOrder);
+  const { unseen } = useInbox();
+  const bringShortcut = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
+  const shop = () => void openBring();
+  const openRequests = useRequests().filter((r) => r.status === 'open');
+  const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? 'Alguien';
+  const noteOf = (t: TaskView): string | null => {
+    const r = openRequests.find((q) => q.taskId === t.id);
+    if (!r || !me) return t.openToAll ? 'Pendiente del hogar: la hace quien pueda' : null;
+    if (r.fromMemberId === me.id) return `Se la has pedido a ${nameOf(r.toMemberId)}`;
+    if (r.toMemberId === me.id) return `${nameOf(r.fromMemberId)} te la pide`;
+    return null;
+  };
+  const [picked, setPicked] = useState<TaskView | null>(null);
+  // «Aplazar» desde el widget llega como ?postpone=<id>: abre la misma hoja.
+  const { postpone: postponeParam } = useLocalSearchParams<{ postpone?: string }>();
+  const fromWidget = postponeParam ? views.find((v) => v.id === postponeParam) : undefined;
+  const postponing = picked ?? (fromWidget && !fromWidget.doneTodayId ? fromWidget : null);
+  const setPostponing = (t: TaskView | null) => {
+    if (!t && postponeParam) router.setParams({ postpone: undefined });
+    setPicked(t);
+  };
+  const [undo, setUndo] = useState<Undo | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
+
+  const showUndo = (u: Undo) => {
+    if (timer.current) clearTimeout(timer.current);
+    setUndo(u);
+    timer.current = setTimeout(() => setUndo(null), 5000);
+  };
+
+  const toggle = (task: TaskView) => {
+    const now = new Date();
+    if (task.doneTodayId) {
+      undoCompletion(db, task.doneTodayId, now);
+      return;
+    }
+    if (!me) return;
+    const completionId = completeTask(db, { taskId: task.id, memberId: me.id, today, now });
+    showUndo({
+      message: `«${task.title}» hecha`,
+      run: () => undoCompletion(db, completionId, new Date()),
+    });
+  };
+
+  const postpone = (until: ISODate) => {
+    if (!postponing) return;
+    const task = postponing;
+    const previous = task.postponedUntil;
+    postponeTask(db, task.id, until, new Date());
+    setPostponing(null);
+    showUndo({
+      message: `Aplazada hasta ${formatRelativeDay(until, today)}`,
+      run: () => setPostponedUntil(db, task.id, previous, new Date()),
+    });
+  };
+
+  const total = lists.overdue.length + lists.today.length + others.length + lists.done.length;
+  const pendingMinutes = [...lists.overdue, ...lists.today].reduce((s, t) => s + t.estMinutes, 0);
+  const next = views
+    .filter((v) => !v.doneTodayId && v.status === 'upcoming')
+    .sort((a, b) => a.due.localeCompare(b.due))[0];
+
+  const open = (t: TaskView) => router.push({ pathname: '/tarea/[id]', params: { id: t.id } });
+  const row = (t: TaskView) => (
+    <TaskRow
+      key={t.id}
+      task={t}
+      onToggle={() => toggle(t)}
+      onPostpone={() => setPostponing(t)}
+      onTimer={me ? () => beginTimer(t.id, me.id) : undefined}
+      onOpen={() => open(t)}
+      assignee={assigneeOf(t)}
+      note={noteOf(t)}
+      onShop={bringShortcut && isShoppingTask(t.title) ? shop : undefined}
+    />
+  );
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.header}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.date}>{formatLongDate(today)}</Text>
+            <Text accessibilityRole="header" style={styles.title}>
+              Hoy
+            </Text>
+          </View>
+          {bringShortcut && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Lista de la compra (Bring!)"
+              onPress={shop}
+              style={styles.bell}
+              hitSlop={8}
+            >
+              <Ionicons name="cart-outline" size={26} color={colors.ink} />
+            </Pressable>
+          )}
+          {shared && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                unseen > 0 ? `Peticiones y avisos: ${unseen} sin ver` : 'Peticiones y avisos'
+              }
+              onPress={() => router.push('/peticiones')}
+              style={styles.bell}
+              hitSlop={8}
+            >
+              <Ionicons
+                name={unseen > 0 ? 'notifications' : 'notifications-outline'}
+                size={26}
+                color={colors.ink}
+              />
+              {unseen > 0 && (
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{unseen > 9 ? '9+' : unseen}</Text>
+                </View>
+              )}
+            </Pressable>
+          )}
+        </View>
+
+        <TimerBanner views={views} />
+        <UpdateCards />
+        <LostAccessCard />
+
+        {(vacation || meAway) && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/ausencias')}
+            style={styles.away}
+          >
+            <Ionicons name="airplane-outline" size={22} color={colors.ink} />
+            <Text style={[styles.muted, { flex: 1, color: colors.ink }]}>
+              {vacation
+                ? `De vacaciones hasta el ${formatLongDate(vacation.endDate).toLowerCase()}: no hay avisos y las tareas no se acumulan.`
+                : `Estás fuera hasta el ${formatLongDate(meAway!.endDate).toLowerCase()}: no te toca nada nuevo.`}
+            </Text>
+          </Pressable>
+        )}
+
+        {total > 0 && (
+          <Card style={{ gap: spacing.sm, paddingVertical: spacing.md }}>
+            <View style={styles.progressText}>
+              <Text style={styles.strong}>
+                {lists.done.length} de {total} hechas
+              </Text>
+              <Text style={styles.muted}>{pendingMinutes} min pendientes</Text>
+            </View>
+            <ProgressBar value={total ? lists.done.length / total : 0} />
+          </Card>
+        )}
+
+        {lists.overdue.length + lists.today.length > 1 && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.sortRow}
+          >
+            <Text style={styles.muted}>Ordenar por</Text>
+            {TODAY_SORTS.map((o) => (
+              <Chip
+                key={o.value}
+                label={o.label}
+                selected={sort === o.value}
+                onPress={() => setLocal(db, TODAY_SORT_KEY, o.value === 'status' ? null : o.value)}
+              />
+            ))}
+          </ScrollView>
+        )}
+
+        {groups.map((g) => (
+          <CollapsibleSection
+            key={g.key}
+            title={g.title}
+            count={g.items.length}
+            color={g.danger ? colors.danger : undefined}
+            collapsed={collapsed.has(g.key)}
+            onToggle={() => toggleSection(g.key)}
+          >
+            {g.items.map(row)}
+          </CollapsibleSection>
+        ))}
+        {lists.overdue.length + lists.today.length === 0 && others.length === 0 && (
+          <EmptyState
+            title="Todo al día"
+            body={
+              next
+                ? `Lo próximo: «${next.title}» ${formatRelativeDay(next.due, today)}.`
+                : 'Añade tareas con el botón +.'
+            }
+          />
+        )}
+        {lists.overdue.length + lists.today.length === 0 && others.length > 0 && (
+          <EmptyState title="Lo tuyo está hecho" body="Queda lo que le toca a la otra persona." />
+        )}
+        {others.length > 0 && (
+          <CollapsibleSection
+            title={`De ${otherNames}`}
+            count={others.length}
+            collapsed={collapsed.has('others')}
+            onToggle={() => toggleSection('others')}
+          >
+            {others.map(row)}
+          </CollapsibleSection>
+        )}
+        {lists.done.length > 0 && (
+          <CollapsibleSection
+            title="Hechas hoy"
+            count={lists.done.length}
+            collapsed={collapsed.has('done')}
+            onToggle={() => toggleSection('done')}
+          >
+            {lists.done.map(row)}
+          </CollapsibleSection>
+        )}
+      </ScrollView>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Nueva tarea"
+        onPress={() => router.push('/tarea/nueva')}
+        style={({ pressed }) => [styles.fab, pressed && { opacity: 0.85 }]}
+      >
+        <Ionicons name="add" size={30} color={colors.surface} />
+      </Pressable>
+
+      {undo && (
+        <Snackbar
+          message={undo.message}
+          action="Deshacer"
+          onAction={() => {
+            undo.run();
+            setUndo(null);
+          }}
+        />
+      )}
+
+      <PostponeSheet
+        title={postponing?.title ?? null}
+        today={today}
+        onPick={postpone}
+        onClose={() => setPostponing(null)}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.xl, paddingBottom: 120, gap: spacing.lg },
+  header: { flexDirection: 'row', alignItems: 'center' },
+  bell: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  badge: {
+    position: 'absolute',
+    top: 4,
+    right: 2,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 4,
+    borderRadius: 10,
+    backgroundColor: colors.primary,
+    borderWidth: 2,
+    borderColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: { fontSize: 11, fontWeight: '700', color: colors.surface },
+  date: { fontSize: 13, color: colors.textSecondary },
+  title: { fontSize: 30, fontWeight: '700', color: colors.ink, marginTop: 2 },
+  progressText: { flexDirection: 'row', justifyContent: 'space-between' },
+  strong: { fontSize: 14, fontWeight: '700', color: colors.ink },
+  muted: { fontSize: 14, color: colors.textSecondary },
+  sortRow: { alignItems: 'center', gap: spacing.sm },
+  away: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: 14,
+    backgroundColor: colors.vacationSoft,
+    borderLeftWidth: 5,
+    borderLeftColor: colors.vacation,
+  },
+  fab: {
+    position: 'absolute',
+    right: spacing.xl,
+    bottom: spacing.xl,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 4,
+  },
+});

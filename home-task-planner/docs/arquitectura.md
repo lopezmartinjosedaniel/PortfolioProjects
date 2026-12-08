@@ -1,0 +1,263 @@
+# Arquitectura técnica — Hogarín
+
+_Versión 0.5 · diciembre 2026 · implementa la [especificación funcional](especificacion-funcional.md) v0.3._
+
+## 1. Decisiones
+
+| Tema | Decisión | Motivo |
+|---|---|---|
+| Distribución | **Uso propio**, sin tiendas: APK instalado directamente. | Sin costes ni revisión de tiendas. |
+| Plataforma | **Solo Android**. | Simplifica avisos, temporizador y pruebas. |
+| App | **React Native + Expo**, en **TypeScript**. | Sin experiencia previa: es la opción con más documentación, ejemplos y librerías; un único lenguaje para app, lógica y funciones de servidor. |
+| Datos en el móvil | **SQLite** (`expo-sqlite`) + **Drizzle ORM**. | Funciona sin conexión; las estadísticas son consultas SQL. |
+| Servidor | **Supabase** (Postgres, usuarios anónimos, RLS, Realtime). | Sin cuentas de usuario, SQL también en el servidor, plan gratuito suficiente para un hogar. |
+| Sincronización | Propia y sencilla: cola de cambios + «gana el último cambio». | 2–3 personas: los conflictos son raros. Se puede sustituir por PowerSync sin rehacer la app. |
+| Builds | **GitHub Actions** compila el APK (`expo prebuild` + Gradle) en cada push y lo publica en la release «hogarin-latest» y en una **página de descarga** en GitHub Pages (`descarga/`: plantilla y `generar.mjs`; las novedades están en `app/novedades.json`, que también lleva la app, y la CI falla si no empiezan por la versión de `app.json`). La página publica además `version.json`, que la app consulta para avisar de que hay una versión nueva (`lib/appUpdate.ts` y `UpdateBridge`: al abrir y al volver a la app, como mucho cada 6 h; sin conexión no pasa nada). **EAS Update** queda como opción futura para enviar cambios sin reinstalar. | Sin cuenta de Expo, sin ordenador ni Android Studio. |
+
+## 2. Stack
+
+| Capa | Librería |
+|---|---|
+| Navegación | Expo Router (pestañas Hoy · Calendario · Rutinas · Habitaciones · Hogar) |
+| Base de datos local | `expo-sqlite` + `drizzle-orm` (consultas reactivas con `useLiveQuery`) + migraciones de Drizzle |
+| Servidor | `@supabase/supabase-js` (auth anónima, RPC, Realtime) |
+| Avisos y temporizador | `expo-notifications`: avisos locales programados y notificación fija del temporizador |
+| Tareas en segundo plano | `expo-task-manager` (botones de notificación con la app cerrada); `expo-background-task` más adelante (reprogramar avisos, copia de seguridad) |
+| Invitación | `expo-linking` (enlace), `react-native-qrcode-svg` (mostrar QR), `expo-camera` (leer QR) |
+| Secretos en el móvil | `expo-secure-store` (código de recuperación, claves) |
+| Copia de seguridad | `expo-file-system` + selector de documentos de Android (Google Drive) y cifrado AES-GCM |
+| Gráficos | `react-native-gifted-charts` o `victory-native` |
+| Calidad | ESLint, Prettier, `tsc --noEmit`, Jest + `jest-expo` + React Native Testing Library |
+| CI | GitHub Actions (`.github/workflows/hogarin-android.yml`): tipos, lint, formato y tests en cada push; después, APK |
+
+## 3. Arquitectura
+
+```
+┌────────────── App Android (Expo) ──────────────┐
+│  Pantallas (Expo Router)                        │
+│      │ hooks (useHoy, useCalendario…)           │
+│  Dominio: TypeScript puro y testeado            │
+│   urgencia · próxima fecha · rotación · carga   │
+│   · previsión diaria · sugerencias              │
+│      │                                          │
+│  Repositorios (Drizzle) ──► SQLite local        │
+│      │                         ▲                │
+│  Motor de sync ── outbox ──────┘                │
+│  Planificador de avisos · Servicio temporizador │
+└──────────────┬──────────────────────────────────┘
+               │ HTTPS (RPC) + Realtime
+┌──────────────▼──────────────────────────────────┐
+│ Supabase: Postgres + RLS + funciones RPC        │
+│ auth anónima · invitaciones · recuperación      │
+└─────────────────────────────────────────────────┘
+```
+
+- **Toda la lógica de negocio** (§4 de la especificación) vive en `src/domain` como funciones puras sin dependencias de React ni de la base de datos: es lo primero que se prueba.
+- La UI **solo lee de SQLite**; nunca espera a la red. La sincronización ocurre en segundo plano.
+
+## 4. Modelo de datos
+
+Mismas tablas en SQLite y en Postgres. Columnas comunes en todas: `id uuid` (generado en el móvil), `household_id`, `updated_at` (reloj del cliente, para resolver conflictos), `server_updated_at` (lo pone el servidor, para la sincronización), `deleted_at` (borrado lógico).
+
+| Tabla | Campos principales |
+|---|---|
+| `households` | nombre |
+| `members` | `user_id` (usuario anónimo de Supabase), nombre, color, `default_reminder_minutes` (hora de aviso por defecto) |
+| `profiles` | uno por persona (`id` = miembro): hora de levantarse y acostarse, días y horario fuera de casa, días de teletrabajo, preferencias por título de tarea (JSON: gusta · evitar), `completed_at` |
+| `household_settings` | uno por hogar (`id` = hogar): exigencia (relajado · normal · exigente) |
+| `absences` | `member_id` (null = vacaciones de todo el hogar), `start_date`, `end_date` (incluidos) |
+| `member_recovery` (solo servidor) | `member_id`, hash del código de recuperación; `recovery_attempts` para el límite de intentos |
+| `local_settings` (solo móvil) | ajustes de este móvil (copia diaria: carpeta, archivo, última copia). No se sincroniza. |
+| `rooms` | nombre, tipo, orden |
+| `tasks` | `room_id`, título, `frequency_days`, `intensity` (1–3), `mode` (rotating · fixed · joint), `fixed_member_id`, `est_minutes`, `open_to_all` (pendiente del hogar: sin responsable a propósito) |
+| `tasks.one_off` | tarea puntual: se hace una vez; su fecha (opcional) es `pinned_date` |
+| `task_requests` | `task_id`, `from_member_id`, `to_member_id`, `status` (open · accepted · declined · expired · cancelled · closed), `expires_at`, `responded_at` |
+| `task_reminders` | `task_id`, `member_id`, `time_minutes` (una hora por tarea y persona) |
+| `routines` | nombre, `time_minutes` (null = sin aviso), `days_mask` (lunes = bit 0), `owner_member_id` (null = hogar), `enabled` |
+| `routine_tasks` | `routine_id`, `task_id`, `position` |
+| `occurrences` | `task_id` o `routine_id`, `due_date`, `pinned_at` (fecha/hora fijada en calendario), estado, `postponed_to`. **Fases 1–2:** no existe todavía; la fecha se calcula al vuelo y `tasks` guarda `postponed_until` y `pinned_date`. Se materializa en la fase 3, cuando cada ocurrencia necesite responsable. |
+| `occurrence_assignees` | `occurrence_id`, `member_id` |
+| `completions` | `task_id` (fases 1–2; `occurrence_id` desde la fase 3), `done_on`, `completed_at`, `minutes`, `timed` (minutos medidos con temporizador o escritos a mano), `is_joint`, `prev_postponed_until` / `prev_pinned_date` (para deshacer) |
+| `completion_members` | `completion_id`, `member_id` (las conjuntas tienen varias filas; la carga cuenta entera para cada una) |
+| `invites` (solo servidor) | `token_hash`, `expires_at`, `used_at`, `member_id` (invitación de reingreso) |
+| `active_timer` (solo móvil) | `task_id`, `routine_id`, `started_at`, `paused_at`, `paused_ms`. No se sincroniza ni lleva columnas de sincronización. |
+
+Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL sobre `completions` + `completion_members`** en el propio móvil.
+
+## 5. Sincronización
+
+1. **Escritura local**: cada cambio se guarda en SQLite; unos _triggers_ de SQLite apuntan la tabla y la clave de la fila en `outbox`. Mientras se aplican filas bajadas (`sync_state.applying = 1`) los triggers no actúan, para no devolverlas al servidor. Al subir se lee la fila actual (sin duplicados) y se quita `is_me`, que es solo local.
+2. **Subida**: cuando hay red, la app envía el `outbox` en lotes a la función RPC `sync_push`, que aplica cada fila solo si su `updated_at` es más reciente que el guardado (gana el último cambio) y fija `server_updated_at = now()`.
+3. **Bajada**: `sync_pull(hogar, cursor)` devuelve las filas de ese hogar (solo si quien llama pertenece a él) con `server_updated_at > cursor`; el móvil las aplica y guarda el nuevo cursor. Usar el reloj del servidor para el cursor evita problemas si los relojes de los móviles no coinciden.
+4. **Tiempo real**: cada subida añade una fila a `sync_events`; la app escucha esa tabla con Realtime (filtrada por hogar) y sincroniza al momento. Además sincroniza al abrirse, 2 s después de cada cambio local y cada 5 minutos con la app abierta.
+   El cursor se guarda con 5 s de solape para no perder filas escritas en transacciones simultáneas; aplicar dos veces la misma fila no cambia nada.
+5. **Borrados**: lógicos (`deleted_at`), para que se propaguen.
+6. **Excepción**: `completions` y `completion_members` solo se añaden, nunca se editan, así que no generan conflictos.
+7. **Estado del servidor**: las migraciones se ejecutan a mano en el SQL Editor. Antes de la primera sincronización de cada arranque, la app llama a `schema_status()`, que mira el esquema real (tablas y columnas) y devuelve las migraciones que conoce y las que faltan. Si falta alguna, o el servidor no conoce una que la app necesita (`sync/serverSchema.ts`), no sincroniza y dice qué archivos ejecutar; lo pendiente se queda en el `outbox` y sube al arreglarlo. Así, una migración olvidada no hace que el servidor descarte columnas en silencio. Cada migración nueva vuelve a crear `schema_status()` con su comprobación y se añade a `REQUIRED_MIGRATIONS`; las pruebas fallan si un archivo de `supabase/migrations` falta en alguno de los dos. `supabase/comprobar.sql` hace una revisión parecida a mano.
+8. **Versiones distintas en cada móvil**: `sync_push` solo actualiza las columnas que trae la fila, así que una versión antigua que no conoce una columna nueva no la deja en blanco al subir. Además `schema_status()` dice la versión mínima de la app (`min_app`); desde la 0.9.1, una app más antigua no sincroniza y pide instalar el APK nuevo. Se sube `min_app` cuando una migración cambia algo que las versiones anteriores harían mal (p. ej. 0.8.0: sin conocer «pendiente del hogar», una 0.7 la volvería a asignar).
+
+## 6. Identidad, invitación y seguridad
+
+- **Sin cuentas**: al abrir la app por primera vez se crea un **usuario anónimo** de Supabase; su sesión se guarda en el móvil.
+- **RLS** en todas las tablas: solo se **leen** filas cuyo `household_id` pertenece a un `member` con `user_id = auth.uid()`. Nadie escribe directamente en las tablas: todo pasa por las funciones `register_household`, `create_invite`, `accept_invite` y `sync_push`, que comprueban la pertenencia y fijan `user_id` (un móvil no puede hacerse pasar por otra persona).
+- **Salir del hogar**: «Sacar» marca `deleted_at` en el miembro; desde ese momento sus llamadas se rechazan. Su historial se conserva, sus tareas fijas pasan a rotar y las suyas se reparten.
+- **Invitación**: `create_invite()` genera un token aleatorio de 128 bits, guarda solo su hash, caduca en 48 h y es de un solo uso. Se comparte como enlace (`hogarin://unirse?t=…`) o QR. `accept_invite(token)` crea el miembro.
+- **Código de recuperación**: 20 símbolos (alfabeto sin caracteres confundibles, ~98 bits) generados en el móvil y guardados en `expo-secure-store`. `set_recovery(miembro, código)` guarda solo su SHA-256 (solo lo puede llamar esa persona); al cambiarlo, el anterior deja de valer. `recover(código)` vincula el miembro al nuevo usuario anónimo y el móvil anterior pierde el acceso. Máximo 10 intentos por usuario y hora; un código incorrecto devuelve null (no un error) para que el intento quede apuntado.
+- **Reinstalar o móvil nuevo (0.18.0)**: el plugin `withBackupRules` hace que la copia de seguridad de Android (Auto Backup y paso a otro móvil) guarde la carpeta `SQLite/` (hogar, sesión de Supabase y una copia del código en `local_settings`, clave `recuperacion.copia`) y las preferencias, pero no el almacén seguro (sus claves no salen del móvil). Si al sincronizar la sesión ya no es la de «yo» (`members.user_id` ≠ usuario actual), `reconnectInstall` llama a `recover()` con el código guardado de esa misma persona, una vez por arranque, y vuelve a bajar el hogar. Si no hay código o no vale, Hoy enseña el aviso con «Recuperar con el código».
+- **Reingreso**: desde Hogar › Personas › «Nuevo móvil» se crea una invitación ligada a esa persona (`create_invite(hogar, miembro)`); al aceptarla, el nuevo móvil pasa a ser esa persona, con su historial, sin crear otra.
+
+### Reparto (fase 3)
+
+- Cada tarea tiene un modo: **rotar**, **siempre una persona** o **juntos**, y un responsable (`assigned_member_id`).
+- Al completar una tarea que rota, pasa a quien menos **carga** lleva: minutos × factor de intensidad (1 · 1,25 · 1,5) de los últimos 14 días. Las conjuntas cuentan enteras para cada participante. La carga de quien entró hace menos de 14 días se escala a 14 días. Con menos de un 15 % de diferencia se considera empate y le toca a quien la hizo hace más tiempo.
+- Reasignar a mano cambia el responsable hasta la próxima vez que se complete. Deshacer devuelve el responsable anterior (`prev_assigned_member_id`).
+- En **Hoy**, cada persona ve primero lo suyo, lo conjunto y lo aún sin asignar, y debajo «De …» lo de la otra persona.
+
+### Calendario y planificación (fase 4)
+
+- **Historial**: los registros (`completions` + `completion_members`) de un rango de días; cada día muestra un punto por persona que hizo algo sola y uno ámbar si hubo conjuntas.
+- **Previsión**: se calcula en el móvil (`domain/forecast.ts`) suponiendo que cada tarea se hace el día que toca: próxima fecha, y después cada `frequency_days`. Lo vencido sale hoy. La primera vez es del responsable actual; las siguientes son «por rotación» salvo en las fijas y las conjuntas.
+- **Planificar**: fija `pinned_date` y, opcionalmente, `pinned_minutes` (hora) y el responsable. Manda sobre la frecuencia hasta que se hace; ese día el aviso pasa a esa hora. Hacerla la quita y deshacer la devuelve (`prev_pinned_minutes`).
+- **Vista mes**: 5 tonos de un solo verde según los minutos hechos (≤15, ≤30, ≤60, ≤120, >120); los días futuros llevan borde discontinuo y los minutos previstos.
+- **Estadísticas**: minutos y % del reparto (las conjuntas cuentan enteras para cada persona), apartado «Ambos», evolución de 8 semanas, medias por habitación y por tarea, % a tiempo (hecha antes o el día que tocaba) y racha (días seguidos con algo hecho). Aviso de reparto desequilibrado si la carga de 14 días difiere más de un 15 %.
+- **Colores**: verde para quien crea el hogar, después azul, naranja y magenta; el ámbar es solo para «Ambos». Paleta comprobada para daltonismo.
+- **Avisos en pareja**: cada móvil solo avisa de las tareas de su persona, las conjuntas y las aún sin asignar.
+
+### Personalización (fase 5)
+
+- **Formulario inicial** (opcional, se puede saltar y rehacer desde Hogar): hora de levantarse y acostarse, días y horario fuera de casa, teletrabajo, exigencia del hogar y «me gusta / prefiero evitar» por tarea.
+- **Sugerencias** (`domain/suggestions.ts`), que se aplican solo si se marcan: frecuencias de las tareas de plantilla según la exigencia (×1,5 relajado, ×0,7 exigente), hora de aviso por defecto (al volver a casa o una hora después de levantarse) y rutinas «Mañana» y «Antes de cenar».
+- **Avisos**: la hora por defecto se aparta del sueño y de las horas fuera de casa (pasa al final de la franja; si ya es hora de dormir, ese día no avisa). Las horas elegidas a mano (de la tarea, fijada en el calendario o de una rutina) se respetan.
+- **Preferencias**: solo deshacen empates en el reparto (dentro del 15 %): primero quien la prefiere, después indiferente y por último quien la evita. No cambian quién lleva más carga.
+- **Vacaciones del hogar**: la urgencia se congela (los días de vacaciones no cuentan; lo que tocaría durante ellas pasa al día siguiente de volver), el calendario no prevé nada y no hay avisos.
+- **Ausencia de una persona**: no se le asigna nada esos días (lo suyo, también lo fijo, va a quien está), no recibe avisos y su carga se compara solo con los días que estuvo. Las conjuntas hechas en su ausencia cuentan solo para quien estaba.
+- **Calendario y Hoy**: los días de vacaciones o ausencia llevan una franja gris (neutra, distinta de los colores de las personas); Hoy muestra un aviso mientras duran.
+
+### Peticiones (HU6.5)
+
+- **Pedir** (`db/requests.ts`): solo una tarea propia y no conjunta, con una petición abierta como mucho. Va a la otra persona si hay dos; con más, a quien tenga menos **carga restante** (minutos de lo que tiene asignado y vence en los próximos 7 días; en empate, menos carga en 14 días) (`domain/requests.ts`).
+- Mientras espera, la tarea sigue siendo de quien la pidió. **Aceptar** la asigna a quien la recibe, como una reasignación a mano. **Rechazar** o **caducar** (24 h sin respuesta) la deja **pendiente del hogar**: `assigned_member_id` null y `open_to_all`, que el reparto automático respeta; la ve todo el mundo y «Me la quedo» la asigna. Al completarse vuelve a la rotación normal.
+- Completar o borrar la tarea cierra la petición abierta (`closed`). Retirarla la cancela.
+- **Caducidad perezosa**: no hay servidor que vigile el plazo; cualquier móvil caduca las vencidas al sincronizar y al volver a la app. Las dos escrituras son iguales, así que no importa cuál gane.
+- **Peticiones y avisos** (`app/peticiones.tsx`, `domain/inbox.ts`): lo que te piden, lo que has pedido, las respuestas de los últimos 14 días y los pendientes del hogar. La campana de Hoy y la pestaña Hoy cuentan lo que espera respuesta y las respuestas no vistas (`local_settings` guarda cuándo se miró).
+- **Notificaciones** (`notifications/RequestsBridge.tsx`, canal «Peticiones»): al llegar una petición o una respuesta con la sincronización. Sin servidor de notificaciones push, llegan cuando la app sincroniza (abierta o al volver a ella), no con el móvil sin usar. Lo que ya estaba al instalar no suena.
+- Estadísticas: pedidas por persona y, de lo que le pidieron, aceptadas, rechazadas y caducadas (`requestStats`).
+
+### Tareas puntuales (0.10.0)
+
+- `tasks.one_off`: se hacen una vez. Con fecha, la fecha es `pinned_date` (planificar o editar la cambia) y después queda vencida; sin fecha tocan cada día (nunca vencidas) hasta hacerlas, y aplazarlas las deja para ese día.
+- Al hacerlas siguen en «Hechas» ese día (para poder deshacer) y desde el día siguiente desaparecen de Hoy, Habitaciones, el calendario previsto y los avisos. No se borran: quedan en el historial y las estadísticas. Deshacer las devuelve.
+- Entran en el reparto, las peticiones y los avisos como cualquier otra; no cuentan para el estado de la habitación ni para las sugerencias de frecuencia. Guardan `frequency_days = 1` para que las versiones anteriores no fallen, y el servidor pide la 0.10.0 (`min_app`).
+
+### Lista de la compra: Bring! (0.11.0)
+
+- Bring! no tiene API pública, así que Hogarín no lee ni escribe su lista: solo la abre (`lib/bring.ts`, con `openApplication` de `expo-intent-launcher` y el paquete `ch.publisheria.bring`). Si no está instalada, abre su ficha en Google Play.
+- Android 11+ solo deja abrir otra app declarada en `<queries>`: lo añade el plugin `plugins/withBringQuery.js`.
+- Carrito en la cabecera de Hoy, en las filas de las tareas de compra (título con «compra», «comprar», «súper»…; junto al temporizador y aplazar) y en su detalle. Hogar › Lista de la compra lo oculta en este móvil.
+
+### Resumen semanal (0.9.0)
+
+- `domain/weekly.ts` resume una semana (lunes a domingo): tareas y minutos hechos, comparación con la anterior, reparto por persona (las conjuntas cuentan enteras para cada una) y «Juntos», la habitación con más tiempo y la previsión de la semana siguiente con `forecastTasks` (por persona, juntos y por turnos).
+- Pantalla `app/resumen.tsx` (Hogar › Resumen semanal), con flechas para ver semanas anteriores.
+- Aviso el domingo a las 19:00 (se puede quitar en Hogar › Avisos; no suena en vacaciones del hogar). Va en el mismo plan que los demás avisos, así que su texto se escribe con lo apuntado cuando la app lo programa (al abrirla o al cambiar algo); lo hecho después en el otro móvil se ve al tocarlo, que abre la pantalla con los datos al día. Nunca se programa una fecha ya pasada.
+
+## 7. Avisos (Android)
+
+### Avisos al momento (push, 0.19.0)
+
+- **Opcional**: sin Firebase todo funciona igual; los cambios llegan al sincronizar (al abrir la app, con Realtime si está abierta, o cada cierto tiempo).
+- **Token**: si el APK se compiló con `google-services.json` (variable `GOOGLE_SERVICES_JSON` en la CI; `app.config.js` lo activa), tras cada sincronización `sync/push.ts` registra el token FCM del móvil con `set_push_token(hogar, token)` (tabla `push_tokens`, sin acceso desde la app; un token por usuario).
+- **Avisar**: tras subir cambios, la app llama a la Edge Function `avisar` (`supabase/functions/avisar`) con su sesión. La función comprueba quién llama, pide con la clave de servicio `push_targets(hogar, usuario)` (los tokens de las demás personas que siguen en el hogar) y manda a cada uno un mensaje FCM **solo de datos** (`{hogarin: 'sync'}`, prioridad alta, agrupados). Borra los tokens que Firebase da por muertos. Firma el JWT de la cuenta de servicio con Web Crypto (`fcm.ts`, con pruebas sin red en la CI).
+- **Recibir**: el aviso no lleva texto ni datos del hogar. `notifications/backgroundTask.ts` (la misma tarea en segundo plano de las acciones) sincroniza, enseña las notificaciones de peticiones (`requestNotices.ts`, compartido con `RequestsBridge`, con la lista de avisados para no repetir) y redibuja el widget.
+- Si la función no está desplegada o falla, la app lo apunta en el registro y no insiste hasta el siguiente arranque; la sincronización nunca falla por ello.
+
+- **Ventana deslizante**: se programan los avisos de los **próximos 7 días** (máx. 60), suponiendo que nada se completa, y se recalculan cada vez que cambian tareas, avisos o rutinas, al abrir la app y al cambiar de día (`src/domain/reminders.ts`, `src/notifications/`). Con 7 días no hace falta tarea en segundo plano mientras se abra la app al menos una vez por semana; tras la sincronización (fase 3) se añadirá `expo-background-task` para recalcular cuando el otro miembro cambie algo.
+- **Hora de cada aviso**: la propia de la tarea para esa persona; si no tiene, la hora por defecto de la persona (Hogar › Avisos); si tampoco, no avisa. Las vencidas repiten un aviso al día.
+- Las tareas dentro de una rutina usan el aviso de la rutina; se respetan las horas de sueño y fuera de casa salvo hora fijada a mano.
+- Acciones en la notificación: «Hecha», «Aplazar a mañana», «Temporizador» (rutinas: «Empezar rutina»). Las acciones abren la app y se aplican al llegar, porque con la app cerrada del todo Android no entrega la respuesta a JavaScript.
+- Permisos: notificaciones (Android 13+) y alarmas exactas (`SCHEDULE_EXACT_ALARM`, se concede desde Hogar; sin él los avisos pueden llegar unos minutos tarde). Algunos fabricantes (Xiaomi, Huawei, Samsung) cierran apps en segundo plano: la app guiará para quitarla de la optimización de batería.
+
+### Corregir días pasados y errores
+
+- Tocar un registro en el calendario permite cambiar quién lo hizo y los minutos, o borrarlo; «+ Apuntar algo que se hizo» registra una tarea en ese día (hasta hoy) (`db/history.ts`).
+- Solo el registro más reciente de una tarea manda sobre su estado: borrarlo es como «Deshacer» (vuelven el aplazamiento, la fecha fijada y el responsable) y apuntar uno más reciente que el último hace que la tarea siga desde ese día. Tocar registros antiguos cambia el historial y las estadísticas, pero no lo que pasó después.
+- Como `completion_members` solo se añade en el servidor, cambiar quién lo hizo sustituye el registro por uno nuevo (el viejo queda borrado).
+- Los errores de sincronización, invitación, recuperación y copia se traducen en `sync/errors.ts` (qué ha pasado, qué hacer y el detalle técnico) y se muestran con `ui/ErrorCard.tsx`.
+
+### Widget «Hoy»
+
+- Hecho con `react-native-android-widget` (plugin de Expo; el widget se dibuja desde JavaScript con sus componentes `FlexWidget`, `TextWidget` y `ListWidget`).
+- Muestra lo mismo que la pantalla Hoy sin lo de la otra persona (`db/widgetData.ts`); en vacaciones solo lo indica.
+- Cada fila lleva un punto de estado (colores `statusOverdue`, `statusPending`, `statusDone` del tema) y, si está pendiente, botones con iconos SVG (`widget/icons.ts`; el widget no puede usar la fuente de iconos). Temporizador, aplazar y Bring! abren la app con un enlace `hogarin://widget?action=…&task=…` (`app/widget.tsx`), que vuelve a Hoy y hace lo mismo que el botón de la fila: aplazar abre la misma hoja (`/?postpone=<id>`) y Bring! se abre desde la app porque Android no deja a una tarea en segundo plano abrir otra app.
+- Tocar el punto de una hecha hoy la deshace (`UNDO`, con el id del registro).
+- «Hecha» lo atiende una tarea en segundo plano (`widget/taskHandler.tsx`, registrada en `index.ts`) sin abrir la app: completa la tarea si no se hizo ya hoy, redibuja, quita el aviso de hoy de esa tarea e intenta sincronizar (máx. 10 s; si no, al abrir la app).
+- Se redibuja cuando cambian las tareas en la app, al salir de ella y cada 30 min (cambio de día).
+
+## 8. Temporizador
+
+- Se guarda la **hora de inicio** (y las pausas) en SQLite, no un contador: el tiempo es correcto aunque Android cierre la app.
+- Mientras corre o está en pausa se muestra una **notificación fija** que abre el temporizador (desde Android 14 se puede deslizar; el temporizador sigue contando igual). **Decisión de la fase 2:** no se usa un servicio en primer plano (`notifee`): como el tiempo se calcula desde los instantes guardados, no hace falta mantener la app viva, y se evita un permiso y una librería más. La contrapartida es que la notificación no muestra un cronómetro que avanza, sino la hora de inicio.
+- **Botones en la notificación**: Pausar / Reanudar, Detener (descarta el tiempo) y Hecha (guarda los minutos medidos y marca la tarea; en una rutina pasa a la siguiente). Funcionan sin abrir la app, también con la app cerrada: los atiende una tarea en segundo plano de `expo-task-manager` registrada con `Notifications.registerTaskAsync` en `index.ts`, antes de arrancar la app. La notificación lleva una huella del estado del temporizador y un botón solo se aplica si el estado no ha cambiado, para que una pulsación repetida, o entregada a la vez a la tarea y a la app, no se aplique dos veces (`src/db/timerCommands.ts`).
+- Al terminar desde la app se confirman o corrigen los minutos; también se pueden escribir a mano al completar. La duración estimada de la tarea se recalcula con la mediana de las 5 últimas mediciones válidas (`src/domain/timer.ts`).
+- **Modo rutina**: recorre las tareas pendientes en orden; cada «Hecha · siguiente» guarda el tiempo y arranca el temporizador de la siguiente. Si se cierra la app, retoma en la tarea que se estaba cronometrando.
+
+## 8 bis. Tema claro y oscuro
+
+- Las dos paletas están en `src/ui/theme.ts` con los mismos nombres; un test comprueba que no falta ninguno y que los textos tienen contraste ≥ 4,5:1 sobre el fondo y las tarjetas.
+- La paleta se elige **al cargar el JS**, porque los estilos (`StyleSheet.create`) se crean una sola vez por módulo. La preferencia (`auto` · `light` · `dark`) se guarda en el `localStorage` síncrono de `expo-sqlite` (instalado al principio de `index.ts`, también para la tarea del widget), no en SQLite, para poder leerla antes del primer render.
+- `ThemeBridge` escucha los cambios de tema del sistema y la vuelta a primer plano; si el tema resultante cambia, recarga el JS con `Updates.reloadAsync()` de `expo-updates` (con las actualizaciones por OTA desactivadas: solo se usa para recargar). Fuera del APK (Expo Go) la recarga no está disponible y el cambio se ve al reabrir.
+- `Appearance.setColorScheme` fija el tema nativo (diálogos, selector de fecha) y `expo-system-ui` el fondo de la ventana; la pantalla de arranque tiene versión oscura (`splash-icon-dark.png`, generada en `design/icono`).
+
+## 9. Copia de seguridad
+
+- Opcional y desactivada por defecto (Hogar › Copia de seguridad). El archivo es un JSON con todas las tablas sincronizadas, cifrado con **AES-256-GCM** (`@noble/ciphers`) y una clave derivada del código de recuperación con **scrypt** (N = 2¹⁴, r = 8, p = 1, sal aleatoria). Sin el código no se puede leer, y un código equivocado se detecta (falla la autenticación de GCM).
+- **Manual**: «Hacer una copia y guardarla…» abre el menú de compartir de Android (Drive, Archivos, correo…).
+- **Diaria**: se elige una carpeta con el selector del sistema (Storage Access Framework; Android recuerda el permiso) y la app sobrescribe allí `hogarin-copia.json` al abrirse si la última copia tiene más de 24 h. Si Drive no aparece en el selector, se usa la copia manual.
+- **Restaurar** (Bienvenida › Recuperar mi hogar, o desde la pantalla de copia): se elige el archivo, se descifra con el código y sustituye los datos del móvil. En un hogar compartido es mejor recuperar desde el servidor con el código, porque la copia puede estar desfasada.
+
+## 9 bis. Registro, modo de prueba y trofeos
+
+- **Registro** (`lib/log.ts`): tabla local `app_log` (migración local 8, no se sincroniza). `installLog.ts` se importa al principio de `index.ts`, así que también registra en las tareas en segundo plano. Envuelve `console.warn` / `console.error` y el manejador global de errores (`ErrorUtils`), y hay `log.info/warn/error` en sincronización, avisos, widget, versión y trofeos. Guarda las últimas 1000 entradas; si escribir falla, no hace nada (nunca rompe la app). En los tests no hay base de datos y no escribe.
+- **Admin** (`db/admin.ts`): la persona con `created_at` más antiguo del hogar (`ownerMemberId`), siempre, más las que elija en `household_settings.admin_member_ids` (JSON; migración local 9 y `20261215000000_admins.sql`). Un trigger del servidor (`household_settings_admins`) conserva la lista anterior si la sube otra persona, así que nadie se hace admin a sí mismo.
+- **Modo de prueba** (`app/pruebas.tsx`, `lib/testMode.ts`): solo escribe ajustes locales (`local_settings`) y avisos locales; nunca tablas sincronizadas.
+- **Retos** (`domain/challenges.ts`, `db/challengesData.ts`): se calculan con los registros desde el lunes o el día 1 (lo que sea antes) y con los mismos «días al día» que los logros.
+- **Trofeos**: `AchievementWatcher` (en el layout) compara logros y retos conseguidos con los vistos (`logros.vistos`, `retos.vistos`; estos últimos se podan al cambiar de periodo) y manda los nuevos a una cola (`ui/trophies.ts`) que enseña `TrophyToast`, encima de toda la navegación.
+
+## 10. Estructura del proyecto
+
+```
+home-task-planner/app/
+├── app/                 # pantallas (Expo Router)
+│   └── (tabs)/          # hoy, calendario, rutinas, habitaciones, hogar
+├── src/
+│   ├── domain/          # reglas puras: urgencia, rotación, carga, previsión
+│   ├── db/              # esquema Drizzle, migraciones, repositorios
+│   ├── sync/            # outbox, push, pull, realtime, recuperación
+│   ├── backup/          # copia cifrada: compartir, carpeta diaria, restaurar
+│   ├── notifications/   # avisos programados, notificación del temporizador y acciones
+│   └── ui/              # componentes y tema (colores del mock)
+├── supabase/
+│   ├── migrations/      # SQL: tablas, RLS, funciones RPC
+│   └── tests/
+└── __tests__/
+```
+
+## 11. Plan por fases
+
+| Fase | Contenido | Resultado |
+|---|---|---|
+| **0 · Base** | Proyecto Expo, TypeScript, lint, tests, CI, primer APK | App vacía instalada en tu móvil |
+| **1 · Uso en un móvil** | SQLite, habitaciones con plantillas, tareas, Hoy, urgencia, completar y aplazar | Usable por una persona sin conexión |
+| **2 · Hábitos** | Avisos por tarea y persona, rutinas, temporizador | Avisos y cronómetro reales |
+| **3 · Pareja** | Supabase, usuario anónimo, sync, invitación QR, rotación por carga, tareas conjuntas | Dos móviles compartiendo hogar |
+| **4 · Visión** | Calendario (semana y mes, planificación), estadísticas y «Ambos» | Historial y planificación |
+| **5 · Personalización** | Formulario inicial y sugerencias, ausencias y vacaciones, recuperación, copia de seguridad | MVP completo |
+
+Cada fase termina con un APK que se descarga de la release «hogarin-latest» y se prueba en el móvil.
+
+## 12. Qué hace falta para empezar
+
+- Un **móvil Android** con «Instalar apps desconocidas» permitido para el navegador o gestor de archivos.
+- Nada más para las fases 0–2: el APK lo genera GitHub Actions. Una **cuenta de Expo** (gratis) solo si más adelante se usa EAS Update.
+- Un **proyecto de Supabase** (gratis), a partir de la fase 3: los pasos están en el README de la app. En el plan gratuito, un proyecto sin actividad durante varios días se pausa; con uso diario no ocurre.
+- Opcional: un ordenador con Node.js para ver cambios al instante con un _development build_. Sin ordenador, cada cambio llega como APK nuevo.

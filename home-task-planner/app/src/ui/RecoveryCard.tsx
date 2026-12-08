@@ -1,0 +1,99 @@
+import { useEffect, useState } from 'react';
+import { Alert, Share, StyleSheet, Text, View } from 'react-native';
+
+import { formatRecoveryCode } from '@/domain/recovery';
+import { ensureRecoveryCode, newRecoveryCode } from '@/lib/secrets';
+import { syncNow } from '@/sync/manager';
+
+import { Button, Card, FieldLabel } from './components';
+import { colors, spacing } from './theme';
+
+/**
+ * Código de recuperación de este móvil (espec. HU1.1): recupera el hogar en otro
+ * móvil y descifra las copias de seguridad. Se muestra a petición.
+ */
+export function RecoveryCard({ allowRegenerate = false }: { allowRegenerate?: boolean }) {
+  const [code, setCode] = useState<string | null>(null);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    ensureRecoveryCode()
+      .then((c) => alive && setCode(c))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const regenerate = () =>
+    Alert.alert(
+      'Cambiar el código',
+      'El código anterior dejará de servir para recuperar el hogar y para abrir las copias de seguridad ya hechas. Haz una copia nueva después.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Cambiar',
+          style: 'destructive',
+          onPress: async () => {
+            setCode(await newRecoveryCode());
+            setShown(true);
+            syncNow().catch(() => undefined);
+          },
+        },
+      ],
+    );
+
+  return (
+    <Card style={{ gap: spacing.md }}>
+      <FieldLabel>Código de recuperación</FieldLabel>
+      <Text style={styles.help}>
+        Guárdalo fuera del móvil (en tu gestor de contraseñas o en papel). Sirve para recuperar el
+        hogar si cambias o pierdes el móvil y para abrir tus copias de seguridad.
+      </Text>
+      {shown && code ? (
+        <Text selectable style={styles.code} accessibilityLabel="Código de recuperación">
+          {formatRecoveryCode(code)}
+        </Text>
+      ) : (
+        <Text style={[styles.code, { color: colors.textSecondary }]}>•••• •••• •••• •••• ••••</Text>
+      )}
+      <View style={styles.row}>
+        <Button
+          label={shown ? 'Ocultar' : 'Mostrar'}
+          variant="secondary"
+          style={{ flex: 1 }}
+          disabled={!code}
+          onPress={() => setShown((s) => !s)}
+        />
+        <Button
+          label="Guardar…"
+          variant="secondary"
+          style={{ flex: 1 }}
+          disabled={!code}
+          onPress={() =>
+            code &&
+            void Share.share({
+              message: `Código de recuperación de Hogarín: ${formatRecoveryCode(code)}`,
+            })
+          }
+        />
+      </View>
+      {allowRegenerate && (
+        <Button label="Cambiar el código" variant="secondary" onPress={regenerate} />
+      )}
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
+  code: {
+    fontSize: 20,
+    fontWeight: '700',
+    letterSpacing: 1,
+    color: colors.ink,
+    fontVariant: ['tabular-nums'],
+  },
+  row: { flexDirection: 'row', gap: spacing.sm },
+});

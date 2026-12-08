@@ -1,0 +1,181 @@
+import { eq, isNull } from 'drizzle-orm';
+import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
+import { useMemo, useSyncExternalStore } from 'react';
+
+import type { ISODate } from '@/domain/dates';
+
+import { db } from './client';
+import {
+  doneOnQuery,
+  historyQuery,
+  lastDoneQuery,
+  remindersQuery,
+  roomsQuery,
+  routinesQuery,
+  routineTasksQuery,
+  tasksQuery,
+} from './queries';
+import { getActiveTimer } from './habitsRepo';
+import { absencesQuery } from './personalRepo';
+import { requestsQuery } from './requests';
+import { parseAdminIds } from './admin';
+import { householdSettings, households, localSettings, members, profiles } from './schema';
+import { subscribeTimer, timerVersion } from './timerStore';
+import {
+  buildRoomViews,
+  buildRoutineViews,
+  buildTaskViews,
+  groupHistory,
+  type TaskView,
+} from './views';
+
+// useLiveQuery solo acepta el tipo de consulta de expo-sqlite; nuestras consultas son equivalentes.
+type Live = Parameters<typeof useLiveQuery>[0];
+const live = <T>(query: T) => query as unknown as Live & T;
+
+export function useHousehold() {
+  const { data, updatedAt } = useLiveQuery(
+    live(db.select().from(households).where(isNull(households.deletedAt)).limit(1)),
+  );
+  const rows = data as unknown as (typeof households.$inferSelect)[];
+  return { household: rows?.[0] ?? null, loaded: updatedAt !== undefined };
+}
+
+export function useMe() {
+  const { data } = useLiveQuery(live(db.select().from(members).where(isNull(members.deletedAt))));
+  const rows = data as unknown as (typeof members.$inferSelect)[];
+  return rows?.find((m) => m.isMe) ?? null;
+}
+
+/** Personas activas del hogar, por orden de entrada. */
+export function useMembers() {
+  const { data } = useLiveQuery(
+    live(
+      db
+        .select()
+        .from(members)
+        .where(isNull(members.deletedAt))
+        .orderBy(members.createdAt, members.id),
+    ),
+  );
+  return (data ?? []) as unknown as (typeof members.$inferSelect)[];
+}
+
+export function useRooms() {
+  const { data } = useLiveQuery(live(roomsQuery(db)));
+  return (data ?? []) as unknown as ReturnType<ReturnType<typeof roomsQuery>['all']>;
+}
+
+/** Todas las tareas con su estado calculado para `today`, y las habitaciones. */
+export function useTaskViews(today: ISODate) {
+  const rooms = useRooms();
+  const { data: taskRows } = useLiveQuery(live(tasksQuery(db)));
+  const { data: lastDone } = useLiveQuery(live(lastDoneQuery(db)));
+  const { data: doneToday } = useLiveQuery(live(doneOnQuery(db, today)), [today]);
+  const absenceRows = useAbsences();
+
+  return useMemo(() => {
+    const views = buildTaskViews({
+      tasks: (taskRows ?? []) as unknown as ReturnType<ReturnType<typeof tasksQuery>['all']>,
+      rooms,
+      lastDone: (lastDone ?? []) as unknown as ReturnType<ReturnType<typeof lastDoneQuery>['all']>,
+      doneToday: (doneToday ?? []) as unknown as ReturnType<ReturnType<typeof doneOnQuery>['all']>,
+      today,
+      absences: absenceRows,
+    });
+    return { views, rooms, roomViews: buildRoomViews(rooms, views) };
+  }, [taskRows, rooms, lastDone, doneToday, today, absenceRows]);
+}
+
+type Rows<Q extends (...args: never[]) => { all: () => unknown }> = ReturnType<
+  ReturnType<Q>['all']
+>;
+
+export function useReminders() {
+  const { data } = useLiveQuery(live(remindersQuery(db)));
+  return (data ?? []) as unknown as Rows<typeof remindersQuery>;
+}
+
+/** Rutinas con sus tareas y su estado para `today`. */
+export function useRoutineViews(today: ISODate, views: TaskView[]) {
+  const { data: routineRows } = useLiveQuery(live(routinesQuery(db)));
+  const { data: links } = useLiveQuery(live(routineTasksQuery(db)));
+  return useMemo(
+    () =>
+      buildRoutineViews(
+        (routineRows ?? []) as unknown as Rows<typeof routinesQuery>,
+        (links ?? []) as unknown as Rows<typeof routineTasksQuery>,
+        views,
+        today,
+      ),
+    [routineRows, links, views, today],
+  );
+}
+
+/** Temporizador en marcha (o null). Se actualiza en todas las pantallas a la vez. */
+export function useActiveTimer() {
+  const version = useSyncExternalStore(subscribeTimer, timerVersion);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` cambia con cada escritura
+  return useMemo(() => getActiveTimer(db), [version]);
+}
+
+/** Lo hecho entre dos días (incluidos), con quién lo hizo. */
+export function useHistory(from: ISODate, to: ISODate) {
+  const { data } = useLiveQuery(live(historyQuery(db, from, to)), [from, to]);
+  return useMemo(
+    () =>
+      groupHistory((data ?? []) as unknown as ReturnType<ReturnType<typeof historyQuery>['all']>),
+    [data],
+  );
+}
+
+/** Vacaciones y ausencias (sin las borradas), por fecha de inicio. */
+export function useAbsences() {
+  const { data } = useLiveQuery(live(absencesQuery(db)));
+  return (data ?? []) as unknown as ReturnType<ReturnType<typeof absencesQuery>['all']>;
+}
+
+/** Perfil (formulario inicial) de una persona, o null si no lo ha rellenado. */
+export function useProfileRow(memberId: string | null) {
+  const { data } = useLiveQuery(
+    live(
+      db
+        .select()
+        .from(profiles)
+        .where(eq(profiles.id, memberId ?? '')),
+    ),
+    [memberId],
+  );
+  const rows = data as unknown as (typeof profiles.$inferSelect)[];
+  return rows?.[0] ?? null;
+}
+
+/** Exigencia del hogar. */
+export function useStrictness() {
+  const { data } = useLiveQuery(live(db.select().from(householdSettings)));
+  const rows = data as unknown as (typeof householdSettings.$inferSelect)[];
+  return (rows?.[0]?.strictness ?? 'normal') as 'relaxed' | 'normal' | 'demanding';
+}
+
+/** Admins elegidos por quien creó el hogar (sin contar a esa persona). */
+export function useChosenAdmins(): string[] {
+  const { data } = useLiveQuery(live(db.select().from(householdSettings)));
+  const rows = data as unknown as (typeof householdSettings.$inferSelect)[];
+  return parseAdminIds(rows?.[0]?.adminMemberIds);
+}
+
+/** Peticiones (todas, las más nuevas primero). */
+export function useRequests() {
+  const { data } = useLiveQuery(live(requestsQuery(db)));
+  return (data ?? []) as unknown as ReturnType<ReturnType<typeof requestsQuery>['all']>;
+}
+
+/** Un ajuste solo de este móvil, en vivo. */
+export function useLocalSetting(key: string) {
+  const { data } = useLiveQuery(
+    live(db.select().from(localSettings).where(eq(localSettings.key, key))),
+    [key],
+  );
+  const rows = data as unknown as (typeof localSettings.$inferSelect)[];
+  return rows?.[0]?.value ?? null;
+}

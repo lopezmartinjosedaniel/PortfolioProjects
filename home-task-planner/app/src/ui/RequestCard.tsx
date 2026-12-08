@@ -1,0 +1,128 @@
+import { Alert, Text, View } from 'react-native';
+
+import { db } from '@/db/client';
+import { useMembers, useRequests } from '@/db/hooks';
+import {
+  acceptRequest,
+  cancelRequest,
+  claimTask,
+  createRequest,
+  declineRequest,
+  requestTarget,
+} from '@/db/requests';
+import type { ISODate } from '@/domain/dates';
+import { REQUEST_TTL_HOURS } from '@/domain/requests';
+import { syncSoon } from '@/sync/manager';
+
+import { Button, Card, FieldLabel } from './components';
+import { colors, spacing } from './theme';
+
+type Props = {
+  task: { id: string; title: string; mode: string; assignedMemberId: string | null };
+  openToAll: boolean;
+  doneToday: boolean;
+  meId: string;
+  today: ISODate;
+};
+
+const help = { fontSize: 13, lineHeight: 19, color: colors.textSecondary } as const;
+const body = { fontSize: 14, color: colors.ink } as const;
+
+/** Pedir la tarea a otra persona, o responder si te la piden (espec. HU6.5). */
+export function RequestCard({ task, openToAll, doneToday, meId, today }: Props) {
+  const people = useMembers();
+  const open = useRequests().find((r) => r.taskId === task.id && r.status === 'open');
+  if (people.length < 2 || task.mode === 'joint' || doneToday) return null;
+
+  const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? 'alguien';
+  const run = (fn: () => void) => {
+    try {
+      fn();
+      syncSoon(300);
+    } catch (e) {
+      Alert.alert('No se ha podido', e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  if (open && open.toMemberId === meId) {
+    return (
+      <Card style={{ gap: spacing.sm, borderLeftWidth: 5, borderLeftColor: colors.primary }}>
+        <FieldLabel>Te la piden</FieldLabel>
+        <Text style={body}>{nameOf(open.fromMemberId)} te pide que hagas esta tarea.</Text>
+        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+          <Button
+            label="Aceptar"
+            style={{ flex: 1 }}
+            onPress={() => run(() => acceptRequest(db, open.id, new Date()))}
+          />
+          <Button
+            label="No puedo"
+            variant="secondary"
+            style={{ flex: 1 }}
+            onPress={() => run(() => declineRequest(db, open.id, new Date()))}
+          />
+        </View>
+        <Text style={help}>Si no puedes, queda pendiente del hogar para quien pueda.</Text>
+      </Card>
+    );
+  }
+
+  if (open && open.fromMemberId === meId) {
+    return (
+      <Card style={{ gap: spacing.sm }}>
+        <FieldLabel>Pedida</FieldLabel>
+        <Text style={body}>
+          Se la has pedido a {nameOf(open.toMemberId)}. Hasta que acepte, sigue siendo tuya.
+        </Text>
+        <Button
+          label="Retirar la petición"
+          variant="secondary"
+          onPress={() => run(() => cancelRequest(db, open.id, new Date()))}
+        />
+      </Card>
+    );
+  }
+
+  if (openToAll) {
+    return (
+      <Card style={{ gap: spacing.sm }}>
+        <FieldLabel>Pendiente del hogar</FieldLabel>
+        <Text style={help}>Nadie la tiene asignada: la hace quien pueda.</Text>
+        <Button
+          label="Me la quedo"
+          onPress={() => run(() => claimTask(db, task.id, meId, new Date()))}
+        />
+      </Card>
+    );
+  }
+
+  if (task.assignedMemberId !== meId || open) return null;
+  const target = requestTarget(db, meId, today);
+  if (!target) return null;
+  const ask = () =>
+    Alert.alert(
+      `¿Pedir a ${nameOf(target)}?`,
+      `${nameOf(target)} tendrá que aceptarla. Si no puede o no responde en ${REQUEST_TTL_HOURS} h, quedará pendiente del hogar.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Pedir',
+          onPress: () =>
+            run(() =>
+              createRequest(db, { taskId: task.id, fromMemberId: meId, today, now: new Date() }),
+            ),
+        },
+      ],
+    );
+  return (
+    <Card style={{ gap: spacing.sm }}>
+      <FieldLabel>¿No puedes hacerla?</FieldLabel>
+      <Text style={help}>
+        {people.length > 2
+          ? `Se la pedirás a quien menos carga tiene ahora: ${nameOf(target)}.`
+          : `Se la pedirás a ${nameOf(target)}.`}
+      </Text>
+      <Button label={`Pedir a ${nameOf(target)}`} variant="secondary" onPress={ask} />
+    </Card>
+  );
+}

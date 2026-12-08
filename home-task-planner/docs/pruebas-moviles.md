@@ -1,0 +1,146 @@
+# Pruebas en los móviles — Hogarín 0.11.1
+
+Lista para comprobar en dos móviles reales lo que hasta ahora solo tiene pruebas automáticas (pendientes D1). Se tarda unos 15 minutos. Los móviles son **A** y **B**, los dos del mismo hogar.
+
+Cómo usarla:
+
+- Marca cada casilla cuando el resultado sea el esperado.
+- Si algo no sale como dice «Debe pasar», haz una captura (y, si hay, del detalle del error en Hogar) y anota el número de la prueba.
+- Las pruebas crean tareas de ejemplo: al final, en el paso 9, se borran.
+
+## 0. Preparación
+
+- [ ] **0.1** En Supabase, `comprobar.sql` da 41 filas, todas ✅.
+- [ ] **0.2** Instala el APK nuevo en **A** y en **B** (encima del anterior, sin desinstalar).
+  - **Debe pasar:** el icono es la casa blanca con ✓ sobre verde y, al abrir, la pantalla de arranque muestra la casa verde.
+- [ ] **0.3** En los dos: Hogar › Sincronización › «Sincronizar ahora».
+  - **Debe pasar:** sale «Última vez: …» sin ningún error, y cada móvil ve las tareas del otro.
+
+## 1. Tareas puntuales
+
+- [ ] **1.1** En **A**, toca **+** y crea «Prueba sin fecha» con frecuencia **Una vez** y **Sin fecha**.
+  - **Debe pasar:** aparece en Hoy de **A**, con «una vez, sin fecha» debajo del título. A los pocos segundos aparece también en **B**.
+- [ ] **1.2** En **A**, crea «Prueba con fecha»: **Una vez** › «Elegir fecha…» › mañana.
+  - **Debe pasar:** no sale en Hoy. En Calendario aparece **solo** mañana, no en días siguientes.
+- [ ] **1.3** Marca «Prueba sin fecha» como hecha en **A**.
+  - **Debe pasar:** pasa a «Hechas» (se puede deshacer). En **B** también se ve hecha.
+- [ ] **1.4** (Al día siguiente) Abre Hoy en **A**.
+  - **Debe pasar:** «Prueba sin fecha» ya no aparece; «Prueba con fecha» sí, porque es su día.
+- [ ] **1.5** Edita «Prueba con fecha» y pásala a **Sin fecha**.
+  - **Debe pasar:** aparece en Hoy y no cambia el % de la habitación en Habitaciones.
+
+## 2. Peticiones
+
+- [ ] **2.1** En **A**, abre una tarea que le toque a **A** (con su color) y toca **«Pedir a …»**.
+  - **Debe pasar:** el aviso dice el nombre de quien la usa en **B**; al confirmar, la tarjeta pasa a «Pedida» y en Hoy sale «Se la has pedido a …».
+- [ ] **2.2** En **B**, espera unos segundos con la app abierta (o «Sincronizar ahora»).
+  - **Debe pasar:** llega una **notificación** «… te pide …». Además, la **campana** de Hoy lleva un número y la pestaña Hoy una insignia.
+- [ ] **2.3** En **B**, toca la notificación.
+  - **Debe pasar:** abre «Peticiones y avisos» con la petición en «Te piden».
+- [ ] **2.4** En **B**, toca **Aceptar**.
+  - **Debe pasar:** la tarea pasa a **B** en los dos móviles. A los pocos segundos, **A** recibe la notificación «… se encarga de …» y lo ve en «Novedades».
+- [ ] **2.5** Repite 2.1 con otra tarea y en **B** toca **«No puedo»**.
+  - **Debe pasar:** la tarea queda **sin responsable**, con la etiqueta «Hogar» en los dos móviles, y sale en «Pendientes del hogar». **A** recibe «… queda pendiente del hogar».
+- [ ] **2.6** En **A** (o **B**), en esa tarea, toca **«Me la quedo»**.
+  - **Debe pasar:** pasa a ser de quien la tocó, en los dos móviles.
+- [ ] **2.7** Pide otra tarea en **A** y, antes de que **B** responda, toca **«Retirar»** en Peticiones y avisos.
+  - **Debe pasar:** la petición desaparece en los dos y la tarea sigue siendo de **A**.
+- [ ] **2.8** En Hogar › Estadísticas, mira la sección «Peticiones».
+  - **Debe pasar:** cuenta las pedidas, aceptadas y rechazadas de esta prueba; las retiradas no.
+
+> La caducidad a las 24 h no se puede probar rápido. Si pides algo y nadie responde, al día siguiente debería aparecer como «pendiente del hogar» y «no respondió a tiempo».
+
+## 3. Bring!
+
+- [ ] **3.1** En Hoy, toca el **carrito** de la cabecera.
+  - **Debe pasar:** se abre Bring! (o su ficha en Google Play si no está instalada en ese móvil).
+- [ ] **3.2** Crea una tarea puntual «Comprar pilas».
+  - **Debe pasar:** su fila lleva tres botones: carrito, temporizador y aplazar, y en su detalle hay «Abrir Bring!». Los dos abren Bring!.
+- [ ] **3.3** En Hogar › Lista de la compra, desactiva «Accesos a Bring!».
+  - **Debe pasar:** desaparecen los carritos de Hoy (vuelve a activarlo después).
+
+## 4. Resumen semanal
+
+- [ ] **4.1** Hogar › **Resumen semanal**.
+  - **Debe pasar:** tareas y minutos de esta semana, comparación con la anterior, reparto por persona y «La semana que viene». La flecha ‹ muestra la semana pasada.
+- [ ] **4.2** Hogar › Avisos: «Resumen semanal» está activado.
+- [ ] **4.3** (El domingo a las 19:00) Llega la notificación «Resumen de la semana».
+  - **Debe pasar:** al tocarla se abre el resumen.
+
+## 5. Avisos, temporizador y widget (que lo anterior siga bien)
+
+- [ ] **5.1** Hogar › Avisos › «Probar un aviso».
+  - **Debe pasar:** llega en unos segundos.
+- [ ] **5.2** Empieza el temporizador de una tarea, sal de la app y vuelve.
+  - **Debe pasar:** la notificación fija sigue contando. «Hecha» desde la notificación marca la tarea.
+- [ ] **5.3** Widget «Hoy»: toca el punto de una tarea.
+  - **Debe pasar:** el punto pasa de rojo (vencida) o ámbar (pendiente) a verde y la fila baja a las hechas, sin abrir la app. Queda hecha también dentro de la app y en el otro móvil. Tocar el punto verde la deshace.
+- [ ] **5.4** En el widget, toca el temporizador, el calendario y (en una tarea de compra) el carrito.
+  - **Debe pasar:** se abre Hogarín con el temporizador en marcha, con la hoja de aplazar de esa tarea, o Bring!, respectivamente.
+- [ ] **5.5** Al día siguiente, mira el widget.
+  - **Debe pasar:** las hechas de ayer ya no aparecen (puede tardar hasta 30 min tras la medianoche, o abre la app).
+- [ ] **5.6** En Hoy, cambia «Ordenar por» a Habitación, Tiempo y Esfuerzo, y pliega una sección.
+  - **Debe pasar:** se agrupan por habitación o se ordenan de menos a más; la sección plegada solo muestra título y recuento, y sigue plegada al volver a la app.
+
+## 5 bis. Actualizaciones
+
+- [ ] **5.7** Instala la 0.14.0 encima de la 0.13.0 y abre Hoy.
+  - **Debe pasar:** sale «Novedades de la 0.14.0»; tras «Entendido» no vuelve a salir.
+- [ ] **5.8** Hogar › Versión › «Buscar actualizaciones».
+  - **Debe pasar:** dice «Es la última». Cuando la CI publique una versión más nueva, Hoy muestra «Hay una versión nueva» y «Descargar» abre la página.
+
+## 5 ter. Logros
+
+- [ ] **5.9** Hogar › Logros del hogar, y tócalo para ver el detalle.
+  - **Debe pasar:** la racha «al día» tiene sentido con lo que recordáis de los últimos días, y cada logro muestra lo que falta. Lo mismo en los dos móviles.
+- [ ] **5.10** Hogar › Versión: toca 7 veces seguidas «Tienes la versión…» (con quien creó el hogar).
+  - **Debe pasar:** se abre «Modo de prueba». En el otro móvil, lo mismo dice que es solo para quien creó el hogar.
+- [ ] **5.10b** En el modo de prueba, toca Bronce, Plata, Oro y Platino.
+  - **Debe pasar:** baja desde arriba un aviso de trofeo de cada color, de uno en uno; al tocarlo se abren los logros.
+- [ ] **5.10c** «Simular valores de logros» y en Hogar › Logros pulsa «+» en Al día.
+  - **Debe pasar:** la insignia pasa a color y sale el trofeo de platino. «Salir del modo de prueba de logros» vuelve a lo real.
+- [ ] **5.10d** Prueba los avisos de prueba (tarea, petición, resumen), «Simular que hay versión nueva» y «Volver a ver las novedades».
+  - **Debe pasar:** cada aviso llega a los 5 s y al tocarlo abre lo mismo que uno real; Hoy muestra la tarjeta de versión nueva y la de novedades.
+- [ ] **5.10e** Ver el registro.
+  - **Debe pasar:** aparecen el arranque, las sincronizaciones y los avisos programados; «Compartir» abre el menú de Android con el texto.
+- [ ] **5.10f** Haz las tareas de hoy hasta dejar Hoy vacío.
+  - **Debe pasar:** sale el trofeo de bronce «Todo hecho»; en Logros del hogar, los retos de hoy lo marcan conseguido.
+- [ ] **5.11** Deja Hoy sin vencidas varios días seguidos (o haz tareas hasta pasar de 50).
+  - **Debe pasar:** al alcanzar un nivel sale el aviso de trofeo de platino, una sola vez.
+
+- [ ] **5.12** En el móvil de quien creó el hogar, Hogar › Personas › activa «Admin» en otra persona y sincroniza.
+  - **Debe pasar:** en el móvil de esa persona sale «Admin» y los 7 toques en la versión abren el modo de prueba. Al desactivarlo, se le dice que es solo para admins. En su móvil no hay interruptores.
+
+- [ ] **5.13** Con la copia de seguridad de Google activada (Ajustes › Google › Copia de seguridad), pulsa «Crear copia ahora», desinstala Hogarín y vuelve a instalar el APK.
+  - **Debe pasar:** al abrir, está tu hogar y en unos segundos sincroniza sin pedir el código. Si Android no restauró nada, sale la bienvenida (usa «Recuperar mi hogar»).
+  - Con cable también se puede forzar: `adb shell bmgr backupnow app.hogarin`, desinstalar e instalar con `adb install`.
+
+- [ ] **5.14** (Con Firebase configurado.) Cierra Hogarín del todo en el móvil B. Desde el A, pide una tarea a B.
+  - **Debe pasar:** en unos segundos B muestra «A te pide …» sin abrir la app, y su widget se actualiza. En Xiaomi, si no llega, activa «Inicio automático» para Hogarín y quita el ahorro de batería.
+
+## 6. Corregir días pasados
+
+- [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».
+  - **Debe pasar:** queda registrado en ese día, y en el otro móvil también.
+- [ ] **6.2** Toca ese registro y cambia quién lo hizo.
+  - **Debe pasar:** el cambio se ve en el calendario de los dos móviles.
+
+## 7. Sin conexión
+
+- [ ] **7.1** Pon **A** en modo avión, marca una tarea como hecha y quita el modo avión.
+  - **Debe pasar:** se sube sola en unos segundos y **B** la ve hecha.
+
+## 8. Copia de seguridad
+
+- [ ] **8.1** Hogar › Copia de seguridad › «Hacer una copia y guardarla…».
+  - **Debe pasar:** se guarda el archivo sin error.
+
+## 9. Limpiar
+
+- [ ] **9.1** Borra «Prueba con fecha», «Comprar pilas» y las demás tareas de prueba (detalle de la tarea › «Eliminar tarea»).
+
+## Resultado
+
+Anota aquí lo que haya fallado (número de prueba y qué pasó), o pásame las capturas:
+
+-

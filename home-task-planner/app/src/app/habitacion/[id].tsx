@@ -1,0 +1,117 @@
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { db } from '@/db/client';
+import { useMe, useTaskViews } from '@/db/hooks';
+import { completeTask, deleteRoom, renameRoom, undoCompletion } from '@/db/repo';
+import { formatRelativeDay } from '@/domain/dates';
+import { useToday } from '@/lib/useToday';
+import { Button, Card, ProgressBar, SectionTitle, TextField } from '@/ui/components';
+import { TaskRow } from '@/ui/TaskRow';
+import { colors, spacing } from '@/ui/theme';
+
+export default function HabitacionDetalle() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const today = useToday();
+  const me = useMe();
+  const { views, roomViews } = useTaskViews(today);
+  const room = roomViews.find((r) => r.id === id);
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState('');
+  if (!room) return null;
+
+  const own = views
+    .filter((v) => v.roomId === room.id)
+    .sort(
+      (a, b) => Number(!!a.doneTodayId) - Number(!!b.doneTodayId) || a.due.localeCompare(b.due),
+    );
+
+  const remove = () =>
+    Alert.alert('Eliminar habitación', `¿Eliminar «${room.name}» y sus ${room.taskCount} tareas?`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Eliminar',
+        style: 'destructive',
+        onPress: () => {
+          deleteRoom(db, room.id, new Date());
+          router.back();
+        },
+      },
+    ]);
+
+  return (
+    <>
+      <Stack.Screen options={{ title: room.name }} />
+      <ScrollView contentContainerStyle={styles.content}>
+        <Card style={{ gap: spacing.sm }}>
+          <Text style={styles.pct}>{Math.round(room.cleanliness * 100)}%</Text>
+          <ProgressBar value={room.cleanliness} />
+          <Text style={styles.muted}>
+            {room.taskCount} tareas · {room.pending} pendientes hoy
+          </Text>
+        </Card>
+
+        <View style={{ gap: spacing.sm }}>
+          <SectionTitle>Tareas</SectionTitle>
+          {own.length === 0 && (
+            <Text style={styles.muted}>Esta habitación aún no tiene tareas.</Text>
+          )}
+          {own.map((t) => (
+            <View key={t.id} style={{ gap: 2 }}>
+              <TaskRow
+                task={t}
+                onToggle={() => {
+                  if (t.doneTodayId) undoCompletion(db, t.doneTodayId, new Date());
+                  else if (me)
+                    completeTask(db, { taskId: t.id, memberId: me.id, today, now: new Date() });
+                }}
+                onOpen={() => router.push({ pathname: '/tarea/[id]', params: { id: t.id } })}
+              />
+              {!t.doneTodayId && t.status === 'upcoming' && (
+                <Text style={styles.due}>Toca {formatRelativeDay(t.due, today)}</Text>
+              )}
+            </View>
+          ))}
+        </View>
+
+        <Button
+          label="+ Nueva tarea aquí"
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/tarea/nueva', params: { roomId: room.id } })}
+        />
+
+        {editing ? (
+          <View style={{ gap: spacing.sm }}>
+            <TextField label="Nombre de la habitación" value={name} onChangeText={setName} />
+            <Button
+              label="Guardar nombre"
+              disabled={!name.trim()}
+              onPress={() => {
+                renameRoom(db, room.id, name, new Date());
+                setEditing(false);
+              }}
+            />
+          </View>
+        ) : (
+          <Button
+            label="Renombrar"
+            variant="secondary"
+            onPress={() => {
+              setName(room.name);
+              setEditing(true);
+            }}
+          />
+        )}
+        <Button label="Eliminar habitación" variant="danger" onPress={remove} />
+      </ScrollView>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { padding: spacing.xl, paddingBottom: spacing.xxl * 2, gap: spacing.lg },
+  pct: { fontSize: 30, fontWeight: '700', color: colors.ink },
+  muted: { fontSize: 13, color: colors.textSecondary },
+  due: { fontSize: 12, color: colors.textSecondary, paddingLeft: 14 },
+});

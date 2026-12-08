@@ -1,0 +1,104 @@
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+
+import { BackupBridge } from '@/backup/BackupBridge';
+import '@/db/client';
+import { NotificationBridge } from '@/notifications/NotificationBridge';
+import { RequestsBridge } from '@/notifications/RequestsBridge';
+import { SyncBridge } from '@/sync/SyncBridge';
+import { WidgetBridge } from '@/widget/WidgetBridge';
+import { ThemeBridge } from '@/ui/ThemeBridge';
+import { UpdateBridge } from '@/lib/UpdateBridge';
+import { AchievementWatcher } from '@/ui/AchievementWatcher';
+import { TrophyToast } from '@/ui/TrophyToast';
+import { colors, isDark } from '@/ui/theme';
+
+const base = isDark ? DarkTheme : DefaultTheme;
+const navTheme = {
+  ...base,
+  colors: {
+    ...base.colors,
+    primary: colors.primary,
+    background: colors.background,
+    card: colors.surface,
+    text: colors.ink,
+    border: colors.divider,
+  },
+};
+
+export default function RootLayout() {
+  return (
+    <ThemeProvider value={navTheme}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <ThemeBridge />
+      <NotificationBridge />
+      <RequestsBridge />
+      <SyncBridge />
+      <BackupBridge />
+      <WidgetBridge />
+      <UpdateBridge />
+      <AchievementWatcher />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.ink,
+          headerShadowVisible: false,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="bienvenida" options={{ headerShown: false }} />
+        <Stack.Screen name="widget" options={{ headerShown: false, animation: 'none' }} />
+        <Stack.Screen
+          name="tarea/nueva"
+          options={{ title: 'Nueva tarea', presentation: 'modal' }}
+        />
+        <Stack.Screen
+          name="tarea/[id]"
+          options={{ title: 'Editar tarea', presentation: 'modal' }}
+        />
+        <Stack.Screen
+          name="habitacion/nueva"
+          options={{ title: 'Nueva habitación', presentation: 'modal' }}
+        />
+        <Stack.Screen name="habitacion/[id]" options={{ title: 'Habitación' }} />
+        <Stack.Screen
+          name="temporizador"
+          options={{ title: 'Temporizador', presentation: 'modal' }}
+        />
+        <Stack.Screen
+          name="rutina/nueva"
+          options={{ title: 'Nueva rutina', presentation: 'modal' }}
+        />
+        <Stack.Screen
+          name="rutina/[id]"
+          options={{ title: 'Editar rutina', presentation: 'modal' }}
+        />
+        <Stack.Screen name="rutina/recorrer" options={{ title: 'Rutina' }} />
+        <Stack.Screen name="planificar" options={{ title: 'Planificar', presentation: 'modal' }} />
+        <Stack.Screen name="estadisticas" options={{ title: 'Estadísticas' }} />
+        <Stack.Screen name="logros" options={{ title: 'Logros del hogar' }} />
+        <Stack.Screen name="pruebas" options={{ title: 'Modo de prueba' }} />
+        <Stack.Screen name="diagnostico" options={{ title: 'Registro' }} />
+        <Stack.Screen name="unirse" options={{ title: 'Unirme a un hogar' }} />
+        <Stack.Screen
+          name="invitar"
+          options={{ title: 'Invitar a alguien', presentation: 'modal' }}
+        />
+        <Stack.Screen name="perfil" options={{ title: 'Tu rutina y preferencias' }} />
+        <Stack.Screen name="sugerencias" options={{ title: 'Sugerencias' }} />
+        <Stack.Screen name="ausencias" options={{ title: 'Ausencias y vacaciones' }} />
+        <Stack.Screen name="recuperar" options={{ title: 'Recuperar mi hogar' }} />
+        <Stack.Screen name="copia" options={{ title: 'Copia de seguridad' }} />
+        <Stack.Screen name="peticiones" options={{ title: 'Peticiones y avisos' }} />
+        <Stack.Screen name="resumen" options={{ title: 'Resumen semanal' }} />
+        <Stack.Screen
+          name="registro"
+          options={{ title: 'Corregir el día', presentation: 'modal' }}
+        />
+      </Stack>
+      {/* Encima de todo: aviso emergente de trofeo. */}
+      <TrophyToast />
+    </ThemeProvider>
+  );
+}

@@ -1,0 +1,322 @@
+-- Pruebas de las funciones del servidor. Cada bloque lanza un error si algo falla.
+\set ON_ERROR_STOP 1
+
+create function pg_temp.as_user(p_user text) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claim.sub', p_user, false);
+  set role authenticated;
+end $$;
+
+create function pg_temp.check(p_ok boolean, p_what text) returns void language plpgsql as $$
+begin
+  if not coalesce(p_ok, false) then raise exception 'FALLA: %', p_what; end if;
+  raise notice 'ok · %', p_what;
+end $$;
+
+\set ana '\'00000000-0000-0000-0000-00000000000a\''
+\set luis '\'00000000-0000-0000-0000-00000000000b\''
+\set eva '\'00000000-0000-0000-0000-00000000000e\''
+
+-- Ana registra su hogar y sube una habitación y una tarea.
+select pg_temp.as_user(:ana);
+select public.register_household(
+  '{"id":"h1","name":"Casa","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z","deleted_at":null}',
+  '{"id":"m-ana","name":"Ana","color":"#2E7D5B","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"}');
+-- Repetirlo no falla.
+select public.register_household('{"id":"h1","name":"Casa"}', '{"id":"m-ana"}');
+select public.sync_push('[
+ {"table":"rooms","row":{"id":"r1","household_id":"h1","name":"Cocina","type":"cocina","sort_order":0,"created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z","deleted_at":null,"server_updated_at":"basura"}},
+ {"table":"tasks","row":{"id":"t1","household_id":"h1","room_id":"r1","title":"Fregar","frequency_days":1,"intensity":1,"mode":"rotating","fixed_member_id":null,"est_minutes":10,"start_date":"2026-12-01","postponed_until":null,"pinned_date":null,"assigned_member_id":"m-ana","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z","deleted_at":null}},
+ {"table":"completions","row":{"id":"c1","household_id":"h1","task_id":"t1","done_on":"2026-12-01","completed_at":"2026-12-01T10:00:00.000Z","minutes":12,"timed":1,"is_joint":0,"created_at":"2026-12-01T10:00:00.000Z","updated_at":"2026-12-01T10:00:00.000Z"}},
+ {"table":"completion_members","row":{"completion_id":"c1","member_id":"m-ana"}}
+]');
+select pg_temp.check((select count(*) = 2 from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
+  where r ->> 'table' in ('rooms', 'tasks')), 'Ana baja lo que subió');
+select pg_temp.check((select (r -> 'row' ->> 'timed')::int = 1 from public.sync_pull('h1', null) as p,
+  jsonb_array_elements(p -> 'rows') r where r ->> 'table' = 'completions'), 'los enteros llegan como enteros');
+
+-- Fase 4: planificar una tarea con día y hora.
+select public.sync_push('[
+ {"table":"tasks","row":{"id":"t1","household_id":"h1","room_id":"r1","title":"Fregar","frequency_days":1,"intensity":1,"mode":"rotating","fixed_member_id":null,"est_minutes":10,"start_date":"2026-12-01","postponed_until":null,"pinned_date":"2026-12-10","pinned_minutes":1080,"assigned_member_id":"m-ana","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-02T00:00:00.000Z","deleted_at":null}}
+]');
+select pg_temp.check((select (r -> 'row' ->> 'pinned_minutes')::int = 1080 from public.sync_pull('h1', null) as p,
+  jsonb_array_elements(p -> 'rows') r where r ->> 'table' = 'tasks'), 'la hora planificada se sincroniza');
+
+-- Eva no ve nada ni puede escribir en el hogar de Ana.
+select pg_temp.as_user(:eva);
+do $$ begin
+  perform public.sync_pull('h1', null);
+  raise exception 'FALLA: Eva bajó el hogar ajeno';
+exception when insufficient_privilege then raise notice 'ok · Eva no ve el hogar ajeno';
+end $$;
+select pg_temp.check((select count(*) = 0 from public.tasks), 'RLS oculta las tareas ajenas');
+do $$ begin
+  perform public.sync_push('[{"table":"rooms","row":{"id":"r1","household_id":"h1","name":"Hack","type":"x","created_at":"x","updated_at":"9999"}}]');
+  raise exception 'FALLA: Eva pudo escribir';
+exception when insufficient_privilege then raise notice 'ok · Eva no puede escribir';
+end $$;
+do $$ begin
+  perform public.create_invite('h1');
+  raise exception 'FALLA: Eva pudo invitar';
+exception when insufficient_privilege then raise notice 'ok · Eva no puede invitar';
+end $$;
+do $$ begin
+  insert into public.rooms (id, household_id, name, type, created_at, updated_at)
+  values ('r9', 'h1', 'x', 'x', 'x', 'x');
+  raise exception 'FALLA: escritura directa permitida';
+exception when insufficient_privilege then raise notice 'ok · no se escribe directamente en las tablas';
+end $$;
+
+-- Ana invita a Luis; Luis acepta y ve el hogar.
+select pg_temp.as_user(:ana);
+select public.create_invite('h1') as token \gset
+select pg_temp.check(length(:'token') = 32, 'el token tiene 128 bits');
+select pg_temp.as_user(:luis);
+select pg_temp.check(public.accept_invite(:'token',
+  '{"id":"m-luis","name":"Luis","color":"#3B5BA9","created_at":"2026-12-07T00:00:00.000Z","updated_at":"2026-12-07T00:00:00.000Z"}') = 'h1',
+  'Luis acepta la invitación');
+select pg_temp.check(public.accept_invite(:'token', '{}') = 'h1', 'aceptar dos veces no falla');
+select pg_temp.check((select count(*) = 2 from public.members), 'Luis ve a las dos personas');
+select pg_temp.check((select user_id = :luis::uuid from public.members where id = 'm-luis'),
+  'el servidor fija el usuario de Luis');
+
+-- Eva no puede reutilizar la invitación.
+select set_config('test.token', :'token', false);
+select pg_temp.as_user(:eva);
+do $$ begin
+  perform public.accept_invite(current_setting('test.token'), '{"id":"m-eva","name":"Eva","color":"#000"}');
+  raise exception 'FALLA: Eva reutilizó la invitación';
+exception when raise_exception then
+  if sqlerrm like 'FALLA%' then raise; end if;
+  raise notice 'ok · una invitación usada no vale otra vez (%)', sqlerrm;
+end $$;
+do $$ begin
+  perform public.accept_invite('0123456789abcdef0123456789abcdef', '{}');
+  raise exception 'FALLA: token inventado aceptado';
+exception when no_data_found then raise notice 'ok · un token inventado no vale';
+end $$;
+do $$ begin
+  perform public.sync_pull('h1', null);
+  raise exception 'FALLA: Eva tiene acceso';
+exception when insufficient_privilege then raise notice 'ok · Eva sigue sin acceso';
+end $$;
+
+-- Gana el último cambio.
+select pg_temp.as_user(:luis);
+select public.sync_push('[{"table":"rooms","row":{"id":"r1","household_id":"h1","name":"Cocina de Luis","type":"cocina","sort_order":0,"created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-07T12:00:00.000Z"}}]');
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"rooms","row":{"id":"r1","household_id":"h1","name":"Cocina vieja","type":"cocina","sort_order":0,"created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-07T11:00:00.000Z"}}]');
+select pg_temp.check((select name = 'Cocina de Luis' from public.rooms where id = 'r1'), 'gana el cambio más reciente');
+
+-- Una habitación con un orden grande (las versiones antiguas usaban la hora en ms).
+select pg_temp.as_user(:luis);
+select public.sync_push('[{"table":"rooms","row":{"id":"r-terraza","household_id":"h1","name":"Terraza","type":"otra","sort_order":1796654258973,"created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T00:00:00.000Z"}}]');
+select pg_temp.check((select sort_order = 1796654258973 from public.rooms where id = 'r-terraza'),
+  'una habitación con orden grande se sube');
+select pg_temp.as_user(:ana);
+
+-- Peticiones: Ana pide a Luis que friegue; Luis la ve, la rechaza y queda pendiente del hogar.
+select public.sync_push('[{"table":"task_requests","row":{"id":"q1","household_id":"h1","task_id":"t1","from_member_id":"m-ana","to_member_id":"m-luis","status":"open","expires_at":"2026-12-09T10:00:00.000Z","responded_at":null,"created_at":"2026-12-08T10:00:00.000Z","updated_at":"2026-12-08T10:00:00.000Z"}}]');
+select pg_temp.as_user(:luis);
+select pg_temp.check((select r -> 'row' ->> 'to_member_id' = 'm-luis' from public.sync_pull('h1', null) as p,
+  jsonb_array_elements(p -> 'rows') r where r ->> 'table' = 'task_requests'), 'Luis ve lo que le piden');
+select public.sync_push('[
+ {"table":"task_requests","row":{"id":"q1","household_id":"h1","task_id":"t1","from_member_id":"m-ana","to_member_id":"m-luis","status":"declined","expires_at":"2026-12-09T10:00:00.000Z","responded_at":"2026-12-08T11:00:00.000Z","created_at":"2026-12-08T10:00:00.000Z","updated_at":"2026-12-08T11:00:00.000Z"}},
+ {"table":"tasks","row":{"id":"t1","household_id":"h1","room_id":"r1","title":"Fregar","frequency_days":1,"intensity":1,"mode":"rotating","fixed_member_id":null,"est_minutes":10,"start_date":"2026-12-01","postponed_until":null,"pinned_date":"2026-12-10","pinned_minutes":1080,"assigned_member_id":null,"open_to_all":1,"created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-08T11:00:00.000Z","deleted_at":null}}
+]');
+select pg_temp.check((select status = 'declined' from public.task_requests where id = 'q1')
+  and (select open_to_all = 1 and assigned_member_id is null from public.tasks where id = 't1'),
+  'la respuesta y el pendiente del hogar se sincronizan');
+-- Una tarea puntual se sincroniza.
+select public.sync_push('[{"table":"tasks","row":{"id":"t-puntual","household_id":"h1","room_id":"r1","title":"Llamar al fontanero","frequency_days":1,"intensity":1,"mode":"rotating","fixed_member_id":null,"est_minutes":5,"start_date":"2026-12-08","postponed_until":null,"pinned_date":"2026-12-10","assigned_member_id":"m-luis","open_to_all":0,"one_off":1,"created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T00:00:00.000Z","deleted_at":null}}]');
+select pg_temp.check((select (r -> 'row' ->> 'one_off')::int = 1 from public.sync_pull('h1', null) as p,
+  jsonb_array_elements(p -> 'rows') r where r ->> 'table' = 'tasks' and r -> 'row' ->> 'id' = 't-puntual'),
+  'las tareas puntuales se sincronizan');
+-- Una versión anterior de la app sube la tarea sin open_to_all: no falla.
+select public.sync_push('[{"table":"tasks","row":{"id":"t1","household_id":"h1","room_id":"r1","title":"Fregar","frequency_days":1,"intensity":1,"mode":"rotating","fixed_member_id":null,"est_minutes":10,"start_date":"2026-12-01","postponed_until":null,"pinned_date":"2026-12-10","pinned_minutes":1080,"assigned_member_id":"m-luis","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-08T12:00:00.000Z","deleted_at":null}}]');
+select pg_temp.check((select assigned_member_id = 'm-luis' and open_to_all = 1 from public.tasks where id = 't1'),
+  'una app antigua sube tareas sin borrar las columnas que no conoce');
+select pg_temp.as_user(:eva);
+do $$ begin
+  perform public.sync_push('[{"table":"task_requests","row":{"id":"q-eva","household_id":"h1","task_id":"t1","from_member_id":"m-ana","to_member_id":"m-luis","status":"open","expires_at":"x","created_at":"x","updated_at":"x"}}]');
+  raise exception 'FALLA: Eva crea peticiones en un hogar ajeno';
+exception when insufficient_privilege then raise notice 'ok · nadie de fuera crea peticiones';
+end $$;
+select pg_temp.as_user(:ana);
+
+-- Nadie puede cambiarse el usuario de otra persona ni mover filas de hogar.
+select public.sync_push('[{"table":"members","row":{"id":"m-luis","household_id":"h1","name":"Luis M.","color":"#3B5BA9","user_id":"00000000-0000-0000-0000-00000000000a","created_at":"x","updated_at":"2026-12-08T00:00:00.000Z"}}]');
+select pg_temp.check((select name = 'Luis M.' and user_id = :luis::uuid from public.members where id = 'm-luis'),
+  'se puede renombrar, pero el usuario no cambia');
+
+-- El cursor solo devuelve lo nuevo (con 5 s de solape).
+select (public.sync_pull('h1', null) ->> 'cursor')::timestamptz as cur \gset
+select pg_temp.check(jsonb_array_length(public.sync_pull('h1', :'cur'::timestamptz + interval '10 seconds') -> 'rows') = 0,
+  'sin cambios nuevos no baja nada');
+
+-- Admins: solo quien creó el hogar (Ana) elige a los admins.
+select pg_temp.as_user(:luis);
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","admin_member_ids":"[\"m-luis\"]","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T01:00:00.000Z"}}]');
+select pg_temp.check((select admin_member_ids = '[]' from public.household_settings where id = 'h1'),
+  'otra persona no se hace admin a sí misma');
+reset role;
+select pg_temp.check(public.household_owner('h1') = 'm-ana', 'quien creó el hogar es la persona más antigua');
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","admin_member_ids":"[\"m-luis\"]","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T02:00:00.000Z"}}]');
+select pg_temp.check((select admin_member_ids = '["m-luis"]' from public.household_settings where id = 'h1'),
+  'quien creó el hogar elige admins');
+select pg_temp.as_user(:luis);
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"relaxed","admin_member_ids":"[]","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T03:00:00.000Z"}}]');
+select pg_temp.check((select admin_member_ids = '["m-luis"]' and strictness = 'relaxed' from public.household_settings where id = 'h1'),
+  'otra persona cambia ajustes pero no la lista de admins');
+select pg_temp.as_user(:ana);
+
+-- Avisos push: cada uno guarda su token; la función avisa a los demás.
+select pg_temp.as_user(:luis);
+select public.set_push_token('h1', 'token-de-luis-0000000000000000');
+select pg_temp.as_user(:ana);
+select public.set_push_token('h1', 'token-de-ana-viejo-000000000000');
+select public.set_push_token('h1', 'token-de-ana-nuevo-000000000000');
+do $$ begin
+  perform public.push_targets('h1', '00000000-0000-0000-0000-00000000000a');
+  raise exception 'FALLA: la app pudo leer tokens';
+exception when insufficient_privilege then raise notice 'ok · la app no lee los tokens de nadie';
+end $$;
+reset role;
+set role service_role;
+select pg_temp.check((select array_agg(t) = array['token-de-luis-0000000000000000']
+  from public.push_targets('h1', :ana::uuid) t), 'Ana avisa a Luis y no a sí misma');
+select pg_temp.check((select array_agg(t order by t) = array['token-de-ana-nuevo-000000000000']
+  from public.push_targets('h1', :luis::uuid) t), 'solo vale el último token de cada móvil');
+do $$ begin
+  perform public.push_targets('h1', '00000000-0000-0000-0000-00000000000e');
+  raise exception 'FALLA: Eva pide tokens de un hogar ajeno';
+exception when insufficient_privilege then raise notice 'ok · solo se avisa dentro del propio hogar';
+end $$;
+select public.drop_push_tokens(array['token-de-luis-0000000000000000']);
+select pg_temp.check(not exists (select 1 from public.push_targets('h1', :ana::uuid)),
+  'los tokens caducados se borran');
+reset role;
+select pg_temp.as_user(:eva);
+do $$ begin
+  perform public.set_push_token('h1', 'token-de-eva-0000000000000000');
+  raise exception 'FALLA: Eva guarda un token en un hogar ajeno';
+exception when insufficient_privilege then raise notice 'ok · nadie de fuera guarda tokens';
+end $$;
+select pg_temp.as_user(:ana);
+
+-- Sacar a Luis le quita el acceso.
+select public.sync_push('[{"table":"members","row":{"id":"m-luis","household_id":"h1","name":"Luis M.","color":"#3B5BA9","created_at":"x","updated_at":"2026-12-09T00:00:00.000Z","deleted_at":"2026-12-09T00:00:00.000Z"}}]');
+select pg_temp.as_user(:luis);
+do $$ begin
+  perform public.sync_pull('h1', null);
+  raise exception 'FALLA: Luis sigue teniendo acceso';
+exception when insufficient_privilege then raise notice 'ok · quien sale del hogar pierde el acceso';
+end $$;
+
+-- ── Fase 5 ──────────────────────────────────────────────────────────────
+\set nuevo '\'00000000-0000-0000-0000-00000000000f\''
+select pg_temp.as_user(:ana);
+select public.sync_push('[
+ {"table":"absences","row":{"id":"a1","household_id":"h1","member_id":null,"start_date":"2026-12-20","end_date":"2026-12-27","created_at":"2026-12-09T00:00:00.000Z","updated_at":"2026-12-09T00:00:00.000Z"}},
+ {"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"demanding","created_at":"2026-12-09T00:00:00.000Z","updated_at":"2026-12-09T00:00:00.000Z"}},
+ {"table":"profiles","row":{"id":"m-ana","household_id":"h1","wake_minutes":420,"sleep_minutes":1380,"away_mask":31,"away_from":540,"away_to":1080,"telework_mask":0,"preferences":"{\"Fregar\":\"like\"}","created_at":"2026-12-09T00:00:00.000Z","updated_at":"2026-12-09T00:00:00.000Z"}}
+]');
+select pg_temp.check((select count(*) = 3 from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
+  where r ->> 'table' in ('absences', 'household_settings', 'profiles')), 'ausencias, ajustes y perfil se sincronizan');
+do $$ begin
+  perform public.sync_push('[{"table":"household_settings","row":{"id":"otro","household_id":"h1","strictness":"normal","created_at":"x","updated_at":"x"}}]');
+  raise exception 'FALLA: ajustes con otro id';
+exception when insufficient_privilege then raise notice 'ok · los ajustes son los del propio hogar';
+end $$;
+do $$ begin
+  perform public.sync_push('[{"table":"profiles","row":{"id":"m-nadie","household_id":"h1","created_at":"x","updated_at":"x"}}]');
+  raise exception 'FALLA: perfil de alguien que no existe';
+exception when insufficient_privilege then raise notice 'ok · el perfil es de una persona del hogar';
+end $$;
+do $$ begin
+  perform public.sync_push('[{"table":"invites","row":{"token_hash":"x"}}]');
+  raise exception 'FALLA: se subió a una tabla no sincronizable';
+exception when insufficient_privilege then raise notice 'ok · solo se suben las tablas sincronizadas';
+end $$;
+
+-- Código de recuperación.
+select public.set_recovery('m-ana', 'ABCD-EFGH-JKLM-NPQR-STUV');
+do $$ begin
+  perform public.set_recovery('m-ana', 'ABC');
+  raise exception 'FALLA: código corto aceptado';
+exception when invalid_parameter_value then raise notice 'ok · el código tiene al menos 20 caracteres';
+end $$;
+select pg_temp.as_user(:eva);
+do $$ begin
+  perform public.set_recovery('m-ana', 'ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ');
+  raise exception 'FALLA: Eva cambió el código de Ana';
+exception when insufficient_privilege then raise notice 'ok · nadie cambia el código de otra persona';
+end $$;
+select pg_temp.check(public.recover('ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ') is null, 'un código inventado no vale');
+
+-- Ana cambia de móvil (usuario nuevo) y recupera el hogar con su código, escrito como sea.
+select pg_temp.as_user(:nuevo);
+select pg_temp.check(public.recover('abcd efgh jklm npqr stuv') ->> 'member_id' = 'm-ana',
+  'el código recupera a la persona');
+select pg_temp.check(jsonb_array_length(public.sync_pull('h1', null) -> 'rows') > 0,
+  'el móvil nuevo ve el hogar');
+select pg_temp.as_user(:ana);
+do $$ begin
+  perform public.sync_pull('h1', null);
+  raise exception 'FALLA: el móvil viejo sigue entrando';
+exception when insufficient_privilege then raise notice 'ok · el móvil anterior pierde el acceso';
+end $$;
+
+-- Invitación de reingreso: desde el móvil nuevo se devuelve el acceso al viejo.
+select pg_temp.as_user(:nuevo);
+select public.create_invite('h1', 'm-ana') as back \gset
+select pg_temp.as_user(:ana);
+select pg_temp.check(public.accept_invite(:'back', '{"id":"no-se-usa"}') = 'h1', 'reingreso aceptado');
+select pg_temp.check((select user_id = :ana::uuid from public.members where id = 'm-ana')
+  and not exists (select 1 from public.members where id = 'no-se-usa'),
+  'el reingreso devuelve la misma persona, sin crear otra');
+
+-- Límite de intentos.
+select pg_temp.as_user(:eva);
+do $$
+declare i int;
+begin
+  -- Eva ya lleva 1 intento: 9 más llegan al límite.
+  for i in 1..9 loop
+    if public.recover('XXXX-XXXX-XXXX-XXXX-XXX' || i) is not null then
+      raise exception 'FALLA: código falso aceptado';
+    end if;
+  end loop;
+  perform public.recover('ABCD-EFGH-JKLM-NPQR-STUV');
+  raise exception 'FALLA: sin límite de intentos';
+exception when raise_exception then
+  if sqlerrm like 'FALLA%' then raise; end if;
+  raise notice 'ok · máximo 10 intentos por hora (%)', sqlerrm;
+end $$;
+
+-- Estado del servidor: con todas las migraciones no falta ninguna.
+select pg_temp.as_user(:ana);
+select pg_temp.check(public.schema_status() -> 'missing' = '[]'::jsonb, 'el servidor tiene todas las migraciones');
+select pg_temp.check(public.schema_status() ->> 'min_app' = '0.10.0', 'el servidor dice la versión mínima de la app');
+reset role;
+-- Si falta una del medio, se detecta (se deshace al final del bloque).
+begin;
+alter table public.completions drop column prev_pinned_minutes;
+select pg_temp.as_user(:ana);
+select pg_temp.check(public.schema_status() -> 'missing' = '["20261208000000_planificar.sql"]'::jsonb,
+  'detecta una migración saltada');
+rollback;
+
+-- Sin sesión no se puede llamar a nada.
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+set role anon;
+do $$ begin
+  perform public.sync_pull('h1', null);
+  raise exception 'FALLA: anon pudo llamar';
+exception when insufficient_privilege then raise notice 'ok · sin sesión no hay acceso';
+end $$;
+reset role;
+\o
+\echo 'Todas las pruebas del servidor han pasado'
