@@ -4,10 +4,17 @@ import { useEffect, useMemo, useRef } from 'react';
 
 import { db } from '@/db/client';
 import { getActiveTimer, startTimer } from '@/db/habitsRepo';
-import { useActiveTimer, useMe, useReminders, useRoutineViews, useTaskViews } from '@/db/hooks';
+import {
+  useActiveTimer,
+  useMe,
+  useMembers,
+  useReminders,
+  useRoutineViews,
+  useTaskViews,
+} from '@/db/hooks';
 import { doneOnQuery } from '@/db/queries';
 import { completeTask, getMe, postponeTask } from '@/db/repo';
-import type { TaskView } from '@/db/views';
+import { splitByAssignee, type TaskView } from '@/db/views';
 import { addDays, toISODate, type ISODate } from '@/domain/dates';
 import { planReminders } from '@/domain/reminders';
 import { useToday } from '@/lib/useToday';
@@ -29,6 +36,7 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
   const me = useMe();
   const reminders = useReminders();
   const routines = useRoutineViews(today, views);
+  const shared = useMembers().length > 1;
   const lastSignature = useRef<string | null>(null);
 
   const plan = useMemo(() => {
@@ -40,12 +48,14 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
       today,
       now: new Date(),
       defaultMinutes: me.defaultReminderMinutes,
-      tasks: views.map((v) => ({
+      // En un hogar compartido solo avisan las mías, las conjuntas y las aún sin nadie.
+      tasks: splitByAssignee(views, shared ? me.id : null).mine.map((v) => ({
         id: v.id,
         title: v.title,
         roomName: v.roomName,
         due: v.due,
         timeMinutes: own.get(v.id) ?? null,
+        pinnedMinutes: v.pinnedDate === v.due ? v.pinnedMinutes : null,
       })),
       routines: routines
         .filter((r) => r.ownerMemberId === null || r.ownerMemberId === me.id)
@@ -58,7 +68,7 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
           taskIds: r.tasks.map((t) => t.id),
         })),
     });
-  }, [me, reminders, routines, views, today]);
+  }, [me, reminders, routines, views, today, shared]);
 
   useEffect(() => {
     if (!plan) return;

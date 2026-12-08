@@ -236,7 +236,12 @@ export function setPostponedUntil(db: Db, taskId: string, until: ISODate | null,
 
 export function postponeTask(db: Db, taskId: string, until: ISODate, now: Date) {
   db.update(tasks)
-    .set({ postponedUntil: until, pinnedDate: null, updatedAt: now.toISOString() })
+    .set({
+      postponedUntil: until,
+      pinnedDate: null,
+      pinnedMinutes: null,
+      updatedAt: now.toISOString(),
+    })
     .where(eq(tasks.id, taskId))
     .run();
 }
@@ -278,6 +283,7 @@ export function completeTask(db: Db, input: CompleteInput): string {
         isJoint: joint,
         prevPostponedUntil: task.postponedUntil,
         prevPinnedDate: task.pinnedDate,
+        prevPinnedMinutes: task.pinnedMinutes,
         prevAssignedMemberId: task.assignedMemberId,
         ...stamp(input.now),
       })
@@ -286,7 +292,7 @@ export function completeTask(db: Db, input: CompleteInput): string {
       tx.insert(completionMembers).values({ completionId: id, memberId }).run();
     }
     tx.update(tasks)
-      .set({ postponedUntil: null, pinnedDate: null, updatedAt: iso })
+      .set({ postponedUntil: null, pinnedDate: null, pinnedMinutes: null, updatedAt: iso })
       .where(eq(tasks.id, task.id))
       .run();
   });
@@ -310,6 +316,7 @@ export function undoCompletion(db: Db, completionId: string, now: Date) {
       .set({
         postponedUntil: c.prevPostponedUntil,
         pinnedDate: c.prevPinnedDate,
+        pinnedMinutes: c.prevPinnedMinutes,
         assignedMemberId: c.prevAssignedMemberId,
         updatedAt: iso,
       })

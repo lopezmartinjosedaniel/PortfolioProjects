@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, max } from 'drizzle-orm';
+import { and, asc, eq, gte, isNull, lte, max } from 'drizzle-orm';
 
 import type { ISODate } from '@/domain/dates';
 
@@ -60,3 +60,31 @@ export const routineTasksQuery = (db: Db) =>
     .innerJoin(tasks, eq(tasks.id, routineTasks.taskId))
     .where(and(isNull(routineTasks.deletedAt), isNull(tasks.deletedAt)))
     .orderBy(asc(routineTasks.routineId), asc(routineTasks.position));
+
+/** Registros hechos entre dos días, con la tarea, la habitación y quién (una fila por persona). */
+export const historyQuery = (db: Db, from: ISODate, to: ISODate) =>
+  db
+    .select({
+      id: completions.id,
+      taskId: completions.taskId,
+      title: tasks.title,
+      roomName: rooms.name,
+      doneOn: completions.doneOn,
+      completedAt: completions.completedAt,
+      minutes: completions.minutes,
+      timed: completions.timed,
+      isJoint: completions.isJoint,
+      memberId: completionMembers.memberId,
+    })
+    .from(completions)
+    .innerJoin(tasks, eq(tasks.id, completions.taskId))
+    .innerJoin(rooms, eq(rooms.id, tasks.roomId))
+    .leftJoin(completionMembers, eq(completionMembers.completionId, completions.id))
+    .where(
+      and(
+        isNull(completions.deletedAt),
+        gte(completions.doneOn, from),
+        lte(completions.doneOn, to),
+      ),
+    )
+    .orderBy(asc(completions.completedAt));

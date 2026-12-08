@@ -58,7 +58,10 @@ export const tasks = sqliteTable('tasks', {
   /** Día en que se creó: si nunca se ha hecho, toca ese día. */
   startDate: text('start_date').notNull(),
   postponedUntil: text('postponed_until'),
+  /** Día fijado a mano en el calendario: manda sobre la frecuencia hasta que se haga. */
   pinnedDate: text('pinned_date'),
+  /** Hora fijada (minutos desde las 00:00); su aviso pasa a esa hora. */
+  pinnedMinutes: integer('pinned_minutes'),
   /** A quién le toca la próxima vez (tareas rotativas o fijas). */
   assignedMemberId: text('assigned_member_id'),
   ...syncColumns,
@@ -81,6 +84,7 @@ export const completions = sqliteTable('completions', {
   /** Aplazamiento que tenía la tarea antes de completarla, para poder deshacer. */
   prevPostponedUntil: text('prev_postponed_until'),
   prevPinnedDate: text('prev_pinned_date'),
+  prevPinnedMinutes: integer('prev_pinned_minutes'),
   prevAssignedMemberId: text('prev_assigned_member_id'),
   ...syncColumns,
 });

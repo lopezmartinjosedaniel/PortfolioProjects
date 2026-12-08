@@ -1,6 +1,6 @@
 # Arquitectura técnica — Hogarín
 
-_Versión 0.4 · diciembre 2026 · implementa la [especificación funcional](especificacion-funcional.md) v0.3._
+_Versión 0.5 · diciembre 2026 · implementa la [especificación funcional](especificacion-funcional.md) v0.3._
 
 ## 1. Decisiones
 
@@ -104,6 +104,16 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - Al completar una tarea que rota, pasa a quien menos **carga** lleva: minutos × factor de intensidad (1 · 1,25 · 1,5) de los últimos 14 días. Las conjuntas cuentan enteras para cada participante. La carga de quien entró hace menos de 14 días se escala a 14 días. Con menos de un 15 % de diferencia se considera empate y le toca a quien la hizo hace más tiempo.
 - Reasignar a mano cambia el responsable hasta la próxima vez que se complete. Deshacer devuelve el responsable anterior (`prev_assigned_member_id`).
 - En **Hoy**, cada persona ve primero lo suyo, lo conjunto y lo aún sin asignar, y debajo «De …» lo de la otra persona.
+
+### Calendario y planificación (fase 4)
+
+- **Historial**: los registros (`completions` + `completion_members`) de un rango de días; cada día muestra un punto por persona que hizo algo sola y uno ámbar si hubo conjuntas.
+- **Previsión**: se calcula en el móvil (`domain/forecast.ts`) suponiendo que cada tarea se hace el día que toca: próxima fecha, y después cada `frequency_days`. Lo vencido sale hoy. La primera vez es del responsable actual; las siguientes son «por rotación» salvo en las fijas y las conjuntas.
+- **Planificar**: fija `pinned_date` y, opcionalmente, `pinned_minutes` (hora) y el responsable. Manda sobre la frecuencia hasta que se hace; ese día el aviso pasa a esa hora. Hacerla la quita y deshacer la devuelve (`prev_pinned_minutes`).
+- **Vista mes**: 5 tonos de un solo verde según los minutos hechos (≤15, ≤30, ≤60, ≤120, >120); los días futuros llevan borde discontinuo y los minutos previstos.
+- **Estadísticas**: minutos y % del reparto (las conjuntas cuentan enteras para cada persona), apartado «Ambos», evolución de 8 semanas, medias por habitación y por tarea, % a tiempo (hecha antes o el día que tocaba) y racha (días seguidos con algo hecho). Aviso de reparto desequilibrado si la carga de 14 días difiere más de un 15 %.
+- **Colores**: verde para quien crea el hogar, después azul, naranja y magenta; el ámbar es solo para «Ambos». Paleta comprobada para daltonismo.
+- **Avisos en pareja**: cada móvil solo avisa de las tareas de su persona, las conjuntas y las aún sin asignar.
 
 ## 7. Avisos (Android)
 

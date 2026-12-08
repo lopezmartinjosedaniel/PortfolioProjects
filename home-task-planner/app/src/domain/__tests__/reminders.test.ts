@@ -118,3 +118,37 @@ describe('planReminders', () => {
     expect(out.map((r) => r.id)).toEqual(Array.from({ length: 10 }, (_, i) => `t:t${i}:${TODAY}`));
   });
 });
+
+describe('tareas planificadas', () => {
+  it('el día fijado avisa a la hora fijada, aunque esté en una rutina', () => {
+    const plan = planReminders({
+      today: '2026-12-08',
+      now: new Date(2026, 11, 8, 7, 0),
+      defaultMinutes: 9 * 60,
+      tasks: [
+        {
+          id: 'horno',
+          title: 'Horno',
+          roomName: 'Cocina',
+          due: '2026-12-09',
+          timeMinutes: null,
+          pinnedMinutes: 18 * 60,
+        },
+      ],
+      routines: [
+        {
+          id: 'r',
+          name: 'Noche',
+          timeMinutes: 21 * 60,
+          daysMask: 127,
+          enabled: true,
+          taskIds: ['horno'],
+        },
+      ],
+      days: 2,
+    });
+    const horno = plan.filter((p) => p.targetId === 'horno');
+    expect(horno).toHaveLength(1);
+    expect(horno[0].at).toEqual(new Date(2026, 11, 9, 18, 0));
+  });
+});

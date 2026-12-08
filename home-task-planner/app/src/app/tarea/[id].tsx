@@ -99,6 +99,21 @@ export default function EditarTarea() {
               {`Próxima: ${formatRelativeDay(view.due, today)}.`}
             </Text>
           )}
+          <Card style={{ gap: spacing.sm }}>
+            <FieldLabel>Calendario</FieldLabel>
+            <Text style={{ fontSize: 14, color: colors.ink }}>
+              {row.pinnedDate
+                ? `Planificada ${formatRelativeDay(row.pinnedDate, today)}${
+                    row.pinnedMinutes !== null ? ` a las ${formatTime(row.pinnedMinutes)}` : ''
+                  }.`
+                : 'Fija un día y una hora para la próxima vez.'}
+            </Text>
+            <Button
+              label={row.pinnedDate ? 'Cambiar planificación' : 'Planificar'}
+              variant="secondary"
+              onPress={() => router.push({ pathname: '/planificar', params: { task: row.id } })}
+            />
+          </Card>
           {me && (
             <ShareCard
               task={row}

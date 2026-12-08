@@ -7,6 +7,7 @@ import type { ISODate } from '@/domain/dates';
 import { db } from './client';
 import {
   doneOnQuery,
+  historyQuery,
   lastDoneQuery,
   remindersQuery,
   roomsQuery,
@@ -17,7 +18,13 @@ import {
 import { getActiveTimer } from './habitsRepo';
 import { households, members } from './schema';
 import { subscribeTimer, timerVersion } from './timerStore';
-import { buildRoomViews, buildRoutineViews, buildTaskViews, type TaskView } from './views';
+import {
+  buildRoomViews,
+  buildRoutineViews,
+  buildTaskViews,
+  groupHistory,
+  type TaskView,
+} from './views';
 
 // useLiveQuery solo acepta el tipo de consulta de expo-sqlite; nuestras consultas son equivalentes.
 type Live = Parameters<typeof useLiveQuery>[0];
@@ -105,4 +112,14 @@ export function useActiveTimer() {
   const version = useSyncExternalStore(subscribeTimer, timerVersion);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` cambia con cada escritura
   return useMemo(() => getActiveTimer(db), [version]);
+}
+
+/** Lo hecho entre dos días (incluidos), con quién lo hizo. */
+export function useHistory(from: ISODate, to: ISODate) {
+  const { data } = useLiveQuery(live(historyQuery(db, from, to)), [from, to]);
+  return useMemo(
+    () =>
+      groupHistory((data ?? []) as unknown as ReturnType<ReturnType<typeof historyQuery>['all']>),
+    [data],
+  );
 }

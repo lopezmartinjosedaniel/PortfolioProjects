@@ -1,5 +1,6 @@
 import type { ISODate } from '@/domain/dates';
 import { dueDate, dueStatus, overdueDays, urgencyOn, type DueStatus } from '@/domain/schedule';
+import type { HistoryRecord } from '@/domain/stats';
 import { maskIncludes } from '@/domain/time';
 import { roomCleanliness } from '@/domain/urgency';
 
@@ -30,6 +31,11 @@ export type TaskView = {
   assignedMemberId: string | null;
   /** Quién la hizo hoy (si se hizo). */
   doneTodayBy: string[];
+  fixedMemberId: string | null;
+  startDate: ISODate;
+  /** Fijada a mano en el calendario (día y, si se eligió, hora). */
+  pinnedDate: ISODate | null;
+  pinnedMinutes: number | null;
 };
 
 type Input = {
@@ -82,6 +88,10 @@ export function buildTaskViews({ tasks, rooms, lastDone, doneToday, today }: Inp
         mode: t.mode as TaskView['mode'],
         assignedMemberId: t.assignedMemberId,
         doneTodayBy: doneBy.get(t.id) ?? [],
+        fixedMemberId: t.fixedMemberId,
+        startDate: t.startDate,
+        pinnedDate: t.pinnedDate,
+        pinnedMinutes: t.pinnedMinutes,
       };
     });
 }
@@ -203,4 +213,17 @@ export function splitByAssignee(views: TaskView[], myId: string | null): SplitLi
     (isMine ? mine : others).push(v);
   }
   return { mine, others };
+}
+
+type HistoryRow = Omit<HistoryRecord, 'memberIds'> & { memberId: string | null };
+
+/** Junta las filas de `historyQuery` (una por persona) en un registro con todas sus personas. */
+export function groupHistory(rows: HistoryRow[]): HistoryRecord[] {
+  const byId = new Map<string, HistoryRecord>();
+  for (const { memberId, ...r } of rows) {
+    const rec = byId.get(r.id) ?? { ...r, memberIds: [] };
+    if (memberId && !rec.memberIds.includes(memberId)) rec.memberIds.push(memberId);
+    byId.set(r.id, rec);
+  }
+  return [...byId.values()];
 }

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { TaskView } from '@/db/views';
 import { frequencyLabel } from '@/domain/schedule';
+import { formatTime } from '@/domain/time';
 
 import { IconButton, ProgressBar, urgencyColor } from './components';
 import { MemberBadge, type Assignee } from './MemberBadge';
@@ -24,7 +25,11 @@ export function taskMeta(task: TaskView): string {
     const days = task.overdueDays === 1 ? 'ayer' : `hace ${task.overdueDays} días`;
     return `Vencida ${days} · ${task.roomName}`;
   }
-  return `${task.roomName} · ${frequencyLabel(task.frequencyDays)} · ~${task.estMinutes} min`;
+  const pinned =
+    task.pinnedDate === task.due && task.pinnedMinutes !== null
+      ? ` · a las ${formatTime(task.pinnedMinutes)}`
+      : '';
+  return `${task.roomName} · ${frequencyLabel(task.frequencyDays)} · ~${task.estMinutes} min${pinned}`;
 }
 
 export function TaskRow({ task, onToggle, onPostpone, onTimer, onOpen, assignee }: Props) {
@@ -49,6 +54,15 @@ export function TaskRow({ task, onToggle, onPostpone, onTimer, onOpen, assignee 
         style={styles.body}
       >
         <Text style={[styles.title, done && styles.titleDone]} numberOfLines={2}>
+          {!done && task.pinnedDate === task.due && (
+            <Ionicons
+              name="pin"
+              size={14}
+              color={colors.primaryDark}
+              accessibilityLabel="Planificada"
+            />
+          )}
+          {!done && task.pinnedDate === task.due ? ' ' : ''}
           {task.title}
         </Text>
         <Text style={[styles.meta, overdue && { color: '#B23A0B' }]}>{taskMeta(task)}</Text>

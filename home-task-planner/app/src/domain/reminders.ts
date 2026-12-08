@@ -9,6 +9,8 @@ export type ReminderTask = {
   due: ISODate;
   /** Hora propia de aviso para esta persona; null = usar la hora por defecto. */
   timeMinutes: DayMinutes | null;
+  /** Hora fijada en el calendario para el día `due`: ese día avisa a esa hora. */
+  pinnedMinutes?: DayMinutes | null;
 };
 
 export type ReminderRoutine = {
@@ -87,8 +89,9 @@ export function planReminders(input: PlanInput): PlannedReminder[] {
     }
 
     for (const t of tasks) {
-      if (covered.has(t.id) || t.due > day) continue;
-      const minutes = t.timeMinutes ?? defaultMinutes;
+      const pinnedToday = day === t.due && t.pinnedMinutes != null;
+      if ((covered.has(t.id) && !pinnedToday) || t.due > day) continue;
+      const minutes = pinnedToday ? t.pinnedMinutes! : (t.timeMinutes ?? defaultMinutes);
       if (minutes === null) continue;
       const at = atTime(day, minutes);
       if (at <= now) continue;

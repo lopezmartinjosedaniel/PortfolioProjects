@@ -26,8 +26,11 @@ import {
   syncConfigured,
 } from './supabase';
 
-/** Colores de las personas; quien crea el hogar tiene el verde (ME_COLOR). */
-export const MEMBER_COLORS = ['#3B5BA9', '#E3A33B', '#8E44AD', '#C2410C'];
+/**
+ * Colores de las personas; quien crea el hogar tiene el verde (ME_COLOR). El ámbar
+ * queda reservado para «Ambos». Orden comprobado para daltonismo (ver ui/theme.ts).
+ */
+export const MEMBER_COLORS = ['#3B5BA9', '#C2410C', '#D946A8'];
 
 export type SyncStatus = {
   configured: boolean;

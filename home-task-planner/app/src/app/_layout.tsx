@@ -48,6 +48,8 @@ export default function RootLayout() {
           options={{ title: 'Editar rutina', presentation: 'modal' }}
         />
         <Stack.Screen name="rutina/recorrer" options={{ title: 'Rutina' }} />
+        <Stack.Screen name="planificar" options={{ title: 'Planificar', presentation: 'modal' }} />
+        <Stack.Screen name="estadisticas" options={{ title: 'Estadísticas' }} />
         <Stack.Screen name="unirse" options={{ title: 'Unirme a un hogar' }} />
         <Stack.Screen
           name="invitar"

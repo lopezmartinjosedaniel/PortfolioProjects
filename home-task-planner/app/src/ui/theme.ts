@@ -14,6 +14,8 @@ export const colors = {
   ana: '#2E7D5B',
   luis: '#3B5BA9',
   both: '#E3A33B',
+  /** Tonos de la vista mes (minutos hechos), de menos a más; un solo tono de verde. */
+  shades: ['#DCEFE5', '#B5DEC9', '#7FC3A2', '#3F9A70', '#1F5A41'],
   urgencyLow: '#3FA37A',
   urgencyMid: '#E3A33B',
   urgencyHigh: '#C2410C',

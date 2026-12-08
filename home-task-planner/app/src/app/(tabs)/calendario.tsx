@@ -1,16 +1,295 @@
-import { ScreenPlaceholder } from '@/ui/ScreenPlaceholder';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { useHistory, useMembers, useRoutineViews, useTaskViews } from '@/db/hooks';
+import {
+  addMonths,
+  daysInMonth,
+  formatMonth,
+  formatWeek,
+  monthOf,
+  weekDays,
+  type ISOMonth,
+} from '@/domain/calendar';
+import { addDays, type ISODate } from '@/domain/dates';
+import { forecastMinutes, forecastTasks, routinesOn } from '@/domain/forecast';
+import { splitMinutes } from '@/domain/stats';
+import { useToday } from '@/lib/useToday';
+import { DayDetail, DaySummary } from '@/ui/calendar/DayDetail';
+import {
+  byDay,
+  dayDots,
+  filterForecast,
+  filterHistory,
+  sumMinutes,
+  toForecastTask,
+  type Filter,
+} from '@/ui/calendar/model';
+import { MonthGrid } from '@/ui/calendar/MonthGrid';
+import { WeekStrip } from '@/ui/calendar/WeekStrip';
+import { Button, Chip, IconButton } from '@/ui/components';
+import { colors, spacing } from '@/ui/theme';
+
+type Mode = 'week' | 'month';
 
 export default function CalendarioScreen() {
+  const today = useToday();
+  const people = useMembers();
+  const shared = people.length > 1;
+  const [mode, setMode] = useState<Mode>('week');
+  const [selected, setSelected] = useState<ISODate>(today);
+  const [month, setMonth] = useState<ISOMonth>(monthOf(today));
+  const [monthDay, setMonthDay] = useState<ISODate | null>(null);
+  const [filter, setFilter] = useState<Filter>({ kind: 'all' });
+
+  const week = weekDays(selected);
+  const monthDays = daysInMonth(month);
+  const from: ISODate = mode === 'week' ? week[0] : monthDays[0];
+  const to: ISODate = mode === 'week' ? week[6] : monthDays[monthDays.length - 1];
+
+  const { views } = useTaskViews(today);
+  const routines = useRoutineViews(today, views);
+  const history = useHistory(from, to);
+
+  // El React Compiler memoiza estos cálculos entre renders.
+  const occ = forecastTasks(views.map(toForecastTask), from, to, today);
+  const doneByDay = byDay(filterHistory(history, filter));
+  const plannedByDay = byDay(filterForecast(occ, filter));
+  const viewMap = new Map(views.map((v) => [v.id, v]));
+
+  const memberIds = people.map((p) => p.id);
+  const doneOn = (d: ISODate) => doneByDay.get(d) ?? [];
+  const plannedOn = (d: ISODate) => plannedByDay.get(d) ?? [];
+  // Con filtro de persona, solo sus rutinas; con «Ambos», ninguna.
+  const routinesFor = (d: ISODate) =>
+    routinesOn(routines, d).filter(
+      (r) => filter.kind === 'all' || (filter.kind === 'member' && r.ownerMemberId === filter.id),
+    );
+
+  const shift = (n: number) => {
+    if (mode === 'week') setSelected(addDays(selected, 7 * n));
+    else {
+      setMonth(addMonths(month, n));
+      setMonthDay(null);
+    }
+  };
+
+  // Resumen del día elegido en la vista mes.
+  const summary = (day: ISODate) => {
+    const done = doneOn(day);
+    const planned = plannedOn(day);
+    const lines: { label: string; value: string; color?: string | 'joint' }[] = [];
+    if (day <= today) {
+      const split = splitMinutes(done, memberIds);
+      if (shared) {
+        for (const p of people) {
+          lines.push({
+            label: p.name,
+            value: `${split.individual.get(p.id) ?? 0} min`,
+            color: p.color,
+          });
+        }
+        lines.push({ label: 'Ambos', value: `${split.joint} min`, color: 'joint' });
+      }
+      lines.push({ label: 'Tareas hechas', value: `${done.length} · ${sumMinutes(done)} min` });
+    }
+    if (day >= today) {
+      const f = forecastMinutes(planned, memberIds);
+      if (shared && day > today) {
+        for (const p of people) {
+          lines.push({
+            label: `${p.name} (previsto)`,
+            value: `${f.perMember.get(p.id) ?? 0} min`,
+            color: p.color,
+          });
+        }
+      }
+      lines.push({
+        label: day === today ? 'Queda hoy' : 'Previsto',
+        value: `${planned.length} · ${f.total} min`,
+      });
+    }
+    return lines;
+  };
+
+  // Totales del mes (vista mes).
+  const monthDone = monthDays.flatMap(doneOn);
+  const monthSplit = splitMinutes(monthDone, memberIds);
+  const monthPlanned = monthDays.filter((d) => d >= today).flatMap(plannedOn);
+
   return (
-    <ScreenPlaceholder
-      title="Calendario"
-      subtitle="Quién hizo qué y qué toca"
-      phase={4}
-      features={[
-        'Vista semana y mes',
-        'Historial por persona y Ambos',
-        'Planificar tareas y rutinas',
-      ]}
-    />
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.header}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.subtitle}>Quién hizo qué y qué toca</Text>
+            <Text accessibilityRole="header" style={styles.title}>
+              Calendario
+            </Text>
+          </View>
+          <IconButton
+            icon="stats-chart-outline"
+            label="Estadísticas"
+            onPress={() => router.push('/estadisticas')}
+          />
+        </View>
+
+        <View style={styles.chips}>
+          <Chip label="Semana" selected={mode === 'week'} onPress={() => setMode('week')} />
+          <Chip
+            label="Mes"
+            selected={mode === 'month'}
+            onPress={() => {
+              setMonth(monthOf(selected));
+              setMonthDay(selected);
+              setMode('month');
+            }}
+          />
+        </View>
+
+        {shared && (
+          <View style={styles.chips}>
+            <Chip
+              label="Todos"
+              selected={filter.kind === 'all'}
+              onPress={() => setFilter({ kind: 'all' })}
+            />
+            {people.map((p) => (
+              <Chip
+                key={p.id}
+                label={p.name}
+                selected={filter.kind === 'member' && filter.id === p.id}
+                onPress={() => setFilter({ kind: 'member', id: p.id })}
+              />
+            ))}
+            <Chip
+              label="Ambos"
+              selected={filter.kind === 'joint'}
+              onPress={() => setFilter({ kind: 'joint' })}
+            />
+          </View>
+        )}
+
+        <View style={styles.nav}>
+          <IconButton icon="chevron-back" label="Anterior" onPress={() => shift(-1)} />
+          <Text style={styles.period}>
+            {mode === 'week' ? formatWeek(selected) : formatMonth(month)}
+          </Text>
+          <IconButton icon="chevron-forward" label="Siguiente" onPress={() => shift(1)} />
+        </View>
+
+        {mode === 'week' ? (
+          <>
+            <WeekStrip
+              days={week}
+              today={today}
+              selected={selected}
+              onSelect={setSelected}
+              info={(d) => ({
+                dots: dayDots(doneOn(d), people),
+                forecastMinutes: sumMinutes(plannedOn(d)),
+              })}
+            />
+            {shared && (
+              <View style={styles.legend}>
+                {people.map((p) => (
+                  <View key={p.id} style={styles.legendItem}>
+                    <View style={[styles.dot, { backgroundColor: p.color }]} />
+                    <Text style={styles.legendText}>{p.name}</Text>
+                  </View>
+                ))}
+                <View style={styles.legendItem}>
+                  <View style={[styles.dot, { backgroundColor: colors.both }]} />
+                  <Text style={styles.legendText}>Ambos</Text>
+                </View>
+              </View>
+            )}
+            {selected !== today && (
+              <Button label="Volver a hoy" variant="secondary" onPress={() => setSelected(today)} />
+            )}
+            <DayDetail
+              day={selected}
+              today={today}
+              done={doneOn(selected)}
+              planned={plannedOn(selected)}
+              routines={routinesFor(selected)}
+              views={viewMap}
+              people={people}
+            />
+          </>
+        ) : (
+          <>
+            <MonthGrid
+              month={month}
+              today={today}
+              selected={monthDay}
+              doneMinutes={(d) => sumMinutes(doneOn(d))}
+              forecastMinutes={(d) => sumMinutes(plannedOn(d))}
+              onSelect={setMonthDay}
+            />
+            {monthDay && monthOf(monthDay) === month && (
+              <DaySummary lines={summary(monthDay)}>
+                <Button
+                  label="Ver el día en la semana"
+                  variant="secondary"
+                  onPress={() => {
+                    setSelected(monthDay);
+                    setMode('week');
+                  }}
+                />
+              </DaySummary>
+            )}
+            <Text style={styles.section}>Totales de {formatMonth(month)}</Text>
+            <DaySummary
+              lines={[
+                {
+                  label: 'Hecho',
+                  value: `${monthDone.length} tareas · ${sumMinutes(monthDone)} min`,
+                },
+                ...(monthPlanned.length > 0
+                  ? [{ label: 'Previsto (desde hoy)', value: `${sumMinutes(monthPlanned)} min` }]
+                  : []),
+                ...(shared
+                  ? [
+                      ...people.map((p) => ({
+                        label: `${p.name} (con conjuntas)`,
+                        value: `${monthSplit.perMember.get(p.id) ?? 0} min · ${Math.round(
+                          (monthSplit.share.get(p.id) ?? 0) * 100,
+                        )} %`,
+                        color: p.color,
+                      })),
+                      { label: 'Ambos', value: `${monthSplit.joint} min`, color: 'joint' as const },
+                    ]
+                  : []),
+              ]}
+            />
+          </>
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.xl, paddingBottom: 60, gap: spacing.lg },
+  header: { flexDirection: 'row', alignItems: 'center' },
+  subtitle: { fontSize: 13, color: colors.textSecondary },
+  title: { fontSize: 30, fontWeight: '700', color: colors.ink, marginTop: 2 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  period: { fontSize: 16, fontWeight: '700', color: colors.ink },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  legendText: { fontSize: 12, color: colors.textSecondary },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  section: {
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    color: colors.textSecondary,
+  },
+});

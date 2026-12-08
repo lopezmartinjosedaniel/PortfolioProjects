@@ -22,6 +22,10 @@ const task: TaskView = {
   mode: 'rotating',
   assignedMemberId: null,
   doneTodayBy: [],
+  fixedMemberId: null,
+  startDate: '2026-12-01',
+  pinnedDate: null,
+  pinnedMinutes: null,
 };
 
 describe('TaskRow', () => {

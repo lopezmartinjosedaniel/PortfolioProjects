@@ -60,6 +60,11 @@ export const MIGRATIONS: string[][] = [
     `INSERT INTO sync_state (id, applying) VALUES (1, 0)`,
     ...SYNCED_TABLES.flatMap(outboxTriggers),
   ],
+  // 4 · Fase 4: hora fijada al planificar en el calendario.
+  [
+    `ALTER TABLE tasks ADD COLUMN pinned_minutes INTEGER CHECK (pinned_minutes BETWEEN 0 AND 1439)`,
+    `ALTER TABLE completions ADD COLUMN prev_pinned_minutes INTEGER`,
+  ],
 ];
 
 export type SqlRunner = {

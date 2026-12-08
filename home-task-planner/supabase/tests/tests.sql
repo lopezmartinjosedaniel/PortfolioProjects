@@ -35,6 +35,13 @@ select pg_temp.check((select count(*) = 2 from public.sync_pull('h1', null) as p
 select pg_temp.check((select (r -> 'row' ->> 'timed')::int = 1 from public.sync_pull('h1', null) as p,
   jsonb_array_elements(p -> 'rows') r where r ->> 'table' = 'completions'), 'los enteros llegan como enteros');
 
+-- Fase 4: planificar una tarea con día y hora.
+select public.sync_push('[
+ {"table":"tasks","row":{"id":"t1","household_id":"h1","room_id":"r1","title":"Fregar","frequency_days":1,"intensity":1,"mode":"rotating","fixed_member_id":null,"est_minutes":10,"start_date":"2026-12-01","postponed_until":null,"pinned_date":"2026-12-10","pinned_minutes":1080,"assigned_member_id":"m-ana","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-02T00:00:00.000Z","deleted_at":null}}
+]');
+select pg_temp.check((select (r -> 'row' ->> 'pinned_minutes')::int = 1080 from public.sync_pull('h1', null) as p,
+  jsonb_array_elements(p -> 'rows') r where r ->> 'table' = 'tasks'), 'la hora planificada se sincroniza');
+
 -- Eva no ve nada ni puede escribir en el hogar de Ana.
 select pg_temp.as_user(:eva);
 do $$ begin

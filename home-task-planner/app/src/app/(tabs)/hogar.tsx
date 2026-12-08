@@ -220,6 +220,11 @@ export default function HogarScreen() {
               )}
             </View>
           ))}
+          <Button
+            label="Ver estadísticas"
+            variant="secondary"
+            onPress={() => router.push('/estadisticas')}
+          />
           <Text style={styles.help}>
             Las tareas que rotan van a quien menos carga lleva (minutos × intensidad, últimos 14
             días). Las conjuntas cuentan enteras para cada uno.

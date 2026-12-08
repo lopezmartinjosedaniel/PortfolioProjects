@@ -10,12 +10,13 @@ App de planificación de tareas del hogar para parejas. Ver la [especificación]
 
 ## Estado
 
-| Fase                | Estado                                                                                               |
-| ------------------- | ---------------------------------------------------------------------------------------------------- |
-| 0 · Base            | Hecha                                                                                                |
-| 1 · Uso en un móvil | Hecha: bienvenida, habitaciones con plantillas, tareas, Hoy con urgencia, hecha / deshacer, aplazar  |
-| 2 · Hábitos         | Hecha: avisos por tarea y hora por defecto, rutinas con modo recorrer, temporizador con notificación |
-| 3 · Pareja          | Hecha: Supabase con usuario anónimo, sync, invitación por QR o enlace, reparto por carga, conjuntas  |
+| Fase                | Estado                                                                                                                            |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 0 · Base            | Hecha                                                                                                                             |
+| 1 · Uso en un móvil | Hecha: bienvenida, habitaciones con plantillas, tareas, Hoy con urgencia, hecha / deshacer, aplazar                               |
+| 2 · Hábitos         | Hecha: avisos por tarea y hora por defecto, rutinas con modo recorrer, temporizador con notificación                              |
+| 3 · Pareja          | Hecha: Supabase con usuario anónimo, sync, invitación por QR o enlace, reparto por carga, conjuntas                               |
+| 4 · Visión          | Hecha: calendario semana y mes (historial, previsión, filtro por persona y «Ambos»), planificar día, hora y persona, estadísticas |
 
 Los datos se guardan en SQLite en el móvil (`hogarin.db`) y, si el APK se compiló con Supabase, se sincronizan con el servidor: desinstalar la app ya no borra el hogar compartido (pero sí la identidad de este móvil hasta que llegue la recuperación, fase 5).
 
@@ -25,7 +26,7 @@ Sin configurar nada, la app funciona sola en un móvil. Para compartir el hogar:
 
 1. Crea un proyecto gratuito en supabase.com.
 2. En _Authentication › Sign In / Providers_, activa **Allow anonymous sign-ins**.
-3. En _SQL Editor_, pega y ejecuta [`../supabase/migrations/20261207000000_hogarin.sql`](../supabase/migrations/20261207000000_hogarin.sql).
+3. En _SQL Editor_, ejecuta **en orden** cada archivo de [`../supabase/migrations/`](../supabase/migrations/) (uno por consulta). Cuando una versión nueva añada un archivo, ejecuta solo ese.
 4. En _Project Settings › API_ copia la **Project URL** y la clave **anon / publishable**.
 5. En GitHub: _Settings › Secrets and variables › Actions › Variables_, crea `SUPABASE_URL` y `SUPABASE_ANON_KEY` con esos valores. La clave anon es pública (va dentro del APK); la seguridad la dan las reglas RLS y las funciones del servidor.
 6. Lanza el workflow _Hogarín · Android_ (o haz un push): el APK nuevo ya sincroniza.
