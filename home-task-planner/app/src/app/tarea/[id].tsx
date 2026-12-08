@@ -16,6 +16,7 @@ import { ensureNotificationPermission } from '@/notifications/setup';
 import { Button, Card, FieldLabel } from '@/ui/components';
 import { MinutesSheet } from '@/ui/MinutesSheet';
 import { pickTime } from '@/ui/pickTime';
+import { RequestCard } from '@/ui/RequestCard';
 import { ShareCard } from '@/ui/ShareCard';
 import { TaskForm } from '@/ui/TaskForm';
 import { colors, spacing } from '@/ui/theme';
@@ -120,6 +121,15 @@ export default function EditarTarea() {
               doneToday={view?.doneTodayId != null}
               meId={me.id}
               onDone={() => router.back()}
+            />
+          )}
+          {me && (
+            <RequestCard
+              task={row}
+              openToAll={row.openToAll === true}
+              doneToday={view?.doneTodayId != null}
+              meId={me.id}
+              today={today}
             />
           )}
           <Card style={{ gap: spacing.sm }}>

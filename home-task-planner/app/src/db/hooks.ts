@@ -17,7 +17,8 @@ import {
 } from './queries';
 import { getActiveTimer } from './habitsRepo';
 import { absencesQuery } from './personalRepo';
-import { householdSettings, households, members, profiles } from './schema';
+import { requestsQuery } from './requests';
+import { householdSettings, households, localSettings, members, profiles } from './schema';
 import { subscribeTimer, timerVersion } from './timerStore';
 import {
   buildRoomViews,
@@ -153,4 +154,20 @@ export function useStrictness() {
   const { data } = useLiveQuery(live(db.select().from(householdSettings)));
   const rows = data as unknown as (typeof householdSettings.$inferSelect)[];
   return (rows?.[0]?.strictness ?? 'normal') as 'relaxed' | 'normal' | 'demanding';
+}
+
+/** Peticiones (todas, las más nuevas primero). */
+export function useRequests() {
+  const { data } = useLiveQuery(live(requestsQuery(db)));
+  return (data ?? []) as unknown as ReturnType<ReturnType<typeof requestsQuery>['all']>;
+}
+
+/** Un ajuste solo de este móvil, en vivo. */
+export function useLocalSetting(key: string) {
+  const { data } = useLiveQuery(
+    live(db.select().from(localSettings).where(eq(localSettings.key, key))),
+    [key],
+  );
+  const rows = data as unknown as (typeof localSettings.$inferSelect)[];
+  return rows?.[0]?.value ?? null;
 }

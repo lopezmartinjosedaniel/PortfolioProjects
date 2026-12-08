@@ -6,38 +6,7 @@ Lo acordado y aún sin terminar, en dos listas: **próximas funcionalidades** (l
 
 Por orden de prioridad.
 
-## F1. Pedir a otra persona que haga una de tus tareas · en curso
-**Historia (HU6.5).** Como persona del hogar, quiero pedir a otra que haga una tarea que me toca, para repartir mejor cuando no puedo, sin cambiar el reparto sin que la otra persona lo sepa.
-
-**Reglas**
-
-- Se pide desde una tarea propia (no conjunta): «Pedir a otra persona».
-- A quién se le pide:
-  - si en el hogar hay **2 personas**, a la otra;
-  - si hay **más de 2**, a la que tenga **menor carga restante** (los minutos de lo que ya tiene asignado y pendiente). En empate, a la que lleve menos carga en los últimos 14 días.
-- Quien la recibe ve la petición (en Hoy y con un aviso) y puede **aceptar** o **rechazar**.
-  - **Acepta**: la tarea pasa a ser suya, como una reasignación a mano: le toca hasta que se complete y después vuelve a la rotación normal.
-  - **Rechaza**: la tarea queda **pendiente del hogar** (sin responsable): la ve todo el mundo en Hoy, y la hace quien pueda.
-- Mientras la petición espera, la tarea sigue siendo de quien la pidió. Así no se queda sin hacer si nadie responde.
-- Quien pidió puede **cancelar** la petición mientras espera.
-- Una tarea solo tiene una petición abierta a la vez.
-
-**Criterios de aceptación**
-
-- Con 2 personas, la petición va siempre a la otra; con 3 o más, a la de menor carga restante, y la pantalla dice a quién se va a pedir antes de enviarla.
-- La petición llega al otro móvil (sincronización y aviso) y se puede aceptar o rechazar desde Hoy.
-- Al aceptar, la tarea aparece como suya en los dos móviles; al rechazar, aparece sin responsable («pendiente del hogar») en los dos.
-- Si la tarea se completa antes de que se responda, la petición se cierra sola.
-- Deshacer o cancelar deja la tarea como estaba antes de pedirla.
-
-**Decisiones**
-
-- Si nadie responde en un plazo (p. ej. 24 h), ¿la petición caduca y la tarea sigue siendo de quien la pidió, o pasa a pendiente del hogar?
-- ~~¿Caduca?~~ Sí: a las 24 h sin respuesta caduca y la tarea pasa a pendiente del hogar.
-- ~~¿Estadísticas?~~ Sí: pedidas, aceptadas, rechazadas y caducadas por persona.
-- Además: un área de **peticiones y avisos** con un indicador cuando hay algo nuevo.
-
-**Técnico (borrador).** Tabla sincronizada `task_requests` (`task_id`, `from_member_id`, `to_member_id`, `status`: open · accepted · declined · cancelled, `responded_at`). En el servidor, la tabla nueva entra en `synced_tables()` con su migración. La carga restante sale de `domain/forecast.ts` o de las tareas pendientes asignadas.
+F1 (pedir a otra persona que haga una tarea) está hecha desde la versión 0.8.0: ver HU6.5 en la especificación.
 
 ## F2. Resumen semanal
 

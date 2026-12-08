@@ -97,6 +97,13 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - La carga cuenta **entera para cada participante** (si limpian juntos 40 min, cada uno suma 40 min).
 - Una ocurrencia individual puede convertirse en conjunta al completarla («La hicimos juntos»).
 
+**HU6.5** Como persona del hogar, quiero pedir a otra que haga una tarea que me toca, para repartir mejor cuando no puedo, sin cambiar el reparto sin que la otra persona lo sepa.
+- Desde una tarea propia y no conjunta: «Pedir a …». Con 2 personas va a la otra; con más, a la de **menor carga restante** (en empate, menos carga en 14 días). La pantalla dice a quién antes de enviarla.
+- Quien la recibe la ve en **Peticiones y avisos** (campana en Hoy con contador, insignia en la pestaña y notificación) y en la tarea, y puede **aceptar** (pasa a ser suya hasta que se complete) o decir **«No puedo»**.
+- Si rechaza o no responde en **24 h**, la tarea queda **pendiente del hogar**: sin responsable, la ve todo el mundo y la hace quien pueda («Me la quedo»).
+- Mientras espera sigue siendo de quien la pidió, que puede retirarla. Una tarea solo tiene una petición abierta; si se completa antes, la petición se cierra.
+- Estadísticas: cuántas ha pedido cada persona y, de las que le pidieron, cuántas aceptó, rechazó o dejó caducar.
+
 ### M7 · Temporizador
 **HU7.1** Como persona, quiero cronometrar una tarea para saber cuánto me lleva.
 - El temporizador está disponible en **todas las tareas y siempre es opcional**: la app no lo propone ni lo exige.

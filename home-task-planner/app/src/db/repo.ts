@@ -7,6 +7,7 @@ import type { ISODate } from '@/domain/dates';
 import { newId } from '@/lib/id';
 
 import { completionMembers, completions, households, members, rooms, tasks } from './schema';
+import { closeRequestsForTask } from './requests';
 import { assignPending, jointParticipants, reassignTask } from './sharing';
 import type { Db } from './types';
 
@@ -234,6 +235,7 @@ export function refreshEstimate(db: Db, taskId: string) {
 export function deleteTask(db: Db, taskId: string, now: Date) {
   const iso = now.toISOString();
   db.update(tasks).set({ deletedAt: iso, updatedAt: iso }).where(eq(tasks.id, taskId)).run();
+  closeRequestsForTask(db, taskId, now);
 }
 
 /** Restaura (o quita, con null) el aplazamiento de una tarea. Lo usa «Deshacer». */
@@ -307,6 +309,8 @@ export function completeTask(db: Db, input: CompleteInput): string {
       .run();
   });
   if (input.minutes !== undefined) refreshEstimate(db, task.id);
+  // Hecha: una petición que esperaba respuesta ya no hace falta.
+  closeRequestsForTask(db, task.id, input.now);
   // La próxima vez le toca a quien corresponda por carga (espec. M6).
   reassignTask(db, task.id, input.today, input.now);
   return id;

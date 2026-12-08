@@ -5,6 +5,7 @@ import { colors } from '@/ui/theme';
 
 export const CHANNEL_REMINDERS = 'avisos';
 export const CHANNEL_TIMER = 'temporizador';
+export const CHANNEL_REQUESTS = 'peticiones';
 
 export const CATEGORY_TASK = 'tarea';
 export const CATEGORY_ROUTINE = 'rutina';
@@ -33,7 +34,8 @@ export const TIMER_NOTIFICATION_ID = 'temporizador-en-marcha';
 export type NotificationData =
   | { kind: 'task'; taskId: string }
   | { kind: 'routine'; routineId: string }
-  | { kind: 'timer'; stamp?: string };
+  | { kind: 'timer'; stamp?: string }
+  | { kind: 'requests' };
 
 let ready: Promise<void> | null = null;
 
@@ -55,6 +57,11 @@ export function setupNotifications(): Promise<void> {
     });
     await Notifications.setNotificationChannelAsync(CHANNEL_REMINDERS, {
       name: 'Avisos de tareas y rutinas',
+      importance: AndroidImportance.HIGH,
+      lightColor: colors.primary,
+    });
+    await Notifications.setNotificationChannelAsync(CHANNEL_REQUESTS, {
+      name: 'Peticiones entre la casa',
       importance: AndroidImportance.HIGH,
       lightColor: colors.primary,
     });

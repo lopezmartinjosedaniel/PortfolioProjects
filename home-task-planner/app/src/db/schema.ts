@@ -1,5 +1,7 @@
 import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
+import type { RequestStatus } from '@/domain/requests';
+
 /** Columnas comunes para la sincronización (arquitectura §4). */
 const syncColumns = {
   createdAt: text('created_at').notNull(),
@@ -62,6 +64,8 @@ export const tasks = sqliteTable('tasks', {
   pinnedDate: text('pinned_date'),
   /** Hora fijada (minutos desde las 00:00); su aviso pasa a esa hora. */
   pinnedMinutes: integer('pinned_minutes'),
+  /** Pendiente del hogar: sin responsable a propósito (petición rechazada o caducada). */
+  openToAll: integer('open_to_all', { mode: 'boolean' }).default(false),
   /** A quién le toca la próxima vez (tareas rotativas o fijas). */
   assignedMemberId: text('assigned_member_id'),
   ...syncColumns,
@@ -222,6 +226,23 @@ export const householdSettings = sqliteTable('household_settings', {
   ...syncColumns,
 });
 
+/** Petición de hacer una tarea a otra persona (espec. HU6.5). */
+export const taskRequests = sqliteTable('task_requests', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  taskId: text('task_id')
+    .notNull()
+    .references(() => tasks.id),
+  fromMemberId: text('from_member_id').notNull(),
+  toMemberId: text('to_member_id').notNull(),
+  status: text('status').$type<RequestStatus>().notNull().default('open'),
+  expiresAt: text('expires_at').notNull(),
+  respondedAt: text('responded_at'),
+  ...syncColumns,
+});
+
 /** Ajustes solo de este móvil. */
 export const localSettings = sqliteTable('local_settings', {
   key: text('key').primaryKey(),
@@ -229,6 +250,7 @@ export const localSettings = sqliteTable('local_settings', {
 });
 
 export const schema = {
+  taskRequests,
   households,
   members,
   rooms,

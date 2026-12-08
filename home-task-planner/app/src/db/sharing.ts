@@ -127,11 +127,23 @@ function computeAssignee(
   return pickAssignee(activeIds, loads, lastDoneBy(db, task.id), preferencesFor(db, task.title));
 }
 
-function setAssigned(db: Db, taskId: string, memberId: string | null, now: Date) {
+/** Cambia el responsable; con uno nuevo, la tarea deja de estar pendiente del hogar. */
+function setAssigned(
+  db: Db,
+  taskId: string,
+  memberId: string | null,
+  now: Date,
+  openToAll = false,
+) {
   db.update(tasks)
-    .set({ assignedMemberId: memberId, updatedAt: now.toISOString() })
+    .set({ assignedMemberId: memberId, openToAll, updatedAt: now.toISOString() })
     .where(eq(tasks.id, taskId))
     .run();
+}
+
+/** Deja la tarea sin responsable, para quien pueda (petición rechazada o caducada). */
+export function openToHousehold(db: Db, taskId: string, now: Date) {
+  setAssigned(db, taskId, null, now, true);
 }
 
 /** Vuelve a asignar una tarea (tras completarla o cambiar su modo). */
@@ -141,7 +153,7 @@ export function reassignTask(db: Db, taskId: string, today: ISODate, now: Date) 
   const activeIds = availableMembers(db, today).map((m) => m.id);
   if (activeIds.length === 0) return;
   const next = computeAssignee(db, task, activeIds, currentLoads(db, today));
-  if (next !== task.assignedMemberId) setAssigned(db, taskId, next, now);
+  if (next !== task.assignedMemberId || task.openToAll) setAssigned(db, taskId, next, now);
 }
 
 /**
@@ -156,6 +168,8 @@ export function assignPending(db: Db, today: ISODate, now: Date): number {
   let changed = 0;
   const rows = db.select().from(tasks).where(isNull(tasks.deletedAt)).all();
   for (const task of rows) {
+    // Pendiente del hogar: se queda sin responsable hasta que alguien la haga o se la quede.
+    if (task.openToAll && task.mode !== 'joint') continue;
     const valid =
       task.mode === 'joint'
         ? task.assignedMemberId === null

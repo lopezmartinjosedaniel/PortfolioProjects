@@ -3,6 +3,7 @@ import { Redirect, Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 
 import { useHousehold } from '@/db/hooks';
+import { useInbox } from '@/lib/useInbox';
 import { colors } from '@/ui/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -17,6 +18,7 @@ const tabs: { name: string; title: string; icon: IconName }[] = [
 
 export default function TabsLayout() {
   const { household, loaded } = useHousehold();
+  const { unseen } = useInbox();
   if (!loaded) return null;
   if (!household) return <Redirect href="/bienvenida" />;
 
@@ -36,6 +38,8 @@ export default function TabsLayout() {
           name={name}
           options={{
             title,
+            tabBarBadge: name === 'index' && unseen > 0 ? unseen : undefined,
+            tabBarBadgeStyle: { backgroundColor: colors.primary, fontSize: 11 },
             tabBarIcon: ({ color, size }) => (
               <Ionicons
                 name={icon}

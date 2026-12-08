@@ -118,6 +118,10 @@ function handleResponse(response: Notifications.NotificationResponse) {
     warn('no se pudo cerrar la notificación'),
   );
   if (!data) return;
+  if (data.kind === 'requests') {
+    router.navigate('/peticiones');
+    return;
+  }
   if (data.kind === 'routine') {
     router.navigate({ pathname: '/rutina/recorrer', params: { id: data.routineId } });
     return;

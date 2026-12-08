@@ -17,6 +17,8 @@ type Props = {
   onOpen?: () => void;
   /** Quién la tiene (solo se muestra si el hogar es compartido). */
   assignee?: Assignee | null;
+  /** Línea extra (p. ej. «Se la has pedido a Luis»). */
+  note?: string | null;
 };
 
 export function taskMeta(task: TaskView): string {
@@ -32,7 +34,7 @@ export function taskMeta(task: TaskView): string {
   return `${task.roomName} · ${frequencyLabel(task.frequencyDays)} · ~${task.estMinutes} min${pinned}`;
 }
 
-export function TaskRow({ task, onToggle, onPostpone, onTimer, onOpen, assignee }: Props) {
+export function TaskRow({ task, onToggle, onPostpone, onTimer, onOpen, assignee, note }: Props) {
   const done = task.doneTodayId !== null;
   const overdue = !done && task.status === 'overdue';
   return (
@@ -66,6 +68,7 @@ export function TaskRow({ task, onToggle, onPostpone, onTimer, onOpen, assignee 
           {task.title}
         </Text>
         <Text style={[styles.meta, overdue && { color: '#B23A0B' }]}>{taskMeta(task)}</Text>
+        {note && !done && <Text style={styles.note}>{note}</Text>}
         {!done && (
           <ProgressBar
             value={task.urgency}
@@ -115,4 +118,5 @@ const styles = StyleSheet.create({
   title: { fontSize: 15, fontWeight: '600', color: colors.ink },
   titleDone: { color: colors.textSecondary, textDecorationLine: 'line-through' },
   meta: { fontSize: 12, color: colors.textSecondary },
+  note: { fontSize: 12, fontWeight: '600', color: colors.primaryDark },
 });

@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 import { db } from '@/db/client';
 import { getHousehold, getMe } from '@/db/repo';
 import { members } from '@/db/schema';
+import { expireRequests } from '@/db/requests';
 import { assignPending } from '@/db/sharing';
 import { toISODate } from '@/domain/dates';
 
@@ -118,7 +119,9 @@ async function runOnce() {
     await registerRecoveryCode();
     // Lo bajado puede traer tareas o personas nuevas: se asignan y se suben.
     const now = new Date();
-    if (assignPending(db, toISODate(now), now) > 0) {
+    // Peticiones sin respuesta en 24 h: la tarea queda pendiente del hogar.
+    const expired = expireRequests(db, now);
+    if (assignPending(db, toISODate(now), now) + expired > 0) {
       await syncOnce(db, supabaseTransport, userId);
     }
     const saved = getSyncState(db);

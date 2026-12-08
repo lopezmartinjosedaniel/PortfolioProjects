@@ -69,7 +69,8 @@ Mismas tablas en SQLite y en Postgres. Columnas comunes en todas: `id uuid` (gen
 | `member_recovery` (solo servidor) | `member_id`, hash del código de recuperación; `recovery_attempts` para el límite de intentos |
 | `local_settings` (solo móvil) | ajustes de este móvil (copia diaria: carpeta, archivo, última copia). No se sincroniza. |
 | `rooms` | nombre, tipo, orden |
-| `tasks` | `room_id`, título, `frequency_days`, `intensity` (1–3), `mode` (rotating · fixed · joint), `fixed_member_id`, `est_minutes` |
+| `tasks` | `room_id`, título, `frequency_days`, `intensity` (1–3), `mode` (rotating · fixed · joint), `fixed_member_id`, `est_minutes`, `open_to_all` (pendiente del hogar: sin responsable a propósito) |
+| `task_requests` | `task_id`, `from_member_id`, `to_member_id`, `status` (open · accepted · declined · expired · cancelled · closed), `expires_at`, `responded_at` |
 | `task_reminders` | `task_id`, `member_id`, `time_minutes` (una hora por tarea y persona) |
 | `routines` | nombre, `time_minutes` (null = sin aviso), `days_mask` (lunes = bit 0), `owner_member_id` (null = hogar), `enabled` |
 | `routine_tasks` | `routine_id`, `task_id`, `position` |
@@ -127,6 +128,16 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - **Vacaciones del hogar**: la urgencia se congela (los días de vacaciones no cuentan; lo que tocaría durante ellas pasa al día siguiente de volver), el calendario no prevé nada y no hay avisos.
 - **Ausencia de una persona**: no se le asigna nada esos días (lo suyo, también lo fijo, va a quien está), no recibe avisos y su carga se compara solo con los días que estuvo. Las conjuntas hechas en su ausencia cuentan solo para quien estaba.
 - **Calendario y Hoy**: los días de vacaciones o ausencia llevan una franja gris (neutra, distinta de los colores de las personas); Hoy muestra un aviso mientras duran.
+
+### Peticiones (HU6.5)
+
+- **Pedir** (`db/requests.ts`): solo una tarea propia y no conjunta, con una petición abierta como mucho. Va a la otra persona si hay dos; con más, a quien tenga menos **carga restante** (minutos de lo que tiene asignado y vence en los próximos 7 días; en empate, menos carga en 14 días) (`domain/requests.ts`).
+- Mientras espera, la tarea sigue siendo de quien la pidió. **Aceptar** la asigna a quien la recibe, como una reasignación a mano. **Rechazar** o **caducar** (24 h sin respuesta) la deja **pendiente del hogar**: `assigned_member_id` null y `open_to_all`, que el reparto automático respeta; la ve todo el mundo y «Me la quedo» la asigna. Al completarse vuelve a la rotación normal.
+- Completar o borrar la tarea cierra la petición abierta (`closed`). Retirarla la cancela.
+- **Caducidad perezosa**: no hay servidor que vigile el plazo; cualquier móvil caduca las vencidas al sincronizar y al volver a la app. Las dos escrituras son iguales, así que no importa cuál gane.
+- **Peticiones y avisos** (`app/peticiones.tsx`, `domain/inbox.ts`): lo que te piden, lo que has pedido, las respuestas de los últimos 14 días y los pendientes del hogar. La campana de Hoy y la pestaña Hoy cuentan lo que espera respuesta y las respuestas no vistas (`local_settings` guarda cuándo se miró).
+- **Notificaciones** (`notifications/RequestsBridge.tsx`, canal «Peticiones»): al llegar una petición o una respuesta con la sincronización. Sin servidor de notificaciones push, llegan cuando la app sincroniza (abierta o al volver a ella), no con el móvil sin usar. Lo que ya estaba al instalar no suena.
+- Estadísticas: pedidas por persona y, de lo que le pidieron, aceptadas, rechazadas y caducadas (`requestStats`).
 
 ## 7. Avisos (Android)
 

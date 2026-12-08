@@ -4,6 +4,7 @@ import { parseISODate, type ISODate } from '@/domain/dates';
 import { newId } from '@/lib/id';
 
 import { refreshEstimate, undoCompletion } from './repo';
+import { closeRequestsForTask } from './requests';
 import { completionMembers, completions, tasks } from './schema';
 import { reassignTask } from './sharing';
 import type { Db } from './types';
@@ -127,7 +128,10 @@ export function logCompletion(db: Db, input: LogInput): string {
     }
   });
   if (input.minutes !== undefined) refreshEstimate(db, taskId);
-  if (newest) reassignTask(db, taskId, today, now);
+  if (newest) {
+    closeRequestsForTask(db, taskId, now);
+    reassignTask(db, taskId, today, now);
+  }
   return id;
 }
 

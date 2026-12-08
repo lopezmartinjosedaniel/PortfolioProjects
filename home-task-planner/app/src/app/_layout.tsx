@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { BackupBridge } from '@/backup/BackupBridge';
 import '@/db/client';
 import { NotificationBridge } from '@/notifications/NotificationBridge';
+import { RequestsBridge } from '@/notifications/RequestsBridge';
 import { SyncBridge } from '@/sync/SyncBridge';
 import { WidgetBridge } from '@/widget/WidgetBridge';
 import { colors } from '@/ui/theme';
@@ -13,6 +14,7 @@ export default function RootLayout() {
     <>
       <StatusBar style="dark" />
       <NotificationBridge />
+      <RequestsBridge />
       <SyncBridge />
       <BackupBridge />
       <WidgetBridge />
@@ -64,6 +66,7 @@ export default function RootLayout() {
         <Stack.Screen name="ausencias" options={{ title: 'Ausencias y vacaciones' }} />
         <Stack.Screen name="recuperar" options={{ title: 'Recuperar mi hogar' }} />
         <Stack.Screen name="copia" options={{ title: 'Copia de seguridad' }} />
+        <Stack.Screen name="peticiones" options={{ title: 'Peticiones y avisos' }} />
         <Stack.Screen
           name="registro"
           options={{ title: 'Corregir el día', presentation: 'modal' }}

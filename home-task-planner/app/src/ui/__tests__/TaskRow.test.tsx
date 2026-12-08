@@ -26,6 +26,7 @@ const task: TaskView = {
   startDate: '2026-12-01',
   pinnedDate: null,
   pinnedMinutes: null,
+  openToAll: false,
 };
 
 describe('TaskRow', () => {

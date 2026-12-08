@@ -20,6 +20,7 @@ App de planificación de tareas del hogar para parejas. Ver la [especificación]
 | 5 · Personalización | Hecha: formulario de rutina y preferencias con sugerencias, ausencias y vacaciones, código de recuperación, copia cifrada                     |
 | Mejoras             | Widget «Hoy» en la pantalla de inicio con «Hecha» en un toque; arreglos de previsión, sugerencias y restauración                              |
 | Mejoras 0.7         | Errores explicados en español con qué hacer; corregir días pasados desde el calendario (borrar, cambiar quién o minutos, apuntar lo olvidado) |
+| Mejoras 0.8         | Pedir a otra persona que haga una tarea (aceptar, rechazar o caducar en 24 h y queda pendiente del hogar); peticiones y avisos con indicador  |
 
 Los datos se guardan en SQLite en el móvil (`hogarin.db`) y, si el APK se compiló con Supabase, se sincronizan con el servidor: desinstalar la app no borra el hogar compartido, y con el **código de recuperación** (Hogar › Seguridad) se recupera en otro móvil desde «Recuperar mi hogar» en la bienvenida. Sin servidor, la **copia de seguridad cifrada** (Hogar › Copia de seguridad) guarda el hogar en un archivo.
 

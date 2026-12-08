@@ -5,12 +5,13 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
-import { useAbsences, useMe, useMembers, useTaskViews } from '@/db/hooks';
+import { useAbsences, useMe, useMembers, useRequests, useTaskViews } from '@/db/hooks';
 import { covers, onVacation } from '@/domain/absences';
 import { completeTask, postponeTask, setPostponedUntil, undoCompletion } from '@/db/repo';
 import { splitByAssignee, todayLists, type TaskView } from '@/db/views';
 import { formatLongDate, formatRelativeDay, type ISODate } from '@/domain/dates';
 import { beginTimer } from '@/lib/timerActions';
+import { useInbox } from '@/lib/useInbox';
 import { useToday } from '@/lib/useToday';
 import { Card, EmptyState, ProgressBar, SectionTitle } from '@/ui/components';
 import type { Assignee } from '@/ui/MemberBadge';
@@ -47,8 +48,19 @@ export default function HoyScreen() {
   const assigneeOf = (t: TaskView): Assignee | null => {
     if (!shared) return null;
     if (t.mode === 'joint') return 'joint';
+    if (t.openToAll) return 'household';
     const p = people.find((m) => m.id === t.assignedMemberId);
     return p ? { name: p.name, color: p.color } : null;
+  };
+  const { unseen } = useInbox();
+  const openRequests = useRequests().filter((r) => r.status === 'open');
+  const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? 'Alguien';
+  const noteOf = (t: TaskView): string | null => {
+    const r = openRequests.find((q) => q.taskId === t.id);
+    if (!r || !me) return t.openToAll ? 'Pendiente del hogar: la hace quien pueda' : null;
+    if (r.fromMemberId === me.id) return `Se la has pedido a ${nameOf(r.toMemberId)}`;
+    if (r.toMemberId === me.id) return `${nameOf(r.fromMemberId)} te la pide`;
+    return null;
   };
   const [postponing, setPostponing] = useState<TaskView | null>(null);
   const [undo, setUndo] = useState<Undo | null>(null);
@@ -104,17 +116,42 @@ export default function HoyScreen() {
       onTimer={me ? () => beginTimer(t.id, me.id) : undefined}
       onOpen={() => open(t)}
       assignee={assigneeOf(t)}
+      note={noteOf(t)}
     />
   );
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View>
-          <Text style={styles.date}>{formatLongDate(today)}</Text>
-          <Text accessibilityRole="header" style={styles.title}>
-            Hoy
-          </Text>
+        <View style={styles.header}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.date}>{formatLongDate(today)}</Text>
+            <Text accessibilityRole="header" style={styles.title}>
+              Hoy
+            </Text>
+          </View>
+          {shared && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                unseen > 0 ? `Peticiones y avisos: ${unseen} sin ver` : 'Peticiones y avisos'
+              }
+              onPress={() => router.push('/peticiones')}
+              style={styles.bell}
+              hitSlop={8}
+            >
+              <Ionicons
+                name={unseen > 0 ? 'notifications' : 'notifications-outline'}
+                size={26}
+                color={colors.ink}
+              />
+              {unseen > 0 && (
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{unseen > 9 ? '9+' : unseen}</Text>
+                </View>
+              )}
+            </Pressable>
+          )}
         </View>
 
         <TimerBanner views={views} />
@@ -220,6 +257,23 @@ export default function HoyScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.xl, paddingBottom: 120, gap: spacing.lg },
+  header: { flexDirection: 'row', alignItems: 'center' },
+  bell: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  badge: {
+    position: 'absolute',
+    top: 4,
+    right: 2,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 4,
+    borderRadius: 10,
+    backgroundColor: colors.primary,
+    borderWidth: 2,
+    borderColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: { fontSize: 11, fontWeight: '700', color: colors.surface },
   date: { fontSize: 13, color: colors.textSecondary },
   title: { fontSize: 30, fontWeight: '700', color: colors.ink, marginTop: 2 },
   progressText: { flexDirection: 'row', justifyContent: 'space-between' },

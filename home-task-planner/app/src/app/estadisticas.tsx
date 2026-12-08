@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
-import { useHistory, useMembers, useTaskViews } from '@/db/hooks';
+import { useHistory, useMembers, useRequests, useTaskViews } from '@/db/hooks';
 import { currentLoads } from '@/db/sharing';
 import { addDays, parseISODate } from '@/domain/dates';
 import {
@@ -16,6 +16,7 @@ import {
   weeklyEvolution,
   type WeekBucket,
 } from '@/domain/stats';
+import { requestStats } from '@/domain/requests';
 import { useToday } from '@/lib/useToday';
 import { Card, Chip, FieldLabel, SectionTitle } from '@/ui/components';
 import { StackedBar } from '@/ui/StackedBar';
@@ -30,6 +31,14 @@ export default function Estadisticas() {
   const today = useToday();
   const people = useMembers();
   const shared = people.length > 1;
+  const requests = useRequests();
+  const asked = requestStats(
+    requests,
+    people.map((p) => p.id),
+  );
+  const anyRequest = [...asked.values()].some(
+    (r) => r.sent + r.accepted + r.declined + r.expired > 0,
+  );
   const memberIds = people.map((p) => p.id);
   const { views } = useTaskViews(today);
   // Todo el historial: la puntualidad necesita la vez anterior de cada tarea.
@@ -136,6 +145,36 @@ export default function Estadisticas() {
                 {joint.top.map((t) => (
                   <LegendRow key={t.title} label={t.title} value={`${t.count} ×`} />
                 ))}
+              </>
+            )}
+          </Card>
+
+          <SectionTitle>Peticiones</SectionTitle>
+          <Card style={{ gap: spacing.sm }}>
+            {!anyRequest ? (
+              <Text style={styles.help}>
+                Aún no se ha pedido ninguna tarea. Desde una tarea tuya puedes pedírsela a otra
+                persona; si no puede, queda pendiente del hogar.
+              </Text>
+            ) : (
+              <>
+                {people.map((p) => {
+                  const r = asked.get(p.id)!;
+                  const answered = r.accepted + r.declined + r.expired;
+                  return (
+                    <LegendRow
+                      key={p.id}
+                      color={p.color}
+                      label={p.name}
+                      value={`${r.accepted} de ${answered}`}
+                      hint={`Ha pedido ${r.sent}. De lo que le pidieron: aceptó ${r.accepted}, no pudo ${r.declined}, sin responder ${r.expired}.`}
+                    />
+                  );
+                })}
+                <Text style={styles.help}>
+                  Desde el principio. No cuentan las retiradas ni las que se hicieron antes de
+                  responder.
+                </Text>
               </>
             )}
           </Card>

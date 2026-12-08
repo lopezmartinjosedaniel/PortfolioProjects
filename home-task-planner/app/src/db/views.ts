@@ -37,6 +37,8 @@ export type TaskView = {
   /** Fijada a mano en el calendario (día y, si se eligió, hora). */
   pinnedDate: ISODate | null;
   pinnedMinutes: number | null;
+  /** Pendiente del hogar: sin responsable tras una petición rechazada o caducada. */
+  openToAll: boolean;
 };
 
 type Input = {
@@ -104,6 +106,7 @@ export function buildTaskViews({
         startDate: t.startDate,
         pinnedDate: t.pinnedDate,
         pinnedMinutes: t.pinnedMinutes,
+        openToAll: t.openToAll === true,
       };
     });
 }

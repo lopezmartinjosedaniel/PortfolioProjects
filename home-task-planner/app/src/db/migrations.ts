@@ -19,6 +19,7 @@ export const SYNCED_TABLES: { name: string; pk: string[] }[] = [
   { name: 'absences', pk: ['id'] },
   { name: 'profiles', pk: ['id'] },
   { name: 'household_settings', pk: ['id'] },
+  { name: 'task_requests', pk: ['id'] },
 ];
 
 function outboxTriggers({ name, pk }: { name: string; pk: string[] }): string[] {
@@ -79,6 +80,14 @@ export const MIGRATIONS: string[][] = [
     ...['absences', 'profiles', 'household_settings'].flatMap((name) =>
       outboxTriggers({ name, pk: ['id'] }),
     ),
+  ],
+  // 6 · Peticiones: pedir a otra persona que haga una tarea; «pendiente del hogar».
+  [
+    // 1 = sin responsable a propósito (petición rechazada o caducada): no se reasigna sola.
+    `ALTER TABLE tasks ADD COLUMN open_to_all INTEGER DEFAULT 0`,
+    `CREATE TABLE task_requests (id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL REFERENCES households(id), task_id TEXT NOT NULL REFERENCES tasks(id), from_member_id TEXT NOT NULL, to_member_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', expires_at TEXT NOT NULL, responded_at TEXT, ${sync})`,
+    `CREATE INDEX idx_task_requests_task ON task_requests(task_id, status)`,
+    ...outboxTriggers({ name: 'task_requests', pk: ['id'] }),
   ],
 ];
 

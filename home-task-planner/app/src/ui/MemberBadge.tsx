@@ -2,10 +2,21 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { colors } from './theme';
 
-export type Assignee = { name: string; color: string } | 'joint';
+/** Una persona, «Ambos» (conjunta) o «Hogar» (pendiente del hogar, para quien pueda). */
+export type Assignee = { name: string; color: string } | 'joint' | 'household';
 
 /** Inicial de una persona en un círculo de su color, o «Ambos» en las conjuntas. */
 export function MemberBadge({ who, size = 26 }: { who: Assignee; size?: number }) {
+  if (who === 'household') {
+    return (
+      <View
+        accessibilityLabel="Pendiente del hogar, para quien pueda"
+        style={[styles.pill, styles.household, { height: size }]}
+      >
+        <Text style={styles.pillText}>Hogar</Text>
+      </View>
+    );
+  }
   if (who === 'joint') {
     return (
       <View accessibilityLabel="Juntos" style={[styles.pill, { height: size }]}>
@@ -31,6 +42,7 @@ export function MemberBadge({ who, size = 26 }: { who: Assignee; size?: number }
 const styles = StyleSheet.create({
   circle: { alignItems: 'center', justifyContent: 'center' },
   initial: { color: colors.surface, fontWeight: '700' },
+  household: { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.inkMuted },
   pill: {
     paddingHorizontal: 8,
     borderRadius: 999,

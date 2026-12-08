@@ -115,6 +115,30 @@ select pg_temp.check((select sort_order = 1796654258973 from public.rooms where 
   'una habitación con orden grande se sube');
 select pg_temp.as_user(:ana);
 
+-- Peticiones: Ana pide a Luis que friegue; Luis la ve, la rechaza y queda pendiente del hogar.
+select public.sync_push('[{"table":"task_requests","row":{"id":"q1","household_id":"h1","task_id":"t1","from_member_id":"m-ana","to_member_id":"m-luis","status":"open","expires_at":"2026-12-09T10:00:00.000Z","responded_at":null,"created_at":"2026-12-08T10:00:00.000Z","updated_at":"2026-12-08T10:00:00.000Z"}}]');
+select pg_temp.as_user(:luis);
+select pg_temp.check((select r -> 'row' ->> 'to_member_id' = 'm-luis' from public.sync_pull('h1', null) as p,
+  jsonb_array_elements(p -> 'rows') r where r ->> 'table' = 'task_requests'), 'Luis ve lo que le piden');
+select public.sync_push('[
+ {"table":"task_requests","row":{"id":"q1","household_id":"h1","task_id":"t1","from_member_id":"m-ana","to_member_id":"m-luis","status":"declined","expires_at":"2026-12-09T10:00:00.000Z","responded_at":"2026-12-08T11:00:00.000Z","created_at":"2026-12-08T10:00:00.000Z","updated_at":"2026-12-08T11:00:00.000Z"}},
+ {"table":"tasks","row":{"id":"t1","household_id":"h1","room_id":"r1","title":"Fregar","frequency_days":1,"intensity":1,"mode":"rotating","fixed_member_id":null,"est_minutes":10,"start_date":"2026-12-01","postponed_until":null,"pinned_date":"2026-12-10","pinned_minutes":1080,"assigned_member_id":null,"open_to_all":1,"created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-08T11:00:00.000Z","deleted_at":null}}
+]');
+select pg_temp.check((select status = 'declined' from public.task_requests where id = 'q1')
+  and (select open_to_all = 1 and assigned_member_id is null from public.tasks where id = 't1'),
+  'la respuesta y el pendiente del hogar se sincronizan');
+-- Una versión anterior de la app sube la tarea sin open_to_all: no falla.
+select public.sync_push('[{"table":"tasks","row":{"id":"t1","household_id":"h1","room_id":"r1","title":"Fregar","frequency_days":1,"intensity":1,"mode":"rotating","fixed_member_id":null,"est_minutes":10,"start_date":"2026-12-01","postponed_until":null,"pinned_date":"2026-12-10","pinned_minutes":1080,"assigned_member_id":"m-luis","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-08T12:00:00.000Z","deleted_at":null}}]');
+select pg_temp.check((select assigned_member_id = 'm-luis' from public.tasks where id = 't1'),
+  'una app antigua sigue subiendo tareas');
+select pg_temp.as_user(:eva);
+do $$ begin
+  perform public.sync_push('[{"table":"task_requests","row":{"id":"q-eva","household_id":"h1","task_id":"t1","from_member_id":"m-ana","to_member_id":"m-luis","status":"open","expires_at":"x","created_at":"x","updated_at":"x"}}]');
+  raise exception 'FALLA: Eva crea peticiones en un hogar ajeno';
+exception when insufficient_privilege then raise notice 'ok · nadie de fuera crea peticiones';
+end $$;
+select pg_temp.as_user(:ana);
+
 -- Nadie puede cambiarse el usuario de otra persona ni mover filas de hogar.
 select public.sync_push('[{"table":"members","row":{"id":"m-luis","household_id":"h1","name":"Luis M.","color":"#3B5BA9","user_id":"00000000-0000-0000-0000-00000000000a","created_at":"x","updated_at":"2026-12-08T00:00:00.000Z"}}]');
 select pg_temp.check((select name = 'Luis M.' and user_id = :luis::uuid from public.members where id = 'm-luis'),
