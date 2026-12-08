@@ -141,6 +141,11 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 - % de tareas a tiempo, racha del hogar.
 - Aviso «reparto desequilibrado» si la diferencia de carga supera el 15 % en 14 días.
 
+**HU11.4** Como hogar, queremos un resumen de cada semana para ver cómo nos ha ido y qué viene.
+- Pantalla «Resumen semanal» (Hogar): tareas y minutos de lunes a domingo, comparación con la semana anterior, reparto por persona y juntos, y la habitación con más tiempo. Se pueden ver semanas anteriores.
+- En la semana en curso, lo previsto para la siguiente: tareas y minutos por persona, juntos y por turnos, y las vencidas que quedan.
+- Aviso el domingo a las 19:00 con el resumen, que abre la pantalla. Se puede desactivar en Hogar › Avisos y no suena en vacaciones del hogar.
+
 ### M12 · Calendario
 **HU12.1** Como miembro, quiero ver quién hizo qué cada día.
 - Vista **semana** (tira de 7 días) y vista **mes**; navegar a semanas y meses anteriores.

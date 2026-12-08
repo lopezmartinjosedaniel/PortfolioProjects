@@ -22,18 +22,23 @@ import {
 export async function replaceScheduledReminders(plan: PlannedReminder[]): Promise<void> {
   await setupNotifications();
   await Notifications.cancelAllScheduledNotificationsAsync();
-  for (const r of plan) {
+  const now = Date.now();
+  // Una fecha ya pasada sonaría al momento: se descarta.
+  for (const r of plan.filter((p) => p.at.getTime() > now)) {
     const data: NotificationData =
       r.kind === 'task'
         ? { kind: 'task', taskId: r.targetId }
-        : { kind: 'routine', routineId: r.targetId };
+        : r.kind === 'weekly'
+          ? { kind: 'weekly', week: r.targetId }
+          : { kind: 'routine', routineId: r.targetId };
     await Notifications.scheduleNotificationAsync({
       identifier: r.id,
       content: {
         title: r.title,
         body: r.body,
         data,
-        categoryIdentifier: r.kind === 'task' ? CATEGORY_TASK : CATEGORY_ROUTINE,
+        categoryIdentifier:
+          r.kind === 'task' ? CATEGORY_TASK : r.kind === 'routine' ? CATEGORY_ROUTINE : undefined,
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,

@@ -5,12 +5,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
 import { setDefaultReminder } from '@/db/habitsRepo';
-import { useHousehold, useMe, useMembers, useTaskViews } from '@/db/hooks';
+import { useHousehold, useLocalSetting, useMe, useMembers, useTaskViews } from '@/db/hooks';
 import { currentLoads, removeMember } from '@/db/sharing';
 import { toISODate } from '@/domain/dates';
 import { loadPoints } from '@/domain/rotation';
 import { formatTime } from '@/domain/time';
 import { useToday } from '@/lib/useToday';
+import { setWeeklyNotice, WEEKLY_NOTICE_KEY } from '@/lib/weeklyNotice';
 import { scheduledReminderCount, sendTestReminder } from '@/notifications/schedule';
 import {
   ensureNotificationPermission,
@@ -63,6 +64,7 @@ function syncText(s: SyncStatus): string {
 export default function HogarScreen() {
   const { household } = useHousehold();
   const me = useMe();
+  const weeklyOn = useLocalSetting(WEEKLY_NOTICE_KEY) !== 'off';
   const people = useMembers();
   const today = useToday();
   // Suscribe la pantalla a los cambios de tareas para que la carga se recalcule al completar.
@@ -148,6 +150,21 @@ export default function HogarScreen() {
             Una tarea vencida vuelve a avisar cada día (una vez). Puedes fijar otra hora en cada
             tarea, y las tareas de una rutina usan el aviso de la rutina.
           </Text>
+          <View style={styles.row}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <FieldLabel>Resumen semanal</FieldLabel>
+              <Text style={styles.help}>
+                El domingo a las 19:00, lo hecho en la semana y lo que viene.
+              </Text>
+            </View>
+            <Switch
+              accessibilityLabel="Aviso del resumen semanal"
+              value={weeklyOn}
+              onValueChange={setWeeklyNotice}
+              trackColor={{ true: colors.primary, false: colors.border }}
+              thumbColor={colors.surface}
+            />
+          </View>
         </Card>
 
         <Card style={{ gap: spacing.md }}>
@@ -248,11 +265,20 @@ export default function HogarScreen() {
               )}
             </View>
           ))}
-          <Button
-            label="Ver estadísticas"
-            variant="secondary"
-            onPress={() => router.push('/estadisticas')}
-          />
+          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+            <Button
+              label="Resumen semanal"
+              variant="secondary"
+              style={{ flex: 1 }}
+              onPress={() => router.push('/resumen')}
+            />
+            <Button
+              label="Estadísticas"
+              variant="secondary"
+              style={{ flex: 1 }}
+              onPress={() => router.push('/estadisticas')}
+            />
+          </View>
           <Text style={styles.help}>
             Las tareas que rotan van a quien menos carga lleva (minutos × intensidad, últimos 14
             días). Las conjuntas cuentan enteras para cada uno.

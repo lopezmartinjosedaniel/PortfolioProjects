@@ -7,6 +7,8 @@ import { getActiveTimer, startTimer } from '@/db/habitsRepo';
 import {
   useAbsences,
   useActiveTimer,
+  useHistory,
+  useLocalSetting,
   useMe,
   useMembers,
   useProfileRow,
@@ -17,9 +19,15 @@ import {
 import { doneOnQuery } from '@/db/queries';
 import { completeTask, getMe, postponeTask } from '@/db/repo';
 import { splitByAssignee, type TaskView } from '@/db/views';
+import { onVacation } from '@/domain/absences';
+import { startOfWeek } from '@/domain/calendar';
 import { addDays, toISODate, type ISODate } from '@/domain/dates';
-import { planReminders } from '@/domain/reminders';
+import { forecastTasks } from '@/domain/forecast';
+import { planReminders, type PlannedReminder } from '@/domain/reminders';
+import { weeklyNoticeAt, weeklyNoticeText, weeklySummary } from '@/domain/weekly';
 import { useToday } from '@/lib/useToday';
+import { WEEKLY_NOTICE_KEY } from '@/lib/weeklyNotice';
+import { toForecastTask } from '@/ui/calendar/model';
 
 import { replaceScheduledReminders } from './schedule';
 import {
@@ -38,17 +46,40 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
   const me = useMe();
   const reminders = useReminders();
   const routines = useRoutineViews(today, views);
-  const shared = useMembers().length > 1;
+  const people = useMembers();
+  const shared = people.length > 1;
   const absences = useAbsences();
   const profile = useProfileRow(me?.id ?? null);
   const lastSignature = useRef<string | null>(null);
+  const weeklyOff = useLocalSetting(WEEKLY_NOTICE_KEY) === 'off';
+  // El resumen del domingo se escribe con lo apuntado hasta que la app lo programa
+  // (al abrirla o al cambiar algo); lo hecho después en otro móvil se ve al tocarlo.
+  // Se recalcula al cambiar de día; si ya pasó el domingo a las 19:00, al programar se descarta.
+  const noticeAt = useMemo(() => weeklyNoticeAt(new Date(`${today}T00:00:00`)), [today]);
+  const noticeWeek = startOfWeek(toISODate(noticeAt));
+  const history = useHistory(addDays(noticeWeek, -7), addDays(noticeWeek, 6));
+
+  const weekly = useMemo((): PlannedReminder | null => {
+    if (weeklyOff || onVacation(absences, toISODate(noticeAt))) return null;
+    const ids = people.map((p) => p.id);
+    const nextStart = addDays(noticeWeek, 7);
+    const next = forecastTasks(views.map(toForecastTask), nextStart, addDays(nextStart, 6), today, {
+      absences,
+      memberIds: ids,
+    });
+    const text = weeklyNoticeText(
+      weeklySummary(history, ids, noticeWeek, next),
+      new Map(people.map((p) => [p.id, p.name])),
+    );
+    return { id: `w:${noticeWeek}`, kind: 'weekly', targetId: noticeWeek, at: noticeAt, ...text };
+  }, [weeklyOff, absences, noticeAt, noticeWeek, people, views, today, history]);
 
   const plan = useMemo(() => {
     if (!me) return null;
     const own = new Map(
       reminders.filter((r) => r.memberId === me.id).map((r) => [r.taskId, r.timeMinutes]),
     );
-    return planReminders({
+    const planned = planReminders({
       today,
       now: new Date(),
       defaultMinutes: me.defaultReminderMinutes,
@@ -75,7 +106,8 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
           taskIds: r.tasks.map((t) => t.id),
         })),
     });
-  }, [me, reminders, routines, views, today, shared, absences, profile]);
+    return weekly ? [...planned, weekly] : planned;
+  }, [me, reminders, routines, views, today, shared, absences, profile, weekly]);
 
   useEffect(() => {
     if (!plan) return;
@@ -118,6 +150,10 @@ function handleResponse(response: Notifications.NotificationResponse) {
     warn('no se pudo cerrar la notificación'),
   );
   if (!data) return;
+  if (data.kind === 'weekly') {
+    router.navigate({ pathname: '/resumen', params: { week: data.week } });
+    return;
+  }
   if (data.kind === 'requests') {
     router.navigate('/peticiones');
     return;

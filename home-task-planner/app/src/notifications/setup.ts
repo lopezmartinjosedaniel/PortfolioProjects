@@ -35,7 +35,8 @@ export type NotificationData =
   | { kind: 'task'; taskId: string }
   | { kind: 'routine'; routineId: string }
   | { kind: 'timer'; stamp?: string }
-  | { kind: 'requests' };
+  | { kind: 'requests' }
+  | { kind: 'weekly'; week: string };
 
 let ready: Promise<void> | null = null;
 

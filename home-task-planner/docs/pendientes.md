@@ -7,10 +7,7 @@ Lo acordado y aún sin terminar, en dos listas: **próximas funcionalidades** (l
 Por orden de prioridad.
 
 F1 (pedir a otra persona que haga una tarea) está hecha desde la versión 0.8.0: ver HU6.5 en la especificación.
-
-## F2. Resumen semanal
-
-Notificación el domingo por la tarde con lo que hizo cada persona, el reparto de la semana y lo previsto para la siguiente.
+F2 (resumen semanal) está hecha desde la versión 0.9.0: ver HU11.4 en la especificación.
 
 ## F3. Tareas puntuales
 

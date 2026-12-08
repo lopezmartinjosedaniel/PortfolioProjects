@@ -26,9 +26,9 @@ export type ReminderRoutine = {
 };
 
 export type PlannedReminder = {
-  /** Identificador estable: «t:<tarea>:<día>» o «r:<rutina>:<día>». */
+  /** Identificador estable: «t:<tarea>:<día>», «r:<rutina>:<día>» o «w:<lunes>» (resumen). */
   id: string;
-  kind: 'task' | 'routine';
+  kind: 'task' | 'routine' | 'weekly';
   targetId: string;
   at: Date;
   title: string;

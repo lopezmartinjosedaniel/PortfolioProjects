@@ -140,6 +140,12 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - **Notificaciones** (`notifications/RequestsBridge.tsx`, canal «Peticiones»): al llegar una petición o una respuesta con la sincronización. Sin servidor de notificaciones push, llegan cuando la app sincroniza (abierta o al volver a ella), no con el móvil sin usar. Lo que ya estaba al instalar no suena.
 - Estadísticas: pedidas por persona y, de lo que le pidieron, aceptadas, rechazadas y caducadas (`requestStats`).
 
+### Resumen semanal (0.9.0)
+
+- `domain/weekly.ts` resume una semana (lunes a domingo): tareas y minutos hechos, comparación con la anterior, reparto por persona (las conjuntas cuentan enteras para cada una) y «Juntos», la habitación con más tiempo y la previsión de la semana siguiente con `forecastTasks` (por persona, juntos y por turnos).
+- Pantalla `app/resumen.tsx` (Hogar › Resumen semanal), con flechas para ver semanas anteriores.
+- Aviso el domingo a las 19:00 (se puede quitar en Hogar › Avisos; no suena en vacaciones del hogar). Va en el mismo plan que los demás avisos, así que su texto se escribe con lo apuntado cuando la app lo programa (al abrirla o al cambiar algo); lo hecho después en el otro móvil se ve al tocarlo, que abre la pantalla con los datos al día. Nunca se programa una fecha ya pasada.
+
 ## 7. Avisos (Android)
 
 - **Ventana deslizante**: se programan los avisos de los **próximos 7 días** (máx. 60), suponiendo que nada se completa, y se recalculan cada vez que cambian tareas, avisos o rutinas, al abrir la app y al cambiar de día (`src/domain/reminders.ts`, `src/notifications/`). Con 7 días no hace falta tarea en segundo plano mientras se abra la app al menos una vez por semana; tras la sincronización (fase 3) se añadirá `expo-background-task` para recalcular cuando el otro miembro cambie algo.
