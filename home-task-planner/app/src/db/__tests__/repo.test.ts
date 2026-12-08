@@ -167,6 +167,16 @@ describe('repositorio', () => {
         .all()
         .filter((t) => t.roomId === roomId),
     ).toHaveLength(2);
+    // Va al final con un orden pequeño (el servidor lo guarda como entero).
+    const orders = roomsQuery(db)
+      .all()
+      .map((r) => r.sortOrder);
+    expect(
+      roomsQuery(db)
+        .all()
+        .find((r) => r.id === roomId)?.sortOrder,
+    ).toBe(Math.max(...orders));
+    expect(Math.max(...orders)).toBeLessThan(1000);
     deleteRoom(db, roomId, NOW);
     expect(
       roomsQuery(db)

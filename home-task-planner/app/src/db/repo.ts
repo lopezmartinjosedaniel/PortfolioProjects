@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, isNull, max } from 'drizzle-orm';
 
 import { defaultMinutes } from '@/domain/schedule';
 import { estimateMinutes } from '@/domain/timer';
@@ -81,6 +81,16 @@ type AddRoomInput = {
   now: Date;
 };
 
+/** Detrás de la última habitación (un número pequeño: el servidor lo guarda como entero). */
+function nextRoomOrder(db: Db, householdId: string): number {
+  const row = db
+    .select({ max: max(rooms.sortOrder) })
+    .from(rooms)
+    .where(eq(rooms.householdId, householdId))
+    .get();
+  return (row?.max ?? -1) + 1;
+}
+
 function insertRoom(db: Db, input: AddRoomInput): string {
   const roomId = newId();
   db.insert(rooms)
@@ -89,7 +99,7 @@ function insertRoom(db: Db, input: AddRoomInput): string {
       householdId: input.householdId,
       name: input.name.trim(),
       type: input.type,
-      sortOrder: input.sortOrder ?? Date.now(),
+      sortOrder: input.sortOrder ?? nextRoomOrder(db, input.householdId),
       ...stamp(input.now),
     })
     .run();

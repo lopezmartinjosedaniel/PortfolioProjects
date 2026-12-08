@@ -108,6 +108,13 @@ select pg_temp.as_user(:ana);
 select public.sync_push('[{"table":"rooms","row":{"id":"r1","household_id":"h1","name":"Cocina vieja","type":"cocina","sort_order":0,"created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-07T11:00:00.000Z"}}]');
 select pg_temp.check((select name = 'Cocina de Luis' from public.rooms where id = 'r1'), 'gana el cambio más reciente');
 
+-- Una habitación con un orden grande (las versiones antiguas usaban la hora en ms).
+select pg_temp.as_user(:luis);
+select public.sync_push('[{"table":"rooms","row":{"id":"r-terraza","household_id":"h1","name":"Terraza","type":"otra","sort_order":1796654258973,"created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T00:00:00.000Z"}}]');
+select pg_temp.check((select sort_order = 1796654258973 from public.rooms where id = 'r-terraza'),
+  'una habitación con orden grande se sube');
+select pg_temp.as_user(:ana);
+
 -- Nadie puede cambiarse el usuario de otra persona ni mover filas de hogar.
 select public.sync_push('[{"table":"members","row":{"id":"m-luis","household_id":"h1","name":"Luis M.","color":"#3B5BA9","user_id":"00000000-0000-0000-0000-00000000000a","created_at":"x","updated_at":"2026-12-08T00:00:00.000Z"}}]');
 select pg_temp.check((select name = 'Luis M.' and user_id = :luis::uuid from public.members where id = 'm-luis'),
