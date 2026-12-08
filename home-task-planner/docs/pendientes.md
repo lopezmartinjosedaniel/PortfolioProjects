@@ -9,9 +9,7 @@ Por orden de prioridad.
 F1 (pedir a otra persona que haga una tarea) está hecha desde la versión 0.8.0: ver HU6.5 en la especificación.
 F2 (resumen semanal) está hecha desde la versión 0.9.0: ver HU11.4 en la especificación.
 
-## F3. Tareas puntuales
-
-Tareas que se hacen una sola vez («Llamar al fontanero»), con fecha opcional y aviso; al completarlas desaparecen.
+F3 (tareas puntuales) está hecha desde la versión 0.10.0: ver HU4.2 en la especificación.
 
 ## F4. Modo oscuro
 

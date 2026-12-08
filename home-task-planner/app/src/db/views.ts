@@ -16,6 +16,8 @@ export type TaskView = {
   roomId: string;
   roomName: string;
   frequencyDays: number;
+  /** Puntual: se hace una vez (pendientes F3). */
+  oneOff: boolean;
   intensity: 1 | 2 | 3;
   estMinutes: number;
   lastDone: ISODate | null;
@@ -70,45 +72,59 @@ export function buildTaskViews({
     if (!list.includes(d.memberId)) list.push(d.memberId);
     doneBy.set(d.taskId, list);
   }
-  return tasks
-    .filter((t) => roomNames.has(t.roomId))
-    .map((t) => {
-      const lastDoneOn = last.get(t.id) ?? null;
-      const due = dueDate(
-        {
+  return (
+    tasks
+      .filter((t) => roomNames.has(t.roomId))
+      // Una puntual hecha desaparece (el día que se hace sigue en «Hechas», para deshacer).
+      .filter((t) => !(t.oneOff === true && last.has(t.id) && !done.has(t.id)))
+      .map((t) => {
+        const lastDoneOn = last.get(t.id) ?? null;
+        const oneOff = t.oneOff === true;
+        // Una puntual sin fecha toca cada día hasta hacerla; nunca está vencida.
+        const undated = oneOff && !t.pinnedDate;
+        const due = undated
+          ? [today, t.postponedUntil ?? today].sort()[1]
+          : dueDate(
+              {
+                frequencyDays: t.frequencyDays,
+                lastDone: lastDoneOn,
+                pinnedDate: t.pinnedDate,
+                postponedUntil: t.postponedUntil,
+              },
+              t.startDate,
+              vacations,
+            );
+        return {
+          id: t.id,
+          title: t.title,
+          roomId: t.roomId,
+          roomName: roomNames.get(t.roomId) ?? '',
           frequencyDays: t.frequencyDays,
+          oneOff,
+          intensity: t.intensity as 1 | 2 | 3,
+          estMinutes: t.estMinutes,
           lastDone: lastDoneOn,
-          pinnedDate: t.pinnedDate,
+          due,
+          status: dueStatus(due, today),
+          overdueDays: overdueDays(due, today),
+          urgency: oneOff
+            ? due <= today
+              ? 1
+              : 0
+            : urgencyOn(lastDoneOn, t.frequencyDays, today, vacations),
           postponedUntil: t.postponedUntil,
-        },
-        t.startDate,
-        vacations,
-      );
-      return {
-        id: t.id,
-        title: t.title,
-        roomId: t.roomId,
-        roomName: roomNames.get(t.roomId) ?? '',
-        frequencyDays: t.frequencyDays,
-        intensity: t.intensity as 1 | 2 | 3,
-        estMinutes: t.estMinutes,
-        lastDone: lastDoneOn,
-        due,
-        status: dueStatus(due, today),
-        overdueDays: overdueDays(due, today),
-        urgency: urgencyOn(lastDoneOn, t.frequencyDays, today, vacations),
-        postponedUntil: t.postponedUntil,
-        doneTodayId: done.get(t.id) ?? null,
-        mode: t.mode as TaskView['mode'],
-        assignedMemberId: t.assignedMemberId,
-        doneTodayBy: doneBy.get(t.id) ?? [],
-        fixedMemberId: t.fixedMemberId,
-        startDate: t.startDate,
-        pinnedDate: t.pinnedDate,
-        pinnedMinutes: t.pinnedMinutes,
-        openToAll: t.openToAll === true,
-      };
-    });
+          doneTodayId: done.get(t.id) ?? null,
+          mode: t.mode as TaskView['mode'],
+          assignedMemberId: t.assignedMemberId,
+          doneTodayBy: doneBy.get(t.id) ?? [],
+          fixedMemberId: t.fixedMemberId,
+          startDate: t.startDate,
+          pinnedDate: t.pinnedDate,
+          pinnedMinutes: t.pinnedMinutes,
+          openToAll: t.openToAll === true,
+        };
+      })
+  );
 }
 
 export type TodayLists = { overdue: TaskView[]; today: TaskView[]; done: TaskView[] };
@@ -145,7 +161,10 @@ export function buildRoomViews(rooms: RoomRow[], views: TaskView[]): RoomView[] 
       id: r.id,
       name: r.name,
       type: r.type,
-      cleanliness: roomCleanliness(own.map((v) => (v.doneTodayId ? 0 : v.urgency))),
+      // Las puntuales no cuentan para el estado de la habitación.
+      cleanliness: roomCleanliness(
+        own.filter((v) => !v.oneOff).map((v) => (v.doneTodayId ? 0 : v.urgency)),
+      ),
       pending: open.filter((v) => v.status !== 'upcoming').length,
       overdue: open.filter((v) => v.status === 'overdue').length,
       next,

@@ -13,6 +13,8 @@ export type ForecastTask = {
   assignedMemberId: string | null;
   pinnedDate: ISODate | null;
   pinnedMinutes: DayMinutes | null;
+  /** Puntual: solo aparece una vez. */
+  oneOff?: boolean;
 };
 
 /** Quién la hará: una persona, las dos («Ambos») o aún no se sabe («Rotación»). */
@@ -89,6 +91,7 @@ export function forecastTasks(
           who: presentWho(whoFor(t, first), day, opts),
         });
       }
+      if (t.oneOff) break;
       day = frozenDue(absences, day, Math.max(1, t.frequencyDays));
       first = false;
     }

@@ -66,6 +66,8 @@ export const tasks = sqliteTable('tasks', {
   pinnedMinutes: integer('pinned_minutes'),
   /** Pendiente del hogar: sin responsable a propósito (petición rechazada o caducada). */
   openToAll: integer('open_to_all', { mode: 'boolean' }).default(false),
+  /** Tarea puntual: se hace una vez; la fecha, si la tiene, es `pinnedDate`. */
+  oneOff: integer('one_off', { mode: 'boolean' }).default(false),
   /** A quién le toca la próxima vez (tareas rotativas o fijas). */
   assignedMemberId: text('assigned_member_id'),
   ...syncColumns,

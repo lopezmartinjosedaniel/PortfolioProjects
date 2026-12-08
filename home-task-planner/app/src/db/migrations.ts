@@ -89,6 +89,8 @@ export const MIGRATIONS: string[][] = [
     `CREATE INDEX idx_task_requests_task ON task_requests(task_id, status)`,
     ...outboxTriggers({ name: 'task_requests', pk: ['id'] }),
   ],
+  // 7 · Tareas puntuales: se hacen una vez (con fecha opcional en pinned_date) y desaparecen.
+  [`ALTER TABLE tasks ADD COLUMN one_off INTEGER DEFAULT 0`],
 ];
 
 export type SqlRunner = {

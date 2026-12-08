@@ -14,7 +14,14 @@ export default function NuevaTarea() {
 
   return (
     <TaskForm
-      initial={{ title: '', roomId: roomId ?? rooms[0].id, frequencyDays: 7, intensity: 2 }}
+      initial={{
+        title: '',
+        roomId: roomId ?? rooms[0].id,
+        frequencyDays: 7,
+        intensity: 2,
+        oneOff: false,
+        date: null,
+      }}
       rooms={rooms}
       submitLabel="Guardar tarea"
       onSubmit={(v) => {

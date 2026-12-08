@@ -31,7 +31,12 @@ export function taskMeta(task: TaskView): string {
     task.pinnedDate === task.due && task.pinnedMinutes !== null
       ? ` · a las ${formatTime(task.pinnedMinutes)}`
       : '';
-  return `${task.roomName} · ${frequencyLabel(task.frequencyDays)} · ~${task.estMinutes} min${pinned}`;
+  const how = task.oneOff
+    ? task.pinnedDate
+      ? 'una vez'
+      : 'una vez, sin fecha'
+    : frequencyLabel(task.frequencyDays);
+  return `${task.roomName} · ${how} · ~${task.estMinutes} min${pinned}`;
 }
 
 export function TaskRow({ task, onToggle, onPostpone, onTimer, onOpen, assignee, note }: Props) {

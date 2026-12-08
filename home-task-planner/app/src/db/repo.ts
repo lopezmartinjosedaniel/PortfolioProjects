@@ -156,6 +156,10 @@ export type TaskInput = {
   intensity: Intensity;
   today: ISODate;
   now: Date;
+  /** Tarea puntual (pendientes F3): se hace una vez y desaparece. */
+  oneOff?: boolean;
+  /** Fecha de una puntual; null = sin fecha (toca cada día hasta hacerla). */
+  date?: ISODate | null;
 };
 
 function insertTask(db: Db, input: TaskInput): string {
@@ -166,10 +170,13 @@ function insertTask(db: Db, input: TaskInput): string {
       householdId: input.householdId,
       roomId: input.roomId,
       title: input.title.trim(),
-      frequencyDays: input.frequencyDays,
+      // Las puntuales guardan 1 para que las versiones anteriores no fallen.
+      frequencyDays: input.oneOff ? 1 : input.frequencyDays,
       intensity: input.intensity,
       estMinutes: defaultMinutes(input.intensity),
       startDate: input.today,
+      oneOff: input.oneOff === true,
+      pinnedDate: input.oneOff ? (input.date ?? null) : null,
       ...stamp(input.now),
     })
     .run();
@@ -178,14 +185,19 @@ function insertTask(db: Db, input: TaskInput): string {
 
 export function createTask(db: Db, input: TaskInput): string {
   if (!input.title.trim()) throw new Error('La tarea necesita un nombre');
-  if (input.frequencyDays < 1) throw new RangeError('La frecuencia mínima es 1 día');
+  if (!input.oneOff && input.frequencyDays < 1) {
+    throw new RangeError('La frecuencia mínima es 1 día');
+  }
+  if (input.oneOff && input.date && input.date < input.today) {
+    throw new RangeError('La fecha no puede ser anterior a hoy');
+  }
   const id = insertTask(db, input);
   reassignTask(db, id, input.today, input.now);
   return id;
 }
 
 export type TaskPatch = Partial<
-  Pick<TaskInput, 'roomId' | 'title' | 'frequencyDays' | 'intensity'>
+  Pick<TaskInput, 'roomId' | 'title' | 'frequencyDays' | 'intensity' | 'oneOff' | 'date'>
 >;
 
 export function updateTask(db: Db, taskId: string, patch: TaskPatch, now: Date) {
@@ -200,6 +212,16 @@ export function updateTask(db: Db, taskId: string, patch: TaskPatch, now: Date) 
     values.frequencyDays = patch.frequencyDays;
   }
   if (patch.intensity !== undefined) values.intensity = patch.intensity;
+  if (patch.oneOff !== undefined) {
+    values.oneOff = patch.oneOff;
+    if (patch.oneOff) values.frequencyDays = 1;
+  }
+  // La fecha de una puntual es su planificación; cambiarla quita el aplazamiento.
+  if (patch.date !== undefined) {
+    values.pinnedDate = patch.date;
+    values.postponedUntil = null;
+    if (patch.date === null) values.pinnedMinutes = null;
+  }
   db.update(tasks).set(values).where(eq(tasks.id, taskId)).run();
   if (patch.intensity !== undefined) refreshEstimate(db, taskId);
 }

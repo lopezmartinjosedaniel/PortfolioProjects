@@ -81,6 +81,11 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Modo **individual rotativa** (por defecto), **individual fija** (siempre la misma persona) o **conjunta** (dos o más personas a la vez; con 2 miembros, «Ambos»).
 - Duración estimada inicial según intensidad (10 / 25 / 45 min) hasta tener mediciones.
 
+**HU4.2** Como persona, quiero apuntar algo que solo hay que hacer una vez («Llamar al fontanero»).
+- Frecuencia «Una vez», con fecha opcional. Sin fecha aparece cada día en Hoy hasta hacerla; con fecha, ese día, y si no se hace queda vencida.
+- Se reparte, se puede pedir a otra persona, planificar, aplazar y cronometrar como las demás, y avisa a la hora de siempre.
+- Al hacerla desaparece al día siguiente (ese día sigue en «Hechas» para poder deshacer). Queda en el historial y las estadísticas.
+
 ### M5 · Planificación y vencidas
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.
 - Marcar como hecha en un toque (con o sin temporizador); deshacer durante 5 s.

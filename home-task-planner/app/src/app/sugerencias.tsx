@@ -70,7 +70,10 @@ export default function Sugerencias() {
   if (!household || !me) return null;
 
   const routine = profile && !profile.deletedAt ? profile : null;
-  const freq = frequencySuggestions(views, strictness);
+  const freq = frequencySuggestions(
+    views.filter((v) => !v.oneOff),
+    strictness,
+  );
   const reminder = routine ? suggestReminderTime(routine) : null;
   const showReminder = reminder !== null && reminder !== me.defaultReminderMinutes;
   const newRoutines = routineSuggestions(

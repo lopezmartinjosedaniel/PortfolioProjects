@@ -70,6 +70,7 @@ Mismas tablas en SQLite y en Postgres. Columnas comunes en todas: `id uuid` (gen
 | `local_settings` (solo móvil) | ajustes de este móvil (copia diaria: carpeta, archivo, última copia). No se sincroniza. |
 | `rooms` | nombre, tipo, orden |
 | `tasks` | `room_id`, título, `frequency_days`, `intensity` (1–3), `mode` (rotating · fixed · joint), `fixed_member_id`, `est_minutes`, `open_to_all` (pendiente del hogar: sin responsable a propósito) |
+| `tasks.one_off` | tarea puntual: se hace una vez; su fecha (opcional) es `pinned_date` |
 | `task_requests` | `task_id`, `from_member_id`, `to_member_id`, `status` (open · accepted · declined · expired · cancelled · closed), `expires_at`, `responded_at` |
 | `task_reminders` | `task_id`, `member_id`, `time_minutes` (una hora por tarea y persona) |
 | `routines` | nombre, `time_minutes` (null = sin aviso), `days_mask` (lunes = bit 0), `owner_member_id` (null = hogar), `enabled` |
@@ -140,6 +141,12 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - **Peticiones y avisos** (`app/peticiones.tsx`, `domain/inbox.ts`): lo que te piden, lo que has pedido, las respuestas de los últimos 14 días y los pendientes del hogar. La campana de Hoy y la pestaña Hoy cuentan lo que espera respuesta y las respuestas no vistas (`local_settings` guarda cuándo se miró).
 - **Notificaciones** (`notifications/RequestsBridge.tsx`, canal «Peticiones»): al llegar una petición o una respuesta con la sincronización. Sin servidor de notificaciones push, llegan cuando la app sincroniza (abierta o al volver a ella), no con el móvil sin usar. Lo que ya estaba al instalar no suena.
 - Estadísticas: pedidas por persona y, de lo que le pidieron, aceptadas, rechazadas y caducadas (`requestStats`).
+
+### Tareas puntuales (0.10.0)
+
+- `tasks.one_off`: se hacen una vez. Con fecha, la fecha es `pinned_date` (planificar o editar la cambia) y después queda vencida; sin fecha tocan cada día (nunca vencidas) hasta hacerlas, y aplazarlas las deja para ese día.
+- Al hacerlas siguen en «Hechas» ese día (para poder deshacer) y desde el día siguiente desaparecen de Hoy, Habitaciones, el calendario previsto y los avisos. No se borran: quedan en el historial y las estadísticas. Deshacer las devuelve.
+- Entran en el reparto, las peticiones y los avisos como cualquier otra; no cuentan para el estado de la habitación ni para las sugerencias de frecuencia. Guardan `frequency_days = 1` para que las versiones anteriores no fallen, y el servidor pide la 0.10.0 (`min_app`).
 
 ### Resumen semanal (0.9.0)
 

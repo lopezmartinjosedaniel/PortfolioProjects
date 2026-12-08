@@ -31,6 +31,13 @@ with checks(comprobacion, ok) as (
   union all
   select '0.8 · sincroniza task_requests', 'task_requests' = any (public.synced_tables())
   union all
+  select '0.10 · tasks.one_off', exists (select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'tasks' and column_name = 'one_off')
+  union all
+  select 'schema_status(): no falta ninguna migración',
+    to_regprocedure('public.schema_status()') is not null
+    and public.schema_status() -> 'missing' = '[]'::jsonb
+  union all
   -- 4. Funciones que llama la app
   select 'función ' || f || ' existe', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.proname = f)

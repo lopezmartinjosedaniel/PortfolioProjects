@@ -20,6 +20,7 @@ App de planificación de tareas del hogar para parejas. Ver la [especificación]
 | 5 · Personalización | Hecha: formulario de rutina y preferencias con sugerencias, ausencias y vacaciones, código de recuperación, copia cifrada                     |
 | Mejoras             | Widget «Hoy» en la pantalla de inicio con «Hecha» en un toque; arreglos de previsión, sugerencias y restauración                              |
 | Mejoras 0.7         | Errores explicados en español con qué hacer; corregir días pasados desde el calendario (borrar, cambiar quién o minutos, apuntar lo olvidado) |
+| Mejoras 0.10        | Tareas puntuales («Una vez», con fecha opcional), que desaparecen al hacerlas                                                                 |
 | Mejoras 0.9         | Resumen semanal (pantalla y aviso el domingo); la app avisa si al servidor le falta una migración o si ella misma está desactualizada         |
 | Mejoras 0.8         | Pedir a otra persona que haga una tarea (aceptar, rechazar o caducar en 24 h y queda pendiente del hogar); peticiones y avisos con indicador  |
 

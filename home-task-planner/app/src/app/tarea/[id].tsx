@@ -83,21 +83,32 @@ export default function EditarTarea() {
         roomId: row.roomId,
         frequencyDays: row.frequencyDays,
         intensity: row.intensity as 1 | 2 | 3,
+        oneOff: row.oneOff === true,
+        date: row.oneOff ? row.pinnedDate : null,
       }}
       rooms={rooms}
       submitLabel="Guardar cambios"
-      onSubmit={(v) => {
-        updateTask(db, row.id, v, new Date());
+      onSubmit={({ date, ...rest }) => {
+        // La fecha solo se toca si cambia (cambiarla quita el aplazamiento).
+        const changed = rest.oneOff && date !== (row.oneOff ? row.pinnedDate : null);
+        updateTask(db, row.id, changed ? { ...rest, date } : rest, new Date());
         router.back();
       }}
       extra={
         <View style={{ gap: spacing.md }}>
           {view && (
             <Text style={{ fontSize: 13, color: colors.inkMuted }}>
-              {view.lastDone
-                ? `Última vez: ${formatRelativeDay(view.lastDone, today)}. `
-                : 'Aún no se ha hecho. '}
-              {`Próxima: ${formatRelativeDay(view.due, today)}.`}
+              {view.oneOff
+                ? view.doneTodayId
+                  ? 'Hecha hoy: mañana desaparece.'
+                  : row.pinnedDate
+                    ? `Una vez, ${formatRelativeDay(view.due, today)}. Al hacerla, desaparece.`
+                    : 'Una vez, sin fecha: toca cada día hasta hacerla.'
+                : `${
+                    view.lastDone
+                      ? `Última vez: ${formatRelativeDay(view.lastDone, today)}. `
+                      : 'Aún no se ha hecho. '
+                  }Próxima: ${formatRelativeDay(view.due, today)}.`}
             </Text>
           )}
           <Card style={{ gap: spacing.sm }}>

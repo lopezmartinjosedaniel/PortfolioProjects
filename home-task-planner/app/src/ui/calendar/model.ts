@@ -36,6 +36,7 @@ export function toForecastTask(v: TaskView): ForecastTask {
     assignedMemberId: v.assignedMemberId,
     pinnedDate: v.pinnedDate,
     pinnedMinutes: v.pinnedMinutes,
+    oneOff: v.oneOff,
   };
 }
 
