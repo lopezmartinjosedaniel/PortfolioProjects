@@ -152,7 +152,7 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 
 - Bring! no tiene API pública, así que Hogarín no lee ni escribe su lista: solo la abre (`lib/bring.ts`, con `openApplication` de `expo-intent-launcher` y el paquete `ch.publisheria.bring`). Si no está instalada, abre su ficha en Google Play.
 - Android 11+ solo deja abrir otra app declarada en `<queries>`: lo añade el plugin `plugins/withBringQuery.js`.
-- Carrito en la cabecera de Hoy, en las filas de las tareas de compra (título con «compra», «comprar», «súper»…; sustituye al temporizador) y en su detalle. Hogar › Lista de la compra lo oculta en este móvil.
+- Carrito en la cabecera de Hoy, en las filas de las tareas de compra (título con «compra», «comprar», «súper»…; junto al temporizador y aplazar) y en su detalle. Hogar › Lista de la compra lo oculta en este móvil.
 
 ### Resumen semanal (0.9.0)
 

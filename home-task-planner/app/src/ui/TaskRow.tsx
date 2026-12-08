@@ -19,7 +19,7 @@ type Props = {
   assignee?: Assignee | null;
   /** Línea extra (p. ej. «Se la has pedido a Luis»). */
   note?: string | null;
-  /** Tarea de compra: abre la lista (Bring!) en lugar del temporizador. */
+  /** Tarea de compra: añade un botón que abre la lista (Bring!). */
   onShop?: () => void;
 };
 
@@ -95,24 +95,33 @@ export function TaskRow({
         )}
       </Pressable>
       {assignee && <MemberBadge who={assignee} />}
-      {onShop && !done && (
-        <IconButton icon="cart-outline" label="Abrir la lista de la compra" onPress={onShop} />
-      )}
-      {onTimer && !onShop && !done && (
-        <IconButton
-          icon="stopwatch-outline"
-          label={`Cronometrar ${task.title}`}
-          onPress={onTimer}
-        />
-      )}
-      {onPostpone && !done && (
-        <IconButton icon="calendar-outline" label={`Aplazar ${task.title}`} onPress={onPostpone} />
+      {!done && (onShop || onTimer || onPostpone) && (
+        <View style={styles.actions}>
+          {onShop && (
+            <IconButton icon="cart-outline" label="Abrir la lista de la compra" onPress={onShop} />
+          )}
+          {onTimer && (
+            <IconButton
+              icon="stopwatch-outline"
+              label={`Cronometrar ${task.title}`}
+              onPress={onTimer}
+            />
+          )}
+          {onPostpone && (
+            <IconButton
+              icon="calendar-outline"
+              label={`Aplazar ${task.title}`}
+              onPress={onPostpone}
+            />
+          )}
+        </View>
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  actions: { flexDirection: 'row', gap: spacing.sm },
   row: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,

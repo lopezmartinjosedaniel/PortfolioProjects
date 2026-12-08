@@ -55,7 +55,7 @@ Cómo usarla:
 - [ ] **3.1** En Hoy, toca el **carrito** de la cabecera.
   - **Debe pasar:** se abre Bring! (o su ficha en Google Play si no está instalada en ese móvil).
 - [ ] **3.2** Crea una tarea puntual «Comprar pilas».
-  - **Debe pasar:** su fila lleva un carrito en lugar del temporizador, y en su detalle hay «Abrir Bring!». Los dos abren Bring!.
+  - **Debe pasar:** su fila lleva tres botones: carrito, temporizador y aplazar, y en su detalle hay «Abrir Bring!». Los dos abren Bring!.
 - [ ] **3.3** En Hogar › Lista de la compra, desactiva «Accesos a Bring!».
   - **Debe pasar:** desaparecen los carritos de Hoy (vuelve a activarlo después).
 

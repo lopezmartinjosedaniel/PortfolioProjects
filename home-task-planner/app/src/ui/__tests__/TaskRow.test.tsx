@@ -77,4 +77,21 @@ describe('TaskRow', () => {
     expect(screen.getByRole('checkbox', { name: 'Deshacer: Limpiar el baño' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Aplazar Limpiar el baño' })).toBeNull();
   });
+
+  it('una tarea de compra muestra el carrito además del temporizador y aplazar', async () => {
+    const onShop = jest.fn();
+    await render(
+      <TaskRow
+        task={{ ...task, title: 'Compra' }}
+        onToggle={jest.fn()}
+        onPostpone={jest.fn()}
+        onTimer={jest.fn()}
+        onShop={onShop}
+      />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Abrir la lista de la compra' }));
+    expect(onShop).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Cronometrar Compra' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Aplazar Compra' })).toBeOnTheScreen();
+  });
 });
