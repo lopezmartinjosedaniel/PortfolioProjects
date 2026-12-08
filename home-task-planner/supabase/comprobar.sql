@@ -17,6 +17,9 @@ with checks(comprobacion, ok) as (
   select '0.4 · tasks.pinned_minutes', exists (select 1 from information_schema.columns
     where table_schema = 'public' and table_name = 'tasks' and column_name = 'pinned_minutes')
   union all
+  select '0.4 · completions.prev_pinned_minutes', exists (select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'completions' and column_name = 'prev_pinned_minutes')
+  union all
   select '0.5 · sincroniza ausencias, perfiles y ajustes',
     public.synced_tables() @> array['absences', 'profiles', 'household_settings']
   union all
