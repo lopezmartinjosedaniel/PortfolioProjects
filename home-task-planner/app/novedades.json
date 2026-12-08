@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.15.1",
+    "cambios": [
+      "Hogar › Logros del hogar: todas las insignias de un vistazo, en gris hasta conseguirlas y a color después."
+    ]
+  },
+  {
     "version": "0.15.0",
     "cambios": [
       "Logros del hogar: días al día seguidos, semanas sin vencidas, constancia, tareas y horas.",

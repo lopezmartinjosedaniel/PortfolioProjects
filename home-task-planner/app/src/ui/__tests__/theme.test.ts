@@ -34,5 +34,7 @@ describe('tema', () => {
     }
     // Botón principal: texto `surface` sobre `primary`.
     expect(contrast(p.surface, p.primary)).toBeGreaterThanOrEqual(4.5);
+    // Insignias de logros: el número sobre cada color.
+    for (const b of p.badges) expect(contrast(p.onBadge, b)).toBeGreaterThanOrEqual(4.5);
   });
 });

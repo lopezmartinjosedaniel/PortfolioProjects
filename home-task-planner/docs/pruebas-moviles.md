@@ -91,7 +91,7 @@ Cómo usarla:
 
 ## 5 ter. Logros
 
-- [ ] **5.9** Estadísticas › Logros del hogar.
+- [ ] **5.9** Hogar › Logros del hogar, y tócalo para ver el detalle.
   - **Debe pasar:** la racha «al día» tiene sentido con lo que recordáis de los últimos días, y cada logro muestra lo que falta. Lo mismo en los dos móviles.
 - [ ] **5.10** Deja Hoy sin vencidas varios días seguidos (o haz tareas hasta pasar de 50).
   - **Debe pasar:** al alcanzar un nivel, Hoy muestra «Nuevo logro del hogar» una sola vez.

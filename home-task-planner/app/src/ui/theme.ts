@@ -36,6 +36,9 @@ const light = {
   both: '#E3A33B',
   /** Tonos de la vista mes (minutos hechos), de menos a más; un solo tono de verde. */
   shades: ['#DCEFE5', '#B5DEC9', '#7FC3A2', '#3F9A70', '#1F5A41'],
+  /** Insignias de logros conseguidas (una por familia) y el texto encima. */
+  badges: ['#2E7D5B', '#9A6700', '#C2410C', '#3B5BA9', '#7C3AED'],
+  onBadge: '#FFFFFF',
   urgencyLow: '#3FA37A',
   urgencyMid: '#E3A33B',
   urgencyHigh: '#C2410C',
@@ -79,6 +82,8 @@ const dark: Palette = {
   both: '#E3A33B',
   // En oscuro, más minutos = más claro.
   shades: ['#1E3A2E', '#24533F', '#2E7D5B', '#4FB386', '#8FD8B4'],
+  badges: ['#5BBE8F', '#F3C66B', '#F0703F', '#8FA8E8', '#B794F6'],
+  onBadge: '#121614',
   urgencyLow: '#4FB386',
   urgencyMid: '#E3A33B',
   urgencyHigh: '#F0703F',

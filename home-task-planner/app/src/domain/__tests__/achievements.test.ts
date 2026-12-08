@@ -3,6 +3,7 @@ import {
   dayStates,
   progress,
   runs,
+  shortNumber,
   unlockedIds,
   type TaskHistory,
 } from '../achievements';
@@ -86,5 +87,11 @@ describe('logros del hogar', () => {
     expect(list.find((p) => p.family.id === 'semanas')).toMatchObject({ reached: null, next: 1 });
     expect(list.find((p) => p.family.id === 'horas')).toMatchObject({ value: 2, next: 10 });
     expect(unlockedIds(list)).toEqual(['aldia:3', 'aldia:7', 'tareas:50']);
+  });
+
+  it('acorta los números grandes de las insignias', () => {
+    expect(shortNumber(365)).toBe('365');
+    expect(shortNumber(1000)).toBe('1k');
+    expect(shortNumber(2500)).toBe('2,5k');
   });
 });

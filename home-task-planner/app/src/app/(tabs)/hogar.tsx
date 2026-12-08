@@ -25,6 +25,7 @@ import {
 import { syncNow, useSyncStatus, type SyncStatus } from '@/sync/manager';
 import { Button, Card, Chip, FieldLabel, SectionTitle } from '@/ui/components';
 import { VersionCard } from '@/ui/VersionCard';
+import { AchievementBadges } from '@/ui/AchievementBadges';
 import { setThemePreference } from '@/ui/ThemeBridge';
 import { readThemePreference, type ThemePreference } from '@/ui/theme';
 import { MemberBadge } from '@/ui/MemberBadge';
@@ -132,6 +133,9 @@ export default function HogarScreen() {
             onPress={() => router.push('/ausencias')}
           />
         </Card>
+
+        <SectionTitle>Logros del hogar</SectionTitle>
+        <AchievementBadges today={today} />
 
         <SectionTitle>Avisos</SectionTitle>
         <Card style={{ gap: spacing.md }}>

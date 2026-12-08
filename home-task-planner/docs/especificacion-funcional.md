@@ -163,6 +163,7 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 - Siempre del hogar entero, nunca una persona frente a otra.
 - **Al día**: días seguidos en que, al acabar el día, no quedaba nada vencido de días anteriores (lo de ese día puede esperar a mañana). Las vacaciones del hogar ni cuentan ni rompen. Niveles: 3, 7, 14, 30, 60, 100, 182 y 365 días.
 - **Semanas impecables** (lunes a domingo sin vencidas): 1, 4, 12, 26 y 52. **Constancia** (días seguidos con algo hecho): 7, 30, 100 y 365. **Tareas hechas**: 50, 200, 500, 1000 y 2500. **Horas** en total: 10, 50, 100, 250 y 500.
+- Hogar › **Logros del hogar**: una insignia por nivel (con el número del nivel), en gris hasta conseguirla y a color después, cada familia con su color; tocar abre el detalle.
 - Estadísticas › **Logros del hogar**: la racha actual, la mejor, y cada logro con sus estrellas y lo que falta para el siguiente.
 - Hoy celebra cada logro nuevo una vez («Ver logros» o «¡Bien!»). Los que ya había al instalar la versión no se celebran.
 - Se calcula en el móvil con el historial sincronizado (hasta 400 días), así que los dos móviles ven lo mismo.

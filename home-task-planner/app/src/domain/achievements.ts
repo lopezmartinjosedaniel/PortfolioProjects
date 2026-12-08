@@ -213,3 +213,9 @@ export function describeId(id: string): string {
   const family = FAMILIES.find((f) => f.id === fam);
   return family ? family.label(Number(n)) : id;
 }
+
+/** Número de una insignia: 1000 → «1k», 2500 → «2,5k». */
+export function shortNumber(n: number): string {
+  if (n < 1000) return String(n);
+  return `${String(n / 1000).replace('.', ',')}k`;
+}
