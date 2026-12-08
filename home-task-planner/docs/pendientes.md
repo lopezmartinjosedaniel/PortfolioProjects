@@ -46,9 +46,9 @@ El servidor ya no borra las columnas que una versión antigua no manda, y dice l
 
 Hecho en 0.8.1: la app comprueba el servidor (`schema_status()`) y dice qué archivo falta en vez de perder datos. Sigue siendo manual ejecutarlos; si molesta, la CI podría aplicarlos con la CLI de Supabase y un secreto del repositorio.
 
-## D7. Iconos y pantalla de arranque propios
+## D7. Iconos y pantalla de arranque propios · hecho en 0.11.1
 
-Siguen los de Expo por defecto.
+Casa con ✓ sobre el verde de la app; el origen está en `design/icono`.
 
 ## D8. Rendimiento con mucho historial
 
