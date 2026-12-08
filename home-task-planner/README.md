@@ -5,6 +5,7 @@ Punto de partida del proyecto: investigación de mercado, benchmarking y mock de
 - **Mock design (lienzo interactivo):** https://claude.ai/artifact/VzacEtJSFp5pD5XSC8QKuZ
 - **Benchmarking completo:** [docs/benchmarking.md](docs/benchmarking.md)
 - **Especificación funcional:** [docs/especificacion-funcional.md](docs/especificacion-funcional.md)
+- **Pendientes:** [docs/pendientes.md](docs/pendientes.md)
 - **Arquitectura técnica:** [docs/arquitectura.md](docs/arquitectura.md) — Expo + TypeScript, SQLite + Supabase, solo Android, uso propio (APK)
 
 ## Alcance del MVP
