@@ -136,6 +136,13 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - Acciones en la notificación: «Hecha», «Aplazar a mañana», «Temporizador» (rutinas: «Empezar rutina»). Las acciones abren la app y se aplican al llegar, porque con la app cerrada del todo Android no entrega la respuesta a JavaScript.
 - Permisos: notificaciones (Android 13+) y alarmas exactas (`SCHEDULE_EXACT_ALARM`, se concede desde Hogar; sin él los avisos pueden llegar unos minutos tarde). Algunos fabricantes (Xiaomi, Huawei, Samsung) cierran apps en segundo plano: la app guiará para quitarla de la optimización de batería.
 
+### Widget «Hoy»
+
+- Hecho con `react-native-android-widget` (plugin de Expo; el widget se dibuja desde JavaScript con sus componentes `FlexWidget`, `TextWidget` y `ListWidget`).
+- Muestra lo mismo que la pantalla Hoy sin lo de la otra persona (`db/widgetData.ts`); en vacaciones solo lo indica.
+- «Hecha» lo atiende una tarea en segundo plano (`widget/taskHandler.tsx`, registrada en `index.ts`) sin abrir la app: completa la tarea si no se hizo ya hoy, redibuja, quita el aviso de hoy de esa tarea e intenta sincronizar (máx. 10 s; si no, al abrir la app).
+- Se redibuja cuando cambian las tareas en la app, al salir de ella y cada 30 min (cambio de día).
+
 ## 8. Temporizador
 
 - Se guarda la **hora de inicio** (y las pausas) en SQLite, no un contador: el tiempo es correcto aunque Android cierre la app.

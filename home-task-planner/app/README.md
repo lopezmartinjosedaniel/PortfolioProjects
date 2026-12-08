@@ -18,8 +18,13 @@ App de planificación de tareas del hogar para parejas. Ver la [especificación]
 | 3 · Pareja          | Hecha: Supabase con usuario anónimo, sync, invitación por QR o enlace, reparto por carga, conjuntas                               |
 | 4 · Visión          | Hecha: calendario semana y mes (historial, previsión, filtro por persona y «Ambos»), planificar día, hora y persona, estadísticas |
 | 5 · Personalización | Hecha: formulario de rutina y preferencias con sugerencias, ausencias y vacaciones, código de recuperación, copia cifrada         |
+| Mejoras             | Widget «Hoy» en la pantalla de inicio con «Hecha» en un toque; arreglos de previsión, sugerencias y restauración                  |
 
 Los datos se guardan en SQLite en el móvil (`hogarin.db`) y, si el APK se compiló con Supabase, se sincronizan con el servidor: desinstalar la app no borra el hogar compartido, y con el **código de recuperación** (Hogar › Seguridad) se recupera en otro móvil desde «Recuperar mi hogar» en la bienvenida. Sin servidor, la **copia de seguridad cifrada** (Hogar › Copia de seguridad) guarda el hogar en un archivo.
+
+## Widget
+
+Mantén pulsada la pantalla de inicio › _Widgets_ › **Hogarín · Hoy**. Muestra lo que te toca hoy (las vencidas primero); el círculo ✓ marca la tarea como hecha sin abrir la app, y tocar el resto abre Hogarín. Se actualiza al cambiar algo en la app y cada 30 minutos.
 
 ## Compartir el hogar (Supabase)
 

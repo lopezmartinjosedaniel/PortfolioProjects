@@ -5,6 +5,7 @@ import { BackupBridge } from '@/backup/BackupBridge';
 import '@/db/client';
 import { NotificationBridge } from '@/notifications/NotificationBridge';
 import { SyncBridge } from '@/sync/SyncBridge';
+import { WidgetBridge } from '@/widget/WidgetBridge';
 import { colors } from '@/ui/theme';
 
 export default function RootLayout() {
@@ -14,6 +15,7 @@ export default function RootLayout() {
       <NotificationBridge />
       <SyncBridge />
       <BackupBridge />
+      <WidgetBridge />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: colors.background },
