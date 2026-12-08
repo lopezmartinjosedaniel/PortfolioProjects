@@ -5,6 +5,8 @@ import { db } from '@/db/client';
 import { getLocal, setLocal } from '@/db/personalRepo';
 import { parseLatest, shouldCheck, type ReleaseNotes } from '@/domain/appVersion';
 
+import { log } from './log';
+
 import notes from '../../novedades.json';
 
 /** Página de descarga (GitHub Pages, la genera la CI con `descarga/generar.mjs`). */
@@ -34,13 +36,21 @@ export async function checkLatest(now = new Date(), force = false): Promise<stri
   try {
     // La página se cachea unos minutos: el parámetro pide la copia actual.
     const res = await fetch(`${VERSION_URL}?t=${now.getTime()}`, { signal: controller.signal });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      log.warn('versión', `La página de descarga respondió ${res.status}`);
+      return null;
+    }
     const latest = parseLatest(await res.json());
-    if (!latest) return null;
+    if (!latest) {
+      log.warn('versión', 'version.json sin una versión válida');
+      return null;
+    }
+    log.info('versión', `Última publicada: ${latest} (instalada: ${installedVersion()})`);
     setLocal(db, UPDATE_LATEST_KEY, latest);
     setLocal(db, UPDATE_CHECKED_KEY, now.toISOString());
     return latest;
-  } catch {
+  } catch (e) {
+    log.warn('versión', 'No se pudo comprobar si hay versión nueva', e);
     return null;
   } finally {
     clearTimeout(timer);

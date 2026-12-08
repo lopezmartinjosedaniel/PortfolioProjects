@@ -9,6 +9,8 @@ import { SyncBridge } from '@/sync/SyncBridge';
 import { WidgetBridge } from '@/widget/WidgetBridge';
 import { ThemeBridge } from '@/ui/ThemeBridge';
 import { UpdateBridge } from '@/lib/UpdateBridge';
+import { AchievementWatcher } from '@/ui/AchievementWatcher';
+import { TrophyToast } from '@/ui/TrophyToast';
 import { colors, isDark } from '@/ui/theme';
 
 const base = isDark ? DarkTheme : DefaultTheme;
@@ -35,6 +37,7 @@ export default function RootLayout() {
       <BackupBridge />
       <WidgetBridge />
       <UpdateBridge />
+      <AchievementWatcher />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: colors.background },
@@ -75,6 +78,8 @@ export default function RootLayout() {
         <Stack.Screen name="planificar" options={{ title: 'Planificar', presentation: 'modal' }} />
         <Stack.Screen name="estadisticas" options={{ title: 'Estadísticas' }} />
         <Stack.Screen name="logros" options={{ title: 'Logros del hogar' }} />
+        <Stack.Screen name="pruebas" options={{ title: 'Modo de prueba' }} />
+        <Stack.Screen name="diagnostico" options={{ title: 'Registro' }} />
         <Stack.Screen name="unirse" options={{ title: 'Unirme a un hogar' }} />
         <Stack.Screen
           name="invitar"
@@ -92,6 +97,8 @@ export default function RootLayout() {
           options={{ title: 'Corregir el día', presentation: 'modal' }}
         />
       </Stack>
+      {/* Encima de todo: aviso emergente de trofeo. */}
+      <TrophyToast />
     </ThemeProvider>
   );
 }

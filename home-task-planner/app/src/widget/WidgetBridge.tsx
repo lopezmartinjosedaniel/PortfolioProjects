@@ -10,7 +10,7 @@ import { useToday } from '@/lib/useToday';
 
 import { TodayWidget, WIDGET_NAME } from './TodayWidget';
 
-function refreshWidget(today: ISODate) {
+export function refreshWidget(today: ISODate) {
   requestWidgetUpdate({
     widgetName: WIDGET_NAME,
     renderWidget: () => <TodayWidget data={widgetData(db, today)} />,

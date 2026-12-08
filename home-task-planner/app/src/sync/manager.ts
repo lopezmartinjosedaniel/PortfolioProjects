@@ -10,6 +10,7 @@ import { assignPending } from '@/db/sharing';
 import { toISODate } from '@/domain/dates';
 
 import { newId } from '@/lib/id';
+import { log } from '@/lib/log';
 import {
   ensureRecoveryCode,
   markRecoveryRegistered,
@@ -139,7 +140,9 @@ async function checkServerSchema() {
 
 async function runOnce() {
   if (!getHousehold(db) || !getMe(db)) return;
-  setStatus({ phase: 'syncing', pending: pendingChanges(db) });
+  const pending = pendingChanges(db);
+  setStatus({ phase: 'syncing', pending });
+  const started = Date.now();
   try {
     const userId = await ensureUserId();
     await checkServerSchema();
@@ -155,8 +158,10 @@ async function runOnce() {
     }
     const saved = getSyncState(db);
     setStatus({ phase: 'idle', error: null, lastSyncAt: saved.lastSyncAt, pending: 0 });
+    log.info('sync', `Sincronizado (${pending} cambios por subir, ${Date.now() - started} ms)`);
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
+    log.error('sync', 'Error al sincronizar', e);
     setSyncResult(db, { error: message });
     setStatus({ phase: 'error', error: message, pending: pendingChanges(db) });
   }
@@ -233,6 +238,7 @@ export async function tryRecoverHousehold(code: string): Promise<boolean> {
     return true;
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
+    log.error('sync', 'Error al recuperar o unirse a un hogar', e);
     setStatus({ phase: 'error', error: message });
     throw e;
   }
@@ -276,6 +282,7 @@ export async function joinHousehold(token: string, name: string): Promise<void> 
     setStatus({ phase: 'idle', error: null, lastSyncAt: saved.lastSyncAt, pending: 0 });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
+    log.error('sync', 'Error al recuperar o unirse a un hogar', e);
     setStatus({ phase: 'error', error: message });
     throw e;
   }

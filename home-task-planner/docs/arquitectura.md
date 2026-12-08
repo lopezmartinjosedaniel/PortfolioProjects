@@ -206,6 +206,14 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - **Diaria**: se elige una carpeta con el selector del sistema (Storage Access Framework; Android recuerda el permiso) y la app sobrescribe allí `hogarin-copia.json` al abrirse si la última copia tiene más de 24 h. Si Drive no aparece en el selector, se usa la copia manual.
 - **Restaurar** (Bienvenida › Recuperar mi hogar, o desde la pantalla de copia): se elige el archivo, se descifra con el código y sustituye los datos del móvil. En un hogar compartido es mejor recuperar desde el servidor con el código, porque la copia puede estar desfasada.
 
+## 9 bis. Registro, modo de prueba y trofeos
+
+- **Registro** (`lib/log.ts`): tabla local `app_log` (migración local 8, no se sincroniza). `installLog.ts` se importa al principio de `index.ts`, así que también registra en las tareas en segundo plano. Envuelve `console.warn` / `console.error` y el manejador global de errores (`ErrorUtils`), y hay `log.info/warn/error` en sincronización, avisos, widget, versión y trofeos. Guarda las últimas 1000 entradas; si escribir falla, no hace nada (nunca rompe la app). En los tests no hay base de datos y no escribe.
+- **Admin** (`db/admin.ts`): la persona con `created_at` más antiguo del hogar.
+- **Modo de prueba** (`app/pruebas.tsx`, `lib/testMode.ts`): solo escribe ajustes locales (`local_settings`) y avisos locales; nunca tablas sincronizadas.
+- **Retos** (`domain/challenges.ts`, `db/challengesData.ts`): se calculan con los registros desde el lunes o el día 1 (lo que sea antes) y con los mismos «días al día» que los logros.
+- **Trofeos**: `AchievementWatcher` (en el layout) compara logros y retos conseguidos con los vistos (`logros.vistos`, `retos.vistos`; estos últimos se podan al cambiar de periodo) y manda los nuevos a una cola (`ui/trophies.ts`) que enseña `TrophyToast`, encima de toda la navegación.
+
 ## 10. Estructura del proyecto
 
 ```

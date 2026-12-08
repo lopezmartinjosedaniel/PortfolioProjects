@@ -29,14 +29,8 @@ export const ACHIEVEMENTS_SEEN_BACKUP_KEY = 'logros.vistos.real';
 
 export type AchievementsData = { totals: Totals; list: FamilyProgress[]; demo: boolean };
 
-/** Logros del hogar con todo el historial del móvil (hasta ayer: hoy aún no ha acabado). */
-export function achievementsData(db: Db, today: ISODate): AchievementsData {
-  // Modo de prueba: no se lee ni se escribe nada del historial, solo se simulan los valores.
-  const demo = parseDemo(getLocal(db, ACHIEVEMENTS_DEMO_KEY));
-  if (demo) {
-    const totals = demoTotals(demo);
-    return { totals, list: progress(totals), demo: true };
-  }
+/** Tareas con sus registros (del más antiguo al más nuevo) y todos los registros. */
+export function loadHistory(db: Db) {
   const done = db
     .select({
       taskId: completions.taskId,
@@ -55,17 +49,28 @@ export function achievementsData(db: Db, today: ISODate): AchievementsData {
     list.push(c);
     byTask.set(c.taskId, list);
   }
-  const tasks: TaskHistory[] = tasksQuery(db)
-    .all()
-    .map((t) => ({
-      id: t.id,
-      startDate: t.startDate,
-      frequencyDays: t.frequencyDays,
-      oneOff: t.oneOff === true,
-      postponedUntil: t.postponedUntil,
-      pinnedDate: t.pinnedDate,
-      completions: byTask.get(t.id) ?? [],
-    }));
+  const rows = tasksQuery(db).all();
+  const tasks: TaskHistory[] = rows.map((t) => ({
+    id: t.id,
+    startDate: t.startDate,
+    frequencyDays: t.frequencyDays,
+    oneOff: t.oneOff === true,
+    postponedUntil: t.postponedUntil,
+    pinnedDate: t.pinnedDate,
+    completions: byTask.get(t.id) ?? [],
+  }));
+  return { tasks, done, rows };
+}
+
+/** Logros del hogar con todo el historial del móvil (hasta ayer: hoy aún no ha acabado). */
+export function achievementsData(db: Db, today: ISODate): AchievementsData {
+  // Modo de prueba: no se lee ni se escribe nada del historial, solo se simulan los valores.
+  const demo = parseDemo(getLocal(db, ACHIEVEMENTS_DEMO_KEY));
+  if (demo) {
+    const totals = demoTotals(demo);
+    return { totals, list: progress(totals), demo: true };
+  }
+  const { tasks, done } = loadHistory(db);
   const to = addDays(today, -1);
   const first = tasks.map((t) => t.startDate).sort()[0] ?? today;
   const limit = addDays(today, -MAX_DAYS);

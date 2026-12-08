@@ -2,9 +2,11 @@ import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { db } from '@/db/client';
-import { startAchievementsDemo } from '@/db/achievementsData';
+import { router } from 'expo-router';
+
+import { isAdmin } from '@/db/admin';
+import { useLocalSetting } from '@/db/hooks';
 import { setLocal } from '@/db/personalRepo';
-import { toISODate } from '@/domain/dates';
 import { compareVersions } from '@/sync/serverSchema';
 import {
   checkLatest,
@@ -12,6 +14,7 @@ import {
   openDownloadPage,
   UPDATE_DISMISSED_KEY,
 } from '@/lib/appUpdate';
+import { setTestMode, TEST_MODE_KEY } from '@/lib/testMode';
 
 import { Button, Card } from './components';
 import { colors, spacing } from './theme';
@@ -23,18 +26,20 @@ export function VersionCard() {
   const installed = installedVersion();
   const [state, setState] = useState<State>('idle');
   const [latest, setLatest] = useState<string | null>(null);
-  // Modo de prueba de logros oculto: 7 toques seguidos en la versión.
+  // Modo de prueba oculto (solo admin): 7 toques seguidos en la versión.
   const taps = useRef({ count: 0, at: 0 });
-  const [demoOn, setDemoOn] = useState(false);
+  const [notAdmin, setNotAdmin] = useState(false);
+  const testMode = useLocalSetting(TEST_MODE_KEY) === '1';
+  const admin = isAdmin(db);
   const tapVersion = () => {
     const now = Date.now();
     taps.current.count = now - taps.current.at < 1500 ? taps.current.count + 1 : 1;
     taps.current.at = now;
-    if (taps.current.count >= 7) {
-      taps.current.count = 0;
-      startAchievementsDemo(db, toISODate(new Date()));
-      setDemoOn(true);
-    }
+    if (taps.current.count < 7) return;
+    taps.current.count = 0;
+    if (!admin) return setNotAdmin(true);
+    setTestMode(true);
+    router.push('/pruebas');
   };
 
   const check = async () => {
@@ -55,10 +60,15 @@ export function VersionCard() {
       <Pressable onPress={tapVersion} accessible={false}>
         <Text style={styles.text}>Tienes la versión {installed}.</Text>
       </Pressable>
-      {demoOn && (
-        <Text style={styles.help}>
-          Modo de prueba de logros activado: está en Hogar › Logros del hogar.
-        </Text>
+      {notAdmin && (
+        <Text style={styles.help}>El modo de prueba es solo para quien creó el hogar.</Text>
+      )}
+      {admin && testMode && (
+        <Button
+          label="Modo de prueba"
+          variant="secondary"
+          onPress={() => router.push('/pruebas')}
+        />
       )}
       {state === 'latest' && <Text style={styles.help}>Es la última.</Text>}
       {state === 'newer' && <Text style={styles.text}>Hay una versión nueva: {latest}.</Text>}

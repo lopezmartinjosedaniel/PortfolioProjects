@@ -3,7 +3,11 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ACHIEVEMENTS_DEMO_KEY, achievementsData } from '@/db/achievementsData';
 import { db } from '@/db/client';
+import { challengesData } from '@/db/challengesData';
 import { useLocalSetting, useTaskViews } from '@/db/hooks';
+import { todayLists } from '@/db/views';
+import { PERIOD_LABEL, type Challenge, type Period } from '@/domain/challenges';
+import { TIER_COLOR, TIER_LABEL } from '@/ui/trophies';
 import { useToday } from '@/lib/useToday';
 import { Card, ProgressBar, SectionTitle } from '@/ui/components';
 import { colors, spacing } from '@/ui/theme';
@@ -18,6 +22,13 @@ export default function LogrosScreen() {
     // Se recalcula cuando cambian las tareas.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [today, views, demoSetting],
+  );
+  const lists = todayLists(views);
+  const todayClear = lists.overdue.length + lists.today.length === 0;
+  const challenges = useMemo(
+    () => challengesData(db, today, todayClear),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [today, views, todayClear],
   );
   const { current, best, total } = totals.runs;
 
@@ -42,6 +53,22 @@ export default function LogrosScreen() {
           vacaciones del hogar no cuentan ni rompen la racha.
         </Text>
       </Card>
+
+      {(['dia', 'semana', 'mes'] as Period[]).map((period) => {
+        const list = challenges.filter((c) => c.period === period);
+        return (
+          <View key={period} style={{ gap: spacing.sm }}>
+            <SectionTitle>
+              Retos · {PERIOD_LABEL[period]} · {list.filter((c) => c.done).length}/{list.length}
+            </SectionTitle>
+            <Card style={{ gap: spacing.md }}>
+              {list.map((c) => (
+                <ChallengeRow key={c.id} challenge={c} />
+              ))}
+            </Card>
+          </View>
+        );
+      })}
 
       <SectionTitle>Logros</SectionTitle>
       {list.map((p) => (
@@ -69,6 +96,32 @@ export default function LogrosScreen() {
   );
 }
 
+function ChallengeRow({ challenge: c }: { challenge: Challenge }) {
+  const color = TIER_COLOR[c.tier];
+  return (
+    <View
+      style={{ gap: 4 }}
+      accessible
+      accessibilityLabel={`${c.title}: ${c.description}. ${c.done ? 'Conseguido' : `${c.value} de ${c.target}`}. Trofeo de ${TIER_LABEL[c.tier]}`}
+    >
+      <View style={styles.row}>
+        <Text style={[styles.title, !c.done && { color: colors.textSecondary }]}>
+          {c.done ? '🏆 ' : ''}
+          {c.title}
+        </Text>
+        <Text style={[styles.tier, { color: c.done ? colors.ink : colors.control }]}>
+          <Text style={{ color: c.done ? color : colors.control }}>●</Text> {TIER_LABEL[c.tier]}
+        </Text>
+      </View>
+      <Text style={styles.help}>
+        {c.description}
+        {c.target > 1 ? ` · ${c.value} de ${c.target}` : ''}
+      </Text>
+      {!c.done && c.target > 1 && <ProgressBar value={c.value / c.target} height={4} />}
+    </View>
+  );
+}
+
 const levelsReached = (p: { value: number; family: { levels: number[] } }) =>
   p.family.levels.filter((l) => p.value >= l).length;
 
@@ -82,6 +135,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 16, fontWeight: '700', color: colors.ink },
   stars: { fontSize: 16, color: colors.statusPending, letterSpacing: 2 },
   body: { fontSize: 14, color: colors.ink },
+  tier: { fontSize: 12, fontWeight: '600' },
   demo: { fontSize: 13, fontWeight: '600', color: colors.warningText },
   help: { fontSize: 13, lineHeight: 19, color: colors.textSecondary, textAlign: 'left' },
 });

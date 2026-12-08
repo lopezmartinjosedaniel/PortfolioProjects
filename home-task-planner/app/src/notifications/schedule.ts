@@ -14,6 +14,7 @@ import {
   TIMER_NOTIFICATION_ID,
   type NotificationData,
 } from './setup';
+import { log } from '@/lib/log';
 
 /**
  * Sustituye los avisos programados por los del plan.
@@ -24,7 +25,13 @@ export async function replaceScheduledReminders(plan: PlannedReminder[]): Promis
   await Notifications.cancelAllScheduledNotificationsAsync();
   const now = Date.now();
   // Una fecha ya pasada sonaría al momento: se descarta.
-  for (const r of plan.filter((p) => p.at.getTime() > now)) {
+  const future = plan.filter((p) => p.at.getTime() > now);
+  const next = future.map((p) => p.at.getTime()).sort((a, b) => a - b)[0];
+  log.info(
+    'avisos',
+    `Programados ${future.length} avisos${next ? `; el próximo, ${new Date(next).toLocaleString('es-ES')}` : ''}`,
+  );
+  for (const r of future) {
     const data: NotificationData =
       r.kind === 'task'
         ? { kind: 'task', taskId: r.targetId }

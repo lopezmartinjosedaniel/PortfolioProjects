@@ -91,6 +91,10 @@ export const MIGRATIONS: string[][] = [
   ],
   // 7 · Tareas puntuales: se hacen una vez (con fecha opcional en pinned_date) y desaparecen.
   [`ALTER TABLE tasks ADD COLUMN one_off INTEGER DEFAULT 0`],
+  // 8 · Registro de errores y eventos de este móvil (no se sincroniza).
+  [
+    `CREATE TABLE app_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, level TEXT NOT NULL, source TEXT NOT NULL, message TEXT NOT NULL, detail TEXT)`,
+  ],
 ];
 
 export type SqlRunner = {

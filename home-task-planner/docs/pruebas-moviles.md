@@ -93,10 +93,20 @@ Cómo usarla:
 
 - [ ] **5.9** Hogar › Logros del hogar, y tócalo para ver el detalle.
   - **Debe pasar:** la racha «al día» tiene sentido con lo que recordáis de los últimos días, y cada logro muestra lo que falta. Lo mismo en los dos móviles.
-- [ ] **5.10** Hogar › Versión: toca 7 veces seguidas «Tienes la versión…». En Logros del hogar, pulsa «+» en Al día.
-  - **Debe pasar:** la siguiente insignia pasa de gris a color y Hoy muestra «Nuevo logro del hogar (prueba)». «Salir del modo de prueba» vuelve a los valores reales y no queda nada en el otro móvil.
+- [ ] **5.10** Hogar › Versión: toca 7 veces seguidas «Tienes la versión…» (con quien creó el hogar).
+  - **Debe pasar:** se abre «Modo de prueba». En el otro móvil, lo mismo dice que es solo para quien creó el hogar.
+- [ ] **5.10b** En el modo de prueba, toca Bronce, Plata, Oro y Platino.
+  - **Debe pasar:** baja desde arriba un aviso de trofeo de cada color, de uno en uno; al tocarlo se abren los logros.
+- [ ] **5.10c** «Simular valores de logros» y en Hogar › Logros pulsa «+» en Al día.
+  - **Debe pasar:** la insignia pasa a color y sale el trofeo de platino. «Salir del modo de prueba de logros» vuelve a lo real.
+- [ ] **5.10d** Prueba los avisos de prueba (tarea, petición, resumen), «Simular que hay versión nueva» y «Volver a ver las novedades».
+  - **Debe pasar:** cada aviso llega a los 5 s y al tocarlo abre lo mismo que uno real; Hoy muestra la tarjeta de versión nueva y la de novedades.
+- [ ] **5.10e** Ver el registro.
+  - **Debe pasar:** aparecen el arranque, las sincronizaciones y los avisos programados; «Compartir» abre el menú de Android con el texto.
+- [ ] **5.10f** Haz las tareas de hoy hasta dejar Hoy vacío.
+  - **Debe pasar:** sale el trofeo de bronce «Todo hecho»; en Logros del hogar, los retos de hoy lo marcan conseguido.
 - [ ] **5.11** Deja Hoy sin vencidas varios días seguidos (o haz tareas hasta pasar de 50).
-  - **Debe pasar:** al alcanzar un nivel, Hoy muestra «Nuevo logro del hogar» una sola vez.
+  - **Debe pasar:** al alcanzar un nivel sale el aviso de trofeo de platino, una sola vez.
 
 ## 6. Corregir días pasados
 

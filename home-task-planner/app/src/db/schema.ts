@@ -251,6 +251,16 @@ export const localSettings = sqliteTable('local_settings', {
   value: text('value'),
 });
 
+/** Registro de errores y eventos de este móvil (lib/log.ts). No se sincroniza. */
+export const appLog = sqliteTable('app_log', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  at: text('at').notNull(),
+  level: text('level').notNull(),
+  source: text('source').notNull(),
+  message: text('message').notNull(),
+  detail: text('detail'),
+});
+
 export const schema = {
   taskRequests,
   households,
@@ -269,4 +279,5 @@ export const schema = {
   profiles,
   householdSettings,
   localSettings,
+  appLog,
 };

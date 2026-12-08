@@ -37,7 +37,6 @@ import type { Assignee } from '@/ui/MemberBadge';
 import { PostponeSheet } from '@/ui/PostponeSheet';
 import { Snackbar } from '@/ui/Snackbar';
 import { TaskRow } from '@/ui/TaskRow';
-import { AchievementCard } from '@/ui/AchievementCard';
 import { TimerBanner } from '@/ui/TimerBanner';
 import { UpdateCards } from '@/ui/UpdateCards';
 import { colors, spacing } from '@/ui/theme';
@@ -206,7 +205,6 @@ export default function HoyScreen() {
 
         <TimerBanner views={views} />
         <UpdateCards />
-        <AchievementCard today={today} views={views} />
 
         {(vacation || meAway) && (
           <Pressable

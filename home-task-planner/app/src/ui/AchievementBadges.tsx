@@ -9,7 +9,9 @@ import {
   setAchievementsDemo,
   stopAchievementsDemo,
 } from '@/db/achievementsData';
+import { challengesData } from '@/db/challengesData';
 import { db } from '@/db/client';
+import { todayLists } from '@/db/views';
 import { useLocalSetting, useTaskViews } from '@/db/hooks';
 import { demoFrom, shortNumber, stepValue } from '@/domain/achievements';
 import type { ISODate } from '@/domain/dates';
@@ -41,6 +43,17 @@ export function AchievementBadges({ today }: { today: ISODate }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [today, views, demoSetting],
   );
+  const lists = todayLists(views);
+  const todayClear = lists.overdue.length + lists.today.length === 0;
+  const challenges = useMemo(
+    () => challengesData(db, today, todayClear),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [today, views, todayClear],
+  );
+  const count = (period: string) => {
+    const l = challenges.filter((c) => c.period === period);
+    return `${l.filter((c) => c.done).length}/${l.length}`;
+  };
   const got = list.reduce((n, p) => n + p.family.levels.filter((l) => p.value >= l).length, 0);
   const all = list.reduce((n, p) => n + p.family.levels.length, 0);
 
@@ -66,6 +79,9 @@ export function AchievementBadges({ today }: { today: ISODate }) {
           </Text>
           <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
         </View>
+        <Text style={styles.challenges}>
+          Retos · hoy {count('dia')} · semana {count('semana')} · mes {count('mes')}
+        </Text>
         {list.map((p, i) => {
           const color = colors.badges[i % colors.badges.length];
           return (
@@ -152,6 +168,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.xs },
   summary: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.ink },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  challenges: { fontSize: 13, color: colors.textSecondary, marginBottom: spacing.xs },
   icon: { width: 20 },
   badges: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   badge: {

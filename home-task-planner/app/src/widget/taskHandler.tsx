@@ -6,6 +6,7 @@ import { doneOnQuery } from '@/db/queries';
 import { completeTask, getMe, undoCompletion } from '@/db/repo';
 import { widgetData } from '@/db/widgetData';
 import { toISODate } from '@/domain/dates';
+import { log } from '@/lib/log';
 import { syncNow } from '@/sync/manager';
 
 import { ACTION_DONE, ACTION_UNDO, TodayWidget } from './TodayWidget';
@@ -51,6 +52,9 @@ export async function widgetTaskHandler(props: WidgetTaskHandlerProps) {
       undoCompletion(db, completionId, now);
       changed = true;
     }
+  }
+  if (props.widgetAction === 'WIDGET_CLICK') {
+    log.info('widget', `${props.clickAction ?? 'toque'}${changed ? '' : ' (sin cambios)'}`);
   }
   props.renderWidget(<TodayWidget data={widgetData(db, today)} />);
   if (!changed) return;

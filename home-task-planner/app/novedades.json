@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.16.0",
+    "cambios": [
+      "Retos diarios (bronce), semanales (plata) y mensuales (oro), ajustados a vuestra casa.",
+      "Aviso emergente de trofeo al conseguir un reto o un logro.",
+      "Modo de prueba y registro de errores para quien creó el hogar."
+    ]
+  },
+  {
     "version": "0.15.1",
     "cambios": [
       "Hogar › Logros del hogar: todas las insignias de un vistazo, en gris hasta conseguirlas y a color después.",

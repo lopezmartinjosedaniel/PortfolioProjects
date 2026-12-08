@@ -165,9 +165,28 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 - **Semanas impecables** (lunes a domingo sin vencidas): 1, 4, 12, 26 y 52. **Constancia** (días seguidos con algo hecho): 7, 30, 100 y 365. **Tareas hechas**: 50, 200, 500, 1000 y 2500. **Horas** en total: 10, 50, 100, 250 y 500.
 - Hogar › **Logros del hogar**: una insignia por nivel (con el número del nivel), en gris hasta conseguirla y a color después, cada familia con su color; tocar abre el detalle.
 - Estadísticas › **Logros del hogar**: la racha actual, la mejor, y cada logro con sus estrellas y lo que falta para el siguiente.
-- Hoy celebra cada logro nuevo una vez («Ver logros» o «¡Bien!»). Los que ya había al instalar la versión no se celebran.
+- Cada logro nuevo sale una vez en un **aviso emergente de trofeo** (platino). Los que ya había al instalar la versión no se celebran.
 - Se calcula en el móvil con el historial sincronizado (hasta 400 días), así que los dos móviles ven lo mismo.
-- **Modo de prueba oculto**: 7 toques seguidos en «Tienes la versión…» (Hogar › Versión). En Hogar › Logros aparecen «−» y «+» por familia para simular valores (parten de los reales) y ver cómo se ganan y se celebran. No toca el historial ni sincroniza; «Salir del modo de prueba» deja todo como estaba, también los logros ya celebrados.
+- En el modo de prueba (HU13.1), «Simular valores de logros» saca en Hogar › Logros «−» y «+» por familia (parten de los reales) para ver cómo se ganan y se celebran. No toca el historial ni sincroniza; al salir todo queda como estaba, también los logros ya celebrados.
+
+**HU11.6** Como hogar, queremos retos de cada día, semana y mes.
+- Diarios (trofeo de **bronce**): *Todo hecho* (sin vencidas ni pendientes y algo hecho hoy), *Buen ritmo* (N tareas hoy) y *Manos a la obra* (N minutos hoy).
+- Semanales (**plata**): *Toda la casa* (algo en cada habitación), *Semana productiva* (N tareas) y *Semana al día* (5 días al día sin ninguno con vencidas).
+- Mensuales (**oro**): *Mes productivo* (N tareas), *Horas de casa* (N horas) y *Mes al día* (20 días al día).
+- Las N se ajustan a vuestra casa: el 80 % de lo que piden vuestras tareas por su frecuencia (con un mínimo), para que no sean ni imposibles ni regaladas.
+- Al conseguir uno sale el **aviso emergente de trofeo**: baja desde arriba con el trofeo del color de su nivel, se queda unos segundos y al tocarlo abre los logros. Si hay varios, salen de uno en uno. Cada reto sale una vez por día, semana o mes en cada móvil.
+- En Logros del hogar se ven los retos de hoy, de la semana y del mes con su progreso; en Hogar, el resumen («hoy 1/3 · semana 0/3 · mes 0/3»).
+
+### M13 · Admin y modo de prueba
+**HU13.1** Como admin del hogar, quiero probar partes de la app sin esperar ni tocar datos reales.
+- Admin es quien creó el hogar (la persona más antigua); se deduce de los datos, sin nada en el servidor.
+- Se entra con 7 toques seguidos en «Tienes la versión…» (Hogar › Versión); a quien no es admin se le dice que es solo para quien creó el hogar. Mientras está activo, Hogar › Versión muestra el botón «Modo de prueba».
+- Permite: lanzar un trofeo de cada nivel, simular valores de logros, volver a celebrar lo conseguido, enviar avisos de prueba (tarea, petición y resumen semanal) que se comportan como los reales, simular que hay versión nueva, volver a ver las novedades, ver el estado de la sincronización y sincronizar, ver cómo se explican los errores, redibujar el widget, ver cuántas filas hay en cada tabla y borrar ajustes de este móvil.
+- Nada de esto cambia tareas ni se sincroniza.
+
+**HU13.2** Como admin, quiero un registro para detectar errores y depurar.
+- Se guardan en el móvil (no se sincronizan) los errores no capturados, los avisos y errores de la app y de las librerías, y eventos clave: arranque, cada sincronización (o su error), avisos programados, acciones del widget, comprobación de versión y trofeos conseguidos. Se guardan las últimas 1000 entradas.
+- Modo de prueba › Ver el registro: filtrar por errores, avisos o info, ver el detalle (pila del error), **Compartir** como texto (para enviarlo) y borrar.
 
 **HU12.1** Como miembro, quiero ver quién hizo qué cada día.
 - Vista **semana** (tira de 7 días) y vista **mes**; navegar a semanas y meses anteriores.
