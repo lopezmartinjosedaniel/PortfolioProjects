@@ -115,6 +115,9 @@ Cómo usarla:
   - **Debe pasar:** al abrir, está tu hogar y en unos segundos sincroniza sin pedir el código. Si Android no restauró nada, sale la bienvenida (usa «Recuperar mi hogar»).
   - Con cable también se puede forzar: `adb shell bmgr backupnow app.hogarin`, desinstalar e instalar con `adb install`.
 
+- [ ] **5.14** (Con Firebase configurado.) Cierra Hogarín del todo en el móvil B. Desde el A, pide una tarea a B.
+  - **Debe pasar:** en unos segundos B muestra «A te pide …» sin abrir la app, y su widget se actualiza. En Xiaomi, si no llega, activa «Inicio automático» para Hogarín y quita el ahorro de batería.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

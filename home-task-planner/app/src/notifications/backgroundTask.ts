@@ -1,12 +1,20 @@
 import * as Notifications from 'expo-notifications';
 import * as TaskManager from 'expo-task-manager';
 
+import { toISODate } from '@/domain/dates';
+import { log } from '@/lib/log';
+import { syncNow } from '@/sync/manager';
+import { isSyncPush } from '@/domain/push';
+import { refreshWidget } from '@/widget/WidgetBridge';
+
+import { notifyNewRequests } from './requestNotices';
 import type { NotificationData } from './setup';
 import { handleTimerAction, isTimerAction } from './timerNotification';
 
 /**
  * Tarea que Android ejecuta al pulsar un botón de notificación con la app en segundo plano
- * o cerrada (sin abrirla). Se define al cargar el bundle, antes que cualquier pantalla.
+ * o cerrada (sin abrirla), y al llegar un aviso push «sincroniza ya» de la función «avisar».
+ * Se define al cargar el bundle, antes que cualquier pantalla.
  */
 export const NOTIFICATION_ACTION_TASK = 'hogarin-acciones-notificacion';
 
@@ -31,10 +39,26 @@ function readData(response: RawResponse): NotificationData | undefined {
   return undefined;
 }
 
+/** Aviso push: baja los cambios, avisa de peticiones nuevas y redibuja el widget. */
+async function syncFromPush() {
+  try {
+    log.info('push', 'Aviso recibido: sincronizando');
+    await syncNow();
+    notifyNewRequests();
+    refreshWidget(toISODate(new Date()));
+  } catch (e) {
+    log.warn('push', 'Error al sincronizar por un aviso', e);
+  }
+}
+
 TaskManager.defineTask<Notifications.NotificationTaskPayload>(
   NOTIFICATION_ACTION_TASK,
   async ({ data, error }) => {
-    if (error || !data || !('actionIdentifier' in data)) return;
+    if (error || !data) return;
+    if (!('actionIdentifier' in data)) {
+      if (isSyncPush(data)) await syncFromPush();
+      return;
+    }
     const response = data as unknown as RawResponse;
     const action = response.actionIdentifier ?? '';
     if (!isTimerAction(action)) return;

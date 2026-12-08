@@ -13,6 +13,7 @@ export const REQUIRED_MIGRATIONS = [
   '20261213000000_versiones.sql',
   '20261214000000_puntuales.sql',
   '20261215000000_admins.sql',
+  '20261216000000_avisos_push.sql',
 ] as const;
 
 /** Lo que responde schema_status(); null si el servidor aún no tiene esa función. */

@@ -40,6 +40,7 @@ import {
   supabaseTransport,
   syncConfigured,
 } from './supabase';
+import { notifyOthers, registerPushToken } from './push';
 import {
   appUpdateError,
   missingMigrations,
@@ -151,14 +152,24 @@ async function runOnce() {
     const userId = await ensureUserId();
     await checkServerSchema();
     await connectHousehold(userId);
+    const pushed = pendingChanges(db) > 0;
     await syncOnce(db, supabaseTransport, userId);
     await registerRecoveryCode();
     // Lo bajado puede traer tareas o personas nuevas: se asignan y se suben.
     const now = new Date();
     // Peticiones sin respuesta en 24 h: la tarea queda pendiente del hogar.
     const expired = expireRequests(db, now);
+    let changed = pushed;
     if (assignPending(db, toISODate(now), now) + expired > 0) {
       await syncOnce(db, supabaseTransport, userId);
+      changed = true;
+    }
+    const household = getHousehold(db);
+    const me = getMe(db);
+    if (household && me) {
+      void registerPushToken(household.id, me.id);
+      // Avisa al momento a los demás móviles de lo que se acaba de subir.
+      if (changed) void notifyOthers(household.id);
     }
     const saved = getSyncState(db);
     setStatus({ phase: 'idle', error: null, lastSyncAt: saved.lastSyncAt, pending: 0 });

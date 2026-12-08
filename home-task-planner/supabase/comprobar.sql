@@ -38,6 +38,9 @@ with checks(comprobacion, ok) as (
     where table_schema = 'public' and table_name = 'household_settings' and column_name = 'admin_member_ids')
     and exists (select 1 from pg_trigger where tgname = 'household_settings_admins')
   union all
+  select '0.19 · avisos push (push_tokens y push_targets)', to_regclass('public.push_tokens') is not null
+    and to_regprocedure('public.push_targets(text, uuid)') is not null
+  union all
   select 'schema_status(): no falta ninguna migración',
     to_regprocedure('public.schema_status()') is not null
     and public.schema_status() -> 'missing' = '[]'::jsonb

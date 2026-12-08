@@ -171,6 +171,40 @@ select pg_temp.check((select admin_member_ids = '["m-luis"]' and strictness = 'r
   'otra persona cambia ajustes pero no la lista de admins');
 select pg_temp.as_user(:ana);
 
+-- Avisos push: cada uno guarda su token; la función avisa a los demás.
+select pg_temp.as_user(:luis);
+select public.set_push_token('h1', 'token-de-luis-0000000000000000');
+select pg_temp.as_user(:ana);
+select public.set_push_token('h1', 'token-de-ana-viejo-000000000000');
+select public.set_push_token('h1', 'token-de-ana-nuevo-000000000000');
+do $$ begin
+  perform public.push_targets('h1', '00000000-0000-0000-0000-00000000000a');
+  raise exception 'FALLA: la app pudo leer tokens';
+exception when insufficient_privilege then raise notice 'ok · la app no lee los tokens de nadie';
+end $$;
+reset role;
+set role service_role;
+select pg_temp.check((select array_agg(t) = array['token-de-luis-0000000000000000']
+  from public.push_targets('h1', :ana::uuid) t), 'Ana avisa a Luis y no a sí misma');
+select pg_temp.check((select array_agg(t order by t) = array['token-de-ana-nuevo-000000000000']
+  from public.push_targets('h1', :luis::uuid) t), 'solo vale el último token de cada móvil');
+do $$ begin
+  perform public.push_targets('h1', '00000000-0000-0000-0000-00000000000e');
+  raise exception 'FALLA: Eva pide tokens de un hogar ajeno';
+exception when insufficient_privilege then raise notice 'ok · solo se avisa dentro del propio hogar';
+end $$;
+select public.drop_push_tokens(array['token-de-luis-0000000000000000']);
+select pg_temp.check(not exists (select 1 from public.push_targets('h1', :ana::uuid)),
+  'los tokens caducados se borran');
+reset role;
+select pg_temp.as_user(:eva);
+do $$ begin
+  perform public.set_push_token('h1', 'token-de-eva-0000000000000000');
+  raise exception 'FALLA: Eva guarda un token en un hogar ajeno';
+exception when insufficient_privilege then raise notice 'ok · nadie de fuera guarda tokens';
+end $$;
+select pg_temp.as_user(:ana);
+
 -- Sacar a Luis le quita el acceso.
 select public.sync_push('[{"table":"members","row":{"id":"m-luis","household_id":"h1","name":"Luis M.","color":"#3B5BA9","created_at":"x","updated_at":"2026-12-09T00:00:00.000Z","deleted_at":"2026-12-09T00:00:00.000Z"}}]');
 select pg_temp.as_user(:luis);

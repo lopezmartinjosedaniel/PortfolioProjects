@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.19.0",
+    "cambios": [
+      "Avisos al momento: las peticiones y los cambios llegan en segundos a los demás móviles, aunque tengan la app cerrada (si el hogar tiene Firebase configurado).",
+      "El aviso no lleva ningún dato del hogar: solo despierta la app para que sincronice."
+    ]
+  },
+  {
     "version": "0.18.0",
     "cambios": [
       "Al reinstalar la app o cambiar de móvil, tu hogar vuelve solo con la copia de seguridad de Android, sin escribir el código.",

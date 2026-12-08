@@ -163,6 +163,14 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 
 ## 7. Avisos (Android)
 
+### Avisos al momento (push, 0.19.0)
+
+- **Opcional**: sin Firebase todo funciona igual; los cambios llegan al sincronizar (al abrir la app, con Realtime si está abierta, o cada cierto tiempo).
+- **Token**: si el APK se compiló con `google-services.json` (variable `GOOGLE_SERVICES_JSON` en la CI; `app.config.js` lo activa), tras cada sincronización `sync/push.ts` registra el token FCM del móvil con `set_push_token(hogar, token)` (tabla `push_tokens`, sin acceso desde la app; un token por usuario).
+- **Avisar**: tras subir cambios, la app llama a la Edge Function `avisar` (`supabase/functions/avisar`) con su sesión. La función comprueba quién llama, pide con la clave de servicio `push_targets(hogar, usuario)` (los tokens de las demás personas que siguen en el hogar) y manda a cada uno un mensaje FCM **solo de datos** (`{hogarin: 'sync'}`, prioridad alta, agrupados). Borra los tokens que Firebase da por muertos. Firma el JWT de la cuenta de servicio con Web Crypto (`fcm.ts`, con pruebas sin red en la CI).
+- **Recibir**: el aviso no lleva texto ni datos del hogar. `notifications/backgroundTask.ts` (la misma tarea en segundo plano de las acciones) sincroniza, enseña las notificaciones de peticiones (`requestNotices.ts`, compartido con `RequestsBridge`, con la lista de avisados para no repetir) y redibuja el widget.
+- Si la función no está desplegada o falla, la app lo apunta en el registro y no insiste hasta el siguiente arranque; la sincronización nunca falla por ello.
+
 - **Ventana deslizante**: se programan los avisos de los **próximos 7 días** (máx. 60), suponiendo que nada se completa, y se recalculan cada vez que cambian tareas, avisos o rutinas, al abrir la app y al cambiar de día (`src/domain/reminders.ts`, `src/notifications/`). Con 7 días no hace falta tarea en segundo plano mientras se abra la app al menos una vez por semana; tras la sincronización (fase 3) se añadirá `expo-background-task` para recalcular cuando el otro miembro cambie algo.
 - **Hora de cada aviso**: la propia de la tarea para esa persona; si no tiene, la hora por defecto de la persona (Hogar › Avisos); si tampoco, no avisa. Las vencidas repiten un aviso al día.
 - Las tareas dentro de una rutina usan el aviso de la rutina; se respetan las horas de sueño y fuera de casa salvo hora fijada a mano.

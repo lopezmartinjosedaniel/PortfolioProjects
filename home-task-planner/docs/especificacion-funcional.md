@@ -51,6 +51,11 @@ _Versión 0.3 · diciembre 2026 · basada en [benchmarking.md](benchmarking.md).
 - Con el código de recuperación, o con una invitación de reingreso generada desde el móvil de otro miembro.
 - Al reinstalar la app o pasar a un móvil nuevo con la copia de seguridad de Android (Google), el hogar vuelve solo, sin escribir el código. Si no se puede (sin copia de Android o con un código ya cambiado), Hoy avisa arriba de que el móvil no tiene acceso, con el botón para recuperarlo.
 
+**HU1.5** Como miembro, quiero enterarme al momento de lo que pasa en casa (0.19.0).
+- Cuando alguien pide una tarea, responde a una petición o cambia algo, los móviles de las demás personas se enteran en segundos, aunque tengan la app cerrada: sincronizan solos, avisan de las peticiones y actualizan el widget.
+- El aviso que viaja por Google no lleva ningún dato del hogar, solo «sincroniza ya».
+- Es opcional: hace falta un proyecto de Firebase (ver la guía de puesta en marcha). Sin él, los cambios llegan al abrir la app.
+
 **HU1.4** Como miembro, quiero activar una copia de seguridad opcional.
 - Desactivada por defecto; se activa en Hogar › Copia de seguridad.
 - Copia cifrada automática (diaria) en el almacenamiento en la nube del propio móvil, o exportación manual a archivo.

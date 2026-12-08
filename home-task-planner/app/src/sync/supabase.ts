@@ -100,6 +100,19 @@ export function setRecovery(memberId: string, code: string) {
   return rpc<null>('set_recovery', { p_member: memberId, p_code: code });
 }
 
+/** Guarda en el servidor el token de avisos push de este móvil. */
+export function setPushToken(householdId: string, token: string) {
+  return rpc<null>('set_push_token', { p_household: householdId, p_token: token });
+}
+
+/** Pide a la función «avisar» que despierte los móviles de las demás personas del hogar. */
+export async function invokeNotifyOthers(householdId: string): Promise<void> {
+  const { error } = await client().functions.invoke('avisar', {
+    body: { household_id: householdId },
+  });
+  if (error) throw error;
+}
+
 /** Recupera el hogar con un código; null si el código no vale. */
 export function recover(code: string) {
   return rpc<{ household_id: string; member_id: string } | null>('recover', { p_code: code });

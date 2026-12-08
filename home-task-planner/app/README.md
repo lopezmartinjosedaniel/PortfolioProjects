@@ -44,6 +44,19 @@ Sin configurar nada, la app funciona sola en un móvil. Para compartir el hogar:
 
 Las pruebas del servidor corren en la CI contra un Postgres 16 (`supabase/tests/run.sh`).
 
+## Avisos al momento (Firebase, opcional)
+
+Sin esto todo funciona; con esto, las peticiones y los cambios llegan en segundos a los demás móviles aunque tengan la app cerrada.
+
+1. En [console.firebase.google.com](https://console.firebase.google.com) crea un proyecto (sin Analytics) y añade una app **Android** con el paquete `app.hogarin`. Descarga `google-services.json`.
+2. En GitHub › Settings › Secrets and variables › Actions › **Variables**, crea `GOOGLE_SERVICES_JSON` y pega el contenido entero del archivo (no es secreto: va dentro del APK).
+3. En Firebase › Configuración del proyecto › **Cuentas de servicio** › «Generar nueva clave privada». Se descarga un JSON: **es secreto**, no lo subas a GitHub ni lo pegues en ningún chat.
+4. En Supabase › **Edge Functions** › «Deploy a new function» › «Via Editor», llámala `avisar` y pega `supabase/functions/avisar/index.ts` y `fcm.ts` (dos archivos). Déjala con «Verify JWT» activado.
+5. En Supabase › Edge Functions › **Secrets**, añade `FIREBASE_SERVICE_ACCOUNT` con el contenido entero del JSON del paso 3.
+6. Ejecuta en SQL Editor `supabase/migrations/20261216000000_avisos_push.sql` (si no lo has hecho) e instala el APK nuevo en todos los móviles. Al abrir la app, cada móvil registra su token; desde ese momento los avisos llegan solos.
+
+En Xiaomi, si no llegan con la app cerrada: Ajustes › Apps › Hogarín › «Inicio automático» activado y ahorro de batería «Sin restricciones».
+
 ## Desarrollo
 
 Requisitos: Node.js 22.
