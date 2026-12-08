@@ -129,8 +129,8 @@ select pg_temp.check((select status = 'declined' from public.task_requests where
   'la respuesta y el pendiente del hogar se sincronizan');
 -- Una versión anterior de la app sube la tarea sin open_to_all: no falla.
 select public.sync_push('[{"table":"tasks","row":{"id":"t1","household_id":"h1","room_id":"r1","title":"Fregar","frequency_days":1,"intensity":1,"mode":"rotating","fixed_member_id":null,"est_minutes":10,"start_date":"2026-12-01","postponed_until":null,"pinned_date":"2026-12-10","pinned_minutes":1080,"assigned_member_id":"m-luis","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-08T12:00:00.000Z","deleted_at":null}}]');
-select pg_temp.check((select assigned_member_id = 'm-luis' from public.tasks where id = 't1'),
-  'una app antigua sigue subiendo tareas');
+select pg_temp.check((select assigned_member_id = 'm-luis' and open_to_all = 1 from public.tasks where id = 't1'),
+  'una app antigua sube tareas sin borrar las columnas que no conoce');
 select pg_temp.as_user(:eva);
 do $$ begin
   perform public.sync_push('[{"table":"task_requests","row":{"id":"q-eva","household_id":"h1","task_id":"t1","from_member_id":"m-ana","to_member_id":"m-luis","status":"open","expires_at":"x","created_at":"x","updated_at":"x"}}]');
@@ -242,6 +242,7 @@ end $$;
 -- Estado del servidor: con todas las migraciones no falta ninguna.
 select pg_temp.as_user(:ana);
 select pg_temp.check(public.schema_status() -> 'missing' = '[]'::jsonb, 'el servidor tiene todas las migraciones');
+select pg_temp.check(public.schema_status() ->> 'min_app' = '0.8.0', 'el servidor dice la versión mínima de la app');
 reset role;
 -- Si falta una del medio, se detecta (se deshace al final del bloque).
 begin;

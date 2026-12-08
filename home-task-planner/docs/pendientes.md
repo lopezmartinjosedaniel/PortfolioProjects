@@ -40,9 +40,9 @@ Hoy los datos de la copia se ponen, pero ese móvil no puede volver a sincroniza
 
 Al desinstalar se pierden la sesión anónima y el código guardado en el móvil, y hay que recuperar con el código a mano. Valorar la copia de seguridad de Android (Auto Backup) para la sesión, o detectar la situación y llevar directamente a «Recuperar mi hogar».
 
-## D5. Compatibilidad entre versiones de la app
+## D5. Compatibilidad entre versiones de la app · hecho en 0.9.1
 
-Dos móviles con versiones distintas pueden pisarse columnas nuevas (la versión antigua sube la fila sin ellas). Añadir al servidor una versión mínima de la app y avisar en el móvil desactualizado de que hay que instalar el APK nuevo.
+El servidor ya no borra las columnas que una versión antigua no manda, y dice la versión mínima de la app; las apps desde la 0.9.1 avisan si son más antiguas. Las anteriores a la 0.9.1 no saben leer ese aviso: conviene que los dos móviles se actualicen a la vez.
 
 ## D6. Migraciones del servidor a mano · en parte
 

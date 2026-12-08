@@ -46,3 +46,15 @@ describe('migraciones que faltan', () => {
     expect(e.action).toBe('retry');
   });
 });
+
+describe('app antigua', () => {
+  it('pide instalar la versión nueva', () => {
+    const e = explainError(
+      new Error(
+        'Esta versión de la app es antigua; hace falta la 0.8.0 o posterior (tienes la 0.7.0)',
+      ),
+    );
+    expect(e.title).toBe('Hay que actualizar la app');
+    expect(e.help).toContain('Instala la 0.8.0 o posterior');
+  });
+});

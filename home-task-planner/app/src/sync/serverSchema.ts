@@ -10,10 +10,11 @@ export const REQUIRED_MIGRATIONS = [
   '20261210000000_orden_habitaciones.sql',
   '20261211000000_peticiones.sql',
   '20261212000000_estado_servidor.sql',
+  '20261213000000_versiones.sql',
 ] as const;
 
 /** Lo que responde schema_status(); null si el servidor aún no tiene esa función. */
-export type SchemaStatus = { known: string[]; missing: string[] } | null;
+export type SchemaStatus = { known: string[]; missing: string[]; min_app?: string } | null;
 
 /**
  * Archivos que faltan por ejecutar en Supabase, en orden. Sin schema_status() falta al menos
@@ -41,4 +42,34 @@ export function parseMissingMigrations(message: string): string[] | null {
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
+}
+
+/** Compara versiones «1.2.3»: negativo si a < b. */
+export function compareVersions(a: string, b: string): number {
+  const pa = a.split('.').map((n) => parseInt(n, 10) || 0);
+  const pb = b.split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d !== 0) return d;
+  }
+  return 0;
+}
+
+/** La versión mínima que pide el servidor, si esta app es más antigua (pendientes D5). */
+export function requiredAppVersion(status: SchemaStatus, appVersion: string): string | null {
+  const min = status?.min_app;
+  return min && compareVersions(appVersion, min) < 0 ? min : null;
+}
+
+const UPDATE_PREFIX = 'Esta versión de la app es antigua; hace falta la ';
+
+export function appUpdateError(appVersion: string, min: string): Error {
+  return new Error(`${UPDATE_PREFIX}${min} o posterior (tienes la ${appVersion})`);
+}
+
+/** La versión mínima de un error de appUpdateError, o null si es otro error. */
+export function parseAppUpdate(message: string): string | null {
+  const at = message.indexOf(UPDATE_PREFIX);
+  if (at < 0) return null;
+  return message.slice(at + UPDATE_PREFIX.length).split(' ')[0] ?? null;
 }

@@ -1,4 +1,5 @@
 import { eq, sql } from 'drizzle-orm';
+import Constants from 'expo-constants';
 import { useSyncExternalStore } from 'react';
 
 import { db } from '@/db/client';
@@ -36,7 +37,12 @@ import {
   supabaseTransport,
   syncConfigured,
 } from './supabase';
-import { missingMigrations, missingMigrationsError } from './serverSchema';
+import {
+  appUpdateError,
+  missingMigrations,
+  missingMigrationsError,
+  requiredAppVersion,
+} from './serverSchema';
 
 /**
  * Colores de las personas; quien crea el hogar tiene el verde (ME_COLOR). El ámbar
@@ -121,7 +127,12 @@ let schemaChecked = false;
  */
 async function checkServerSchema() {
   if (schemaChecked) return;
-  const missing = missingMigrations(await serverSchemaStatus());
+  const status = await serverSchemaStatus();
+  // Primero la versión: una app antigua no conoce las migraciones nuevas.
+  const appVersion = Constants.expoConfig?.version ?? '0.0.0';
+  const min = requiredAppVersion(status, appVersion);
+  if (min) throw appUpdateError(appVersion, min);
+  const missing = missingMigrations(status);
   if (missing.length > 0) throw missingMigrationsError(missing);
   schemaChecked = true;
 }

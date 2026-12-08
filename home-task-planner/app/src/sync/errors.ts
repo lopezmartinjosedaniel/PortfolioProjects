@@ -2,7 +2,7 @@
  * Traduce los errores de sincronización, invitación, recuperación y copia a algo que se
  * entienda y diga qué hacer. El texto original se conserva como detalle técnico.
  */
-import { parseMissingMigrations } from './serverSchema';
+import { parseAppUpdate, parseMissingMigrations } from './serverSchema';
 
 export type ErrorAction = 'recover' | 'retry' | 'none';
 
@@ -102,6 +102,15 @@ const rawText = (error: unknown) =>
 
 export function explainError(error: unknown): FriendlyError {
   const raw = rawText(error);
+  const min = parseAppUpdate(raw);
+  if (min) {
+    return {
+      title: 'Hay que actualizar la app',
+      help: `El otro móvil ya usa una versión más nueva y esta no entiende todo lo que hay en el hogar. Instala la ${min} o posterior: descarga hogarin.apk de la página de la release «hogarin-latest» en GitHub y ábrelo (se instala encima, sin perder nada). Mientras, los cambios se guardan en este móvil.`,
+      action: 'none',
+      detail: raw,
+    };
+  }
   const files = parseMissingMigrations(raw);
   if (files) {
     return {

@@ -2,6 +2,10 @@ import { readdirSync } from 'fs';
 import { join } from 'path';
 
 import {
+  appUpdateError,
+  compareVersions,
+  parseAppUpdate,
+  requiredAppVersion,
   REQUIRED_MIGRATIONS,
   missingMigrations,
   missingMigrationsError,
@@ -36,13 +40,39 @@ describe('estado del servidor', () => {
     ]);
   });
 
-  it('sin schema_status() falta al menos la migración que la crea', () => {
-    expect(missingMigrations(null)).toEqual(['20261212000000_estado_servidor.sql']);
+  it('sin schema_status() faltan la migración que la crea y las siguientes', () => {
+    expect(missingMigrations(null)).toEqual(
+      REQUIRED_MIGRATIONS.filter((m) => m >= '20261212000000_estado_servidor.sql'),
+    );
+    expect(missingMigrations(null)[0]).toBe('20261212000000_estado_servidor.sql');
   });
 
   it('el error lleva los archivos y se puede leer', () => {
     const e = missingMigrationsError(['a.sql', 'b.sql']);
     expect(parseMissingMigrations(e.message)).toEqual(['a.sql', 'b.sql']);
     expect(parseMissingMigrations('otro error')).toBeNull();
+  });
+});
+
+describe('versión mínima de la app', () => {
+  const status = { known: [], missing: [], min_app: '0.8.0' };
+
+  it('compara versiones por números, no por texto', () => {
+    expect(compareVersions('0.10.0', '0.9.0')).toBeGreaterThan(0);
+    expect(compareVersions('0.8', '0.8.0')).toBe(0);
+    expect(compareVersions('0.7.5', '0.8.0')).toBeLessThan(0);
+  });
+
+  it('pide actualizar solo si la app es más antigua que el mínimo', () => {
+    expect(requiredAppVersion(status, '0.7.0')).toBe('0.8.0');
+    expect(requiredAppVersion(status, '0.8.0')).toBeNull();
+    expect(requiredAppVersion(status, '0.10.0')).toBeNull();
+    expect(requiredAppVersion({ known: [], missing: [] }, '0.1.0')).toBeNull();
+    expect(requiredAppVersion(null, '0.1.0')).toBeNull();
+  });
+
+  it('el error lleva la versión que hace falta', () => {
+    expect(parseAppUpdate(appUpdateError('0.7.0', '0.8.0').message)).toBe('0.8.0');
+    expect(parseAppUpdate('otro')).toBeNull();
   });
 });
