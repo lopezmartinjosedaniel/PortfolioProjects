@@ -5,6 +5,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 
 import type { SyncRow, SyncTransport } from './engine';
+import type { SchemaStatus } from './serverSchema';
 
 /**
  * Conexión con Supabase. La URL y la clave pública se fijan al compilar el APK
@@ -63,6 +64,14 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await client().rpc(fn, args);
   if (error) throw new Error(error.message);
   return data as T;
+}
+
+/** Qué migraciones tiene el servidor; null si es anterior a schema_status(). */
+export async function serverSchemaStatus(): Promise<SchemaStatus> {
+  const { data, error } = await client().rpc('schema_status', {});
+  if (!error) return data as SchemaStatus;
+  if (error.code === 'PGRST202' || /could not find the function/i.test(error.message)) return null;
+  throw new Error(error.message);
 }
 
 export const supabaseTransport: SyncTransport = {

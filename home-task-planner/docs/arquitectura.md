@@ -92,6 +92,7 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
    El cursor se guarda con 5 s de solape para no perder filas escritas en transacciones simultáneas; aplicar dos veces la misma fila no cambia nada.
 5. **Borrados**: lógicos (`deleted_at`), para que se propaguen.
 6. **Excepción**: `completions` y `completion_members` solo se añaden, nunca se editan, así que no generan conflictos.
+7. **Estado del servidor**: las migraciones se ejecutan a mano en el SQL Editor. Antes de la primera sincronización de cada arranque, la app llama a `schema_status()`, que mira el esquema real (tablas y columnas) y devuelve las migraciones que conoce y las que faltan. Si falta alguna, o el servidor no conoce una que la app necesita (`sync/serverSchema.ts`), no sincroniza y dice qué archivos ejecutar; lo pendiente se queda en el `outbox` y sube al arreglarlo. Así, una migración olvidada no hace que el servidor descarte columnas en silencio. Cada migración nueva vuelve a crear `schema_status()` con su comprobación y se añade a `REQUIRED_MIGRATIONS`; las pruebas fallan si un archivo de `supabase/migrations` falta en alguno de los dos. `supabase/comprobar.sql` hace una revisión parecida a mano.
 
 ## 6. Identidad, invitación y seguridad
 

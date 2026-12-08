@@ -34,7 +34,7 @@ Sin configurar nada, la app funciona sola en un móvil. Para compartir el hogar:
 
 1. Crea un proyecto gratuito en supabase.com.
 2. En _Authentication › Sign In / Providers_, activa **Allow anonymous sign-ins**.
-3. En _SQL Editor_, ejecuta **en orden** cada archivo de [`../supabase/migrations/`](../supabase/migrations/) (uno por consulta). Cuando una versión nueva añada un archivo, ejecuta solo ese.
+3. En _SQL Editor_, ejecuta **en orden** cada archivo de [`../supabase/migrations/`](../supabase/migrations/) (uno por consulta). Cuando una versión nueva añada un archivo, ejecuta solo ese. Si se te olvida alguno, la app no sincroniza y en Hogar dice qué archivo falta; lo cambiado se guarda en el móvil y sube después.
 4. En _Project Settings › API_ copia la **Project URL** y la clave **anon / publishable**.
 5. En GitHub: _Settings › Secrets and variables › Actions › Variables_, crea `SUPABASE_URL` y `SUPABASE_ANON_KEY` con esos valores. La clave anon es pública (va dentro del APK); la seguridad la dan las reglas RLS y las funciones del servidor.
 6. Lanza el workflow _Hogarín · Android_ (o haz un push): el APK nuevo ya sincroniza.

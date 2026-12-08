@@ -13,3 +13,12 @@ for f in "$here"/../migrations/*.sql; do
   psql "$testurl" -q -v ON_ERROR_STOP=1 -f "$f"
 done
 psql "$testurl" -q -v ON_ERROR_STOP=1 -o /dev/null -f "$here/tests.sql" 2>&1 | sed "s/^psql:[^ ]* NOTICE:  /  /"
+# Cada archivo de migrations/ tiene su comprobación en schema_status().
+files="$(cd "$here/../migrations" && ls *.sql | sort)"
+known="$(psql "$testurl" -At -c "select jsonb_array_elements_text(public.schema_status() -> 'known')" | sort)"
+if [ "$files" != "$known" ]; then
+  echo "FALLA: schema_status() no conoce todas las migraciones:"
+  diff <(echo "$files") <(echo "$known") || true
+  exit 1
+fi
+echo '  ok · schema_status() conoce todas las migraciones'

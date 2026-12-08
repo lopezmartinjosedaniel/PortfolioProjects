@@ -35,3 +35,14 @@ describe('errores comprensibles', () => {
     expect(e.detail).toBe('algo raro');
   });
 });
+
+describe('migraciones que faltan', () => {
+  it('dice qué archivos ejecutar', () => {
+    const e = explainError(
+      new Error('Al servidor le faltan migraciones: 20261208000000_planificar.sql'),
+    );
+    expect(e.title).toBe('Al servidor le falta una actualización');
+    expect(e.help).toContain('este archivo de supabase/migrations: 20261208000000_planificar.sql');
+    expect(e.action).toBe('retry');
+  });
+});

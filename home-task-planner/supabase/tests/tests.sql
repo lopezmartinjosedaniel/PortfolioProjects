@@ -239,6 +239,18 @@ exception when raise_exception then
   raise notice 'ok · máximo 10 intentos por hora (%)', sqlerrm;
 end $$;
 
+-- Estado del servidor: con todas las migraciones no falta ninguna.
+select pg_temp.as_user(:ana);
+select pg_temp.check(public.schema_status() -> 'missing' = '[]'::jsonb, 'el servidor tiene todas las migraciones');
+reset role;
+-- Si falta una del medio, se detecta (se deshace al final del bloque).
+begin;
+alter table public.completions drop column prev_pinned_minutes;
+select pg_temp.as_user(:ana);
+select pg_temp.check(public.schema_status() -> 'missing' = '["20261208000000_planificar.sql"]'::jsonb,
+  'detecta una migración saltada');
+rollback;
+
 -- Sin sesión no se puede llamar a nada.
 reset role;
 select set_config('request.jwt.claim.sub', '', false);

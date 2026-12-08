@@ -47,9 +47,9 @@ Al desinstalar se pierden la sesión anónima y el código guardado en el móvil
 
 Dos móviles con versiones distintas pueden pisarse columnas nuevas (la versión antigua sube la fila sin ellas). Añadir al servidor una versión mínima de la app y avisar en el móvil desactualizado de que hay que instalar el APK nuevo.
 
-## D6. Migraciones del servidor a mano
+## D6. Migraciones del servidor a mano · en parte
 
-Cada versión que cambia el servidor obliga a pegar un archivo en el SQL Editor, y olvidarlo rompe la sincronización. Opciones: que la CI aplique las migraciones con la CLI de Supabase y un secreto del repositorio, o que la app compruebe la versión del esquema y diga qué archivo falta.
+Hecho en 0.8.1: la app comprueba el servidor (`schema_status()`) y dice qué archivo falta en vez de perder datos. Sigue siendo manual ejecutarlos; si molesta, la CI podría aplicarlos con la CLI de Supabase y un secreto del repositorio.
 
 ## D7. Iconos y pantalla de arranque propios
 

@@ -31,10 +31,12 @@ import {
   ensureUserId,
   recover,
   registerHousehold,
+  serverSchemaStatus,
   setRecovery,
   supabaseTransport,
   syncConfigured,
 } from './supabase';
+import { missingMigrations, missingMigrationsError } from './serverSchema';
 
 /**
  * Colores de las personas; quien crea el hogar tiene el verde (ME_COLOR). El ámbar
@@ -109,11 +111,27 @@ async function connectHousehold(userId: string) {
   enqueueAll(db);
 }
 
+/** El servidor ya se comprobó completo en esta sesión de la app. */
+let schemaChecked = false;
+
+/**
+ * Antes de sincronizar, comprueba que el servidor tiene todas las migraciones. Si falta
+ * alguna no se sincroniza: lo pendiente se queda en el móvil y sube cuando se arregle,
+ * en vez de que el servidor descarte columnas en silencio.
+ */
+async function checkServerSchema() {
+  if (schemaChecked) return;
+  const missing = missingMigrations(await serverSchemaStatus());
+  if (missing.length > 0) throw missingMigrationsError(missing);
+  schemaChecked = true;
+}
+
 async function runOnce() {
   if (!getHousehold(db) || !getMe(db)) return;
   setStatus({ phase: 'syncing', pending: pendingChanges(db) });
   try {
     const userId = await ensureUserId();
+    await checkServerSchema();
     await connectHousehold(userId);
     await syncOnce(db, supabaseTransport, userId);
     await registerRecoveryCode();

@@ -2,6 +2,8 @@
  * Traduce los errores de sincronización, invitación, recuperación y copia a algo que se
  * entienda y diga qué hacer. El texto original se conserva como detalle técnico.
  */
+import { parseMissingMigrations } from './serverSchema';
+
 export type ErrorAction = 'recover' | 'retry' | 'none';
 
 export type FriendlyError = {
@@ -100,6 +102,17 @@ const rawText = (error: unknown) =>
 
 export function explainError(error: unknown): FriendlyError {
   const raw = rawText(error);
+  const files = parseMissingMigrations(raw);
+  if (files) {
+    return {
+      title: 'Al servidor le falta una actualización',
+      help: `En Supabase, abre SQL Editor y ejecuta ${
+        files.length === 1 ? 'este archivo' : 'estos archivos, uno por consulta y en este orden'
+      } de supabase/migrations: ${files.join(', ')}. Después, «Sincronizar ahora». Mientras tanto, los cambios se guardan en el móvil.`,
+      action: 'retry',
+      detail: null,
+    };
+  }
   const rule = RULES.find((r) => r.test.test(raw));
   if (!rule) {
     return {
