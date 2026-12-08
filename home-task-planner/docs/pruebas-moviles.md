@@ -89,6 +89,13 @@ Cómo usarla:
 - [ ] **5.8** Hogar › Versión › «Buscar actualizaciones».
   - **Debe pasar:** dice «Es la última». Cuando la CI publique una versión más nueva, Hoy muestra «Hay una versión nueva» y «Descargar» abre la página.
 
+## 5 ter. Logros
+
+- [ ] **5.9** Estadísticas › Logros del hogar.
+  - **Debe pasar:** la racha «al día» tiene sentido con lo que recordáis de los últimos días, y cada logro muestra lo que falta. Lo mismo en los dos móviles.
+- [ ] **5.10** Deja Hoy sin vencidas varios días seguidos (o haz tareas hasta pasar de 50).
+  - **Debe pasar:** al alcanzar un nivel, Hoy muestra «Nuevo logro del hogar» una sola vez.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

@@ -159,6 +159,14 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 - Aviso el domingo a las 19:00 con el resumen, que abre la pantalla. Se puede desactivar en Hogar › Avisos y no suena en vacaciones del hogar.
 
 ### M12 · Calendario
+**HU11.5** Como hogar, queremos logros que nos animen sin competir entre nosotros.
+- Siempre del hogar entero, nunca una persona frente a otra.
+- **Al día**: días seguidos en que, al acabar el día, no quedaba nada vencido de días anteriores (lo de ese día puede esperar a mañana). Las vacaciones del hogar ni cuentan ni rompen. Niveles: 3, 7, 14, 30, 60, 100, 182 y 365 días.
+- **Semanas impecables** (lunes a domingo sin vencidas): 1, 4, 12, 26 y 52. **Constancia** (días seguidos con algo hecho): 7, 30, 100 y 365. **Tareas hechas**: 50, 200, 500, 1000 y 2500. **Horas** en total: 10, 50, 100, 250 y 500.
+- Estadísticas › **Logros del hogar**: la racha actual, la mejor, y cada logro con sus estrellas y lo que falta para el siguiente.
+- Hoy celebra cada logro nuevo una vez («Ver logros» o «¡Bien!»). Los que ya había al instalar la versión no se celebran.
+- Se calcula en el móvil con el historial sincronizado (hasta 400 días), así que los dos móviles ven lo mismo.
+
 **HU12.1** Como miembro, quiero ver quién hizo qué cada día.
 - Vista **semana** (tira de 7 días) y vista **mes**; navegar a semanas y meses anteriores.
 - Cada día muestra puntos de color por persona (y color «Ambos» para conjuntas) con lo completado.

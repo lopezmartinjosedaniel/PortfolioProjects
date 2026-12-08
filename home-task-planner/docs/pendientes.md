@@ -15,7 +15,7 @@ F4 (modo oscuro) está hecho desde la versión 0.12.0: ver HU12.5 en la especifi
 ## F5. Ampliaciones a valorar
 
 - ~~Lista de la compra compartida~~: usáis Bring!; desde la 0.11.0 Hogarín la abre (no tiene API pública para leer o escribir la lista).
-- Logros suaves del hogar (rachas «al día»), sin ranking entre personas.
+- ~~Logros suaves del hogar~~: hechos en la 0.15.0 (HU11.5 en la especificación).
 
 # Deuda técnica
 

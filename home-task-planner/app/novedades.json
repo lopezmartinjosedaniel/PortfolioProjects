@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.15.0",
+    "cambios": [
+      "Logros del hogar: días al día seguidos, semanas sin vencidas, constancia, tareas y horas.",
+      "Hoy celebra cada logro nuevo; todos están en Estadísticas › Logros del hogar."
+    ]
+  },
+  {
     "version": "0.14.0",
     "cambios": [
       "Hoy avisa cuando hay una versión nueva, con un botón a la página de descarga.",

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
@@ -18,7 +19,7 @@ import {
 } from '@/domain/stats';
 import { requestStats } from '@/domain/requests';
 import { useToday } from '@/lib/useToday';
-import { Card, Chip, FieldLabel, SectionTitle } from '@/ui/components';
+import { Button, Card, Chip, FieldLabel, SectionTitle } from '@/ui/components';
 import { StackedBar } from '@/ui/StackedBar';
 import { colors, radius, spacing } from '@/ui/theme';
 
@@ -76,6 +77,8 @@ export default function Estadisticas() {
           />
         ))}
       </View>
+
+      <Button label="Logros del hogar" variant="secondary" onPress={() => router.push('/logros')} />
 
       <View style={styles.tiles}>
         <Tile value={`${total}`} unit="min" label="dedicados" />
