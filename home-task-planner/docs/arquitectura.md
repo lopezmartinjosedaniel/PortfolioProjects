@@ -12,7 +12,7 @@ _Versión 0.5 · diciembre 2026 · implementa la [especificación funcional](esp
 | Datos en el móvil | **SQLite** (`expo-sqlite`) + **Drizzle ORM**. | Funciona sin conexión; las estadísticas son consultas SQL. |
 | Servidor | **Supabase** (Postgres, usuarios anónimos, RLS, Realtime). | Sin cuentas de usuario, SQL también en el servidor, plan gratuito suficiente para un hogar. |
 | Sincronización | Propia y sencilla: cola de cambios + «gana el último cambio». | 2–3 personas: los conflictos son raros. Se puede sustituir por PowerSync sin rehacer la app. |
-| Builds | **GitHub Actions** compila el APK (`expo prebuild` + Gradle) en cada push y lo publica en la release «hogarin-latest». **EAS Update** queda como opción futura para enviar cambios sin reinstalar. | Sin cuenta de Expo, sin ordenador ni Android Studio. |
+| Builds | **GitHub Actions** compila el APK (`expo prebuild` + Gradle) en cada push y lo publica en la release «hogarin-latest» y en una **página de descarga** en GitHub Pages (`descarga/`: plantilla, `novedades.json` y `generar.mjs`; la CI falla si las novedades no empiezan por la versión de `app.json`). **EAS Update** queda como opción futura para enviar cambios sin reinstalar. | Sin cuenta de Expo, sin ordenador ni Android Studio. |
 
 ## 2. Stack
 

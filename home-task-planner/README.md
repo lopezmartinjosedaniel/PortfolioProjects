@@ -6,6 +6,7 @@ Punto de partida del proyecto: investigación de mercado, benchmarking y mock de
 - **Benchmarking completo:** [docs/benchmarking.md](docs/benchmarking.md)
 - **Especificación funcional:** [docs/especificacion-funcional.md](docs/especificacion-funcional.md)
 - **Pendientes:** [docs/pendientes.md](docs/pendientes.md)
+- **Descargar el APK:** [página de descarga](https://lopezmartinjosedaniel.github.io/PortfolioProjects/hogarin/) (versión actual, cómo instalarla y novedades)
 - **Arquitectura técnica:** [docs/arquitectura.md](docs/arquitectura.md) — Expo + TypeScript, SQLite + Supabase, solo Android, uso propio (APK)
 
 ## Alcance del MVP

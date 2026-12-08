@@ -5,11 +5,13 @@ on:
     paths:
       - 'home-task-planner/app/**'
       - 'home-task-planner/supabase/**'
+      - 'home-task-planner/descarga/**'
       - '.github/workflows/hogarin-android.yml'
   pull_request:
     paths:
       - 'home-task-planner/app/**'
       - 'home-task-planner/supabase/**'
+      - 'home-task-planner/descarga/**'
       - '.github/workflows/hogarin-android.yml'
   workflow_dispatch:
 
@@ -34,6 +36,8 @@ jobs:
           cache-dependency-path: home-task-planner/app/package-lock.json
       - run: npm ci
       - run: npm run check
+      - name: Página de descarga (novedades al día con la versión)
+        run: node ../descarga/generar.mjs "$RUNNER_TEMP/pagina" https://example.invalid/hogarin.apk
 
   server:
     name: Pruebas del servidor (Postgres)
@@ -104,3 +108,26 @@ jobs:
             --prerelease \
             --title "Hogarín · último APK" \
             --notes "APK de uso propio generado desde ${{ github.ref_name }} (${{ github.sha }}). Descárgalo en el móvil Android e instálalo."
+      - name: Generar la página de descarga
+        run: |
+          node ../descarga/generar.mjs "$RUNNER_TEMP/pagina" \
+            "https://github.com/${{ github.repository }}/releases/download/hogarin-latest/hogarin.apk" \
+            "$(stat -c %s hogarin.apk)" "${{ github.sha }}"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/pagina
+
+  pagina:
+    name: Publicar la página de descarga
+    # GitHub Pages (origen «GitHub Actions»): https://<usuario>.github.io/<repo>/hogarin/
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}hogarin/
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

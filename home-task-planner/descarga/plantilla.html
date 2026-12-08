@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Hogarín · Descargar para Android</title>
+    <link rel="icon" href="icono.png" />
+    <meta name="theme-color" content="#F5F6F2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121614" media="(prefers-color-scheme: dark)" />
+    <style>
+      :root {
+        --bg: #f5f6f2;
+        --surface: #ffffff;
+        --ink: #1c2321;
+        --muted: #5b6661;
+        --border: #d5dbd8;
+        --primary: #2e7d5b;
+        --on-primary: #ffffff;
+        --soft: #e3f1ea;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121614;
+          --surface: #1c2220;
+          --ink: #e8ecea;
+          --muted: #a3ada8;
+          --border: #3a4440;
+          --primary: #5bbe8f;
+          --on-primary: #121614;
+          --soft: #1e3a2e;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      main { max-width: 34rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+      header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.75rem; }
+      header img { width: 72px; height: 72px; border-radius: 18px; }
+      h1 { font-size: 1.9rem; margin: 0; line-height: 1.1; }
+      .lead { margin: 0.25rem 0 0; color: var(--muted); }
+      .download {
+        display: block;
+        text-align: center;
+        text-decoration: none;
+        background: var(--primary);
+        color: var(--on-primary);
+        font-weight: 700;
+        font-size: 1.15rem;
+        padding: 1rem;
+        border-radius: 14px;
+      }
+      .download:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+      .meta { text-align: center; color: var(--muted); font-size: 0.9rem; margin: 0.6rem 0 2rem; }
+      section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.1rem 1.25rem;
+        margin-bottom: 1rem;
+      }
+      h2 { font-size: 1.05rem; margin: 0 0 0.6rem; }
+      ol, ul { margin: 0; padding-left: 1.25rem; }
+      li + li { margin-top: 0.35rem; }
+      details + details { margin-top: 0.5rem; border-top: 1px solid var(--border); padding-top: 0.5rem; }
+      summary { cursor: pointer; font-weight: 600; }
+      details ul { margin-top: 0.4rem; }
+      .tag {
+        background: var(--soft);
+        color: var(--primary);
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 0.1rem 0.5rem;
+        border-radius: 99px;
+        margin-left: 0.35rem;
+      }
+      .note { color: var(--muted); font-size: 0.9rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="icono.png" alt="" />
+        <div>
+          <h1>Hogarín</h1>
+          <p class="lead">Las tareas de casa, repartidas y al día.</p>
+        </div>
+      </header>
+
+      <a class="download" href="{{APK_URL}}" download>Descargar para Android</a>
+      <p class="meta">Versión {{VERSION}}{{TAMANO}} · {{FECHA}}</p>
+
+      <section>
+        <h2>Cómo instalarla</h2>
+        <ol>
+          <li>Abre esta página en el móvil y toca <strong>Descargar para Android</strong>.</li>
+          <li>Abre el archivo <strong>hogarin.apk</strong> desde la notificación o desde Descargas.</li>
+          <li>Si Android lo pide, permite <strong>instalar apps de este origen</strong> (solo la primera vez).</li>
+          <li>Si aparece Play Protect, toca <strong>Más detalles › Instalar de todas formas</strong>: la app no está en Google Play.</li>
+        </ol>
+        <p class="note">Para actualizar, descarga e instala encima: no se pierde nada.</p>
+      </section>
+
+      <section>
+        <h2>Novedades</h2>
+        {{NOVEDADES}}
+      </section>
+
+      <p class="note">Uso propio. Para móviles Android de 64 bits. Compilación {{COMMIT}}.</p>
+    </main>
+  </body>
+</html>
