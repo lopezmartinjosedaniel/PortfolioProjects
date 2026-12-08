@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-nat
 import type { TaskView } from '@/db/views';
 import { DAY_SHORT, daysLabel, formatTime, toggleDay, type DaysMask } from '@/domain/time';
 
-import { Button, Chip, FieldLabel, IconButton, TextField } from './components';
+import { Button, Footer, Chip, FieldLabel, IconButton, TextField } from './components';
 import { pickTime } from './pickTime';
 import { colors, radius, spacing } from './theme';
 
@@ -192,7 +192,7 @@ export function RoutineForm({ initial, tasks, meId, submitLabel, onSubmit, extra
 
         {extra}
       </ScrollView>
-      <View style={styles.footer}>
+      <Footer>
         <Button
           label={submitLabel}
           disabled={!valid}
@@ -200,7 +200,7 @@ export function RoutineForm({ initial, tasks, meId, submitLabel, onSubmit, extra
             onSubmit({ name: name.trim(), timeMinutes, daysMask, ownerMemberId: owner, taskIds })
           }
         />
-      </View>
+      </Footer>
     </View>
   );
 }
@@ -238,11 +238,5 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingVertical: spacing.sm,
     minHeight: 44,
-  },
-  footer: {
-    padding: spacing.xl,
-    paddingTop: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.divider,
   },
 });

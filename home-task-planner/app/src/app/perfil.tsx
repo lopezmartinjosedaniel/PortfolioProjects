@@ -10,7 +10,7 @@ import type { Preferences } from '@/domain/profile';
 import { STRICTNESS_LABEL, type Strictness } from '@/domain/suggestions';
 import { formatTime, WEEKDAYS_MASK, type DayMinutes } from '@/domain/time';
 import { useToday } from '@/lib/useToday';
-import { Button, Card, Chip, FieldLabel, SectionTitle } from '@/ui/components';
+import { Button, Footer, Card, Chip, FieldLabel, SectionTitle } from '@/ui/components';
 import { DaysPicker } from '@/ui/DaysPicker';
 import { pickTime } from '@/ui/pickTime';
 import { colors, spacing } from '@/ui/theme';
@@ -225,7 +225,7 @@ function PerfilForm({ memberId }: { memberId: string }) {
           </>
         )}
       </ScrollView>
-      <View style={styles.footer}>
+      <Footer>
         <Button label={first ? 'Guardar y ver sugerencias' : 'Guardar'} onPress={save} />
         {first && (
           <Button
@@ -234,7 +234,7 @@ function PerfilForm({ memberId }: { memberId: string }) {
             onPress={() => router.replace('/')}
           />
         )}
-      </View>
+      </Footer>
     </View>
   );
 }
@@ -247,12 +247,4 @@ const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   prefRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44 },
   prefButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  footer: {
-    padding: spacing.xl,
-    paddingTop: spacing.md,
-    gap: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.divider,
-    backgroundColor: colors.background,
-  },
 });

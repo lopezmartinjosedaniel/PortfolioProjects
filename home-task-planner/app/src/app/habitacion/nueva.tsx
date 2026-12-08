@@ -8,7 +8,7 @@ import { addRoom } from '@/db/repo';
 import { toISODate } from '@/domain/dates';
 import { frequencyLabel } from '@/domain/schedule';
 import { ROOM_TEMPLATES, roomTemplate, type RoomType } from '@/domain/templates';
-import { Button, Chip, FieldLabel, TextField } from '@/ui/components';
+import { Button, Footer, Chip, FieldLabel, TextField } from '@/ui/components';
 import { colors, spacing } from '@/ui/theme';
 
 export default function NuevaHabitacion() {
@@ -63,7 +63,7 @@ export default function NuevaHabitacion() {
           </View>
         )}
       </ScrollView>
-      <View style={styles.footer}>
+      <Footer>
         <Button
           label="Crear habitación"
           disabled={!name.trim()}
@@ -80,7 +80,7 @@ export default function NuevaHabitacion() {
             router.back();
           }}
         />
-      </View>
+      </Footer>
     </View>
   );
 }
@@ -89,10 +89,4 @@ const styles = StyleSheet.create({
   content: { padding: spacing.xl, gap: spacing.xl },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   task: { fontSize: 14, color: colors.inkMuted },
-  footer: {
-    padding: spacing.xl,
-    paddingTop: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.divider,
-  },
 });

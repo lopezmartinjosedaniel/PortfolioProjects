@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps, ReactNode } from 'react';
+import { useContext, type ComponentProps, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { urgencyLevel } from '@/domain/urgency';
 
@@ -98,6 +99,25 @@ export function Chip({
   );
 }
 
+/**
+ * Pie fijo con los botones de un formulario. Deja sitio a la barra de navegación de Android
+ * (la app va de borde a borde) para que el botón no quede debajo de ella.
+ */
+export function Footer({ children, divider = true }: { children: ReactNode; divider?: boolean }) {
+  const bottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
+  return (
+    <View
+      style={[
+        styles.footer,
+        divider && styles.footerDivider,
+        { paddingBottom: spacing.xl + bottom },
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
+
 export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
   return <View style={[styles.card, style]}>{children}</View>;
 }
@@ -190,6 +210,16 @@ export function EmptyState({ title, body }: { title: string; body: string }) {
 }
 
 const styles = StyleSheet.create({
+  footer: {
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+    gap: spacing.sm,
+    backgroundColor: colors.background,
+  },
+  footerDivider: {
+    borderTopWidth: 1,
+    borderTopColor: colors.divider,
+  },
   button: {
     minHeight: 52,
     borderRadius: radius.md,

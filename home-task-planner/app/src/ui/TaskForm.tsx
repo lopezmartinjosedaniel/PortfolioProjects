@@ -6,7 +6,7 @@ import { defaultMinutes, frequencyLabel } from '@/domain/schedule';
 import type { Intensity } from '@/domain/templates';
 import { useToday } from '@/lib/useToday';
 
-import { Button, Chip, FieldLabel, TextField } from './components';
+import { Button, Footer, Chip, FieldLabel, TextField } from './components';
 import { pickDate } from './pickDate';
 import { colors, spacing } from './theme';
 
@@ -148,7 +148,7 @@ export function TaskForm({ initial, rooms, submitLabel, onSubmit, extra }: Props
         </View>
         {extra}
       </ScrollView>
-      <View style={styles.footer}>
+      <Footer>
         <Button
           label={submitLabel}
           disabled={!valid}
@@ -163,7 +163,7 @@ export function TaskForm({ initial, rooms, submitLabel, onSubmit, extra }: Props
             })
           }
         />
-      </View>
+      </Footer>
     </View>
   );
 }
@@ -173,10 +173,4 @@ const styles = StyleSheet.create({
   block: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   hint: { fontSize: 12, color: colors.textSecondary },
-  footer: {
-    padding: spacing.xl,
-    paddingTop: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.divider,
-  },
 });

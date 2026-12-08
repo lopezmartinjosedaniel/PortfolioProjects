@@ -18,7 +18,7 @@ import { suggestReminderTime } from '@/domain/profile';
 import { frequencySuggestions, routineSuggestions, STRICTNESS_LABEL } from '@/domain/suggestions';
 import { daysLabel, formatTime } from '@/domain/time';
 import { useToday } from '@/lib/useToday';
-import { Button, Card, SectionTitle } from '@/ui/components';
+import { Button, Footer, Card, SectionTitle } from '@/ui/components';
 import { RecoveryCard } from '@/ui/RecoveryCard';
 import { colors, spacing } from '@/ui/theme';
 
@@ -179,12 +179,12 @@ export default function Sugerencias() {
         <SectionTitle>Por si cambias de móvil</SectionTitle>
         <RecoveryCard />
       </ScrollView>
-      <View style={styles.footer}>
+      <Footer>
         <Button label={nothing ? 'Hecho' : 'Aplicar lo marcado'} onPress={apply} />
         {first && !nothing && (
           <Button label="Ahora no" variant="secondary" onPress={() => router.replace('/')} />
         )}
-      </View>
+      </Footer>
     </View>
   );
 }
@@ -195,12 +195,4 @@ const styles = StyleSheet.create({
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   strong: { fontSize: 15, fontWeight: '700', color: colors.ink },
   check: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start', minHeight: 44 },
-  footer: {
-    padding: spacing.xl,
-    paddingTop: spacing.md,
-    gap: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.divider,
-    backgroundColor: colors.background,
-  },
 });
