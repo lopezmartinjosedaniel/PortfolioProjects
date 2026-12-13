@@ -11,6 +11,7 @@ import {
   type Preference,
 } from '@/domain/rotation';
 
+import { plannedOverride } from './planOverrides';
 import { absences, completionMembers, completions, members, profiles, tasks } from './schema';
 import type { Db } from './types';
 
@@ -89,7 +90,7 @@ export function currentLoads(db: Db, today: ISODate) {
 }
 
 /** Preferencias (me gusta / prefiero evitar) de cada persona para una tarea. */
-function preferencesFor(db: Db, title: string): Map<string, Preference> {
+export function preferencesFor(db: Db, title: string): Map<string, Preference> {
   const out = new Map<string, Preference>();
   for (const p of db.select().from(profiles).where(isNull(profiles.deletedAt)).all()) {
     const pref = parsePreferences(p.preferences)[title];
@@ -99,7 +100,7 @@ function preferencesFor(db: Db, title: string): Map<string, Preference> {
 }
 
 /** Último día en que cada persona hizo una tarea. */
-function lastDoneBy(db: Db, taskId: string): Map<string, ISODate> {
+export function lastDoneBy(db: Db, taskId: string): Map<string, ISODate> {
   const rows = db
     .select({ memberId: completionMembers.memberId, doneOn: completions.doneOn })
     .from(completions)
@@ -121,6 +122,9 @@ function computeAssignee(
   loads: Map<string, number>,
 ): string | null {
   if (task.mode === 'joint') return null;
+  // Elegida a mano en el reparto de la semana para esta vez (si esa persona está).
+  const planned = plannedOverride(db, task);
+  if (planned && activeIds.includes(planned.memberId)) return planned.memberId;
   if (task.mode === 'fixed' && task.fixedMemberId && activeIds.includes(task.fixedMemberId)) {
     return task.fixedMemberId;
   }
@@ -179,7 +183,20 @@ export function assignPending(db: Db, today: ISODate, now: Date): number {
             !task.fixedMemberId ||
             !activeIds.includes(task.fixedMemberId) ||
             task.assignedMemberId === task.fixedMemberId);
-    if (valid) continue;
+    if (valid) {
+      // Un cambio a mano del reparto, hecho después de la última asignación, manda.
+      const planned = task.mode === 'joint' ? null : plannedOverride(db, task);
+      if (
+        planned &&
+        planned.updatedAt > task.updatedAt &&
+        planned.memberId !== task.assignedMemberId &&
+        activeIds.includes(planned.memberId)
+      ) {
+        setAssigned(db, task.id, planned.memberId, now);
+        changed++;
+      }
+      continue;
+    }
     const next = computeAssignee(db, task, activeIds, loads);
     if (next !== task.assignedMemberId) {
       setAssigned(db, task.id, next, now);

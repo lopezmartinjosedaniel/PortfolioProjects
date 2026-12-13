@@ -141,6 +141,13 @@ export default function CalendarioScreen() {
               Calendario
             </Text>
           </View>
+          {people.length > 1 && (
+            <IconButton
+              icon="people-outline"
+              label="Reparto de la semana"
+              onPress={() => router.push('/reparto')}
+            />
+          )}
           <IconButton
             icon="stats-chart-outline"
             label="Estadísticas"

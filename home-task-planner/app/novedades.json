@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.20.0",
+    "cambios": [
+      "Reparto de la semana: qué hará cada persona hoy y los próximos 6 días, con los minutos de cada uno y si está equilibrado.",
+      "Toca una tarea para elegir quién la hace; el cambio se sincroniza y se aplica cuando llegue su turno."
+    ]
+  },
+  {
     "version": "0.19.0",
     "cambios": [
       "Avisos al momento: las peticiones y los cambios llegan en segundos a los demás móviles, aunque tengan la app cerrada (si el hogar tiene Firebase configurado).",

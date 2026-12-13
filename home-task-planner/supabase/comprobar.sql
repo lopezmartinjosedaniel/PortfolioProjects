@@ -41,6 +41,8 @@ with checks(comprobacion, ok) as (
   select '0.19 · avisos push (push_tokens y push_targets)', to_regclass('public.push_tokens') is not null
     and to_regprocedure('public.push_targets(text, uuid)') is not null
   union all
+  select '0.20 · reparto de la semana (plan_overrides)', to_regclass('public.plan_overrides') is not null
+  union all
   select 'schema_status(): no falta ninguna migración',
     to_regprocedure('public.schema_status()') is not null
     and public.schema_status() -> 'missing' = '[]'::jsonb

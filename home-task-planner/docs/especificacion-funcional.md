@@ -109,6 +109,12 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Al crear la siguiente ocurrencia se asigna según la regla de rotación (§4).
 - Cualquiera puede **reasignar** una ocurrencia o **hacer una tarea ajena**; la carga cuenta para quien la hizo.
 
+**HU6.6** Como hogar, queremos ver y ajustar el reparto de la semana (0.20.0).
+- Hogar › Personas › «Reparto de la semana» (o el icono de personas en Calendario): hoy y los 6 días siguientes, día a día, con quién hará cada tarea, suponiendo que se hace el día que toca.
+- Lo que ya toca tiene su responsable de siempre; las veces siguientes de las que rotan se reparten a quien menos carga lleve, sumando lo que se le va asignando en la semana. Las fijas van a su persona, las conjuntas a todos y lo de quien está ausente a quien está.
+- Arriba, los minutos previstos de cada persona con una barra y si el reparto está equilibrado (diferencia ≤ 20 % de la media), algo desigual (≤ 50 %) o desigual.
+- **Ajustar a mano**: tocar una tarea y elegir persona o «Por carga». Si es la próxima vez, cambia al momento el responsable; si es más adelante, queda guardado, se sincroniza y se aplica cuando llegue su turno (también si la tarea se hizo unos días antes o después). «Quitar cambios a mano» vuelve al reparto por carga.
+
 **HU6.2** Como pareja, queremos marcar tareas que hacemos juntos.
 - Una tarea conjunta aparece en el «Hoy» de los participantes con sus avatares.
 - Cualquiera puede iniciar el temporizador o completarla; se registra para todos los participantes.

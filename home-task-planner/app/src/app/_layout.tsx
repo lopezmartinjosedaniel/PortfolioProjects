@@ -92,6 +92,7 @@ export default function RootLayout() {
         <Stack.Screen name="copia" options={{ title: 'Copia de seguridad' }} />
         <Stack.Screen name="peticiones" options={{ title: 'Peticiones y avisos' }} />
         <Stack.Screen name="resumen" options={{ title: 'Resumen semanal' }} />
+        <Stack.Screen name="reparto" options={{ title: 'Reparto de la semana' }} />
         <Stack.Screen
           name="registro"
           options={{ title: 'Corregir el día', presentation: 'modal' }}

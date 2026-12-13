@@ -19,7 +19,14 @@ import { getActiveTimer } from './habitsRepo';
 import { absencesQuery } from './personalRepo';
 import { requestsQuery } from './requests';
 import { parseAdminIds } from './admin';
-import { householdSettings, households, localSettings, members, profiles } from './schema';
+import {
+  planOverrides,
+  householdSettings,
+  households,
+  localSettings,
+  members,
+  profiles,
+} from './schema';
 import { subscribeTimer, timerVersion } from './timerStore';
 import {
   buildRoomViews,
@@ -162,6 +169,12 @@ export function useChosenAdmins(): string[] {
   const { data } = useLiveQuery(live(db.select().from(householdSettings)));
   const rows = data as unknown as (typeof householdSettings.$inferSelect)[];
   return parseAdminIds(rows?.[0]?.adminMemberIds);
+}
+
+/** Cambios a mano del reparto de la semana, en vivo (para redibujar al cambiarlos). */
+export function usePlanOverrides() {
+  const { data } = useLiveQuery(live(db.select().from(planOverrides)));
+  return data;
 }
 
 /** Peticiones (todas, las más nuevas primero). */

@@ -133,6 +133,11 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - **Ausencia de una persona**: no se le asigna nada esos días (lo suyo, también lo fijo, va a quien está), no recibe avisos y su carga se compara solo con los días que estuvo. Las conjuntas hechas en su ausencia cuentan solo para quien estaba.
 - **Calendario y Hoy**: los días de vacaciones o ausencia llevan una franja gris (neutra, distinta de los colores de las personas); Hoy muestra un aviso mientras duran.
 
+### Reparto de la semana (HU6.6, 0.20.0)
+
+- `domain/weekPlan.ts` (`planWeek`): parte de la previsión (`forecastTasks`, hoy + 6 días) y simula la rotación con `pickAssignee`, sumando a la carga de 14 días lo que asigna en la semana y actualizando «quién la hizo por última vez». Orden de decisión: cambio a mano → pendiente del hogar → responsable actual (próxima vez) → fija → propuesta por carga.
+- Cambios a mano: tabla sincronizada `plan_overrides` (id `tarea:día`, migración local 10 y `20261217000000_reparto.sql`). `overrideFor` empareja un cambio con la vez más cercana dentro de media frecuencia. `computeAssignee` lo usa al reasignar tras completar; `assignPending` lo aplica si el cambio es más nuevo que la última asignación (llegó de otro móvil). La próxima vez no se guarda como cambio: `setPlanAssignee` reasigna directamente.
+
 ### Peticiones (HU6.5)
 
 - **Pedir** (`db/requests.ts`): solo una tarea propia y no conjunta, con una petición abierta como mucho. Va a la otra persona si hay dos; con más, a quien tenga menos **carga restante** (minutos de lo que tiene asignado y vence en los próximos 7 días; en empate, menos carga en 14 días) (`domain/requests.ts`).

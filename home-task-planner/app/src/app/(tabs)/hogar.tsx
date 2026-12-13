@@ -348,6 +348,9 @@ export default function HogarScreen() {
               )}
             </View>
           ))}
+          {people.length > 1 && (
+            <Button label="Reparto de la semana" onPress={() => router.push('/reparto')} />
+          )}
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
             <Button
               label="Resumen semanal"

@@ -118,6 +118,9 @@ Cómo usarla:
 - [ ] **5.14** (Con Firebase configurado.) Cierra Hogarín del todo en el móvil B. Desde el A, pide una tarea a B.
   - **Debe pasar:** en unos segundos B muestra «A te pide …» sin abrir la app, y su widget se actualiza. En Xiaomi, si no llega, activa «Inicio automático» para Hogarín y quita el ahorro de batería.
 
+- [ ] **5.15** Hogar › Personas › «Reparto de la semana». Toca una tarea de pasado mañana y elige a otra persona.
+  - **Debe pasar:** sale «a mano» y cambian los minutos de arriba. En el otro móvil, tras sincronizar, se ve igual. Cuando se haga la vez anterior, esa tarea pasa a la persona elegida.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

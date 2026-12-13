@@ -247,6 +247,20 @@ export const taskRequests = sqliteTable('task_requests', {
   ...syncColumns,
 });
 
+/** Reparto de la semana: quién hará una vez concreta de una tarea (id = «tarea:día»). */
+export const planOverrides = sqliteTable('plan_overrides', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  taskId: text('task_id')
+    .notNull()
+    .references(() => tasks.id),
+  onDate: text('on_date').notNull(),
+  memberId: text('member_id').notNull(),
+  ...syncColumns,
+});
+
 /** Ajustes solo de este móvil. */
 export const localSettings = sqliteTable('local_settings', {
   key: text('key').primaryKey(),
@@ -265,6 +279,7 @@ export const appLog = sqliteTable('app_log', {
 
 export const schema = {
   taskRequests,
+  planOverrides,
   households,
   members,
   rooms,

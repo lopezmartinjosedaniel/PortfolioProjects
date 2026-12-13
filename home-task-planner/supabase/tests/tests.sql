@@ -171,6 +171,18 @@ select pg_temp.check((select admin_member_ids = '["m-luis"]' and strictness = 'r
   'otra persona cambia ajustes pero no la lista de admins');
 select pg_temp.as_user(:ana);
 
+-- Reparto de la semana: un cambio a mano se sincroniza y solo lo ve el hogar.
+select public.sync_push('[{"table":"plan_overrides","row":{"id":"t1:2026-12-12","household_id":"h1","task_id":"t1","on_date":"2026-12-12","member_id":"m-luis","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T00:00:00.000Z"}}]');
+select pg_temp.check((select r -> 'row' ->> 'member_id' = 'm-luis' from public.sync_pull('h1', null) as p,
+  jsonb_array_elements(p -> 'rows') r where r ->> 'table' = 'plan_overrides'), 'el reparto a mano se sincroniza');
+select pg_temp.as_user(:eva);
+do $$ begin
+  perform public.sync_push('[{"table":"plan_overrides","row":{"id":"t1:2026-12-13","household_id":"h1","task_id":"t1","on_date":"2026-12-13","member_id":"m-ana","created_at":"x","updated_at":"x"}}]');
+  raise exception 'FALLA: Eva cambia el reparto de un hogar ajeno';
+exception when insufficient_privilege then raise notice 'ok · nadie de fuera cambia el reparto';
+end $$;
+select pg_temp.as_user(:ana);
+
 -- Avisos push: cada uno guarda su token; la función avisa a los demás.
 select pg_temp.as_user(:luis);
 select public.set_push_token('h1', 'token-de-luis-0000000000000000');

@@ -20,6 +20,7 @@ export const SYNCED_TABLES: { name: string; pk: string[] }[] = [
   { name: 'profiles', pk: ['id'] },
   { name: 'household_settings', pk: ['id'] },
   { name: 'task_requests', pk: ['id'] },
+  { name: 'plan_overrides', pk: ['id'] },
 ];
 
 function outboxTriggers({ name, pk }: { name: string; pk: string[] }): string[] {
@@ -97,6 +98,12 @@ export const MIGRATIONS: string[][] = [
   ],
   // 9 · Admins que elige quien creó el hogar (JSON con ids de persona).
   [`ALTER TABLE household_settings ADD COLUMN admin_member_ids TEXT DEFAULT '[]'`],
+  // 10 · Reparto de la semana: quién hará una vez concreta de una tarea, elegido a mano.
+  [
+    `CREATE TABLE plan_overrides (id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL REFERENCES households(id), task_id TEXT NOT NULL REFERENCES tasks(id), on_date TEXT NOT NULL, member_id TEXT NOT NULL, ${sync})`,
+    `CREATE INDEX idx_plan_overrides_task ON plan_overrides(task_id, on_date)`,
+    ...outboxTriggers({ name: 'plan_overrides', pk: ['id'] }),
+  ],
 ];
 
 export type SqlRunner = {
