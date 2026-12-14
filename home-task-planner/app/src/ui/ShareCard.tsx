@@ -8,10 +8,12 @@ import { toISODate } from '@/domain/dates';
 
 import { Button, Card, Chip, FieldLabel } from './components';
 import { colors, spacing } from './theme';
+import { useCostPrompt } from './useCostPrompt';
 
 type Props = {
   task: {
     id: string;
+    title: string;
     mode: string;
     fixedMemberId: string | null;
     assignedMemberId: string | null;
@@ -24,6 +26,7 @@ type Props = {
 /** Reparto de una tarea en un hogar compartido (no se muestra con una sola persona). */
 export function ShareCard({ task, doneToday, meId, onDone }: Props) {
   const people = useMembers();
+  const cost = useCostPrompt();
   if (people.length < 2) return null;
 
   const mode = task.mode as TaskMode;
@@ -31,17 +34,19 @@ export function ShareCard({ task, doneToday, meId, onDone }: Props) {
     const now = new Date();
     setTaskMode(db, task.id, next, fixed, toISODate(now), now);
   };
-  const together = () => {
-    const now = new Date();
-    completeTask(db, {
-      taskId: task.id,
-      memberId: meId,
-      today: toISODate(now),
-      now,
-      together: true,
+  const together = () =>
+    cost.confirm(task, meId, (paid) => {
+      const now = new Date();
+      completeTask(db, {
+        taskId: task.id,
+        memberId: meId,
+        today: toISODate(now),
+        now,
+        together: true,
+        cost: paid,
+      });
+      onDone();
     });
-    onDone();
-  };
 
   return (
     <Card style={{ gap: spacing.md }}>
@@ -76,6 +81,7 @@ export function ShareCard({ task, doneToday, meId, onDone }: Props) {
         </>
       )}
       {!doneToday && <Button label="La hicimos juntos" variant="secondary" onPress={together} />}
+      {cost.sheet}
     </Card>
   );
 }

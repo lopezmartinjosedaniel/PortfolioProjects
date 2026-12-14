@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import * as Notifications from 'expo-notifications';
 import { router, useRootNavigationState } from 'expo-router';
 import { useEffect, useMemo, useRef } from 'react';
@@ -18,12 +19,14 @@ import {
 } from '@/db/hooks';
 import { doneOnQuery } from '@/db/queries';
 import { completeTask, getMe, postponeTask } from '@/db/repo';
+import { tasks } from '@/db/schema';
 import { splitByAssignee, type TaskView } from '@/db/views';
 import { onVacation } from '@/domain/absences';
 import { startOfWeek } from '@/domain/calendar';
 import { addDays, toISODate, type ISODate } from '@/domain/dates';
 import { forecastTasks } from '@/domain/forecast';
 import { planReminders, type PlannedReminder } from '@/domain/reminders';
+import { isShoppingTask } from '@/domain/shopping';
 import { weeklyNoticeAt, weeklyNoticeText, weeklySummary } from '@/domain/weekly';
 import { useToday } from '@/lib/useToday';
 import { WEEKLY_NOTICE_KEY } from '@/lib/weeklyNotice';
@@ -175,6 +178,12 @@ function handleResponse(response: Notifications.NotificationResponse) {
     const doneToday = doneOnQuery(db, today)
       .all()
       .some((c) => c.taskId === data.taskId);
+    const task = db.select().from(tasks).where(eq(tasks.id, data.taskId)).get();
+    // Una compra se marca en Hoy, que pide antes lo que costó (HU6.8).
+    if (!doneToday && task && isShoppingTask(task.title)) {
+      router.navigate({ pathname: '/', params: { coste: data.taskId } });
+      return;
+    }
     if (!doneToday) completeTask(db, { taskId: data.taskId, memberId: me.id, today, now });
     router.navigate('/');
   } else if (action === ACTION_POSTPONE) {

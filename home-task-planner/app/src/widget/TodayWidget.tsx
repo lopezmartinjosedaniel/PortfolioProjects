@@ -10,7 +10,7 @@ export const ACTION_DONE = 'DONE';
 export const ACTION_UNDO = 'UNDO';
 
 /** Enlace que abre la app para hacer algo con una tarea (ver `app/widget.tsx`). */
-export function widgetLink(action: 'timer' | 'postpone' | 'bring', taskId: string) {
+export function widgetLink(action: 'timer' | 'postpone' | 'bring' | 'cost', taskId: string) {
   return `hogarin://widget?action=${action}&task=${encodeURIComponent(taskId)}`;
 }
 
@@ -59,8 +59,15 @@ function Row({ item }: { item: WidgetItem }) {
       }}
     >
       <FlexWidget
-        clickAction={done ? ACTION_UNDO : ACTION_DONE}
-        clickActionData={done ? { completionId: item.completionId ?? '' } : { taskId: item.id }}
+        // Una compra se marca en la app, que pide antes lo que costó.
+        clickAction={done ? ACTION_UNDO : item.purchase ? 'OPEN_URI' : ACTION_DONE}
+        clickActionData={
+          done
+            ? { completionId: item.completionId ?? '' }
+            : item.purchase
+              ? { uri: widgetLink('cost', item.id) }
+              : { taskId: item.id }
+        }
         accessibilityLabel={done ? `Deshacer «${item.title}»` : `Marcar «${item.title}» como hecha`}
         style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}
       >

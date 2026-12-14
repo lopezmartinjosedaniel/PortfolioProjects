@@ -144,6 +144,12 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `completedBy` decide a quién cuenta una tarea marcada en este móvil: a la persona sin móvil si le tocaba y quien marca es admin. `requestTarget` no la elige.
 - La invitación de «Nuevo móvil» (`create_invite(hogar, persona)`) le pone usuario al aceptarla: deja de ser «sin móvil» sin perder nada.
 
+### Gastos de la compra (HU6.8, 0.24.0)
+
+- `completions.cost_cents` (céntimos, entero) y `completions.paid_by` (persona): se guardan al completar una tarea de compra (`isShoppingTask`). No hay tabla nueva: se sincronizan con el registro y deshacerlo (borrado lógico) quita el gasto. Las versiones anteriores no envían estas columnas y el servidor solo actualiza las que llegan, así que no las borran; no hace falta subir `min_app`.
+- `useCostPrompt` (`ui/`) envuelve cada «hecha» interactiva: si la tarea es de compra abre `CostSheet` y solo completa al guardar. El widget (`widgetLink('cost')`) y la acción «Hecha» de los avisos abren Hoy con `?coste=<id>`. Lo que llega sin coste (comandos del temporizador) lo recoge `purchasesWithoutCost` (últimos 7 días) en una tarjeta de Hoy.
+- `domain/expenses.ts`: `parseEuros`/`formatEuros`, `monthBalances` (total a partes iguales entre las personas activas; los céntimos sobrantes van a las primeras, para que los saldos sumen 0) y `settleUp` (pagos para quedar en paz, voraz). `db/expenses.ts` lee las compras del mes (`done_on` del mes, tareas de compra o con coste). Pantalla `app/gastos.tsx`.
+
 ### Peticiones (HU6.5)
 
 - **Pedir** (`db/requests.ts`): solo una tarea propia y no conjunta, con una petición abierta como mucho. Va a la otra persona si hay dos; con más, a quien tenga menos **carga restante** (minutos de lo que tiene asignado y vence en los próximos 7 días; en empate, menos carga en 14 días) (`domain/requests.ts`).

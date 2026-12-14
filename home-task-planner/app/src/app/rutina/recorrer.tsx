@@ -16,6 +16,7 @@ import { useNow } from '@/lib/useNow';
 import { useToday } from '@/lib/useToday';
 import { ensureNotificationPermission } from '@/notifications/setup';
 import { Button, Card, EmptyState, ProgressBar } from '@/ui/components';
+import { useCostPrompt } from '@/ui/useCostPrompt';
 import { colors, spacing } from '@/ui/theme';
 
 type Result = { taskId: string; title: string; minutes: number | null };
@@ -46,6 +47,7 @@ export default function RecorrerRutina() {
   const timer = useActiveTimer();
   const running = timer !== null && timer.pausedAt === null;
   const now = useNow();
+  const cost = useCostPrompt();
 
   // Lista fija al empezar: completar tareas no la reordena.
   const [queue, setQueue] = useState<string[] | null>(null);
@@ -125,14 +127,18 @@ export default function RecorrerRutina() {
     if (!timer || timerPos < 0) return;
     const at = new Date();
     const minutes = minutesFromMs(elapsedMs(timer, at.getTime()));
-    completeTask(db, {
-      taskId: queue[pos],
-      memberId: me.id,
-      today: toISODate(at),
-      now: at,
-      minutes,
+    const taskId = queue[pos];
+    cost.confirm({ title: byId.get(taskId)?.title ?? '' }, me.id, (paid) => {
+      completeTask(db, {
+        taskId,
+        memberId: me.id,
+        today: toISODate(at),
+        now: at,
+        minutes,
+        cost: paid,
+      });
+      startAt(pos + 1);
     });
-    startAt(pos + 1);
   };
 
   const skip = () => startAt(pos + 1);
@@ -250,6 +256,7 @@ export default function RecorrerRutina() {
       </View>
 
       {nextTask && <Text style={styles.muted}>Después: {nextTask.title}</Text>}
+      {cost.sheet}
     </ScrollView>
   );
 }

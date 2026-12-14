@@ -10,6 +10,7 @@ import {
   useLocalSetting,
   useMe,
   useMembers,
+  usePurchases,
   useRequests,
   useRooms,
   useTaskViews,
@@ -26,20 +27,30 @@ import {
   toggleCollapsed,
 } from '@/db/todaySort';
 import { covers, onVacation } from '@/domain/absences';
-import { completeTask, postponeTask, setPostponedUntil, undoCompletion } from '@/db/repo';
+import { creditedMember, type PurchaseRow } from '@/db/expenses';
+import {
+  completeTask,
+  postponeTask,
+  setPostponedUntil,
+  setPurchaseCost,
+  undoCompletion,
+} from '@/db/repo';
 import { chainedAfter } from '@/domain/chains';
 import { splitByAssignee, todayLists, type TaskView } from '@/db/views';
-import { formatLongDate, formatRelativeDay, type ISODate } from '@/domain/dates';
+import { formatLongDate, formatRelativeDay, toISODate, type ISODate } from '@/domain/dates';
+import { formatEuros, monthOf } from '@/domain/expenses';
 import { beginTimer } from '@/lib/timerActions';
 import { BRING_SHORTCUT_KEY, isShoppingTask, openBring } from '@/lib/bring';
 import { useInbox } from '@/lib/useInbox';
 import { useToday } from '@/lib/useToday';
 import { Card, Chip, CollapsibleSection, EmptyState, ProgressBar } from '@/ui/components';
+import { CostSheet, type Cost } from '@/ui/CostSheet';
 import type { Assignee } from '@/ui/MemberBadge';
 import { PostponeSheet } from '@/ui/PostponeSheet';
 import { Snackbar } from '@/ui/Snackbar';
 import { TaskRow } from '@/ui/TaskRow';
 import { TimerBanner } from '@/ui/TimerBanner';
+import { useCostPrompt } from '@/ui/useCostPrompt';
 import { UpdateCards } from '@/ui/UpdateCards';
 import { LostAccessCard } from '@/ui/LostAccessCard';
 import { colors, spacing } from '@/ui/theme';
@@ -104,6 +115,22 @@ export default function HoyScreen() {
     setPicked(t);
   };
   const [undo, setUndo] = useState<Undo | null>(null);
+  const cost = useCostPrompt();
+  // «Hecha» de una compra desde el widget o un aviso llega como ?coste=<id>: pide el coste.
+  const { coste: costParam } = useLocalSearchParams<{ coste?: string }>();
+  const fromLink = costParam ? views.find((v) => v.id === costParam && !v.doneTodayId) : undefined;
+  const closeLink = () => router.setParams({ coste: undefined });
+  // Compras marcadas sin coste (p. ej. desde el temporizador): se piden aquí.
+  const { missing } = usePurchases(monthOf(today), today);
+  const fixCost = (p: PurchaseRow) =>
+    cost.ask(
+      {
+        title: p.title,
+        payer: creditedMember(db, p.completionId) ?? me?.id ?? '',
+        saveLabel: 'Guardar',
+      },
+      (paid) => setPurchaseCost(db, p.completionId, paid, new Date()),
+    );
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
@@ -123,14 +150,27 @@ export default function HoyScreen() {
     if (!me) return;
     // Lo de una persona sin móvil, marcado por un admin, cuenta para ella.
     const by = completedBy(db, task.id, me.id);
-    const completionId = completeTask(db, { taskId: task.id, memberId: by, today, now });
+    cost.confirm(task, by, (paid) => complete(task, by, paid));
+  };
+
+  const complete = (task: { id: string; title: string }, by: string, paid: Cost | null) => {
+    const now = new Date();
+    const completionId = completeTask(db, {
+      taskId: task.id,
+      memberId: by,
+      today: toISODate(now),
+      now,
+      cost: paid,
+    });
     // Encadenadas: avisa de lo que viene después («Recoger el tendedero» en 2 días).
     const next = chainedAfter(views, task.id)
       .map((n) => ` · «${n.title}» ${n.afterDays === 0 ? 'hoy' : `en ${n.afterDays} d`}`)
       .join('');
     showUndo({
       message:
-        (by === me.id ? `«${task.title}» hecha` : `«${task.title}» hecha por ${nameOf(by)}`) + next,
+        (by === me?.id ? `«${task.title}» hecha` : `«${task.title}» hecha por ${nameOf(by)}`) +
+        (paid ? ` · ${formatEuros(paid.cents)}` : '') +
+        next,
       run: () => undoCompletion(db, completionId, new Date()),
     });
   };
@@ -214,6 +254,20 @@ export default function HoyScreen() {
         </View>
 
         <TimerBanner views={views} />
+        {missing.map((p) => (
+          <Pressable
+            key={p.completionId}
+            accessibilityRole="button"
+            onPress={() => fixCost(p)}
+            style={styles.away}
+          >
+            <Ionicons name="receipt-outline" size={22} color={colors.ink} />
+            <Text style={[styles.muted, { flex: 1, color: colors.ink }]}>
+              Falta el coste de «{p.title}» ({formatRelativeDay(p.doneOn, today)}). Toca para
+              apuntarlo.
+            </Text>
+          </Pressable>
+        ))}
         <UpdateCards />
         <LostAccessCard />
 
@@ -328,6 +382,19 @@ export default function HoyScreen() {
           }}
         />
       )}
+
+      {cost.sheet}
+      <CostSheet
+        title={fromLink?.title ?? null}
+        members={people.map((p) => ({ id: p.id, name: p.name }))}
+        payer={fromLink && me ? completedBy(db, fromLink.id, me.id) : ''}
+        saveLabel="Hecha"
+        onSave={(paid) => {
+          if (fromLink && me) complete(fromLink, completedBy(db, fromLink.id, me.id), paid);
+          closeLink();
+        }}
+        onClose={closeLink}
+      />
 
       <PostponeSheet
         title={postponing?.title ?? null}

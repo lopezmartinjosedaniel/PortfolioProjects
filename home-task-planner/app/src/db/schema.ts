@@ -95,6 +95,9 @@ export const completions = sqliteTable('completions', {
   prevPinnedDate: text('prev_pinned_date'),
   prevPinnedMinutes: integer('prev_pinned_minutes'),
   prevAssignedMemberId: text('prev_assigned_member_id'),
+  /** Tarea de compra: lo que costó, en céntimos, y quién lo pagó (HU6.8). */
+  costCents: integer('cost_cents'),
+  paidBy: text('paid_by'),
   ...syncColumns,
 });
 

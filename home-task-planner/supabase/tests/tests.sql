@@ -219,6 +219,14 @@ select pg_temp.check((select (r -> 'row' ->> 'after_days')::int = 2 and r -> 'ro
   from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
   where r ->> 'table' = 'tasks' and r -> 'row' ->> 'id' = 't-tender'), 'las tareas encadenadas se sincronizan');
 
+-- Gastos de la compra: el importe y quién pagó se sincronizan; una versión anterior que no
+-- los envía (p. ej. al deshacer) no los borra.
+select public.sync_push('[{"table":"completions","row":{"id":"c-compra","household_id":"h1","task_id":"t1","done_on":"2026-12-08","completed_at":"2026-12-08T11:00:00.000Z","minutes":30,"timed":0,"is_joint":0,"cost_cents":4250,"paid_by":"m-ana","created_at":"2026-12-08T11:00:00.000Z","updated_at":"2026-12-08T11:00:00.000Z"}}]');
+select public.sync_push('[{"table":"completions","row":{"id":"c-compra","household_id":"h1","task_id":"t1","done_on":"2026-12-08","completed_at":"2026-12-08T11:00:00.000Z","minutes":30,"timed":0,"is_joint":0,"created_at":"2026-12-08T11:00:00.000Z","updated_at":"2026-12-08T11:05:00.000Z"}}]');
+select pg_temp.check((select (r -> 'row' ->> 'cost_cents')::int = 4250 and r -> 'row' ->> 'paid_by' = 'm-ana'
+  from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
+  where r ->> 'table' = 'completions' and r -> 'row' ->> 'id' = 'c-compra'), 'los gastos de la compra se sincronizan');
+
 -- Avisos push: cada uno guarda su token; la función avisa a los demás.
 select pg_temp.as_user(:luis);
 select public.set_push_token('h1', 'token-de-luis-0000000000000000');

@@ -1,0 +1,73 @@
+import {
+  formatEuros,
+  monthBalances,
+  monthLabel,
+  monthOf,
+  parseEuros,
+  settleUp,
+  shiftMonth,
+} from '../expenses';
+
+describe('importes', () => {
+  it('lee euros con coma o punto', () => {
+    expect(parseEuros('42,50')).toBe(4250);
+    expect(parseEuros('42.5')).toBe(4250);
+    expect(parseEuros(' 7 € ')).toBe(700);
+    expect(parseEuros('0,1')).toBe(10);
+    expect(parseEuros('0')).toBeNull();
+    expect(parseEuros('')).toBeNull();
+    expect(parseEuros('1,234')).toBeNull();
+    expect(parseEuros('abc')).toBeNull();
+    expect(parseEuros('10001')).toBeNull();
+  });
+
+  it('formatea en euros', () => {
+    expect(formatEuros(4250)).toBe('42,50 €');
+    expect(formatEuros(5)).toBe('0,05 €');
+    expect(formatEuros(123456)).toBe('1.234,56 €');
+    expect(formatEuros(-1230, true)).toBe('−12,30 €');
+    expect(formatEuros(1230, true)).toBe('+12,30 €');
+    expect(formatEuros(0, true)).toBe('0,00 €');
+  });
+
+  it('meses', () => {
+    expect(monthOf('2026-12-14')).toBe('2026-12');
+    expect(shiftMonth('2026-01', -1)).toBe('2025-12');
+    expect(shiftMonth('2026-12', 1)).toBe('2027-01');
+    expect(monthLabel('2026-03')).toBe('marzo de 2026');
+  });
+});
+
+describe('saldo del mes', () => {
+  it('reparte a partes iguales y el saldo es lo pagado menos la parte', () => {
+    const b = monthBalances(
+      [
+        { costCents: 6000, paidBy: 'ana' },
+        { costCents: 3000, paidBy: 'luis' },
+        { costCents: null, paidBy: null },
+      ],
+      ['ana', 'luis'],
+    );
+    expect(b).toEqual([
+      { memberId: 'ana', paid: 6000, share: 4500, balance: 1500 },
+      { memberId: 'luis', paid: 3000, share: 4500, balance: -1500 },
+    ]);
+    expect(settleUp(b)).toEqual([{ from: 'luis', to: 'ana', cents: 1500 }]);
+  });
+
+  it('los céntimos sobrantes cuadran y los saldos suman 0', () => {
+    const b = monthBalances([{ costCents: 1000, paidBy: 'a' }], ['a', 'b', 'c']);
+    expect(b.map((x) => x.share)).toEqual([334, 333, 333]);
+    expect(b.reduce((s, x) => s + x.balance, 0)).toBe(0);
+    expect(settleUp(b)).toEqual([
+      { from: 'b', to: 'a', cents: 333 },
+      { from: 'c', to: 'a', cents: 333 },
+    ]);
+  });
+
+  it('sin compras, todo a 0; sin personas, nada', () => {
+    expect(monthBalances([], ['a', 'b']).every((x) => x.balance === 0)).toBe(true);
+    expect(settleUp(monthBalances([], ['a', 'b']))).toEqual([]);
+    expect(monthBalances([{ costCents: 100, paidBy: 'a' }], [])).toEqual([]);
+  });
+});

@@ -9,6 +9,7 @@ import { formatRelativeDay } from '@/domain/dates';
 import { useToday } from '@/lib/useToday';
 import { Button, Card, ProgressBar, SectionTitle, TextField } from '@/ui/components';
 import { TaskRow } from '@/ui/TaskRow';
+import { useCostPrompt } from '@/ui/useCostPrompt';
 import { colors, spacing } from '@/ui/theme';
 
 export default function HabitacionDetalle() {
@@ -18,6 +19,7 @@ export default function HabitacionDetalle() {
   const { views, roomViews } = useTaskViews(today);
   const room = roomViews.find((r) => r.id === id);
   const [editing, setEditing] = useState(false);
+  const cost = useCostPrompt();
   const [name, setName] = useState('');
   if (!room) return null;
 
@@ -64,7 +66,15 @@ export default function HabitacionDetalle() {
                 onToggle={() => {
                   if (t.doneTodayId) undoCompletion(db, t.doneTodayId, new Date());
                   else if (me)
-                    completeTask(db, { taskId: t.id, memberId: me.id, today, now: new Date() });
+                    cost.confirm(t, me.id, (paid) =>
+                      completeTask(db, {
+                        taskId: t.id,
+                        memberId: me.id,
+                        today,
+                        now: new Date(),
+                        cost: paid,
+                      }),
+                    );
                 }}
                 onOpen={() => router.push({ pathname: '/tarea/[id]', params: { id: t.id } })}
               />
@@ -105,6 +115,7 @@ export default function HabitacionDetalle() {
         )}
         <Button label="Eliminar habitación" variant="danger" onPress={remove} />
       </ScrollView>
+      {cost.sheet}
     </>
   );
 }

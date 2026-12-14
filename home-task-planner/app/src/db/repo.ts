@@ -1,6 +1,7 @@
 import { and, desc, eq, isNull, max } from 'drizzle-orm';
 
 import { canChain, validAfterDays } from '@/domain/chains';
+import { MAX_COST_CENTS } from '@/domain/expenses';
 import { defaultMinutes } from '@/domain/schedule';
 import { estimateMinutes } from '@/domain/timer';
 import { roomTemplate, type Intensity, type RoomType } from '@/domain/templates';
@@ -355,6 +356,8 @@ type CompleteInput = {
   minutes?: number;
   /** «La hicimos juntos»: cuenta entera para todas las personas del hogar. */
   together?: boolean;
+  /** Tarea de compra: lo que costó (céntimos) y quién lo pagó (HU6.8). */
+  cost?: { cents: number; paidBy: string } | null;
 };
 
 /** Marca la tarea como hecha hoy. Devuelve el id del registro, para poder deshacer. */
@@ -363,6 +366,9 @@ export function completeTask(db: Db, input: CompleteInput): string {
   if (!task || task.deletedAt) throw new Error('La tarea no existe');
   if (input.minutes !== undefined && !(input.minutes >= 1 && input.minutes <= 24 * 60)) {
     throw new RangeError('Los minutos deben estar entre 1 y 1440');
+  }
+  if (input.cost && !validCost(input.cost.cents)) {
+    throw new RangeError('El importe debe estar entre 0,01 y 10.000 €');
   }
   const id = newId();
   const iso = input.now.toISOString();
@@ -385,6 +391,8 @@ export function completeTask(db: Db, input: CompleteInput): string {
         prevPinnedDate: task.pinnedDate,
         prevPinnedMinutes: task.pinnedMinutes,
         prevAssignedMemberId: task.assignedMemberId,
+        costCents: input.cost?.cents ?? null,
+        paidBy: input.cost?.paidBy ?? null,
         ...stamp(input.now),
       })
       .run();
@@ -402,6 +410,29 @@ export function completeTask(db: Db, input: CompleteInput): string {
   // La próxima vez le toca a quien corresponda por carga (espec. M6).
   reassignTask(db, task.id, input.today, input.now);
   return id;
+}
+
+const validCost = (cents: number) =>
+  Number.isInteger(cents) && cents > 0 && cents <= MAX_COST_CENTS;
+
+/** Apunta o corrige lo que costó una compra ya hecha (null lo quita). */
+export function setPurchaseCost(
+  db: Db,
+  completionId: string,
+  cost: { cents: number; paidBy: string } | null,
+  now: Date,
+) {
+  if (cost && !validCost(cost.cents)) {
+    throw new RangeError('El importe debe estar entre 0,01 y 10.000 €');
+  }
+  db.update(completions)
+    .set({
+      costCents: cost?.cents ?? null,
+      paidBy: cost?.paidBy ?? null,
+      updatedAt: now.toISOString(),
+    })
+    .where(eq(completions.id, completionId))
+    .run();
 }
 
 /** Deshace un «hecha»: borra el registro y devuelve a la tarea su aplazamiento o fecha fijada. */

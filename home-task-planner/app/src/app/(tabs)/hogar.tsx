@@ -362,6 +362,11 @@ export default function HogarScreen() {
           {people.length > 1 && (
             <Button label="Reparto de la semana" onPress={() => router.push('/reparto')} />
           )}
+          <Button
+            label="Gastos de la compra"
+            variant="secondary"
+            onPress={() => router.push('/gastos')}
+          />
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
             <Button
               label="Resumen semanal"

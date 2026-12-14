@@ -49,6 +49,8 @@ with checks(comprobacion, ok) as (
   select '0.21 · personas sin móvil (add_offline_member)',
     to_regprocedure('public.add_offline_member(text, jsonb)') is not null
   union all
+  select '0.24 · gastos de la compra (completions.cost_cents)', exists (select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'completions' and column_name = 'cost_cents')  union all
   select 'schema_status(): no falta ninguna migración',
     to_regprocedure('public.schema_status()') is not null
     and public.schema_status() -> 'missing' = '[]'::jsonb

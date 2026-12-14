@@ -1,4 +1,4 @@
--- Hogarín · tareas encadenadas (HU4.3): una tarea toca N días después de hacer otra, por
+-- Hogarín · tareas encadenadas (HU4.4): una tarea toca N días después de hacer otra, por
 -- ejemplo «Recoger el tendedero de color» 2 días después de «Poner lavadora de color».
 -- Admiten null: las tareas normales no tienen previa.
 alter table public.tasks add column if not exists after_task_id text;

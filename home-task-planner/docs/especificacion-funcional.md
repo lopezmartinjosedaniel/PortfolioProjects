@@ -151,6 +151,12 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Si algún día quiere la app, «Darle la app» crea una invitación ligada a esa persona: entra con su historial y sus tareas.
 - Máximo 6 personas en el hogar.
 
+**HU6.8** Como hogar, queremos apuntar lo que cuesta la compra y saber cada mes quién debe a quién (0.24.0).
+
+- Al marcar como hecha una tarea de compra («Hacer la compra», «Comprar pilas»…), se pide el **coste en €** y **quién pagó** (por defecto, para quien cuenta la tarea). Sin coste no se marca: cancelar la deja pendiente. Vale para Hoy, la habitación, el detalle, el temporizador, las rutinas y «La hicimos juntos».
+- Desde el widget o un aviso, «Hecha» abre Hoy con la hoja del coste. Si una compra quedó sin coste (p. ej. terminada desde la notificación del temporizador), Hoy lo recuerda durante una semana: «Falta el coste de …».
+- Hogar › «Gastos de la compra» (también desde el detalle de la tarea): por mes, el total, lo que pagó cada persona, su parte (el total a partes iguales entre las personas del hogar, incluidas las que no tienen móvil) y su **saldo** = pagado − parte (positivo: le deben; negativo: debe), con los pagos para quedar en paz. Se puede apuntar o corregir el coste y quién pagó de cualquier compra. Deshacer una compra quita su gasto.
+
 **HU6.2** Como pareja, queremos marcar tareas que hacemos juntos.
 
 - Una tarea conjunta aparece en el «Hoy» de los participantes con sus avatares.

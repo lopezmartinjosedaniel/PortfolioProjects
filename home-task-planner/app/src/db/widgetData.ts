@@ -22,6 +22,8 @@ export type WidgetItem = {
   completionId: string | null;
   /** Tarea de compra con el atajo a Bring! activado en este móvil. */
   shopping: boolean;
+  /** Tarea de compra: «Hecha» abre la app para apuntar el coste (HU6.8). */
+  purchase: boolean;
 };
 
 export type WidgetData =
@@ -62,6 +64,7 @@ export function widgetData(db: Db, today: ISODate): WidgetData {
     status: v.doneTodayId ? 'done' : v.overdueDays > 0 ? 'overdue' : 'pending',
     completionId: v.doneTodayId,
     shopping: bring && isShoppingTask(v.title),
+    purchase: isShoppingTask(v.title),
   });
   return {
     kind: 'ready',

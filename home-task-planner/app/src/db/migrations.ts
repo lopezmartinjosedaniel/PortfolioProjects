@@ -109,6 +109,11 @@ export const MIGRATIONS: string[][] = [
     `ALTER TABLE tasks ADD COLUMN after_task_id TEXT`,
     `ALTER TABLE tasks ADD COLUMN after_days INTEGER`,
   ],
+  // 12 · Gastos de la compra: importe en céntimos y quién pagó.
+  [
+    `ALTER TABLE completions ADD COLUMN cost_cents INTEGER`,
+    `ALTER TABLE completions ADD COLUMN paid_by TEXT`,
+  ],
 ];
 
 export type SqlRunner = {

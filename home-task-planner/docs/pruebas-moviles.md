@@ -130,6 +130,9 @@ Cómo usarla:
 - [ ] **5.18** Crea «Recoger tendedero» con Frecuencia › «Después de otra tarea» › «Lavadora» y «2 días después».
   - **Debe pasar:** no sale en Hoy; su detalle dice «Espera a que alguien haga «Lavadora»». Marca «Lavadora»: el aviso dice ««Recoger tendedero» en 2 d» y, pasados 2 días, sale en Hoy (en el otro móvil también, tras sincronizar). Deshacer «Lavadora» la devuelve a la espera.
 
+- [ ] **5.19** Marca «Hacer la compra» como hecha en Hoy: escribe 42,50 y elige quién pagó. Repite desde el otro móvil con otro importe. Luego, Hogar › «Gastos de la compra».
+  - **Debe pasar:** no se marca hasta guardar el coste (cancelar la deja pendiente); el aviso dice «· 42,50 €». En Gastos salen las dos compras, el total, lo que pagó cada uno y el saldo (uno en positivo y el otro en negativo por la misma cantidad), con «X paga … a Y». Tocar una compra deja corregirla. Desde el widget, «Hecha» en la compra abre Hoy pidiendo el coste.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

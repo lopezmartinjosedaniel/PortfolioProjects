@@ -22,6 +22,7 @@ import { pickTime } from '@/ui/pickTime';
 import { RequestCard } from '@/ui/RequestCard';
 import { ShareCard } from '@/ui/ShareCard';
 import { TaskForm } from '@/ui/TaskForm';
+import { useCostPrompt } from '@/ui/useCostPrompt';
 import { afterLabel, waitLabel } from '@/ui/TaskRow';
 import { colors, spacing } from '@/ui/theme';
 
@@ -34,6 +35,7 @@ export default function EditarTarea() {
   const reminders = useReminders();
   const me = useMe();
   const [manual, setManual] = useState(false);
+  const cost = useCostPrompt();
   const view = views.find((v) => v.id === id);
   const next = chainedAfter(views, id);
   const row = db.select().from(tasks).where(eq(tasks.id, id)).get();
@@ -64,9 +66,18 @@ export default function EditarTarea() {
     if (!me) return;
     const now = new Date();
     const memberId = completedBy(db, row.id, me.id);
-    completeTask(db, { taskId: row.id, memberId, today: toISODate(now), now, minutes });
     setManual(false);
-    router.back();
+    cost.confirm(row, memberId, (paid) => {
+      completeTask(db, {
+        taskId: row.id,
+        memberId,
+        today: toISODate(now),
+        now,
+        minutes,
+        cost: paid,
+      });
+      router.back();
+    });
   };
 
   const remove = () =>
@@ -166,9 +177,15 @@ export default function EditarTarea() {
             <Card style={{ gap: spacing.sm }}>
               <FieldLabel>Lista de la compra</FieldLabel>
               <Text style={{ fontSize: 13, color: colors.textSecondary }}>
-                La lista está en Bring!. Al terminar, marca la tarea como hecha.
+                La lista está en Bring!. Al terminar, marca la tarea como hecha: se pide lo que
+                costó y cuenta para el saldo del mes.
               </Text>
               <Button label="Abrir Bring!" variant="secondary" onPress={() => void openBring()} />
+              <Button
+                label="Gastos de la compra"
+                variant="secondary"
+                onPress={() => router.push('/gastos')}
+              />
             </Card>
           )}
           {me && (
@@ -236,6 +253,7 @@ export default function EditarTarea() {
             onSave={saveManual}
             onClose={() => setManual(false)}
           />
+          {cost.sheet}
         </View>
       }
     />

@@ -13,6 +13,7 @@ const item = (over: Partial<WidgetItem>): WidgetItem => ({
   status: 'pending',
   completionId: null,
   shopping: false,
+  purchase: false,
   ...over,
 });
 
@@ -36,5 +37,11 @@ describe('widget Hoy', () => {
     expect(t).toContain('"completionId":"c1"');
     expect(t).toContain('hecha hoy');
     expect(t).not.toContain(widgetLink('timer', 't1'));
+  });
+
+  it('«Hecha» en una compra abre la app para apuntar el coste', () => {
+    const t = tree([item({ id: 'c', title: 'Hacer la compra', purchase: true })]);
+    expect(t).toContain(widgetLink('cost', 'c'));
+    expect(tree([item({})])).not.toContain(widgetLink('cost', 't1'));
   });
 });

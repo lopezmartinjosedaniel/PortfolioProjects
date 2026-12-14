@@ -20,6 +20,10 @@ export default function WidgetLink() {
       router.replace({ pathname: '/', params: { postpone: task } });
       return;
     }
+    if (action === 'cost' && task) {
+      router.replace({ pathname: '/', params: { coste: task } });
+      return;
+    }
     router.replace('/');
     const me = getMe(db);
     if (action === 'timer' && task && me) beginTimer(task, me.id);

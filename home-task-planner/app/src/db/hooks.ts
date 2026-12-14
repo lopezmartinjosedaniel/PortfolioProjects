@@ -15,11 +15,13 @@ import {
   routineTasksQuery,
   tasksQuery,
 } from './queries';
+import { monthPurchases, purchasesWithoutCost } from './expenses';
 import { getActiveTimer } from './habitsRepo';
 import { absencesQuery } from './personalRepo';
 import { requestsQuery } from './requests';
 import { parseAdminIds } from './admin';
 import {
+  completions,
   planOverrides,
   householdSettings,
   households,
@@ -191,4 +193,17 @@ export function useLocalSetting(key: string) {
   );
   const rows = data as unknown as (typeof localSettings.$inferSelect)[];
   return rows?.[0]?.value ?? null;
+}
+
+/** Compras del mes (con o sin importe) y las de la última semana sin importe. */
+export function usePurchases(month: string, today: ISODate) {
+  // La consulta en vivo solo sirve para volver a leer cuando cambian los registros.
+  const { data } = useLiveQuery(
+    live(db.select({ id: completions.id, at: completions.updatedAt }).from(completions)),
+  );
+  void data;
+  return {
+    purchases: monthPurchases(db, month),
+    missing: purchasesWithoutCost(db, today),
+  };
 }

@@ -12,6 +12,7 @@ import { useNow } from '@/lib/useNow';
 import { useToday } from '@/lib/useToday';
 import { Button, Card, EmptyState } from '@/ui/components';
 import { MinutesSheet } from '@/ui/MinutesSheet';
+import { useCostPrompt } from '@/ui/useCostPrompt';
 import { colors, spacing } from '@/ui/theme';
 
 const INTENSITY = { 1: 'intensidad baja', 2: 'intensidad media', 3: 'intensidad alta' } as const;
@@ -28,6 +29,7 @@ export default function TemporizadorScreen() {
   const [finished, setFinished] = useState<Finished | null>(null);
   const [together, setTogether] = useState(false);
   const shared = useMembers().length > 1;
+  const cost = useCostPrompt();
 
   if (finished) {
     const view = views.find((v) => v.id === finished.taskId);
@@ -64,18 +66,23 @@ export default function TemporizadorScreen() {
   const ms = elapsedMs(timer, now);
 
   const save = (minutes: number) => {
-    const at = new Date();
-    completeTask(db, {
-      taskId: timer.taskId,
-      memberId: timer.memberId,
-      today: toISODate(at),
-      now: at,
-      minutes,
-      together,
-    });
-    clearTimer(db);
+    const { taskId, memberId } = timer;
     setConfirming(null);
-    setFinished({ title: task?.title ?? 'La tarea', minutes, taskId: timer.taskId });
+    // Una compra pide antes lo que costó (HU6.8).
+    cost.confirm({ title: task?.title ?? '' }, memberId, (paid) => {
+      const at = new Date();
+      completeTask(db, {
+        taskId,
+        memberId,
+        today: toISODate(at),
+        now: at,
+        minutes,
+        together,
+        cost: paid,
+      });
+      clearTimer(db);
+      setFinished({ title: task?.title ?? 'La tarea', minutes, taskId });
+    });
   };
 
   const discard = () =>
@@ -155,6 +162,7 @@ export default function TemporizadorScreen() {
         onSave={save}
         onClose={() => setConfirming(null)}
       />
+      {cost.sheet}
     </View>
   );
 }

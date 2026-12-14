@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.24.0",
+    "cambios": [
+      "Coste de la compra: al marcar como hecha una tarea de compra se pide cuánto costó y quién pagó.",
+      "Nuevo en Hogar: «Gastos de la compra», con el total de cada mes, lo que pagó cada persona y su saldo (quién debe a quién para quedar en paz)."
+    ]
+  },
+  {
     "version": "0.23.0",
     "cambios": [
       "Tareas encadenadas: en Frecuencia, «Después de otra tarea». Por ejemplo, «Recoger tendedero» 2 días después de «Lavadora de color».",
