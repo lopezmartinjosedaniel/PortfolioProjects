@@ -21,33 +21,33 @@ experta y deben confirmarse con la checklist de `pruebas-moviles.md` y con 3–5
 
 ## Apps de referencia
 
-| App | Qué hace bien | Qué aprender para Hogarín |
-| --- | --- | --- |
-| **Tody** | Limpieza por habitación con indicador de «suciedad» que crece con el tiempo; foco en lo que más lo necesita. | Ya lo tenemos (% por habitación, urgencia). Falta convertirlo en acción: «hacer lo urgente de esta habitación». |
-| **Sweepy** | Plan diario equilibrado y puntos por tarea; se siente como un juego ligero. | Celebrar el día completado y hacer visibles los logros en Hoy, no solo en Hogar. |
-| **OurHome / Sweepy (familias)** | Reparto entre personas con recompensas; vista clara de quién hace qué. | El reparto por carga ya es mejor que el de ellas; falta mostrarlo más (quién lleva más esta semana) sin entrar a Reparto. |
-| **Todoist** | Añadir en un segundo (lenguaje natural), gestos en la lista, búsqueda, detalle separado de la edición. | Añadir rápido, gestos, buscar, separar «ver tarea» de «editar tarea». |
-| **Splitwise** | Saldos claros, «saldar» en un toque, historial entendible. | Ya cubierto en Gastos; mantener el mismo lenguaje («X paga a Y»). |
-| **Google Tasks / Keep** | Mínima fricción, widget útil, Material 3 limpio. | Densidad baja en las filas y jerarquía visual clara. |
+| App                             | Qué hace bien                                                                                                | Qué aprender para Hogarín                                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| **Tody**                        | Limpieza por habitación con indicador de «suciedad» que crece con el tiempo; foco en lo que más lo necesita. | Ya lo tenemos (% por habitación, urgencia). Falta convertirlo en acción: «hacer lo urgente de esta habitación».           |
+| **Sweepy**                      | Plan diario equilibrado y puntos por tarea; se siente como un juego ligero.                                  | Celebrar el día completado y hacer visibles los logros en Hoy, no solo en Hogar.                                          |
+| **OurHome / Sweepy (familias)** | Reparto entre personas con recompensas; vista clara de quién hace qué.                                       | El reparto por carga ya es mejor que el de ellas; falta mostrarlo más (quién lleva más esta semana) sin entrar a Reparto. |
+| **Todoist**                     | Añadir en un segundo (lenguaje natural), gestos en la lista, búsqueda, detalle separado de la edición.       | Añadir rápido, gestos, buscar, separar «ver tarea» de «editar tarea».                                                     |
+| **Splitwise**                   | Saldos claros, «saldar» en un toque, historial entendible.                                                   | Ya cubierto en Gastos; mantener el mismo lenguaje («X paga a Y»).                                                         |
+| **Google Tasks / Keep**         | Mínima fricción, widget útil, Material 3 limpio.                                                             | Densidad baja en las filas y jerarquía visual clara.                                                                      |
 
 ## Puntuación por área
 
 1 = muy mejorable · 5 = excelente
 
-| Área | Nota | Resumen |
-| --- | :-: | --- |
-| Primer uso | 3 | Rápido de rellenar y con plantillas, pero hay 3 pantallas antes de ver Hoy. |
-| Hoy (uso diario) | 4 | Ordenado, con deshacer y agrupación; filas densas y sin gestos. |
-| Widget y avisos | 4 | Acciones directas, pocas distracciones (0.28.1). |
-| Crear y editar tareas | 2 | Formulario largo con 4 modos de frecuencia; el detalle es el formulario más 8 tarjetas. |
-| Navegación y arquitectura | 2 | 30 pantallas apiladas; la pestaña Hogar mezcla funciones y ajustes; accesos duplicados. |
-| Habitaciones | 4 | Visual y útil; falta una acción directa desde cada tarjeta. |
-| Rutinas y temporizador | 4 | Buen flujo encadenado; pasos y cronómetro juntos. |
-| Calendario y reparto | 3 | Completo, pero con muchas opciones arriba y accesos repetidos. |
-| Gastos y resúmenes | 4 | Claros; se llega a ellos solo desde Hogar. |
-| Respuesta y motivación | 2 | Deshacer bien resuelto; sin vibración, apenas animación y logros escondidos. |
-| Accesibilidad | 3 | Muchas etiquetas para TalkBack (72); textos de 10–11 px en 12 sitios y 19 diálogos nativos. |
-| Textos y tono | 5 | Español claro y cercano; estados vacíos que explican qué hacer. |
+| Área                      | Nota | Resumen                                                                                     |
+| ------------------------- | :--: | ------------------------------------------------------------------------------------------- |
+| Primer uso                |  3   | Rápido de rellenar y con plantillas, pero hay 3 pantallas antes de ver Hoy.                 |
+| Hoy (uso diario)          |  4   | Ordenado, con deshacer y agrupación; filas densas y sin gestos.                             |
+| Widget y avisos           |  4   | Acciones directas, pocas distracciones (0.28.1).                                            |
+| Crear y editar tareas     |  2   | Formulario largo con 4 modos de frecuencia; el detalle es el formulario más 8 tarjetas.     |
+| Navegación y arquitectura |  2   | 30 pantallas apiladas; la pestaña Hogar mezcla funciones y ajustes; accesos duplicados.     |
+| Habitaciones              |  4   | Visual y útil; falta una acción directa desde cada tarjeta.                                 |
+| Rutinas y temporizador    |  4   | Buen flujo encadenado; pasos y cronómetro juntos.                                           |
+| Calendario y reparto      |  3   | Completo, pero con muchas opciones arriba y accesos repetidos.                              |
+| Gastos y resúmenes        |  4   | Claros; se llega a ellos solo desde Hogar.                                                  |
+| Respuesta y motivación    |  2   | Deshacer bien resuelto; sin vibración, apenas animación y logros escondidos.                |
+| Accesibilidad             |  3   | Muchas etiquetas para TalkBack (72); textos de 10–11 px en 12 sitios y 19 diálogos nativos. |
+| Textos y tono             |  5   | Español claro y cercano; estados vacíos que explican qué hacer.                             |
 
 ## Hallazgos
 
@@ -115,34 +115,34 @@ M medio, A alto).
 
 ### Rápidas (una versión pequeña cada una)
 
-| # | Mejora | Resuelve | I | E |
-| --- | --- | --- | :-: | :-: |
-| 1 | **Vibración y animación al completar**: toque háptico corto, la fila se desvanece y baja a «Hechas» con `LayoutAnimation`. | P5 | A | B |
-| 2 | **Celebrar el día completado**: al vaciar Hoy, tarjeta «¡Todo hecho por hoy!» con los minutos del día y la racha del hogar; enlace a Logros. | P5 | M | B |
-| 3 | **Estados vacíos con botón**: «Añadir tarea», «Ver sugerencias», «Crear rutina». | P11 | M | B |
-| 4 | **Texto mínimo de 12 px** (y 13 px para metadatos) y comprobar la app con letra grande del sistema. | P9 | M | B |
-| 5 | **Mover «Ordenar por» a un icono** en la cabecera de Hoy (hoja con las opciones) para ganar una fila. | P4 | B | B |
+| #   | Mejora                                                                                                                                       | Resuelve |  I  |  E  |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------- | :-: | :-: |
+| 1   | **Vibración y animación al completar**: toque háptico corto, la fila se desvanece y baja a «Hechas» con `LayoutAnimation`.                   | P5       |  A  |  B  |
+| 2   | **Celebrar el día completado**: al vaciar Hoy, tarjeta «¡Todo hecho por hoy!» con los minutos del día y la racha del hogar; enlace a Logros. | P5       |  M  |  B  |
+| 3   | **Estados vacíos con botón**: «Añadir tarea», «Ver sugerencias», «Crear rutina».                                                             | P11      |  M  |  B  |
+| 4   | **Texto mínimo de 12 px** (y 13 px para metadatos) y comprobar la app con letra grande del sistema.                                          | P9       |  M  |  B  |
+| 5   | **Mover «Ordenar por» a un icono** en la cabecera de Hoy (hoja con las opciones) para ganar una fila.                                        | P4       |  B  |  B  |
 
 ### Medianas
 
-| # | Mejora | Resuelve | I | E |
-| --- | --- | --- | :-: | :-: |
-| 6 | **Gestos en las filas**: deslizar a la derecha = hecha; a la izquierda = aplazar. Los botones de cronómetro y aplazar pasan a un menú «⋯» (Bring! se queda en las de compra). | P4 | A | M |
-| 7 | **Separar ver y editar tarea**: el detalle muestra estado, pasos, «Hecha», «Cronometrar» y «Planificar» arriba; «Editar» abre el formulario. El resto (aviso, peticiones, compartir) en una sección «Más». | P2 | A | M |
-| 8 | **Reorganizar Hogar en dos**: «Hogar» con personas, reparto, gastos, resúmenes, estadísticas y logros; **Ajustes** (icono de engranaje) con avisos, aspecto, compra, copia, sincronización y versión. Quitar los duplicados de Calendario. | P1, P7 | A | M |
-| 9 | **Formulario por capas**: visible solo nombre, habitación y frecuencia («Cada N días» con opciones rápidas); «Más opciones» despliega días concretos, encadenada, una vez, intensidad y pasos. | P3 | A | M |
-| 10 | **Añadir rápido** desde Hoy y desde cada habitación: un campo «Añadir tarea…» que crea con valores por defecto y entiende «cada 3 días», «los martes», «mañana». | P3 | A | M |
-| 11 | **Primer uso en una pantalla**: crear el hogar y entrar en Hoy; el perfil y las sugerencias pasan a tarjetas en Hoy («Dinos tus horarios para avisarte mejor»). | P6 | M | M |
-| 12 | **Hojas propias en vez de `Alert`**: las acciones que se pueden deshacer, con snackbar; las demás, con una hoja con los colores del tema. | P8 | M | M |
-| 13 | **Acción en cada habitación**: «Hacer lo urgente» recorre sus tareas vencidas con el temporizador, como una rutina. | Tody | M | M |
+| #   | Mejora                                                                                                                                                                                                                                     | Resuelve |  I  |  E  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | :-: | :-: |
+| 6   | **Gestos en las filas**: deslizar a la derecha = hecha; a la izquierda = aplazar. Los botones de cronómetro y aplazar pasan a un menú «⋯» (Bring! se queda en las de compra).                                                              | P4       |  A  |  M  |
+| 7   | **Separar ver y editar tarea**: el detalle muestra estado, pasos, «Hecha», «Cronometrar» y «Planificar» arriba; «Editar» abre el formulario. El resto (aviso, peticiones, compartir) en una sección «Más».                                 | P2       |  A  |  M  |
+| 8   | **Reorganizar Hogar en dos**: «Hogar» con personas, reparto, gastos, resúmenes, estadísticas y logros; **Ajustes** (icono de engranaje) con avisos, aspecto, compra, copia, sincronización y versión. Quitar los duplicados de Calendario. | P1, P7   |  A  |  M  |
+| 9   | **Formulario por capas**: visible solo nombre, habitación y frecuencia («Cada N días» con opciones rápidas); «Más opciones» despliega días concretos, encadenada, una vez, intensidad y pasos.                                             | P3       |  A  |  M  |
+| 10  | **Añadir rápido** desde Hoy y desde cada habitación: un campo «Añadir tarea…» que crea con valores por defecto y entiende «cada 3 días», «los martes», «mañana».                                                                           | P3       |  A  |  M  |
+| 11  | **Primer uso en una pantalla**: crear el hogar y entrar en Hoy; el perfil y las sugerencias pasan a tarjetas en Hoy («Dinos tus horarios para avisarte mejor»).                                                                            | P6       |  M  |  M  |
+| 12  | **Hojas propias en vez de `Alert`**: las acciones que se pueden deshacer, con snackbar; las demás, con una hoja con los colores del tema.                                                                                                  | P8       |  M  |  M  |
+| 13  | **Acción en cada habitación**: «Hacer lo urgente» recorre sus tareas vencidas con el temporizador, como una rutina.                                                                                                                        | Tody     |  M  |  M  |
 
 ### Grandes
 
-| # | Mejora | Resuelve | I | E |
-| --- | --- | --- | :-: | :-: |
-| 14 | **Búsqueda global** de tareas (título, habitación, pasos) desde Hoy y Habitaciones. | P10 | M | M |
-| 15 | **Prueba con 3–5 personas** con 5 tareas cronometradas (crear hogar, añadir tarea, completar desde el widget, aplazar, saldar el mes) y repetir tras los cambios. | Todo | A | M |
-| 16 | **Auditoría con TalkBack** y contraste (incluido el tema oscuro) en las 10 pantallas más usadas. | Accesibilidad | M | M |
+| #   | Mejora                                                                                                                                                            | Resuelve      |  I  |  E  |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | :-: | :-: |
+| 14  | **Búsqueda global** de tareas (título, habitación, pasos) desde Hoy y Habitaciones.                                                                               | P10           |  M  |  M  |
+| 15  | **Prueba con 3–5 personas** con 5 tareas cronometradas (crear hogar, añadir tarea, completar desde el widget, aplazar, saldar el mes) y repetir tras los cambios. | Todo          |  A  |  M  |
+| 16  | **Auditoría con TalkBack** y contraste (incluido el tema oscuro) en las 10 pantallas más usadas.                                                                  | Accesibilidad |  M  |  M  |
 
 ### Orden recomendado
 
