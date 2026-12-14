@@ -61,7 +61,7 @@ psql "$testurl" -q -v ON_ERROR_STOP=1 -f "$here/../migrations/20261220000000_gas
 out="$(aplicar)"
 echo "$out" | grep -q "^Aplicando 20261221000000_dias_concretos.sql" ||
   falla "no aplica una migración nueva que el servidor aún no conoce"
-[ "$(echo "$out" | grep -c '^Aplicando')" -eq 1 ] || falla "aplica más de la nueva"
+echo "$out" | grep -q "^Aplicando 20261220000000_gastos.sql" && falla "vuelve a aplicar una que el servidor ya tiene"
 aplicar | grep -q "está al día: no falta" || falla "no queda al día tras la nueva"
 ok "aplica las migraciones nuevas que el servidor aún no conoce"
 

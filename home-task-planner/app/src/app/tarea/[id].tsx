@@ -189,7 +189,7 @@ export default function EditarTarea() {
               </Text>
               <Button label="Abrir Bring!" variant="secondary" onPress={() => void openBring()} />
               <Button
-                label="Gastos de la compra"
+                label="Gastos del hogar"
                 variant="secondary"
                 onPress={() => router.push('/gastos')}
               />

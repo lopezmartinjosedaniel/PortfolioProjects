@@ -1,5 +1,5 @@
 /**
- * Gastos de la compra (HU6.8): al hacer una tarea de compra se apunta lo que costó y quién lo
+ * Gastos del hogar (HU6.8): al hacer una tarea de compra se apunta lo que costó y quién lo
  * pagó. Cada mes se reparte el total a partes iguales entre las personas del hogar; el saldo de
  * cada una es lo que pagó menos su parte (positivo: le deben; negativo: debe).
  * Todo en céntimos, para no arrastrar errores de redondeo.
@@ -60,11 +60,46 @@ export function monthLabel(month: string): string {
   return `${MONTHS[m - 1]} de ${y}`;
 }
 
-export type Purchase = { costCents: number | null; paidBy: string | null };
+/**
+ * Un gasto (compra con coste o gasto apuntado a mano) o, con `toMemberId`, un pago de una
+ * persona a otra para saldar: no suma al total, solo pasa saldo de quien paga a quien recibe.
+ */
+export type Purchase = {
+  costCents: number | null;
+  paidBy: string | null;
+  toMemberId?: string | null;
+};
+
+/** Reparto del gasto: porcentaje de cada persona; null = a partes iguales. */
+export type Shares = Record<string, number>;
+
+/** Lee el reparto guardado (JSON); null si no hay o no se entiende. */
+export function parseShares(raw: string | null | undefined): Shares | null {
+  if (!raw) return null;
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+    const out: Shares = {};
+    for (const [id, pct] of Object.entries(value)) {
+      if (typeof pct === 'number' && Number.isFinite(pct) && pct >= 0) out[id] = pct;
+    }
+    return Object.keys(out).length > 0 ? out : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Porcentajes de cada persona: los guardados, o a partes iguales si no suman nada para ellas. */
+export function effectiveShares(memberIds: string[], shares: Shares | null): number[] {
+  const weights = memberIds.map((id) => shares?.[id] ?? 0);
+  const sum = weights.reduce((a, b) => a + b, 0);
+  if (!shares || sum <= 0) return memberIds.map(() => 100 / Math.max(1, memberIds.length));
+  return weights.map((w) => (w * 100) / sum);
+}
 
 export type Balance = {
   memberId: string;
-  /** Lo que pagó en el mes. */
+  /** Lo que pagó en el mes (gastos, más los pagos que hizo y menos los que recibió). */
   paid: number;
   /** Su parte del total. */
   share: number;
@@ -73,25 +108,46 @@ export type Balance = {
 };
 
 /**
- * Saldo del mes de cada persona. El total se reparte a partes iguales; los céntimos que no se
- * pueden repartir van, uno a uno, a las primeras personas, para que los saldos sumen 0.
- * Lo pagado por alguien que ya no está en la lista cuenta en el total pero no tiene saldo.
+ * Saldo del mes de cada persona. El total se reparte según `shares` (por defecto, a partes
+ * iguales); los céntimos que no cuadran van a quien más decimales perdió, para que los saldos
+ * sumen 0. Lo pagado por alguien que ya no está cuenta en el total pero no tiene saldo.
  */
-export function monthBalances(purchases: Purchase[], memberIds: string[]): Balance[] {
+export function monthBalances(
+  purchases: Purchase[],
+  memberIds: string[],
+  shares: Shares | null = null,
+): Balance[] {
   if (memberIds.length === 0) return [];
   const paid = new Map(memberIds.map((id) => [id, 0]));
+  const add = (id: string | null | undefined, cents: number) => {
+    if (id && paid.has(id)) paid.set(id, paid.get(id)! + cents);
+  };
   let total = 0;
   for (const p of purchases) {
     if (!p.costCents || p.costCents <= 0) continue;
+    if (p.toMemberId) {
+      add(p.paidBy, p.costCents);
+      add(p.toMemberId, -p.costCents);
+      continue;
+    }
     total += p.costCents;
-    if (p.paidBy && paid.has(p.paidBy)) paid.set(p.paidBy, paid.get(p.paidBy)! + p.costCents);
+    add(p.paidBy, p.costCents);
   }
-  const base = Math.floor(total / memberIds.length);
-  const extra = total - base * memberIds.length;
+  const pct = effectiveShares(memberIds, shares);
+  const exact = pct.map((x) => (total * x) / 100);
+  const parts = exact.map(Math.floor);
+  let left = total - parts.reduce((a, b) => a + b, 0);
+  const order = exact
+    .map((x, i) => ({ i, frac: x - Math.floor(x) }))
+    .sort((a, b) => b.frac - a.frac || a.i - b.i);
+  for (const { i } of order) {
+    if (left <= 0) break;
+    parts[i] += 1;
+    left -= 1;
+  }
   return memberIds.map((memberId, i) => {
-    const share = base + (i < extra ? 1 : 0);
     const own = paid.get(memberId)!;
-    return { memberId, paid: own, share, balance: own - share };
+    return { memberId, paid: own, share: parts[i], balance: own - parts[i] };
   });
 }
 

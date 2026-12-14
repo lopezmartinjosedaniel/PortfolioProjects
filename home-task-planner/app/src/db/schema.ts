@@ -235,6 +235,8 @@ export const householdSettings = sqliteTable('household_settings', {
   strictness: text('strictness').notNull().default('normal'),
   /** Admins elegidos por quien creó el hogar (JSON con ids de persona). Ver db/admin.ts. */
   adminMemberIds: text('admin_member_ids').default('[]'),
+  /** Reparto del gasto: JSON {id de persona: porcentaje}; null = a partes iguales (HU6.9). */
+  expenseShares: text('expense_shares'),
   ...syncColumns,
 });
 
@@ -269,6 +271,23 @@ export const planOverrides = sqliteTable('plan_overrides', {
   ...syncColumns,
 });
 
+/**
+ * Gastos del hogar apuntados a mano (HU6.9) y pagos entre personas para saldar: un pago lleva
+ * `toMemberId` y no suma al total, solo pasa saldo de quien paga a quien recibe.
+ */
+export const expenses = sqliteTable('expenses', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  spentOn: text('spent_on').notNull(),
+  concept: text('concept').notNull(),
+  costCents: integer('cost_cents').notNull(),
+  paidBy: text('paid_by').notNull(),
+  toMemberId: text('to_member_id'),
+  ...syncColumns,
+});
+
 /** Ajustes solo de este móvil. */
 export const localSettings = sqliteTable('local_settings', {
   key: text('key').primaryKey(),
@@ -288,6 +307,7 @@ export const appLog = sqliteTable('app_log', {
 export const schema = {
   taskRequests,
   planOverrides,
+  expenses,
   households,
   members,
   rooms,

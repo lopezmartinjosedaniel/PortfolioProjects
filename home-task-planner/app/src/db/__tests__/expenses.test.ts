@@ -1,5 +1,16 @@
 import { roomsQuery } from '../queries';
-import { balancesFor, monthPurchases, purchasesWithoutCost } from '../expenses';
+import {
+  addExpense,
+  balancesFor,
+  deleteExpense,
+  expenseShares,
+  monthExpenses,
+  monthPurchases,
+  purchasesWithoutCost,
+  setExpenseShares,
+  settleMonth,
+  updateExpense,
+} from '../expenses';
 import {
   completeTask,
   createHousehold,
@@ -95,6 +106,64 @@ describe('gastos de la compra', () => {
         now: NOW,
         cost: { cents: 0, paidBy: me.id },
       }),
+    ).toThrow();
+  });
+
+  it('gastos a mano, reparto en porcentajes y saldar el mes', () => {
+    const { db, me, shop } = setup();
+    completeTask(db, {
+      taskId: shop,
+      memberId: me.id,
+      today: TODAY,
+      now: NOW,
+      cost: { cents: 4000, paidBy: me.id },
+    });
+    const light = addExpense(
+      db,
+      { spentOn: '2026-12-09', concept: ' Luz ', cents: 6000, paidBy: 'luis' },
+      NOW,
+    );
+    expect(monthExpenses(db, '2026-12')).toMatchObject([{ concept: 'Luz', costCents: 6000 }]);
+    // A partes iguales: 100 € → 50 cada uno.
+    expect(balancesFor(db, '2026-12').map((b) => b.balance)).toEqual([-1000, 1000]);
+    // Ana paga el 40 % y Luis el 60 %.
+    setExpenseShares(db, { [me.id]: 40, luis: 60 }, NOW);
+    expect(expenseShares(db)).toEqual({ [me.id]: 40, luis: 60 });
+    expect(balancesFor(db, '2026-12').map((b) => b.balance)).toEqual([0, 0]);
+    expect(() => setExpenseShares(db, { [me.id]: 40, luis: 50 }, NOW)).toThrow();
+    setExpenseShares(db, null, NOW);
+    // Saldar apunta el pago y deja todo a 0; el pago no suma al total.
+    expect(settleMonth(db, '2026-12', TODAY, NOW)).toBe(1);
+    expect(balancesFor(db, '2026-12').map((b) => b.balance)).toEqual([0, 0]);
+    expect(balancesFor(db, '2026-12').map((b) => b.share)).toEqual([5000, 5000]);
+    expect(monthExpenses(db, '2026-12').find((e) => e.toMemberId)).toMatchObject({
+      paidBy: me.id,
+      toMemberId: 'luis',
+      costCents: 1000,
+      spentOn: TODAY,
+    });
+    // Un mes pasado se salda con fecha de su último día.
+    addExpense(db, { spentOn: '2026-11-03', concept: 'Gas', cents: 3000, paidBy: me.id }, NOW);
+    settleMonth(db, '2026-11', TODAY, NOW);
+    expect(monthExpenses(db, '2026-11')[0]).toMatchObject({ spentOn: '2026-11-30' });
+    // Editar y borrar.
+    updateExpense(
+      db,
+      light,
+      { spentOn: '2026-12-09', concept: 'Luz', cents: 7000, paidBy: 'luis' },
+      NOW,
+    );
+    deleteExpense(db, light, NOW);
+    expect(monthExpenses(db, '2026-12').map((e) => e.concept)).toEqual(['Pago para saldar']);
+    expect(() =>
+      addExpense(db, { spentOn: TODAY, concept: '', cents: 100, paidBy: me.id }, NOW),
+    ).toThrow();
+    expect(() =>
+      addExpense(
+        db,
+        { spentOn: TODAY, concept: 'Pago', cents: 100, paidBy: me.id, toMemberId: me.id },
+        NOW,
+      ),
     ).toThrow();
   });
 });

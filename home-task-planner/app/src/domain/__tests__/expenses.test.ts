@@ -3,7 +3,9 @@ import {
   monthBalances,
   monthLabel,
   monthOf,
+  effectiveShares,
   parseEuros,
+  parseShares,
   settleUp,
   shiftMonth,
 } from '../expenses';
@@ -69,5 +71,26 @@ describe('saldo del mes', () => {
     expect(monthBalances([], ['a', 'b']).every((x) => x.balance === 0)).toBe(true);
     expect(settleUp(monthBalances([], ['a', 'b']))).toEqual([]);
     expect(monthBalances([{ costCents: 100, paidBy: 'a' }], [])).toEqual([]);
+  });
+
+  it('reparto en porcentajes y pagos entre personas', () => {
+    const b = monthBalances(
+      [
+        { costCents: 1000, paidBy: 'a' },
+        { costCents: 300, paidBy: 'b', toMemberId: 'a' },
+      ],
+      ['a', 'b'],
+      { a: 70, b: 30 },
+    );
+    expect(b).toEqual([
+      { memberId: 'a', paid: 700, share: 700, balance: 0 },
+      { memberId: 'b', paid: 300, share: 300, balance: 0 },
+    ]);
+    expect(effectiveShares(['a', 'b'], null)).toEqual([50, 50]);
+    // Alguien que no está en el reparto guardado no paga nada; si nadie suma, a partes iguales.
+    expect(effectiveShares(['a', 'b', 'c'], { a: 50, b: 50 })).toEqual([50, 50, 0]);
+    expect(effectiveShares(['c'], { a: 100 })).toEqual([100]);
+    expect(parseShares('{"a":60,"b":40}')).toEqual({ a: 60, b: 40 });
+    for (const bad of [null, '', 'x', '[]', '{"a":-1}', '{}']) expect(parseShares(bad)).toBeNull();
   });
 });

@@ -136,6 +136,9 @@ Cómo usarla:
 - [ ] **5.20** Crea «Sacar la basura» con Frecuencia › «Días concretos» › martes y viernes, y «Reciclaje» › «Un día de la semana al mes» › 1.º sábado.
   - **Debe pasar:** el formulario dice cuándo toca la próxima; en la lista sale «Los martes y viernes»; en el calendario solo aparece esos días y el primer sábado. Hecha el martes, vuelve el viernes. En el otro móvil (0.25.0) se ve igual tras sincronizar.
 
+- [ ] **5.21** Hogar › «Gastos del hogar» › «Añadir gasto»: «Luz», 60 €, pagó la otra persona. Como admin, «Cambiar» el reparto a 60 % / 40 %. Luego «Saldar el mes».
+  - **Debe pasar:** el total suma la luz y las compras; los saldos cambian al cambiar el reparto; tras saldar, los saldos quedan a 0 y en la lista sale «X pagó a Y» sin sumar al total. En el otro móvil se ve igual tras sincronizar.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

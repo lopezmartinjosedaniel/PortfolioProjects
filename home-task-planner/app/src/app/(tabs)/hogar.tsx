@@ -363,7 +363,7 @@ export default function HogarScreen() {
             <Button label="Reparto de la semana" onPress={() => router.push('/reparto')} />
           )}
           <Button
-            label="Gastos de la compra"
+            label="Gastos del hogar"
             variant="secondary"
             onPress={() => router.push('/gastos')}
           />

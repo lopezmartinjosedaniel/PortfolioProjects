@@ -164,6 +164,13 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Desde el widget o un aviso, «Hecha» abre Hoy con la hoja del coste. Si una compra quedó sin coste (p. ej. terminada desde la notificación del temporizador), Hoy lo recuerda durante una semana: «Falta el coste de …».
 - Hogar › «Gastos de la compra» (también desde el detalle de la tarea): por mes, el total, lo que pagó cada persona, su parte (el total a partes iguales entre las personas del hogar, incluidas las que no tienen móvil) y su **saldo** = pagado − parte (positivo: le deben; negativo: debe), con los pagos para quedar en paz. Se puede apuntar o corregir el coste y quién pagó de cualquier compra. Deshacer una compra quita su gasto.
 
+**HU6.9** Como hogar, queremos llevar todos los gastos compartidos, no solo la compra (0.26.0).
+
+- Hogar › «Gastos del hogar» › **Añadir gasto**: concepto (luz, farmacia…), importe, quién pagó y el día. Se puede corregir o eliminar tocándolo. En un mes pasado, el gasto nuevo va a ese mes.
+- **Reparto en porcentajes** (solo admins, «Cambiar» junto al reparto): qué parte del gasto pone cada persona (deben sumar 100 %), o volver a partes iguales. Si alguien entra después en el hogar, su parte es 0 % hasta cambiar el reparto.
+- **Saldar**: en «Para quedar en paz», «Apuntar pago» registra que una persona pagó a otra (se puede cambiar el importe para un pago parcial), y «Saldar el mes» apunta todos los pagos que dejan los saldos a 0. Los pagos salen en la lista («Luis pagó a Ana») y no suman al total del mes.
+- Las versiones anteriores sincronizan igual, pero sin ver estos gastos.
+
 **HU6.2** Como pareja, queremos marcar tareas que hacemos juntos.
 
 - Una tarea conjunta aparece en el «Hoy» de los participantes con sus avatares.

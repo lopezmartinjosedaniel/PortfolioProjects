@@ -93,7 +93,7 @@ export default function RootLayout() {
         <Stack.Screen name="peticiones" options={{ title: 'Peticiones y avisos' }} />
         <Stack.Screen name="resumen" options={{ title: 'Resumen semanal' }} />
         <Stack.Screen name="reparto" options={{ title: 'Reparto de la semana' }} />
-        <Stack.Screen name="gastos" options={{ title: 'Gastos de la compra' }} />
+        <Stack.Screen name="gastos" options={{ title: 'Gastos del hogar' }} />
         <Stack.Screen name="persona-sin-movil" options={{ title: 'Persona sin móvil' }} />
         <Stack.Screen
           name="registro"

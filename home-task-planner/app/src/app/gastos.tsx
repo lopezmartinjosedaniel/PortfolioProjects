@@ -1,13 +1,25 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { isAdmin } from '@/db/admin';
 import { db } from '@/db/client';
-import { creditedMember, type PurchaseRow } from '@/db/expenses';
+import {
+  addExpense,
+  creditedMember,
+  deleteExpense,
+  setExpenseShares,
+  settleMonth,
+  updateExpense,
+  type ExpenseInput,
+  type ExpenseRow,
+  type PurchaseRow,
+} from '@/db/expenses';
 import { useMe, useMembers, usePurchases } from '@/db/hooks';
 import { setPurchaseCost } from '@/db/repo';
 import { formatRelativeDay } from '@/domain/dates';
 import {
+  effectiveShares,
   formatEuros,
   monthBalances,
   monthLabel,
@@ -16,34 +28,60 @@ import {
   shiftMonth,
 } from '@/domain/expenses';
 import { useToday } from '@/lib/useToday';
-import { Card, EmptyState, SectionTitle } from '@/ui/components';
+import { Button, Card, EmptyState, SectionTitle } from '@/ui/components';
+import { ExpenseSheet, type ExpenseDraft } from '@/ui/ExpenseSheet';
 import { MemberBadge } from '@/ui/MemberBadge';
+import { SharesSheet } from '@/ui/SharesSheet';
 import { colors, radius, spacing } from '@/ui/theme';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 
+/** Una línea de la lista: compra de una tarea, gasto apuntado a mano o pago entre personas. */
+type Entry =
+  | { kind: 'purchase'; date: string; key: string; row: PurchaseRow }
+  | { kind: 'expense'; date: string; key: string; row: ExpenseRow };
+
+const pct = (x: number) => `${Math.round(x * 10) / 10} %`.replace('.', ',');
+
 /**
- * Gastos de la compra (HU6.8): lo que costó cada compra del mes, lo que pagó cada persona y su
- * saldo (lo pagado menos su parte, a partes iguales). Se puede apuntar o corregir un coste.
+ * Gastos del hogar (HU6.8 y HU6.9): compras de las tareas, gastos apuntados a mano y pagos
+ * entre personas. Por mes: total, lo que pagó cada persona, su parte (a partes iguales o en
+ * porcentajes) y su saldo, con los pagos para quedar en paz.
  */
 export default function Gastos() {
   const today = useToday();
   const me = useMe();
   const people = useMembers();
   const [month, setMonth] = useState(monthOf(today));
-  const { purchases } = usePurchases(month, today);
+  const { purchases, expenses, shares } = usePurchases(month, today);
   const cost = useCostPrompt();
+  const [draft, setDraft] = useState<ExpenseDraft | null>(null);
+  const [editingShares, setEditingShares] = useState(false);
 
-  const balances = monthBalances(
-    purchases,
-    people.map((p) => p.id),
-  );
+  const ids = people.map((p) => p.id);
+  const balances = monthBalances([...purchases, ...expenses], ids, shares);
   const transfers = settleUp(balances);
-  const total = purchases.reduce((s, p) => s + (p.costCents ?? 0), 0);
+  const total =
+    purchases.reduce((s, p) => s + (p.costCents ?? 0), 0) +
+    expenses.filter((e) => !e.toMemberId).reduce((s, e) => s + e.costCents, 0);
   const missing = purchases.filter((p) => p.costCents === null).length;
+  const count = purchases.length + expenses.filter((e) => !e.toMemberId).length;
   const person = (id: string | null) => people.find((p) => p.id === id);
   const nameOf = (id: string | null) => person(id)?.name ?? 'Alguien que ya no está';
+  const sharesPct = effectiveShares(ids, shares);
+  const canEditShares = isAdmin(db);
+  const memberList = people.map((p) => ({ id: p.id, name: p.name }));
 
-  const edit = (p: PurchaseRow) =>
+  const entries: Entry[] = [
+    ...purchases.map((row): Entry => ({
+      kind: 'purchase',
+      date: row.doneOn,
+      key: row.completionId,
+      row,
+    })),
+    ...expenses.map((row): Entry => ({ kind: 'expense', date: row.spentOn, key: row.id, row })),
+  ].sort((a, b) => b.date.localeCompare(a.date));
+
+  const editPurchase = (p: PurchaseRow) =>
     cost.ask(
       {
         title: p.title,
@@ -51,6 +89,63 @@ export default function Gastos() {
         initialCents: p.costCents,
       },
       (paid) => setPurchaseCost(db, p.completionId, paid, new Date()),
+    );
+
+  const openExpense = (e: ExpenseRow) =>
+    setDraft({
+      id: e.id,
+      kind: e.toMemberId ? 'transfer' : 'expense',
+      concept: e.concept,
+      cents: e.costCents,
+      paidBy: e.paidBy,
+      toMemberId: e.toMemberId,
+      spentOn: e.spentOn,
+    });
+
+  const newDraft = (kind: ExpenseDraft['kind'], over: Partial<ExpenseDraft> = {}) =>
+    setDraft({
+      id: null,
+      kind,
+      concept: '',
+      cents: null,
+      paidBy: me?.id ?? ids[0] ?? '',
+      toMemberId: null,
+      // En un mes pasado, el gasto nuevo va a ese mes.
+      spentOn: month === monthOf(today) ? today : `${month}-01`,
+      ...over,
+    });
+
+  const save = (input: ExpenseInput) => {
+    const now = new Date();
+    if (draft?.id) updateExpense(db, draft.id, input, now);
+    else addExpense(db, input, now);
+    setDraft(null);
+  };
+
+  const remove = () => {
+    const id = draft?.id;
+    if (!id) return;
+    Alert.alert('Eliminar', '¿Eliminar este gasto?', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Eliminar',
+        style: 'destructive',
+        onPress: () => {
+          deleteExpense(db, id, new Date());
+          setDraft(null);
+        },
+      },
+    ]);
+  };
+
+  const settleAll = () =>
+    Alert.alert(
+      'Saldar el mes',
+      `Se apuntarán ${transfers.length === 1 ? 'el pago' : `${transfers.length} pagos`} y los saldos quedarán a 0. Hazlo cuando os hayáis pagado.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Saldar', onPress: () => settleMonth(db, month, today, new Date()) },
+      ],
     );
 
   const canGoForward = month < monthOf(today);
@@ -85,17 +180,28 @@ export default function Gastos() {
         <Text style={styles.muted}>Total del mes</Text>
         <Text style={styles.total}>{formatEuros(total)}</Text>
         <Text style={styles.muted}>
-          {purchases.length === 1 ? '1 compra' : `${purchases.length} compras`}
-          {missing > 0 ? ` · ${missing} sin coste` : ''}
-          {people.length > 1
-            ? ` · se reparte a partes iguales entre ${people.length} personas`
-            : ''}
+          {count === 1 ? '1 gasto' : `${count} gastos`}
+          {missing > 0 ? ` · ${missing} compra${missing === 1 ? '' : 's'} sin coste` : ''}
         </Text>
       </Card>
+      <Button label="Añadir gasto" onPress={() => newDraft('expense')} />
 
       {people.length > 1 && (
         <View style={{ gap: spacing.sm }}>
           <SectionTitle>Saldo</SectionTitle>
+          <Pressable
+            accessibilityRole="button"
+            disabled={!canEditShares}
+            onPress={() => setEditingShares(true)}
+            style={styles.sharesRow}
+          >
+            <Text style={[styles.muted, { flex: 1 }]}>
+              {shares
+                ? `Reparto: ${people.map((p, i) => `${p.name} ${pct(sharesPct[i])}`).join(' · ')}`
+                : 'Reparto: a partes iguales'}
+            </Text>
+            {canEditShares && <Text style={styles.link}>Cambiar</Text>}
+          </Pressable>
           {balances.map((b) => {
             const p = person(b.memberId);
             if (!p) return null;
@@ -129,51 +235,119 @@ export default function Gastos() {
           <Text style={styles.hint}>
             Positivo: ha pagado más de su parte y le deben. Negativo: debe.
           </Text>
-          {transfers.length > 0 && (
-            <Card style={{ gap: spacing.xs }}>
+          {transfers.length > 0 ? (
+            <Card style={{ gap: spacing.sm }}>
               <Text style={styles.strong}>Para quedar en paz</Text>
               {transfers.map((t) => (
-                <Text key={`${t.from}-${t.to}`} style={styles.body}>
-                  {nameOf(t.from)} paga {formatEuros(t.cents)} a {nameOf(t.to)}
-                </Text>
+                <View key={`${t.from}-${t.to}`} style={styles.transferRow}>
+                  <Text style={[styles.body, { flex: 1 }]}>
+                    {nameOf(t.from)} paga {formatEuros(t.cents)} a {nameOf(t.to)}
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() =>
+                      newDraft('transfer', { cents: t.cents, paidBy: t.from, toMemberId: t.to })
+                    }
+                    hitSlop={8}
+                  >
+                    <Text style={styles.link}>Apuntar pago</Text>
+                  </Pressable>
+                </View>
               ))}
+              <Button label="Saldar el mes" variant="secondary" onPress={settleAll} />
             </Card>
+          ) : (
+            total > 0 && <Text style={styles.hint}>Este mes está en paz: nadie debe nada.</Text>
           )}
         </View>
       )}
 
       <View style={{ gap: spacing.sm }}>
-        <SectionTitle>Compras</SectionTitle>
-        {purchases.length === 0 && (
+        <SectionTitle>Movimientos</SectionTitle>
+        {entries.length === 0 && (
           <EmptyState
-            title="Sin compras este mes"
-            body="Al marcar como hecha una tarea de compra («Hacer la compra») se pide lo que costó."
+            title="Sin gastos este mes"
+            body="Apunta gastos con «Añadir gasto». Al marcar como hecha una tarea de compra también se pide lo que costó."
           />
         )}
-        {purchases.map((p) => (
-          <Pressable
-            key={p.completionId}
-            accessibilityRole="button"
-            accessibilityHint="Cambiar el coste o quién pagó"
-            onPress={() => edit(p)}
-            style={styles.purchase}
-          >
-            <View style={{ flex: 1 }}>
-              <Text style={styles.strong}>{p.title}</Text>
-              <Text style={styles.muted}>
-                {formatRelativeDay(p.doneOn, today)}
-                {p.paidBy ? ` · pagó ${nameOf(p.paidBy)}` : ''}
+        {entries.map((e) => {
+          if (e.kind === 'purchase') {
+            const p = e.row;
+            return (
+              <Pressable
+                key={e.key}
+                accessibilityRole="button"
+                accessibilityHint="Cambiar el coste o quién pagó"
+                onPress={() => editPurchase(p)}
+                style={styles.item}
+              >
+                <Ionicons name="cart-outline" size={20} color={colors.textSecondary} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.strong}>{p.title}</Text>
+                  <Text style={styles.muted}>
+                    {formatRelativeDay(p.doneOn, today)}
+                    {p.paidBy ? ` · pagó ${nameOf(p.paidBy)}` : ''}
+                  </Text>
+                </View>
+                {p.costCents !== null ? (
+                  <Text style={styles.amount}>{formatEuros(p.costCents)}</Text>
+                ) : (
+                  <Text style={[styles.amount, { color: colors.danger }]}>Sin coste</Text>
+                )}
+              </Pressable>
+            );
+          }
+          const x = e.row;
+          const transfer = x.toMemberId !== null;
+          return (
+            <Pressable
+              key={e.key}
+              accessibilityRole="button"
+              accessibilityHint="Cambiar o eliminar"
+              onPress={() => openExpense(x)}
+              style={styles.item}
+            >
+              <Ionicons
+                name={transfer ? 'swap-horizontal' : 'receipt-outline'}
+                size={20}
+                color={colors.textSecondary}
+              />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.strong}>
+                  {transfer ? `${nameOf(x.paidBy)} pagó a ${nameOf(x.toMemberId)}` : x.concept}
+                </Text>
+                <Text style={styles.muted}>
+                  {formatRelativeDay(x.spentOn, today)}
+                  {transfer ? ' · para saldar' : ` · pagó ${nameOf(x.paidBy)}`}
+                </Text>
+              </View>
+              <Text style={[styles.amount, transfer && { color: colors.textSecondary }]}>
+                {formatEuros(x.costCents)}
               </Text>
-            </View>
-            {p.costCents !== null ? (
-              <Text style={styles.amount}>{formatEuros(p.costCents)}</Text>
-            ) : (
-              <Text style={[styles.amount, { color: colors.danger }]}>Sin coste</Text>
-            )}
-          </Pressable>
-        ))}
+            </Pressable>
+          );
+        })}
       </View>
+
       {cost.sheet}
+      <ExpenseSheet
+        draft={draft}
+        members={memberList}
+        today={today}
+        onSave={save}
+        onDelete={remove}
+        onClose={() => setDraft(null)}
+      />
+      <SharesSheet
+        visible={editingShares}
+        members={memberList}
+        shares={shares}
+        onSave={(next) => {
+          setExpenseShares(db, next, new Date());
+          setEditingShares(false);
+        }}
+        onClose={() => setEditingShares(false)}
+      />
     </ScrollView>
   );
 }
@@ -183,9 +357,11 @@ const styles = StyleSheet.create({
   monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   month: { fontSize: 20, fontWeight: '700', color: colors.ink, textTransform: 'capitalize' },
   total: { fontSize: 32, fontWeight: '700', color: colors.ink },
+  sharesRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   balanceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   balance: { fontSize: 17, fontWeight: '700' },
-  purchase: {
+  transferRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  item: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
@@ -196,6 +372,7 @@ const styles = StyleSheet.create({
   amount: { fontSize: 16, fontWeight: '700', color: colors.ink },
   strong: { fontSize: 15, fontWeight: '600', color: colors.ink },
   body: { fontSize: 14, color: colors.ink },
+  link: { fontSize: 14, fontWeight: '600', color: colors.primary },
   muted: { fontSize: 13, color: colors.textSecondary },
   hint: { fontSize: 12, color: colors.textSecondary },
 });

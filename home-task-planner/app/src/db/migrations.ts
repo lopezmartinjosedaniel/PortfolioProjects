@@ -21,6 +21,7 @@ export const SYNCED_TABLES: { name: string; pk: string[] }[] = [
   { name: 'household_settings', pk: ['id'] },
   { name: 'task_requests', pk: ['id'] },
   { name: 'plan_overrides', pk: ['id'] },
+  { name: 'expenses', pk: ['id'] },
 ];
 
 function outboxTriggers({ name, pk }: { name: string; pk: string[] }): string[] {
@@ -116,6 +117,13 @@ export const MIGRATIONS: string[][] = [
   ],
   // 13 · Tareas en días concretos: patrón («los martes y viernes», ver domain/recurrence.ts).
   [`ALTER TABLE tasks ADD COLUMN recurrence TEXT`],
+  // 14 · Gastos del hogar y pagos para saldar; reparto del gasto en porcentajes.
+  [
+    `CREATE TABLE expenses (id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL REFERENCES households(id), spent_on TEXT NOT NULL, concept TEXT NOT NULL, cost_cents INTEGER NOT NULL, paid_by TEXT NOT NULL, to_member_id TEXT, ${sync})`,
+    `CREATE INDEX idx_expenses_month ON expenses(spent_on)`,
+    ...outboxTriggers({ name: 'expenses', pk: ['id'] }),
+    `ALTER TABLE household_settings ADD COLUMN expense_shares TEXT`,
+  ],
 ];
 
 export type SqlRunner = {

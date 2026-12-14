@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.26.0",
+    "cambios": [
+      "Gastos del hogar: además de la compra, apunta cualquier gasto compartido (luz, farmacia…) con «Añadir gasto».",
+      "Reparto en porcentajes: los admins pueden decidir qué parte pone cada persona (por ejemplo, 60 % y 40 %).",
+      "Saldar: apunta los pagos entre vosotros, o «Saldar el mes» de una vez, y los saldos quedan a 0."
+    ]
+  },
+  {
     "version": "0.25.0",
     "cambios": [
       "Tareas en días concretos: en Frecuencia, «Días concretos». Por ejemplo, la basura los martes y viernes, el reciclaje el primer sábado de cada mes o algo el día 1 de cada mes.",

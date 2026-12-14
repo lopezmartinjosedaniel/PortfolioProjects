@@ -225,6 +225,14 @@ select pg_temp.check((select r -> 'row' ->> 'recurrence' = 'w:1,4'
   from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
   where r ->> 'table' = 'tasks' and r -> 'row' ->> 'id' = 't-basura'), 'las tareas en días concretos se sincronizan');
 
+-- Gastos del hogar y pagos entre personas: se sincronizan y solo los ve el hogar.
+select public.sync_push('[{"table":"expenses","row":{"id":"e-luz","household_id":"h1","spent_on":"2026-12-10","concept":"Luz","cost_cents":6420,"paid_by":"m-ana","to_member_id":null,"created_at":"2026-12-10T00:00:00.000Z","updated_at":"2026-12-10T00:00:00.000Z","deleted_at":null}},{"table":"expenses","row":{"id":"e-pago","household_id":"h1","spent_on":"2026-12-11","concept":"Pago","cost_cents":1500,"paid_by":"m-ana","to_member_id":"m-ana","created_at":"2026-12-11T00:00:00.000Z","updated_at":"2026-12-11T00:00:00.000Z","deleted_at":null}},{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","expense_shares":"{\"m-ana\":60}","created_at":"2026-12-10T00:00:00.000Z","updated_at":"2026-12-10T00:00:01.000Z","deleted_at":null}}]');
+select pg_temp.check((select count(*) = 2 from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
+  where r ->> 'table' = 'expenses'), 'los gastos del hogar se sincronizan');
+select pg_temp.check((select r -> 'row' ->> 'expense_shares' = '{"m-ana":60}'
+  from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
+  where r ->> 'table' = 'household_settings'), 'el reparto del gasto se sincroniza');
+
 -- Gastos de la compra: el importe y quién pagó se sincronizan; una versión anterior que no
 -- los envía (p. ej. al deshacer) no los borra.
 select public.sync_push('[{"table":"completions","row":{"id":"c-compra","household_id":"h1","task_id":"t1","done_on":"2026-12-08","completed_at":"2026-12-08T11:00:00.000Z","minutes":30,"timed":0,"is_joint":0,"cost_cents":4250,"paid_by":"m-ana","created_at":"2026-12-08T11:00:00.000Z","updated_at":"2026-12-08T11:00:00.000Z"}}]');

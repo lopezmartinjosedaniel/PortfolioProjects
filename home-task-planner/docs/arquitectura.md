@@ -156,6 +156,12 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `useCostPrompt` (`ui/`) envuelve cada «hecha» interactiva: si la tarea es de compra abre `CostSheet` y solo completa al guardar. El widget (`widgetLink('cost')`) y la acción «Hecha» de los avisos abren Hoy con `?coste=<id>`. Lo que llega sin coste (comandos del temporizador) lo recoge `purchasesWithoutCost` (últimos 7 días) en una tarjeta de Hoy.
 - `domain/expenses.ts`: `parseEuros`/`formatEuros`, `monthBalances` (total a partes iguales entre las personas activas; los céntimos sobrantes van a las primeras, para que los saldos sumen 0) y `settleUp` (pagos para quedar en paz, voraz). `db/expenses.ts` lee las compras del mes (`done_on` del mes, tareas de compra o con coste). Pantalla `app/gastos.tsx`.
 
+### Gastos del hogar (HU6.9, 0.26.0)
+
+- Tabla sincronizada `expenses` (fecha, concepto, céntimos, quién pagó y, en los pagos entre personas, `to_member_id`). Un pago no suma al total: en `monthBalances` suma a lo pagado por quien paga y resta a quien recibe. «Saldar el mes» (`settleMonth`) apunta los pagos de `settleUp`, con fecha de hoy o del último día del mes.
+- `household_settings.expense_shares`: JSON {persona: porcentaje} o null (a partes iguales). `effectiveShares` normaliza a 100; quien no está en el JSON pone 0. Las partes se redondean al céntimo repartiendo los sobrantes a los decimales mayores, para que los saldos sumen 0.
+- Las versiones anteriores ignoran la tabla (el servidor solo manda y la app solo aplica las tablas que conoce), así que no hace falta subir `min_app`.
+
 ### Peticiones (HU6.5)
 
 - **Pedir** (`db/requests.ts`): solo una tarea propia y no conjunta, con una petición abierta como mucho. Va a la otra persona si hay dos; con más, a quien tenga menos **carga restante** (minutos de lo que tiene asignado y vence en los próximos 7 días; en empate, menos carga en 14 días) (`domain/requests.ts`).
