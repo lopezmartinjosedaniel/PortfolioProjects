@@ -35,7 +35,9 @@ psql "$testurl" -q -v ON_ERROR_STOP=1 -c "
 out="$(aplicar --comprobar)"
 echo "$out" | grep -q "20261219000000_encadenadas.sql" || falla "--comprobar no lista lo que falta"
 echo "$out" | grep -q "^Aplicando" && falla "--comprobar aplica"
-[ "$(aplicar | grep -c '^Aplicando')" -eq 2 ] || falla "no aplica solo las que faltan"
+out="$(aplicar)"
+echo "$out" | grep -q "^Aplicando 20261219000000_encadenadas.sql" || falla "no aplica la que falta"
+echo "$out" | grep -q "^Aplicando 20261207000000_hogarin.sql" && falla "aplica las que no faltan"
 aplicar | grep -q "está al día: no falta" || falla "no queda al día"
 ok "a medias aplica solo las que faltan, en orden"
 
@@ -51,6 +53,17 @@ echo "$out" | grep -q "secreto123" && falla "escribe la contraseña al no conect
 out="$(GITHUB_ACTIONS=true DATABASE_URL='postgresql://postgres:secreto123@localhost:1/postgres' "$here/../aplicar.sh" 2>&1)" || true
 echo "$out" | grep -qx "::add-mask::secreto123" || falla "no oculta la contraseña en GitHub Actions"
 ok "una cadena mal puesta o sin conexión no muestra la contraseña"
+
+# 3b. Migración nueva: el servidor no la conoce (su schema_status() es el anterior), así que no
+# la echa en falta; se aplica porque está en el repositorio.
+psql "$testurl" -q -v ON_ERROR_STOP=1 -c "alter table public.tasks drop column recurrence"
+psql "$testurl" -q -v ON_ERROR_STOP=1 -f "$here/../migrations/20261220000000_gastos.sql" 2>/dev/null
+out="$(aplicar)"
+echo "$out" | grep -q "^Aplicando 20261221000000_dias_concretos.sql" ||
+  falla "no aplica una migración nueva que el servidor aún no conoce"
+[ "$(echo "$out" | grep -c '^Aplicando')" -eq 1 ] || falla "aplica más de la nueva"
+aplicar | grep -q "está al día: no falta" || falla "no queda al día tras la nueva"
+ok "aplica las migraciones nuevas que el servidor aún no conoce"
 
 # 4. Si el servidor pide un archivo que no está, o una migración falla, termina con error.
 fake() {

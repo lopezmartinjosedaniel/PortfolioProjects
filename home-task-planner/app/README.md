@@ -50,7 +50,7 @@ Para no ejecutar el SQL a mano en cada versión, la CI puede aplicarlo sola ante
 2. Pon tu contraseña de la base de datos en lugar de `[YOUR-PASSWORD]`, **quitando también los corchetes** `[` `]`: `…postgres.<proyecto>:MiClave123@aws-0-…`. Mejor una contraseña solo con letras y números (símbolos como `@ : / # ? %` rompen la dirección). Si no la recuerdas, _Project Settings › Database › Reset database password_.
 3. En GitHub: _Settings › Secrets and variables › Actions_ › pestaña **Secrets** (no Variables) › _New repository secret_, nombre `SUPABASE_DB_URL` y la URI completa como valor. **Es secreta**: da acceso total a la base de datos; no la pegues en ningún chat ni la subas al repositorio.
 
-Desde entonces, en cada push el trabajo _Aplicar migraciones en Supabase_ pregunta a `schema_status()` qué archivos faltan y ejecuta solo esos, cada uno en una transacción ([`supabase/aplicar.sh`](../supabase/aplicar.sh)); el APK no se publica si falla. Sin el secreto, el paso se salta y todo sigue como antes. A mano: `DATABASE_URL='…' supabase/aplicar.sh --comprobar` dice qué falta sin tocar nada.
+Desde entonces, en cada push el trabajo _Aplicar migraciones en Supabase_ ejecuta los archivos que el servidor da por pendientes en `schema_status()` y los del repositorio que aún no conoce (los nuevos), cada uno en una transacción ([`supabase/aplicar.sh`](../supabase/aplicar.sh)); el APK no se publica si falla. Sin el secreto, el paso se salta y todo sigue como antes. A mano: `DATABASE_URL='…' supabase/aplicar.sh --comprobar` dice qué falta sin tocar nada.
 
 Las pruebas del servidor corren en la CI contra un Postgres 16 (`supabase/tests/run.sh` y `supabase/tests/aplicar.test.sh`).
 

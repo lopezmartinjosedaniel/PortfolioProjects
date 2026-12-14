@@ -50,8 +50,15 @@ if ! q "select 1" >/dev/null 2>&1; then
   exit 1
 fi
 
+# Pendientes: las que el servidor da por no aplicadas y, además, los archivos del repositorio
+# que su schema_status() aún no conoce (los nuevos: los trae la propia migración que falta).
 missing_now() {
-  q "select jsonb_array_elements_text(public.schema_status() -> 'missing')"
+  local known
+  known="$(q "select jsonb_array_elements_text(public.schema_status() -> 'known')")"
+  {
+    q "select jsonb_array_elements_text(public.schema_status() -> 'missing')"
+    (cd "$here/migrations" && ls *.sql) | grep -vxF -f <(printf '%s\n' "$known") || true
+  } | sort -u | sed '/^$/d'
 }
 
 if [ "$(q "select to_regprocedure('public.schema_status()') is not null")" = "t" ]; then
@@ -80,16 +87,21 @@ for f in $missing; do
 done
 $only_check && exit 0
 
-for f in $missing; do
-  echo "Aplicando $f…"
-  psql "$url" -X -q -v ON_ERROR_STOP=1 --single-transaction \
-    -c "set local client_min_messages = warning" -f "$here/migrations/$f"
+# Volver a aplicar una migración antigua deja su versión de schema_status(), que no conoce
+# las más nuevas: se repite hasta que no quede ninguna (todas se pueden volver a aplicar).
+for _ in 1 2 3 4 5; do
+  for f in $missing; do
+    echo "Aplicando $f…"
+    psql "$url" -X -q -v ON_ERROR_STOP=1 --single-transaction \
+      -c "set local client_min_messages = warning" -f "$here/migrations/$f"
+  done
+  missing="$(missing_now)"
+  [ -z "$missing" ] && break
 done
 
-left="$(missing_now)"
-if [ -n "$left" ]; then
-  echo "FALLA: después de aplicarlas, schema_status() aún echa en falta:"
-  echo "$left" | sed 's/^/  · /'
+if [ -n "$missing" ]; then
+  echo "FALLA: después de aplicarlas, aún faltan:"
+  echo "$missing" | sed 's/^/  · /'
   exit 1
 fi
 echo "Hecho: el servidor está al día."
