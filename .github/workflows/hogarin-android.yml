@@ -59,11 +59,35 @@ jobs:
         working-directory: home-task-planner/supabase
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
-        run: tests/run.sh
+        run: |
+          tests/run.sh
+          tests/aplicar.test.sh
+
+  migrar:
+    name: Aplicar migraciones en Supabase
+    # Antes del APK: la app nueva no sale hasta que el servidor está preparado.
+    # Secreto del repositorio SUPABASE_DB_URL: la cadena «Session pooler» de Supabase con la
+    # contraseña de la base de datos. Sin él, se salta y hay que ejecutar el SQL a mano.
+    needs: [check, server]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar las que falten
+        working-directory: home-task-planner/supabase
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "Sin el secreto SUPABASE_DB_URL: las migraciones se aplican a mano."
+            exit 0
+          fi
+          command -v psql >/dev/null || sudo apt-get install -y postgresql-client
+          ./aplicar.sh
 
   apk:
     name: Generar APK
-    needs: [check, server]
+    needs: [check, server, migrar]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:

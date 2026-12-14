@@ -39,9 +39,9 @@ La copia de seguridad de Android guarda la base de datos (con la sesión y una c
 
 El servidor ya no borra las columnas que una versión antigua no manda, y dice la versión mínima de la app; las apps desde la 0.9.1 avisan si son más antiguas. Las anteriores a la 0.9.1 no saben leer ese aviso: conviene que los dos móviles se actualicen a la vez.
 
-## D6. Migraciones del servidor a mano · en parte
+## D6. Migraciones del servidor a mano · hecho (CI, después de la 0.24.0)
 
-Hecho en 0.8.1: la app comprueba el servidor (`schema_status()`) y dice qué archivo falta en vez de perder datos. Sigue siendo manual ejecutarlos; si molesta, la CI podría aplicarlos con la CLI de Supabase y un secreto del repositorio.
+La app comprueba el servidor (`schema_status()`, 0.8.1) y, con el secreto `SUPABASE_DB_URL` en GitHub, la CI aplica sola las migraciones que falten antes de publicar el APK (`supabase/aplicar.sh`). Ver «Migraciones automáticas» en `app/README.md`.
 
 ## D7. Iconos y pantalla de arranque propios · hecho en 0.11.1
 
