@@ -1,0 +1,164 @@
+# Benchmark de UX de Hogarín (0.28.1)
+
+Análisis de la experiencia de uso para decidir qué mejorar. Hecho en diciembre de 2026 sobre la
+versión 0.28.1.
+
+## Cómo se ha hecho
+
+- **Recorrido pantalla a pantalla** de los flujos principales: primer uso, uso diario (Hoy y
+  widget), crear y editar tareas, habitaciones, rutinas y temporizador, calendario y reparto,
+  Hogar (ajustes), gastos y resúmenes.
+- **Heurísticas de Nielsen** (visibilidad del estado, control y deshacer, consistencia,
+  prevención de errores, reconocer mejor que recordar, flexibilidad, diseño minimalista, ayuda) y
+  pautas de Material 3 para Android.
+- **Comparación con patrones** de apps de referencia del mismo terreno (ver abajo).
+- **Datos del código**: número de pantallas, diálogos, botones por fila, tamaños de texto, uso de
+  gestos, animación y vibración.
+
+**Límites**: no hay pruebas con usuarios ni métricas de uso. Las puntuaciones son una evaluación
+experta y deben confirmarse con la checklist de `pruebas-moviles.md` y con 3–5 personas reales
+(ver «Qué medir»).
+
+## Apps de referencia
+
+| App | Qué hace bien | Qué aprender para Hogarín |
+| --- | --- | --- |
+| **Tody** | Limpieza por habitación con indicador de «suciedad» que crece con el tiempo; foco en lo que más lo necesita. | Ya lo tenemos (% por habitación, urgencia). Falta convertirlo en acción: «hacer lo urgente de esta habitación». |
+| **Sweepy** | Plan diario equilibrado y puntos por tarea; se siente como un juego ligero. | Celebrar el día completado y hacer visibles los logros en Hoy, no solo en Hogar. |
+| **OurHome / Sweepy (familias)** | Reparto entre personas con recompensas; vista clara de quién hace qué. | El reparto por carga ya es mejor que el de ellas; falta mostrarlo más (quién lleva más esta semana) sin entrar a Reparto. |
+| **Todoist** | Añadir en un segundo (lenguaje natural), gestos en la lista, búsqueda, detalle separado de la edición. | Añadir rápido, gestos, buscar, separar «ver tarea» de «editar tarea». |
+| **Splitwise** | Saldos claros, «saldar» en un toque, historial entendible. | Ya cubierto en Gastos; mantener el mismo lenguaje («X paga a Y»). |
+| **Google Tasks / Keep** | Mínima fricción, widget útil, Material 3 limpio. | Densidad baja en las filas y jerarquía visual clara. |
+
+## Puntuación por área
+
+1 = muy mejorable · 5 = excelente
+
+| Área | Nota | Resumen |
+| --- | :-: | --- |
+| Primer uso | 3 | Rápido de rellenar y con plantillas, pero hay 3 pantallas antes de ver Hoy. |
+| Hoy (uso diario) | 4 | Ordenado, con deshacer y agrupación; filas densas y sin gestos. |
+| Widget y avisos | 4 | Acciones directas, pocas distracciones (0.28.1). |
+| Crear y editar tareas | 2 | Formulario largo con 4 modos de frecuencia; el detalle es el formulario más 8 tarjetas. |
+| Navegación y arquitectura | 2 | 30 pantallas apiladas; la pestaña Hogar mezcla funciones y ajustes; accesos duplicados. |
+| Habitaciones | 4 | Visual y útil; falta una acción directa desde cada tarjeta. |
+| Rutinas y temporizador | 4 | Buen flujo encadenado; pasos y cronómetro juntos. |
+| Calendario y reparto | 3 | Completo, pero con muchas opciones arriba y accesos repetidos. |
+| Gastos y resúmenes | 4 | Claros; se llega a ellos solo desde Hogar. |
+| Respuesta y motivación | 2 | Deshacer bien resuelto; sin vibración, apenas animación y logros escondidos. |
+| Accesibilidad | 3 | Muchas etiquetas para TalkBack (72); textos de 10–11 px en 12 sitios y 19 diálogos nativos. |
+| Textos y tono | 5 | Español claro y cercano; estados vacíos que explican qué hacer. |
+
+## Hallazgos
+
+### Lo que funciona
+
+- **Deshacer en vez de confirmar** al completar y aplazar (snackbar de 5 s). Es el patrón correcto.
+- **Hoy prioriza bien**: primero lo tuyo (vencidas, de hoy), lo de los demás aparte y plegable;
+  progreso «N de M hechas · X min pendientes».
+- **Funciona sin conexión** y sincroniza sola; el usuario no tiene que pensar en ello.
+- **Textos**: explican el porqué («Sirve para estimar el tiempo hasta que lo midas…»), en un
+  tono amable y coherente.
+- **Tema oscuro**, avisos con acciones, widget y atajos (Bring!, cronómetro, aplazar).
+
+### Problemas
+
+**P1. La pestaña Hogar es un cajón de sastre.** Tiene 9 secciones (Tú, Logros, Avisos, Aspecto,
+Lista de la compra, Personas, Seguridad, Sincronización, Versión) y unos 20 botones. Mezcla
+funciones de uso frecuente (Gastos, Resumen del mes, Reparto, Estadísticas) con ajustes que se
+tocan una vez (Aspecto, Copia de seguridad, Versión). Las funciones nuevas (0.24–0.27) solo se
+encuentran ahí.
+
+**P2. El detalle de una tarea es su formulario de edición.** Al tocar una tarea se abre el
+formulario (nombre, habitación, frecuencia, intensidad, pasos) y debajo 8 tarjetas: estado,
+pasos, calendario, compartir, compra, peticiones, aviso diario, tiempo y eliminar. Para algo
+frecuente, como ver los pasos o marcarla hecha, hay que bajar por un formulario que no se quiere
+cambiar. El botón fijo del pie es «Guardar cambios», no «Hecha».
+
+**P3. Crear una tarea cuesta.** La frecuencia ofrece «Una vez», 6 opciones rápidas, «Otra…»,
+«Días concretos» y «Después de otra tarea», cada una con sus campos. Todo está a la vista a la
+vez, con intensidad y pasos. No hay forma de añadir en un segundo («Regar plantas cada 3 días»).
+
+**P4. Filas densas y sin gestos.** Cada fila de Hoy tiene la casilla y hasta 3 botones (Bring!,
+cronómetro, aplazar), además de título, línea de detalle, barra de urgencia y nota. No hay
+deslizar para hecha o aplazar (0 gestos en la app), que es lo que se espera en Android.
+
+**P5. Poca respuesta física.** No hay vibración (0 usos) y apenas animación (6 usos): al marcar
+una tarea, la fila salta a «Hechas hoy» sin transición. Vaciar Hoy no tiene celebración, aunque
+existen trofeos y logros.
+
+**P6. Primer uso en 3 pantallas.** Bienvenida (hogar, nombre, habitaciones), perfil (horarios,
+días fuera, teletrabajo) y sugerencias, antes de llegar a Hoy. El perfil se puede saltar, pero
+pide información que no aporta valor el primer minuto.
+
+**P7. Accesos duplicados e inconsistentes.** Reparto y Estadísticas están en Calendario y en
+Hogar; Resumen semanal y mensual solo en Hogar; Gastos en Hogar y en el detalle de la compra.
+Sin una regla clara, cuesta recordar dónde está cada cosa.
+
+**P8. Diálogos nativos para todo.** Hay 19 `Alert.alert`, que no siguen el tema (en oscuro
+destacan) y cortan el flujo. Algunos podrían ser deshacer (eliminar un gasto o un registro) y
+otros hojas propias, como ya se hace con aplazar o el coste.
+
+**P9. Textos pequeños.** Hay 12 estilos de 10–11 px (insignias, metadatos) y muchos de 12 px.
+Con la letra del sistema aumentada siguen siendo los que primero dejan de leerse.
+
+**P10. No hay búsqueda.** Con las plantillas (22 tareas típicas) y varias habitaciones, encontrar
+una tarea concreta obliga a recordar en qué habitación está.
+
+**P11. Estados vacíos sin acción.** «Todo al día · Añade tareas con el botón +» explica qué hacer
+pero no ofrece el botón; lo mismo en otras listas vacías.
+
+## Mejoras propuestas
+
+Prioridad según impacto en el uso diario y esfuerzo. **I** = impacto, **E** = esfuerzo (B bajo,
+M medio, A alto).
+
+### Rápidas (una versión pequeña cada una)
+
+| # | Mejora | Resuelve | I | E |
+| --- | --- | --- | :-: | :-: |
+| 1 | **Vibración y animación al completar**: toque háptico corto, la fila se desvanece y baja a «Hechas» con `LayoutAnimation`. | P5 | A | B |
+| 2 | **Celebrar el día completado**: al vaciar Hoy, tarjeta «¡Todo hecho por hoy!» con los minutos del día y la racha del hogar; enlace a Logros. | P5 | M | B |
+| 3 | **Estados vacíos con botón**: «Añadir tarea», «Ver sugerencias», «Crear rutina». | P11 | M | B |
+| 4 | **Texto mínimo de 12 px** (y 13 px para metadatos) y comprobar la app con letra grande del sistema. | P9 | M | B |
+| 5 | **Mover «Ordenar por» a un icono** en la cabecera de Hoy (hoja con las opciones) para ganar una fila. | P4 | B | B |
+
+### Medianas
+
+| # | Mejora | Resuelve | I | E |
+| --- | --- | --- | :-: | :-: |
+| 6 | **Gestos en las filas**: deslizar a la derecha = hecha; a la izquierda = aplazar. Los botones de cronómetro y aplazar pasan a un menú «⋯» (Bring! se queda en las de compra). | P4 | A | M |
+| 7 | **Separar ver y editar tarea**: el detalle muestra estado, pasos, «Hecha», «Cronometrar» y «Planificar» arriba; «Editar» abre el formulario. El resto (aviso, peticiones, compartir) en una sección «Más». | P2 | A | M |
+| 8 | **Reorganizar Hogar en dos**: «Hogar» con personas, reparto, gastos, resúmenes, estadísticas y logros; **Ajustes** (icono de engranaje) con avisos, aspecto, compra, copia, sincronización y versión. Quitar los duplicados de Calendario. | P1, P7 | A | M |
+| 9 | **Formulario por capas**: visible solo nombre, habitación y frecuencia («Cada N días» con opciones rápidas); «Más opciones» despliega días concretos, encadenada, una vez, intensidad y pasos. | P3 | A | M |
+| 10 | **Añadir rápido** desde Hoy y desde cada habitación: un campo «Añadir tarea…» que crea con valores por defecto y entiende «cada 3 días», «los martes», «mañana». | P3 | A | M |
+| 11 | **Primer uso en una pantalla**: crear el hogar y entrar en Hoy; el perfil y las sugerencias pasan a tarjetas en Hoy («Dinos tus horarios para avisarte mejor»). | P6 | M | M |
+| 12 | **Hojas propias en vez de `Alert`**: las acciones que se pueden deshacer, con snackbar; las demás, con una hoja con los colores del tema. | P8 | M | M |
+| 13 | **Acción en cada habitación**: «Hacer lo urgente» recorre sus tareas vencidas con el temporizador, como una rutina. | Tody | M | M |
+
+### Grandes
+
+| # | Mejora | Resuelve | I | E |
+| --- | --- | --- | :-: | :-: |
+| 14 | **Búsqueda global** de tareas (título, habitación, pasos) desde Hoy y Habitaciones. | P10 | M | M |
+| 15 | **Prueba con 3–5 personas** con 5 tareas cronometradas (crear hogar, añadir tarea, completar desde el widget, aplazar, saldar el mes) y repetir tras los cambios. | Todo | A | M |
+| 16 | **Auditoría con TalkBack** y contraste (incluido el tema oscuro) en las 10 pantallas más usadas. | Accesibilidad | M | M |
+
+### Orden recomendado
+
+1. **0.29**: 1, 2, 3, 4 y 5 (rápidas, se notan cada día).
+2. **0.30**: 6 y 7 (uso diario: completar y ver tareas).
+3. **0.31**: 8 y 12 (arquitectura: dónde está cada cosa).
+4. **0.32**: 9, 10 y 11 (crear tareas y primer uso).
+5. Después: 13, 14, 16, con la prueba con usuarios (15) antes de la 0.30 y después de la 0.32.
+
+## Qué medir
+
+El registro local de la app (`app_log`) puede guardar, sin datos personales ni envío a ningún
+servidor:
+
+- **Tiempo hasta la primera tarea hecha** desde que se instala.
+- **Dónde se completa**: Hoy, widget, aviso, temporizador o detalle.
+- **Aplazamientos** frente a completadas, y **vencidas acumuladas** por semana.
+- **Uso de cada pantalla de Hogar**, para confirmar qué funciones merecen estar más a mano.
+- **Abandono del primer uso**: en qué pantalla se sale sin terminar.
