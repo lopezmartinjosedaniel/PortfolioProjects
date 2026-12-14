@@ -375,12 +375,17 @@ export default function HogarScreen() {
               onPress={() => router.push('/resumen')}
             />
             <Button
-              label="Estadísticas"
+              label="Resumen del mes"
               variant="secondary"
               style={{ flex: 1 }}
-              onPress={() => router.push('/estadisticas')}
+              onPress={() => router.push('/resumen-mes')}
             />
           </View>
+          <Button
+            label="Estadísticas"
+            variant="secondary"
+            onPress={() => router.push('/estadisticas')}
+          />
           <Text style={styles.help}>
             Las tareas que rotan van a quien menos carga lleva (minutos × intensidad, últimos 14
             días). Las conjuntas cuentan enteras para cada uno.

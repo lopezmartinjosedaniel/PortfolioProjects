@@ -11,6 +11,7 @@ import {
 } from '@/domain/expenses';
 import { newId } from '@/lib/id';
 import { isShoppingTask } from '@/domain/shopping';
+import { monthRange } from '@/domain/monthly';
 
 import { getHousehold } from './repo';
 import {
@@ -182,7 +183,7 @@ export function deleteExpense(db: Db, id: string, now: Date) {
  */
 export function settleMonth(db: Db, month: string, today: ISODate, now: Date): number {
   const transfers = settleUp(balancesFor(db, month));
-  const end = lastDayOfMonth(month);
+  const end = monthRange(month).to;
   const spentOn = today < end ? today : end;
   db.transaction((tx) => {
     for (const t of transfers) {
@@ -194,11 +195,6 @@ export function settleMonth(db: Db, month: string, today: ISODate, now: Date): n
     }
   });
   return transfers.length;
-}
-
-function lastDayOfMonth(month: string): ISODate {
-  const [y, m] = month.split('-').map(Number);
-  return `${month}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`;
 }
 
 /**

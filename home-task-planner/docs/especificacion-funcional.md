@@ -237,6 +237,12 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 - En la semana en curso, lo previsto para la siguiente: tareas y minutos por persona, juntos y por turnos, y las vencidas que quedan.
 - Aviso el domingo a las 19:00 con el resumen, que abre la pantalla. Se puede desactivar en Hogar › Avisos y no suena en vacaciones del hogar.
 
+**HU6.10** Como hogar, queremos un resumen de cada mes que podamos compartir (0.27.0).
+
+- Pantalla «Resumen del mes» (Hogar, y desde el resumen semanal): tareas y tiempo del mes, días con alguna tarea hecha, comparación con el mes anterior, reparto por persona y juntos, las 3 habitaciones con más tiempo y las 3 tareas más repetidas (al menos 2 veces). Se pueden ver meses anteriores.
+- Si hay gastos ese mes: total, costes que faltan, quién paga a quién para quedar en paz y acceso a «Gastos del hogar».
+- **Compartir el resumen**: lo manda como texto con el menú de compartir de Android (WhatsApp, correo…). «Incluir los gastos» permite quitar los importes del texto. En el mes en curso el texto dice «hasta hoy».
+
 ### M12 · Calendario
 
 **HU11.5** Como hogar, queremos logros que nos animen sin competir entre nosotros.

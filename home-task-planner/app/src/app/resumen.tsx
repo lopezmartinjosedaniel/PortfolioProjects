@@ -4,11 +4,12 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAbsences, useHistory, useMembers, useTaskViews } from '@/db/hooks';
 import { formatWeek, startOfWeek } from '@/domain/calendar';
 import { addDays, type ISODate } from '@/domain/dates';
+import { monthOf } from '@/domain/expenses';
 import { forecastTasks } from '@/domain/forecast';
 import { weeklySummary } from '@/domain/weekly';
 import { useToday } from '@/lib/useToday';
 import { toForecastTask } from '@/ui/calendar/model';
-import { Card, EmptyState, FieldLabel, SectionTitle } from '@/ui/components';
+import { Button, Card, EmptyState, FieldLabel, SectionTitle } from '@/ui/components';
 import { StackedBar } from '@/ui/StackedBar';
 import { colors, radius, spacing } from '@/ui/theme';
 
@@ -195,6 +196,12 @@ export default function Resumen() {
           </Card>
         </>
       )}
+
+      <Button
+        label="Ver el resumen del mes"
+        variant="secondary"
+        onPress={() => router.push({ pathname: '/resumen-mes', params: { mes: monthOf(week) } })}
+      />
     </ScrollView>
   );
 }

@@ -162,6 +162,11 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `household_settings.expense_shares`: JSON {persona: porcentaje} o null (a partes iguales). `effectiveShares` normaliza a 100; quien no está en el JSON pone 0. Las partes se redondean al céntimo repartiendo los sobrantes a los decimales mayores, para que los saldos sumen 0.
 - Las versiones anteriores ignoran la tabla (el servidor solo manda y la app solo aplica las tablas que conoce), así que no hace falta subir `min_app`.
 
+### Resumen del mes (HU6.10, 0.27.0)
+
+- `domain/monthly.ts`: `monthRange`, `monthlySummary` (sobre el historial, como el resumen semanal: las conjuntas cuentan enteras para cada persona), `monthlyMoney` (total, costes que faltan, saldos y pagos con `monthBalances`/`settleUp`) y `monthlyShareText`, el texto que se comparte con `Share.share`. Pantalla `app/resumen-mes.tsx` (`?mes=YYYY-MM`).
+- Solo lee datos que ya existen: no hay tablas ni migraciones nuevas.
+
 ### Peticiones (HU6.5)
 
 - **Pedir** (`db/requests.ts`): solo una tarea propia y no conjunta, con una petición abierta como mucho. Va a la otra persona si hay dos; con más, a quien tenga menos **carga restante** (minutos de lo que tiene asignado y vence en los próximos 7 días; en empate, menos carga en 14 días) (`domain/requests.ts`).

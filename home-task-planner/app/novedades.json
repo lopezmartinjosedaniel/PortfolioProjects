@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.27.0",
+    "cambios": [
+      "Resumen del mes: en Hogar, cómo os ha ido cada mes: tareas, tiempo, reparto, dónde más tiempo y lo más repetido, con los gastos.",
+      "Compártelo: «Compartir el resumen» lo manda como texto por WhatsApp o la app que quieras, con o sin los gastos."
+    ]
+  },
+  {
     "version": "0.26.0",
     "cambios": [
       "Gastos del hogar: además de la compra, apunta cualquier gasto compartido (luz, farmacia…) con «Añadir gasto».",

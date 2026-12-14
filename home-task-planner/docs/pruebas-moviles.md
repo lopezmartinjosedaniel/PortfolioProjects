@@ -139,6 +139,9 @@ Cómo usarla:
 - [ ] **5.21** Hogar › «Gastos del hogar» › «Añadir gasto»: «Luz», 60 €, pagó la otra persona. Como admin, «Cambiar» el reparto a 60 % / 40 %. Luego «Saldar el mes».
   - **Debe pasar:** el total suma la luz y las compras; los saldos cambian al cambiar el reparto; tras saldar, los saldos quedan a 0 y en la lista sale «X pagó a Y» sin sumar al total. En el otro móvil se ve igual tras sincronizar.
 
+- [ ] **5.22** Hogar › «Resumen del mes»: mira el mes en curso y el anterior (‹). «Compartir el resumen» con «Incluir los gastos» y sin él, y mándalo por WhatsApp.
+  - **Debe pasar:** las cifras coinciden con el resumen semanal y con «Gastos del hogar»; el texto se lee bien, dice «hasta hoy» en el mes en curso y no lleva importes sin «Incluir los gastos».
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».
