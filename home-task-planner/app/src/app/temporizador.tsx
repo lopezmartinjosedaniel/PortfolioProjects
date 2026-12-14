@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import { clearTimer, pauseTimer, resumeTimer } from '@/db/habitsRepo';
@@ -12,6 +12,7 @@ import { useNow } from '@/lib/useNow';
 import { useToday } from '@/lib/useToday';
 import { Button, Card, EmptyState } from '@/ui/components';
 import { MinutesSheet } from '@/ui/MinutesSheet';
+import { StepsChecklist } from '@/ui/StepsChecklist';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { colors, spacing } from '@/ui/theme';
 
@@ -99,7 +100,7 @@ export default function TemporizadorScreen() {
     ]);
 
   return (
-    <View style={styles.screen}>
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.screenContent}>
       <View style={{ gap: spacing.xs }}>
         {task && (
           <Text style={styles.kicker}>
@@ -154,6 +155,8 @@ export default function TemporizadorScreen() {
         <Button label="Descartar" variant="danger" onPress={discard} />
       </View>
 
+      <StepsChecklist taskId={timer.taskId} />
+
       <MinutesSheet
         title={confirming !== null ? (task?.title ?? 'Tarea') : null}
         kicker="¿Cuánto ha llevado?"
@@ -163,12 +166,14 @@ export default function TemporizadorScreen() {
         onClose={() => setConfirming(null)}
       />
       {cost.sheet}
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, padding: spacing.xl, gap: spacing.xl, backgroundColor: colors.background },
+  scroll: { flex: 1, backgroundColor: colors.background },
+  screenContent: { padding: spacing.xl, gap: spacing.xl, paddingBottom: 60 },
   kicker: { fontSize: 13, color: colors.textSecondary },
   title: { fontSize: 26, fontWeight: '700', color: colors.ink },
   clockCard: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxl },

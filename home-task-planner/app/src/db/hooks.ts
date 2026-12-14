@@ -17,6 +17,7 @@ import {
 } from './queries';
 import { expenseShares, monthExpenses, monthPurchases, purchasesWithoutCost } from './expenses';
 import { getActiveTimer } from './habitsRepo';
+import { stepProgressByTask, taskStepsOf } from './steps';
 import { absencesQuery } from './personalRepo';
 import { requestsQuery } from './requests';
 import { parseAdminIds } from './admin';
@@ -29,6 +30,7 @@ import {
   localSettings,
   members,
   profiles,
+  taskSteps,
 } from './schema';
 import { subscribeTimer, timerVersion } from './timerStore';
 import {
@@ -215,4 +217,26 @@ export function usePurchases(month: string, today: ISODate) {
     shares: expenseShares(db),
     missing: purchasesWithoutCost(db, today),
   };
+}
+
+/** Pasos de una tarea (HU4.6), en orden; se vuelven a leer al cambiar cualquiera. */
+export function useTaskSteps(taskId: string) {
+  const { data } = useLiveQuery(
+    live(db.select({ id: taskSteps.id, at: taskSteps.updatedAt }).from(taskSteps)),
+  );
+  return useMemo(() => {
+    void data;
+    return taskStepsOf(db, taskId);
+  }, [data, taskId]);
+}
+
+/** Progreso de los pasos de cada tarea que los tiene. */
+export function useStepProgress() {
+  const { data } = useLiveQuery(
+    live(db.select({ id: taskSteps.id, at: taskSteps.updatedAt }).from(taskSteps)),
+  );
+  return useMemo(() => {
+    void data;
+    return stepProgressByTask(db);
+  }, [data]);
 }

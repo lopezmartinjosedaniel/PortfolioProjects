@@ -4,12 +4,14 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { addDays, formatRelativeDay, type ISODate } from '@/domain/dates';
 import { formatRecurrence, parseRecurrence, type Recurrence } from '@/domain/recurrence';
 import { defaultMinutes, frequencyLabel } from '@/domain/schedule';
+import { MAX_STEPS, type StepDraft } from '@/domain/steps';
 import type { Intensity } from '@/domain/templates';
 import { useToday } from '@/lib/useToday';
 
 import { Button, Footer, Chip, FieldLabel, TextField } from './components';
 import { pickDate } from './pickDate';
 import { RecurrencePicker } from './RecurrencePicker';
+import { StepsEditor } from './StepsEditor';
 import { colors, spacing } from './theme';
 
 export type TaskFormValues = {
@@ -28,6 +30,8 @@ export type TaskFormValues = {
   afterDays: number;
   /** Días concretos (HU4.5): patrón de domain/recurrence.ts; null = cada N días. */
   recurrence: string | null;
+  /** Pasos (HU4.6), en orden. */
+  steps: StepDraft[];
 };
 
 /** Una tarea que puede ir antes (sin ciclos: no incluye esta ni las que van detrás de ella). */
@@ -82,6 +86,8 @@ export function TaskForm({
   const [intensity, setIntensity] = useState<Intensity>(initial.intensity);
   const [oneOff, setOneOff] = useState(initial.oneOff);
   const [date, setDate] = useState<ISODate | null>(initial.date);
+  const [steps, setSteps] = useState<StepDraft[]>(initial.steps);
+  const [stepText, setStepText] = useState('');
   const [chained, setChained] = useState(initial.afterTaskId !== null);
   const initialPattern = parseRecurrence(initial.recurrence);
   const [byDays, setByDays] = useState(initialPattern !== null);
@@ -307,6 +313,8 @@ export function TaskForm({
             Sirve para estimar el tiempo hasta que lo midas con el temporizador.
           </Text>
         </View>
+
+        <StepsEditor steps={steps} onChange={setSteps} text={stepText} onText={setStepText} />
         {extra}
       </ScrollView>
       <Footer>
@@ -325,6 +333,11 @@ export function TaskForm({
               afterTaskId: !oneOff && chained ? afterTaskId : null,
               afterDays: !oneOff && chained ? wait : 0,
               recurrence: byDays && patternValid ? formatRecurrence(pattern) : null,
+              // Lo escrito en «Nuevo paso» cuenta aunque no se haya pulsado «+».
+              steps:
+                stepText.trim() && steps.length < MAX_STEPS
+                  ? [...steps, { id: null, title: stepText }]
+                  : steps,
             })
           }
         />

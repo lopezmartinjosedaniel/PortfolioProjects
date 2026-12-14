@@ -37,16 +37,24 @@ export default function NuevaTarea() {
         afterTaskId: null,
         afterDays: 1,
         recurrence: null,
+        steps: [],
       }}
       rooms={rooms}
       chainOptions={chainOptionsFor(views, null)}
       submitLabel="Guardar tarea"
-      onSubmit={({ roomIds, afterTaskId, afterDays, ...v }) => {
+      onSubmit={({ roomIds, afterTaskId, afterDays, steps, ...v }) => {
         const now = new Date();
         const after = afterTaskId ? { taskId: afterTaskId, days: afterDays } : null;
         createTaskInRooms(
           db,
-          { ...v, after, householdId: household.id, today: toISODate(now), now },
+          {
+            ...v,
+            after,
+            steps: steps.map((s) => s.title),
+            householdId: household.id,
+            today: toISODate(now),
+            now,
+          },
           roomIds ?? [v.roomId],
         );
         router.back();

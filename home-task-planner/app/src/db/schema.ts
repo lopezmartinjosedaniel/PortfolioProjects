@@ -288,6 +288,20 @@ export const expenses = sqliteTable('expenses', {
   ...syncColumns,
 });
 
+/** Pasos de una tarea (HU4.6): lista opcional que se marca mientras se hace. */
+export const taskSteps = sqliteTable('task_steps', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  taskId: text('task_id').notNull(),
+  title: text('title').notNull(),
+  position: integer('position').notNull(),
+  /** Marcado en la vez en curso; se quita al completar la tarea. */
+  checkedAt: text('checked_at'),
+  ...syncColumns,
+});
+
 /** Ajustes solo de este móvil. */
 export const localSettings = sqliteTable('local_settings', {
   key: text('key').primaryKey(),
@@ -308,6 +322,7 @@ export const schema = {
   taskRequests,
   planOverrides,
   expenses,
+  taskSteps,
   households,
   members,
   rooms,

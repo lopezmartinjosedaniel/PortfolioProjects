@@ -22,6 +22,7 @@ export const SYNCED_TABLES: { name: string; pk: string[] }[] = [
   { name: 'task_requests', pk: ['id'] },
   { name: 'plan_overrides', pk: ['id'] },
   { name: 'expenses', pk: ['id'] },
+  { name: 'task_steps', pk: ['id'] },
 ];
 
 function outboxTriggers({ name, pk }: { name: string; pk: string[] }): string[] {
@@ -123,6 +124,12 @@ export const MIGRATIONS: string[][] = [
     `CREATE INDEX idx_expenses_month ON expenses(spent_on)`,
     ...outboxTriggers({ name: 'expenses', pk: ['id'] }),
     `ALTER TABLE household_settings ADD COLUMN expense_shares TEXT`,
+  ],
+  // 15 · Pasos de una tarea (HU4.6); checked_at es la marca de la vez en curso.
+  [
+    `CREATE TABLE task_steps (id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL REFERENCES households(id), task_id TEXT NOT NULL, title TEXT NOT NULL, position INTEGER NOT NULL, checked_at TEXT, ${sync})`,
+    `CREATE INDEX idx_task_steps_task ON task_steps(task_id)`,
+    ...outboxTriggers({ name: 'task_steps', pk: ['id'] }),
   ],
 ];
 

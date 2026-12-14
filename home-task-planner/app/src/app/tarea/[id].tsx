@@ -5,9 +5,17 @@ import { Alert, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import { setTaskReminder } from '@/db/habitsRepo';
-import { useMe, useReminders, useRooms, useRoutineViews, useTaskViews } from '@/db/hooks';
+import {
+  useMe,
+  useReminders,
+  useRooms,
+  useRoutineViews,
+  useTaskSteps,
+  useTaskViews,
+} from '@/db/hooks';
 import { completedBy } from '@/db/offline';
 import { completeTask, deleteTask, updateTask } from '@/db/repo';
+import { setTaskSteps } from '@/db/steps';
 import { tasks } from '@/db/schema';
 import { chainOptionsFor, chainedAfter } from '@/domain/chains';
 import { formatRelativeDay, toISODate } from '@/domain/dates';
@@ -21,6 +29,7 @@ import { MinutesSheet } from '@/ui/MinutesSheet';
 import { pickTime } from '@/ui/pickTime';
 import { RequestCard } from '@/ui/RequestCard';
 import { ShareCard } from '@/ui/ShareCard';
+import { StepsChecklist } from '@/ui/StepsChecklist';
 import { TaskForm } from '@/ui/TaskForm';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { afterLabel, waitLabel } from '@/ui/TaskRow';
@@ -38,6 +47,7 @@ export default function EditarTarea() {
   const cost = useCostPrompt();
   const view = views.find((v) => v.id === id);
   const next = chainedAfter(views, id);
+  const steps = useTaskSteps(id);
   const row = db.select().from(tasks).where(eq(tasks.id, id)).get();
   if (!row || row.deletedAt || rooms.length === 0) return null;
 
@@ -105,11 +115,12 @@ export default function EditarTarea() {
         afterTaskId: view?.afterTaskId ?? null,
         afterDays: view?.afterTaskId ? view.afterDays : 1,
         recurrence: row.recurrence ?? null,
+        steps: steps.map((st) => ({ id: st.id, title: st.title })),
       }}
       rooms={rooms}
       chainOptions={chainOptionsFor(views, row.id)}
       submitLabel="Guardar cambios"
-      onSubmit={({ date, afterTaskId, afterDays, recurrence, ...rest }) => {
+      onSubmit={({ date, afterTaskId, afterDays, recurrence, steps: drafts, ...rest }) => {
         // La fecha solo se toca si cambia (cambiarla quita el aplazamiento).
         const changed = rest.oneOff && date !== (row.oneOff ? row.pinnedDate : null);
         // La cadena, igual: solo si cambia la tarea anterior o la espera.
@@ -129,6 +140,7 @@ export default function EditarTarea() {
           },
           new Date(),
         );
+        setTaskSteps(db, row.id, drafts, new Date());
         router.back();
       }}
       extra={
@@ -152,6 +164,7 @@ export default function EditarTarea() {
                     }Próxima: ${formatRelativeDay(view.due, today)}.`}
             </Text>
           )}
+          <StepsChecklist taskId={row.id} />
           {next.length > 0 && (
             <Text style={{ fontSize: 13, color: colors.inkMuted }}>
               Al hacerla: {next.map((n) => `«${n.title}» ${waitLabel(n.afterDays)}`).join(', ')}.

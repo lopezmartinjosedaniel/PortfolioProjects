@@ -127,6 +127,15 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Se reparte, avisa, se aplaza, se planifica y sale en el calendario y en el reparto de la semana como las demás, solo los días que tocan. Los días de vacaciones del hogar se saltan.
 - En la lista se ve el patrón («Los martes y viernes») en vez de la frecuencia. No entra en las sugerencias de frecuencia.
 
+**HU4.6** Como persona del hogar, quiero que una tarea tenga pasos («espejo», «lavabo», «váter», «suelo») para no olvidarme de nada y saber por dónde voy (0.28.0).
+
+- En el formulario de la tarea, «Pasos (opcional)»: hasta 20, de 80 caracteres como mucho; se pueden cambiar de nombre, subir y quitar. Lo escrito en «Nuevo paso» sin pulsar «+» también se guarda.
+- En el detalle de la tarea y en el temporizador, la lista de pasos para ir marcándolos, con «N de M» y «Desmarcar todos». La marca se sincroniza: otra persona ve por dónde va.
+- En Hoy y en la habitación, la fila dice «2/5 pasos».
+- Al marcar la tarea como hecha, los pasos se desmarcan para la próxima vez. Deshacer la tarea no vuelve a marcarlos.
+- Al crear la tarea en varias habitaciones, cada una lleva sus pasos. Al cambiar los pasos, los que siguen conservan su marca.
+- Las versiones anteriores sincronizan igual, pero sin ver los pasos.
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

@@ -233,6 +233,12 @@ select pg_temp.check((select r -> 'row' ->> 'expense_shares' = '{"m-ana":60}'
   from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
   where r ->> 'table' = 'household_settings'), 'el reparto del gasto se sincroniza');
 
+-- Pasos de una tarea: se sincronizan con su marca.
+select public.sync_push('[{"table":"task_steps","row":{"id":"s1","household_id":"h1","task_id":"t1","title":"Espejo","position":0,"checked_at":"2026-12-08T10:00:00.000Z","created_at":"2026-12-08T10:00:00.000Z","updated_at":"2026-12-08T10:00:00.000Z"}}]');
+select pg_temp.check((select r -> 'row' ->> 'title' = 'Espejo' and r -> 'row' ->> 'checked_at' is not null
+  from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
+  where r ->> 'table' = 'task_steps'), 'los pasos de una tarea se sincronizan');
+
 -- Gastos de la compra: el importe y quién pagó se sincronizan; una versión anterior que no
 -- los envía (p. ej. al deshacer) no los borra.
 select public.sync_push('[{"table":"completions","row":{"id":"c-compra","household_id":"h1","task_id":"t1","done_on":"2026-12-08","completed_at":"2026-12-08T11:00:00.000Z","minutes":30,"timed":0,"is_joint":0,"cost_cents":4250,"paid_by":"m-ana","created_at":"2026-12-08T11:00:00.000Z","updated_at":"2026-12-08T11:00:00.000Z"}}]');

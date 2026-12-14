@@ -142,6 +142,9 @@ Cómo usarla:
 - [ ] **5.22** Hogar › «Resumen del mes»: mira el mes en curso y el anterior (‹). «Compartir el resumen» con «Incluir los gastos» y sin él, y mándalo por WhatsApp.
   - **Debe pasar:** las cifras coinciden con el resumen semanal y con «Gastos del hogar»; el texto se lee bien, dice «hasta hoy» en el mes en curso y no lleva importes sin «Incluir los gastos».
 
+- [ ] **5.23** Edita «Limpiar el baño» y añade los pasos «Espejo», «Lavabo», «Váter» y «Suelo» (el último escrito sin pulsar «+»). Marca dos en el detalle, empieza el cronómetro y marca otro allí. Termina la tarea.
+  - **Debe pasar:** se guardan los cuatro pasos; en Hoy sale «2/4 pasos» y luego «3/4 pasos»; en el otro móvil se ven las mismas marcas tras sincronizar; al terminar, los pasos quedan desmarcados.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

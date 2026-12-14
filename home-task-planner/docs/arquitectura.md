@@ -162,6 +162,13 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `household_settings.expense_shares`: JSON {persona: porcentaje} o null (a partes iguales). `effectiveShares` normaliza a 100; quien no está en el JSON pone 0. Las partes se redondean al céntimo repartiendo los sobrantes a los decimales mayores, para que los saldos sumen 0.
 - Las versiones anteriores ignoran la tabla (el servidor solo manda y la app solo aplica las tablas que conoce), así que no hace falta subir `min_app`.
 
+### Pasos de una tarea (HU4.6, 0.28.0)
+
+- Tabla sincronizada `task_steps` (tarea, título, `position`, `checked_at`). `checked_at` es la marca de la vez en curso: `completeTask` llama a `clearSteps`; `undoCompletion` no la restaura. `deleteTask` borra (lógicamente) los pasos.
+- `domain/steps.ts`: `cleanSteps` (recorta y quita vacíos, máximo 20), `planSteps` (qué insertar, actualizar y borrar: los pasos que siguen conservan id y marca) y `stepProgress`. `db/steps.ts` los guarda; `useTaskSteps` y `useStepProgress` (`db/hooks.ts`) los leen en vivo.
+- UI: `StepsEditor` en `TaskForm` y `StepsChecklist` en el detalle y el temporizador; `TaskRow` recibe el progreso (`steps`).
+- Las versiones anteriores ignoran la tabla, así que no hace falta subir `min_app`.
+
 ### Resumen del mes (HU6.10, 0.27.0)
 
 - `domain/monthly.ts`: `monthRange`, `monthlySummary` (sobre el historial, como el resumen semanal: las conjuntas cuentan enteras para cada persona), `monthlyMoney` (total, costes que faltan, saldos y pagos con `monthBalances`/`settleUp`) y `monthlyShareText`, el texto que se comparte con `Share.share`. Pantalla `app/resumen-mes.tsx` (`?mes=YYYY-MM`).

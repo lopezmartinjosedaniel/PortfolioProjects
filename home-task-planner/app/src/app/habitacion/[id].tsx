@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
-import { useMe, useTaskViews } from '@/db/hooks';
+import { useMe, useStepProgress, useTaskViews } from '@/db/hooks';
 import { completeTask, deleteRoom, renameRoom, undoCompletion } from '@/db/repo';
 import { formatRelativeDay } from '@/domain/dates';
 import { useToday } from '@/lib/useToday';
@@ -16,6 +16,7 @@ export default function HabitacionDetalle() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const today = useToday();
   const me = useMe();
+  const progress = useStepProgress();
   const { views, roomViews } = useTaskViews(today);
   const room = roomViews.find((r) => r.id === id);
   const [editing, setEditing] = useState(false);
@@ -77,6 +78,7 @@ export default function HabitacionDetalle() {
                     );
                 }}
                 onOpen={() => router.push({ pathname: '/tarea/[id]', params: { id: t.id } })}
+                steps={progress.get(t.id)}
               />
               {!t.doneTodayId && t.status === 'upcoming' && (
                 <Text style={styles.due}>Toca {formatRelativeDay(t.due, today)}</Text>

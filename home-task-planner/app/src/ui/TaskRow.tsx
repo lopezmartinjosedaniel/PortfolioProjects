@@ -5,6 +5,7 @@ import type { TaskView } from '@/db/views';
 import { frequencyLabel } from '@/domain/schedule';
 import { formatTime } from '@/domain/time';
 import { parseRecurrence, recurrenceLabel } from '@/domain/recurrence';
+import { stepsLabel, type StepProgress } from '@/domain/steps';
 
 import { IconButton, ProgressBar, urgencyColor } from './components';
 import { MemberBadge, type Assignee } from './MemberBadge';
@@ -22,6 +23,8 @@ type Props = {
   note?: string | null;
   /** Tarea de compra: añade un botón que abre la lista (Bring!). */
   onShop?: () => void;
+  /** Progreso de sus pasos (HU4.6), si tiene. */
+  steps?: StepProgress;
 };
 
 /** «2 días después» · «el mismo día». */
@@ -66,6 +69,7 @@ export function TaskRow({
   assignee,
   note,
   onShop,
+  steps,
 }: Props) {
   const done = task.doneTodayId !== null;
   const overdue = !done && task.status === 'overdue';
@@ -99,7 +103,10 @@ export function TaskRow({
           {!done && task.pinnedDate === task.due ? ' ' : ''}
           {task.title}
         </Text>
-        <Text style={[styles.meta, overdue && { color: colors.danger }]}>{taskMeta(task)}</Text>
+        <Text style={[styles.meta, overdue && { color: colors.danger }]}>
+          {taskMeta(task)}
+          {!done && steps && steps.total > 0 ? ` · ${stepsLabel(steps)}` : ''}
+        </Text>
         {note && !done && <Text style={styles.note}>{note}</Text>}
         {!done && (
           <ProgressBar

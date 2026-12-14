@@ -11,6 +11,7 @@ import { newId } from '@/lib/id';
 
 import { completionMembers, completions, households, members, rooms, tasks } from './schema';
 import { closeRequestsForTask } from './requests';
+import { clearSteps, removeSteps, setTaskSteps } from './steps';
 import { assignPending, jointParticipants, reassignTask } from './sharing';
 import type { Db } from './types';
 
@@ -167,6 +168,8 @@ export type TaskInput = {
   after?: { taskId: string; days: number } | null;
   /** Días concretos (HU4.5): patrón de domain/recurrence.ts («w:1,4»); null = cada N días. */
   recurrence?: string | null;
+  /** Pasos (HU4.6), en orden. */
+  steps?: string[];
 };
 
 /** Patrón válido y normalizado, o error. */
@@ -233,6 +236,14 @@ export function createTask(db: Db, input: TaskInput): string {
     throw new RangeError('La fecha no puede ser anterior a hoy');
   }
   const id = insertTask(db, input);
+  if (input.steps?.length) {
+    setTaskSteps(
+      db,
+      id,
+      input.steps.map((title) => ({ id: null, title })),
+      input.now,
+    );
+  }
   reassignTask(db, id, input.today, input.now);
   return id;
 }
@@ -370,6 +381,7 @@ export function deleteTask(db: Db, taskId: string, now: Date) {
       .set({ afterTaskId: null, afterDays: null, updatedAt: iso })
       .where(and(eq(tasks.afterTaskId, taskId), isNull(tasks.deletedAt)))
       .run();
+    removeSteps(tx as unknown as Db, taskId, now);
   });
   closeRequestsForTask(db, taskId, now);
 }
@@ -452,6 +464,8 @@ export function completeTask(db: Db, input: CompleteInput): string {
       .run();
   });
   if (input.minutes !== undefined) refreshEstimate(db, task.id);
+  // La próxima vez empieza con los pasos sin marcar (HU4.6).
+  clearSteps(db, task.id, input.now);
   // Hecha: una petición que esperaba respuesta ya no hace falta.
   closeRequestsForTask(db, task.id, input.now);
   // La próxima vez le toca a quien corresponda por carga (espec. M6).

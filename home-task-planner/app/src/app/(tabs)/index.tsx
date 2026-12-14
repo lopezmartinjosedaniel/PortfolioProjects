@@ -14,6 +14,7 @@ import {
   useRequests,
   useRooms,
   useTaskViews,
+  useStepProgress,
 } from '@/db/hooks';
 import { completedBy } from '@/db/offline';
 import { setLocal } from '@/db/personalRepo';
@@ -60,6 +61,7 @@ type Undo = { message: string; run: () => void };
 export default function HoyScreen() {
   const today = useToday();
   const me = useMe();
+  const progress = useStepProgress();
   const { views } = useTaskViews(today);
   const people = useMembers();
   const shared = people.length > 1;
@@ -205,6 +207,7 @@ export default function HoyScreen() {
       assignee={assigneeOf(t)}
       note={noteOf(t)}
       onShop={bringShortcut && isShoppingTask(t.title) ? shop : undefined}
+      steps={progress.get(t.id)}
     />
   );
 

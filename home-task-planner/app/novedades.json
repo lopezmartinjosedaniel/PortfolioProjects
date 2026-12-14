@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.28.0",
+    "cambios": [
+      "Pasos en las tareas: en el formulario, «Pasos (opcional)». Por ejemplo, «Limpiar el baño»: espejo, lavabo, váter y suelo.",
+      "Márcalos mientras la haces, en su detalle o con el cronómetro; en Hoy se ve por dónde vas («2/4 pasos»). Al terminarla se desmarcan solos."
+    ]
+  },
+  {
     "version": "0.27.0",
     "cambios": [
       "Resumen del mes: en Hogar, cómo os ha ido cada mes: tareas, tiempo, reparto, dónde más tiempo y lo más repetido, con los gastos.",
