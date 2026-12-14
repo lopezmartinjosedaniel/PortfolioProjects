@@ -16,6 +16,7 @@ export const REQUIRED_MIGRATIONS = [
   '20261216000000_avisos_push.sql',
   '20261217000000_reparto.sql',
   '20261218000000_sin_movil.sql',
+  '20261219000000_encadenadas.sql',
 ] as const;
 
 /** Lo que responde schema_status(); null si el servidor aún no tiene esa función. */

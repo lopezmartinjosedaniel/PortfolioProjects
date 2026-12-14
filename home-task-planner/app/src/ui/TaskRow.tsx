@@ -23,6 +23,16 @@ type Props = {
   onShop?: () => void;
 };
 
+/** «2 días después» · «el mismo día». */
+export function waitLabel(days: number): string {
+  return days === 0 ? 'el mismo día' : days === 1 ? '1 día después' : `${days} días después`;
+}
+
+/** «2 días después de «Lavadora de color»». */
+export function afterLabel(days: number, title: string): string {
+  return days === 0 ? `el mismo día que «${title}»` : `${waitLabel(days)} de «${title}»`;
+}
+
 export function taskMeta(task: TaskView): string {
   if (task.doneTodayId) return `${task.roomName} · hecha hoy`;
   if (task.status === 'overdue') {
@@ -33,11 +43,13 @@ export function taskMeta(task: TaskView): string {
     task.pinnedDate === task.due && task.pinnedMinutes !== null
       ? ` · a las ${formatTime(task.pinnedMinutes)}`
       : '';
-  const how = task.oneOff
-    ? task.pinnedDate
-      ? 'una vez'
-      : 'una vez, sin fecha'
-    : frequencyLabel(task.frequencyDays);
+  const how = task.afterTitle
+    ? afterLabel(task.afterDays, task.afterTitle)
+    : task.oneOff
+      ? task.pinnedDate
+        ? 'una vez'
+        : 'una vez, sin fecha'
+      : frequencyLabel(task.frequencyDays);
   return `${task.roomName} · ${how} · ~${task.estMinutes} min${pinned}`;
 }
 

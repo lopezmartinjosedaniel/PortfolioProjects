@@ -4,31 +4,31 @@ _Versión 0.5 · diciembre 2026 · implementa la [especificación funcional](esp
 
 ## 1. Decisiones
 
-| Tema | Decisión | Motivo |
-|---|---|---|
-| Distribución | **Uso propio**, sin tiendas: APK instalado directamente. | Sin costes ni revisión de tiendas. |
-| Plataforma | **Solo Android**. | Simplifica avisos, temporizador y pruebas. |
-| App | **React Native + Expo**, en **TypeScript**. | Sin experiencia previa: es la opción con más documentación, ejemplos y librerías; un único lenguaje para app, lógica y funciones de servidor. |
-| Datos en el móvil | **SQLite** (`expo-sqlite`) + **Drizzle ORM**. | Funciona sin conexión; las estadísticas son consultas SQL. |
-| Servidor | **Supabase** (Postgres, usuarios anónimos, RLS, Realtime). | Sin cuentas de usuario, SQL también en el servidor, plan gratuito suficiente para un hogar. |
-| Sincronización | Propia y sencilla: cola de cambios + «gana el último cambio». | 2–3 personas: los conflictos son raros. Se puede sustituir por PowerSync sin rehacer la app. |
-| Builds | **GitHub Actions** compila el APK (`expo prebuild` + Gradle) en cada push y lo publica en la release «hogarin-latest» y en una **página de descarga** en GitHub Pages (`descarga/`: plantilla y `generar.mjs`; las novedades están en `app/novedades.json`, que también lleva la app, y la CI falla si no empiezan por la versión de `app.json`). La página publica además `version.json`, que la app consulta para avisar de que hay una versión nueva (`lib/appUpdate.ts` y `UpdateBridge`: al abrir y al volver a la app, como mucho cada 6 h; sin conexión no pasa nada). **EAS Update** queda como opción futura para enviar cambios sin reinstalar. | Sin cuenta de Expo, sin ordenador ni Android Studio. |
+| Tema              | Decisión                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Motivo                                                                                                                                        |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Distribución      | **Uso propio**, sin tiendas: APK instalado directamente.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Sin costes ni revisión de tiendas.                                                                                                            |
+| Plataforma        | **Solo Android**.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Simplifica avisos, temporizador y pruebas.                                                                                                    |
+| App               | **React Native + Expo**, en **TypeScript**.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Sin experiencia previa: es la opción con más documentación, ejemplos y librerías; un único lenguaje para app, lógica y funciones de servidor. |
+| Datos en el móvil | **SQLite** (`expo-sqlite`) + **Drizzle ORM**.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Funciona sin conexión; las estadísticas son consultas SQL.                                                                                    |
+| Servidor          | **Supabase** (Postgres, usuarios anónimos, RLS, Realtime).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Sin cuentas de usuario, SQL también en el servidor, plan gratuito suficiente para un hogar.                                                   |
+| Sincronización    | Propia y sencilla: cola de cambios + «gana el último cambio».                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 2–3 personas: los conflictos son raros. Se puede sustituir por PowerSync sin rehacer la app.                                                  |
+| Builds            | **GitHub Actions** compila el APK (`expo prebuild` + Gradle) en cada push y lo publica en la release «hogarin-latest» y en una **página de descarga** en GitHub Pages (`descarga/`: plantilla y `generar.mjs`; las novedades están en `app/novedades.json`, que también lleva la app, y la CI falla si no empiezan por la versión de `app.json`). La página publica además `version.json`, que la app consulta para avisar de que hay una versión nueva (`lib/appUpdate.ts` y `UpdateBridge`: al abrir y al volver a la app, como mucho cada 6 h; sin conexión no pasa nada). **EAS Update** queda como opción futura para enviar cambios sin reinstalar. | Sin cuenta de Expo, sin ordenador ni Android Studio.                                                                                          |
 
 ## 2. Stack
 
-| Capa | Librería |
-|---|---|
-| Navegación | Expo Router (pestañas Hoy · Calendario · Rutinas · Habitaciones · Hogar) |
-| Base de datos local | `expo-sqlite` + `drizzle-orm` (consultas reactivas con `useLiveQuery`) + migraciones de Drizzle |
-| Servidor | `@supabase/supabase-js` (auth anónima, RPC, Realtime) |
-| Avisos y temporizador | `expo-notifications`: avisos locales programados y notificación fija del temporizador |
+| Capa                    | Librería                                                                                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Navegación              | Expo Router (pestañas Hoy · Calendario · Rutinas · Habitaciones · Hogar)                                                                       |
+| Base de datos local     | `expo-sqlite` + `drizzle-orm` (consultas reactivas con `useLiveQuery`) + migraciones de Drizzle                                                |
+| Servidor                | `@supabase/supabase-js` (auth anónima, RPC, Realtime)                                                                                          |
+| Avisos y temporizador   | `expo-notifications`: avisos locales programados y notificación fija del temporizador                                                          |
 | Tareas en segundo plano | `expo-task-manager` (botones de notificación con la app cerrada); `expo-background-task` más adelante (reprogramar avisos, copia de seguridad) |
-| Invitación | `expo-linking` (enlace), `react-native-qrcode-svg` (mostrar QR), `expo-camera` (leer QR) |
-| Secretos en el móvil | `expo-secure-store` (código de recuperación, claves) |
-| Copia de seguridad | `expo-file-system` + selector de documentos de Android (Google Drive) y cifrado AES-GCM |
-| Gráficos | `react-native-gifted-charts` o `victory-native` |
-| Calidad | ESLint, Prettier, `tsc --noEmit`, Jest + `jest-expo` + React Native Testing Library |
-| CI | GitHub Actions (`.github/workflows/hogarin-android.yml`): tipos, lint, formato y tests en cada push; después, APK |
+| Invitación              | `expo-linking` (enlace), `react-native-qrcode-svg` (mostrar QR), `expo-camera` (leer QR)                                                       |
+| Secretos en el móvil    | `expo-secure-store` (código de recuperación, claves)                                                                                           |
+| Copia de seguridad      | `expo-file-system` + selector de documentos de Android (Google Drive) y cifrado AES-GCM                                                        |
+| Gráficos                | `react-native-gifted-charts` o `victory-native`                                                                                                |
+| Calidad                 | ESLint, Prettier, `tsc --noEmit`, Jest + `jest-expo` + React Native Testing Library                                                            |
+| CI                      | GitHub Actions (`.github/workflows/hogarin-android.yml`): tipos, lint, formato y tests en cada push; después, APK                              |
 
 ## 3. Arquitectura
 
@@ -59,28 +59,28 @@ _Versión 0.5 · diciembre 2026 · implementa la [especificación funcional](esp
 
 Mismas tablas en SQLite y en Postgres. Columnas comunes en todas: `id uuid` (generado en el móvil), `household_id`, `updated_at` (reloj del cliente, para resolver conflictos), `server_updated_at` (lo pone el servidor, para la sincronización), `deleted_at` (borrado lógico).
 
-| Tabla | Campos principales |
-|---|---|
-| `households` | nombre |
-| `members` | `user_id` (usuario anónimo de Supabase), nombre, color, `default_reminder_minutes` (hora de aviso por defecto) |
-| `profiles` | uno por persona (`id` = miembro): hora de levantarse y acostarse, días y horario fuera de casa, días de teletrabajo, preferencias por título de tarea (JSON: gusta · evitar), `completed_at` |
-| `household_settings` | uno por hogar (`id` = hogar): exigencia (relajado · normal · exigente) |
-| `absences` | `member_id` (null = vacaciones de todo el hogar), `start_date`, `end_date` (incluidos) |
-| `member_recovery` (solo servidor) | `member_id`, hash del código de recuperación; `recovery_attempts` para el límite de intentos |
-| `local_settings` (solo móvil) | ajustes de este móvil (copia diaria: carpeta, archivo, última copia). No se sincroniza. |
-| `rooms` | nombre, tipo, orden |
-| `tasks` | `room_id`, título, `frequency_days`, `intensity` (1–3), `mode` (rotating · fixed · joint), `fixed_member_id`, `est_minutes`, `open_to_all` (pendiente del hogar: sin responsable a propósito) |
-| `tasks.one_off` | tarea puntual: se hace una vez; su fecha (opcional) es `pinned_date` |
-| `task_requests` | `task_id`, `from_member_id`, `to_member_id`, `status` (open · accepted · declined · expired · cancelled · closed), `expires_at`, `responded_at` |
-| `task_reminders` | `task_id`, `member_id`, `time_minutes` (una hora por tarea y persona) |
-| `routines` | nombre, `time_minutes` (null = sin aviso), `days_mask` (lunes = bit 0), `owner_member_id` (null = hogar), `enabled` |
-| `routine_tasks` | `routine_id`, `task_id`, `position` |
-| `occurrences` | `task_id` o `routine_id`, `due_date`, `pinned_at` (fecha/hora fijada en calendario), estado, `postponed_to`. **Fases 1–2:** no existe todavía; la fecha se calcula al vuelo y `tasks` guarda `postponed_until` y `pinned_date`. Se materializa en la fase 3, cuando cada ocurrencia necesite responsable. |
-| `occurrence_assignees` | `occurrence_id`, `member_id` |
-| `completions` | `task_id` (fases 1–2; `occurrence_id` desde la fase 3), `done_on`, `completed_at`, `minutes`, `timed` (minutos medidos con temporizador o escritos a mano), `is_joint`, `prev_postponed_until` / `prev_pinned_date` (para deshacer) |
-| `completion_members` | `completion_id`, `member_id` (las conjuntas tienen varias filas; la carga cuenta entera para cada una) |
-| `invites` (solo servidor) | `token_hash`, `expires_at`, `used_at`, `member_id` (invitación de reingreso) |
-| `active_timer` (solo móvil) | `task_id`, `routine_id`, `started_at`, `paused_at`, `paused_ms`. No se sincroniza ni lleva columnas de sincronización. |
+| Tabla                             | Campos principales                                                                                                                                                                                                                                                                                        |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `households`                      | nombre                                                                                                                                                                                                                                                                                                    |
+| `members`                         | `user_id` (usuario anónimo de Supabase), nombre, color, `default_reminder_minutes` (hora de aviso por defecto)                                                                                                                                                                                            |
+| `profiles`                        | uno por persona (`id` = miembro): hora de levantarse y acostarse, días y horario fuera de casa, días de teletrabajo, preferencias por título de tarea (JSON: gusta · evitar), `completed_at`                                                                                                              |
+| `household_settings`              | uno por hogar (`id` = hogar): exigencia (relajado · normal · exigente)                                                                                                                                                                                                                                    |
+| `absences`                        | `member_id` (null = vacaciones de todo el hogar), `start_date`, `end_date` (incluidos)                                                                                                                                                                                                                    |
+| `member_recovery` (solo servidor) | `member_id`, hash del código de recuperación; `recovery_attempts` para el límite de intentos                                                                                                                                                                                                              |
+| `local_settings` (solo móvil)     | ajustes de este móvil (copia diaria: carpeta, archivo, última copia). No se sincroniza.                                                                                                                                                                                                                   |
+| `rooms`                           | nombre, tipo, orden                                                                                                                                                                                                                                                                                       |
+| `tasks`                           | `room_id`, título, `frequency_days`, `intensity` (1–3), `mode` (rotating · fixed · joint), `fixed_member_id`, `est_minutes`, `open_to_all` (pendiente del hogar: sin responsable a propósito)                                                                                                             |
+| `tasks.one_off`                   | tarea puntual: se hace una vez; su fecha (opcional) es `pinned_date`                                                                                                                                                                                                                                      |
+| `task_requests`                   | `task_id`, `from_member_id`, `to_member_id`, `status` (open · accepted · declined · expired · cancelled · closed), `expires_at`, `responded_at`                                                                                                                                                           |
+| `task_reminders`                  | `task_id`, `member_id`, `time_minutes` (una hora por tarea y persona)                                                                                                                                                                                                                                     |
+| `routines`                        | nombre, `time_minutes` (null = sin aviso), `days_mask` (lunes = bit 0), `owner_member_id` (null = hogar), `enabled`                                                                                                                                                                                       |
+| `routine_tasks`                   | `routine_id`, `task_id`, `position`                                                                                                                                                                                                                                                                       |
+| `occurrences`                     | `task_id` o `routine_id`, `due_date`, `pinned_at` (fecha/hora fijada en calendario), estado, `postponed_to`. **Fases 1–2:** no existe todavía; la fecha se calcula al vuelo y `tasks` guarda `postponed_until` y `pinned_date`. Se materializa en la fase 3, cuando cada ocurrencia necesite responsable. |
+| `occurrence_assignees`            | `occurrence_id`, `member_id`                                                                                                                                                                                                                                                                              |
+| `completions`                     | `task_id` (fases 1–2; `occurrence_id` desde la fase 3), `done_on`, `completed_at`, `minutes`, `timed` (minutos medidos con temporizador o escritos a mano), `is_joint`, `prev_postponed_until` / `prev_pinned_date` (para deshacer)                                                                       |
+| `completion_members`              | `completion_id`, `member_id` (las conjuntas tienen varias filas; la carga cuenta entera para cada una)                                                                                                                                                                                                    |
+| `invites` (solo servidor)         | `token_hash`, `expires_at`, `used_at`, `member_id` (invitación de reingreso)                                                                                                                                                                                                                              |
+| `active_timer` (solo móvil)       | `task_id`, `routine_id`, `started_at`, `paused_at`, `paused_ms`. No se sincroniza ni lleva columnas de sincronización.                                                                                                                                                                                    |
 
 Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL sobre `completions` + `completion_members`** en el propio móvil.
 
@@ -159,6 +159,12 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `tasks.one_off`: se hacen una vez. Con fecha, la fecha es `pinned_date` (planificar o editar la cambia) y después queda vencida; sin fecha tocan cada día (nunca vencidas) hasta hacerlas, y aplazarlas las deja para ese día.
 - Al hacerlas siguen en «Hechas» ese día (para poder deshacer) y desde el día siguiente desaparecen de Hoy, Habitaciones, el calendario previsto y los avisos. No se borran: quedan en el historial y las estadísticas. Deshacer las devuelve.
 - Entran en el reparto, las peticiones y los avisos como cualquier otra; no cuentan para el estado de la habitación ni para las sugerencias de frecuencia. Guardan `frequency_days = 1` para que las versiones anteriores no fallen, y el servidor pide la 0.10.0 (`min_app`).
+
+### Tareas encadenadas (HU4.4, 0.23.0)
+
+- `tasks.after_task_id` y `tasks.after_days`: la tarea toca `after_days` días después de que se haga la anterior. No hay ocurrencias guardadas: `buildTaskViews` lo calcula con `chainedDue` (`domain/schedule.ts`) a partir de la última vez de las dos tareas. Si la anterior se hizo después que la encadenada, toca `última de la anterior + N`; si no, **espera** (`waiting`): estado «próxima», urgencia 0 y fecha prevista `próxima de la anterior + N` (como pronto, mañana). Las cadenas se resuelven en orden (A → B → C) y un ciclo se corta.
+- Las que esperan no salen en Hoy, el widget ni los avisos (`NotificationBridge` las filtra). Aplazar y planificar funcionan; planificarla la saca de la espera. Deshacer la anterior la devuelve a la espera sin guardar nada más.
+- `frequency_days` copia la de la anterior (para la previsión del calendario y las versiones anteriores). `domain/chains.ts` evita ciclos (`canChain`) y da las opciones del formulario; borrar la anterior suelta las encadenadas. El servidor pide la 0.23.0 (`min_app`), porque una versión anterior no sabría que la tarea espera.
 
 ### Lista de la compra: Bring! (0.11.0)
 
@@ -255,14 +261,14 @@ home-task-planner/app/
 
 ## 11. Plan por fases
 
-| Fase | Contenido | Resultado |
-|---|---|---|
-| **0 · Base** | Proyecto Expo, TypeScript, lint, tests, CI, primer APK | App vacía instalada en tu móvil |
-| **1 · Uso en un móvil** | SQLite, habitaciones con plantillas, tareas, Hoy, urgencia, completar y aplazar | Usable por una persona sin conexión |
-| **2 · Hábitos** | Avisos por tarea y persona, rutinas, temporizador | Avisos y cronómetro reales |
-| **3 · Pareja** | Supabase, usuario anónimo, sync, invitación QR, rotación por carga, tareas conjuntas | Dos móviles compartiendo hogar |
-| **4 · Visión** | Calendario (semana y mes, planificación), estadísticas y «Ambos» | Historial y planificación |
-| **5 · Personalización** | Formulario inicial y sugerencias, ausencias y vacaciones, recuperación, copia de seguridad | MVP completo |
+| Fase                    | Contenido                                                                                  | Resultado                           |
+| ----------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------- |
+| **0 · Base**            | Proyecto Expo, TypeScript, lint, tests, CI, primer APK                                     | App vacía instalada en tu móvil     |
+| **1 · Uso en un móvil** | SQLite, habitaciones con plantillas, tareas, Hoy, urgencia, completar y aplazar            | Usable por una persona sin conexión |
+| **2 · Hábitos**         | Avisos por tarea y persona, rutinas, temporizador                                          | Avisos y cronómetro reales          |
+| **3 · Pareja**          | Supabase, usuario anónimo, sync, invitación QR, rotación por carga, tareas conjuntas       | Dos móviles compartiendo hogar      |
+| **4 · Visión**          | Calendario (semana y mes, planificación), estadísticas y «Ambos»                           | Historial y planificación           |
+| **5 · Personalización** | Formulario inicial y sugerencias, ausencias y vacaciones, recuperación, copia de seguridad | MVP completo                        |
 
 Cada fase termina con un APK que se descarga de la release «hogarin-latest» y se prueba en el móvil.
 

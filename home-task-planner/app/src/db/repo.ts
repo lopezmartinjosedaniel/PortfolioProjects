@@ -1,5 +1,6 @@
 import { and, desc, eq, isNull, max } from 'drizzle-orm';
 
+import { canChain, validAfterDays } from '@/domain/chains';
 import { defaultMinutes } from '@/domain/schedule';
 import { estimateMinutes } from '@/domain/timer';
 import { roomTemplate, type Intensity, type RoomType } from '@/domain/templates';
@@ -160,10 +161,32 @@ export type TaskInput = {
   oneOff?: boolean;
   /** Fecha de una puntual; null = sin fecha (toca cada día hasta hacerla). */
   date?: ISODate | null;
+  /** Encadenada: toca `days` días después de hacer `taskId`. */
+  after?: { taskId: string; days: number } | null;
 };
+
+/** Comprueba la tarea anterior de una encadenada y devuelve su frecuencia (para la previsión). */
+function checkChain(
+  db: Db,
+  taskId: string | null,
+  after: { taskId: string; days: number },
+): number {
+  if (!validAfterDays(after.days)) throw new RangeError('La espera va de 0 a 60 días');
+  const links = db
+    .select({ id: tasks.id, afterTaskId: tasks.afterTaskId, frequencyDays: tasks.frequencyDays })
+    .from(tasks)
+    .where(isNull(tasks.deletedAt))
+    .all();
+  if (!canChain(links, taskId, after.taskId)) {
+    throw new Error('No puede ir detrás de esa tarea');
+  }
+  return links.find((t) => t.id === after.taskId)!.frequencyDays;
+}
 
 function insertTask(db: Db, input: TaskInput): string {
   const id = newId();
+  const after = input.oneOff ? null : (input.after ?? null);
+  const chainFrequency = after ? checkChain(db, null, after) : null;
   db.insert(tasks)
     .values({
       id,
@@ -171,12 +194,14 @@ function insertTask(db: Db, input: TaskInput): string {
       roomId: input.roomId,
       title: input.title.trim(),
       // Las puntuales guardan 1 para que las versiones anteriores no fallen.
-      frequencyDays: input.oneOff ? 1 : input.frequencyDays,
+      frequencyDays: input.oneOff ? 1 : (chainFrequency ?? input.frequencyDays),
       intensity: input.intensity,
       estMinutes: defaultMinutes(input.intensity),
       startDate: input.today,
       oneOff: input.oneOff === true,
       pinnedDate: input.oneOff ? (input.date ?? null) : null,
+      afterTaskId: after?.taskId ?? null,
+      afterDays: after?.days ?? null,
       ...stamp(input.now),
     })
     .run();
@@ -185,7 +210,7 @@ function insertTask(db: Db, input: TaskInput): string {
 
 export function createTask(db: Db, input: TaskInput): string {
   if (!input.title.trim()) throw new Error('La tarea necesita un nombre');
-  if (!input.oneOff && input.frequencyDays < 1) {
+  if (!input.oneOff && !input.after && input.frequencyDays < 1) {
     throw new RangeError('La frecuencia mínima es 1 día');
   }
   if (input.oneOff && input.date && input.date < input.today) {
@@ -215,7 +240,7 @@ export function createTaskInRooms(
 }
 
 export type TaskPatch = Partial<
-  Pick<TaskInput, 'roomId' | 'title' | 'frequencyDays' | 'intensity' | 'oneOff' | 'date'>
+  Pick<TaskInput, 'roomId' | 'title' | 'frequencyDays' | 'intensity' | 'oneOff' | 'date' | 'after'>
 >;
 
 export function updateTask(db: Db, taskId: string, patch: TaskPatch, now: Date) {
@@ -232,7 +257,23 @@ export function updateTask(db: Db, taskId: string, patch: TaskPatch, now: Date) 
   if (patch.intensity !== undefined) values.intensity = patch.intensity;
   if (patch.oneOff !== undefined) {
     values.oneOff = patch.oneOff;
-    if (patch.oneOff) values.frequencyDays = 1;
+    if (patch.oneOff) {
+      values.frequencyDays = 1;
+      values.afterTaskId = null;
+      values.afterDays = null;
+    }
+  }
+  // Encadenarla (o soltarla, con null). Una encadenada repite al ritmo de la anterior.
+  if (patch.after !== undefined && !patch.oneOff) {
+    if (patch.after) {
+      values.frequencyDays = checkChain(db, taskId, patch.after);
+      values.afterTaskId = patch.after.taskId;
+      values.afterDays = patch.after.days;
+      values.postponedUntil = null;
+    } else {
+      values.afterTaskId = null;
+      values.afterDays = null;
+    }
   }
   // La fecha de una puntual es su planificación; cambiarla quita el aplazamiento.
   if (patch.date !== undefined) {
@@ -274,7 +315,14 @@ export function refreshEstimate(db: Db, taskId: string) {
 
 export function deleteTask(db: Db, taskId: string, now: Date) {
   const iso = now.toISOString();
-  db.update(tasks).set({ deletedAt: iso, updatedAt: iso }).where(eq(tasks.id, taskId)).run();
+  db.transaction((tx) => {
+    tx.update(tasks).set({ deletedAt: iso, updatedAt: iso }).where(eq(tasks.id, taskId)).run();
+    // Las que iban detrás quedan sueltas: siguen solas, con la frecuencia que tenían.
+    tx.update(tasks)
+      .set({ afterTaskId: null, afterDays: null, updatedAt: iso })
+      .where(and(eq(tasks.afterTaskId, taskId), isNull(tasks.deletedAt)))
+      .run();
+  });
   closeRequestsForTask(db, taskId, now);
 }
 

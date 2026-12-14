@@ -68,6 +68,9 @@ export const tasks = sqliteTable('tasks', {
   openToAll: integer('open_to_all', { mode: 'boolean' }).default(false),
   /** Tarea puntual: se hace una vez; la fecha, si la tiene, es `pinnedDate`. */
   oneOff: integer('one_off', { mode: 'boolean' }).default(false),
+  /** Encadenada (espec. HU4.3): toca `afterDays` días después de hacer esta otra tarea. */
+  afterTaskId: text('after_task_id'),
+  afterDays: integer('after_days'),
   /** A quién le toca la próxima vez (tareas rotativas o fijas). */
   assignedMemberId: text('assigned_member_id'),
   ...syncColumns,

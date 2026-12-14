@@ -9,6 +9,7 @@ import { useMe, useReminders, useRooms, useRoutineViews, useTaskViews } from '@/
 import { completedBy } from '@/db/offline';
 import { completeTask, deleteTask, updateTask } from '@/db/repo';
 import { tasks } from '@/db/schema';
+import { chainOptionsFor, chainedAfter } from '@/domain/chains';
 import { formatRelativeDay, toISODate } from '@/domain/dates';
 import { formatTime } from '@/domain/time';
 import { beginTimer } from '@/lib/timerActions';
@@ -21,6 +22,7 @@ import { pickTime } from '@/ui/pickTime';
 import { RequestCard } from '@/ui/RequestCard';
 import { ShareCard } from '@/ui/ShareCard';
 import { TaskForm } from '@/ui/TaskForm';
+import { afterLabel, waitLabel } from '@/ui/TaskRow';
 import { colors, spacing } from '@/ui/theme';
 
 export default function EditarTarea() {
@@ -33,6 +35,7 @@ export default function EditarTarea() {
   const me = useMe();
   const [manual, setManual] = useState(false);
   const view = views.find((v) => v.id === id);
+  const next = chainedAfter(views, id);
   const row = db.select().from(tasks).where(eq(tasks.id, id)).get();
   if (!row || row.deletedAt || rooms.length === 0) return null;
 
@@ -88,30 +91,52 @@ export default function EditarTarea() {
         intensity: row.intensity as 1 | 2 | 3,
         oneOff: row.oneOff === true,
         date: row.oneOff ? row.pinnedDate : null,
+        afterTaskId: view?.afterTaskId ?? null,
+        afterDays: view?.afterTaskId ? view.afterDays : 1,
       }}
       rooms={rooms}
+      chainOptions={chainOptionsFor(views, row.id)}
       submitLabel="Guardar cambios"
-      onSubmit={({ date, ...rest }) => {
+      onSubmit={({ date, afterTaskId, afterDays, ...rest }) => {
         // La fecha solo se toca si cambia (cambiarla quita el aplazamiento).
         const changed = rest.oneOff && date !== (row.oneOff ? row.pinnedDate : null);
-        updateTask(db, row.id, changed ? { ...rest, date } : rest, new Date());
+        // La cadena, igual: solo si cambia la tarea anterior o la espera.
+        const before = view?.afterTaskId ?? null;
+        const chainChanged =
+          afterTaskId !== before || (afterTaskId !== null && afterDays !== view?.afterDays);
+        const after = afterTaskId ? { taskId: afterTaskId, days: afterDays } : null;
+        updateTask(
+          db,
+          row.id,
+          { ...rest, ...(changed ? { date } : {}), ...(chainChanged ? { after } : {}) },
+          new Date(),
+        );
         router.back();
       }}
       extra={
         <View style={{ gap: spacing.md }}>
           {view && (
             <Text style={{ fontSize: 13, color: colors.inkMuted }}>
-              {view.oneOff
-                ? view.doneTodayId
-                  ? 'Hecha hoy: mañana desaparece.'
-                  : row.pinnedDate
-                    ? `Una vez, ${formatRelativeDay(view.due, today)}. Al hacerla, desaparece.`
-                    : 'Una vez, sin fecha: toca cada día hasta hacerla.'
-                : `${
-                    view.lastDone
-                      ? `Última vez: ${formatRelativeDay(view.lastDone, today)}. `
-                      : 'Aún no se ha hecho. '
-                  }Próxima: ${formatRelativeDay(view.due, today)}.`}
+              {view.afterTitle
+                ? view.waiting
+                  ? `Espera a que alguien haga «${view.afterTitle}»; después tocará ${waitLabel(view.afterDays)}.`
+                  : `${view.doneTodayId ? 'Hecha hoy. ' : ''}Toca ${formatRelativeDay(view.due, today)}: ${afterLabel(view.afterDays, view.afterTitle)}.`
+                : view.oneOff
+                  ? view.doneTodayId
+                    ? 'Hecha hoy: mañana desaparece.'
+                    : row.pinnedDate
+                      ? `Una vez, ${formatRelativeDay(view.due, today)}. Al hacerla, desaparece.`
+                      : 'Una vez, sin fecha: toca cada día hasta hacerla.'
+                  : `${
+                      view.lastDone
+                        ? `Última vez: ${formatRelativeDay(view.lastDone, today)}. `
+                        : 'Aún no se ha hecho. '
+                    }Próxima: ${formatRelativeDay(view.due, today)}.`}
+            </Text>
+          )}
+          {next.length > 0 && (
+            <Text style={{ fontSize: 13, color: colors.inkMuted }}>
+              Al hacerla: {next.map((n) => `«${n.title}» ${waitLabel(n.afterDays)}`).join(', ')}.
             </Text>
           )}
           <Card style={{ gap: spacing.sm }}>

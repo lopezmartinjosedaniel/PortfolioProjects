@@ -43,6 +43,9 @@ with checks(comprobacion, ok) as (
   union all
   select '0.20 · reparto de la semana (plan_overrides)', to_regclass('public.plan_overrides') is not null
   union all
+  select '0.23 · tareas encadenadas (tasks.after_task_id)', exists (select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'tasks' and column_name = 'after_task_id')
+  union all
   select '0.21 · personas sin móvil (add_offline_member)',
     to_regprocedure('public.add_offline_member(text, jsonb)') is not null
   union all

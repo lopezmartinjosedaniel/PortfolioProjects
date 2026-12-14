@@ -127,6 +127,9 @@ Cómo usarla:
 - [ ] **5.17** Habitaciones › «Seleccionar», marca cocina, salón y baño y pulsa «Añadir tarea a 3 habitaciones». Crea «Barrer» cada 3 días.
   - **Debe pasar:** cada una de esas habitaciones tiene su «Barrer». Mantener pulsada una habitación también entra en la selección.
 
+- [ ] **5.18** Crea «Recoger tendedero» con Frecuencia › «Después de otra tarea» › «Lavadora» y «2 días después».
+  - **Debe pasar:** no sale en Hoy; su detalle dice «Espera a que alguien haga «Lavadora»». Marca «Lavadora»: el aviso dice ««Recoger tendedero» en 2 d» y, pasados 2 días, sale en Hoy (en el otro móvil también, tras sincronizar). Deshacer «Lavadora» la devuelve a la espera.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

@@ -87,7 +87,11 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
       absences,
       routine: profile && !profile.deletedAt ? profile : null,
       // En un hogar compartido solo avisan las mías, las conjuntas y las aún sin nadie.
-      tasks: splitByAssignee(views, shared ? me.id : null).mine.map((v) => ({
+      // Las encadenadas que esperan a otra no avisan hasta que esa se hace.
+      tasks: splitByAssignee(
+        views.filter((v) => !v.waiting),
+        shared ? me.id : null,
+      ).mine.map((v) => ({
         id: v.id,
         title: v.title,
         roomName: v.roomName,

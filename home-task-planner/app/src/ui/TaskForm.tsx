@@ -21,7 +21,17 @@ export type TaskFormValues = {
   oneOff: boolean;
   /** Fecha de la puntual; null = sin fecha. */
   date: ISODate | null;
+  /** Encadenada: toca `afterDays` días después de hacer esta otra tarea. */
+  afterTaskId: string | null;
+  afterDays: number;
 };
+
+/** Una tarea que puede ir antes (sin ciclos: no incluye esta ni las que van detrás de ella). */
+export type ChainOption = { id: string; title: string; roomName: string };
+
+const AFTER_PRESETS = [0, 1, 2, 3, 7];
+const afterDaysLabel = (d: number) =>
+  d === 0 ? 'El mismo día' : d === 1 ? '1 día después' : `${d} días después`;
 
 const PRESETS = [1, 2, 3, 7, 14, 30];
 const INTENSITIES: { value: Intensity; label: string }[] = [
@@ -38,10 +48,20 @@ type Props = {
   extra?: React.ReactNode;
   /** Elegir varias habitaciones a la vez (al crear). */
   multiRoom?: boolean;
+  /** Tareas que puede tener delante (para «Después de otra tarea»). */
+  chainOptions?: ChainOption[];
 };
 
 /** Formulario de tarea (crear y editar). */
-export function TaskForm({ initial, rooms, submitLabel, onSubmit, extra, multiRoom }: Props) {
+export function TaskForm({
+  initial,
+  rooms,
+  submitLabel,
+  onSubmit,
+  extra,
+  multiRoom,
+  chainOptions = [],
+}: Props) {
   const [title, setTitle] = useState(initial.title);
   const [roomIds, setRoomIds] = useState<string[]>(
     initial.roomIds ?? (initial.roomId ? [initial.roomId] : []),
@@ -58,13 +78,33 @@ export function TaskForm({ initial, rooms, submitLabel, onSubmit, extra, multiRo
   const [intensity, setIntensity] = useState<Intensity>(initial.intensity);
   const [oneOff, setOneOff] = useState(initial.oneOff);
   const [date, setDate] = useState<ISODate | null>(initial.date);
+  const [chained, setChained] = useState(initial.afterTaskId !== null);
+  const [afterTaskId, setAfterTaskId] = useState<string | null>(initial.afterTaskId);
+  const [afterCustom, setAfterCustom] = useState(!AFTER_PRESETS.includes(initial.afterDays));
+  const [afterDays, setAfterDays] = useState(initial.afterDays);
+  const [afterText, setAfterText] = useState(String(initial.afterDays));
+  const [search, setSearch] = useState('');
   const today = useToday();
+  const previous = chainOptions.find((o) => o.id === afterTaskId) ?? null;
+  const wait = afterCustom ? parseInt(afterText, 10) : afterDays;
+  const query = search.trim().toLowerCase();
+  const matches = chainOptions
+    .filter((o) => o.id !== afterTaskId)
+    .filter((o) => !query || `${o.title} ${o.roomName}`.toLowerCase().includes(query))
+    .slice(0, 12);
+  const choose = (next: 'oneOff' | 'periodic' | 'after') => {
+    setOneOff(next === 'oneOff');
+    setChained(next === 'after');
+  };
 
   const days = custom ? parseInt(customText, 10) : frequencyDays;
   const valid =
     title.trim().length > 0 &&
     roomId !== '' &&
-    (oneOff || (Number.isInteger(days) && days >= 1 && days <= 365));
+    (oneOff ||
+      (chained
+        ? previous !== null && Number.isInteger(wait) && wait >= 0 && wait <= 60
+        : Number.isInteger(days) && days >= 1 && days <= 365));
 
   return (
     <View style={{ flex: 1 }}>
@@ -107,14 +147,14 @@ export function TaskForm({ initial, rooms, submitLabel, onSubmit, extra, multiRo
         <View style={styles.block}>
           <FieldLabel>Frecuencia</FieldLabel>
           <View style={styles.chips}>
-            <Chip label="Una vez" selected={oneOff} onPress={() => setOneOff(true)} />
+            <Chip label="Una vez" selected={oneOff} onPress={() => choose('oneOff')} />
             {PRESETS.map((d) => (
               <Chip
                 key={d}
                 label={frequencyLabel(d)}
-                selected={!oneOff && !custom && frequencyDays === d}
+                selected={!oneOff && !chained && !custom && frequencyDays === d}
                 onPress={() => {
-                  setOneOff(false);
+                  choose('periodic');
                   setCustom(false);
                   setFrequencyDays(d);
                 }}
@@ -122,12 +162,19 @@ export function TaskForm({ initial, rooms, submitLabel, onSubmit, extra, multiRo
             ))}
             <Chip
               label="Otra…"
-              selected={!oneOff && custom}
+              selected={!oneOff && !chained && custom}
               onPress={() => {
-                setOneOff(false);
+                choose('periodic');
                 setCustom(true);
               }}
             />
+            {chainOptions.length > 0 && (
+              <Chip
+                label="Después de otra tarea"
+                selected={chained}
+                onPress={() => choose('after')}
+              />
+            )}
           </View>
           {oneOff && (
             <View style={{ gap: spacing.sm }}>
@@ -146,7 +193,69 @@ export function TaskForm({ initial, rooms, submitLabel, onSubmit, extra, multiRo
               </Text>
             </View>
           )}
-          {!oneOff && custom && (
+          {chained && (
+            <View style={{ gap: spacing.sm }}>
+              <Text style={styles.subLabel}>
+                {previous
+                  ? `Después de «${previous.title}» · ${previous.roomName}`
+                  : '¿Después de qué tarea?'}
+              </Text>
+              {chainOptions.length > 8 && (
+                <TextField
+                  label="Buscar tarea"
+                  value={search}
+                  onChangeText={setSearch}
+                  placeholder="Lavadora"
+                />
+              )}
+              <View style={styles.chips}>
+                {previous && (
+                  <Chip label={previous.title} selected onPress={() => setAfterTaskId(null)} />
+                )}
+                {matches.map((o) => (
+                  <Chip
+                    key={o.id}
+                    label={`${o.title} · ${o.roomName}`}
+                    selected={false}
+                    onPress={() => setAfterTaskId(o.id)}
+                  />
+                ))}
+              </View>
+              <Text style={styles.subLabel}>¿Cuándo?</Text>
+              <View style={styles.chips}>
+                {AFTER_PRESETS.map((d) => (
+                  <Chip
+                    key={d}
+                    label={afterDaysLabel(d)}
+                    selected={!afterCustom && afterDays === d}
+                    onPress={() => {
+                      setAfterCustom(false);
+                      setAfterDays(d);
+                    }}
+                  />
+                ))}
+                <Chip label="Otro…" selected={afterCustom} onPress={() => setAfterCustom(true)} />
+              </View>
+              {afterCustom && (
+                <TextField
+                  label="Días después"
+                  value={afterText}
+                  onChangeText={setAfterText}
+                  keyboardType="number-pad"
+                />
+              )}
+              <Text style={styles.hint}>
+                {previous
+                  ? `Cada vez que alguien haga «${previous.title}», esta tocará ${
+                      Number.isInteger(wait) && wait >= 0
+                        ? afterDaysLabel(wait).toLowerCase()
+                        : 'unos días después'
+                    }. Hasta entonces, espera.`
+                  : 'Por ejemplo: «Recoger el tendedero» 2 días después de «Poner la lavadora».'}
+              </Text>
+            </View>
+          )}
+          {!oneOff && !chained && custom && (
             <TextField
               label="Cada cuántos días"
               value={customText}
@@ -183,10 +292,12 @@ export function TaskForm({ initial, rooms, submitLabel, onSubmit, extra, multiRo
               title,
               roomId,
               roomIds,
-              frequencyDays: oneOff ? 1 : days,
+              frequencyDays: oneOff || chained ? 1 : days,
               intensity,
               oneOff,
               date: oneOff ? date : null,
+              afterTaskId: !oneOff && chained ? afterTaskId : null,
+              afterDays: !oneOff && chained ? wait : 0,
             })
           }
         />
@@ -200,4 +311,5 @@ const styles = StyleSheet.create({
   block: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   hint: { fontSize: 12, color: colors.textSecondary },
+  subLabel: { fontSize: 13, color: colors.ink, fontWeight: '600' },
 });

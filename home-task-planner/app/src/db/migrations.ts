@@ -104,6 +104,11 @@ export const MIGRATIONS: string[][] = [
     `CREATE INDEX idx_plan_overrides_task ON plan_overrides(task_id, on_date)`,
     ...outboxTriggers({ name: 'plan_overrides', pk: ['id'] }),
   ],
+  // 11 · Tareas encadenadas: tocan N días después de hacer otra (lavadora → tendedero).
+  [
+    `ALTER TABLE tasks ADD COLUMN after_task_id TEXT`,
+    `ALTER TABLE tasks ADD COLUMN after_days INTEGER`,
+  ],
 ];
 
 export type SqlRunner = {

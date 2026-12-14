@@ -27,6 +27,10 @@ const task: TaskView = {
   pinnedDate: null,
   pinnedMinutes: null,
   openToAll: false,
+  afterTaskId: null,
+  afterDays: 0,
+  afterTitle: null,
+  waiting: false,
   oneOff: false,
 };
 

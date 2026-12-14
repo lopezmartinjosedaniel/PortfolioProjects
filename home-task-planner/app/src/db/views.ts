@@ -1,6 +1,13 @@
 import type { Absence } from '@/domain/absences';
 import type { ISODate } from '@/domain/dates';
-import { dueDate, dueStatus, overdueDays, urgencyOn, type DueStatus } from '@/domain/schedule';
+import {
+  chainedDue,
+  dueDate,
+  dueStatus,
+  overdueDays,
+  urgencyOn,
+  type DueStatus,
+} from '@/domain/schedule';
 import type { HistoryRecord } from '@/domain/stats';
 import { maskIncludes } from '@/domain/time';
 import { roomCleanliness } from '@/domain/urgency';
@@ -41,6 +48,13 @@ export type TaskView = {
   pinnedMinutes: number | null;
   /** Pendiente del hogar: sin responsable tras una petición rechazada o caducada. */
   openToAll: boolean;
+  /** Encadenada: toca N días después de hacer otra tarea. */
+  afterTaskId: string | null;
+  afterDays: number;
+  /** Título de la tarea anterior, si es encadenada. */
+  afterTitle: string | null;
+  /** Encadenada que espera a que se haga la anterior: no toca hasta entonces. */
+  waiting: boolean;
 };
 
 type Input = {
@@ -72,6 +86,41 @@ export function buildTaskViews({
     if (!list.includes(d.memberId)) list.push(d.memberId);
     doneBy.set(d.taskId, list);
   }
+  const byId = new Map(tasks.map((t) => [t.id, t]));
+  /** Fecha de las encadenadas, resolviendo cadenas (A → B → C) y evitando ciclos. */
+  const chained = new Map<string, { due: ISODate; waiting: boolean; previous: TaskRow } | null>();
+  const chainOf = (t: TaskRow, seen: Set<string>) => {
+    if (chained.has(t.id)) return chained.get(t.id) ?? null;
+    const previous = t.afterTaskId ? byId.get(t.afterTaskId) : undefined;
+    let result: { due: ISODate; waiting: boolean; previous: TaskRow } | null = null;
+    if (previous && roomNames.has(previous.roomId) && !seen.has(previous.id)) {
+      seen.add(t.id);
+      const before = chainOf(previous, seen);
+      const { due, waiting } = chainedDue({
+        afterDays: t.afterDays ?? 0,
+        previousLastDone: last.get(previous.id) ?? null,
+        previousDue: before ? before.due : plainDue(previous),
+        lastDone: last.get(t.id) ?? null,
+        today,
+      });
+      result = { due, waiting, previous };
+    }
+    chained.set(t.id, result);
+    return result;
+  };
+  const plainDue = (t: TaskRow): ISODate =>
+    t.oneOff === true && !t.pinnedDate
+      ? [today, t.postponedUntil ?? today].sort()[1]
+      : dueDate(
+          {
+            frequencyDays: t.frequencyDays,
+            lastDone: last.get(t.id) ?? null,
+            pinnedDate: t.pinnedDate,
+            postponedUntil: t.postponedUntil,
+          },
+          t.startDate,
+          vacations,
+        );
   return (
     tasks
       .filter((t) => roomNames.has(t.roomId))
@@ -80,20 +129,14 @@ export function buildTaskViews({
       .map((t) => {
         const lastDoneOn = last.get(t.id) ?? null;
         const oneOff = t.oneOff === true;
+        const chain = chainOf(t, new Set());
         // Una puntual sin fecha toca cada día hasta hacerla; nunca está vencida.
-        const undated = oneOff && !t.pinnedDate;
-        const due = undated
-          ? [today, t.postponedUntil ?? today].sort()[1]
-          : dueDate(
-              {
-                frequencyDays: t.frequencyDays,
-                lastDone: lastDoneOn,
-                pinnedDate: t.pinnedDate,
-                postponedUntil: t.postponedUntil,
-              },
-              t.startDate,
-              vacations,
-            );
+        // Una encadenada toca N días después de la anterior (aplazar o fijar mandan).
+        const due = chain
+          ? (t.pinnedDate ?? [chain.due, t.postponedUntil ?? chain.due].sort()[1])
+          : plainDue(t);
+        // Fijarla a mano en el calendario la saca de la espera.
+        const waiting = chain?.waiting === true && !t.pinnedDate;
         return {
           id: t.id,
           title: t.title,
@@ -105,13 +148,15 @@ export function buildTaskViews({
           estMinutes: t.estMinutes,
           lastDone: lastDoneOn,
           due,
-          status: dueStatus(due, today),
-          overdueDays: overdueDays(due, today),
-          urgency: oneOff
-            ? due <= today
-              ? 1
-              : 0
-            : urgencyOn(lastDoneOn, t.frequencyDays, today, vacations),
+          status: waiting ? 'upcoming' : dueStatus(due, today),
+          overdueDays: waiting ? 0 : overdueDays(due, today),
+          urgency: waiting
+            ? 0
+            : oneOff || chain
+              ? due <= today
+                ? 1
+                : 0
+              : urgencyOn(lastDoneOn, t.frequencyDays, today, vacations),
           postponedUntil: t.postponedUntil,
           doneTodayId: done.get(t.id) ?? null,
           mode: t.mode as TaskView['mode'],
@@ -122,6 +167,10 @@ export function buildTaskViews({
           pinnedDate: t.pinnedDate,
           pinnedMinutes: t.pinnedMinutes,
           openToAll: t.openToAll === true,
+          afterTaskId: chain ? chain.previous.id : null,
+          afterDays: chain ? (t.afterDays ?? 0) : 0,
+          afterTitle: chain ? chain.previous.title : null,
+          waiting,
         };
       })
   );

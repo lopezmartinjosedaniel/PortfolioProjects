@@ -27,6 +27,7 @@ import {
 } from '@/db/todaySort';
 import { covers, onVacation } from '@/domain/absences';
 import { completeTask, postponeTask, setPostponedUntil, undoCompletion } from '@/db/repo';
+import { chainedAfter } from '@/domain/chains';
 import { splitByAssignee, todayLists, type TaskView } from '@/db/views';
 import { formatLongDate, formatRelativeDay, type ISODate } from '@/domain/dates';
 import { beginTimer } from '@/lib/timerActions';
@@ -123,8 +124,13 @@ export default function HoyScreen() {
     // Lo de una persona sin móvil, marcado por un admin, cuenta para ella.
     const by = completedBy(db, task.id, me.id);
     const completionId = completeTask(db, { taskId: task.id, memberId: by, today, now });
+    // Encadenadas: avisa de lo que viene después («Recoger el tendedero» en 2 días).
+    const next = chainedAfter(views, task.id)
+      .map((n) => ` · «${n.title}» ${n.afterDays === 0 ? 'hoy' : `en ${n.afterDays} d`}`)
+      .join('');
     showUndo({
-      message: by === me.id ? `«${task.title}» hecha` : `«${task.title}» hecha por ${nameOf(by)}`,
+      message:
+        (by === me.id ? `«${task.title}» hecha` : `«${task.title}» hecha por ${nameOf(by)}`) + next,
       run: () => undoCompletion(db, completionId, new Date()),
     });
   };

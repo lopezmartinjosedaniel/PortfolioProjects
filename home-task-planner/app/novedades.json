@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.23.0",
+    "cambios": [
+      "Tareas encadenadas: en Frecuencia, «Después de otra tarea». Por ejemplo, «Recoger tendedero» 2 días después de «Lavadora de color».",
+      "Mientras la anterior no se hace, la encadenada espera y no sale en Hoy ni avisa. Al hacer la anterior, el aviso dice cuándo tocará.",
+      "Hace falta actualizar Hogarín en todos los móviles del hogar a esta versión para seguir sincronizando."
+    ]
+  },
+  {
     "version": "0.22.0",
     "cambios": [
       "Una tarea en varias habitaciones a la vez: al crearla marca varias (o «Todas») y se crea en cada una.",

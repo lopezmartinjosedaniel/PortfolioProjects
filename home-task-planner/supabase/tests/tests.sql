@@ -213,6 +213,12 @@ select pg_temp.check(exists (select 1 from public.completion_members where compl
   'se registra lo que hace la persona sin móvil');
 select pg_temp.as_user(:ana);
 
+-- Tareas encadenadas: la previa y los días se sincronizan.
+select public.sync_push('[{"table":"tasks","row":{"id":"t-tender","household_id":"h1","room_id":"r1","title":"Recoger el tendedero","frequency_days":7,"intensity":1,"mode":"rotating","fixed_member_id":null,"est_minutes":5,"start_date":"2026-12-08","postponed_until":null,"pinned_date":null,"assigned_member_id":"m-ana","open_to_all":0,"one_off":0,"after_task_id":"t1","after_days":2,"created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T00:00:00.000Z","deleted_at":null}}]');
+select pg_temp.check((select (r -> 'row' ->> 'after_days')::int = 2 and r -> 'row' ->> 'after_task_id' = 't1'
+  from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
+  where r ->> 'table' = 'tasks' and r -> 'row' ->> 'id' = 't-tender'), 'las tareas encadenadas se sincronizan');
+
 -- Avisos push: cada uno guarda su token; la función avisa a los demás.
 select pg_temp.as_user(:luis);
 select public.set_push_token('h1', 'token-de-luis-0000000000000000');
@@ -340,7 +346,7 @@ end $$;
 -- Estado del servidor: con todas las migraciones no falta ninguna.
 select pg_temp.as_user(:ana);
 select pg_temp.check(public.schema_status() -> 'missing' = '[]'::jsonb, 'el servidor tiene todas las migraciones');
-select pg_temp.check(public.schema_status() ->> 'min_app' = '0.10.0', 'el servidor dice la versión mínima de la app');
+select pg_temp.check(public.schema_status() ->> 'min_app' = '0.23.0', 'el servidor dice la versión mínima de la app');
 reset role;
 -- Si falta una del medio, se detecta (se deshace al final del bloque).
 begin;

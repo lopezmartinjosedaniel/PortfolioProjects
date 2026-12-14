@@ -77,3 +77,30 @@ export function urgencyOn(
     : diffDays(lastDone, today);
   return Math.max(0, days / frequencyDays);
 }
+
+/**
+ * Tarea encadenada (espec. HU4.3): toca `afterDays` días después de hacer otra (la «previa»),
+ * una vez por cada vez que se hace la previa. Por ejemplo, «Recoger el tendedero» 2 días
+ * después de «Poner lavadora de color».
+ * - Activa: la previa se hizo después de la última vez de esta → toca previa + afterDays.
+ * - En espera: si no, se prevé para cuando toque la previa (o desde hoy) + afterDays, pero no
+ *   aparece en Hoy ni avisa hasta que se haga la previa.
+ */
+export function chainedDue(input: {
+  afterDays: number;
+  previousLastDone: ISODate | null;
+  previousDue: ISODate | null;
+  lastDone: ISODate | null;
+  today: ISODate;
+}): { due: ISODate; waiting: boolean } {
+  const { afterDays, previousLastDone, previousDue, lastDone, today } = input;
+  const delay = Math.max(0, afterDays);
+  if (previousLastDone && (!lastDone || lastDone < previousLastDone)) {
+    return { due: addDays(previousLastDone, delay), waiting: false };
+  }
+  const from = previousDue && previousDue > today ? previousDue : today;
+  // En espera no toca hoy: como pronto, mañana (si la anterior se hace hoy, ya se recalcula).
+  const due = addDays(from, delay);
+  const tomorrow = addDays(today, 1);
+  return { due: due < tomorrow ? tomorrow : due, waiting: true };
+}
