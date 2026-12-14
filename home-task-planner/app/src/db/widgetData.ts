@@ -32,7 +32,7 @@ export type WidgetData =
       kind: 'ready';
       /** Pendientes mías (y conjuntas o sin nadie), las vencidas primero. */
       pending: WidgetItem[];
-      /** Hechas hoy (solo las de hoy: las de ayer ya no salen). */
+      /** Hechas hoy: no salen como filas, solo se cuentan cuando no queda nada. */
       done: WidgetItem[];
       vacation: boolean;
     };

@@ -7,6 +7,7 @@ import { calendarIcon, cartIcon, stopwatchIcon } from './icons';
 
 export const WIDGET_NAME = 'Hoy';
 export const ACTION_DONE = 'DONE';
+/** Lo usaban versiones anteriores para deshacer desde el widget; se sigue atendiendo. */
 export const ACTION_UNDO = 'UNDO';
 
 /** Enlace que abre la app para hacer algo con una tarea (ver `app/widget.tsx`). */
@@ -47,7 +48,6 @@ function ActionButton({ svg, uri, label }: { svg: string; uri: string; label: st
 }
 
 function Row({ item }: { item: WidgetItem }) {
-  const done = item.status === 'done';
   return (
     <FlexWidget
       style={{
@@ -60,15 +60,9 @@ function Row({ item }: { item: WidgetItem }) {
     >
       <FlexWidget
         // Una compra se marca en la app, que pide antes lo que costó.
-        clickAction={done ? ACTION_UNDO : item.purchase ? 'OPEN_URI' : ACTION_DONE}
-        clickActionData={
-          done
-            ? { completionId: item.completionId ?? '' }
-            : item.purchase
-              ? { uri: widgetLink('cost', item.id) }
-              : { taskId: item.id }
-        }
-        accessibilityLabel={done ? `Deshacer «${item.title}»` : `Marcar «${item.title}» como hecha`}
+        clickAction={item.purchase ? 'OPEN_URI' : ACTION_DONE}
+        clickActionData={item.purchase ? { uri: widgetLink('cost', item.id) } : { taskId: item.id }}
+        accessibilityLabel={`Marcar «${item.title}» como hecha`}
         style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}
       >
         <FlexWidget
@@ -85,14 +79,10 @@ function Row({ item }: { item: WidgetItem }) {
           text={item.title}
           maxLines={1}
           truncate="END"
-          style={{
-            fontSize: 15,
-            fontWeight: '600',
-            color: done ? colors.textSecondary : colors.ink,
-          }}
+          style={{ fontSize: 15, fontWeight: '600', color: colors.ink }}
         />
         <TextWidget
-          text={`${item.roomName} · ${done ? 'hecha hoy' : lateText(item.overdueDays)}`}
+          text={`${item.roomName} · ${lateText(item.overdueDays)}`}
           maxLines={1}
           truncate="END"
           style={{
@@ -101,27 +91,23 @@ function Row({ item }: { item: WidgetItem }) {
           }}
         />
       </FlexWidget>
-      {!done && item.shopping && (
+      {item.shopping && (
         <ActionButton
           svg={cartIcon(colors.ink)}
           uri={widgetLink('bring', item.id)}
           label="Abrir la lista de la compra"
         />
       )}
-      {!done && (
-        <ActionButton
-          svg={stopwatchIcon(colors.ink)}
-          uri={widgetLink('timer', item.id)}
-          label={`Cronometrar ${item.title}`}
-        />
-      )}
-      {!done && (
-        <ActionButton
-          svg={calendarIcon(colors.ink)}
-          uri={widgetLink('postpone', item.id)}
-          label={`Aplazar ${item.title}`}
-        />
-      )}
+      <ActionButton
+        svg={stopwatchIcon(colors.ink)}
+        uri={widgetLink('timer', item.id)}
+        label={`Cronometrar ${item.title}`}
+      />
+      <ActionButton
+        svg={calendarIcon(colors.ink)}
+        uri={widgetLink('postpone', item.id)}
+        label={`Aplazar ${item.title}`}
+      />
     </FlexWidget>
   );
 }
@@ -151,16 +137,16 @@ function Message({ title, body }: { title: string; body: string }) {
 }
 
 /**
- * Widget de la pantalla de inicio (espec. HU5.1): lo pendiente hoy y lo hecho hoy, con las
- * mismas acciones que una fila de Hoy (hecha, temporizador, Bring! y aplazar).
+ * Widget de la pantalla de inicio (espec. HU5.1): solo lo vencido y lo pendiente de hoy, con
+ * las mismas acciones que una fila de Hoy (hecha, temporizador, Bring! y aplazar). Lo hecho
+ * deja de salir; cuando no queda nada, dice cuántas se han hecho hoy.
  */
 export function TodayWidget({ data }: { data: WidgetData }) {
   const header =
     data.kind === 'ready' && data.pending.length > 0
       ? `${data.pending.length} ${data.pending.length === 1 ? 'pendiente' : 'pendientes'}`
-      : data.kind === 'ready' && data.done.length > 0
-        ? 'Todo al día'
-        : '';
+      : '';
+  const doneCount = data.kind === 'ready' ? data.done.length : 0;
   return (
     <FlexWidget
       accessibilityLabel="Hogarín, tareas de hoy"
@@ -193,14 +179,20 @@ export function TodayWidget({ data }: { data: WidgetData }) {
       </FlexWidget>
       {data.kind === 'no-home' ? (
         <Message title="Sin hogar" body="Abre Hogarín para prepararlo." />
-      ) : data.pending.length === 0 && (data.vacation || data.done.length === 0) ? (
+      ) : data.pending.length === 0 ? (
         <Message
           title={data.vacation ? 'De vacaciones' : 'Todo al día'}
-          body={data.vacation ? 'Las tareas esperan a que volváis.' : 'Nada pendiente para hoy.'}
+          body={
+            data.vacation
+              ? 'Las tareas esperan a que volváis.'
+              : doneCount > 0
+                ? `Hoy ${doneCount === 1 ? 'se ha hecho 1 tarea' : `se han hecho ${doneCount} tareas`}.`
+                : 'Nada pendiente para hoy.'
+          }
         />
       ) : (
         <ListWidget style={{ width: 'match_parent', height: 'match_parent' }}>
-          {[...data.pending, ...data.done].map((item) => (
+          {data.pending.map((item) => (
             <Row key={item.id} item={item} />
           ))}
         </ListWidget>

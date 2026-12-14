@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.28.1",
+    "cambios": [
+      "El widget solo muestra lo vencido y lo pendiente: al marcar una tarea como hecha, desaparece. Si no queda nada, dice cuántas se han hecho hoy."
+    ]
+  },
+  {
     "version": "0.28.0",
     "cambios": [
       "Pasos en las tareas: en el formulario, «Pasos (opcional)». Por ejemplo, «Limpiar el baño»: espejo, lavabo, váter y suelo.",

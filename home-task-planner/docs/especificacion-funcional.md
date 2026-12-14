@@ -143,7 +143,7 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - **Aplazar**: +1 día, +3 días o fecha concreta; no suma carga ni penaliza. Las vencidas muestran «hace N días».
 - **Ordenar** las pendientes por **estado** (vencidas y para hoy, por defecto), **habitación** (un grupo por habitación, en el orden de Habitaciones), **tiempo** o **esfuerzo** (de menos a más). Dentro de cada orden desempata la urgencia. Es un ajuste de cada móvil.
 - Las secciones (vencidas, para hoy, habitaciones, las de la otra persona y hechas hoy) se **pliegan** tocando su título; el título y el recuento se ven siempre y el móvil recuerda cuáles están plegadas.
-- **Widget «Hoy»** en la pantalla de inicio: lo pendiente y lo hecho hoy (solo de hoy). Un punto de color indica el estado: rojo vencida, ámbar pendiente, verde hecha; tocarlo marca la tarea como hecha (o la deshace). Cada pendiente tiene los mismos botones que en Hoy: carrito (Bring!, en las de compra), temporizador y aplazar, que abren la app en esa acción.
+- **Widget «Hoy»** en la pantalla de inicio: solo lo vencido y lo pendiente de hoy (0.28.1). Un punto de color indica el estado: rojo vencida, ámbar pendiente; tocarlo marca la tarea como hecha y desaparece del widget (se deshace desde la app). Sin nada pendiente dice «Todo al día» y cuántas se han hecho hoy. Cada pendiente tiene los mismos botones que en Hoy: carrito (Bring!, en las de compra), temporizador y aplazar, que abren la app en esa acción.
 
 ### M6 · Reparto y tareas conjuntas
 

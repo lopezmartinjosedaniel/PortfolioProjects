@@ -32,11 +32,27 @@ describe('widget Hoy', () => {
     expect(t).toContain(widgetLink('bring', 'c'));
   });
 
-  it('las hechas hoy se pueden deshacer y no llevan botones', () => {
-    const t = tree([], [item({ status: 'done', completionId: 'c1' })]);
-    expect(t).toContain('"completionId":"c1"');
-    expect(t).toContain('hecha hoy');
-    expect(t).not.toContain(widgetLink('timer', 't1'));
+  it('solo muestra lo vencido y lo pendiente, no lo hecho', () => {
+    const t = tree(
+      [item({ id: 'v', title: 'Vencida', status: 'overdue', overdueDays: 2 }), item({})],
+      [item({ id: 'h', title: 'Ya hecha', status: 'done', completionId: 'c1' })],
+    );
+    expect(t).toContain('vencida hace 2 días');
+    expect(t).toContain('Limpiar la nevera');
+    expect(t).not.toContain('Ya hecha');
+    expect(t).not.toContain('"completionId":"c1"');
+    expect(t).toContain('2 pendientes');
+  });
+
+  it('sin pendientes dice cuántas se han hecho hoy', () => {
+    const t = tree(
+      [],
+      [item({ status: 'done', completionId: 'c1' }), item({ id: 'b', status: 'done' })],
+    );
+    expect(t).toContain('Todo al día');
+    expect(t).toContain('Hoy se han hecho 2 tareas.');
+    expect(t).not.toContain('Limpiar la nevera');
+    expect(tree([])).toContain('Nada pendiente para hoy.');
   });
 
   it('«Hecha» en una compra abre la app para apuntar el coste', () => {
