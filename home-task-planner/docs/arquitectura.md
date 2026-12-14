@@ -144,6 +144,12 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `completedBy` decide a quién cuenta una tarea marcada en este móvil: a la persona sin móvil si le tocaba y quien marca es admin. `requestTarget` no la elige.
 - La invitación de «Nuevo móvil» (`create_invite(hogar, persona)`) le pone usuario al aceptarla: deja de ser «sin móvil» sin perder nada.
 
+### Tareas en días concretos (HU4.5, 0.25.0)
+
+- `tasks.recurrence` (texto): `w:1,4` (días de la semana, 0 = lunes), `mw:1:5` (1.º–4.º o último, `-1`, día de la semana de cada mes) o `md:15` (día del mes; si no existe, el último). `domain/recurrence.ts` lo lee, calcula si un día toca y la siguiente vez. Null en las «cada N días»; las puntuales y encadenadas no lo usan.
+- `recurrenceDue` sustituye a `dueDate` con la misma prioridad (fijada → aplazada → patrón): nunca hecha, el primer día del patrón desde que se creó; hecha, el siguiente día del patrón (`nextAfterDone`: si se hizo un día que no toca y la siguiente vez está más cerca, a 2 días como mucho, se adelantó y cuenta esa). Los días de vacaciones del hogar se saltan. La urgencia es `1 + (hoy − fecha) / frecuencia aproximada`.
+- `frequency_days` guarda la frecuencia aproximada (7 / nº de días a la semana; 30 al mes) para la carga, el reparto, las estadísticas y las versiones anteriores; `updateTask` la recalcula aunque el formulario mande otra (igual que la de las encadenadas, que copia la de la anterior). La previsión (`forecastTasks`) sigue el patrón en vez de sumar la frecuencia. El servidor pide la 0.25.0 (`min_app`).
+
 ### Gastos de la compra (HU6.8, 0.24.0)
 
 - `completions.cost_cents` (céntimos, entero) y `completions.paid_by` (persona): se guardan al completar una tarea de compra (`isShoppingTask`). No hay tabla nueva: se sincronizan con el registro y deshacerlo (borrado lógico) quita el gasto. Las versiones anteriores no envían estas columnas y el servidor solo actualiza las que llegan, así que no las borran; no hace falta subir `min_app`.

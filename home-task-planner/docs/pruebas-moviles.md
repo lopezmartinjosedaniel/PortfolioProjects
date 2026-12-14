@@ -133,6 +133,9 @@ Cómo usarla:
 - [ ] **5.19** Marca «Hacer la compra» como hecha en Hoy: escribe 42,50 y elige quién pagó. Repite desde el otro móvil con otro importe. Luego, Hogar › «Gastos de la compra».
   - **Debe pasar:** no se marca hasta guardar el coste (cancelar la deja pendiente); el aviso dice «· 42,50 €». En Gastos salen las dos compras, el total, lo que pagó cada uno y el saldo (uno en positivo y el otro en negativo por la misma cantidad), con «X paga … a Y». Tocar una compra deja corregirla. Desde el widget, «Hecha» en la compra abre Hoy pidiendo el coste.
 
+- [ ] **5.20** Crea «Sacar la basura» con Frecuencia › «Días concretos» › martes y viernes, y «Reciclaje» › «Un día de la semana al mes» › 1.º sábado.
+  - **Debe pasar:** el formulario dice cuándo toca la próxima; en la lista sale «Los martes y viernes»; en el calendario solo aparece esos días y el primer sábado. Hecha el martes, vuelve el viernes. En el otro móvil (0.25.0) se ve igual tras sincronizar.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

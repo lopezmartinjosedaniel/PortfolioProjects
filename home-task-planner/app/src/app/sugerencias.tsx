@@ -71,7 +71,8 @@ export default function Sugerencias() {
 
   const routine = profile && !profile.deletedAt ? profile : null;
   const freq = frequencySuggestions(
-    views.filter((v) => !v.oneOff),
+    // Las de días concretos o encadenadas no van por frecuencia.
+    views.filter((v) => !v.oneOff && !v.recurrence && !v.afterTaskId),
     strictness,
   );
   const reminder = routine ? suggestReminderTime(routine) : null;

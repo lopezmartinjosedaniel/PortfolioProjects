@@ -104,11 +104,12 @@ export default function EditarTarea() {
         date: row.oneOff ? row.pinnedDate : null,
         afterTaskId: view?.afterTaskId ?? null,
         afterDays: view?.afterTaskId ? view.afterDays : 1,
+        recurrence: row.recurrence ?? null,
       }}
       rooms={rooms}
       chainOptions={chainOptionsFor(views, row.id)}
       submitLabel="Guardar cambios"
-      onSubmit={({ date, afterTaskId, afterDays, ...rest }) => {
+      onSubmit={({ date, afterTaskId, afterDays, recurrence, ...rest }) => {
         // La fecha solo se toca si cambia (cambiarla quita el aplazamiento).
         const changed = rest.oneOff && date !== (row.oneOff ? row.pinnedDate : null);
         // La cadena, igual: solo si cambia la tarea anterior o la espera.
@@ -119,7 +120,13 @@ export default function EditarTarea() {
         updateTask(
           db,
           row.id,
-          { ...rest, ...(changed ? { date } : {}), ...(chainChanged ? { after } : {}) },
+          {
+            ...rest,
+            ...(changed ? { date } : {}),
+            ...(chainChanged ? { after } : {}),
+            // Los días concretos, solo si cambian (cambiarlos quita el aplazamiento).
+            ...(recurrence !== (row.recurrence ?? null) ? { recurrence } : {}),
+          },
           new Date(),
         );
         router.back();

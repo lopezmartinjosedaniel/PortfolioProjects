@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.25.0",
+    "cambios": [
+      "Tareas en días concretos: en Frecuencia, «Días concretos». Por ejemplo, la basura los martes y viernes, el reciclaje el primer sábado de cada mes o algo el día 1 de cada mes.",
+      "El calendario y el reparto de la semana las prevén solo esos días.",
+      "Hace falta actualizar Hogarín en todos los móviles del hogar a esta versión para seguir sincronizando."
+    ]
+  },
+  {
     "version": "0.24.0",
     "cambios": [
       "Coste de la compra: al marcar como hecha una tarea de compra se pide cuánto costó y quién pagó.",

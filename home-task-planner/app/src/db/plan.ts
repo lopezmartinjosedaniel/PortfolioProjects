@@ -55,6 +55,7 @@ export function weekPlanData(db: Db, today: ISODate): WeekPlanData {
       pinnedDate: v.pinnedDate,
       pinnedMinutes: v.pinnedMinutes,
       oneOff: v.oneOff,
+      recurrence: v.recurrence,
     })),
     today,
     to,

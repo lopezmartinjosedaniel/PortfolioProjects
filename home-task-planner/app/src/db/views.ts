@@ -1,5 +1,5 @@
 import type { Absence } from '@/domain/absences';
-import type { ISODate } from '@/domain/dates';
+import { diffDays, type ISODate } from '@/domain/dates';
 import {
   chainedDue,
   dueDate,
@@ -8,6 +8,12 @@ import {
   urgencyOn,
   type DueStatus,
 } from '@/domain/schedule';
+import {
+  approxFrequency,
+  formatRecurrence,
+  parseRecurrence,
+  recurrenceDue,
+} from '@/domain/recurrence';
 import type { HistoryRecord } from '@/domain/stats';
 import { maskIncludes } from '@/domain/time';
 import { roomCleanliness } from '@/domain/urgency';
@@ -55,6 +61,8 @@ export type TaskView = {
   afterTitle: string | null;
   /** Encadenada que espera a que se haga la anterior: no toca hasta entonces. */
   waiting: boolean;
+  /** Días concretos (HU4.5): patrón de domain/recurrence.ts; null = cada N días. */
+  recurrence: string | null;
 };
 
 type Input = {
@@ -108,8 +116,21 @@ export function buildTaskViews({
     chained.set(t.id, result);
     return result;
   };
-  const plainDue = (t: TaskRow): ISODate =>
-    t.oneOff === true && !t.pinnedDate
+  const plainDue = (t: TaskRow): ISODate => {
+    const pattern = t.oneOff === true ? null : parseRecurrence(t.recurrence);
+    if (pattern) {
+      return recurrenceDue(
+        pattern,
+        {
+          lastDone: last.get(t.id) ?? null,
+          pinnedDate: t.pinnedDate,
+          postponedUntil: t.postponedUntil,
+        },
+        t.startDate,
+        vacations,
+      );
+    }
+    return t.oneOff === true && !t.pinnedDate
       ? [today, t.postponedUntil ?? today].sort()[1]
       : dueDate(
           {
@@ -121,6 +142,7 @@ export function buildTaskViews({
           t.startDate,
           vacations,
         );
+  };
   return (
     tasks
       .filter((t) => roomNames.has(t.roomId))
@@ -137,6 +159,7 @@ export function buildTaskViews({
           : plainDue(t);
         // Fijarla a mano en el calendario la saca de la espera.
         const waiting = chain?.waiting === true && !t.pinnedDate;
+        const pattern = chain || oneOff ? null : parseRecurrence(t.recurrence);
         return {
           id: t.id,
           title: t.title,
@@ -152,11 +175,13 @@ export function buildTaskViews({
           overdueDays: waiting ? 0 : overdueDays(due, today),
           urgency: waiting
             ? 0
-            : oneOff || chain
-              ? due <= today
-                ? 1
-                : 0
-              : urgencyOn(lastDoneOn, t.frequencyDays, today, vacations),
+            : pattern
+              ? Math.max(0, 1 + diffDays(due, today) / approxFrequency(pattern))
+              : oneOff || chain
+                ? due <= today
+                  ? 1
+                  : 0
+                : urgencyOn(lastDoneOn, t.frequencyDays, today, vacations),
           postponedUntil: t.postponedUntil,
           doneTodayId: done.get(t.id) ?? null,
           mode: t.mode as TaskView['mode'],
@@ -171,6 +196,7 @@ export function buildTaskViews({
           afterDays: chain ? (t.afterDays ?? 0) : 0,
           afterTitle: chain ? chain.previous.title : null,
           waiting,
+          recurrence: pattern ? formatRecurrence(pattern) : null,
         };
       })
   );

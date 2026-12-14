@@ -36,6 +36,7 @@ export default function NuevaTarea() {
         date: null,
         afterTaskId: null,
         afterDays: 1,
+        recurrence: null,
       }}
       rooms={rooms}
       chainOptions={chainOptionsFor(views, null)}

@@ -219,6 +219,12 @@ select pg_temp.check((select (r -> 'row' ->> 'after_days')::int = 2 and r -> 'ro
   from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
   where r ->> 'table' = 'tasks' and r -> 'row' ->> 'id' = 't-tender'), 'las tareas encadenadas se sincronizan');
 
+-- Tareas en días concretos: el patrón se sincroniza.
+select public.sync_push('[{"table":"tasks","row":{"id":"t-basura","household_id":"h1","room_id":"r1","title":"Sacar la basura","frequency_days":4,"intensity":1,"mode":"rotating","fixed_member_id":null,"est_minutes":5,"start_date":"2026-12-08","postponed_until":null,"pinned_date":null,"assigned_member_id":"m-ana","open_to_all":0,"one_off":0,"recurrence":"w:1,4","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T00:00:00.000Z","deleted_at":null}}]');
+select pg_temp.check((select r -> 'row' ->> 'recurrence' = 'w:1,4'
+  from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
+  where r ->> 'table' = 'tasks' and r -> 'row' ->> 'id' = 't-basura'), 'las tareas en días concretos se sincronizan');
+
 -- Gastos de la compra: el importe y quién pagó se sincronizan; una versión anterior que no
 -- los envía (p. ej. al deshacer) no los borra.
 select public.sync_push('[{"table":"completions","row":{"id":"c-compra","household_id":"h1","task_id":"t1","done_on":"2026-12-08","completed_at":"2026-12-08T11:00:00.000Z","minutes":30,"timed":0,"is_joint":0,"cost_cents":4250,"paid_by":"m-ana","created_at":"2026-12-08T11:00:00.000Z","updated_at":"2026-12-08T11:00:00.000Z"}}]');
@@ -354,7 +360,7 @@ end $$;
 -- Estado del servidor: con todas las migraciones no falta ninguna.
 select pg_temp.as_user(:ana);
 select pg_temp.check(public.schema_status() -> 'missing' = '[]'::jsonb, 'el servidor tiene todas las migraciones');
-select pg_temp.check(public.schema_status() ->> 'min_app' = '0.23.0', 'el servidor dice la versión mínima de la app');
+select pg_temp.check(public.schema_status() ->> 'min_app' = '0.25.0', 'el servidor dice la versión mínima de la app');
 reset role;
 -- Si falta una del medio, se detecta (se deshace al final del bloque).
 begin;

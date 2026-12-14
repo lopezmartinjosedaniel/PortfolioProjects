@@ -37,6 +37,7 @@ export function toForecastTask(v: TaskView): ForecastTask {
     pinnedDate: v.pinnedDate,
     pinnedMinutes: v.pinnedMinutes,
     oneOff: v.oneOff,
+    recurrence: v.recurrence,
   };
 }
 

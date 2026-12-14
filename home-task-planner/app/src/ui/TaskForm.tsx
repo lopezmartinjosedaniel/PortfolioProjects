@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { addDays, formatRelativeDay, type ISODate } from '@/domain/dates';
+import { formatRecurrence, parseRecurrence, type Recurrence } from '@/domain/recurrence';
 import { defaultMinutes, frequencyLabel } from '@/domain/schedule';
 import type { Intensity } from '@/domain/templates';
 import { useToday } from '@/lib/useToday';
 
 import { Button, Footer, Chip, FieldLabel, TextField } from './components';
 import { pickDate } from './pickDate';
+import { RecurrencePicker } from './RecurrencePicker';
 import { colors, spacing } from './theme';
 
 export type TaskFormValues = {
@@ -24,6 +26,8 @@ export type TaskFormValues = {
   /** Encadenada: toca `afterDays` días después de hacer esta otra tarea. */
   afterTaskId: string | null;
   afterDays: number;
+  /** Días concretos (HU4.5): patrón de domain/recurrence.ts; null = cada N días. */
+  recurrence: string | null;
 };
 
 /** Una tarea que puede ir antes (sin ciclos: no incluye esta ni las que van detrás de ella). */
@@ -79,6 +83,14 @@ export function TaskForm({
   const [oneOff, setOneOff] = useState(initial.oneOff);
   const [date, setDate] = useState<ISODate | null>(initial.date);
   const [chained, setChained] = useState(initial.afterTaskId !== null);
+  const initialPattern = parseRecurrence(initial.recurrence);
+  const [byDays, setByDays] = useState(initialPattern !== null);
+  const [pattern, setPattern] = useState<Recurrence>(
+    initialPattern ?? { kind: 'weekdays', days: [] },
+  );
+  const [dayText, setDayText] = useState(
+    initialPattern?.kind === 'monthDay' ? String(initialPattern.day) : '1',
+  );
   const [afterTaskId, setAfterTaskId] = useState<string | null>(initial.afterTaskId);
   const [afterCustom, setAfterCustom] = useState(!AFTER_PRESETS.includes(initial.afterDays));
   const [afterDays, setAfterDays] = useState(initial.afterDays);
@@ -92,10 +104,12 @@ export function TaskForm({
     .filter((o) => o.id !== afterTaskId)
     .filter((o) => !query || `${o.title} ${o.roomName}`.toLowerCase().includes(query))
     .slice(0, 12);
-  const choose = (next: 'oneOff' | 'periodic' | 'after') => {
+  const choose = (next: 'oneOff' | 'periodic' | 'after' | 'days') => {
     setOneOff(next === 'oneOff');
     setChained(next === 'after');
+    setByDays(next === 'days');
   };
+  const patternValid = pattern.kind !== 'weekdays' || pattern.days.length > 0;
 
   const days = custom ? parseInt(customText, 10) : frequencyDays;
   const valid =
@@ -104,7 +118,9 @@ export function TaskForm({
     (oneOff ||
       (chained
         ? previous !== null && Number.isInteger(wait) && wait >= 0 && wait <= 60
-        : Number.isInteger(days) && days >= 1 && days <= 365));
+        : byDays
+          ? patternValid
+          : Number.isInteger(days) && days >= 1 && days <= 365));
 
   return (
     <View style={{ flex: 1 }}>
@@ -152,7 +168,7 @@ export function TaskForm({
               <Chip
                 key={d}
                 label={frequencyLabel(d)}
-                selected={!oneOff && !chained && !custom && frequencyDays === d}
+                selected={!oneOff && !chained && !byDays && !custom && frequencyDays === d}
                 onPress={() => {
                   choose('periodic');
                   setCustom(false);
@@ -162,12 +178,13 @@ export function TaskForm({
             ))}
             <Chip
               label="Otra…"
-              selected={!oneOff && !chained && custom}
+              selected={!oneOff && !chained && !byDays && custom}
               onPress={() => {
                 choose('periodic');
                 setCustom(true);
               }}
             />
+            <Chip label="Días concretos" selected={byDays} onPress={() => choose('days')} />
             {chainOptions.length > 0 && (
               <Chip
                 label="Después de otra tarea"
@@ -255,7 +272,16 @@ export function TaskForm({
               </Text>
             </View>
           )}
-          {!oneOff && !chained && custom && (
+          {byDays && (
+            <RecurrencePicker
+              value={pattern}
+              onChange={setPattern}
+              dayText={dayText}
+              onDayText={setDayText}
+              today={today}
+            />
+          )}
+          {!oneOff && !chained && !byDays && custom && (
             <TextField
               label="Cada cuántos días"
               value={customText}
@@ -292,12 +318,13 @@ export function TaskForm({
               title,
               roomId,
               roomIds,
-              frequencyDays: oneOff || chained ? 1 : days,
+              frequencyDays: oneOff || chained || byDays ? 1 : days,
               intensity,
               oneOff,
               date: oneOff ? date : null,
               afterTaskId: !oneOff && chained ? afterTaskId : null,
               afterDays: !oneOff && chained ? wait : 0,
+              recurrence: byDays && patternValid ? formatRecurrence(pattern) : null,
             })
           }
         />

@@ -31,10 +31,16 @@ const task: TaskView = {
   afterDays: 0,
   afterTitle: null,
   waiting: false,
+  recurrence: null,
   oneOff: false,
 };
 
 describe('TaskRow', () => {
+  it('las de días concretos muestran el patrón en vez de la frecuencia', () => {
+    const meta = taskMeta({ ...task, status: 'upcoming', overdueDays: 0, recurrence: 'w:1,4' });
+    expect(meta).toContain('Los martes y viernes');
+  });
+
   it('muestra el retraso de una vencida', () => {
     expect(taskMeta(task)).toBe('Vencida hace 2 días · Baño');
     expect(taskMeta({ ...task, overdueDays: 1 })).toBe('Vencida ayer · Baño');

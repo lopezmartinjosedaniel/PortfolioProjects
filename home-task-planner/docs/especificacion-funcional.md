@@ -120,6 +120,13 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Se pueden encadenar varias (lavadora → tendedero → doblar). No se permiten ciclos, ni ir detrás de una tarea de «Una vez».
 - Si se borra la anterior, la encadenada queda suelta y sigue con la frecuencia de la que dependía. Planificarla a mano en el calendario la saca de la espera.
 
+**HU4.5** Como hogar, queremos tareas que tocan días concretos y no «cada N días» (0.25.0): la basura los martes y viernes, el reciclaje el primer sábado de cada mes, pagar algo el día 1.
+
+- En Frecuencia, «Días concretos»: **días de la semana** (uno o varios, con atajos «Lun–Vie» y «Fin de semana»), **un día de la semana al mes** (1.º, 2.º, 3.º, 4.º o último lunes…domingo) o **un día del mes** (1–31; los meses más cortos, su último día). El formulario dice cuándo toca la próxima.
+- Toca esos días y, si no se hace, queda vencida hasta hacerla. Al hacerla, la siguiente es el próximo día del patrón. Hecha un día que no toca, cuenta para la vez más cercana: «martes y viernes» hecha el lunes (adelantada) vuelve el viernes; hecha el miércoles (tarde), también el viernes.
+- Se reparte, avisa, se aplaza, se planifica y sale en el calendario y en el reparto de la semana como las demás, solo los días que tocan. Los días de vacaciones del hogar se saltan.
+- En la lista se ve el patrón («Los martes y viernes») en vez de la frecuencia. No entra en las sugerencias de frecuencia.
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

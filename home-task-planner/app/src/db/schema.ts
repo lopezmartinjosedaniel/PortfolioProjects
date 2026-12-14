@@ -71,6 +71,8 @@ export const tasks = sqliteTable('tasks', {
   /** Encadenada (espec. HU4.3): toca `afterDays` días después de hacer esta otra tarea. */
   afterTaskId: text('after_task_id'),
   afterDays: integer('after_days'),
+  /** Días concretos (HU4.5): patrón de domain/recurrence.ts; null = cada N días. */
+  recurrence: text('recurrence'),
   /** A quién le toca la próxima vez (tareas rotativas o fijas). */
   assignedMemberId: text('assigned_member_id'),
   ...syncColumns,

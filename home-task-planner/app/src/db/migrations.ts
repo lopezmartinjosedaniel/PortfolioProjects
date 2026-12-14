@@ -114,6 +114,8 @@ export const MIGRATIONS: string[][] = [
     `ALTER TABLE completions ADD COLUMN cost_cents INTEGER`,
     `ALTER TABLE completions ADD COLUMN paid_by TEXT`,
   ],
+  // 13 · Tareas en días concretos: patrón («los martes y viernes», ver domain/recurrence.ts).
+  [`ALTER TABLE tasks ADD COLUMN recurrence TEXT`],
 ];
 
 export type SqlRunner = {

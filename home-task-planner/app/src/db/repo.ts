@@ -2,6 +2,7 @@ import { and, desc, eq, isNull, max } from 'drizzle-orm';
 
 import { canChain, validAfterDays } from '@/domain/chains';
 import { MAX_COST_CENTS } from '@/domain/expenses';
+import { approxFrequency, formatRecurrence, parseRecurrence } from '@/domain/recurrence';
 import { defaultMinutes } from '@/domain/schedule';
 import { estimateMinutes } from '@/domain/timer';
 import { roomTemplate, type Intensity, type RoomType } from '@/domain/templates';
@@ -164,7 +165,16 @@ export type TaskInput = {
   date?: ISODate | null;
   /** Encadenada: toca `days` días después de hacer `taskId`. */
   after?: { taskId: string; days: number } | null;
+  /** Días concretos (HU4.5): patrón de domain/recurrence.ts («w:1,4»); null = cada N días. */
+  recurrence?: string | null;
 };
+
+/** Patrón válido y normalizado, o error. */
+function checkRecurrence(text: string): { recurrence: string; frequencyDays: number } {
+  const pattern = parseRecurrence(text);
+  if (!pattern) throw new RangeError('Elige al menos un día');
+  return { recurrence: formatRecurrence(pattern), frequencyDays: approxFrequency(pattern) };
+}
 
 /** Comprueba la tarea anterior de una encadenada y devuelve su frecuencia (para la previsión). */
 function checkChain(
@@ -188,6 +198,8 @@ function insertTask(db: Db, input: TaskInput): string {
   const id = newId();
   const after = input.oneOff ? null : (input.after ?? null);
   const chainFrequency = after ? checkChain(db, null, after) : null;
+  const pattern =
+    input.oneOff || after || !input.recurrence ? null : checkRecurrence(input.recurrence);
   db.insert(tasks)
     .values({
       id,
@@ -195,7 +207,10 @@ function insertTask(db: Db, input: TaskInput): string {
       roomId: input.roomId,
       title: input.title.trim(),
       // Las puntuales guardan 1 para que las versiones anteriores no fallen.
-      frequencyDays: input.oneOff ? 1 : (chainFrequency ?? input.frequencyDays),
+      frequencyDays: input.oneOff
+        ? 1
+        : (chainFrequency ?? pattern?.frequencyDays ?? input.frequencyDays),
+      recurrence: pattern?.recurrence ?? null,
       intensity: input.intensity,
       estMinutes: defaultMinutes(input.intensity),
       startDate: input.today,
@@ -211,7 +226,7 @@ function insertTask(db: Db, input: TaskInput): string {
 
 export function createTask(db: Db, input: TaskInput): string {
   if (!input.title.trim()) throw new Error('La tarea necesita un nombre');
-  if (!input.oneOff && !input.after && input.frequencyDays < 1) {
+  if (!input.oneOff && !input.after && !input.recurrence && input.frequencyDays < 1) {
     throw new RangeError('La frecuencia mínima es 1 día');
   }
   if (input.oneOff && input.date && input.date < input.today) {
@@ -241,7 +256,10 @@ export function createTaskInRooms(
 }
 
 export type TaskPatch = Partial<
-  Pick<TaskInput, 'roomId' | 'title' | 'frequencyDays' | 'intensity' | 'oneOff' | 'date' | 'after'>
+  Pick<
+    TaskInput,
+    'roomId' | 'title' | 'frequencyDays' | 'intensity' | 'oneOff' | 'date' | 'after' | 'recurrence'
+  >
 >;
 
 export function updateTask(db: Db, taskId: string, patch: TaskPatch, now: Date) {
@@ -262,6 +280,7 @@ export function updateTask(db: Db, taskId: string, patch: TaskPatch, now: Date) 
       values.frequencyDays = 1;
       values.afterTaskId = null;
       values.afterDays = null;
+      values.recurrence = null;
     }
   }
   // Encadenarla (o soltarla, con null). Una encadenada repite al ritmo de la anterior.
@@ -271,6 +290,7 @@ export function updateTask(db: Db, taskId: string, patch: TaskPatch, now: Date) 
       values.afterTaskId = patch.after.taskId;
       values.afterDays = patch.after.days;
       values.postponedUntil = null;
+      values.recurrence = null;
     } else {
       values.afterTaskId = null;
       values.afterDays = null;
@@ -281,6 +301,33 @@ export function updateTask(db: Db, taskId: string, patch: TaskPatch, now: Date) 
     values.pinnedDate = patch.date;
     values.postponedUntil = null;
     if (patch.date === null) values.pinnedMinutes = null;
+  }
+  // Días concretos (o volver a «cada N días», con null). Cambiarlos quita el aplazamiento.
+  if (patch.recurrence !== undefined && !patch.oneOff && !patch.after) {
+    if (patch.recurrence) {
+      const pattern = checkRecurrence(patch.recurrence);
+      values.recurrence = pattern.recurrence;
+      values.frequencyDays = pattern.frequencyDays;
+      values.postponedUntil = null;
+    } else {
+      values.recurrence = null;
+    }
+  }
+  // Encadenadas y de días concretos no usan la frecuencia del formulario: la suya sale de la
+  // tarea anterior o del patrón (aunque no cambien).
+  const current = db.select().from(tasks).where(eq(tasks.id, taskId)).get();
+  const oneOff = (values.oneOff as boolean | undefined) ?? current?.oneOff === true;
+  const afterId =
+    'afterTaskId' in values
+      ? (values.afterTaskId as string | null)
+      : (current?.afterTaskId ?? null);
+  const recurrence =
+    'recurrence' in values ? (values.recurrence as string | null) : (current?.recurrence ?? null);
+  if (!oneOff && afterId && !('afterTaskId' in values)) {
+    const previous = db.select().from(tasks).where(eq(tasks.id, afterId)).get();
+    if (previous && !previous.deletedAt) values.frequencyDays = previous.frequencyDays;
+  } else if (!oneOff && !afterId && recurrence && !('recurrence' in values)) {
+    values.frequencyDays = checkRecurrence(recurrence).frequencyDays;
   }
   db.update(tasks).set(values).where(eq(tasks.id, taskId)).run();
   if (patch.intensity !== undefined) refreshEstimate(db, taskId);

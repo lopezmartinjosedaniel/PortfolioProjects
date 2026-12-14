@@ -1,5 +1,6 @@
-import { afterVacation, frozenDue, isAway, type Absence } from './absences';
-import type { ISODate } from './dates';
+import { afterVacation, frozenDue, isAway, onVacation, type Absence } from './absences';
+import { addDays, type ISODate } from './dates';
+import { nextOnOrAfter, parseRecurrence, type Recurrence } from './recurrence';
 import { maskIncludes, type DayMinutes, type DaysMask } from './time';
 
 export type ForecastTask = {
@@ -15,6 +16,8 @@ export type ForecastTask = {
   pinnedMinutes: DayMinutes | null;
   /** Puntual: solo aparece una vez. */
   oneOff?: boolean;
+  /** Días concretos (HU4.5): las siguientes veces siguen el patrón, no la frecuencia. */
+  recurrence?: string | null;
 };
 
 /** Quién la hará: una persona, las dos («Ambos») o aún no se sabe («Rotación»). */
@@ -77,6 +80,7 @@ export function forecastTasks(
     const overdue = t.due < today;
     let day = afterVacation(absences, overdue ? today : t.due);
     let first = true;
+    const pattern = t.oneOff ? null : parseRecurrence(t.recurrence);
     while (day <= to) {
       if (day >= start) {
         const pinned = first && t.pinnedDate === day;
@@ -92,7 +96,9 @@ export function forecastTasks(
         });
       }
       if (t.oneOff) break;
-      day = frozenDue(absences, day, Math.max(1, t.frequencyDays));
+      day = pattern
+        ? nextPatternDay(pattern, day, absences)
+        : frozenDue(absences, day, Math.max(1, t.frequencyDays));
       first = false;
     }
   }
@@ -102,6 +108,15 @@ export function forecastTasks(
       (a.timeMinutes ?? 24 * 60) - (b.timeMinutes ?? 24 * 60) ||
       Number(b.overdue) - Number(a.overdue),
   );
+}
+
+/** Siguiente día del patrón después de `day`, saltando las vacaciones del hogar. */
+function nextPatternDay(pattern: Recurrence, day: ISODate, absences: Absence[]): ISODate {
+  let next = nextOnOrAfter(pattern, addDays(day, 1));
+  for (let i = 0; i < 20 && onVacation(absences, next); i++) {
+    next = nextOnOrAfter(pattern, afterVacation(absences, next));
+  }
+  return next;
 }
 
 export type ForecastRoutine = {

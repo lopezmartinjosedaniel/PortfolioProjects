@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { TaskView } from '@/db/views';
 import { frequencyLabel } from '@/domain/schedule';
 import { formatTime } from '@/domain/time';
+import { parseRecurrence, recurrenceLabel } from '@/domain/recurrence';
 
 import { IconButton, ProgressBar, urgencyColor } from './components';
 import { MemberBadge, type Assignee } from './MemberBadge';
@@ -43,13 +44,16 @@ export function taskMeta(task: TaskView): string {
     task.pinnedDate === task.due && task.pinnedMinutes !== null
       ? ` · a las ${formatTime(task.pinnedMinutes)}`
       : '';
+  const pattern = parseRecurrence(task.recurrence);
   const how = task.afterTitle
     ? afterLabel(task.afterDays, task.afterTitle)
-    : task.oneOff
-      ? task.pinnedDate
-        ? 'una vez'
-        : 'una vez, sin fecha'
-      : frequencyLabel(task.frequencyDays);
+    : pattern
+      ? recurrenceLabel(pattern)
+      : task.oneOff
+        ? task.pinnedDate
+          ? 'una vez'
+          : 'una vez, sin fecha'
+        : frequencyLabel(task.frequencyDays);
   return `${task.roomName} · ${how} · ~${task.estMinutes} min${pinned}`;
 }
 
