@@ -34,20 +34,20 @@ experta y deben confirmarse con la checklist de `pruebas-moviles.md` y con 3–5
 
 1 = muy mejorable · 5 = excelente
 
-| Área                      | Nota | Resumen                                                                                     |
-| ------------------------- | :--: | ------------------------------------------------------------------------------------------- |
-| Primer uso                |  3   | Rápido de rellenar y con plantillas, pero hay 3 pantallas antes de ver Hoy.                 |
-| Hoy (uso diario)          |  4   | Ordenado, con deshacer y agrupación; filas densas y sin gestos.                             |
-| Widget y avisos           |  4   | Acciones directas, pocas distracciones (0.28.1).                                            |
-| Crear y editar tareas     |  2   | Formulario largo con 4 modos de frecuencia; el detalle es el formulario más 8 tarjetas.     |
-| Navegación y arquitectura |  2   | 30 pantallas apiladas; la pestaña Hogar mezcla funciones y ajustes; accesos duplicados.     |
-| Habitaciones              |  4   | Visual y útil; falta una acción directa desde cada tarjeta.                                 |
-| Rutinas y temporizador    |  4   | Buen flujo encadenado; pasos y cronómetro juntos.                                           |
-| Calendario y reparto      |  3   | Completo, pero con muchas opciones arriba y accesos repetidos.                              |
-| Gastos y resúmenes        |  4   | Claros; se llega a ellos solo desde Hogar.                                                  |
-| Respuesta y motivación    |  2   | Deshacer bien resuelto; sin vibración, apenas animación y logros escondidos.                |
-| Accesibilidad             |  3   | Muchas etiquetas para TalkBack (72); textos de 10–11 px en 12 sitios y 19 diálogos nativos. |
-| Textos y tono             |  5   | Español claro y cercano; estados vacíos que explican qué hacer.                             |
+| Área                      | Nota | Resumen                                                                                                       |
+| ------------------------- | :--: | ------------------------------------------------------------------------------------------------------------- |
+| Primer uso                |  3   | Rápido de rellenar y con plantillas, pero hay 3 pantallas antes de ver Hoy.                                   |
+| Hoy (uso diario)          |  4   | Ordenado, con deshacer y agrupación; filas densas y sin gestos.                                               |
+| Widget y avisos           |  4   | Acciones directas, pocas distracciones (0.28.1).                                                              |
+| Crear y editar tareas     |  2   | Formulario largo con 4 modos de frecuencia; el detalle es el formulario más 8 tarjetas.                       |
+| Navegación y arquitectura |  2   | 30 pantallas apiladas; la pestaña Hogar mezcla funciones y ajustes; accesos duplicados.                       |
+| Habitaciones              |  4   | Visual y útil; falta una acción directa desde cada tarjeta.                                                   |
+| Rutinas y temporizador    |  4   | Buen flujo encadenado; pasos y cronómetro juntos.                                                             |
+| Calendario y reparto      |  3   | Completo, pero con muchas opciones arriba y accesos repetidos.                                                |
+| Gastos y resúmenes        |  4   | Claros; se llega a ellos solo desde Hogar.                                                                    |
+| Respuesta y motivación    |  2   | Deshacer bien resuelto; sin vibración, apenas animación, logros escondidos y sin una voz propia que acompañe. |
+| Accesibilidad             |  3   | Muchas etiquetas para TalkBack (72); textos de 10–11 px en 12 sitios y 19 diálogos nativos.                   |
+| Textos y tono             |  5   | Español claro y cercano; estados vacíos que explican qué hacer.                                               |
 
 ## Hallazgos
 
@@ -108,6 +108,11 @@ una tarea concreta obliga a recordar en qué habitación está.
 **P11. Estados vacíos sin acción.** «Todo al día · Añade tareas con el botón +» explica qué hacer
 pero no ofrece el botón; lo mismo en otras listas vacías.
 
+**P12. No hay ayuda ni acompañamiento dentro de la app.** Funciones como encadenar tareas, días
+concretos, pasos, gastos, el widget o las rutinas solo se descubren por las novedades de cada
+versión o explorando. Tras crear el hogar no hay ningún recorrido que enseñe cómo funciona, y la
+app no tiene una «voz» propia que acompañe (anime al ir bien, ayude al atascarse).
+
 ## Mejoras propuestas
 
 Prioridad según impacto en el uso diario y esfuerzo. **I** = impacto, **E** = esfuerzo (B bajo,
@@ -144,13 +149,78 @@ M medio, A alto).
 | 15  | **Prueba con 3–5 personas** con 5 tareas cronometradas (crear hogar, añadir tarea, completar desde el widget, aplazar, saldar el mes) y repetir tras los cambios. | Todo          |  A  |  M  |
 | 16  | **Auditoría con TalkBack** y contraste (incluido el tema oscuro) en las 10 pantallas más usadas.                                                                  | Accesibilidad |  M  |  M  |
 
+### Acompañamiento y personalidad
+
+| #   | Mejora                                                                       | Resuelve     |  I  |  E  |
+| --- | ---------------------------------------------------------------------------- | ------------ | :-: | :-: |
+| 17  | **Tutorial guiado en el primer acceso**, presentado por la mascota (ver 18). | P6, P12      |  A  |  M  |
+| 18  | **Mascota «Hogarín» con expresiones y bot que anima y ayuda.**               | P5, P11, P12 |  A  |  A  |
+
+**17 · Tutorial guiado en el primer acceso**
+
+- Empieza al entrar en Hoy por primera vez, tras crear el hogar o unirse a uno (contenido
+  distinto en cada caso: quien se une no necesita crear habitaciones).
+- 5–6 pasos cortos que **resaltan la parte real de la pantalla** (el resto se oscurece) con un
+  bocadillo de la mascota:
+  1. «Esto es Hoy: lo que te toca». Señala una tarea de ejemplo.
+  2. «Toca el círculo cuando la hagas (o desliza)». Se hace de verdad sobre una tarea de prueba,
+     que luego desaparece.
+  3. «Si hoy no puedes, aplázala». El botón de aplazar.
+  4. «Con + añades tareas; en Habitaciones ves cómo va cada una».
+  5. «Las rutinas agrupan tareas con un solo aviso».
+  6. «Invita a quien viva contigo: el reparto se hace solo» (solo si aún no hay nadie más).
+- Siempre se puede **saltar** («Ya lo sé») y **repetir** desde Ajustes › Ayuda.
+- **Mini-tutoriales** de 1–2 pasos la primera vez que se abre una función: Gastos, Calendario,
+  Reparto, el temporizador y el widget (este, cuando se detecta que no se ha añadido).
+- Se guarda en `local_settings` qué se ha visto (por móvil, no se sincroniza). Sustituye a
+  enseñar el perfil y las sugerencias al principio (mejora 11): se ofrecen al final del recorrido.
+
+**18 · Mascota y bot**
+
+- **Diseño**: la casa del logo con chimenea; el ✓ verde se convierte en la **boca** y encima van
+  **ojos y cejas**. Dibujada en SVG con `react-native-svg` (ya instalado), así cambia de
+  expresión sin imágenes nuevas, sigue el tema oscuro y puede parpadear.
+- **Expresiones** (cejas, ojos y boca combinados):
+
+  | Expresión                                          | Cuándo                                      |
+  | -------------------------------------------------- | ------------------------------------------- |
+  | Contenta (✓ como sonrisa)                          | Por defecto, saludo.                        |
+  | Celebrando (ojos cerrados en arco, sonrisa grande) | Vaciar Hoy, un logro, saldar el mes.        |
+  | Animando (guiño)                                   | Primera tarea del día, racha que sigue.     |
+  | Preocupada (cejas hacia arriba, boca recta)        | Muchas vencidas o una habitación muy sucia. |
+  | Pensativa (una ceja levantada)                     | Ayuda, tutorial, sugerencias.               |
+  | Sorprendida (ojos redondos, boca en «o»)           | Novedades de una versión.                   |
+  | Dormida (ojos cerrados, «z»)                       | Vacaciones del hogar o de noche.            |
+
+- **Dónde aparece**: estados vacíos y celebración de Hoy (mejoras 2 y 3), tutorial (17),
+  novedades, avisos de logros, resúmenes y, opcionalmente, en el widget («Todo al día» con la
+  mascota contenta). Pequeña y discreta en el uso diario; se puede desactivar en Ajustes.
+- **Bot que anima** (mensajes según el contexto, sin repetirse cada día):
+  - «¡Buenos días, Ana! Hoy son 3 tareas, unos 25 min».
+  - Tras completar: «¡Una menos!»; al vaciar Hoy: «¡Todo hecho! Llevas 5 días seguidos».
+  - Con vencidas: «Hay 4 pendientes de días atrás. ¿Empezamos por la más corta (5 min)?», con
+    botón que la abre.
+  - Reparto: «Esta semana Luis lleva más carga; la próxima rotación lo compensa».
+- **Bot que ayuda**: «Pregúntale a Hogarín» en Ajustes › Ayuda y en el detalle de cada función.
+  Responde dudas frecuentes («¿Cómo hago que una tarea toque los martes?», «¿Por qué me toca a
+  mí?») con respuestas cortas y un botón que lleva a la pantalla o abre el mini-tutorial. También
+  sugiere funciones que no se usan («¿Sabías que puedes poner pasos a una tarea?»).
+- **Cómo funciona**: reglas y textos dentro de la app, sin conexión y sin enviar datos a nadie;
+  las respuestas se buscan por palabras clave en una lista de preguntas. Un bot con IA generativa
+  sería posible más adelante, pero necesitaría un servidor, una clave de API y enviar datos del
+  hogar fuera, así que no se propone de entrada.
+- **Tono**: cercano y breve, nunca culpabilizador («¿Empezamos?» mejor que «Vas tarde»), con un
+  máximo de un mensaje proactivo por pantalla y uno por aviso.
+
 ### Orden recomendado
 
-1. **0.29**: 1, 2, 3, 4 y 5 (rápidas, se notan cada día).
-2. **0.30**: 6 y 7 (uso diario: completar y ver tareas).
-3. **0.31**: 8 y 12 (arquitectura: dónde está cada cosa).
-4. **0.32**: 9, 10 y 11 (crear tareas y primer uso).
-5. Después: 13, 14, 16, con la prueba con usuarios (15) antes de la 0.30 y después de la 0.32.
+1. **0.29**: 1, 2, 3, 4 y 5, y la **mascota** con sus expresiones en estados vacíos y celebración
+   (primera parte de 18).
+2. **0.30**: **tutorial guiado** (17) con primer uso en una pantalla (11).
+3. **0.31**: 6 y 7 (uso diario: completar y ver tareas).
+4. **0.32**: 8 y 12 (arquitectura: dónde está cada cosa), con Ajustes › Ayuda.
+5. **0.33**: 9 y 10 (crear tareas) y el **bot que anima y ayuda** (resto de 18).
+6. Después: 13, 14, 16, con la prueba con usuarios (15) antes de la 0.31 y después de la 0.33.
 
 ## Qué medir
 
