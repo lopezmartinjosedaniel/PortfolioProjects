@@ -40,11 +40,11 @@ aplicar | grep -q "está al día: no falta" || falla "no queda al día"
 ok "a medias aplica solo las que faltan, en orden"
 
 # 0. Cadenas mal puestas: se paran sin escribir la contraseña.
-out="$(DATABASE_URL='postgresql://postgres.x:[secreto123]@localhost:1/postgres' "$here/../aplicar.sh" 2>&1)" &&
+out="$(env -u GITHUB_ACTIONS DATABASE_URL='postgresql://postgres.x:[secreto123]@localhost:1/postgres' "$here/../aplicar.sh" 2>&1)" &&
   falla "acepta una cadena con corchetes"
 echo "$out" | grep -q "corchetes" || falla "no avisa de los corchetes"
 echo "$out" | grep -q "secreto123" && falla "escribe la contraseña"
-out="$(DATABASE_URL='postgresql://postgres:secreto123@localhost:1/postgres' "$here/../aplicar.sh" 2>&1)" &&
+out="$(env -u GITHUB_ACTIONS DATABASE_URL='postgresql://postgres:secreto123@localhost:1/postgres' "$here/../aplicar.sh" 2>&1)" &&
   falla "sigue sin conexión"
 echo "$out" | grep -q "no se puede conectar" || falla "no dice que no conecta"
 echo "$out" | grep -q "secreto123" && falla "escribe la contraseña al no conectar"
