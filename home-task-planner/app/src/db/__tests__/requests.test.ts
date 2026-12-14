@@ -40,6 +40,8 @@ function setup(extra: string[] = ['luis']) {
         name: id,
         color: '#3B5BA9',
         isMe: false,
+        // Con móvil: a quien no tiene no se le pide.
+        userId: `usuario-${id}`,
         createdAt: '2026-11-01T00:00:00.000Z',
         updatedAt: NOW.toISOString(),
       })

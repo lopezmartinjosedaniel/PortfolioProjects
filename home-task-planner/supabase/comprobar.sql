@@ -43,6 +43,9 @@ with checks(comprobacion, ok) as (
   union all
   select '0.20 · reparto de la semana (plan_overrides)', to_regclass('public.plan_overrides') is not null
   union all
+  select '0.21 · personas sin móvil (add_offline_member)',
+    to_regprocedure('public.add_offline_member(text, jsonb)') is not null
+  union all
   select 'schema_status(): no falta ninguna migración',
     to_regprocedure('public.schema_status()') is not null
     and public.schema_status() -> 'missing' = '[]'::jsonb

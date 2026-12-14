@@ -183,6 +183,36 @@ exception when insufficient_privilege then raise notice 'ok · nadie de fuera ca
 end $$;
 select pg_temp.as_user(:ana);
 
+-- Personas sin móvil: solo un admin las añade; no tienen usuario.
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+update public.household_settings set admin_member_ids = '[]' where id = 'h1';
+select pg_temp.as_user(:luis);
+do $$ begin
+  perform public.add_offline_member('h1', '{"id":"m-abuela","name":"Abuela","color":"#D946A8","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T00:00:00.000Z"}');
+  raise exception 'FALLA: alguien que no es admin añade personas';
+exception when insufficient_privilege then raise notice 'ok · solo un admin añade personas sin móvil';
+end $$;
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+update public.household_settings set admin_member_ids = '["m-luis"]' where id = 'h1';
+select pg_temp.as_user(:luis);
+select pg_temp.check(public.is_household_admin('h1'), 'un admin elegido también es admin');
+select pg_temp.as_user(:ana);
+select public.add_offline_member('h1', '{"id":"m-abuela","name":"Abuela","color":"#D946A8","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T00:00:00.000Z"}');
+select public.add_offline_member('h1', '{"id":"m-abuela","name":"Otra","color":"#D946A8","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T00:00:00.000Z"}');
+select pg_temp.check((select name = 'Abuela' and user_id is null from public.members where id = 'm-abuela'),
+  'el admin añade una persona sin móvil (repetirlo no la cambia)');
+select pg_temp.as_user(:luis);
+select pg_temp.check((select count(*) = 1 from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
+  where r ->> 'table' = 'members' and r -> 'row' ->> 'id' = 'm-abuela'), 'los demás la ven al sincronizar');
+-- Su tarea hecha por otra persona cuenta para ella.
+select public.sync_push('[{"table":"completions","row":{"id":"c-abuela","household_id":"h1","task_id":"t1","done_on":"2026-12-08","completed_at":"2026-12-08T10:00:00.000Z","minutes":10,"timed":0,"is_joint":0,"created_at":"2026-12-08T10:00:00.000Z","updated_at":"2026-12-08T10:00:00.000Z"}},
+ {"table":"completion_members","row":{"completion_id":"c-abuela","member_id":"m-abuela"}}]');
+select pg_temp.check(exists (select 1 from public.completion_members where completion_id = 'c-abuela' and member_id = 'm-abuela'),
+  'se registra lo que hace la persona sin móvil');
+select pg_temp.as_user(:ana);
+
 -- Avisos push: cada uno guarda su token; la función avisa a los demás.
 select pg_temp.as_user(:luis);
 select public.set_push_token('h1', 'token-de-luis-0000000000000000');

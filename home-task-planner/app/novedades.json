@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.21.0",
+    "cambios": [
+      "Personas sin móvil: un admin puede añadir a alguien de casa que no usa la app y gestionar sus tareas y su reparto.",
+      "Lo que un admin marca como hecho de esa persona cuenta para ella. Si algún día quiere la app, «Darle la app» la invita con su historial."
+    ]
+  },
+  {
     "version": "0.20.0",
     "cambios": [
       "Reparto de la semana: qué hará cada persona hoy y los próximos 6 días, con los minutos de cada uno y si está equilibrado.",

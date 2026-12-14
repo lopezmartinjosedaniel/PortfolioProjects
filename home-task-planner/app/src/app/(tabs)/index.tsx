@@ -14,6 +14,7 @@ import {
   useRooms,
   useTaskViews,
 } from '@/db/hooks';
+import { completedBy } from '@/db/offline';
 import { setLocal } from '@/db/personalRepo';
 import {
   groupToday,
@@ -119,9 +120,11 @@ export default function HoyScreen() {
       return;
     }
     if (!me) return;
-    const completionId = completeTask(db, { taskId: task.id, memberId: me.id, today, now });
+    // Lo de una persona sin móvil, marcado por un admin, cuenta para ella.
+    const by = completedBy(db, task.id, me.id);
+    const completionId = completeTask(db, { taskId: task.id, memberId: by, today, now });
     showUndo({
-      message: `«${task.title}» hecha`,
+      message: by === me.id ? `«${task.title}» hecha` : `«${task.title}» hecha por ${nameOf(by)}`,
       run: () => undoCompletion(db, completionId, new Date()),
     });
   };

@@ -63,11 +63,14 @@ export function requestTarget(db: Db, fromMemberId: string, today: ISODate): str
   const loads = currentLoads(db, today);
   return pickRequestTarget(
     fromMemberId,
-    availableMembers(db, today).map((m) => ({
-      id: m.id,
-      remainingMinutes: remaining.get(m.id) ?? 0,
-      load: loads.get(m.id) ?? 0,
-    })),
+    // A quien no tiene móvil no se le pide: no podría responder (la gestiona un admin).
+    availableMembers(db, today)
+      .filter((m) => m.isMe || m.userId || m.id === fromMemberId)
+      .map((m) => ({
+        id: m.id,
+        remainingMinutes: remaining.get(m.id) ?? 0,
+        load: loads.get(m.id) ?? 0,
+      })),
   );
 }
 

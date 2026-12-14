@@ -6,6 +6,7 @@ import { Alert, Text, View } from 'react-native';
 import { db } from '@/db/client';
 import { setTaskReminder } from '@/db/habitsRepo';
 import { useMe, useReminders, useRooms, useRoutineViews, useTaskViews } from '@/db/hooks';
+import { completedBy } from '@/db/offline';
 import { completeTask, deleteTask, updateTask } from '@/db/repo';
 import { tasks } from '@/db/schema';
 import { formatRelativeDay, toISODate } from '@/domain/dates';
@@ -59,7 +60,8 @@ export default function EditarTarea() {
   const saveManual = (minutes: number) => {
     if (!me) return;
     const now = new Date();
-    completeTask(db, { taskId: row.id, memberId: me.id, today: toISODate(now), now, minutes });
+    const memberId = completedBy(db, row.id, me.id);
+    completeTask(db, { taskId: row.id, memberId, today: toISODate(now), now, minutes });
     setManual(false);
     router.back();
   };

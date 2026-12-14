@@ -100,6 +100,11 @@ export function setRecovery(memberId: string, code: string) {
   return rpc<null>('set_recovery', { p_member: memberId, p_code: code });
 }
 
+/** Añade en el servidor una persona sin móvil (solo admins; repetirlo no hace nada). */
+export function addOfflineMemberOnServer(householdId: string, member: object) {
+  return rpc<null>('add_offline_member', { p_household: householdId, p_member: member });
+}
+
 /** Guarda en el servidor el token de avisos push de este móvil. */
 export function setPushToken(householdId: string, token: string) {
   return rpc<null>('set_push_token', { p_household: householdId, p_token: token });

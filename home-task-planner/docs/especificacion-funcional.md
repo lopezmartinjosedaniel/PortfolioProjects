@@ -115,6 +115,13 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Arriba, los minutos previstos de cada persona con una barra y si el reparto está equilibrado (diferencia ≤ 20 % de la media), algo desigual (≤ 50 %) o desigual.
 - **Ajustar a mano**: tocar una tarea y elegir persona o «Por carga». Si es la próxima vez, cambia al momento el responsable; si es más adelante, queda guardado, se sincroniza y se aplica cuando llegue su turno (también si la tarea se hizo unos días antes o después). «Quitar cambios a mano» vuelve al reparto por carga.
 
+**HU6.7** Como admin, quiero incluir a alguien de casa que no usa la app (0.21.0).
+- Hogar › Personas › «Añadir persona sin móvil» (solo admins): solo un nombre. Entra en el reparto, la carga, el calendario, las estadísticas y el reparto de la semana como las demás.
+- Sus tareas se ven en Hoy en la sección de los demás. Si un admin marca como hecha una tarea que le toca a esa persona, cuenta para ella («hecha por …»); si la marca alguien que no es admin, cuenta para quien la marca.
+- No recibe peticiones (no podría responder) ni puede ser admin. En Personas sale «Sin móvil · la gestiona un admin».
+- Si algún día quiere la app, «Darle la app» crea una invitación ligada a esa persona: entra con su historial y sus tareas.
+- Máximo 6 personas en el hogar.
+
 **HU6.2** Como pareja, queremos marcar tareas que hacemos juntos.
 - Una tarea conjunta aparece en el «Hoy» de los participantes con sus avatares.
 - Cualquiera puede iniciar el temporizador o completarla; se registra para todos los participantes.

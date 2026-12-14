@@ -3,6 +3,7 @@ import Constants from 'expo-constants';
 import { useSyncExternalStore } from 'react';
 
 import { db } from '@/db/client';
+import { MEMBER_COLORS, pendingOfflineIds, setPendingOfflineIds } from '@/db/offline';
 import { getLocal, setLocal } from '@/db/personalRepo';
 import { getHousehold, getMe } from '@/db/repo';
 import { members } from '@/db/schema';
@@ -31,6 +32,7 @@ import {
 } from './engine';
 import {
   acceptInvite,
+  addOfflineMemberOnServer,
   createInvite,
   ensureUserId,
   recover,
@@ -52,7 +54,7 @@ import {
  * Colores de las personas; quien crea el hogar tiene el verde (ME_COLOR). El ámbar
  * queda reservado para «Ambos». Orden comprobado para daltonismo (ver ui/theme.ts).
  */
-export const MEMBER_COLORS = ['#3B5BA9', '#C2410C', '#D946A8'];
+export { MEMBER_COLORS };
 
 export type SyncStatus = {
   configured: boolean;
@@ -152,6 +154,7 @@ async function runOnce() {
     const userId = await ensureUserId();
     await checkServerSchema();
     await connectHousehold(userId);
+    await registerOfflineMembers();
     const pushed = pendingChanges(db) > 0;
     await syncOnce(db, supabaseTransport, userId);
     await registerRecoveryCode();
@@ -238,6 +241,29 @@ async function registerRecoveryCode() {
     await markRecoveryRegistered(me.id);
   }
   saveCodeCopy(code, me.id);
+}
+
+/** Registra en el servidor las personas sin móvil añadidas en este móvil (espec. HU6.7). */
+async function registerOfflineMembers() {
+  const pending = pendingOfflineIds(db);
+  const household = getHousehold(db);
+  if (pending.length === 0 || !household) return;
+  for (const id of pending) {
+    const [row] = db.all(sql`SELECT * FROM members WHERE id = ${id}`) as Record<string, unknown>[];
+    if (row && !row.deleted_at) {
+      await addOfflineMemberOnServer(household.id, {
+        id: row.id,
+        name: row.name,
+        color: row.color,
+        created_at: row.created_at,
+        updated_at: row.updated_at,
+      });
+    }
+    setPendingOfflineIds(
+      db,
+      pendingOfflineIds(db).filter((x) => x !== id),
+    );
+  }
 }
 
 /** Ya se intentó reconectar en esta sesión de la app (el servidor limita los intentos). */

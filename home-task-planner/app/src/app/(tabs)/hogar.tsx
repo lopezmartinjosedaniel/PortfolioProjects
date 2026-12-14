@@ -5,7 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
 import { setDefaultReminder } from '@/db/habitsRepo';
-import { ownerMemberId, setAdmin } from '@/db/admin';
+import { isAdmin, ownerMemberId, setAdmin } from '@/db/admin';
+import { isOffline, MAX_MEMBERS } from '@/db/offline';
 import {
   useChosenAdmins,
   useHousehold,
@@ -301,9 +302,12 @@ export default function HogarScreen() {
                 <Text style={styles.help}>
                   {loadPoints(loads.get(p.id) ?? 0)} puntos de carga en 14 días
                 </Text>
+                {isOffline(p) && p.id !== me.id && (
+                  <Text style={styles.help}>Sin móvil · la gestiona un admin</Text>
+                )}
                 {p.id === owner ? (
                   <Text style={styles.admin}>Admin · creó el hogar</Text>
-                ) : me.id === owner ? (
+                ) : me.id === owner && !isOffline(p) ? (
                   <View style={styles.adminRow}>
                     <Text style={styles.help}>Admin</Text>
                     <Switch
@@ -318,7 +322,7 @@ export default function HogarScreen() {
               </View>
               {p.id !== me.id && sync.configured && (
                 <Button
-                  label="Nuevo móvil"
+                  label={isOffline(p) ? 'Darle la app' : 'Nuevo móvil'}
                   variant="secondary"
                   onPress={() => router.push({ pathname: '/invitar', params: { member: p.id } })}
                 />
@@ -348,6 +352,13 @@ export default function HogarScreen() {
               )}
             </View>
           ))}
+          {isAdmin(db) && people.length < MAX_MEMBERS && (
+            <Button
+              label="Añadir persona sin móvil"
+              variant="secondary"
+              onPress={() => router.push('/persona-sin-movil')}
+            />
+          )}
           {people.length > 1 && (
             <Button label="Reparto de la semana" onPress={() => router.push('/reparto')} />
           )}
@@ -369,7 +380,7 @@ export default function HogarScreen() {
             Las tareas que rotan van a quien menos carga lleva (minutos × intensidad, últimos 14
             días). Las conjuntas cuentan enteras para cada uno.
           </Text>
-          {sync.configured && people.length < 4 && (
+          {sync.configured && people.length < MAX_MEMBERS && (
             <Button label="Invitar a alguien" onPress={() => router.push('/invitar')} />
           )}
         </Card>

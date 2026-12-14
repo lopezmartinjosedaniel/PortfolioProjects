@@ -58,9 +58,11 @@ export default function Invitar() {
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <Text style={styles.body}>
-        {person
-          ? `Para que ${person.name} vuelva a entrar en un móvil nuevo, conservando su historial. En ese móvil, en la bienvenida, toca «Me han invitado a un hogar». Su móvil anterior deja de tener acceso. Sirve una sola vez y caduca en 48 horas.`
-          : 'La otra persona instala Hogarín y, en la bienvenida, toca «Me han invitado a un hogar». Sirve una sola vez y caduca en 48 horas.'}
+        {person && !person.userId && !person.isMe
+          ? `Para que ${person.name} use la app como la persona que ya está en el hogar, con su historial y sus tareas. En su móvil, en la bienvenida, toca «Me han invitado a un hogar». Sirve una sola vez y caduca en 48 horas.`
+          : person
+            ? `Para que ${person.name} vuelva a entrar en un móvil nuevo, conservando su historial. En ese móvil, en la bienvenida, toca «Me han invitado a un hogar». Su móvil anterior deja de tener acceso. Sirve una sola vez y caduca en 48 horas.`
+            : 'La otra persona instala Hogarín y, en la bienvenida, toca «Me han invitado a un hogar». Sirve una sola vez y caduca en 48 horas.'}
       </Text>
       {state.kind === 'loading' && <ActivityIndicator color={colors.primary} />}
       {state.kind === 'error' && <ErrorCard error={state.message} onRetry={retry} />}

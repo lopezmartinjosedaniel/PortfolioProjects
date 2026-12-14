@@ -121,6 +121,9 @@ Cómo usarla:
 - [ ] **5.15** Hogar › Personas › «Reparto de la semana». Toca una tarea de pasado mañana y elige a otra persona.
   - **Debe pasar:** sale «a mano» y cambian los minutos de arriba. En el otro móvil, tras sincronizar, se ve igual. Cuando se haga la vez anterior, esa tarea pasa a la persona elegida.
 
+- [ ] **5.16** Como admin, Hogar › Personas › «Añadir persona sin móvil» (p. ej. «Abuela»). Marca en Hoy una tarea que le toque.
+  - **Debe pasar:** sale «Sin móvil» en Personas, recibe tareas en el reparto y el aviso dice «hecha por Abuela»; en Estadísticas suma para ella. En el otro móvil aparece tras sincronizar. «Darle la app» genera una invitación con la que entra como esa persona.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

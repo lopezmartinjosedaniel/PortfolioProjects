@@ -138,6 +138,12 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `domain/weekPlan.ts` (`planWeek`): parte de la previsión (`forecastTasks`, hoy + 6 días) y simula la rotación con `pickAssignee`, sumando a la carga de 14 días lo que asigna en la semana y actualizando «quién la hizo por última vez». Orden de decisión: cambio a mano → pendiente del hogar → responsable actual (próxima vez) → fija → propuesta por carga.
 - Cambios a mano: tabla sincronizada `plan_overrides` (id `tarea:día`, migración local 10 y `20261217000000_reparto.sql`). `overrideFor` empareja un cambio con la vez más cercana dentro de media frecuencia. `computeAssignee` lo usa al reasignar tras completar; `assignPending` lo aplica si el cambio es más nuevo que la última asignación (llegó de otro móvil). La próxima vez no se guarda como cambio: `setPlanAssignee` reasigna directamente.
 
+### Personas sin móvil (HU6.7, 0.21.0)
+
+- Una persona sin móvil es un `members` sin `user_id` (y sin `is_me`): `db/offline.ts`. La añade un admin con `addOfflineMember` (local) y, al sincronizar, `add_offline_member(hogar, persona)` la crea en el servidor (solo admins: `is_household_admin`, quien creó el hogar o los de `admin_member_ids`). Mientras no se registra, su id queda en `local_settings` (`miembros.sinMovil.pendientes`), así que funciona sin conexión.
+- `completedBy` decide a quién cuenta una tarea marcada en este móvil: a la persona sin móvil si le tocaba y quien marca es admin. `requestTarget` no la elige.
+- La invitación de «Nuevo móvil» (`create_invite(hogar, persona)`) le pone usuario al aceptarla: deja de ser «sin móvil» sin perder nada.
+
 ### Peticiones (HU6.5)
 
 - **Pedir** (`db/requests.ts`): solo una tarea propia y no conjunta, con una petición abierta como mucho. Va a la otra persona si hay dos; con más, a quien tenga menos **carga restante** (minutos de lo que tiene asignado y vence en los próximos 7 días; en empate, menos carga en 14 días) (`domain/requests.ts`).
