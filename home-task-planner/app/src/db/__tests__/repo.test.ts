@@ -4,6 +4,7 @@ import {
   completeTask,
   createHousehold,
   createTask,
+  createTaskInRooms,
   deleteRoom,
   deleteTask,
   getHousehold,
@@ -14,6 +15,7 @@ import {
   updateTask,
 } from '../repo';
 import { buildRoomViews, buildTaskViews, houseCleanliness, todayLists } from '../views';
+import { rooms, tasks } from '../schema';
 import { createTestDb } from '@/test/testDb';
 
 jest.mock('@/lib/id', () => ({ newId: () => globalThis.crypto.randomUUID() }));
@@ -209,5 +211,61 @@ describe('repositorio', () => {
     expect(kitchen.cleanliness).toBe(0);
     expect(kitchen.pending).toBe(5);
     expect(houseCleanliness(rv)).toBe(0.5);
+  });
+});
+
+describe('tarea en varias habitaciones', () => {
+  it('crea una tarea en cada habitación elegida, cada una con su reparto', () => {
+    const db = createTestDb();
+    const householdId = createHousehold(db, {
+      name: 'Casa',
+      myName: 'Ana',
+      roomTypes: ['cocina', 'salon', 'bano'],
+      today: '2026-12-14',
+      now: new Date('2026-12-14T10:00:00Z'),
+    });
+    const roomIds = db
+      .select()
+      .from(rooms)
+      .all()
+      .map((r) => r.id);
+    const ids = createTaskInRooms(
+      db,
+      {
+        householdId,
+        title: 'Barrer',
+        frequencyDays: 3,
+        intensity: 1,
+        oneOff: false,
+        date: null,
+        today: '2026-12-14',
+        now: new Date('2026-12-14T10:00:00Z'),
+      },
+      [...roomIds, roomIds[0]],
+    );
+    expect(ids).toHaveLength(3);
+    const created = db
+      .select()
+      .from(tasks)
+      .all()
+      .filter((t) => t.title === 'Barrer');
+    expect(new Set(created.map((t) => t.roomId))).toEqual(new Set(roomIds));
+    expect(created.every((t) => t.assignedMemberId === getMe(db)!.id)).toBe(true);
+    expect(() =>
+      createTaskInRooms(
+        db,
+        {
+          householdId,
+          title: 'X',
+          frequencyDays: 1,
+          intensity: 1,
+          oneOff: false,
+          date: null,
+          today: '2026-12-14',
+          now: new Date(),
+        },
+        [],
+      ),
+    ).toThrow('Elige al menos una habitación');
   });
 });

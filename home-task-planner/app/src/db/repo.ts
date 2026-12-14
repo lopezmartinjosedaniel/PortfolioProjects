@@ -196,6 +196,24 @@ export function createTask(db: Db, input: TaskInput): string {
   return id;
 }
 
+/**
+ * La misma tarea en varias habitaciones (p. ej. «Barrer» en cocina, salón y baño): una tarea
+ * por habitación, cada una con su propio seguimiento y reparto. Devuelve los ids.
+ */
+export function createTaskInRooms(
+  db: Db,
+  input: Omit<TaskInput, 'roomId'>,
+  roomIds: string[],
+): string[] {
+  const unique = [...new Set(roomIds)];
+  if (unique.length === 0) throw new Error('Elige al menos una habitación');
+  const ids: string[] = [];
+  db.transaction((tx) => {
+    for (const roomId of unique) ids.push(createTask(tx as unknown as Db, { ...input, roomId }));
+  });
+  return ids;
+}
+
 export type TaskPatch = Partial<
   Pick<TaskInput, 'roomId' | 'title' | 'frequencyDays' | 'intensity' | 'oneOff' | 'date'>
 >;

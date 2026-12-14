@@ -13,6 +13,8 @@ import { colors, spacing } from './theme';
 export type TaskFormValues = {
   title: string;
   roomId: string;
+  /** Con `multiRoom`: todas las habitaciones elegidas (la tarea se crea en cada una). */
+  roomIds?: string[];
   frequencyDays: number;
   intensity: Intensity;
   /** Una sola vez (pendientes F3). */
@@ -34,12 +36,22 @@ type Props = {
   submitLabel: string;
   onSubmit: (values: TaskFormValues) => void;
   extra?: React.ReactNode;
+  /** Elegir varias habitaciones a la vez (al crear). */
+  multiRoom?: boolean;
 };
 
 /** Formulario de tarea (crear y editar). */
-export function TaskForm({ initial, rooms, submitLabel, onSubmit, extra }: Props) {
+export function TaskForm({ initial, rooms, submitLabel, onSubmit, extra, multiRoom }: Props) {
   const [title, setTitle] = useState(initial.title);
-  const [roomId, setRoomId] = useState(initial.roomId);
+  const [roomIds, setRoomIds] = useState<string[]>(
+    initial.roomIds ?? (initial.roomId ? [initial.roomId] : []),
+  );
+  const roomId = roomIds[0] ?? '';
+  const pickRoom = (id: string) => {
+    if (!multiRoom) return setRoomIds([id]);
+    setRoomIds((cur) => (cur.includes(id) ? cur.filter((r) => r !== id) : [...cur, id]));
+  };
+  const allRooms = rooms.length > 1 && roomIds.length === rooms.length;
   const [frequencyDays, setFrequencyDays] = useState(initial.frequencyDays);
   const [custom, setCustom] = useState(!PRESETS.includes(initial.frequencyDays));
   const [customText, setCustomText] = useState(String(initial.frequencyDays));
@@ -65,17 +77,31 @@ export function TaskForm({ initial, rooms, submitLabel, onSubmit, extra }: Props
         />
 
         <View style={styles.block}>
-          <FieldLabel>Habitación</FieldLabel>
+          <FieldLabel>{multiRoom ? 'Habitaciones' : 'Habitación'}</FieldLabel>
           <View style={styles.chips}>
             {rooms.map((r) => (
               <Chip
                 key={r.id}
                 label={r.name}
-                selected={roomId === r.id}
-                onPress={() => setRoomId(r.id)}
+                selected={roomIds.includes(r.id)}
+                onPress={() => pickRoom(r.id)}
               />
             ))}
+            {multiRoom && rooms.length > 1 && (
+              <Chip
+                label={allRooms ? 'Ninguna' : 'Todas'}
+                selected={false}
+                onPress={() => setRoomIds(allRooms ? [] : rooms.map((r) => r.id))}
+              />
+            )}
           </View>
+          {multiRoom && (
+            <Text style={styles.hint}>
+              {roomIds.length > 1
+                ? `Se creará en ${roomIds.length} habitaciones: una tarea en cada una, con su propio seguimiento.`
+                : 'Puedes elegir varias: se crea una tarea en cada una.'}
+            </Text>
+          )}
         </View>
 
         <View style={styles.block}>
@@ -156,6 +182,7 @@ export function TaskForm({ initial, rooms, submitLabel, onSubmit, extra }: Props
             onSubmit({
               title,
               roomId,
+              roomIds,
               frequencyDays: oneOff ? 1 : days,
               intensity,
               oneOff,

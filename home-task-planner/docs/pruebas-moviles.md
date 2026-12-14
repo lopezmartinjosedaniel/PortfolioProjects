@@ -124,6 +124,9 @@ Cómo usarla:
 - [ ] **5.16** Como admin, Hogar › Personas › «Añadir persona sin móvil» (p. ej. «Abuela»). Marca en Hoy una tarea que le toque.
   - **Debe pasar:** sale «Sin móvil» en Personas, recibe tareas en el reparto y el aviso dice «hecha por Abuela»; en Estadísticas suma para ella. En el otro móvil aparece tras sincronizar. «Darle la app» genera una invitación con la que entra como esa persona.
 
+- [ ] **5.17** Habitaciones › «Seleccionar», marca cocina, salón y baño y pulsa «Añadir tarea a 3 habitaciones». Crea «Barrer» cada 3 días.
+  - **Debe pasar:** cada una de esas habitaciones tiene su «Barrer». Mantener pulsada una habitación también entra en la selección.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

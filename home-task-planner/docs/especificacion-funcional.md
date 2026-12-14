@@ -84,6 +84,7 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 ### M4 · Tareas
 **HU4.1** Crear/editar tarea: título, habitación, frecuencia (diaria · semanal · cada X días · mensual), intensidad, modo y avisos.
+- **Varias habitaciones a la vez** (0.22.0): al crear, se pueden marcar varias habitaciones (o «Todas»); se crea una tarea en cada una, con su propio seguimiento, urgencia y reparto. También desde Habitaciones › «Seleccionar» (o mantener pulsada una habitación): se marcan las habitaciones y «Añadir tarea a N habitaciones». Al editar, cada tarea es de una sola habitación.
 - Modo **individual rotativa** (por defecto), **individual fija** (siempre la misma persona) o **conjunta** (dos o más personas a la vez; con 2 miembros, «Ambos»).
 - Duración estimada inicial según intensidad (10 / 25 / 45 min) hasta tener mediciones.
 

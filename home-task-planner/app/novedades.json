@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.22.0",
+    "cambios": [
+      "Una tarea en varias habitaciones a la vez: al crearla marca varias (o «Todas») y se crea en cada una.",
+      "En Habitaciones, «Seleccionar» (o mantener pulsada una habitación) para añadir la misma tarea a las que elijas."
+    ]
+  },
+  {
     "version": "0.21.0",
     "cambios": [
       "Personas sin móvil: un admin puede añadir a alguien de casa que no usa la app y gestionar sus tareas y su reparto.",

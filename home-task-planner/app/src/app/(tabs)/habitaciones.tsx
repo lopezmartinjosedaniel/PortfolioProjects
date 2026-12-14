@@ -1,4 +1,6 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -6,7 +8,7 @@ import { useHousehold, useTaskViews } from '@/db/hooks';
 import { houseCleanliness, type RoomView } from '@/db/views';
 import { formatRelativeDay } from '@/domain/dates';
 import { useToday } from '@/lib/useToday';
-import { ProgressBar } from '@/ui/components';
+import { Button, ProgressBar } from '@/ui/components';
 import { colors, radius, spacing } from '@/ui/theme';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -32,16 +34,55 @@ export default function HabitacionesScreen() {
     .sort((a, b) => a.cleanliness - b.cleanliness)
     .slice(0, 2)
     .map((r) => r.name);
+  // Selección de varias habitaciones para añadirles la misma tarea.
+  const [selected, setSelected] = useState<string[] | null>(null);
+  const selecting = selected !== null;
+  const toggle = (id: string) =>
+    setSelected((cur) =>
+      cur === null ? [id] : cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id],
+    );
+  const addTask = () => {
+    if (!selected?.length) return;
+    router.push({ pathname: '/tarea/nueva', params: { rooms: selected.join(',') } });
+    setSelected(null);
+  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View>
-          <Text style={styles.subtitle}>{household?.name}</Text>
-          <Text accessibilityRole="header" style={styles.title}>
-            Habitaciones
-          </Text>
+        <View style={styles.header}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.subtitle}>{household?.name}</Text>
+            <Text accessibilityRole="header" style={styles.title}>
+              Habitaciones
+            </Text>
+          </View>
+          {roomViews.length > 1 && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityHint="Para añadir la misma tarea a varias habitaciones"
+              onPress={() => setSelected(selecting ? null : [])}
+              hitSlop={8}
+              style={styles.selectBtn}
+            >
+              <Text style={styles.selectLabel}>{selecting ? 'Cancelar' : 'Seleccionar'}</Text>
+            </Pressable>
+          )}
         </View>
+        {selecting && (
+          <Text style={styles.summaryHint}>
+            Toca las habitaciones a las que quieras añadir una tarea (por ejemplo «Barrer» en varias
+            a la vez).{' '}
+            <Text
+              style={styles.link}
+              onPress={() =>
+                setSelected(selected.length === roomViews.length ? [] : roomViews.map((r) => r.id))
+              }
+            >
+              {selected.length === roomViews.length ? 'Ninguna' : 'Todas'}
+            </Text>
+          </Text>
+        )}
 
         <View style={styles.summary}>
           <Text style={styles.summaryPct}>{pct(house)}</Text>
@@ -54,42 +95,80 @@ export default function HabitacionesScreen() {
         </View>
 
         <View style={styles.grid}>
-          {roomViews.map((r) => (
-            <Pressable
-              key={r.id}
-              accessibilityRole="button"
-              accessibilityLabel={`${r.name}, ${pct(r.cleanliness)}, ${pendingLabel(r)}`}
-              onPress={() => router.push({ pathname: '/habitacion/[id]', params: { id: r.id } })}
-              style={({ pressed }) => [styles.card, pressed && { opacity: 0.8 }]}
-            >
-              <View style={styles.cardHead}>
-                <Text style={styles.cardName} numberOfLines={1}>
-                  {r.name}
-                </Text>
-                <Text style={[styles.cardPct, { color: toneText(r.cleanliness) }]}>
-                  {pct(r.cleanliness)}
-                </Text>
-              </View>
-              <ProgressBar value={r.cleanliness} color={tone(r.cleanliness)} />
-              <Text style={styles.cardMeta}>{pendingLabel(r)}</Text>
-              {r.next && (
-                <Text style={styles.cardNext} numberOfLines={2}>
-                  Próxima: {r.next.title} (
-                  {formatRelativeDay(r.next.due < today ? today : r.next.due, today)})
-                </Text>
-              )}
-            </Pressable>
-          ))}
+          {roomViews.map((r) => {
+            const isSelected = selected?.includes(r.id) ?? false;
+            return (
+              <Pressable
+                key={r.id}
+                accessibilityRole={selecting ? 'checkbox' : 'button'}
+                accessibilityState={selecting ? { checked: isSelected } : undefined}
+                accessibilityLabel={`${r.name}, ${pct(r.cleanliness)}, ${pendingLabel(r)}`}
+                accessibilityHint={selecting ? undefined : 'Mantén pulsado para elegir varias'}
+                onPress={() =>
+                  selecting
+                    ? toggle(r.id)
+                    : router.push({ pathname: '/habitacion/[id]', params: { id: r.id } })
+                }
+                onLongPress={() => toggle(r.id)}
+                style={({ pressed }) => [
+                  styles.card,
+                  isSelected && styles.cardSelected,
+                  pressed && { opacity: 0.8 },
+                ]}
+              >
+                <View style={styles.cardHead}>
+                  {selecting && (
+                    <Ionicons
+                      name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
+                      size={20}
+                      color={isSelected ? colors.primary : colors.textSecondary}
+                    />
+                  )}
+                  <Text style={styles.cardName} numberOfLines={1}>
+                    {r.name}
+                  </Text>
+                  <Text style={[styles.cardPct, { color: toneText(r.cleanliness) }]}>
+                    {pct(r.cleanliness)}
+                  </Text>
+                </View>
+                <ProgressBar value={r.cleanliness} color={tone(r.cleanliness)} />
+                <Text style={styles.cardMeta}>{pendingLabel(r)}</Text>
+                {r.next && (
+                  <Text style={styles.cardNext} numberOfLines={2}>
+                    Próxima: {r.next.title} (
+                    {formatRelativeDay(r.next.due < today ? today : r.next.due, today)})
+                  </Text>
+                )}
+              </Pressable>
+            );
+          })}
         </View>
 
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push('/habitacion/nueva')}
-          style={({ pressed }) => [styles.add, pressed && { opacity: 0.7 }]}
-        >
-          <Text style={styles.addLabel}>+ Añadir habitación</Text>
-        </Pressable>
+        {!selecting && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/habitacion/nueva')}
+            style={({ pressed }) => [styles.add, pressed && { opacity: 0.7 }]}
+          >
+            <Text style={styles.addLabel}>+ Añadir habitación</Text>
+          </Pressable>
+        )}
       </ScrollView>
+      {selecting && (
+        <View style={styles.bar}>
+          <Button
+            label={
+              selected.length === 0
+                ? 'Elige habitaciones'
+                : selected.length === 1
+                  ? 'Añadir tarea a 1 habitación'
+                  : `Añadir tarea a ${selected.length} habitaciones`
+            }
+            disabled={selected.length === 0}
+            onPress={addTask}
+          />
+        </View>
+      )}
     </SafeAreaView>
   );
 }
@@ -98,6 +177,12 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.xl, paddingBottom: spacing.xxl * 2, gap: spacing.lg },
   subtitle: { fontSize: 13, color: colors.textSecondary },
+  header: { flexDirection: 'row', alignItems: 'center' },
+  selectBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.sm },
+  selectLabel: { fontSize: 15, fontWeight: '600', color: colors.primary },
+  summaryHint: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
+  link: { color: colors.primary, fontWeight: '700' },
+  cardSelected: { borderWidth: 2, borderColor: colors.primary },
   title: { fontSize: 30, fontWeight: '700', color: colors.ink, marginTop: 2 },
   summary: {
     backgroundColor: colors.ink,
@@ -110,7 +195,17 @@ const styles = StyleSheet.create({
   summaryPct: { fontSize: 34, fontWeight: '700', color: colors.surface },
   summaryText: { flex: 1, fontSize: 13, lineHeight: 19, color: colors.onInkMuted },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  // Encima de la barra de pestañas, que ya deja sitio a la de Android.
+  bar: {
+    padding: spacing.md,
+    paddingHorizontal: spacing.xl,
+    backgroundColor: colors.background,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
   card: {
+    borderWidth: 2,
+    borderColor: 'transparent',
     width: '47.8%',
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
