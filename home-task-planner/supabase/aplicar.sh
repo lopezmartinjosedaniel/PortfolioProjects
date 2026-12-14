@@ -16,6 +16,22 @@ url="${DATABASE_URL:?Define DATABASE_URL}"
 only_check=false
 [ "${1:-}" = "--comprobar" ] && only_check=true
 
+# La cadena lleva la contraseña: nunca se escribe en la salida (los logs de la CI son
+# visibles). En GitHub Actions, además, se marca la contraseña para que salga como ***.
+rest="${url#*://}"
+userinfo="${rest%@*}"
+if [ "$userinfo" != "$rest" ] && [ "${userinfo#*:}" != "$userinfo" ]; then
+  password="${userinfo#*:}"
+  [ "${GITHUB_ACTIONS:-}" = "true" ] && [ -n "$password" ] && echo "::add-mask::$password"
+fi
+case "$url" in
+  *YOUR-PASSWORD* | *\[* | *\]*)
+    echo "FALLA: la cadena de conexión aún lleva «[YOUR-PASSWORD]» o corchetes."
+    echo "Pon tu contraseña en su lugar, sin los corchetes [ ]."
+    exit 1
+    ;;
+esac
+
 # Supabase exige SSL; en local (localhost) no hace falta.
 case "$url" in
   *localhost* | *127.0.0.1* | *sslmode=*) ;;
@@ -25,6 +41,14 @@ esac
 export PGCONNECT_TIMEOUT=20
 
 q() { psql "$url" -X -At -v ON_ERROR_STOP=1 -c "$1"; }
+
+# Sin conexión no se sigue, y el error de psql no se muestra (puede citar la cadena).
+if ! q "select 1" >/dev/null 2>&1; then
+  echo "FALLA: no se puede conectar con la base de datos. Revisa que la cadena sea la del"
+  echo "«Session pooler» (puerto 5432, usuario postgres.<proyecto>) y que la contraseña sea la"
+  echo "actual. Si tiene caracteres como @ : / # ? %, cámbiala por una solo con letras y números."
+  exit 1
+fi
 
 missing_now() {
   q "select jsonb_array_elements_text(public.schema_status() -> 'missing')"

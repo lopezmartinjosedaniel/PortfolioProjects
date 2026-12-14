@@ -47,7 +47,7 @@ Sin configurar nada, la app funciona sola en un móvil. Para compartir el hogar:
 Para no ejecutar el SQL a mano en cada versión, la CI puede aplicarlo sola antes de publicar el APK:
 
 1. En Supabase, botón **Connect** (arriba) › _Connection string_ › **Session pooler** (la conexión directa no funciona desde GitHub, que solo usa IPv4). Copia la URI: `postgresql://postgres.<proyecto>:[YOUR-PASSWORD]@aws-0-<región>.pooler.supabase.com:5432/postgres`.
-2. Pon tu contraseña de la base de datos en lugar de `[YOUR-PASSWORD]` (sin corchetes). Si no la recuerdas, _Project Settings › Database › Reset database password_.
+2. Pon tu contraseña de la base de datos en lugar de `[YOUR-PASSWORD]`, **quitando también los corchetes** `[` `]`: `…postgres.<proyecto>:MiClave123@aws-0-…`. Mejor una contraseña solo con letras y números (símbolos como `@ : / # ? %` rompen la dirección). Si no la recuerdas, _Project Settings › Database › Reset database password_.
 3. En GitHub: _Settings › Secrets and variables › Actions_ › pestaña **Secrets** (no Variables) › _New repository secret_, nombre `SUPABASE_DB_URL` y la URI completa como valor. **Es secreta**: da acceso total a la base de datos; no la pegues en ningún chat ni la subas al repositorio.
 
 Desde entonces, en cada push el trabajo _Aplicar migraciones en Supabase_ pregunta a `schema_status()` qué archivos faltan y ejecuta solo esos, cada uno en una transacción ([`supabase/aplicar.sh`](../supabase/aplicar.sh)); el APK no se publica si falla. Sin el secreto, el paso se salta y todo sigue como antes. A mano: `DATABASE_URL='…' supabase/aplicar.sh --comprobar` dice qué falta sin tocar nada.

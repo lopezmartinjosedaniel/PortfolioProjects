@@ -39,6 +39,19 @@ echo "$out" | grep -q "^Aplicando" && falla "--comprobar aplica"
 aplicar | grep -q "está al día: no falta" || falla "no queda al día"
 ok "a medias aplica solo las que faltan, en orden"
 
+# 0. Cadenas mal puestas: se paran sin escribir la contraseña.
+out="$(DATABASE_URL='postgresql://postgres.x:[secreto123]@localhost:1/postgres' "$here/../aplicar.sh" 2>&1)" &&
+  falla "acepta una cadena con corchetes"
+echo "$out" | grep -q "corchetes" || falla "no avisa de los corchetes"
+echo "$out" | grep -q "secreto123" && falla "escribe la contraseña"
+out="$(DATABASE_URL='postgresql://postgres:secreto123@localhost:1/postgres' "$here/../aplicar.sh" 2>&1)" &&
+  falla "sigue sin conexión"
+echo "$out" | grep -q "no se puede conectar" || falla "no dice que no conecta"
+echo "$out" | grep -q "secreto123" && falla "escribe la contraseña al no conectar"
+out="$(GITHUB_ACTIONS=true DATABASE_URL='postgresql://postgres:secreto123@localhost:1/postgres' "$here/../aplicar.sh" 2>&1)" || true
+echo "$out" | grep -qx "::add-mask::secreto123" || falla "no oculta la contraseña en GitHub Actions"
+ok "una cadena mal puesta o sin conexión no muestra la contraseña"
+
 # 4. Si el servidor pide un archivo que no está, o una migración falla, termina con error.
 fake() {
   psql "$testurl" -q -v ON_ERROR_STOP=1 -c "create or replace function public.schema_status()
