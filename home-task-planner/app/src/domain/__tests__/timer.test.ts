@@ -45,9 +45,9 @@ describe('duración estimada', () => {
     expect(median([4, 1, 3, 2])).toBe(2.5);
   });
 
-  it('sin mediciones usa el valor por intensidad', () => {
-    expect(estimateMinutes([], 1)).toBe(10);
-    expect(estimateMinutes([], 3)).toBe(45);
+  it('sin mediciones usa la duración típica', () => {
+    expect(estimateMinutes([], 10)).toBe(10);
+    expect(estimateMinutes([], 45)).toBe(45);
   });
 
   it('usa la mediana de las últimas 5 mediciones', () => {

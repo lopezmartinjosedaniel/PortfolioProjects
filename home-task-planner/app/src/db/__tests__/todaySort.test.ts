@@ -1,4 +1,12 @@
-import { groupToday, parseCollapsed, parseTodaySort, toggleCollapsed } from '../todaySort';
+import {
+  filterByPerson,
+  groupToday,
+  parseCollapsed,
+  parseTodayPerson,
+  parseTodaySort,
+  todayPersonValue,
+  toggleCollapsed,
+} from '../todaySort';
 import type { TaskView } from '../views';
 
 const t = (id: string, over: Partial<TaskView>): TaskView =>
@@ -42,6 +50,23 @@ describe('ordenar Hoy', () => {
     expect(groupToday([], [], 'time')).toEqual([]);
   });
 
+  it('más cortas y más ligeras dan listas distintas cuando el tiempo no va con el esfuerzo', () => {
+    const planchar = t('planchar', { estMinutes: 45, intensity: 1 });
+    const bano = t('bano', { estMinutes: 30, intensity: 3 });
+    const basura = t('basura', { estMinutes: 5, intensity: 1 });
+    const list = [planchar, bano, basura];
+    expect(groupToday([], list, 'time')[0].items.map((i) => i.id)).toEqual([
+      'basura',
+      'bano',
+      'planchar',
+    ]);
+    expect(groupToday([], list, 'effort')[0].items.map((i) => i.id)).toEqual([
+      'basura',
+      'planchar',
+      'bano',
+    ]);
+  });
+
   it('lee y guarda los ajustes', () => {
     expect(parseTodaySort(null)).toBe('status');
     expect(parseTodaySort('room')).toBe('room');
@@ -51,5 +76,31 @@ describe('ordenar Hoy', () => {
       new Set(['done', 'overdue']),
     );
     expect(toggleCollapsed('done', 'done')).toBeNull();
+  });
+});
+
+describe('filtrar Hoy por persona', () => {
+  const ana = t('ana', { assignedMemberId: 'A', mode: 'rotating' } as Partial<TaskView>);
+  const luis = t('luis', { assignedMemberId: 'L', mode: 'rotating' } as Partial<TaskView>);
+  const juntos = t('juntos', { assignedMemberId: null, mode: 'joint' } as Partial<TaskView>);
+  const list = [ana, luis, juntos];
+  const ids = (l: TaskView[]) => l.map((x) => x.id);
+
+  it('para mí, todas o de alguien', () => {
+    expect(ids(filterByPerson(list, 'me', 'A'))).toEqual(['ana', 'juntos']);
+    expect(ids(filterByPerson(list, 'all', 'A'))).toEqual(['ana', 'luis', 'juntos']);
+    expect(ids(filterByPerson(list, { memberId: 'L' }, 'A'))).toEqual(['luis', 'juntos']);
+    // Hogar de una persona: no se filtra.
+    expect(ids(filterByPerson(list, 'me', null))).toEqual(['ana', 'luis', 'juntos']);
+  });
+
+  it('guarda el ajuste y vuelve a «Para mí» si la persona ya no está', () => {
+    expect(parseTodayPerson(null, ['A'])).toBe('me');
+    expect(parseTodayPerson('all', ['A'])).toBe('all');
+    expect(parseTodayPerson('L', ['A', 'L'])).toEqual({ memberId: 'L' });
+    expect(parseTodayPerson('X', ['A'])).toBe('me');
+    expect(todayPersonValue('me')).toBeNull();
+    expect(todayPersonValue('all')).toBe('all');
+    expect(todayPersonValue({ memberId: 'L' })).toBe('L');
   });
 });

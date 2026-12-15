@@ -106,7 +106,7 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 - **Varias habitaciones a la vez** (0.22.0): al crear, se pueden marcar varias habitaciones (o «Todas»); se crea una tarea en cada una, con su propio seguimiento, urgencia y reparto. También desde Habitaciones › «Seleccionar» (o mantener pulsada una habitación): se marcan las habitaciones y «Añadir tarea a N habitaciones». Al editar, cada tarea es de una sola habitación.
 - Modo **individual rotativa** (por defecto), **individual fija** (siempre la misma persona) o **conjunta** (dos o más personas a la vez; con 2 miembros, «Ambos»).
-- Duración estimada inicial según intensidad (10 / 25 / 45 min) hasta tener mediciones.
+- Duración estimada inicial: el **tiempo típico** de su tipo según el nombre (p. ej. basura 5 min, baño 30, planchar 45; 0.35.0) o, si no se parece a ninguno, según intensidad (10 / 25 / 45 min). La ficha dice si es «aproximado» o «medido».
 
 **HU4.2** Como persona, quiero apuntar algo que solo hay que hacer una vez («Llamar al fontanero»).
 
@@ -158,8 +158,11 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.
 - Marcar como hecha en un toque (con o sin temporizador); deshacer durante 5 s.
 - **Aplazar**: +1 día, +3 días o fecha concreta; no suma carga ni penaliza. Las vencidas muestran «hace N días».
-- **Ordenar** las pendientes por **estado** (vencidas y para hoy, por defecto), **habitación** (un grupo por habitación, en el orden de Habitaciones), **tiempo** o **esfuerzo** (de menos a más). Dentro de cada orden desempata la urgencia. Es un ajuste de cada móvil.
-- Las secciones (vencidas, para hoy, habitaciones, las de la otra persona y hechas hoy) se **pliegan** tocando su título; el título y el recuento se ven siempre y el móvil recuerda cuáles están plegadas.
+- Encima de las tareas, una fila de chips (0.35.0) dice cómo está la lista y deja cambiarla:
+  - **De quién** (en hogares compartidos): «Para mí» (por defecto: lo mío, lo conjunto y lo de quien pueda), «Todas» o cada persona. Sustituye a la sección aparte con lo del resto.
+  - **Orden**: **estado** (vencidas y para hoy, por defecto), **habitación** (un grupo por habitación, en el orden de Habitaciones), **más cortas primero** (minutos estimados) o **más ligeras primero** (intensidad). Dentro de cada orden desempata la otra medida y luego la urgencia.
+  - Los dos son ajustes de cada móvil. La celebración y «Todo al día» se refieren a lo mío.
+- Las secciones (vencidas, para hoy, habitaciones y hechas hoy) se **pliegan** tocando su título; el título y el recuento se ven siempre y el móvil recuerda cuáles están plegadas.
 - **Widget «Hoy»** en la pantalla de inicio: solo lo vencido y lo pendiente de hoy (0.28.1). Un punto de color indica el estado: rojo vencida, ámbar pendiente; tocarlo marca la tarea como hecha y desaparece del widget (se deshace desde la app). Sin nada pendiente dice «Todo al día» y cuántas se han hecho hoy. Cada pendiente tiene los mismos botones que en Hoy: carrito (Bring!, en las de compra), temporizador y aplazar, que abren la app en esa acción.
 
 ### M6 · Reparto y tareas conjuntas
@@ -424,7 +427,7 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 | Urgencia             | `días desde la última vez / frecuencia_días` (0–100 %; > 100 % = vencida). Congelada en vacaciones.                                                                                                    |
 | Próxima fecha        | `fecha completada + frecuencia_días`, salvo que la ocurrencia tenga **fecha fijada** en el calendario, que manda. Tras completarse, la siguiente vuelve a calcularse por frecuencia.                   |
 | Estado de habitación | `100 % − media(min(urgencia, 100 %))` de sus tareas.                                                                                                                                                   |
-| Duración estimada    | Mediana de las últimas 5 mediciones válidas de esa persona (o de «Ambos» si es conjunta); sin datos: 10 / 25 / 45 min según intensidad.                                                                |
+| Duración estimada    | Mediana de las últimas 5 mediciones válidas de esa persona (o de «Ambos» si es conjunta); sin datos: tiempo típico por nombre o, si no, 10 / 25 / 45 min según intensidad.                             |
 | Carga de un registro | `minutos × factor de intensidad` (1 → 1,0 · 2 → 1,25 · 3 → 1,5). Conjunta: cuenta **entera para cada participante**.                                                                                   |
 | Carga de una persona | Suma de cargas de los últimos 14 días ÷ días presentes × 14.                                                                                                                                           |
 | Rotación             | Se asigna a quien tenga menos carga y esté disponible. Si la diferencia es < 15 %, se prefiere a quien marcó «me gusta» (o a quien no marcó «prefiero evitar»); empate: quien la hizo hace más tiempo. |

@@ -14,11 +14,12 @@ import {
   useTaskViews,
 } from '@/db/hooks';
 import { completedBy } from '@/db/offline';
-import { completeTask, postponeTask, undoCompletion } from '@/db/repo';
+import { completeTask, measuredMinutes, postponeTask, undoCompletion } from '@/db/repo';
 import { tasks } from '@/db/schema';
 import { chainedAfter } from '@/domain/chains';
 import { formatRelativeDay, toISODate, type ISODate } from '@/domain/dates';
 import { formatTime } from '@/domain/time';
+import { estimateLabel } from '@/domain/typicalMinutes';
 import { beginTimer } from '@/lib/timerActions';
 import { hapticDone, hapticUndo } from '@/lib/haptics';
 import { isShoppingTask, openBring } from '@/lib/bring';
@@ -266,7 +267,7 @@ export default function FichaTarea() {
           <Card style={{ gap: spacing.sm }}>
             <FieldLabel>Tiempo</FieldLabel>
             <Text style={styles.body}>
-              Estimado ~{row.estMinutes} min. Se ajusta con lo que midas.
+              {estimateLabel(row.estMinutes, measuredMinutes(db, row.id).length)}
             </Text>
             {!done && (
               <Button

@@ -34,7 +34,12 @@ import { getProfile, setLocal } from '@/db/personalRepo';
 import {
   groupToday,
   parseCollapsed,
+  filterByPerson,
+  parseTodayPerson,
   parseTodaySort,
+  TODAY_PERSON_KEY,
+  todayPersonValue,
+  type TodayPerson,
   TODAY_COLLAPSED_KEY,
   TODAY_SORT_KEY,
   TODAY_SORTS,
@@ -63,7 +68,8 @@ import { useInbox } from '@/lib/useInbox';
 import { useToday } from '@/lib/useToday';
 import { Card, CollapsibleSection, EmptyState, ProgressBar } from '@/ui/components';
 import { DoneCelebration } from '@/ui/DoneCelebration';
-import { SortSheet } from '@/ui/SortSheet';
+import { ListControls } from '@/ui/ListControls';
+import { OptionSheet } from '@/ui/OptionSheet';
 import { useCompleting } from '@/ui/useCompleting';
 import { CostSheet, type Cost } from '@/ui/CostSheet';
 import type { Assignee } from '@/ui/MemberBadge';
@@ -117,6 +123,24 @@ export default function HoyScreen() {
     .filter((p) => p.id !== me?.id)
     .map((p) => p.name)
     .join(' y ');
+  // Filtro de persona (0.35): sustituye a la sección «De …».
+  const person = parseTodayPerson(
+    useLocalSetting(TODAY_PERSON_KEY),
+    people.map((p) => p.id),
+  );
+  const setPerson = (p: TodayPerson) => setLocal(db, TODAY_PERSON_KEY, todayPersonValue(p));
+  const personName = (p: TodayPerson) =>
+    p === 'me'
+      ? 'Para mí'
+      : p === 'all'
+        ? 'Todas'
+        : (people.find((m) => m.id === p.memberId)?.name ?? '');
+  const meId = shared ? (me?.id ?? null) : null;
+  const shown = {
+    overdue: filterByPerson(all.overdue, person, meId),
+    today: filterByPerson(all.today, person, meId),
+  };
+  const mineView = person === 'me' || !shared;
   const assigneeOf = (t: TaskView): Assignee | null => {
     if (!shared) return null;
     if (t.mode === 'joint') return 'joint';
@@ -132,7 +156,7 @@ export default function HoyScreen() {
   const roomList = useRooms();
   const roomOrder = roomList.map((r) => r.id);
   const quick = useQuickAdd(roomList);
-  const groups = groupToday(lists.overdue, lists.today, sort, roomOrder);
+  const groups = groupToday(shown.overdue, shown.today, sort, roomOrder);
   const { unseen } = useInbox();
   const bringShortcut = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
   const shop = () => void openBring();
@@ -158,7 +182,7 @@ export default function HoyScreen() {
   const cost = useCostPrompt();
   const completing = useCompleting();
   const mascot = useMascotOn();
-  const [sorting, setSorting] = useState(false);
+  const [sheet, setSheet] = useState<'sort' | 'person' | null>(null);
   // Tutorial guiado (0.30): llega como ?tour=nuevo|unido al crear o unirse, o ?tour=otra vez
   // desde Hogar. Se marca como visto en este móvil.
   const { tour: tourParam } = useLocalSearchParams<{ tour?: string }>();
@@ -370,21 +394,6 @@ export default function HoyScreen() {
                 Hoy
               </Text>
             </View>
-            {mineLeft > 1 && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Ordenar (ahora por ${TODAY_SORTS.find((o) => o.value === sort)?.label.toLowerCase()})`}
-                onPress={() => setSorting(true)}
-                style={styles.bell}
-                hitSlop={8}
-              >
-                <Ionicons
-                  name="swap-vertical"
-                  size={24}
-                  color={sort === 'status' ? colors.ink : colors.primary}
-                />
-              </Pressable>
-            )}
             {bringShortcut && (
               <Pressable
                 accessibilityRole="button"
@@ -504,6 +513,15 @@ export default function HoyScreen() {
             </Pressable>
           )}
 
+          {(shared || mineLeft > 1) && (
+            <ListControls
+              person={shared ? personName(person) : null}
+              sort={TODAY_SORTS.find((o) => o.value === sort)?.short ?? 'Estado'}
+              onPerson={() => setSheet('person')}
+              onSort={() => setSheet('sort')}
+            />
+          )}
+
           {total > 0 && (
             <Card style={{ gap: spacing.sm, paddingVertical: spacing.md }}>
               <View style={styles.progressText}>
@@ -528,7 +546,7 @@ export default function HoyScreen() {
               {g.items.map(row)}
             </CollapsibleSection>
           ))}
-          {celebrate && others.length === 0 && (
+          {mineView && celebrate && others.length === 0 && (
             <DoneCelebration
               count={lists.done.length}
               minutes={todayMinutes}
@@ -537,7 +555,7 @@ export default function HoyScreen() {
               onAchievements={() => router.push('/logros')}
             />
           )}
-          {mineLeft === 0 && others.length === 0 && !celebrate && (
+          {mineView && mineLeft === 0 && others.length === 0 && !celebrate && (
             <EmptyState
               mascot={
                 mascot ? (vacation ? 'sleepy' : views.length === 0 ? 'thinking' : 'happy') : null
@@ -558,22 +576,25 @@ export default function HoyScreen() {
               ]}
             />
           )}
-          {mineLeft === 0 && others.length > 0 && (
+          {mineView && mineLeft === 0 && others.length > 0 && (
             <EmptyState
               mascot={mascot ? 'wink' : null}
               title="Lo tuyo está hecho"
               body={`Queda lo que le toca a ${otherNames}.`}
+              actions={[{ label: 'Ver todas', onPress: () => setPerson('all') }]}
             />
           )}
-          {others.length > 0 && (
-            <CollapsibleSection
-              title={`De ${otherNames}`}
-              count={others.length}
-              collapsed={collapsed.has('others')}
-              onToggle={() => toggleSection('others')}
-            >
-              {others.map(row)}
-            </CollapsibleSection>
+          {!mineView && groups.length === 0 && (
+            <EmptyState
+              mascot={mascot ? 'happy' : null}
+              title="Nada pendiente"
+              body={
+                person === 'all'
+                  ? 'En casa no queda nada para hoy.'
+                  : `${personName(person)} no tiene nada pendiente hoy.`
+              }
+              actions={[{ label: 'Ver lo mío', onPress: () => setPerson('me') }]}
+            />
           )}
           {lists.done.length > 0 && (
             <CollapsibleSection
@@ -611,14 +632,33 @@ export default function HoyScreen() {
 
       {quick.snackbar}
       {cost.sheet}
-      <SortSheet
-        visible={sorting}
+      <OptionSheet
+        visible={sheet === 'sort'}
+        title="Ordenar Hoy"
+        options={TODAY_SORTS}
         value={sort}
         onPick={(o) => {
           setLocal(db, TODAY_SORT_KEY, o === 'status' ? null : o);
-          setSorting(false);
+          setSheet(null);
         }}
-        onClose={() => setSorting(false)}
+        onClose={() => setSheet(null)}
+      />
+      <OptionSheet
+        visible={sheet === 'person'}
+        title="Ver las tareas de"
+        options={[
+          { value: 'me', label: 'Para mí', hint: 'Lo tuyo, lo conjunto y lo de quien pueda' },
+          { value: 'all', label: 'Todas', hint: 'Lo de todo el hogar' },
+          ...people
+            .filter((p) => p.id !== me?.id)
+            .map((p) => ({ value: p.id, label: p.name, hint: `Lo que le toca a ${p.name}` })),
+        ]}
+        value={todayPersonValue(person) ?? 'me'}
+        onPick={(v) => {
+          setPerson(v === 'me' ? 'me' : v === 'all' ? 'all' : { memberId: v });
+          setSheet(null);
+        }}
+        onClose={() => setSheet(null)}
       />
       <CostSheet
         title={fromLink?.title ?? null}

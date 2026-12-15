@@ -1,4 +1,4 @@
-import type { TaskView } from './views';
+import { splitByAssignee, type TaskView } from './views';
 
 /** Cómo se ordenan las pendientes de Hoy (ajuste de este móvil). */
 export type TodaySort = 'status' | 'room' | 'time' | 'effort';
@@ -6,12 +6,50 @@ export type TodaySort = 'status' | 'room' | 'time' | 'effort';
 export const TODAY_SORT_KEY = 'hoy.sort';
 export const TODAY_COLLAPSED_KEY = 'hoy.collapsed';
 
-export const TODAY_SORTS: { value: TodaySort; label: string }[] = [
-  { value: 'status', label: 'Estado' },
-  { value: 'room', label: 'Habitación' },
-  { value: 'time', label: 'Tiempo' },
-  { value: 'effort', label: 'Esfuerzo' },
+export const TODAY_SORTS: { value: TodaySort; label: string; short: string; hint: string }[] = [
+  { value: 'status', label: 'Estado', short: 'Estado', hint: 'Vencidas y para hoy' },
+  { value: 'room', label: 'Habitación', short: 'Habitación', hint: 'Agrupadas por habitación' },
+  {
+    value: 'time',
+    label: 'Más cortas primero',
+    short: 'Más cortas',
+    hint: 'Por los minutos que suelen llevar',
+  },
+  {
+    value: 'effort',
+    label: 'Más ligeras primero',
+    short: 'Más ligeras',
+    hint: 'Por lo que cansan (intensidad)',
+  },
 ];
+
+/** De quién se ven las pendientes en Hoy (ajuste de este móvil): mías, todas o de alguien. */
+export const TODAY_PERSON_KEY = 'hoy.persona';
+export type TodayPerson = 'me' | 'all' | { memberId: string };
+
+/** Lee el ajuste; una persona que ya no está en el hogar vuelve a «Para mí». */
+export function parseTodayPerson(value: string | null, memberIds: string[]): TodayPerson {
+  if (value === 'all') return 'all';
+  if (value && memberIds.includes(value)) return { memberId: value };
+  return 'me';
+}
+
+export function todayPersonValue(person: TodayPerson): string | null {
+  return person === 'me' ? null : person === 'all' ? 'all' : person.memberId;
+}
+
+/**
+ * Filtra por persona: lo suyo (asignado a ella, conjunto o sin nadie, igual que «lo mío»).
+ * Sin `meId` (hogar de una persona) no se filtra.
+ */
+export function filterByPerson(
+  list: TaskView[],
+  person: TodayPerson,
+  meId: string | null,
+): TaskView[] {
+  if (meId === null || person === 'all') return list;
+  return splitByAssignee(list, person === 'me' ? meId : person.memberId).mine;
+}
 
 export function parseTodaySort(value: string | null): TodaySort {
   return TODAY_SORTS.some((s) => s.value === value) ? (value as TodaySort) : 'status';
@@ -24,7 +62,7 @@ export type TodayGroup = { key: string; title: string; items: TaskView[]; danger
  * ordenadas por urgencia, que sirve de desempate en todos los órdenes.
  * - Estado: Vencidas y Para hoy (lo de siempre).
  * - Habitación: un grupo por habitación, en el orden de Habitaciones.
- * - Tiempo y Esfuerzo: una sola lista, de lo más corto (o ligero) a lo más largo.
+ * - Más cortas / más ligeras: una sola lista por minutos (o intensidad); empata la otra.
  */
 export function groupToday(
   overdue: TaskView[],
@@ -55,8 +93,11 @@ export function groupToday(
       items: all.filter((t) => t.roomId === id).sort(byRank),
     }));
   }
-  const value = (t: TaskView) => (sort === 'time' ? t.estMinutes : t.intensity);
-  const items = [...all].sort((a, b) => value(a) - value(b) || byRank(a, b));
+  const items = [...all].sort((a, b) =>
+    sort === 'time'
+      ? a.estMinutes - b.estMinutes || a.intensity - b.intensity || byRank(a, b)
+      : a.intensity - b.intensity || a.estMinutes - b.estMinutes || byRank(a, b),
+  );
   return all.length ? [{ key: 'pending', title: 'Pendientes', items }] : [];
 }
 

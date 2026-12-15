@@ -169,6 +169,12 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `ui/Mascot.tsx`: la mascota en SVG (`react-native-svg`) en un lienzo de 100 × 100 con colores fijos del logo; las expresiones combinan ojos, cejas y boca. Es decorativa (oculta a TalkBack). `useMascotOn` (`db/hooks.ts`) lee el ajuste local `ui.mascot`.
 - `ui/DoneCelebration.tsx` (racha: `achievementsData(...).totals.runs.current + 1`), `ui/SortSheet.tsx` y `EmptyState` con `mascot` y `actions`.
 
+### Duración típica, filtro y orden de Hoy (0.35.0)
+
+- `domain/typicalMinutes.ts`: reglas por palabras del nombre (sin tildes), de lo más concreto a lo más general; `typicalMinutes` cae a `defaultMinutes(intensidad)`. `createTask` lo usa, y `refreshEstimate` lo pasa como valor sin mediciones a `estimateMinutes(medidas, fallback)`. También se recalcula al cambiar el nombre.
+- `db/estimates.ts`: `recalcEstimatesOnce` recorre las tareas una vez por móvil (clave local `estimaciones.version`), al abrir la base en `db/client.ts`. `est_minutes` se sincroniza; como el cálculo es el mismo en cada móvil, los dos llegan al mismo valor.
+- `db/todaySort.ts`: `TodayPerson` (`'me' | 'all' | {memberId}`, clave `hoy.persona`) y `filterByPerson` (mismo criterio que `splitByAssignee`). `ui/ListControls.tsx` son los chips; `ui/OptionSheet.tsx` (antes `SortSheet`) es la hoja genérica para elegir.
+
 ### Hacer lo urgente por habitación (HU3.1, 0.34.0)
 
 - `domain/urgentRun.ts`: `urgentTasks` elige y ordena (vencidas primero, después urgencia y título); `roomRunId` guarda el recorrido en `active_timer.routine_id` como `habitacion:<id>` (la tabla es local y sin clave ajena, así que no se toca el esquema) y `roomOfRun` lo reconoce.

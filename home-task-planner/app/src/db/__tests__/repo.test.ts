@@ -136,7 +136,7 @@ describe('repositorio', () => {
       .all()
       .find((t) => t.id === id)!;
     expect(edited.title).toBe('Limpiar horno y campana');
-    expect(edited.estMinutes).toBe(25);
+    expect(edited.estMinutes).toBe(30);
 
     deleteTask(db, id, NOW);
     expect(

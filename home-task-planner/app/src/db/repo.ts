@@ -3,8 +3,8 @@ import { and, desc, eq, isNull, max } from 'drizzle-orm';
 import { canChain, validAfterDays } from '@/domain/chains';
 import { MAX_COST_CENTS } from '@/domain/expenses';
 import { approxFrequency, formatRecurrence, parseRecurrence } from '@/domain/recurrence';
-import { defaultMinutes } from '@/domain/schedule';
 import { estimateMinutes } from '@/domain/timer';
+import { typicalMinutes } from '@/domain/typicalMinutes';
 import { roomTemplate, type Intensity, type RoomType } from '@/domain/templates';
 import type { ISODate } from '@/domain/dates';
 import { newId } from '@/lib/id';
@@ -215,7 +215,7 @@ function insertTask(db: Db, input: TaskInput): string {
         : (chainFrequency ?? pattern?.frequencyDays ?? input.frequencyDays),
       recurrence: pattern?.recurrence ?? null,
       intensity: input.intensity,
-      estMinutes: defaultMinutes(input.intensity),
+      estMinutes: typicalMinutes(input.title, input.intensity),
       startDate: input.today,
       oneOff: input.oneOff === true,
       pinnedDate: input.oneOff ? (input.date ?? null) : null,
@@ -341,7 +341,7 @@ export function updateTask(db: Db, taskId: string, patch: TaskPatch, now: Date) 
     values.frequencyDays = checkRecurrence(recurrence).frequencyDays;
   }
   db.update(tasks).set(values).where(eq(tasks.id, taskId)).run();
-  if (patch.intensity !== undefined) refreshEstimate(db, taskId);
+  if (patch.intensity !== undefined || patch.title !== undefined) refreshEstimate(db, taskId);
 }
 
 /**
@@ -351,7 +351,16 @@ export function updateTask(db: Db, taskId: string, patch: TaskPatch, now: Date) 
 export function refreshEstimate(db: Db, taskId: string) {
   const task = db.select().from(tasks).where(eq(tasks.id, taskId)).get();
   if (!task) return;
-  const measured = db
+  const measured = measuredMinutes(db, taskId);
+  const est = estimateMinutes(measured, typicalMinutes(task.title, task.intensity as Intensity));
+  if (est !== task.estMinutes) {
+    db.update(tasks).set({ estMinutes: est }).where(eq(tasks.id, taskId)).run();
+  }
+}
+
+/** Minutos medidos con cronómetro (individuales), del más reciente al más antiguo. */
+export function measuredMinutes(db: Db, taskId: string): number[] {
+  return db
     .select({ minutes: completions.minutes })
     .from(completions)
     .where(
@@ -366,10 +375,6 @@ export function refreshEstimate(db: Db, taskId: string) {
     .limit(50)
     .all()
     .map((r) => r.minutes);
-  const est = estimateMinutes(measured, task.intensity as Intensity);
-  if (est !== task.estMinutes) {
-    db.update(tasks).set({ estMinutes: est }).where(eq(tasks.id, taskId)).run();
-  }
 }
 
 export function deleteTask(db: Db, taskId: string, now: Date) {

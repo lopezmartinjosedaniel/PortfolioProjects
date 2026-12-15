@@ -1,28 +1,32 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { TODAY_SORTS, type TodaySort } from '@/db/todaySort';
-
 import { colors, radius, spacing } from './theme';
 
-/** Hoja para elegir cómo ordenar Hoy (0.29: antes era una fila de chips). */
-export function SortSheet({
+export type SheetOption<T extends string> = { value: T; label: string; hint?: string };
+
+/** Hoja para elegir una opción (orden y persona de Hoy, 0.35). */
+export function OptionSheet<T extends string>({
   visible,
+  title,
+  options,
   value,
   onPick,
   onClose,
 }: {
   visible: boolean;
-  value: TodaySort;
-  onPick: (sort: TodaySort) => void;
+  title: string;
+  options: SheetOption<T>[];
+  value: T;
+  onPick: (value: T) => void;
   onClose: () => void;
 }) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar" />
       <View style={styles.sheet}>
-        <Text style={styles.kicker}>Ordenar Hoy por</Text>
-        {TODAY_SORTS.map((o) => {
+        <Text style={styles.kicker}>{title}</Text>
+        {options.map((o) => {
           const selected = o.value === value;
           return (
             <Pressable
@@ -32,9 +36,12 @@ export function SortSheet({
               onPress={() => onPick(o.value)}
               style={[styles.option, selected && styles.optionOn]}
             >
-              <Text style={[styles.label, selected && { color: colors.primaryDark }]}>
-                {o.label}
-              </Text>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.label, selected && { color: colors.primaryDark }]}>
+                  {o.label}
+                </Text>
+                {o.hint && <Text style={styles.hint}>{o.hint}</Text>}
+              </View>
               {selected && <Ionicons name="checkmark" size={22} color={colors.primaryDark} />}
             </Pressable>
           );
@@ -68,8 +75,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: spacing.md,
+    paddingVertical: spacing.sm,
   },
   optionOn: { backgroundColor: colors.primarySoft },
   label: { fontSize: 16, fontWeight: '600', color: colors.ink },
+  hint: { fontSize: 13, color: colors.textSecondary },
 });

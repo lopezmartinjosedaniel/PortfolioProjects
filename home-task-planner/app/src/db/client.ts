@@ -1,6 +1,7 @@
 import { drizzle } from 'drizzle-orm/expo-sqlite';
 import { openDatabaseSync } from 'expo-sqlite';
 
+import { recalcEstimatesOnce } from './estimates';
 import { migrate } from './migrations';
 import { schema } from './schema';
 import type { Db } from './types';
@@ -20,3 +21,10 @@ const expoDb = drizzle(sqlite, { schema });
 
 /** Base de datos de la app (tipo común con los tests). */
 export const db = expoDb as unknown as Db;
+
+// 0.35: duración estimada con el tiempo típico de cada tarea (una vez por móvil).
+try {
+  recalcEstimatesOnce(db);
+} catch (e) {
+  console.warn('[estimación] no se pudo recalcular', e);
+}

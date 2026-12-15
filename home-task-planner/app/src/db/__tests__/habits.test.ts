@@ -230,7 +230,7 @@ describe('temporizador y estimación', () => {
   it('las mediciones ajustan la duración estimada; deshacer la recalcula', () => {
     const { db, me, byTitle } = setup();
     const task = byTitle('Fregar los platos');
-    expect(task.estMinutes).toBe(10);
+    expect(task.estMinutes).toBe(15);
 
     const c1 = completeTask(db, {
       taskId: task.id,

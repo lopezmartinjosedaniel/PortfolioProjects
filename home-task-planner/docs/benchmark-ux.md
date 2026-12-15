@@ -361,7 +361,7 @@ revisar también los chips y las opciones de las hojas, y probarlo con letra gra
 
 ### Orden propuesto
 
-1. **0.35**: 26, 20 y 22 + 24. Son pocos cambios, arreglan lo que hoy se ve roto (filtros que
+1. **0.35** (hecha): 26, 20 y 22 + 24. Son pocos cambios, arreglan lo que hoy se ve roto (filtros que
    no filtran, orden que no cambia nada) y dejan los chips listos.
 2. **0.36**: 25 (quién la hizo) y 21 (duplicados al crear y tarjeta tras sincronizar, con
    fusión).

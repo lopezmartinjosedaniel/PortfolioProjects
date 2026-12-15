@@ -79,7 +79,7 @@ Cómo usarla:
   - **Debe pasar:** se abre Hogarín con el temporizador en marcha, con la hoja de aplazar de esa tarea, o Bring!, respectivamente.
 - [ ] **5.5** Al día siguiente, mira el widget.
   - **Debe pasar:** salen las que tocan hoy y las vencidas (puede tardar hasta 30 min tras la medianoche, o abre la app).
-- [ ] **5.6** En Hoy, cambia «Ordenar por» a Habitación, Tiempo y Esfuerzo, y pliega una sección.
+- [ ] **5.6** En Hoy, cambia el orden (chip «Orden: …») a Habitación, Más cortas y Más ligeras, y pliega una sección.
   - **Debe pasar:** se agrupan por habitación o se ordenan de menos a más; la sección plegada solo muestra título y recuento, y sigue plegada al volver a la app.
 
 ## 5 bis. Actualizaciones
@@ -169,6 +169,10 @@ Cómo usarla:
   - **Debe pasar:** Hogarín saluda según la hora con las tareas y los minutos que quedan; tras marcar una, anima. Con 3 vencidas propone la más corta y el botón la abre. «Cerrar» lo quita hasta mañana; con la mascota oculta no sale. En Ayuda, cada búsqueda da primero la respuesta que toca (reparto, avisos, pasos), con su botón; «xilófono» dice que no lo sabe y ofrece enviar una sugerencia.
 - [ ] **5.35** Deja una habitación con 2 tareas vencidas y 1 para hoy. En Habitaciones pulsa «Hacer lo urgente» en su tarjeta. Marca la primera con «Hecha · siguiente», salta la segunda y bloquea el móvil: en la notificación pulsa «Hecha». Vuelve a la app. Repite desde dentro de la habitación con un cronómetro de otra tarea en marcha.
   - **Debe pasar:** solo sale el botón en habitaciones con pendientes; dentro, dice «3 tareas · ~N min». Empieza por la vencida más antigua y el cronómetro arranca solo. «Hecha» en la notificación pasa a la siguiente de esa habitación; al volver, la pantalla sigue ahí. Al acabar, el resumen dice cuántas hechas, los minutos y que la saltada sigue en Hoy. Con otro cronómetro en marcha pregunta antes de descartarlo. Una rutina sigue funcionando igual.
+- [ ] **5.36** Actualiza desde la 0.34. Abre una tarea que nunca hayas cronometrado («Sacar la basura») y otra que sí. Crea «Limpiar los cristales» y «Llamar al gestor» (intensidad alta).
+  - **Debe pasar:** la basura dice «~5 min, aproximado»; la cronometrada conserva su tiempo y dice «medido». Los cristales nacen con ~30 min; lo del gestor, con ~45. En el formulario, la intensidad ya no lleva minutos y la nota explica de dónde sale el tiempo.
+- [ ] **5.37** En un hogar de dos, en Hoy toca el chip «Para mí» y elige «Todas», luego la otra persona y vuelve a «Para mí». Toca «Orden: Estado» y elige «Más cortas primero» y «Más ligeras primero». Pon la letra del sistema al máximo y mira los botones largos («Hacer lo urgente · …»).
+  - **Debe pasar:** encima de las tareas se ven los dos chips con lo elegido (en verde si no es lo de por defecto). «Todas» muestra todo con a quién le toca; la otra persona, solo lo suyo y lo conjunto. Ya no aparece la sección «De …». Al hacer lo tuyo, «Lo tuyo está hecho» ofrece «Ver todas». Más cortas y más ligeras dan órdenes distintos (planchar: ligera pero larga). Los botones de dos líneas quedan centrados. En un hogar de una persona solo sale el chip de orden.
 
 ## 6. Corregir días pasados
 

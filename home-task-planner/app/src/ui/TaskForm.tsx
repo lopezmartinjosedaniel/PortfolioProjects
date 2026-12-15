@@ -4,7 +4,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { addDays, formatRelativeDay, type ISODate } from '@/domain/dates';
 import { formatRecurrence, parseRecurrence, type Recurrence } from '@/domain/recurrence';
-import { defaultMinutes, frequencyLabel } from '@/domain/schedule';
+import { frequencyLabel } from '@/domain/schedule';
+import { typicalMinutes, typicalMinutesFor } from '@/domain/typicalMinutes';
 import { MAX_STEPS, type StepDraft } from '@/domain/steps';
 import type { Intensity } from '@/domain/templates';
 import { useToday } from '@/lib/useToday';
@@ -330,14 +331,16 @@ export function TaskForm({
               {INTENSITIES.map((i) => (
                 <Chip
                   key={i.value}
-                  label={`${i.label} · ~${defaultMinutes(i.value)} min`}
+                  label={i.label}
                   selected={intensity === i.value}
                   onPress={() => setIntensity(i.value)}
                 />
               ))}
             </View>
             <Text style={styles.hint}>
-              Sirve para estimar el tiempo hasta que lo midas con el temporizador.
+              {typicalMinutesFor(title) !== null
+                ? `Cuánto cansa. Por su nombre, suele llevar ~${typicalMinutes(title, intensity)} min; se ajusta cuando lo cronometres.`
+                : `Cuánto cansa. Sin otra pista, se estima ~${typicalMinutes(title, intensity)} min hasta que lo cronometres.`}
             </Text>
           </View>
         )}

@@ -1,5 +1,3 @@
-import { defaultMinutes } from './schedule';
-
 export type TimerState = {
   /** Instantes en milisegundos (epoch). */
   startedAt: number;
@@ -43,10 +41,10 @@ export function median(values: number[]): number {
  * Duración estimada de una tarea (espec. §4 y M7).
  * `measurements`: minutos medidos, del más reciente al más antiguo.
  * Una medición mayor que 3× la mediana de todas se guarda pero no cuenta.
- * Se usa la mediana de las últimas 5 válidas; sin datos, el valor por intensidad.
+ * Se usa la mediana de las últimas 5 válidas; sin datos, `fallback` (la duración típica).
  */
-export function estimateMinutes(measurements: number[], intensity: 1 | 2 | 3): number {
-  if (measurements.length === 0) return defaultMinutes(intensity);
+export function estimateMinutes(measurements: number[], fallback: number): number {
+  if (measurements.length === 0) return fallback;
   const limit = 3 * median(measurements);
   const valid = measurements.filter((m) => m <= limit).slice(0, 5);
   return Math.max(1, Math.round(median(valid)));

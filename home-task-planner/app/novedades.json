@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.35.0",
+    "cambios": [
+      "La duración de cada tarea parte de lo que suele llevar (sacar la basura ~5 min, limpiar el baño ~30) hasta que la cronometres. Las tareas sin medir se han recalculado.",
+      "Encima de las tareas de Hoy eliges de quién verlas (para ti, todas o de cada persona) y cómo ordenarlas. Ya no hay sección aparte para lo del resto.",
+      "«Más cortas primero» y «Más ligeras primero» ahora dan listas distintas.",
+      "Los botones con texto en dos líneas se ven centrados."
+    ]
+  },
+  {
     "version": "0.34.0",
     "cambios": [
       "«Hacer lo urgente» en cada habitación: te lleva por lo vencido y lo de hoy, de lo más urgente a lo menos, con el cronómetro, como una rutina.",
