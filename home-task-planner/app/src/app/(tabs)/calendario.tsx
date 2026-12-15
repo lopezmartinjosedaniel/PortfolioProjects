@@ -3,7 +3,14 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useAbsences, useHistory, useMembers, useRoutineViews, useTaskViews } from '@/db/hooks';
+import {
+  useAbsences,
+  useHistory,
+  useMascotOn,
+  useMembers,
+  useRoutineViews,
+  useTaskViews,
+} from '@/db/hooks';
 import { covers, onVacation } from '@/domain/absences';
 import {
   addMonths,
@@ -32,6 +39,8 @@ import { MonthGrid } from '@/ui/calendar/MonthGrid';
 import { WeekStrip } from '@/ui/calendar/WeekStrip';
 import { Button, Chip, IconButton } from '@/ui/components';
 import { colors, spacing } from '@/ui/theme';
+import { TipCard } from '@/ui/TipCard';
+import { useTip } from '@/ui/useTip';
 
 type Mode = 'week' | 'month';
 
@@ -39,6 +48,8 @@ export default function CalendarioScreen() {
   const today = useToday();
   const people = useMembers();
   const shared = people.length > 1;
+  const mascot = useMascotOn();
+  const tip = useTip('calendario');
   const [mode, setMode] = useState<Mode>('week');
   const [selected, setSelected] = useState<ISODate>(today);
   const [month, setMonth] = useState<ISOMonth>(monthOf(today));
@@ -154,6 +165,14 @@ export default function CalendarioScreen() {
             onPress={() => router.push('/estadisticas')}
           />
         </View>
+        {tip.show && (
+          <TipCard
+            mascot={mascot}
+            title="Lo hecho y lo que viene"
+            body="Toca un día para ver qué se hizo o qué toca. Si se te olvidó marcar algo, puedes apuntarlo en un día pasado."
+            onDismiss={tip.dismiss}
+          />
+        )}
 
         <View style={styles.chips}>
           <Chip label="Semana" selected={mode === 'week'} onPress={() => setMode('week')} />

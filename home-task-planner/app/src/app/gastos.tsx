@@ -34,6 +34,8 @@ import { MemberBadge } from '@/ui/MemberBadge';
 import { SharesSheet } from '@/ui/SharesSheet';
 import { colors, radius, spacing } from '@/ui/theme';
 import { useCostPrompt } from '@/ui/useCostPrompt';
+import { TipCard } from '@/ui/TipCard';
+import { useTip } from '@/ui/useTip';
 
 /** Una línea de la lista: compra de una tarea, gasto apuntado a mano o pago entre personas. */
 type Entry =
@@ -49,6 +51,7 @@ const pct = (x: number) => `${Math.round(x * 10) / 10} %`.replace('.', ',');
  */
 export default function Gastos() {
   const mascot = useMascotOn();
+  const tip = useTip('gastos');
   const today = useToday();
   const me = useMe();
   const people = useMembers();
@@ -153,6 +156,14 @@ export default function Gastos() {
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
+      {tip.show && (
+        <TipCard
+          mascot={mascot}
+          title="Las cuentas claras"
+          body="Al marcar una compra se apunta lo que costó y quién pagó. Aquí ves el saldo del mes: quién debe a quién para quedar en paz."
+          onDismiss={tip.dismiss}
+        />
+      )}
       <View style={styles.monthRow}>
         <Pressable
           accessibilityRole="button"

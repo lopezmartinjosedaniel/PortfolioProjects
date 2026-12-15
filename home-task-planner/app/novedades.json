@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.30.0",
+    "cambios": [
+      "Hogarín te enseña la app en un minuto: al crear un hogar o unirte a uno, un tutorial guiado resalta cada cosa y te la explica. Puedes repetirlo en Hogar › Tú › «Ver el tutorial».",
+      "Empezar es más rápido: al crear el hogar entras directamente en Hoy. Tus horarios te los pido después, cuando quieras.",
+      "La primera vez que abres Gastos, el Calendario o el cronómetro, un consejo corto te cuenta para qué sirven. Y si aún no tienes el widget, te ayudo a ponerlo."
+    ]
+  },
+  {
     "version": "0.29.0",
     "cambios": [
       "¡Hola! Soy Hogarín, la mascota de la app. Te acompaño en las listas vacías y cuando terminas lo de hoy. Si prefieres no verme, Hogar › Aspecto.",

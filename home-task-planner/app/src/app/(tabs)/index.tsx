@@ -1,7 +1,16 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { requestPinWidget, getWidgetInfo } from 'react-native-android-widget';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type HostInstance,
+  type ScrollViewInstance,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
@@ -17,9 +26,10 @@ import {
   useStepProgress,
   useHistory,
   useMascotOn,
+  useProfileRow,
 } from '@/db/hooks';
 import { completedBy } from '@/db/offline';
-import { setLocal } from '@/db/personalRepo';
+import { getProfile, setLocal } from '@/db/personalRepo';
 import {
   groupToday,
   parseCollapsed,
@@ -42,6 +52,7 @@ import { chainedAfter } from '@/domain/chains';
 import { splitByAssignee, todayLists, type TaskView } from '@/db/views';
 import { formatLongDate, formatRelativeDay, toISODate, type ISODate } from '@/domain/dates';
 import { formatEuros, monthOf } from '@/domain/expenses';
+import { tabRect, tourSteps, TOUR_KEY, type Rect, type TourTarget } from '@/domain/tour';
 import { achievementsData } from '@/db/achievementsData';
 import { hapticUndo } from '@/lib/haptics';
 import { beginTimer } from '@/lib/timerActions';
@@ -58,12 +69,25 @@ import { PostponeSheet } from '@/ui/PostponeSheet';
 import { Snackbar } from '@/ui/Snackbar';
 import { TaskRow } from '@/ui/TaskRow';
 import { TimerBanner } from '@/ui/TimerBanner';
+import { TipCard } from '@/ui/TipCard';
+import { Tour } from '@/ui/Tour';
+import { useTip } from '@/ui/useTip';
+import { WIDGET_NAME } from '@/widget/TodayWidget';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { UpdateCards } from '@/ui/UpdateCards';
 import { LostAccessCard } from '@/ui/LostAccessCard';
 import { colors, spacing } from '@/ui/theme';
 
 type Undo = { message: string; run: () => void };
+
+/** Dónde está una vista en la pantalla (para el tutorial). */
+const measureView = (v: HostInstance | null) =>
+  new Promise<Rect | null>((resolve) => {
+    if (!v) return resolve(null);
+    v.measureInWindow((x, y, width, height) =>
+      resolve(width > 0 && height > 0 ? { x, y, width, height } : null),
+    );
+  });
 
 export default function HoyScreen() {
   const today = useToday();
@@ -128,6 +152,30 @@ export default function HoyScreen() {
   const completing = useCompleting();
   const mascot = useMascotOn();
   const [sorting, setSorting] = useState(false);
+  // Tutorial guiado (0.30): llega como ?tour=nuevo|unido al crear o unirse, o ?tour=otra vez
+  // desde Hogar. Se marca como visto en este móvil.
+  const { tour: tourParam } = useLocalSearchParams<{ tour?: string }>();
+  const tourSeen = useLocalSetting(TOUR_KEY) === 'done';
+  const touring = !!tourParam && !!me && !(tourSeen && tourParam !== 'otra');
+  const rootRef = useRef<HostInstance>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const rowRef = useRef<HostInstance>(null);
+  const fabRef = useRef<HostInstance>(null);
+  // Horarios: se ofrecen aquí en vez de en la bienvenida (0.30).
+  const profileRow = useProfileRow(me?.id ?? null);
+  const needsProfile = !!me && !profileRow && getProfile(db, me.id) === null;
+  const profileTip = useTip('perfil');
+  const widgetTip = useTip('widget');
+  const [hasWidget, setHasWidget] = useState<boolean | null>(null);
+  useEffect(() => {
+    let alive = true;
+    getWidgetInfo(WIDGET_NAME)
+      .then((list) => alive && setHasWidget(list.length > 0))
+      .catch(() => alive && setHasWidget(true));
+    return () => {
+      alive = false;
+    };
+  }, []);
   // «Hecha» de una compra desde el widget o un aviso llega como ?coste=<id>: pide el coste.
   const { coste: costParam } = useLocalSearchParams<{ coste?: string }>();
   const fromLink = costParam ? views.find((v) => v.id === costParam && !v.doneTodayId) : undefined;
@@ -218,207 +266,271 @@ export default function HoyScreen() {
     [celebrate, today],
   );
 
+  // La primera fila visible es la que enseña el tutorial.
+  const firstRowId = groups.find((g) => !collapsed.has(g.key) && g.items.length > 0)?.items[0]?.id;
+  const steps = tourSteps({
+    name: me?.name ?? '',
+    hasRow: !!firstRowId,
+    alone: people.length <= 1,
+    joined: tourParam === 'unido',
+  });
+  const measure = async (target: Exclude<TourTarget, null>): Promise<Rect | null> => {
+    if (target === 'row') {
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
+      return measureView(rowRef.current);
+    }
+    if (target === 'fab') return measureView(fabRef.current);
+    const root = await measureView(rootRef.current);
+    if (!root) return null;
+    const tab =
+      target === 'tab:rutinas' ? 'rutinas' : target === 'tab:hogar' ? 'hogar' : 'habitaciones';
+    return tabRect(tab, root.y + root.height, root.width);
+  };
+  const endTour = () => {
+    setLocal(db, TOUR_KEY, 'done');
+    router.setParams({ tour: undefined });
+  };
+  const askProfile = () => router.push({ pathname: '/perfil', params: { inicial: '1' } });
+  const pinWidget = () =>
+    requestPinWidget({ widgetName: WIDGET_NAME })
+      .then((ok) => ok && widgetTip.dismiss())
+      .catch(() => undefined);
+
   const open = (t: TaskView) => router.push({ pathname: '/tarea/[id]', params: { id: t.id } });
-  const row = (t: TaskView) => (
-    <TaskRow
-      key={t.id}
-      task={t}
-      onToggle={() => toggle(t)}
-      onPostpone={() => setPostponing(t)}
-      onTimer={me ? () => beginTimer(t.id, me.id) : undefined}
-      onOpen={() => open(t)}
-      assignee={assigneeOf(t)}
-      note={noteOf(t)}
-      onShop={bringShortcut && isShoppingTask(t.title) ? shop : undefined}
-      steps={progress.get(t.id)}
-      completing={completing.completingId === t.id}
-    />
-  );
+  const row = (t: TaskView) => {
+    const item = (
+      <TaskRow
+        key={t.id}
+        task={t}
+        onToggle={() => toggle(t)}
+        onPostpone={() => setPostponing(t)}
+        onTimer={me ? () => beginTimer(t.id, me.id) : undefined}
+        onOpen={() => open(t)}
+        assignee={assigneeOf(t)}
+        note={noteOf(t)}
+        onShop={bringShortcut && isShoppingTask(t.title) ? shop : undefined}
+        steps={progress.get(t.id)}
+        completing={completing.completingId === t.id}
+      />
+    );
+    return t.id === firstRowId ? (
+      <View key={t.id} ref={rowRef} collapsable={false}>
+        {item}
+      </View>
+    ) : (
+      item
+    );
+  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.header}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.date}>{formatLongDate(today)}</Text>
-            <Text accessibilityRole="header" style={styles.title}>
-              Hoy
-            </Text>
-          </View>
-          {mineLeft > 1 && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Ordenar (ahora por ${TODAY_SORTS.find((o) => o.value === sort)?.label.toLowerCase()})`}
-              onPress={() => setSorting(true)}
-              style={styles.bell}
-              hitSlop={8}
-            >
-              <Ionicons
-                name="swap-vertical"
-                size={24}
-                color={sort === 'status' ? colors.ink : colors.primary}
-              />
-            </Pressable>
-          )}
-          {bringShortcut && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Lista de la compra (Bring!)"
-              onPress={shop}
-              style={styles.bell}
-              hitSlop={8}
-            >
-              <Ionicons name="cart-outline" size={26} color={colors.ink} />
-            </Pressable>
-          )}
-          {shared && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={
-                unseen > 0 ? `Peticiones y avisos: ${unseen} sin ver` : 'Peticiones y avisos'
-              }
-              onPress={() => router.push('/peticiones')}
-              style={styles.bell}
-              hitSlop={8}
-            >
-              <Ionicons
-                name={unseen > 0 ? 'notifications' : 'notifications-outline'}
-                size={26}
-                color={colors.ink}
-              />
-              {unseen > 0 && (
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{unseen > 9 ? '9+' : unseen}</Text>
-                </View>
-              )}
-            </Pressable>
-          )}
-        </View>
-
-        <TimerBanner views={views} />
-        {missing.map((p) => (
-          <Pressable
-            key={p.completionId}
-            accessibilityRole="button"
-            onPress={() => fixCost(p)}
-            style={styles.away}
-          >
-            <Ionicons name="receipt-outline" size={22} color={colors.ink} />
-            <Text style={[styles.muted, { flex: 1, color: colors.ink }]}>
-              Falta el coste de «{p.title}» ({formatRelativeDay(p.doneOn, today)}). Toca para
-              apuntarlo.
-            </Text>
-          </Pressable>
-        ))}
-        <UpdateCards />
-        <LostAccessCard />
-
-        {(vacation || meAway) && (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push('/ausencias')}
-            style={styles.away}
-          >
-            <Ionicons name="airplane-outline" size={22} color={colors.ink} />
-            <Text style={[styles.muted, { flex: 1, color: colors.ink }]}>
-              {vacation
-                ? `De vacaciones hasta el ${formatLongDate(vacation.endDate).toLowerCase()}: no hay avisos y las tareas no se acumulan.`
-                : `Estás fuera hasta el ${formatLongDate(meAway!.endDate).toLowerCase()}: no te toca nada nuevo.`}
-            </Text>
-          </Pressable>
-        )}
-
-        {total > 0 && (
-          <Card style={{ gap: spacing.sm, paddingVertical: spacing.md }}>
-            <View style={styles.progressText}>
-              <Text style={styles.strong}>
-                {lists.done.length} de {total} hechas
+      <View ref={rootRef} collapsable={false} style={{ flex: 1 }}>
+        <ScrollView ref={scrollRef} contentContainerStyle={styles.content}>
+          <View style={styles.header}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.date}>{formatLongDate(today)}</Text>
+              <Text accessibilityRole="header" style={styles.title}>
+                Hoy
               </Text>
-              <Text style={styles.muted}>{pendingMinutes} min pendientes</Text>
             </View>
-            <ProgressBar value={total ? lists.done.length / total : 0} />
-          </Card>
-        )}
+            {mineLeft > 1 && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Ordenar (ahora por ${TODAY_SORTS.find((o) => o.value === sort)?.label.toLowerCase()})`}
+                onPress={() => setSorting(true)}
+                style={styles.bell}
+                hitSlop={8}
+              >
+                <Ionicons
+                  name="swap-vertical"
+                  size={24}
+                  color={sort === 'status' ? colors.ink : colors.primary}
+                />
+              </Pressable>
+            )}
+            {bringShortcut && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Lista de la compra (Bring!)"
+                onPress={shop}
+                style={styles.bell}
+                hitSlop={8}
+              >
+                <Ionicons name="cart-outline" size={26} color={colors.ink} />
+              </Pressable>
+            )}
+            {shared && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  unseen > 0 ? `Peticiones y avisos: ${unseen} sin ver` : 'Peticiones y avisos'
+                }
+                onPress={() => router.push('/peticiones')}
+                style={styles.bell}
+                hitSlop={8}
+              >
+                <Ionicons
+                  name={unseen > 0 ? 'notifications' : 'notifications-outline'}
+                  size={26}
+                  color={colors.ink}
+                />
+                {unseen > 0 && (
+                  <View style={styles.badge}>
+                    <Text style={styles.badgeText}>{unseen > 9 ? '9+' : unseen}</Text>
+                  </View>
+                )}
+              </Pressable>
+            )}
+          </View>
 
-        {groups.map((g) => (
-          <CollapsibleSection
-            key={g.key}
-            title={g.title}
-            count={g.items.length}
-            color={g.danger ? colors.danger : undefined}
-            collapsed={collapsed.has(g.key)}
-            onToggle={() => toggleSection(g.key)}
-          >
-            {g.items.map(row)}
-          </CollapsibleSection>
-        ))}
-        {celebrate && others.length === 0 && (
-          <DoneCelebration
-            count={lists.done.length}
-            minutes={todayMinutes}
-            streak={streak}
-            mascot={mascot}
-            onAchievements={() => router.push('/logros')}
-          />
-        )}
-        {mineLeft === 0 && others.length === 0 && !celebrate && (
-          <EmptyState
-            mascot={
-              mascot ? (vacation ? 'sleepy' : views.length === 0 ? 'thinking' : 'happy') : null
-            }
-            title={views.length === 0 ? 'Aún no hay tareas' : 'Todo al día'}
-            body={
-              views.length === 0
-                ? 'Añade las tareas de la casa y Hogarín os dirá qué toca cada día.'
-                : next
-                  ? `Lo próximo: «${next.title}» ${formatRelativeDay(next.due, today)}.`
-                  : 'No hay nada previsto.'
-            }
-            actions={[
-              { label: 'Añadir tarea', onPress: () => router.push('/tarea/nueva') },
-              ...(views.length === 0
-                ? [{ label: 'Ver habitaciones', onPress: () => router.push('/habitaciones') }]
-                : [{ label: 'Ver el calendario', onPress: () => router.push('/calendario') }]),
-            ]}
-          />
-        )}
-        {mineLeft === 0 && others.length > 0 && (
-          <EmptyState
-            mascot={mascot ? 'wink' : null}
-            title="Lo tuyo está hecho"
-            body={`Queda lo que le toca a ${otherNames}.`}
-          />
-        )}
-        {others.length > 0 && (
-          <CollapsibleSection
-            title={`De ${otherNames}`}
-            count={others.length}
-            collapsed={collapsed.has('others')}
-            onToggle={() => toggleSection('others')}
-          >
-            {others.map(row)}
-          </CollapsibleSection>
-        )}
-        {lists.done.length > 0 && (
-          <CollapsibleSection
-            title="Hechas hoy"
-            count={lists.done.length}
-            collapsed={collapsed.has('done')}
-            onToggle={() => toggleSection('done')}
-          >
-            {lists.done.map(row)}
-          </CollapsibleSection>
-        )}
-      </ScrollView>
+          <TimerBanner views={views} />
+          {missing.map((p) => (
+            <Pressable
+              key={p.completionId}
+              accessibilityRole="button"
+              onPress={() => fixCost(p)}
+              style={styles.away}
+            >
+              <Ionicons name="receipt-outline" size={22} color={colors.ink} />
+              <Text style={[styles.muted, { flex: 1, color: colors.ink }]}>
+                Falta el coste de «{p.title}» ({formatRelativeDay(p.doneOn, today)}). Toca para
+                apuntarlo.
+              </Text>
+            </Pressable>
+          ))}
+          <UpdateCards />
+          <LostAccessCard />
+          {!touring && needsProfile && profileTip.show ? (
+            <TipCard
+              mascot={mascot}
+              title="¿A qué hora estás en casa?"
+              body="Dime cuándo te levantas, te acuestas y estás fuera, y te aviso en mejores momentos."
+              action={{ label: 'Decírtelo', onPress: askProfile }}
+              onDismiss={profileTip.dismiss}
+            />
+          ) : (
+            !touring &&
+            hasWidget === false &&
+            widgetTip.show && (
+              <TipCard
+                mascot={mascot}
+                expression="happy"
+                title="Hoy, en la pantalla de inicio"
+                body="Con el widget ves lo que toca y lo marcas sin abrir la app."
+                action={{ label: 'Añadir el widget', onPress: () => void pinWidget() }}
+                onDismiss={widgetTip.dismiss}
+              />
+            )
+          )}
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Nueva tarea"
-        onPress={() => router.push('/tarea/nueva')}
-        style={({ pressed }) => [styles.fab, pressed && { opacity: 0.85 }]}
-      >
-        <Ionicons name="add" size={30} color={colors.surface} />
-      </Pressable>
+          {(vacation || meAway) && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/ausencias')}
+              style={styles.away}
+            >
+              <Ionicons name="airplane-outline" size={22} color={colors.ink} />
+              <Text style={[styles.muted, { flex: 1, color: colors.ink }]}>
+                {vacation
+                  ? `De vacaciones hasta el ${formatLongDate(vacation.endDate).toLowerCase()}: no hay avisos y las tareas no se acumulan.`
+                  : `Estás fuera hasta el ${formatLongDate(meAway!.endDate).toLowerCase()}: no te toca nada nuevo.`}
+              </Text>
+            </Pressable>
+          )}
+
+          {total > 0 && (
+            <Card style={{ gap: spacing.sm, paddingVertical: spacing.md }}>
+              <View style={styles.progressText}>
+                <Text style={styles.strong}>
+                  {lists.done.length} de {total} hechas
+                </Text>
+                <Text style={styles.muted}>{pendingMinutes} min pendientes</Text>
+              </View>
+              <ProgressBar value={total ? lists.done.length / total : 0} />
+            </Card>
+          )}
+
+          {groups.map((g) => (
+            <CollapsibleSection
+              key={g.key}
+              title={g.title}
+              count={g.items.length}
+              color={g.danger ? colors.danger : undefined}
+              collapsed={collapsed.has(g.key)}
+              onToggle={() => toggleSection(g.key)}
+            >
+              {g.items.map(row)}
+            </CollapsibleSection>
+          ))}
+          {celebrate && others.length === 0 && (
+            <DoneCelebration
+              count={lists.done.length}
+              minutes={todayMinutes}
+              streak={streak}
+              mascot={mascot}
+              onAchievements={() => router.push('/logros')}
+            />
+          )}
+          {mineLeft === 0 && others.length === 0 && !celebrate && (
+            <EmptyState
+              mascot={
+                mascot ? (vacation ? 'sleepy' : views.length === 0 ? 'thinking' : 'happy') : null
+              }
+              title={views.length === 0 ? 'Aún no hay tareas' : 'Todo al día'}
+              body={
+                views.length === 0
+                  ? 'Añade las tareas de la casa y Hogarín os dirá qué toca cada día.'
+                  : next
+                    ? `Lo próximo: «${next.title}» ${formatRelativeDay(next.due, today)}.`
+                    : 'No hay nada previsto.'
+              }
+              actions={[
+                { label: 'Añadir tarea', onPress: () => router.push('/tarea/nueva') },
+                ...(views.length === 0
+                  ? [{ label: 'Ver habitaciones', onPress: () => router.push('/habitaciones') }]
+                  : [{ label: 'Ver el calendario', onPress: () => router.push('/calendario') }]),
+              ]}
+            />
+          )}
+          {mineLeft === 0 && others.length > 0 && (
+            <EmptyState
+              mascot={mascot ? 'wink' : null}
+              title="Lo tuyo está hecho"
+              body={`Queda lo que le toca a ${otherNames}.`}
+            />
+          )}
+          {others.length > 0 && (
+            <CollapsibleSection
+              title={`De ${otherNames}`}
+              count={others.length}
+              collapsed={collapsed.has('others')}
+              onToggle={() => toggleSection('others')}
+            >
+              {others.map(row)}
+            </CollapsibleSection>
+          )}
+          {lists.done.length > 0 && (
+            <CollapsibleSection
+              title="Hechas hoy"
+              count={lists.done.length}
+              collapsed={collapsed.has('done')}
+              onToggle={() => toggleSection('done')}
+            >
+              {lists.done.map(row)}
+            </CollapsibleSection>
+          )}
+        </ScrollView>
+
+        <Pressable
+          ref={fabRef}
+          accessibilityRole="button"
+          accessibilityLabel="Nueva tarea"
+          onPress={() => router.push('/tarea/nueva')}
+          style={({ pressed }) => [styles.fab, pressed && { opacity: 0.85 }]}
+        >
+          <Ionicons name="add" size={30} color={colors.surface} />
+        </Pressable>
+      </View>
 
       {undo && (
         <Snackbar
@@ -458,6 +570,16 @@ export default function HoyScreen() {
         today={today}
         onPick={postpone}
         onClose={() => setPostponing(null)}
+      />
+      <Tour
+        visible={touring}
+        steps={steps}
+        mascot={mascot}
+        measure={measure}
+        onFinish={endTour}
+        finalAction={
+          needsProfile ? { label: 'Decirte mis horarios', onPress: askProfile } : undefined
+        }
       />
     </SafeAreaView>
   );

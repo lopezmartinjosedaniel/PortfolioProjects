@@ -4,7 +4,7 @@ import { Alert, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
 
 import { db } from '@/db/client';
 import { clearTimer, pauseTimer, resumeTimer } from '@/db/habitsRepo';
-import { useActiveTimer, useMembers, useTaskViews } from '@/db/hooks';
+import { useActiveTimer, useMascotOn, useMembers, useTaskViews } from '@/db/hooks';
 import { completeTask } from '@/db/repo';
 import { formatRelativeDay, toISODate } from '@/domain/dates';
 import { elapsedMs, formatClock, minutesFromMs } from '@/domain/timer';
@@ -15,6 +15,8 @@ import { MinutesSheet } from '@/ui/MinutesSheet';
 import { StepsChecklist } from '@/ui/StepsChecklist';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { colors, spacing } from '@/ui/theme';
+import { TipCard } from '@/ui/TipCard';
+import { useTip } from '@/ui/useTip';
 
 const INTENSITY = { 1: 'intensidad baja', 2: 'intensidad media', 3: 'intensidad alta' } as const;
 
@@ -31,6 +33,8 @@ export default function TemporizadorScreen() {
   const [together, setTogether] = useState(false);
   const shared = useMembers().length > 1;
   const cost = useCostPrompt();
+  const mascot = useMascotOn();
+  const tip = useTip('temporizador');
 
   if (finished) {
     const view = views.find((v) => v.id === finished.taskId);
@@ -101,6 +105,14 @@ export default function TemporizadorScreen() {
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.screenContent}>
+      {tip.show && (
+        <TipCard
+          mascot={mascot}
+          title="Mide lo que tardas"
+          body="Al terminar, la estimación de la tarea se ajusta a lo que tardas de verdad. Puedes salir de la app: el tiempo sigue contando."
+          onDismiss={tip.dismiss}
+        />
+      )}
       <View style={{ gap: spacing.xs }}>
         {task && (
           <Text style={styles.kicker}>

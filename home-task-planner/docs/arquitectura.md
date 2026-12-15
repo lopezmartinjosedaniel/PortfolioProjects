@@ -169,6 +169,14 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `ui/Mascot.tsx`: la mascota en SVG (`react-native-svg`) en un lienzo de 100 × 100 con colores fijos del logo; las expresiones combinan ojos, cejas y boca. Es decorativa (oculta a TalkBack). `useMascotOn` (`db/hooks.ts`) lee el ajuste local `ui.mascot`.
 - `ui/DoneCelebration.tsx` (racha: `achievementsData(...).totals.runs.current + 1`), `ui/SortSheet.tsx` y `EmptyState` con `mascot` y `actions`.
 
+### Tutorial y primer uso (HU14.4–14.5, 0.30.0)
+
+- `domain/tour.ts`: `tourSteps` arma los pasos según haya fila a la vista, esté solo en el hogar o se haya unido; `padRect` y `tabRect` calculan el hueco (la barra de pestañas se sitúa al final de la pantalla de Hoy, 56 dp de alto, 5 pestañas iguales).
+- `ui/Tour.tsx`: un `Modal` transparente con cuatro rectángulos oscuros alrededor del hueco y el bocadillo al otro lado. Recuerda el paso por su clave, así que no se pierde si llegan las tareas a mitad. Quien lo usa le pasa `measure`: Hoy mide con `measureInWindow` la primera fila (envuelta en una `View` con `ref`), el botón + y su propia vista.
+- Se abre con `?tour=nuevo|unido` (tras `bienvenida` y `unirse`) o `?tour=otra` (Hogar › Tú); al cerrarlo se guarda `tour.hoy = done` en `local_settings` y se quita el parámetro.
+- `ui/TipCard.tsx` y `ui/useTip.ts` (lectura síncrona de `tip.<id>` para que no parpadee). El del widget usa `getWidgetInfo` y `requestPinWidget` de `react-native-android-widget`.
+- `perfil` y `sugerencias` con `inicial=1` vuelven atrás si pueden (ahora se abren desde Hoy).
+
 ### Pasos de una tarea (HU4.6, 0.28.0)
 
 - Tabla sincronizada `task_steps` (tarea, título, `position`, `checked_at`). `checked_at` es la marca de la vez en curso: `completeTask` llama a `clearSteps`; `undoCompletion` no la restaura. `deleteTask` borra (lógicamente) los pasos.

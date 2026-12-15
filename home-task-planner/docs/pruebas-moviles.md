@@ -149,6 +149,10 @@ Cómo usarla:
   - **Debe pasar:** el móvil vibra un instante (si «Respuesta táctil» está activada), el ✓ aparece con un salto y la tarea baja a «Hechas hoy». Al terminar sale «¡Todo hecho por hoy!» con la mascota celebrando y, si ayer también estaba todo, la racha.
 - [ ] **5.25** Mira las listas vacías (Hoy, una habitación sin tareas, Rutinas, Gastos de un mes sin gastos), cambia el orden de Hoy con el icono de la cabecera y oculta la mascota en Hogar › Aspecto.
   - **Debe pasar:** cada lista vacía tiene la mascota y, donde toca, un botón que lleva a hacerlo; el icono de ordenar queda verde con un orden distinto de «Estado»; al ocultar la mascota desaparece de todas partes. En tema oscuro se ve igual de bien.
+- [ ] **5.26** Borra los datos de la app (o instálala en otro móvil) y crea un hogar nuevo. Sigue el tutorial hasta el final y pulsa «Decirte mis horarios»; guarda y aplica las sugerencias.
+  - **Debe pasar:** tras «Crear mi hogar» se llega directamente a Hoy con Hogarín saludando por tu nombre. Cada paso resalta lo que explica (la primera tarea, el +, las pestañas Habitaciones, Rutinas y Hogar) sin que el bocadillo lo tape; «N de M» avanza. Tras las sugerencias se vuelve a Hoy y la tarjeta «¿A qué hora estás en casa?» ya no sale. Al cerrar y abrir la app el tutorial no vuelve; Hogar › Tú › «Ver el tutorial» lo repite. Uniéndose con una invitación sale la variante «Te enseño… cómo os organizáis» sin el paso de invitar.
+- [ ] **5.27** En un hogar nuevo pulsa «Ya lo sé» en el segundo paso. Luego abre Gastos, Calendario y el cronómetro de una tarea; en Hoy, pulsa «Añadir el widget».
+  - **Debe pasar:** el tutorial se cierra y no vuelve. Cada pantalla enseña una vez su consejo de Hogarín y, tras «Entendido», no vuelve a salir. «Añadir el widget» abre el diálogo de Android para colocarlo; una vez puesto, la tarjeta desaparece. Quien ya tenía la app antes de actualizar no ve el tutorial.
 
 ## 6. Corregir días pasados
 

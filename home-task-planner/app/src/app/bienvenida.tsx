@@ -35,7 +35,8 @@ export default function Bienvenida() {
       today: toISODate(now),
       now,
     });
-    router.replace({ pathname: '/perfil', params: { inicial: '1' } });
+    // Directo a Hoy con el tutorial; los horarios se ofrecen allí (0.30).
+    router.replace({ pathname: '/', params: { tour: 'nuevo' } });
   };
 
   return (

@@ -148,6 +148,11 @@ export default function HogarScreen() {
             variant="secondary"
             onPress={() => router.push('/ausencias')}
           />
+          <Button
+            label="Ver el tutorial"
+            variant="secondary"
+            onPress={() => router.navigate({ pathname: '/', params: { tour: 'otra' } })}
+          />
         </Card>
 
         <SectionTitle>Logros del hogar</SectionTitle>

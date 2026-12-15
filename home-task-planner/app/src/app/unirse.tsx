@@ -50,7 +50,7 @@ export default function Unirse() {
     try {
       await joinHousehold(token, name);
       if (router.canDismiss()) router.dismissAll();
-      router.replace({ pathname: '/perfil', params: { inicial: '1' } });
+      router.replace({ pathname: '/', params: { tour: 'unido' } });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

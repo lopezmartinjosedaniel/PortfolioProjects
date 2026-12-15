@@ -352,6 +352,17 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 - Hoy sin tareas: «Añadir tarea» y «Ver habitaciones»; todo al día: «Añadir tarea» y «Ver el calendario». Una habitación sin tareas: «Añadir tarea» en esa habitación.
 - Textos de 12 px como mínimo en toda la app (calendario, gráficas, insignias y pestañas).
 
+**HU14.4** Como persona nueva, quiero que la app me enseñe en un minuto cómo funciona (0.30.0).
+
+- Al crear un hogar o unirse a uno, Hoy abre un tutorial guiado: la pantalla se oscurece salvo lo que se explica y Hogarín lo cuenta en un bocadillo. Pasos: saludo; la lista de Hoy, marcar como hecha y deshacer, aplazar y cronometrar (estos tres solo si hay alguna tarea a la vista); el botón +; Habitaciones; Rutinas; invitar en Hogar (solo si aún no hay nadie más); y el final.
+- «Ya lo sé» (o atrás) lo cierra en cualquier paso; «N de M» dice cuánto queda. Una vez visto o saltado no vuelve a salir en ese móvil; Hogar › Tú › «Ver el tutorial» lo repite.
+- Quien ya usaba la app no lo ve al actualizar.
+
+**HU14.5** Como persona nueva, quiero empezar a usar la app sin rellenar formularios (0.30.0).
+
+- Crear el hogar o unirse lleva directamente a Hoy. Los horarios y las preferencias se ofrecen después: en el último paso del tutorial («Decirte mis horarios») y con una tarjeta en Hoy mientras no se hayan rellenado. Tras guardarlos, siguen las sugerencias como antes y se vuelve a Hoy.
+- Consejos de la primera vez: una tarjeta de Hogarín con una o dos frases que se cierra con «Entendido» y no vuelve a salir en ese móvil. En Gastos (el saldo del mes), Calendario (tocar un día, apuntar días pasados) y Temporizador (la estimación se ajusta; el tiempo sigue al salir). En Hoy, si no hay widget en la pantalla de inicio, «Añadir el widget» lo coloca (con el diálogo de Android); «Ahora no» lo descarta.
+
 ## 4. Reglas de cálculo
 
 | Regla                | Definición                                                                                                                                                                                             |

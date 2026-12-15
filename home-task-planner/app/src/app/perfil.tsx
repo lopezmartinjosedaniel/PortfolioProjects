@@ -46,7 +46,7 @@ function TimeRow({
 
 /**
  * Formulario de rutina diaria y preferencias (espec. HU2.1). Opcional: con
- * `inicial=1` se muestra tras crear o unirse a un hogar y se puede saltar.
+ * `inicial=1` se ofrece desde Hoy tras crear o unirse a un hogar y se puede saltar.
  */
 export default function Perfil() {
   const me = useMe();
@@ -231,7 +231,7 @@ function PerfilForm({ memberId }: { memberId: string }) {
           <Button
             label="Saltar por ahora"
             variant="secondary"
-            onPress={() => router.replace('/')}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
           />
         )}
       </Footer>

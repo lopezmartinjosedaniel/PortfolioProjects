@@ -101,7 +101,7 @@ export default function Sugerencias() {
     for (const r of newRoutines) {
       if (on(`r:${r.name}`)) createRoutine(db, household.id, { ...r, ownerMemberId: me.id }, now);
     }
-    if (first) router.replace('/');
+    if (first && !router.canGoBack()) router.replace('/');
     else router.back();
   };
 
@@ -183,7 +183,11 @@ export default function Sugerencias() {
       <Footer>
         <Button label={nothing ? 'Hecho' : 'Aplicar lo marcado'} onPress={apply} />
         {first && !nothing && (
-          <Button label="Ahora no" variant="secondary" onPress={() => router.replace('/')} />
+          <Button
+            label="Ahora no"
+            variant="secondary"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+          />
         )}
       </Footer>
     </View>
