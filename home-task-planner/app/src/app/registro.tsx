@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import { changeCompletion, deleteCompletion, logCompletion } from '@/db/history';
@@ -13,6 +13,7 @@ import { useToday } from '@/lib/useToday';
 import { Button, Card, Chip, FieldLabel, TextField } from '@/ui/components';
 import { ErrorCard } from '@/ui/ErrorCard';
 import { colors, radius, spacing } from '@/ui/theme';
+import { alertSheet } from '@/ui/confirm';
 
 /**
  * Corregir un día (espec. HU12.1): con `id`, cambiar o borrar ese registro; sin él,
@@ -132,7 +133,7 @@ function RecordForm({
 
   const remove = () =>
     record &&
-    Alert.alert('Borrar el registro', `«${record.title}» dejará de contar como hecha ese día.`, [
+    alertSheet('Borrar el registro', `«${record.title}» dejará de contar como hecha ese día.`, [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Borrar',

@@ -36,7 +36,7 @@ export default function LogrosScreen() {
     <ScrollView contentContainerStyle={styles.content}>
       {demo && (
         <Text style={styles.demo}>
-          Modo de prueba: los valores son simulados. Se cambian y se quitan en Hogar.
+          Modo de prueba: los valores son simulados. Se cambian y se quitan en Ajustes › Versión.
         </Text>
       )}
       <Card style={styles.hero}>

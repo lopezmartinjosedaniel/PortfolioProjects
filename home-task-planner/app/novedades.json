@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.32.0",
+    "cambios": [
+      "Hogar se ordena: lo del hogar (personas, reparto, gastos, resúmenes y logros) en Hogar, y los ajustes de este móvil en Ajustes, el engranaje de arriba. Allí está también la Ayuda, con el tutorial.",
+      "Buzón de sugerencias: cuéntame qué echas en falta o qué no va bien desde Ajustes › Ayuda, o con «¿Qué te parece?» aquí mismo. Le llega a quien hace la app.",
+      "Las confirmaciones («¿Eliminar…?») salen en una hoja con los colores de la app, también en tema oscuro."
+    ]
+  },
+  {
     "version": "0.31.0",
     "cambios": [
       "Más rápido, deslizando: una tarea a la derecha la marca como hecha y a la izquierda la aplaza. El cronómetro está ahora en el menú «⋯» de cada fila.",

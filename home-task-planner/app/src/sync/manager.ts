@@ -43,6 +43,7 @@ import {
   syncConfigured,
 } from './supabase';
 import { notifyOthers, registerPushToken } from './push';
+import { flushFeedback, hasQueuedFeedback } from '@/lib/feedback';
 import {
   appUpdateError,
   missingMigrations,
@@ -173,6 +174,8 @@ async function runOnce() {
       void registerPushToken(household.id, me.id);
       // Avisa al momento a los demás móviles de lo que se acaba de subir.
       if (changed) void notifyOthers(household.id);
+      // Sugerencias que no se pudieron enviar sin conexión.
+      if (hasQueuedFeedback()) void flushFeedback();
     }
     const saved = getSyncState(db);
     setStatus({ phase: 'idle', error: null, lastSyncAt: saved.lastSyncAt, pending: 0 });

@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert } from 'react-native';
+import {} from 'react-native';
 
 import { db } from '@/db/client';
 import { useRooms, useTaskSteps, useTaskViews } from '@/db/hooks';
@@ -11,6 +11,7 @@ import { chainOptionsFor } from '@/domain/chains';
 import { useToday } from '@/lib/useToday';
 import { Button } from '@/ui/components';
 import { TaskForm } from '@/ui/TaskForm';
+import { alertSheet } from '@/ui/confirm';
 
 /** Formulario de una tarea (0.31: antes era también su ficha; ahora la ficha es `tarea/[id]`). */
 export default function EditarTarea() {
@@ -24,7 +25,7 @@ export default function EditarTarea() {
   if (!row || row.deletedAt || rooms.length === 0) return null;
 
   const remove = () =>
-    Alert.alert('Eliminar tarea', `¿Eliminar «${row.title}»? Su historial se conserva.`, [
+    alertSheet('Eliminar tarea', `¿Eliminar «${row.title}»? Su historial se conserva.`, [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Eliminar',

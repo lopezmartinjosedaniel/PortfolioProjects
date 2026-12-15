@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Share, StyleSheet, Text, View } from 'react-native';
+import { Share, StyleSheet, Text, View } from 'react-native';
 
 import { formatRecoveryCode } from '@/domain/recovery';
 import { ensureRecoveryCode, newRecoveryCode } from '@/lib/secrets';
@@ -7,6 +7,7 @@ import { syncNow } from '@/sync/manager';
 
 import { Button, Card, FieldLabel } from './components';
 import { colors, spacing } from './theme';
+import { alertSheet } from './confirm';
 
 /**
  * Código de recuperación de este móvil (espec. HU1.1): recupera el hogar en otro
@@ -27,7 +28,7 @@ export function RecoveryCard({ allowRegenerate = false }: { allowRegenerate?: bo
   }, []);
 
   const regenerate = () =>
-    Alert.alert(
+    alertSheet(
       'Cambiar el código',
       'El código anterior dejará de servir para recuperar el hogar y para abrir las copias de seguridad ya hechas. Haz una copia nueva después.',
       [

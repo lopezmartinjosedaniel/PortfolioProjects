@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import { useMembers, usePlanOverrides, useTaskViews } from '@/db/hooks';
@@ -17,6 +17,7 @@ import { useToday } from '@/lib/useToday';
 import { Button, Card, Chip, EmptyState, SectionTitle } from '@/ui/components';
 import { MemberBadge } from '@/ui/MemberBadge';
 import { colors, radius, spacing } from '@/ui/theme';
+import { alertSheet } from '@/ui/confirm';
 
 const SOURCE_LABEL: Partial<Record<PlanSource, string>> = {
   manual: 'a mano',
@@ -57,7 +58,7 @@ export default function Reparto() {
   };
 
   const resetAll = () =>
-    Alert.alert(
+    alertSheet(
       'Volver al reparto por carga',
       'Se quitan los cambios a mano de esta semana. Lo que ya toca hoy no cambia.',
       [

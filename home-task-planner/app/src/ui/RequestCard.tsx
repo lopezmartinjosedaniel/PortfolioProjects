@@ -1,4 +1,4 @@
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import { useMembers, useRequests } from '@/db/hooks';
@@ -16,6 +16,7 @@ import { syncSoon } from '@/sync/manager';
 
 import { Button, Card, FieldLabel } from './components';
 import { colors, spacing } from './theme';
+import { alertSheet } from './confirm';
 
 type Props = {
   task: { id: string; title: string; mode: string; assignedMemberId: string | null };
@@ -40,7 +41,7 @@ export function RequestCard({ task, openToAll, doneToday, meId, today }: Props) 
       fn();
       syncSoon(300);
     } catch (e) {
-      Alert.alert('No se ha podido', e instanceof Error ? e.message : String(e));
+      alertSheet('No se ha podido', e instanceof Error ? e.message : String(e));
     }
   };
 
@@ -100,7 +101,7 @@ export function RequestCard({ task, openToAll, doneToday, meId, today }: Props) 
   const target = requestTarget(db, meId, today);
   if (!target) return null;
   const ask = () =>
-    Alert.alert(
+    alertSheet(
       `¿Pedir a ${nameOf(target)}?`,
       `${nameOf(target)} tendrá que aceptarla. Si no puede o no responde en ${REQUEST_TTL_HOURS} h, quedará pendiente del hogar.`,
       [

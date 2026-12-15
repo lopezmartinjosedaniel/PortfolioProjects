@@ -10,6 +10,7 @@ import { WidgetBridge } from '@/widget/WidgetBridge';
 import { ThemeBridge } from '@/ui/ThemeBridge';
 import { UpdateBridge } from '@/lib/UpdateBridge';
 import { AchievementWatcher } from '@/ui/AchievementWatcher';
+import { SheetHost } from '@/ui/confirm';
 import { TrophyToast } from '@/ui/TrophyToast';
 import { colors, isDark } from '@/ui/theme';
 
@@ -78,6 +79,11 @@ export default function RootLayout() {
         <Stack.Screen name="rutina/recorrer" options={{ title: 'Rutina' }} />
         <Stack.Screen name="planificar" options={{ title: 'Planificar', presentation: 'modal' }} />
         <Stack.Screen name="estadisticas" options={{ title: 'Estadísticas' }} />
+        <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
+        <Stack.Screen
+          name="sugerencia"
+          options={{ title: 'Enviar una sugerencia', presentation: 'modal' }}
+        />
         <Stack.Screen name="logros" options={{ title: 'Logros del hogar' }} />
         <Stack.Screen name="pruebas" options={{ title: 'Modo de prueba' }} />
         <Stack.Screen name="diagnostico" options={{ title: 'Registro' }} />
@@ -104,6 +110,8 @@ export default function RootLayout() {
       </Stack>
       {/* Encima de todo: aviso emergente de trofeo. */}
       <TrophyToast />
+      {/* Hojas de confirmación y avisos (en lugar de Alert.alert). */}
+      <SheetHost />
     </ThemeProvider>
   );
 }

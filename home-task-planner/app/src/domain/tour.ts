@@ -100,7 +100,7 @@ export function tourSteps(opts: {
     key: 'listo',
     target: null,
     title: '¡Listo!',
-    body: 'Si me dices a qué hora te levantas y cuándo estás fuera, aviso en mejores momentos. Tu código de recuperación está en Hogar › Seguridad, y este tutorial en Hogar › Tú.',
+    body: 'Si me dices a qué hora te levantas y cuándo estás fuera, aviso en mejores momentos. Tu código de recuperación y este tutorial están en Ajustes, el engranaje de Hogar.',
     expression: 'celebrate',
   });
   return steps;

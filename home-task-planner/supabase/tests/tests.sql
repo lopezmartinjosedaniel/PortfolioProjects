@@ -371,6 +371,33 @@ exception when raise_exception then
   raise notice 'ok · máximo 10 intentos por hora (%)', sqlerrm;
 end $$;
 
+-- Buzón de sugerencias: solo desde el hogar, sin duplicar y como mucho 5 al día.
+select pg_temp.as_user(:ana);
+select pg_temp.check(public.send_feedback('h1', 'sug-00000001', 'idea', '  Un modo vacaciones  ', null, null)
+  = public.send_feedback('h1', 'sug-00000001', 'idea', 'Un modo vacaciones', null, null),
+  'reenviar una sugerencia no la duplica');
+select public.send_feedback('h1', 'sug-0000000' || n, 'fallo', 'Algo falla', 'yo@example.com', '{"app":"0.32.0"}')
+from generate_series(2, 5) n;
+do $$ begin
+  perform public.send_feedback('h1', 'sug-00000006', 'otra', 'La sexta', null, null);
+  raise exception 'FALLA: más de 5 sugerencias en un día';
+exception when sqlstate '54000' then raise notice 'ok · como mucho 5 sugerencias al día';
+end $$;
+do $$ begin
+  perform count(*) from public.feedback;
+  raise exception 'FALLA: la app lee las sugerencias';
+exception when insufficient_privilege then raise notice 'ok · la app no lee las sugerencias';
+end $$;
+select pg_temp.as_user(:eva);
+do $$ begin
+  perform public.send_feedback('h1', 'sug-eva-0001', 'idea', 'Hola', null, null);
+  raise exception 'FALLA: alguien de fuera manda sugerencias';
+exception when insufficient_privilege then raise notice 'ok · solo el hogar manda sugerencias';
+end $$;
+reset role;
+select pg_temp.check((select count(*) = 5 and min(body) = 'Algo falla' and bool_or(body = 'Un modo vacaciones')
+  from public.feedback), 'se guardan recortadas');
+
 -- Estado del servidor: con todas las migraciones no falta ninguna.
 select pg_temp.as_user(:ana);
 select pg_temp.check(public.schema_status() -> 'missing' = '[]'::jsonb, 'el servidor tiene todas las migraciones');

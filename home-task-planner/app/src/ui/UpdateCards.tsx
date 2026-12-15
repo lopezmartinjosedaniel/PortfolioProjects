@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
@@ -12,6 +13,7 @@ import {
   UPDATE_LATEST_KEY,
   UPDATE_SEEN_KEY,
 } from '@/lib/appUpdate';
+import { feedbackAvailable } from '@/lib/feedback';
 
 import { Button, Card } from './components';
 import { Mascot } from './Mascot';
@@ -66,11 +68,22 @@ export function UpdateCards() {
               ))}
             </View>
           ))}
-          <Button
-            label="Entendido"
-            variant="secondary"
-            onPress={() => setLocal(db, UPDATE_SEEN_KEY, installed)}
-          />
+          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+            {feedbackAvailable && (
+              <Button
+                label="¿Qué te parece?"
+                variant="secondary"
+                style={styles.grow}
+                onPress={() => router.push('/sugerencia')}
+              />
+            )}
+            <Button
+              label="Entendido"
+              variant="secondary"
+              style={styles.grow}
+              onPress={() => setLocal(db, UPDATE_SEEN_KEY, installed)}
+            />
+          </View>
         </Card>
       )}
     </>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import { useAbsences, useMe, useMembers } from '@/db/hooks';
@@ -10,6 +10,7 @@ import { Button, Card, Chip, FieldLabel, IconButton, SectionTitle } from '@/ui/c
 import { MemberBadge } from '@/ui/MemberBadge';
 import { pickDate } from '@/ui/pickDate';
 import { colors, spacing } from '@/ui/theme';
+import { alertSheet } from '@/ui/confirm';
 
 const range = (a: ISODate, b: ISODate) =>
   a === b ? formatLongDate(a) : `${formatLongDate(a)} – ${formatLongDate(b)}`;
@@ -39,7 +40,7 @@ export default function Ausencias() {
   };
 
   const remove = (id: string, label: string) =>
-    Alert.alert('Quitar', `¿Quitar «${label}»?`, [
+    alertSheet('Quitar', `¿Quitar «${label}»?`, [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Quitar',

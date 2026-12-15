@@ -169,6 +169,14 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `ui/Mascot.tsx`: la mascota en SVG (`react-native-svg`) en un lienzo de 100 × 100 con colores fijos del logo; las expresiones combinan ojos, cejas y boca. Es decorativa (oculta a TalkBack). `useMascotOn` (`db/hooks.ts`) lee el ajuste local `ui.mascot`.
 - `ui/DoneCelebration.tsx` (racha: `achievementsData(...).totals.runs.current + 1`), `ui/SortSheet.tsx` y `EmptyState` con `mascot` y `actions`.
 
+### Ajustes, hojas propias y buzón (HU14.8–14.9, 0.32.0)
+
+- `app/ajustes.tsx` (pila, desde el engranaje de Hogar) con lo de este móvil; `(tabs)/hogar.tsx` queda con Tú, Personas y Logros. `resetTips` (`ui/useTip.ts`) borra las claves `tip.*`.
+- `ui/confirm.tsx`: `SheetHost` (montado una vez en `app/_layout.tsx`) pinta la hoja que piden `showSheet`, `confirmSheet` o `alertSheet` (misma firma que `Alert.alert`, que ya no se usa). Estado en un almacén de módulo con `useSyncExternalStore`.
+- **Buzón**: migración `20261224000000_sugerencias.sql` con la tabla `feedback` (RLS sin permisos para la app) y `send_feedback(...)` (`security definer`: miembro del hogar, idempotente por `client_id`, máximo 5 en 24 h por usuario, recorta el texto). La app (`lib/feedback.ts`) guarda el borrador en la cola local `sugerencias.cola`, llama a `send_feedback` y después a la Edge Function `sugerencia` con el id; la cola se reintenta tras cada sincronización. `domain/feedback.ts` limpia el texto y arma los datos técnicos sin el detalle de los errores.
+- **Función `sugerencia`** (`supabase/functions/sugerencia`): comprueba quién llama, lee la sugerencia con la clave de servicio (solo si es de quien llama), la manda en texto plano con Resend (`email.ts`, con pruebas sin red en la CI) y marca `emailed_at`. Secretos de Supabase: `RESEND_API_KEY`, `SUGERENCIAS_PARA` (correo que las recibe) y, opcional, `SUGERENCIAS_DE` (remitente; por defecto `onboarding@resend.dev`, que solo puede enviar al correo de la propia cuenta de Resend). Sin secretos responde 501 y la sugerencia queda guardada.
+- **Puesta en marcha** (una vez): crear la cuenta de Resend y su clave; en Supabase › Edge Functions, desplegar `sugerencia` con `index.ts` y `email.ts`; en Edge Functions › Secrets, añadir los secretos. La migración la aplica la CI. Las que se guardaron antes de desplegarla no se reenvían solas: están en la tabla `feedback` (`emailed_at` vacío).
+
 ### Gestos y ficha de la tarea (HU14.6–14.7, 0.31.0)
 
 - `domain/swipe.ts`: umbral (un tercio de la fila, 80–140 dp), si un arrastre es horizontal y qué acción toca al soltar. `TaskRow` usa `PanResponder` (sin dependencias nativas nuevas): la fila se mueve con `translateX` sobre un fondo con las dos acciones; el gesto se crea una vez y lee las props más recientes de un objeto que se actualiza en un efecto. `accessibilityActions` en el cuerpo de la fila para TalkBack. El menú «⋯» es un `Modal` que solo se monta al abrirlo.
@@ -220,13 +228,13 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 
 - Bring! no tiene API pública, así que Hogarín no lee ni escribe su lista: solo la abre (`lib/bring.ts`, con `openApplication` de `expo-intent-launcher` y el paquete `ch.publisheria.bring`). Si no está instalada, abre su ficha en Google Play.
 - Android 11+ solo deja abrir otra app declarada en `<queries>`: lo añade el plugin `plugins/withBringQuery.js`.
-- Carrito en la cabecera de Hoy, en las filas de las tareas de compra (título con «compra», «comprar», «súper»…; junto al temporizador y aplazar) y en su detalle. Hogar › Lista de la compra lo oculta en este móvil.
+- Carrito en la cabecera de Hoy, en las filas de las tareas de compra (título con «compra», «comprar», «súper»…; junto al temporizador y aplazar) y en su detalle. Ajustes › Lista de la compra lo oculta en este móvil.
 
 ### Resumen semanal (0.9.0)
 
 - `domain/weekly.ts` resume una semana (lunes a domingo): tareas y minutos hechos, comparación con la anterior, reparto por persona (las conjuntas cuentan enteras para cada una) y «Juntos», la habitación con más tiempo y la previsión de la semana siguiente con `forecastTasks` (por persona, juntos y por turnos).
 - Pantalla `app/resumen.tsx` (Hogar › Resumen semanal), con flechas para ver semanas anteriores.
-- Aviso el domingo a las 19:00 (se puede quitar en Hogar › Avisos; no suena en vacaciones del hogar). Va en el mismo plan que los demás avisos, así que su texto se escribe con lo apuntado cuando la app lo programa (al abrirla o al cambiar algo); lo hecho después en el otro móvil se ve al tocarlo, que abre la pantalla con los datos al día. Nunca se programa una fecha ya pasada.
+- Aviso el domingo a las 19:00 (se puede quitar en Ajustes › Avisos; no suena en vacaciones del hogar). Va en el mismo plan que los demás avisos, así que su texto se escribe con lo apuntado cuando la app lo programa (al abrirla o al cambiar algo); lo hecho después en el otro móvil se ve al tocarlo, que abre la pantalla con los datos al día. Nunca se programa una fecha ya pasada.
 
 ## 7. Avisos (Android)
 
@@ -239,7 +247,7 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - Si la función no está desplegada o falla, la app lo apunta en el registro y no insiste hasta el siguiente arranque; la sincronización nunca falla por ello.
 
 - **Ventana deslizante**: se programan los avisos de los **próximos 7 días** (máx. 60), suponiendo que nada se completa, y se recalculan cada vez que cambian tareas, avisos o rutinas, al abrir la app y al cambiar de día (`src/domain/reminders.ts`, `src/notifications/`). Con 7 días no hace falta tarea en segundo plano mientras se abra la app al menos una vez por semana; tras la sincronización (fase 3) se añadirá `expo-background-task` para recalcular cuando el otro miembro cambie algo.
-- **Hora de cada aviso**: la propia de la tarea para esa persona; si no tiene, la hora por defecto de la persona (Hogar › Avisos); si tampoco, no avisa. Las vencidas repiten un aviso al día.
+- **Hora de cada aviso**: la propia de la tarea para esa persona; si no tiene, la hora por defecto de la persona (Ajustes › Avisos); si tampoco, no avisa. Las vencidas repiten un aviso al día.
 - Las tareas dentro de una rutina usan el aviso de la rutina; se respetan las horas de sueño y fuera de casa salvo hora fijada a mano.
 - Acciones en la notificación: «Hecha», «Aplazar a mañana», «Temporizador» (rutinas: «Empezar rutina»). Las acciones abren la app y se aplican al llegar, porque con la app cerrada del todo Android no entrega la respuesta a JavaScript.
 - Permisos: notificaciones (Android 13+) y alarmas exactas (`SCHEDULE_EXACT_ALARM`, se concede desde Hogar; sin él los avisos pueden llegar unos minutos tarde). Algunos fabricantes (Xiaomi, Huawei, Samsung) cierran apps en segundo plano: la app guiará para quitarla de la optimización de batería.
@@ -277,7 +285,7 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 
 ## 9. Copia de seguridad
 
-- Opcional y desactivada por defecto (Hogar › Copia de seguridad). El archivo es un JSON con todas las tablas sincronizadas, cifrado con **AES-256-GCM** (`@noble/ciphers`) y una clave derivada del código de recuperación con **scrypt** (N = 2¹⁴, r = 8, p = 1, sal aleatoria). Sin el código no se puede leer, y un código equivocado se detecta (falla la autenticación de GCM).
+- Opcional y desactivada por defecto (Ajustes › Copia de seguridad). El archivo es un JSON con todas las tablas sincronizadas, cifrado con **AES-256-GCM** (`@noble/ciphers`) y una clave derivada del código de recuperación con **scrypt** (N = 2¹⁴, r = 8, p = 1, sal aleatoria). Sin el código no se puede leer, y un código equivocado se detecta (falla la autenticación de GCM).
 - **Manual**: «Hacer una copia y guardarla…» abre el menú de compartir de Android (Drive, Archivos, correo…).
 - **Diaria**: se elige una carpeta con el selector del sistema (Storage Access Framework; Android recuerda el permiso) y la app sobrescribe allí `hogarin-copia.json` al abrirse si la última copia tiene más de 24 h. Si Drive no aparece en el selector, se usa la copia manual.
 - **Restaurar** (Bienvenida › Recuperar mi hogar, o desde la pantalla de copia): se elige el archivo, se descifra con el código y sustituye los datos del móvil. En un hogar compartido es mejor recuperar desde el servidor con el código, porque la copia puede estar desfasada.

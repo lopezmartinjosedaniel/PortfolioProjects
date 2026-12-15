@@ -5,7 +5,7 @@ import type { Db } from '@/db/types';
 
 /**
  * Registro de errores y eventos de este móvil (tabla local `app_log`, no se sincroniza),
- * para detectar fallos y depurar desde el modo de prueba (Hogar › Versión).
+ * para detectar fallos y depurar desde el modo de prueba (Ajustes › Versión).
  */
 export type LogLevel = 'info' | 'warn' | 'error';
 export type LogEntry = typeof appLog.$inferSelect;

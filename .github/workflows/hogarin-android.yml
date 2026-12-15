@@ -38,6 +38,8 @@ jobs:
       - run: npm run check
       - name: Función «avisar» (Firebase, sin red)
         run: node --experimental-strip-types ../supabase/functions/avisar/fcm.test.mjs
+      - name: Función «sugerencia» (correo, sin red)
+        run: node --experimental-strip-types ../supabase/functions/sugerencia/email.test.mjs
       - name: Página de descarga (novedades al día con la versión)
         run: node ../descarga/generar.mjs "$RUNNER_TEMP/pagina" https://example.invalid/hogarin.apk
 

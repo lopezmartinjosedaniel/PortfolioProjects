@@ -1,7 +1,7 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useHousehold } from '@/db/hooks';
 import { joinHousehold } from '@/sync/manager';
@@ -10,6 +10,7 @@ import { syncConfigured } from '@/sync/supabase';
 import { Button, Card, TextField } from '@/ui/components';
 import { ErrorCard } from '@/ui/ErrorCard';
 import { colors, spacing } from '@/ui/theme';
+import { alertSheet } from '@/ui/confirm';
 
 /** Unirse a un hogar con el enlace, el QR o el código de una invitación. */
 export default function Unirse() {
@@ -63,7 +64,7 @@ export default function Unirse() {
       join().catch(() => undefined);
       return;
     }
-    Alert.alert(
+    alertSheet(
       'Cambiar de hogar',
       `Este móvil ya tiene el hogar «${household.name}». Al unirte se borra de este móvil y verás el hogar compartido.`,
       [

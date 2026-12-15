@@ -21,7 +21,7 @@ import { colors, spacing } from './theme';
 
 type State = 'idle' | 'checking' | 'latest' | 'newer' | 'failed';
 
-/** Hogar › Versión: la instalada y «Buscar actualizaciones». */
+/** Ajustes › Versión: la instalada y «Buscar actualizaciones». */
 export function VersionCard() {
   const installed = installedVersion();
   const [state, setState] = useState<State>('idle');

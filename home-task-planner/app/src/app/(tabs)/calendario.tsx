@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -152,18 +151,6 @@ export default function CalendarioScreen() {
               Calendario
             </Text>
           </View>
-          {people.length > 1 && (
-            <IconButton
-              icon="people-outline"
-              label="Reparto de la semana"
-              onPress={() => router.push('/reparto')}
-            />
-          )}
-          <IconButton
-            icon="stats-chart-outline"
-            label="Estadísticas"
-            onPress={() => router.push('/estadisticas')}
-          />
         </View>
         {tip.show && (
           <TipCard

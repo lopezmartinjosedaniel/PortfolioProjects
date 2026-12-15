@@ -13,7 +13,7 @@ Cómo usarla:
 - [ ] **0.1** En Supabase, `comprobar.sql` da 41 filas, todas ✅.
 - [ ] **0.2** Instala el APK nuevo en **A** y en **B** (encima del anterior, sin desinstalar).
   - **Debe pasar:** el icono es la casa blanca con ✓ sobre verde y, al abrir, la pantalla de arranque muestra la casa verde.
-- [ ] **0.3** En los dos: Hogar › Sincronización › «Sincronizar ahora».
+- [ ] **0.3** En los dos: Ajustes › Sincronización › «Sincronizar ahora».
   - **Debe pasar:** sale «Última vez: …» sin ningún error, y cada móvil ve las tareas del otro.
 
 ## 1. Tareas puntuales
@@ -56,20 +56,20 @@ Cómo usarla:
   - **Debe pasar:** se abre Bring! (o su ficha en Google Play si no está instalada en ese móvil).
 - [ ] **3.2** Crea una tarea puntual «Comprar pilas».
   - **Debe pasar:** su fila lleva tres botones: carrito, temporizador y aplazar, y en su detalle hay «Abrir Bring!». Los dos abren Bring!.
-- [ ] **3.3** En Hogar › Lista de la compra, desactiva «Accesos a Bring!».
+- [ ] **3.3** En Ajustes › Lista de la compra, desactiva «Accesos a Bring!».
   - **Debe pasar:** desaparecen los carritos de Hoy (vuelve a activarlo después).
 
 ## 4. Resumen semanal
 
 - [ ] **4.1** Hogar › **Resumen semanal**.
   - **Debe pasar:** tareas y minutos de esta semana, comparación con la anterior, reparto por persona y «La semana que viene». La flecha ‹ muestra la semana pasada.
-- [ ] **4.2** Hogar › Avisos: «Resumen semanal» está activado.
+- [ ] **4.2** Ajustes › Avisos: «Resumen semanal» está activado.
 - [ ] **4.3** (El domingo a las 19:00) Llega la notificación «Resumen de la semana».
   - **Debe pasar:** al tocarla se abre el resumen.
 
 ## 5. Avisos, temporizador y widget (que lo anterior siga bien)
 
-- [ ] **5.1** Hogar › Avisos › «Probar un aviso».
+- [ ] **5.1** Ajustes › Avisos › «Probar un aviso».
   - **Debe pasar:** llega en unos segundos.
 - [ ] **5.2** Empieza el temporizador de una tarea, sal de la app y vuelve.
   - **Debe pasar:** la notificación fija sigue contando. «Hecha» desde la notificación marca la tarea.
@@ -86,14 +86,14 @@ Cómo usarla:
 
 - [ ] **5.7** Instala la 0.14.0 encima de la 0.13.0 y abre Hoy.
   - **Debe pasar:** sale «Novedades de la 0.14.0»; tras «Entendido» no vuelve a salir.
-- [ ] **5.8** Hogar › Versión › «Buscar actualizaciones».
+- [ ] **5.8** Ajustes › Versión › «Buscar actualizaciones».
   - **Debe pasar:** dice «Es la última». Cuando la CI publique una versión más nueva, Hoy muestra «Hay una versión nueva» y «Descargar» abre la página.
 
 ## 5 ter. Logros
 
 - [ ] **5.9** Hogar › Logros del hogar, y tócalo para ver el detalle.
   - **Debe pasar:** la racha «al día» tiene sentido con lo que recordáis de los últimos días, y cada logro muestra lo que falta. Lo mismo en los dos móviles.
-- [ ] **5.10** Hogar › Versión: toca 7 veces seguidas «Tienes la versión…» (con quien creó el hogar).
+- [ ] **5.10** Ajustes › Versión: toca 7 veces seguidas «Tienes la versión…» (con quien creó el hogar).
   - **Debe pasar:** se abre «Modo de prueba». En el otro móvil, lo mismo dice que es solo para quien creó el hogar.
 - [ ] **5.10b** En el modo de prueba, toca Bronce, Plata, Oro y Platino.
   - **Debe pasar:** baja desde arriba un aviso de trofeo de cada color, de uno en uno; al tocarlo se abren los logros.
@@ -147,16 +147,20 @@ Cómo usarla:
 
 - [ ] **5.24** Marca una tarea en Hoy y otra en una habitación; deshaz una; marca un paso. Termina todo lo tuyo de hoy.
   - **Debe pasar:** el móvil vibra un instante (si «Respuesta táctil» está activada), el ✓ aparece con un salto y la tarea baja a «Hechas hoy». Al terminar sale «¡Todo hecho por hoy!» con la mascota celebrando y, si ayer también estaba todo, la racha.
-- [ ] **5.25** Mira las listas vacías (Hoy, una habitación sin tareas, Rutinas, Gastos de un mes sin gastos), cambia el orden de Hoy con el icono de la cabecera y oculta la mascota en Hogar › Aspecto.
+- [ ] **5.25** Mira las listas vacías (Hoy, una habitación sin tareas, Rutinas, Gastos de un mes sin gastos), cambia el orden de Hoy con el icono de la cabecera y oculta la mascota en Ajustes › Aspecto.
   - **Debe pasar:** cada lista vacía tiene la mascota y, donde toca, un botón que lleva a hacerlo; el icono de ordenar queda verde con un orden distinto de «Estado»; al ocultar la mascota desaparece de todas partes. En tema oscuro se ve igual de bien.
 - [ ] **5.26** Borra los datos de la app (o instálala en otro móvil) y crea un hogar nuevo. Sigue el tutorial hasta el final y pulsa «Decirte mis horarios»; guarda y aplica las sugerencias.
-  - **Debe pasar:** tras «Crear mi hogar» se llega directamente a Hoy con Hogarín saludando por tu nombre. Cada paso resalta lo que explica (la primera tarea, el +, las pestañas Habitaciones, Rutinas y Hogar) sin que el bocadillo lo tape; «N de M» avanza. Tras las sugerencias se vuelve a Hoy y la tarjeta «¿A qué hora estás en casa?» ya no sale. Al cerrar y abrir la app el tutorial no vuelve; Hogar › Tú › «Ver el tutorial» lo repite. Uniéndose con una invitación sale la variante «Te enseño… cómo os organizáis» sin el paso de invitar.
+  - **Debe pasar:** tras «Crear mi hogar» se llega directamente a Hoy con Hogarín saludando por tu nombre. Cada paso resalta lo que explica (la primera tarea, el +, las pestañas Habitaciones, Rutinas y Hogar) sin que el bocadillo lo tape; «N de M» avanza. Tras las sugerencias se vuelve a Hoy y la tarjeta «¿A qué hora estás en casa?» ya no sale. Al cerrar y abrir la app el tutorial no vuelve; Ajustes › Ayuda › «Ver el tutorial» lo repite. Uniéndose con una invitación sale la variante «Te enseño… cómo os organizáis» sin el paso de invitar.
 - [ ] **5.27** En un hogar nuevo pulsa «Ya lo sé» en el segundo paso. Luego abre Gastos, Calendario y el cronómetro de una tarea; en Hoy, pulsa «Añadir el widget».
   - **Debe pasar:** el tutorial se cierra y no vuelve. Cada pantalla enseña una vez su consejo de Hogarín y, tras «Entendido», no vuelve a salir. «Añadir el widget» abre el diálogo de Android para colocarlo; una vez puesto, la tarjeta desaparece. Quien ya tenía la app antes de actualizar no ve el tutorial.
 - [ ] **5.28** En Hoy, desliza una tarea a la derecha hasta el final y suelta; desliza otra a la izquierda; desliza una tercera solo un poco. Luego desplaza la lista arriba y abajo. Usa «⋯» en una fila.
   - **Debe pasar:** la primera se marca (vibra, ✓ y baja a «Hechas hoy»); deslizarla a la derecha en «Hechas hoy» la deshace. La segunda abre la hoja de aplazar. La tercera vuelve a su sitio sin hacer nada. El desplazamiento vertical no mueve las filas de lado. «⋯» ofrece «Cronometrar», «Aplazar» y «Ver la tarea». Con TalkBack, las acciones de la fila incluyen «Marcar como hecha» y «Aplazar».
 - [ ] **5.29** Toca el nombre de una tarea. Pulsa «Hecha» y luego «Deshacer «hecha»»; abre «Más»; pulsa «Editar», cambia la frecuencia y guarda; vuelve a «Editar» y «Eliminar tarea».
   - **Debe pasar:** se abre la ficha (no el formulario) con su estado, a quién le toca y los pasos. «Hecha» la marca sin salir (en una compra pide el coste). «Más» muestra aviso, tiempo, pedir y compartir. Al guardar se vuelve a la ficha con la frecuencia nueva. Al eliminar, la ficha dice «Tarea eliminada» con «Volver».
+- [ ] **5.30** Abre Hogar y pulsa el engranaje. Recorre Ajustes; en Ayuda pulsa «Volver a ver los consejos». Elimina un gasto y saca a alguien (cancela).
+  - **Debe pasar:** Hogar tiene Tú, Personas (con reparto, gastos, resúmenes y estadísticas) y Logros; Ajustes tiene Avisos, Aspecto, Lista de la compra, Seguridad, Sincronización, Ayuda y Versión. Calendario ya no tiene los iconos de reparto y estadísticas. Los consejos de Gastos, Calendario y el cronómetro vuelven a salir. Las confirmaciones salen en una hoja de la app (en tema oscuro también), con el botón de borrar en rojo y «Cancelar» que no hace nada.
+- [ ] **5.31** Ajustes › Ayuda › «Enviar una sugerencia»: tipo «Algo no funciona», un mensaje, tu correo y «Adjuntar datos técnicos». Envía. Repite en modo avión y vuelve a conectar. Envía 6 en un día.
+  - **Debe pasar:** los datos técnicos se ven antes de enviar y no llevan nombres ni tareas. Sale «¡Gracias!» y el correo llega al buzón configurado, con «Responder a» tu correo. En modo avión dice que se enviará sola; al volver la conexión y sincronizar, llega. La sexta del día dice que ya van 5. Desde las novedades, «¿Qué te parece?» abre el mismo formulario.
 
 ## 6. Corregir días pasados
 
@@ -172,7 +176,7 @@ Cómo usarla:
 
 ## 8. Copia de seguridad
 
-- [ ] **8.1** Hogar › Copia de seguridad › «Hacer una copia y guardarla…».
+- [ ] **8.1** Ajustes › Copia de seguridad › «Hacer una copia y guardarla…».
   - **Debe pasar:** se guarda el archivo sin error.
 
 ## 9. Limpiar

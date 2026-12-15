@@ -55,6 +55,7 @@ with checks(comprobacion, ok) as (
     where table_schema = 'public' and table_name = 'tasks' and column_name = 'recurrence')  union all
   select '0.26 · gastos del hogar (expenses)', to_regclass('public.expenses') is not null  union all
   select '0.28 · pasos de las tareas (task_steps)', to_regclass('public.task_steps') is not null  union all
+  select '0.32 · buzón de sugerencias (feedback)', to_regclass('public.feedback') is not null  union all
   select 'schema_status(): no falta ninguna migración',
     to_regprocedure('public.schema_status()') is not null
     and public.schema_status() -> 'missing' = '[]'::jsonb

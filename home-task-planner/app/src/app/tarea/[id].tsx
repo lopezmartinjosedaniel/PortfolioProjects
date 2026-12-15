@@ -77,7 +77,7 @@ export default function FichaTarea() {
   const routine = routines.find(
     (r) => r.enabled && r.timeMinutes !== null && r.tasks.some((t) => t.id === row.id),
   );
-  let reminderText = 'Sin aviso. Elige una hora o define una hora por defecto en Hogar.';
+  let reminderText = 'Sin aviso. Elige una hora o define una hora por defecto en Ajustes.';
   if (own) reminderText = `Cada día que toque, a las ${formatTime(own.timeMinutes)}.`;
   else if (me?.defaultReminderMinutes != null) {
     reminderText = `A tu hora por defecto: ${formatTime(me.defaultReminderMinutes)}.`;

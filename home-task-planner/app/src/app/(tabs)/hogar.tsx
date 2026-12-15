@@ -1,97 +1,29 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Alert, AppState, Linking, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
-import { setDefaultReminder } from '@/db/habitsRepo';
 import { isAdmin, ownerMemberId, setAdmin } from '@/db/admin';
 import { isOffline, MAX_MEMBERS } from '@/db/offline';
-import {
-  useChosenAdmins,
-  useHousehold,
-  useLocalSetting,
-  useMe,
-  useMembers,
-  useTaskViews,
-  MASCOT_KEY,
-  useMascotOn,
-} from '@/db/hooks';
+import { useChosenAdmins, useHousehold, useMe, useMembers, useTaskViews } from '@/db/hooks';
 import { currentLoads, removeMember } from '@/db/sharing';
 import { toISODate } from '@/domain/dates';
 import { loadPoints } from '@/domain/rotation';
-import { formatTime } from '@/domain/time';
 import { useToday } from '@/lib/useToday';
-import { setWeeklyNotice, WEEKLY_NOTICE_KEY } from '@/lib/weeklyNotice';
-import { BRING_SHORTCUT_KEY } from '@/lib/bring';
-import { setLocal } from '@/db/personalRepo';
-import { scheduledReminderCount, sendTestReminder } from '@/notifications/schedule';
-import {
-  ensureNotificationPermission,
-  getExactAlarmPermission,
-  getNotificationPermission,
-  requestExactAlarmPermission,
-  type PermissionState,
-} from '@/notifications/setup';
-import { syncNow, useSyncStatus, type SyncStatus } from '@/sync/manager';
-import { Button, Card, Chip, FieldLabel, SectionTitle } from '@/ui/components';
-import { VersionCard } from '@/ui/VersionCard';
+import { useSyncStatus } from '@/sync/manager';
 import { AchievementBadges } from '@/ui/AchievementBadges';
-import { setThemePreference } from '@/ui/ThemeBridge';
-import { readThemePreference, type ThemePreference } from '@/ui/theme';
+import { Button, Card, IconButton, SectionTitle } from '@/ui/components';
+import { alertSheet } from '@/ui/confirm';
 import { MemberBadge } from '@/ui/MemberBadge';
-import { pickTime } from '@/ui/pickTime';
-import { ErrorCard } from '@/ui/ErrorCard';
-import { RecoveryCard } from '@/ui/RecoveryCard';
-import { Mascot } from '@/ui/Mascot';
 import { colors, spacing } from '@/ui/theme';
 
-type Status = { permission: PermissionState; exact: boolean; scheduled: number };
-
-function useNotificationStatus() {
-  const [status, setStatus] = useState<Status | null>(null);
-  const refresh = useCallback(() => {
-    Promise.all([getNotificationPermission(), getExactAlarmPermission(), scheduledReminderCount()])
-      .then(([permission, exact, scheduled]) => setStatus({ permission, exact, scheduled }))
-      .catch(() => setStatus(null));
-  }, []);
-  useFocusEffect(
-    useCallback(() => {
-      refresh();
-      const sub = AppState.addEventListener('change', (s) => s === 'active' && refresh());
-      // Los avisos se reprograman en segundo plano tras cada cambio: refresca el contador.
-      const timer = setTimeout(refresh, 1500);
-      return () => {
-        sub.remove();
-        clearTimeout(timer);
-      };
-    }, [refresh]),
-  );
-  return { status, refresh };
-}
-
-function syncText(s: SyncStatus): string {
-  if (s.phase === 'syncing') return 'Sincronizando…';
-  const last = s.lastSyncAt
-    ? `Última vez: ${new Date(s.lastSyncAt).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}.`
-    : 'Aún no se ha sincronizado.';
-  const pending = s.pending > 0 ? ` ${s.pending} cambios por subir.` : '';
-  return `${last}${pending}`;
-}
-
-const THEMES: { value: ThemePreference; label: string }[] = [
-  { value: 'auto', label: 'Automático' },
-  { value: 'light', label: 'Claro' },
-  { value: 'dark', label: 'Oscuro' },
-];
-
+/**
+ * Hogar (0.32, HU14.8): tú, las personas y lo del hogar (reparto, gastos, resúmenes y logros).
+ * Los ajustes de este móvil están en Ajustes (el engranaje).
+ */
 export default function HogarScreen() {
   const { household } = useHousehold();
   const me = useMe();
-  const weeklyOn = useLocalSetting(WEEKLY_NOTICE_KEY) !== 'off';
-  const bringOn = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
-  const mascotOn = useMascotOn();
-  const [theme, setTheme] = useState<ThemePreference>(readThemePreference);
   const people = useMembers();
   const chosenAdmins = useChosenAdmins();
   // Quien creó el hogar: la persona más antigua (useMembers ya refresca al cambiar).
@@ -101,34 +33,23 @@ export default function HogarScreen() {
   useTaskViews(today);
   const loads = currentLoads(db, today);
   const sync = useSyncStatus();
-  const { status, refresh } = useNotificationStatus();
-  const [testSent, setTestSent] = useState(false);
   if (!household || !me) return null;
-
-  const defaultTime = me.defaultReminderMinutes;
-  const setDefault = (minutes: number | null) => {
-    setDefaultReminder(db, me.id, minutes, new Date());
-    if (minutes !== null)
-      ensureNotificationPermission()
-        .then(refresh)
-        .catch(() => undefined);
-    setTimeout(refresh, 1500);
-  };
-
-  const allow = async () => {
-    const granted = await ensureNotificationPermission();
-    if (!granted) await Linking.openSettings();
-    refresh();
-  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View>
-          <Text style={styles.subtitle}>{household.name}</Text>
-          <Text accessibilityRole="header" style={styles.title}>
-            Hogar
-          </Text>
+        <View style={styles.row}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.subtitle}>{household.name}</Text>
+            <Text accessibilityRole="header" style={styles.title}>
+              Hogar
+            </Text>
+          </View>
+          <IconButton
+            icon="settings-outline"
+            label="Ajustes"
+            onPress={() => router.push('/ajustes')}
+          />
         </View>
 
         <SectionTitle>Tú</SectionTitle>
@@ -148,170 +69,6 @@ export default function HogarScreen() {
             variant="secondary"
             onPress={() => router.push('/ausencias')}
           />
-          <Button
-            label="Ver el tutorial"
-            variant="secondary"
-            onPress={() => router.navigate({ pathname: '/', params: { tour: 'otra' } })}
-          />
-        </Card>
-
-        <SectionTitle>Logros del hogar</SectionTitle>
-        <AchievementBadges today={today} />
-
-        <SectionTitle>Avisos</SectionTitle>
-        <Card style={{ gap: spacing.md }}>
-          <View style={styles.row}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <FieldLabel>Hora por defecto</FieldLabel>
-              <Text style={styles.help}>
-                {defaultTime === null
-                  ? 'Solo avisan las tareas con hora propia y las rutinas.'
-                  : `Cada tarea pendiente sin hora propia avisa a las ${formatTime(defaultTime)}.`}
-              </Text>
-            </View>
-            {defaultTime !== null && (
-              <Button
-                label={formatTime(defaultTime)}
-                variant="secondary"
-                onPress={() => pickTime(defaultTime, setDefault)}
-              />
-            )}
-            <Switch
-              accessibilityLabel="Aviso por defecto"
-              value={defaultTime !== null}
-              onValueChange={(on) => setDefault(on ? 9 * 60 : null)}
-              trackColor={{ true: colors.primary, false: colors.border }}
-              thumbColor={colors.surface}
-            />
-          </View>
-          <Text style={styles.help}>
-            Una tarea vencida vuelve a avisar cada día (una vez). Puedes fijar otra hora en cada
-            tarea, y las tareas de una rutina usan el aviso de la rutina.
-          </Text>
-          <View style={styles.row}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <FieldLabel>Resumen semanal</FieldLabel>
-              <Text style={styles.help}>
-                El domingo a las 19:00, lo hecho en la semana y lo que viene.
-              </Text>
-            </View>
-            <Switch
-              accessibilityLabel="Aviso del resumen semanal"
-              value={weeklyOn}
-              onValueChange={setWeeklyNotice}
-              trackColor={{ true: colors.primary, false: colors.border }}
-              thumbColor={colors.surface}
-            />
-          </View>
-        </Card>
-
-        <Card style={{ gap: spacing.md }}>
-          <FieldLabel>Permisos de Android</FieldLabel>
-          <Text style={styles.help}>
-            Notificaciones:{' '}
-            <Text style={styles.strong}>
-              {status?.permission === 'granted' ? 'permitidas' : 'sin permiso'}
-            </Text>
-            {'\n'}Hora exacta:{' '}
-            <Text style={styles.strong}>
-              {status?.exact ? 'permitida' : 'no (pueden llegar unos minutos tarde)'}
-            </Text>
-            {'\n'}Avisos programados (próximos 7 días):{' '}
-            <Text style={styles.strong}>{status?.scheduled ?? '—'}</Text>
-          </Text>
-          {status?.permission !== 'granted' && (
-            <Button label="Permitir notificaciones" onPress={allow} />
-          )}
-          {status && !status.exact && (
-            <Button
-              label="Permitir avisos a la hora exacta"
-              variant="secondary"
-              onPress={() =>
-                requestExactAlarmPermission()
-                  .then(refresh)
-                  .catch(() => undefined)
-              }
-            />
-          )}
-          <Button
-            label={testSent ? 'Enviado: llega en 5 segundos' : 'Probar un aviso'}
-            variant="secondary"
-            disabled={testSent}
-            onPress={async () => {
-              await ensureNotificationPermission();
-              await sendTestReminder(5);
-              setTestSent(true);
-              setTimeout(() => setTestSent(false), 6000);
-              refresh();
-            }}
-          />
-          <Text style={styles.help}>
-            Si un aviso no llega con la app cerrada, quita Hogarín de la optimización de batería:
-            Ajustes › Aplicaciones › Hogarín › Batería › Sin restricciones. En Xiaomi, activa
-            también «Inicio automático».
-          </Text>
-          <Button
-            label="Abrir ajustes de la app"
-            variant="secondary"
-            onPress={() => Linking.openSettings()}
-          />
-        </Card>
-
-        <SectionTitle>Aspecto</SectionTitle>
-        <Card style={{ gap: spacing.md }}>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-            {THEMES.map((t) => (
-              <Chip
-                key={t.value}
-                label={t.label}
-                selected={theme === t.value}
-                onPress={() => {
-                  setTheme(t.value);
-                  setThemePreference(t.value);
-                }}
-              />
-            ))}
-          </View>
-          <Text style={styles.help}>
-            «Automático» sigue al móvil (también si cambia solo por la noche). Al cambiar, la app se
-            recarga un momento.
-          </Text>
-          <View style={styles.row}>
-            {mascotOn && <Mascot expression="wink" size={44} />}
-            <View style={{ flex: 1, gap: 2 }}>
-              <FieldLabel>Hogarín, la mascota</FieldLabel>
-              <Text style={styles.help}>
-                Te acompaña en las listas vacías, las novedades y cuando terminas lo de hoy.
-              </Text>
-            </View>
-            <Switch
-              accessibilityLabel="Mostrar a Hogarín, la mascota"
-              value={mascotOn}
-              onValueChange={(on) => setLocal(db, MASCOT_KEY, on ? null : 'off')}
-              trackColor={{ true: colors.primary, false: colors.border }}
-              thumbColor={colors.surface}
-            />
-          </View>
-        </Card>
-
-        <SectionTitle>Lista de la compra</SectionTitle>
-        <Card style={{ gap: spacing.md }}>
-          <View style={styles.row}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <FieldLabel>Accesos a Bring!</FieldLabel>
-              <Text style={styles.help}>
-                El carrito de Hoy y el de las tareas de compra («Hacer la compra», «Comprar…») abren
-                Bring!. Si no está instalada, abren su ficha en Google Play.
-              </Text>
-            </View>
-            <Switch
-              accessibilityLabel="Accesos a Bring!"
-              value={bringOn}
-              onValueChange={(on) => setLocal(db, BRING_SHORTCUT_KEY, on ? null : 'off')}
-              trackColor={{ true: colors.primary, false: colors.border }}
-              thumbColor={colors.surface}
-            />
-          </View>
         </Card>
 
         <SectionTitle>Personas</SectionTitle>
@@ -357,7 +114,7 @@ export default function HogarScreen() {
                   label="Sacar"
                   variant="secondary"
                   onPress={() =>
-                    Alert.alert(
+                    alertSheet(
                       'Sacar del hogar',
                       `${p.name} dejará de ver el hogar. Su historial se conserva y sus tareas se reparten.`,
                       [
@@ -420,36 +177,8 @@ export default function HogarScreen() {
           )}
         </Card>
 
-        <SectionTitle>Seguridad</SectionTitle>
-        <RecoveryCard allowRegenerate />
-        <Button
-          label="Copia de seguridad"
-          variant="secondary"
-          onPress={() => router.push('/copia')}
-        />
-
-        <SectionTitle>Sincronización</SectionTitle>
-        <Card style={{ gap: spacing.sm }}>
-          {sync.configured ? (
-            <>
-              <Text style={styles.help}>{syncText(sync)}</Text>
-              {sync.phase === 'error' && sync.error && <ErrorCard error={sync.error} />}
-              <Button
-                label="Sincronizar ahora"
-                variant="secondary"
-                disabled={sync.phase === 'syncing'}
-                onPress={() => void syncNow()}
-              />
-            </>
-          ) : (
-            <Text style={styles.help}>
-              Esta versión no tiene servidor configurado: el hogar solo está en este móvil.
-            </Text>
-          )}
-        </Card>
-
-        <SectionTitle>Versión</SectionTitle>
-        <VersionCard />
+        <SectionTitle>Logros del hogar</SectionTitle>
+        <AchievementBadges today={today} />
       </ScrollView>
     </SafeAreaView>
   );

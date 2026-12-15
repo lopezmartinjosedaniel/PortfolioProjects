@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { and, eq, isNull } from 'drizzle-orm';
 
@@ -18,6 +18,7 @@ import { ensureNotificationPermission } from '@/notifications/setup';
 import { Button, Card, EmptyState, ProgressBar } from '@/ui/components';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { colors, spacing } from '@/ui/theme';
+import { alertSheet } from '@/ui/confirm';
 
 type Result = { taskId: string; title: string; minutes: number | null };
 
@@ -82,7 +83,7 @@ export default function RecorrerRutina() {
     }
     if (current) {
       asked.current = true;
-      Alert.alert(
+      alertSheet(
         'Ya hay un temporizador',
         'Para empezar la rutina se descartará el temporizador en marcha.',
         [
@@ -144,7 +145,7 @@ export default function RecorrerRutina() {
   const skip = () => startAt(pos + 1);
 
   const stop = () =>
-    Alert.alert('Terminar la rutina', 'La tarea actual no se marcará como hecha.', [
+    alertSheet('Terminar la rutina', 'La tarea actual no se marcará como hecha.', [
       { text: 'Seguir', style: 'cancel' },
       {
         text: 'Terminar',

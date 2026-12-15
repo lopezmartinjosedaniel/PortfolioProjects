@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import { useMascotOn, useMe, useStepProgress, useTaskViews } from '@/db/hooks';
@@ -13,6 +13,7 @@ import { Button, Card, EmptyState, ProgressBar, SectionTitle, TextField } from '
 import { TaskRow } from '@/ui/TaskRow';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { colors, spacing } from '@/ui/theme';
+import { alertSheet } from '@/ui/confirm';
 
 export default function HabitacionDetalle() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -35,7 +36,7 @@ export default function HabitacionDetalle() {
     );
 
   const remove = () =>
-    Alert.alert('Eliminar habitación', `¿Eliminar «${room.name}» y sus ${room.taskCount} tareas?`, [
+    alertSheet('Eliminar habitación', `¿Eliminar «${room.name}» y sus ${room.taskCount} tareas?`, [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Eliminar',

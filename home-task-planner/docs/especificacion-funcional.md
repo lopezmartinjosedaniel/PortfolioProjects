@@ -63,7 +63,7 @@ _Versión 0.3 · diciembre 2026 · basada en [benchmarking.md](benchmarking.md).
 
 **HU1.4** Como miembro, quiero activar una copia de seguridad opcional.
 
-- Desactivada por defecto; se activa en Hogar › Copia de seguridad.
+- Desactivada por defecto; se activa en Ajustes › Copia de seguridad.
 - Copia cifrada automática (diaria) en el almacenamiento en la nube del propio móvil, o exportación manual a archivo.
 - Restaurar desde la copia recupera hogar, tareas, rutinas, preferencias e historial.
 
@@ -154,7 +154,7 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 **HU6.6** Como hogar, queremos ver y ajustar el reparto de la semana (0.20.0).
 
-- Hogar › Personas › «Reparto de la semana» (o el icono de personas en Calendario): hoy y los 6 días siguientes, día a día, con quién hará cada tarea, suponiendo que se hace el día que toca.
+- Hogar › Personas › «Reparto de la semana»: hoy y los 6 días siguientes, día a día, con quién hará cada tarea, suponiendo que se hace el día que toca.
 - Lo que ya toca tiene su responsable de siempre; las veces siguientes de las que rotan se reparten a quien menos carga lleve, sumando lo que se le va asignando en la semana. Las fijas van a su persona, las conjuntas a todos y lo de quien está ausente a quien está.
 - Arriba, los minutos previstos de cada persona con una barra y si el reparto está equilibrado (diferencia ≤ 20 % de la media), algo desigual (≤ 50 %) o desigual.
 - **Ajustar a mano**: tocar una tarea y elegir persona o «Por carga». Si es la próxima vez, cambia al momento el responsable; si es más adelante, queda guardado, se sincroniza y se aplica cuando llegue su turno (también si la tarea se hizo unos días antes o después). «Quitar cambios a mano» vuelve al reparto por carga.
@@ -244,7 +244,7 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 
 - Pantalla «Resumen semanal» (Hogar): tareas y minutos de lunes a domingo, comparación con la semana anterior, reparto por persona y juntos, y la habitación con más tiempo. Se pueden ver semanas anteriores.
 - En la semana en curso, lo previsto para la siguiente: tareas y minutos por persona, juntos y por turnos, y las vencidas que quedan.
-- Aviso el domingo a las 19:00 con el resumen, que abre la pantalla. Se puede desactivar en Hogar › Avisos y no suena en vacaciones del hogar.
+- Aviso el domingo a las 19:00 con el resumen, que abre la pantalla. Se puede desactivar en Ajustes › Avisos y no suena en vacaciones del hogar.
 
 **HU6.10** Como hogar, queremos un resumen de cada mes que podamos compartir (0.27.0).
 
@@ -280,7 +280,7 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 
 - Quien creó el hogar (la persona más antigua) es **siempre admin** y elige a otros admins en Hogar › Personas (interruptor «Admin» en cada persona; solo lo ve esa persona). Los demás ven la etiqueta «Admin» en quien lo sea. Quien sale del hogar deja de ser admin.
 - La lista se sincroniza; el servidor solo acepta cambios de la lista si los sube quien creó el hogar.
-- Se entra con 7 toques seguidos en «Tienes la versión…» (Hogar › Versión); a quien no es admin se le dice que es solo para admins. Mientras está activo, Hogar › Versión muestra el botón «Modo de prueba».
+- Se entra con 7 toques seguidos en «Tienes la versión…» (Ajustes › Versión); a quien no es admin se le dice que es solo para admins. Mientras está activo, Ajustes › Versión muestra el botón «Modo de prueba».
 - Permite: lanzar un trofeo de cada nivel, simular valores de logros, volver a celebrar lo conseguido, enviar avisos de prueba (tarea, petición y resumen semanal) que se comportan como los reales, simular que hay versión nueva, volver a ver las novedades, ver el estado de la sincronización y sincronizar, ver cómo se explican los errores, redibujar el widget, ver cuántas filas hay en cada tabla y borrar ajustes de este móvil.
 - Nada de esto cambia tareas ni se sincroniza.
 
@@ -323,12 +323,12 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 
 - Hoy muestra «Hay una versión nueva» con **Descargar** (abre la página de descarga) y **Ahora no** (no vuelve a avisar de esa versión, sí de la siguiente).
 - Tras instalar una versión nueva, Hoy enseña **una vez** sus novedades (y las de las versiones intermedias).
-- Hogar › Versión: la versión instalada, «Buscar actualizaciones» y la página de descarga.
+- Ajustes › Versión: la versión instalada, «Buscar actualizaciones» y la página de descarga.
 - Si el servidor exige una versión más nueva, el aviso de sincronización lleva también a la página de descarga.
 
 **HU12.5** Como miembro, quiero usar la app en modo oscuro.
 
-- Hogar › Aspecto: **Automático** (sigue el tema del sistema, por defecto), **Claro** u **Oscuro**. La elección es de cada móvil y no se sincroniza.
+- Ajustes › Aspecto: **Automático** (sigue el tema del sistema, por defecto), **Claro** u **Oscuro**. La elección es de cada móvil y no se sincroniza.
 - Al cambiar de tema la app se recarga un instante; el arranque, la barra de estado, el widget y los colores de personas y de la vista mes siguen el tema.
 - Los textos mantienen un contraste mínimo de 4,5:1 en los dos temas (comprobado en los tests).
 
@@ -343,7 +343,7 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 **HU14.2** Como miembro, quiero que la app tenga una mascota que me acompañe (0.29.0).
 
 - Hogarín: la casa del logo con ojos, cejas y el ✓ como boca. 7 expresiones: contenta, celebrando, guiño, preocupada, pensativa, sorprendida y dormida. Parpadea de vez en cuando.
-- Sale en las listas vacías, en la celebración del día, en las novedades de cada versión y en Hogar › Aspecto, donde se puede ocultar (ajuste de este móvil).
+- Sale en las listas vacías, en la celebración del día, en las novedades de cada versión y en Ajustes › Aspecto, donde se puede ocultar (ajuste de este móvil).
 
 ![Hogarín y sus expresiones](img/mascota.png)
 
@@ -355,7 +355,7 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 **HU14.4** Como persona nueva, quiero que la app me enseñe en un minuto cómo funciona (0.30.0).
 
 - Al crear un hogar o unirse a uno, Hoy abre un tutorial guiado: la pantalla se oscurece salvo lo que se explica y Hogarín lo cuenta en un bocadillo. Pasos: saludo; la lista de Hoy, marcar como hecha y deshacer, aplazar y cronometrar (estos tres solo si hay alguna tarea a la vista); el botón +; Habitaciones; Rutinas; invitar en Hogar (solo si aún no hay nadie más); y el final.
-- «Ya lo sé» (o atrás) lo cierra en cualquier paso; «N de M» dice cuánto queda. Una vez visto o saltado no vuelve a salir en ese móvil; Hogar › Tú › «Ver el tutorial» lo repite.
+- «Ya lo sé» (o atrás) lo cierra en cualquier paso; «N de M» dice cuánto queda. Una vez visto o saltado no vuelve a salir en ese móvil; Ajustes › Ayuda › «Ver el tutorial» lo repite.
 - Quien ya usaba la app no lo ve al actualizar.
 
 **HU14.5** Como persona nueva, quiero empezar a usar la app sin rellenar formularios (0.30.0).
@@ -374,6 +374,20 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 - Tocar una tarea abre su ficha: título, habitación y frecuencia, cuándo toca y a quién; «Hecha» (o «Deshacer «hecha»»), «Cronometrar» y «Aplazar»; sus pasos; lo que viene después; la planificación y, en las de compra, Bring! y Gastos.
 - «Más» despliega el aviso diario, el tiempo (con «Hecha, con tiempo…»), pedírsela a alguien y compartirla.
 - «Editar» (arriba y al final) abre el formulario, que lleva «Eliminar tarea». Si se elimina, la ficha lo dice y deja volver.
+
+**HU14.8** Como miembro, quiero encontrar cada cosa donde la busco (0.32.0).
+
+- **Hogar** queda para el hogar: Tú (rutina y preferencias, sugerencias, ausencias), Personas (con invitar, reparto de la semana, gastos, resúmenes y estadísticas) y Logros del hogar.
+- **Ajustes** (engranaje arriba a la derecha de Hogar) para lo de este móvil: Avisos y permisos, Aspecto, Lista de la compra, Seguridad (código de recuperación y copia de seguridad), Sincronización, **Ayuda** («Ver el tutorial», «Volver a ver los consejos» y «Enviar una sugerencia») y Versión.
+- Calendario ya no repite los accesos a Reparto y Estadísticas (están en Hogar).
+- Las confirmaciones y avisos («¿Eliminar…?», «No se ha podido…») salen en una hoja propia, con los colores de la app en claro y oscuro y botones grandes, en lugar del cuadro del sistema. Lo que borra o saca a alguien va en rojo.
+
+**HU14.9** Como persona que usa la app, quiero enviar una sugerencia o avisar de un fallo sin salir de la app (0.32.0).
+
+- Ajustes › Ayuda › «Enviar una sugerencia», y «¿Qué te parece?» en la tarjeta de novedades de cada versión.
+- Tipo (Idea · Algo no funciona · Otra cosa), mensaje de hasta 2000 caracteres, correo para responder (opcional) y «Adjuntar datos técnicos» (versión de la app y de Android, modelo y los 5 últimos errores del registro, solo origen y mensaje corto), que se ve antes de enviar. Nunca lleva nombres, tareas ni datos del hogar.
+- Se guarda en el servidor y le llega por correo a quien hace la app. Sin conexión se queda en el móvil y se envía sola tras la siguiente sincronización; Hogarín da las gracias en los dos casos.
+- Como mucho 5 al día por persona y solo desde un hogar registrado. Reintentar no la duplica. Sin servidor configurado, la pantalla lo explica.
 
 ## 4. Reglas de cálculo
 

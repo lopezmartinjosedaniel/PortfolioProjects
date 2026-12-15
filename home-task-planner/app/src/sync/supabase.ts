@@ -118,6 +118,31 @@ export async function invokeNotifyOthers(householdId: string): Promise<void> {
   if (error) throw error;
 }
 
+/** Guarda una sugerencia en el servidor (HU14.9); devuelve su id. */
+export function saveFeedback(d: {
+  householdId: string;
+  clientId: string;
+  kind: string;
+  body: string;
+  contact: string | null;
+  tech: object | null;
+}) {
+  return rpc<string>('send_feedback', {
+    p_household: d.householdId,
+    p_client_id: d.clientId,
+    p_kind: d.kind,
+    p_body: d.body,
+    p_contact: d.contact,
+    p_tech: d.tech,
+  });
+}
+
+/** Pide a la función «sugerencia» que la mande por correo. */
+export async function invokeFeedbackEmail(id: string): Promise<void> {
+  const { error } = await client().functions.invoke('sugerencia', { body: { id } });
+  if (error) throw error;
+}
+
 /** Recupera el hogar con un código; null si el código no vale. */
 export function recover(code: string) {
   return rpc<{ household_id: string; member_id: string } | null>('recover', { p_code: code });

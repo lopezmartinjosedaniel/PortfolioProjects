@@ -220,7 +220,7 @@ export function shortNumber(n: number): string {
   return `${String(n / 1000).replace('.', ',')}k`;
 }
 
-/** Valores simulados del modo de prueba (Hogar › tocar 7 veces la versión), por familia. */
+/** Valores simulados del modo de prueba (Ajustes › tocar 7 veces la versión), por familia. */
 export type DemoValues = Record<string, number>;
 
 export function demoTotals(v: DemoValues): Totals {

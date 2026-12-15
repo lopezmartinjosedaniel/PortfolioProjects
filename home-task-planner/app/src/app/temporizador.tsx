@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import { clearTimer, pauseTimer, resumeTimer } from '@/db/habitsRepo';
@@ -17,6 +17,7 @@ import { useCostPrompt } from '@/ui/useCostPrompt';
 import { colors, spacing } from '@/ui/theme';
 import { TipCard } from '@/ui/TipCard';
 import { useTip } from '@/ui/useTip';
+import { alertSheet } from '@/ui/confirm';
 
 const INTENSITY = { 1: 'intensidad baja', 2: 'intensidad media', 3: 'intensidad alta' } as const;
 
@@ -91,7 +92,7 @@ export default function TemporizadorScreen() {
   };
 
   const discard = () =>
-    Alert.alert('Descartar temporizador', 'El tiempo no se guardará y la tarea no se marcará.', [
+    alertSheet('Descartar temporizador', 'El tiempo no se guardará y la tarea no se marcará.', [
       { text: 'Seguir', style: 'cancel' },
       {
         text: 'Descartar',

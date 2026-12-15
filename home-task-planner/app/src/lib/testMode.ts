@@ -25,7 +25,7 @@ import {
 import { log } from './log';
 
 /**
- * Herramientas del modo de prueba (solo admin, Hogar › Versión › 7 toques).
+ * Herramientas del modo de prueba (solo admin, Ajustes › Versión › 7 toques).
  * Ninguna escribe en tablas que se sincronizan: solo ajustes de este móvil y avisos locales.
  */
 export const TEST_MODE_KEY = 'admin.pruebas';

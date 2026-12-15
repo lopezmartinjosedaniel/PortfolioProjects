@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { useHousehold } from '@/db/hooks';
 import { formatRecoveryCode, isValidRecoveryCode } from '@/domain/recovery';
@@ -10,6 +10,7 @@ import { syncConfigured } from '@/sync/supabase';
 import { Button, SectionTitle, TextField } from '@/ui/components';
 import { ErrorCard } from '@/ui/ErrorCard';
 import { colors, spacing } from '@/ui/theme';
+import { alertSheet } from '@/ui/confirm';
 
 /**
  * Recuperar el hogar en este móvil (espec. HU1.3): con el código de recuperación desde
@@ -45,7 +46,7 @@ export default function Recuperar() {
       void run(work);
       return;
     }
-    Alert.alert(
+    alertSheet(
       'Sustituir este hogar',
       `Este móvil tiene el hogar «${household.name}». Se borrará de este móvil y se pondrá ${what}.`,
       [
@@ -67,12 +68,12 @@ export default function Recuperar() {
     confirm('el de la copia', async () => {
       const result = await restoreBackup(file, code);
       if (result === 'server') {
-        Alert.alert(
+        alertSheet(
           'Recuperado del servidor',
           'Tu hogar seguía en el servidor con este código, así que se ha recuperado de allí, con los últimos cambios.',
         );
       } else if (result === 'file-unlinked') {
-        Alert.alert(
+        alertSheet(
           'Copia restaurada sin compartir',
           'El servidor ya no reconoce este código, así que este móvil no podrá sincronizar el hogar. Para volver a compartirlo, pide a la otra persona una invitación de «Nuevo móvil» desde Hogar › Personas.',
         );

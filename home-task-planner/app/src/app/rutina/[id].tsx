@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert } from 'react-native';
+import {} from 'react-native';
 
 import { db } from '@/db/client';
 import { deleteRoutine, updateRoutine } from '@/db/habitsRepo';
@@ -8,6 +8,7 @@ import { useToday } from '@/lib/useToday';
 import { ensureNotificationPermission } from '@/notifications/setup';
 import { Button } from '@/ui/components';
 import { RoutineForm } from '@/ui/RoutineForm';
+import { alertSheet } from '@/ui/confirm';
 
 export default function EditarRutina() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -18,7 +19,7 @@ export default function EditarRutina() {
   if (!routine || !me) return null;
 
   const remove = () =>
-    Alert.alert('Eliminar rutina', `¿Eliminar «${routine.name}»? Las tareas no se borran.`, [
+    alertSheet('Eliminar rutina', `¿Eliminar «${routine.name}»? Las tareas no se borran.`, [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Eliminar',

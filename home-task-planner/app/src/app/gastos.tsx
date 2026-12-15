@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { isAdmin } from '@/db/admin';
 import { db } from '@/db/client';
@@ -36,6 +36,7 @@ import { colors, radius, spacing } from '@/ui/theme';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { TipCard } from '@/ui/TipCard';
 import { useTip } from '@/ui/useTip';
+import { alertSheet } from '@/ui/confirm';
 
 /** Una línea de la lista: compra de una tarea, gasto apuntado a mano o pago entre personas. */
 type Entry =
@@ -129,7 +130,7 @@ export default function Gastos() {
   const remove = () => {
     const id = draft?.id;
     if (!id) return;
-    Alert.alert('Eliminar', '¿Eliminar este gasto?', [
+    alertSheet('Eliminar', '¿Eliminar este gasto?', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Eliminar',
@@ -143,7 +144,7 @@ export default function Gastos() {
   };
 
   const settleAll = () =>
-    Alert.alert(
+    alertSheet(
       'Saldar el mes',
       `Se apuntarán ${transfers.length === 1 ? 'el pago' : `${transfers.length} pagos`} y los saldos quedarán a 0. Hazlo cuando os hayáis pagado.`,
       [
