@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.36.0",
+    "cambios": [
+      "Ausencias y vacaciones con calendario: marca días sueltos (un toque cada uno) o un tramo «Del… al…» (primer y último día). Los días ya apuntados se ven con una barra.",
+      "Desde el Calendario, en un día del mes, «Apuntar ausencia o vacaciones» lo abre con ese día marcado."
+    ]
+  },
+  {
     "version": "0.35.1",
     "cambios": [
       "En la ficha de una tarea, «Más» (aviso, tiempo, pedir y compartir) es ahora un desplegable con su flecha, no un botón. Igual que «Más opciones» en el formulario."

@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -272,6 +273,15 @@ export default function CalendarioScreen() {
                     setMode('week');
                   }}
                 />
+                {monthDay >= today && (
+                  <Button
+                    label="Apuntar ausencia o vacaciones"
+                    variant="secondary"
+                    onPress={() =>
+                      router.push({ pathname: '/ausencias', params: { day: monthDay } })
+                    }
+                  />
+                )}
               </DaySummary>
             )}
             <Text style={styles.section}>Totales de {formatMonth(month)}</Text>

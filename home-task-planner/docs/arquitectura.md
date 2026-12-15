@@ -169,6 +169,11 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `ui/Mascot.tsx`: la mascota en SVG (`react-native-svg`) en un lienzo de 100 × 100 con colores fijos del logo; las expresiones combinan ojos, cejas y boca. Es decorativa (oculta a TalkBack). `useMascotOn` (`db/hooks.ts`) lee el ajuste local `ui.mascot`.
 - `ui/DoneCelebration.tsx` (racha: `achievementsData(...).totals.runs.current + 1`), `ui/SortSheet.tsx` y `EmptyState` con `mascot` y `actions`.
 
+### Ausencias por días del calendario (0.36.0)
+
+- `domain/daySelection.ts`: `tapDay` (modos `days` y `range` con `anchor`), `toRuns` (días → tramos seguidos) y `formatRuns`. Sin cambios en el esquema: cada tramo se guarda con `addAbsence` como hasta ahora, así que el servidor y las versiones anteriores lo entienden igual.
+- `ui/DayPicker.tsx`: mes con flechas, cada día es un `checkbox` (TalkBack dice la fecha, si está marcado y si ya hay ausencia). `app/ausencias.tsx` acepta `?day=`.
+
 ### Duración típica, filtro y orden de Hoy (0.35.0)
 
 - 0.35.1: `Disclosure` y `DisclosureHeader` (`ui/components.tsx`) para lo que se despliega: fila con título, resumen y flecha, sin aspecto de botón; `accessibilityState.expanded` para TalkBack. Los usan «Más» en la ficha y «Más opciones» en el formulario.

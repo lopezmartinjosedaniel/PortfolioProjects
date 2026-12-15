@@ -362,10 +362,11 @@ revisar también los chips y las opciones de las hojas, y probarlo con letra gra
 ### Orden propuesto
 
 1. **0.35** (hecha): 26, 20 y 22 + 24. Son pocos cambios, arreglan lo que hoy se ve roto (filtros que
-   no filtran, orden que no cambia nada) y dejan los chips listos.
-2. **0.36**: 25 (quién la hizo) y 21 (duplicados al crear y tarjeta tras sincronizar, con
+   no filtran, orden que no cambia nada) y dejan los chips listos. Después, peticiones sueltas:
+   0.35.1, «Más» de la ficha como desplegable; 0.36, ausencias por días en un calendario.
+2. **0.37**: 25 (quién la hizo) y 21 (duplicados al crear y tarjeta tras sincronizar, con
    fusión).
-3. **0.37**: 23 (Hogarín en el botón flotante con menú y bocadillo), con el tutorial
+3. **0.38**: 23 (Hogarín en el botón flotante con menú y bocadillo), con el tutorial
    actualizado.
 
 ## Qué medir

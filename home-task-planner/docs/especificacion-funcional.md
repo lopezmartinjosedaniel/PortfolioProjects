@@ -249,6 +249,7 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 - **Vacaciones del hogar** (fechas): se pausan avisos y se congela la urgencia; al volver todo sigue donde estaba.
 - **Ausencia individual** (fechas): la persona sale de la rotación; sus tareas del hogar se reasignan a la pareja y sus rutinas personales se pausan. La carga se normaliza por días presentes.
+- **Elegir los días en un calendario** (0.36.0): «Días sueltos» (cada toque marca o quita un día) o «Del… al…» (primer toque, inicio; segundo, fin). Se navega por meses. Los días que ya tienen ausencia de esa persona o vacaciones del hogar llevan una barra; los ya apuntados no se duplican. Al guardar, los días seguidos forman un tramo y cada tramo es una ausencia (en la lista se quitan por tramo). Desde Calendario › Mes › un día de hoy en adelante, «Apuntar ausencia o vacaciones» abre la pantalla con ese día marcado.
 
 ### M11 · Estadísticas
 

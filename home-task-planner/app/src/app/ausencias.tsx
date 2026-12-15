@@ -1,14 +1,25 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import { useAbsences, useMe, useMembers } from '@/db/hooks';
 import { addAbsence, deleteAbsence } from '@/db/personalRepo';
-import { addDays, diffDays, formatLongDate, type ISODate } from '@/domain/dates';
+import { covers } from '@/domain/absences';
+import { monthOf } from '@/domain/calendar';
+import { formatLongDate, type ISODate } from '@/domain/dates';
+import {
+  EMPTY_SELECTION,
+  formatRuns,
+  tapDay,
+  toRuns,
+  type DaySelection,
+  type SelectMode,
+} from '@/domain/daySelection';
 import { useToday } from '@/lib/useToday';
 import { Button, Card, Chip, FieldLabel, IconButton, SectionTitle } from '@/ui/components';
 import { MemberBadge } from '@/ui/MemberBadge';
-import { pickDate } from '@/ui/pickDate';
+import { DayPicker } from '@/ui/DayPicker';
 import { colors, spacing } from '@/ui/theme';
 import { alertSheet } from '@/ui/confirm';
 
@@ -27,16 +38,41 @@ export default function Ausencias() {
   const absences = useAbsences();
   // '' = vacaciones de todo el hogar.
   const [who, setWho] = useState<string>('');
-  const [start, setStart] = useState(today);
-  const [end, setEnd] = useState(addDays(today, 6));
+  const [mode, setMode] = useState<SelectMode>('days');
+  // Desde el Calendario llega ?day=AAAA-MM-DD con ese día ya marcado.
+  const { day: dayParam } = useLocalSearchParams<{ day?: string }>();
+  const startDay = dayParam && /^\d{4}-\d{2}-\d{2}$/.test(dayParam) ? dayParam : null;
+  const [sel, setSel] = useState<DaySelection>(
+    startDay ? { days: [startDay], anchor: null } : EMPTY_SELECTION,
+  );
+  const [month, setMonth] = useState(monthOf(startDay ?? today));
   if (!me) return null;
 
   const upcoming = absences.filter((a) => a.endDate >= today);
   const nameOf = (id: string | null) => people.find((p) => p.id === id);
 
+  // Lo que ya cuenta para quien se elige: sus ausencias y las vacaciones del hogar.
+  const relevant = absences.filter((a) => a.memberId === null || (who && a.memberId === who));
+  const marked = (day: ISODate) => {
+    const a = relevant.find((x) => covers(x, day));
+    if (!a) return null;
+    return a.memberId === null ? 'vacaciones del hogar' : `fuera ${nameOf(a.memberId)?.name ?? ''}`;
+  };
+  // Los días que ya están cubiertos no se vuelven a guardar.
+  const sameWho = absences.filter((a) => a.memberId === (who || null));
+  const newDays = sel.days.filter((d) => !sameWho.some((a) => covers(a, d)));
+  const runs = toRuns(newDays);
+  const count = newDays.length;
+
   const add = () => {
     const now = new Date();
-    addAbsence(db, { memberId: who || null, startDate: start, endDate: end, today, now });
+    for (const r of runs) addAbsence(db, { memberId: who || null, ...r, today, now });
+    setSel(EMPTY_SELECTION);
+  };
+
+  const pickMode = (m: SelectMode) => {
+    setMode(m);
+    setSel(EMPTY_SELECTION);
   };
 
   const remove = (id: string, label: string) =>
@@ -48,8 +84,6 @@ export default function Ausencias() {
         onPress: () => deleteAbsence(db, id, today, new Date()),
       },
     ]);
-
-  const days = diffDays(start, end) + 1;
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
@@ -74,33 +108,45 @@ export default function Ausencias() {
               />
             ))}
         </View>
-        <View style={styles.row}>
-          <View style={{ flex: 1, gap: spacing.xs }}>
-            <FieldLabel>Desde</FieldLabel>
-            <Button
-              label={formatLongDate(start)}
-              variant="secondary"
-              onPress={() =>
-                pickDate(start, (d) => {
-                  setStart(d);
-                  if (end < d) setEnd(d);
-                })
-              }
-            />
-          </View>
-          <View style={{ flex: 1, gap: spacing.xs }}>
-            <FieldLabel>Hasta (incluido)</FieldLabel>
-            <Button
-              label={formatLongDate(end)}
-              variant="secondary"
-              onPress={() => pickDate(end, setEnd, start)}
-            />
-          </View>
+        <FieldLabel>¿Qué días?</FieldLabel>
+        <View style={styles.wrap}>
+          <Chip label="Días sueltos" selected={mode === 'days'} onPress={() => pickMode('days')} />
+          <Chip label="Del… al…" selected={mode === 'range'} onPress={() => pickMode('range')} />
         </View>
+        <Text style={styles.help}>
+          {mode === 'days'
+            ? 'Toca cada día que vas a estar fuera; otro toque lo quita.'
+            : sel.anchor
+              ? 'Ahora toca el último día.'
+              : 'Toca el primer día y luego el último.'}
+        </Text>
+        <DayPicker
+          month={month}
+          onMonth={setMonth}
+          today={today}
+          selected={sel.days}
+          anchor={sel.anchor}
+          onTap={(d) => setSel((current) => tapDay(current, d, mode))}
+          marked={marked}
+        />
+        {sel.days.length > 0 && (
+          <View style={styles.row}>
+            <Text style={[styles.help, { flex: 1 }]}>
+              {count === 0 ? 'Esos días ya están apuntados.' : formatRuns(runs)}
+            </Text>
+            <Button label="Borrar" variant="secondary" onPress={() => setSel(EMPTY_SELECTION)} />
+          </View>
+        )}
         <Button
-          label={`Añadir ${days} ${days === 1 ? 'día' : 'días'}${who ? ` de ausencia` : ' de vacaciones'}`}
+          label={
+            sel.anchor !== null
+              ? 'Falta el último día'
+              : count === 0
+                ? 'Elige los días'
+                : `Añadir ${count} ${count === 1 ? 'día' : 'días'}${who ? ' de ausencia' : ' de vacaciones'}`
+          }
           onPress={add}
-          disabled={end < start}
+          disabled={count === 0 || sel.anchor !== null}
         />
       </Card>
 
