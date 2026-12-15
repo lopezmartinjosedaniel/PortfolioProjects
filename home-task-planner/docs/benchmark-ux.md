@@ -256,6 +256,118 @@ M medio, A alto).
 6. **0.34** (hecha): 13 («Hacer lo urgente» en cada habitación).
 7. Después: 14, 16, con la prueba con usuarios (15) antes de la 0.31 y después de la 0.33.
 
+## Revisión de propuestas nuevas (tras la 0.34)
+
+Siete propuestas tras usar la app, revisadas con el código, las heurísticas de arriba y las apps de
+referencia. Se añaden a la comparación **Finch** y **Duolingo** (mascota que acompaña sin
+estorbar) y **Microsoft To Do / Any.do** (filtros y orden en listas).
+
+| #   | Propuesta                                         | Diagnóstico en el código                                                                                                                                                                                                        | Veredicto                |
+| --- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| 20  | Recalcular la duración estimada con promedios     | Sin mediciones, la duración sale solo de la intensidad (10/25/45 min). Por eso **Tiempo y Esfuerzo ordenan igual** (propuesta 22): el fallo de fondo es este.                                                                   | Sí, prioridad alta       |
+| 21  | Detectar tareas duplicadas                        | No hay ninguna comprobación. En un hogar compartido es fácil: dos personas añaden «Sacar la basura», o se repite al crear en varias habitaciones o al añadir rápido.                                                            | Sí, sin bloquear         |
+| 22  | Filtros con errores («De María», Tiempo/Esfuerzo) | «De María» no es un filtro sino una sección plegable de Hoy, pero lo parece. Tiempo y Esfuerzo coinciden por lo de la 20. No existe filtro por persona en Hoy (sí en Calendario).                                               | Sí                       |
+| 23  | Hogarín en lugar del +, con menú animado          | El + abre «Nueva tarea»; desde la 0.33 ya hay «Añadir tarea…» arriba en Hoy. El bot hoy es una tarjeta en la lista.                                                                                                             | Sí, con condiciones      |
+| 24  | Filtrar y ordenar visibles encima de las tareas   | Desde la 0.29 (mejora 5) el orden está en un icono de la cabecera, solo con más de una tarea. Ganamos una fila pero se perdió la visibilidad: el icono no dice qué hace ni cómo está ordenado.                                  | Sí (corrige la mejora 5) |
+| 25  | Quién hizo la tarea, aparte de a quién le tocaba  | El dato existe (`completions.member_id`) y se puede corregir desde Calendario › día › «Corregir» (`registro.tsx`), pero al marcar hoy siempre es «yo» (o la persona sin móvil, si soy admin). No se puede decir «lo hizo Juan». | Sí, sin paso extra       |
+| 26  | Botones de dos líneas con el texto centrado       | `buttonLabel` no tiene `textAlign: 'center'`: con letra grande o textos largos («Hacer lo urgente · 3 tareas · ~25 min») la segunda línea queda a la izquierda.                                                                 | Sí, trivial              |
+
+### Análisis
+
+**20 · Duración estimada.** Tody y Sweepy dan a cada tarea de su catálogo un tiempo típico, y
+Sweepy lo usa para equilibrar el día. Lo que hay que mejorar es el valor por defecto, no la
+mediana de mediciones (`estimateMinutes`), que está bien.
+
+- Cada tarea de las plantillas tiene su tiempo típico aproximado. Ejemplos: «Sacar la basura»
+  5 min, «Hacer la cama» 3, «Fregar los platos» 15, «Limpiar el baño» 30, «Planchar» 45,
+  «Limpiar la nevera» 40, «Cambiar las sábanas» 15.
+- Las tareas propias toman el tiempo de la plantilla más parecida por palabras clave
+  («basura», «sábanas», «horno», «cristales»…). Si no se parecen a ninguna, se usa la intensidad
+  como ahora.
+- Las tareas sin mediciones se recalculan una vez al actualizar. Las que tienen mediciones no se
+  tocan: lo medido gana a lo estimado.
+- La estimación ya usa solo las completadas con cronómetro (`refreshEstimate` filtra por
+  `timed`), así que no se alimenta de sí misma. Pero sin mediciones vuelve a
+  `defaultMinutes(intensidad)`: tiene que pasar a usar el tiempo típico de la tarea.
+- La ficha dice «~15 min (aproximado)» mientras no haya mediciones y «~12 min (medido)» cuando ya
+  las hay. Así la cifra no promete precisión que no tiene.
+- **Riesgo:** son promedios aproximados, no de un estudio. Se presentan como orientación y la
+  medición los sustituye.
+
+**21 · Duplicados.** Las apps de tareas generalistas (Todoist, To Do) no avisan, pero en un hogar
+compartido con sincronización el duplicado es más probable. La pauta es **prevenir sin
+bloquear** (heurística de prevención de errores):
+
+- Al escribir el nombre, en el formulario o al añadir rápido, si ya hay una tarea **parecida en
+  la misma habitación**, sale un aviso en línea: «Ya existe «Sacar la basura» en Cocina ·
+  Ver». No hay diálogo, y se puede crear igual.
+- Para decidir que se parecen se comparan las palabras significativas: sin tildes ni
+  mayúsculas, sin artículos y con plurales simples («los platos» ≈ «plato»). Cuentan si coinciden
+  casi todas.
+- Tras sincronizar, si dos personas crearon la misma tarea a la vez, Hoy enseña una tarjeta:
+  «Parece que «Regar las plantas» está dos veces en Terraza · Revisar». La revisión permite
+  **fusionar** (se queda la más antigua y se le pasa el historial de la otra) o «No son la
+  misma».
+- La misma tarea en habitaciones distintas no es un duplicado: es lo que hace «varias
+  habitaciones» (0.22).
+
+**22 + 24 · Filtro y orden encima de la lista.** Material 3 propone **chips de filtro** encima
+de la lista. Microsoft To Do y Any.do muestran el orden activo con una etiqueta que se puede
+tocar; Tody y OurHome filtran por persona («Mis tareas / Todas»). Propuesta:
+
+- Una sola fila de chips bajo el título de Hoy: **[Para mí ▾]** y **[Orden: Estado ▾]**. Cada
+  chip dice cómo está la lista y se toca para cambiarlo. Se quita el icono de la cabecera.
+- **Persona:** «Para mí» (por defecto), «Todas» o el nombre de cada persona. Sustituye a la
+  sección «De María», que desaparece. Con «Todas», cada fila ya muestra a quién le toca. En un
+  hogar de una persona no sale.
+- **Orden:** Estado, Habitación, **Más cortas primero** (minutos) y **Más ligeras primero**
+  (intensidad). Los nombres explican la diferencia, y con la 20 ya darán listas distintas
+  (p. ej. «Planchar» es ligera pero larga).
+- La elección se guarda en el móvil, como ahora el orden.
+
+**23 · Hogarín en el botón flotante.** Es el patrón **botón flotante que se despliega** de
+Material 3 (FAB menu). Finch y Duolingo demuestran que una mascota en un punto fijo crea apego.
+El riesgo conocido es el «efecto Clippy»: un ayudante que interrumpe o esconde lo importante.
+Condiciones para hacerlo bien:
+
+- La cara de Hogarín (con su expresión del momento) sustituye al +. Al tocarla, las opciones se
+  despliegan hacia arriba con una animación corta, que respeta «reducir movimiento» del
+  sistema:
+  - **Nueva tarea**, la primera y más cerca del dedo, para que crear siga a dos toques;
+  - **Hacer lo urgente**, solo si hay;
+  - **Empezar una rutina**, solo si toca hoy;
+  - **Cronometrar**;
+  - **Pregúntale a Hogarín**.
+- Se cierra tocando fuera o con atrás. En TalkBack se anuncia «Hogarín: acciones, menú» y cada
+  opción como botón.
+- El mensaje del bot (`CoachCard`) puede salir como **bocadillo** junto al botón en vez de
+  como tarjeta en la lista. Así se gana espacio, y se cierra igual.
+- Con la mascota oculta (Ajustes › Aspecto) vuelve el + normal con el mismo menú.
+- El tutorial (paso «nueva») se actualiza para presentar el botón nuevo.
+
+**25 · Quién la hizo.** OurHome y Sweepy asignan los puntos a quien marca. Preguntar en cada
+toque añadiría fricción al gesto más frecuente de la app. Propuesta: **por defecto, quien
+marca**, con dos formas de cambiarlo, sin pasos nuevos al marcar:
+
+- En el aviso «Hecha» que sale al marcar: «Hecha por ti · **Cambiar**». Abre una hoja con las
+  personas y «Juntos».
+- En la ficha de la tarea y en «Hechas hoy», «Hecha por Ana» se puede tocar para corregir. Se
+  reutiliza lo de `registro.tsx`, con su lógica de carga, logros y gastos.
+- La carga del reparto, las estadísticas y los logros se van a quien la hizo, no a quien le
+  tocaba. El reparto se equilibra solo con el tiempo.
+
+**26 · Botones de dos líneas.** `textAlign: 'center'` en la etiqueta del botón común. Hay que
+revisar también los chips y las opciones de las hojas, y probarlo con letra grande (mejora 4).
+
+### Orden propuesto
+
+1. **0.35**: 26, 20 y 22 + 24. Son pocos cambios, arreglan lo que hoy se ve roto (filtros que
+   no filtran, orden que no cambia nada) y dejan los chips listos.
+2. **0.36**: 25 (quién la hizo) y 21 (duplicados al crear y tarjeta tras sincronizar, con
+   fusión).
+3. **0.37**: 23 (Hogarín en el botón flotante con menú y bocadillo), con el tutorial
+   actualizado.
+
 ## Qué medir
 
 El registro local de la app (`app_log`) puede guardar, sin datos personales ni envío a ningún
