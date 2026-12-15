@@ -14,6 +14,8 @@ import {
   useMe,
   useMembers,
   useTaskViews,
+  MASCOT_KEY,
+  useMascotOn,
 } from '@/db/hooks';
 import { currentLoads, removeMember } from '@/db/sharing';
 import { toISODate } from '@/domain/dates';
@@ -41,6 +43,7 @@ import { MemberBadge } from '@/ui/MemberBadge';
 import { pickTime } from '@/ui/pickTime';
 import { ErrorCard } from '@/ui/ErrorCard';
 import { RecoveryCard } from '@/ui/RecoveryCard';
+import { Mascot } from '@/ui/Mascot';
 import { colors, spacing } from '@/ui/theme';
 
 type Status = { permission: PermissionState; exact: boolean; scheduled: number };
@@ -87,6 +90,7 @@ export default function HogarScreen() {
   const me = useMe();
   const weeklyOn = useLocalSetting(WEEKLY_NOTICE_KEY) !== 'off';
   const bringOn = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
+  const mascotOn = useMascotOn();
   const [theme, setTheme] = useState<ThemePreference>(readThemePreference);
   const people = useMembers();
   const chosenAdmins = useChosenAdmins();
@@ -267,6 +271,22 @@ export default function HogarScreen() {
             «Automático» sigue al móvil (también si cambia solo por la noche). Al cambiar, la app se
             recarga un momento.
           </Text>
+          <View style={styles.row}>
+            {mascotOn && <Mascot expression="wink" size={44} />}
+            <View style={{ flex: 1, gap: 2 }}>
+              <FieldLabel>Hogarín, la mascota</FieldLabel>
+              <Text style={styles.help}>
+                Te acompaña en las listas vacías, las novedades y cuando terminas lo de hoy.
+              </Text>
+            </View>
+            <Switch
+              accessibilityLabel="Mostrar a Hogarín, la mascota"
+              value={mascotOn}
+              onValueChange={(on) => setLocal(db, MASCOT_KEY, on ? null : 'off')}
+              trackColor={{ true: colors.primary, false: colors.border }}
+              thumbColor={colors.surface}
+            />
+          </View>
         </Card>
 
         <SectionTitle>Lista de la compra</SectionTitle>

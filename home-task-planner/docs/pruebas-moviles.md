@@ -145,6 +145,11 @@ Cómo usarla:
 - [ ] **5.23** Edita «Limpiar el baño» y añade los pasos «Espejo», «Lavabo», «Váter» y «Suelo» (el último escrito sin pulsar «+»). Marca dos en el detalle, empieza el cronómetro y marca otro allí. Termina la tarea.
   - **Debe pasar:** se guardan los cuatro pasos; en Hoy sale «2/4 pasos» y luego «3/4 pasos»; en el otro móvil se ven las mismas marcas tras sincronizar; al terminar, los pasos quedan desmarcados.
 
+- [ ] **5.24** Marca una tarea en Hoy y otra en una habitación; deshaz una; marca un paso. Termina todo lo tuyo de hoy.
+  - **Debe pasar:** el móvil vibra un instante (si «Respuesta táctil» está activada), el ✓ aparece con un salto y la tarea baja a «Hechas hoy». Al terminar sale «¡Todo hecho por hoy!» con la mascota celebrando y, si ayer también estaba todo, la racha.
+- [ ] **5.25** Mira las listas vacías (Hoy, una habitación sin tareas, Rutinas, Gastos de un mes sin gastos), cambia el orden de Hoy con el icono de la cabecera y oculta la mascota en Hogar › Aspecto.
+  - **Debe pasar:** cada lista vacía tiene la mascota y, donde toca, un botón que lleva a hacerlo; el icono de ordenar queda verde con un orden distinto de «Estado»; al ocultar la mascota desaparece de todas partes. En tema oscuro se ve igual de bien.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

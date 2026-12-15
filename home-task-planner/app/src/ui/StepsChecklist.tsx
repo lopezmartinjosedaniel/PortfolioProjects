@@ -5,6 +5,7 @@ import { db } from '@/db/client';
 import { useTaskSteps } from '@/db/hooks';
 import { checkStep, clearSteps } from '@/db/steps';
 import { stepProgress } from '@/domain/steps';
+import { hapticTick } from '@/lib/haptics';
 
 import { Card, FieldLabel, ProgressBar } from './components';
 import { colors, spacing } from './theme';
@@ -36,7 +37,10 @@ export function StepsChecklist({ taskId }: { taskId: string }) {
             accessibilityRole="checkbox"
             accessibilityState={{ checked }}
             accessibilityLabel={s.title}
-            onPress={() => checkStep(db, s.id, !checked, new Date())}
+            onPress={() => {
+              hapticTick(!checked);
+              checkStep(db, s.id, !checked, new Date());
+            }}
             style={styles.row}
             hitSlop={4}
           >

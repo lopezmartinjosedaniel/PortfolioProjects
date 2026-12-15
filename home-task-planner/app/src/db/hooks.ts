@@ -240,3 +240,11 @@ export function useStepProgress() {
     return stepProgressByTask(db);
   }, [data]);
 }
+
+/** Ajuste de este móvil para ocultar a Hogarín, la mascota (0.29). */
+export const MASCOT_KEY = 'ui.mascot';
+
+/** Si se muestra la mascota (por defecto, sí). */
+export function useMascotOn() {
+  return useLocalSetting(MASCOT_KEY) !== 'off';
+}

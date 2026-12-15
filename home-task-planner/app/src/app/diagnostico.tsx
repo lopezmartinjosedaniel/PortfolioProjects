@@ -124,8 +124,8 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   list: { padding: spacing.lg, gap: spacing.md, paddingBottom: 60 },
   row: { gap: 2, borderBottomWidth: 1, borderColor: colors.divider, paddingBottom: spacing.sm },
-  meta: { fontSize: 11, fontWeight: '700' },
+  meta: { fontSize: 12, fontWeight: '700' },
   message: { fontSize: 14, color: colors.ink },
   more: { fontSize: 12, color: colors.primaryDark },
-  detail: { fontSize: 11, lineHeight: 16, color: colors.inkMuted, fontFamily: 'monospace' },
+  detail: { fontSize: 12, lineHeight: 16, color: colors.inkMuted, fontFamily: 'monospace' },
 });

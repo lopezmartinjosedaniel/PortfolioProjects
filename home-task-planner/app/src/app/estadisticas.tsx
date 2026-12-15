@@ -317,7 +317,12 @@ function WeekBars({
                 ))}
               </View>
             </View>
-            <Text style={[styles.axis, i === selected && { color: colors.ink, fontWeight: '700' }]}>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+              style={[styles.axis, i === selected && { color: colors.ink, fontWeight: '700' }]}
+            >
               {d.getDate()}/{d.getMonth() + 1}
             </Text>
           </Pressable>
@@ -393,5 +398,5 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   barSelected: { backgroundColor: colors.track },
-  axis: { fontSize: 10, textAlign: 'center', color: colors.textSecondary },
+  axis: { fontSize: 12, textAlign: 'center', color: colors.textSecondary },
 });

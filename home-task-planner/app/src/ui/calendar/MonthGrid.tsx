@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   head: {
     flex: 1,
     textAlign: 'center',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     color: colors.textSecondary,
   },
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   today: { borderWidth: 2, borderStyle: 'solid', borderColor: colors.primary },
   selected: { borderWidth: 2, borderStyle: 'solid', borderColor: colors.ink },
   number: { fontSize: 14, fontWeight: '700', color: colors.ink },
-  minutes: { fontSize: 10, fontWeight: '600', color: colors.inkMuted },
+  minutes: { fontSize: 12, fontWeight: '600', color: colors.inkMuted },
   legend: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -154,5 +154,5 @@ const styles = StyleSheet.create({
   },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   swatch: { width: 12, height: 12, borderRadius: 3 },
-  legendText: { fontSize: 11, color: colors.textSecondary },
+  legendText: { fontSize: 12, color: colors.textSecondary },
 });

@@ -88,11 +88,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.vacation,
   },
   daySelected: { backgroundColor: colors.ink },
-  weekday: { fontSize: 11, fontWeight: '600', color: colors.textSecondary },
+  weekday: { fontSize: 12, fontWeight: '600', color: colors.textSecondary },
   number: { fontSize: 17, fontWeight: '700', color: colors.ink },
   onSelected: { color: colors.surface },
   dots: { flexDirection: 'row', gap: 3, minHeight: 14, alignItems: 'center' },
   dot: { width: 8, height: 8, borderRadius: 4 },
   dotRing: { borderWidth: 1, borderColor: colors.surface },
-  minutes: { fontSize: 10, fontWeight: '600', color: colors.textSecondary },
+  minutes: { fontSize: 12, fontWeight: '600', color: colors.textSecondary },
 });

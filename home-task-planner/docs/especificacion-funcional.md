@@ -332,6 +332,26 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 - Al cambiar de tema la app se recarga un instante; el arranque, la barra de estado, el widget y los colores de personas y de la vista mes siguen el tema.
 - Los textos mantienen un contraste mínimo de 4,5:1 en los dos temas (comprobado en los tests).
 
+### M14 · Experiencia y acompañamiento
+
+**HU14.1** Como miembro, quiero notar que he hecho una tarea y que se celebre terminar el día (0.29.0).
+
+- Al marcar una tarea (en Hoy o en una habitación) el móvil vibra un instante y el ✓ aparece con un pequeño salto; después la tarea pasa a «Hechas hoy». Deshacer y marcar pasos también vibran, más suave. La vibración sigue el ajuste «Respuesta táctil» de Android.
+- Cuando ya no te queda nada y hoy se ha hecho algo: tarjeta «¡Todo hecho por hoy!» con las tareas y el tiempo del día en el hogar y, desde 2 días, «N días seguidos al día» (la misma racha que los logros, contando hoy). Lleva a Logros.
+- «Ordenar por» pasa a un icono en la cabecera de Hoy (verde si no es el orden por estado), con una hoja para elegir.
+
+**HU14.2** Como miembro, quiero que la app tenga una mascota que me acompañe (0.29.0).
+
+- Hogarín: la casa del logo con ojos, cejas y el ✓ como boca. 7 expresiones: contenta, celebrando, guiño, preocupada, pensativa, sorprendida y dormida. Parpadea de vez en cuando.
+- Sale en las listas vacías, en la celebración del día, en las novedades de cada versión y en Hogar › Aspecto, donde se puede ocultar (ajuste de este móvil).
+
+![Hogarín y sus expresiones](img/mascota.png)
+
+**HU14.3** Como miembro, quiero que una lista vacía me diga qué hacer (0.29.0).
+
+- Hoy sin tareas: «Añadir tarea» y «Ver habitaciones»; todo al día: «Añadir tarea» y «Ver el calendario». Una habitación sin tareas: «Añadir tarea» en esa habitación.
+- Textos de 12 px como mínimo en toda la app (calendario, gráficas, insignias y pestañas).
+
 ## 4. Reglas de cálculo
 
 | Regla                | Definición                                                                                                                                                                                             |

@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -15,6 +15,8 @@ import {
   useRooms,
   useTaskViews,
   useStepProgress,
+  useHistory,
+  useMascotOn,
 } from '@/db/hooks';
 import { completedBy } from '@/db/offline';
 import { setLocal } from '@/db/personalRepo';
@@ -40,11 +42,16 @@ import { chainedAfter } from '@/domain/chains';
 import { splitByAssignee, todayLists, type TaskView } from '@/db/views';
 import { formatLongDate, formatRelativeDay, toISODate, type ISODate } from '@/domain/dates';
 import { formatEuros, monthOf } from '@/domain/expenses';
+import { achievementsData } from '@/db/achievementsData';
+import { hapticUndo } from '@/lib/haptics';
 import { beginTimer } from '@/lib/timerActions';
 import { BRING_SHORTCUT_KEY, isShoppingTask, openBring } from '@/lib/bring';
 import { useInbox } from '@/lib/useInbox';
 import { useToday } from '@/lib/useToday';
-import { Card, Chip, CollapsibleSection, EmptyState, ProgressBar } from '@/ui/components';
+import { Card, CollapsibleSection, EmptyState, ProgressBar } from '@/ui/components';
+import { DoneCelebration } from '@/ui/DoneCelebration';
+import { SortSheet } from '@/ui/SortSheet';
+import { useCompleting } from '@/ui/useCompleting';
 import { CostSheet, type Cost } from '@/ui/CostSheet';
 import type { Assignee } from '@/ui/MemberBadge';
 import { PostponeSheet } from '@/ui/PostponeSheet';
@@ -118,6 +125,9 @@ export default function HoyScreen() {
   };
   const [undo, setUndo] = useState<Undo | null>(null);
   const cost = useCostPrompt();
+  const completing = useCompleting();
+  const mascot = useMascotOn();
+  const [sorting, setSorting] = useState(false);
   // «Hecha» de una compra desde el widget o un aviso llega como ?coste=<id>: pide el coste.
   const { coste: costParam } = useLocalSearchParams<{ coste?: string }>();
   const fromLink = costParam ? views.find((v) => v.id === costParam && !v.doneTodayId) : undefined;
@@ -146,13 +156,15 @@ export default function HoyScreen() {
   const toggle = (task: TaskView) => {
     const now = new Date();
     if (task.doneTodayId) {
+      hapticUndo();
       undoCompletion(db, task.doneTodayId, now);
       return;
     }
     if (!me) return;
     // Lo de una persona sin móvil, marcado por un admin, cuenta para ella.
     const by = completedBy(db, task.id, me.id);
-    cost.confirm(task, by, (paid) => complete(task, by, paid));
+    // Vibra y enseña el ✓ al momento; se completa al acabar la animación.
+    completing.complete(task.id, () => cost.confirm(task, by, (paid) => complete(task, by, paid)));
   };
 
   const complete = (task: { id: string; title: string }, by: string, paid: Cost | null) => {
@@ -195,6 +207,17 @@ export default function HoyScreen() {
     .filter((v) => !v.doneTodayId && v.status === 'upcoming')
     .sort((a, b) => a.due.localeCompare(b.due))[0];
 
+  // Todo lo mío hecho y algo hecho hoy: se celebra (0.29).
+  const mineLeft = lists.overdue.length + lists.today.length;
+  const celebrate = mineLeft === 0 && lists.done.length > 0 && !vacation;
+  const todayRecords = useHistory(today, today);
+  const todayMinutes = todayRecords.reduce((sum, r) => sum + r.minutes, 0);
+  const streak = useMemo(
+    // Días seguidos al día hasta ayer, más hoy (ya está todo hecho).
+    () => (celebrate ? achievementsData(db, today).totals.runs.current + 1 : 0),
+    [celebrate, today],
+  );
+
   const open = (t: TaskView) => router.push({ pathname: '/tarea/[id]', params: { id: t.id } });
   const row = (t: TaskView) => (
     <TaskRow
@@ -208,6 +231,7 @@ export default function HoyScreen() {
       note={noteOf(t)}
       onShop={bringShortcut && isShoppingTask(t.title) ? shop : undefined}
       steps={progress.get(t.id)}
+      completing={completing.completingId === t.id}
     />
   );
 
@@ -221,6 +245,21 @@ export default function HoyScreen() {
               Hoy
             </Text>
           </View>
+          {mineLeft > 1 && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Ordenar (ahora por ${TODAY_SORTS.find((o) => o.value === sort)?.label.toLowerCase()})`}
+              onPress={() => setSorting(true)}
+              style={styles.bell}
+              hitSlop={8}
+            >
+              <Ionicons
+                name="swap-vertical"
+                size={24}
+                color={sort === 'status' ? colors.ink : colors.primary}
+              />
+            </Pressable>
+          )}
           {bringShortcut && (
             <Pressable
               accessibilityRole="button"
@@ -301,24 +340,6 @@ export default function HoyScreen() {
           </Card>
         )}
 
-        {lists.overdue.length + lists.today.length > 1 && (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.sortRow}
-          >
-            <Text style={styles.muted}>Ordenar por</Text>
-            {TODAY_SORTS.map((o) => (
-              <Chip
-                key={o.value}
-                label={o.label}
-                selected={sort === o.value}
-                onPress={() => setLocal(db, TODAY_SORT_KEY, o.value === 'status' ? null : o.value)}
-              />
-            ))}
-          </ScrollView>
-        )}
-
         {groups.map((g) => (
           <CollapsibleSection
             key={g.key}
@@ -331,18 +352,42 @@ export default function HoyScreen() {
             {g.items.map(row)}
           </CollapsibleSection>
         ))}
-        {lists.overdue.length + lists.today.length === 0 && others.length === 0 && (
-          <EmptyState
-            title="Todo al día"
-            body={
-              next
-                ? `Lo próximo: «${next.title}» ${formatRelativeDay(next.due, today)}.`
-                : 'Añade tareas con el botón +.'
-            }
+        {celebrate && others.length === 0 && (
+          <DoneCelebration
+            count={lists.done.length}
+            minutes={todayMinutes}
+            streak={streak}
+            mascot={mascot}
+            onAchievements={() => router.push('/logros')}
           />
         )}
-        {lists.overdue.length + lists.today.length === 0 && others.length > 0 && (
-          <EmptyState title="Lo tuyo está hecho" body="Queda lo que le toca a la otra persona." />
+        {mineLeft === 0 && others.length === 0 && !celebrate && (
+          <EmptyState
+            mascot={
+              mascot ? (vacation ? 'sleepy' : views.length === 0 ? 'thinking' : 'happy') : null
+            }
+            title={views.length === 0 ? 'Aún no hay tareas' : 'Todo al día'}
+            body={
+              views.length === 0
+                ? 'Añade las tareas de la casa y Hogarín os dirá qué toca cada día.'
+                : next
+                  ? `Lo próximo: «${next.title}» ${formatRelativeDay(next.due, today)}.`
+                  : 'No hay nada previsto.'
+            }
+            actions={[
+              { label: 'Añadir tarea', onPress: () => router.push('/tarea/nueva') },
+              ...(views.length === 0
+                ? [{ label: 'Ver habitaciones', onPress: () => router.push('/habitaciones') }]
+                : [{ label: 'Ver el calendario', onPress: () => router.push('/calendario') }]),
+            ]}
+          />
+        )}
+        {mineLeft === 0 && others.length > 0 && (
+          <EmptyState
+            mascot={mascot ? 'wink' : null}
+            title="Lo tuyo está hecho"
+            body={`Queda lo que le toca a ${otherNames}.`}
+          />
         )}
         {others.length > 0 && (
           <CollapsibleSection
@@ -387,6 +432,15 @@ export default function HoyScreen() {
       )}
 
       {cost.sheet}
+      <SortSheet
+        visible={sorting}
+        value={sort}
+        onPick={(o) => {
+          setLocal(db, TODAY_SORT_KEY, o === 'status' ? null : o);
+          setSorting(false);
+        }}
+        onClose={() => setSorting(false)}
+      />
       <CostSheet
         title={fromLink?.title ?? null}
         members={people.map((p) => ({ id: p.id, name: p.name }))}
@@ -428,13 +482,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { fontSize: 11, fontWeight: '700', color: colors.surface },
+  badgeText: { fontSize: 12, fontWeight: '700', color: colors.surface },
   date: { fontSize: 13, color: colors.textSecondary },
   title: { fontSize: 30, fontWeight: '700', color: colors.ink, marginTop: 2 },
   progressText: { flexDirection: 'row', justifyContent: 'space-between' },
   strong: { fontSize: 14, fontWeight: '700', color: colors.ink },
   muted: { fontSize: 14, color: colors.textSecondary },
-  sortRow: { alignItems: 'center', gap: spacing.sm },
   away: {
     flexDirection: 'row',
     alignItems: 'center',

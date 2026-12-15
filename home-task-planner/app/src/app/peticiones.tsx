@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
-import { useMembers, useTaskViews } from '@/db/hooks';
+import { useMascotOn, useMembers, useTaskViews } from '@/db/hooks';
 import { acceptRequest, cancelRequest, claimTask, declineRequest } from '@/db/requests';
 import type { TaskView } from '@/db/views';
 import { formatRelativeDay } from '@/domain/dates';
@@ -28,6 +28,7 @@ function hoursLeft(expiresAt: string, now: number): string {
 
 /** Peticiones y avisos (espec. HU6.5): responder, cancelar, novedades y pendientes del hogar. */
 export default function Peticiones() {
+  const mascot = useMascotOn();
   const today = useToday();
   const { views } = useTaskViews(today);
   const people = useMembers();
@@ -60,6 +61,7 @@ export default function Peticiones() {
     <ScrollView contentContainerStyle={styles.content}>
       {nothing && (
         <EmptyState
+          mascot={mascot ? 'happy' : null}
           title="Nada pendiente"
           body="Aquí verás lo que te pidan, lo que pidas y las tareas que se quedan para quien pueda. Para pedir una tarea tuya, ábrela y toca «Pedir a otra persona»."
         />

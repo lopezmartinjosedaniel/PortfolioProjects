@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.29.0",
+    "cambios": [
+      "¡Hola! Soy Hogarín, la mascota de la app. Te acompaño en las listas vacías y cuando terminas lo de hoy. Si prefieres no verme, Hogar › Aspecto.",
+      "Al marcar una tarea el móvil vibra un instante y el ✓ aparece con un salto. Al terminar lo tuyo: «¡Todo hecho por hoy!» con los días seguidos al día.",
+      "Las listas vacías te dicen qué hacer, «Ordenar por» está en un icono arriba en Hoy y los textos más pequeños se leen mejor."
+    ]
+  },
+  {
     "version": "0.28.1",
     "cambios": [
       "El widget solo muestra lo vencido y lo pendiente: al marcar una tarea como hecha, desaparece. Si no queda nada, dice cuántas se han hecho hoy."

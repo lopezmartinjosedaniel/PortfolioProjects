@@ -15,7 +15,7 @@ import {
   type ExpenseRow,
   type PurchaseRow,
 } from '@/db/expenses';
-import { useMe, useMembers, usePurchases } from '@/db/hooks';
+import { useMascotOn, useMe, useMembers, usePurchases } from '@/db/hooks';
 import { setPurchaseCost } from '@/db/repo';
 import { formatRelativeDay } from '@/domain/dates';
 import {
@@ -48,6 +48,7 @@ const pct = (x: number) => `${Math.round(x * 10) / 10} %`.replace('.', ',');
  * porcentajes) y su saldo, con los pagos para quedar en paz.
  */
 export default function Gastos() {
+  const mascot = useMascotOn();
   const today = useToday();
   const me = useMe();
   const people = useMembers();
@@ -266,6 +267,7 @@ export default function Gastos() {
         <SectionTitle>Movimientos</SectionTitle>
         {entries.length === 0 && (
           <EmptyState
+            mascot={mascot ? 'thinking' : null}
             title="Sin gastos este mes"
             body="Apunta gastos con «Añadir gasto». Al marcar como hecha una tarea de compra también se pide lo que costó."
           />

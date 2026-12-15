@@ -3,11 +3,13 @@ import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
-import { useMe, useStepProgress, useTaskViews } from '@/db/hooks';
+import { useMascotOn, useMe, useStepProgress, useTaskViews } from '@/db/hooks';
+import { hapticUndo } from '@/lib/haptics';
+import { useCompleting } from '@/ui/useCompleting';
 import { completeTask, deleteRoom, renameRoom, undoCompletion } from '@/db/repo';
 import { formatRelativeDay } from '@/domain/dates';
 import { useToday } from '@/lib/useToday';
-import { Button, Card, ProgressBar, SectionTitle, TextField } from '@/ui/components';
+import { Button, Card, EmptyState, ProgressBar, SectionTitle, TextField } from '@/ui/components';
 import { TaskRow } from '@/ui/TaskRow';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { colors, spacing } from '@/ui/theme';
@@ -21,6 +23,8 @@ export default function HabitacionDetalle() {
   const room = roomViews.find((r) => r.id === id);
   const [editing, setEditing] = useState(false);
   const cost = useCostPrompt();
+  const completing = useCompleting();
+  const mascot = useMascotOn();
   const [name, setName] = useState('');
   if (!room) return null;
 
@@ -58,27 +62,43 @@ export default function HabitacionDetalle() {
         <View style={{ gap: spacing.sm }}>
           <SectionTitle>Tareas</SectionTitle>
           {own.length === 0 && (
-            <Text style={styles.muted}>Esta habitación aún no tiene tareas.</Text>
+            <EmptyState
+              mascot={mascot ? 'thinking' : null}
+              title="Sin tareas"
+              body="Esta habitación aún no tiene tareas."
+              actions={[
+                {
+                  label: 'Añadir tarea',
+                  onPress: () =>
+                    router.push({ pathname: '/tarea/nueva', params: { roomId: room.id } }),
+                },
+              ]}
+            />
           )}
           {own.map((t) => (
             <View key={t.id} style={{ gap: 2 }}>
               <TaskRow
                 task={t}
                 onToggle={() => {
-                  if (t.doneTodayId) undoCompletion(db, t.doneTodayId, new Date());
-                  else if (me)
-                    cost.confirm(t, me.id, (paid) =>
-                      completeTask(db, {
-                        taskId: t.id,
-                        memberId: me.id,
-                        today,
-                        now: new Date(),
-                        cost: paid,
-                      }),
+                  if (t.doneTodayId) {
+                    hapticUndo();
+                    undoCompletion(db, t.doneTodayId, new Date());
+                  } else if (me)
+                    completing.complete(t.id, () =>
+                      cost.confirm(t, me.id, (paid) =>
+                        completeTask(db, {
+                          taskId: t.id,
+                          memberId: me.id,
+                          today,
+                          now: new Date(),
+                          cost: paid,
+                        }),
+                      ),
                     );
                 }}
                 onOpen={() => router.push({ pathname: '/tarea/[id]', params: { id: t.id } })}
                 steps={progress.get(t.id)}
+                completing={completing.completingId === t.id}
               />
               {!t.doneTodayId && t.status === 'upcoming' && (
                 <Text style={styles.due}>Toca {formatRelativeDay(t.due, today)}</Text>

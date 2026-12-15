@@ -29,7 +29,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textSecondary,
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.divider },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
       }}
     >
       {tabs.map(({ name, title, icon }) => (
@@ -39,7 +39,7 @@ export default function TabsLayout() {
           options={{
             title,
             tabBarBadge: name === 'index' && unseen > 0 ? unseen : undefined,
-            tabBarBadgeStyle: { backgroundColor: colors.primary, fontSize: 11 },
+            tabBarBadgeStyle: { backgroundColor: colors.primary, fontSize: 12 },
             tabBarIcon: ({ color, size }) => (
               <Ionicons
                 name={icon}

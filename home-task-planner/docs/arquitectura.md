@@ -162,6 +162,13 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `household_settings.expense_shares`: JSON {persona: porcentaje} o null (a partes iguales). `effectiveShares` normaliza a 100; quien no está en el JSON pone 0. Las partes se redondean al céntimo repartiendo los sobrantes a los decimales mayores, para que los saldos sumen 0.
 - Las versiones anteriores ignoran la tabla (el servidor solo manda y la app solo aplica las tablas que conoce), así que no hace falta subir `min_app`.
 
+### Experiencia y mascota (M14, 0.29.0)
+
+- `lib/haptics.ts` envuelve `expo-haptics` (`performAndroidHapticsAsync`: efectos del sistema, sin permiso de vibración y respetando la «Respuesta táctil» del móvil).
+- `ui/useCompleting.ts`: al marcar, vibra y deja la fila en «completing» 320 ms (el ✓ con un muelle de `Animated` y la fila atenuada) antes de completar o pedir el coste; mientras, la casilla no responde.
+- `ui/Mascot.tsx`: la mascota en SVG (`react-native-svg`) en un lienzo de 100 × 100 con colores fijos del logo; las expresiones combinan ojos, cejas y boca. Es decorativa (oculta a TalkBack). `useMascotOn` (`db/hooks.ts`) lee el ajuste local `ui.mascot`.
+- `ui/DoneCelebration.tsx` (racha: `achievementsData(...).totals.runs.current + 1`), `ui/SortSheet.tsx` y `EmptyState` con `mascot` y `actions`.
+
 ### Pasos de una tarea (HU4.6, 0.28.0)
 
 - Tabla sincronizada `task_steps` (tarea, título, `position`, `checked_at`). `checked_at` es la marca de la vez en curso: `completeTask` llama a `clearSteps`; `undoCompletion` no la restaura. `deleteTask` borra (lógicamente) los pasos.

@@ -5,6 +5,8 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { urgencyLevel } from '@/domain/urgency';
 
+import { Mascot, type Expression } from './Mascot';
+
 import { colors, radius, spacing } from './theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -235,12 +237,50 @@ export function ProgressBar({
   );
 }
 
-export function EmptyState({ title, body }: { title: string; body: string }) {
+export type EmptyAction = {
+  label: string;
+  onPress: () => void;
+  variant?: 'primary' | 'secondary';
+};
+
+/**
+ * Lista vacía: qué pasa y, si hay algo que hacer, el botón para hacerlo (0.29). Con `mascot`,
+ * Hogarín con esa expresión en lugar del icono.
+ */
+export function EmptyState({
+  title,
+  body,
+  mascot,
+  actions = [],
+}: {
+  title: string;
+  body: string;
+  mascot?: Expression | null;
+  actions?: EmptyAction[];
+}) {
   return (
     <Card style={{ alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxl }}>
-      <Ionicons name="checkmark-circle-outline" size={40} color={colors.primary} />
-      <Text style={{ fontSize: 17, fontWeight: '700', color: colors.ink }}>{title}</Text>
+      {mascot ? (
+        <Mascot expression={mascot} size={84} />
+      ) : (
+        <Ionicons name="checkmark-circle-outline" size={40} color={colors.primary} />
+      )}
+      <Text style={{ fontSize: 17, fontWeight: '700', color: colors.ink, textAlign: 'center' }}>
+        {title}
+      </Text>
       <Text style={{ fontSize: 14, color: colors.inkMuted, textAlign: 'center' }}>{body}</Text>
+      {actions.length > 0 && (
+        <View style={{ alignSelf: 'stretch', gap: spacing.sm, marginTop: spacing.sm }}>
+          {actions.map((a, i) => (
+            <Button
+              key={a.label}
+              label={a.label}
+              variant={a.variant ?? (i === 0 ? 'primary' : 'secondary')}
+              onPress={a.onPress}
+            />
+          ))}
+        </View>
+      )}
     </Card>
   );
 }

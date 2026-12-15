@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
 import { updateRoutine } from '@/db/habitsRepo';
-import { useRoutineViews, useTaskViews } from '@/db/hooks';
+import { useMascotOn, useRoutineViews, useTaskViews } from '@/db/hooks';
 import type { RoutineView } from '@/db/views';
 import { daysLabel, formatTime } from '@/domain/time';
 import { useToday } from '@/lib/useToday';
@@ -91,6 +91,7 @@ function RoutineCard({ routine }: { routine: RoutineView }) {
 }
 
 export default function RutinasScreen() {
+  const mascot = useMascotOn();
   const today = useToday();
   const { views } = useTaskViews(today);
   const routines = useRoutineViews(today, views);
@@ -107,6 +108,7 @@ export default function RutinasScreen() {
 
         {routines.length === 0 && (
           <EmptyState
+            mascot={mascot ? 'thinking' : null}
             title="Sin rutinas"
             body="Agrupa tareas que haces seguidas, como «Rutina de noche»: un solo aviso y las recorres con el temporizador."
           />

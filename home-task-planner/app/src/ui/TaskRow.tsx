@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { TaskView } from '@/db/views';
 import { frequencyLabel } from '@/domain/schedule';
@@ -25,6 +26,8 @@ type Props = {
   onShop?: () => void;
   /** Progreso de sus pasos (HU4.6), si tiene. */
   steps?: StepProgress;
+  /** Se está marcando como hecha: enseña el ✓ con una animación antes de moverse. */
+  completing?: boolean;
 };
 
 /** «2 días después» · «el mismo día». */
@@ -70,20 +73,43 @@ export function TaskRow({
   note,
   onShop,
   steps,
+  completing = false,
 }: Props) {
   const done = task.doneTodayId !== null;
+  const checked = done || completing;
+  const [pop] = useState(() => new Animated.Value(1));
+  const [fade] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (!completing) {
+      fade.setValue(1);
+      return;
+    }
+    pop.setValue(0.6);
+    Animated.parallel([
+      Animated.spring(pop, { toValue: 1, useNativeDriver: true, speed: 30, bounciness: 14 }),
+      Animated.timing(fade, { toValue: 0.45, duration: 300, useNativeDriver: true }),
+    ]).start();
+  }, [completing, pop, fade]);
   const overdue = !done && task.status === 'overdue';
   return (
-    <View style={styles.row}>
+    <Animated.View style={[styles.row, { opacity: fade }]}>
       <Pressable
         accessibilityRole="checkbox"
-        accessibilityState={{ checked: done }}
+        accessibilityState={{ checked }}
         accessibilityLabel={done ? `Deshacer: ${task.title}` : `Marcar como hecha: ${task.title}`}
         onPress={onToggle}
+        disabled={completing}
         hitSlop={8}
-        style={[styles.check, done ? styles.checkOn : styles.checkOff]}
       >
-        {done && <Ionicons name="checkmark" size={18} color={colors.surface} />}
+        <Animated.View
+          style={[
+            styles.check,
+            checked ? styles.checkOn : styles.checkOff,
+            { transform: [{ scale: pop }] },
+          ]}
+        >
+          {checked && <Ionicons name="checkmark" size={18} color={colors.surface} />}
+        </Animated.View>
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -139,7 +165,7 @@ export function TaskRow({
           )}
         </View>
       )}
-    </View>
+    </Animated.View>
   );
 }
 

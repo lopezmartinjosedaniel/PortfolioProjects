@@ -50,5 +50,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pillText: { fontSize: 11, fontWeight: '700', color: colors.ink },
+  pillText: { fontSize: 12, fontWeight: '700', color: colors.ink },
 });

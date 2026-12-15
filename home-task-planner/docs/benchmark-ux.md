@@ -245,7 +245,7 @@ M medio, A alto).
 
 ### Orden recomendado
 
-1. **0.29**: 1, 2, 3, 4 y 5, y la **mascota** con sus expresiones en estados vacíos y celebración
+1. **0.29** (hecha): 1, 2, 3, 4 y 5, y la **mascota** con sus expresiones en estados vacíos y celebración
    (primera parte de 18).
 2. **0.30**: **tutorial guiado** (17) con primer uso en una pantalla (11).
 3. **0.31**: 6 y 7 (uso diario: completar y ver tareas).
