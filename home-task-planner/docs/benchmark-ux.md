@@ -212,13 +212,45 @@ M medio, A alto).
 - **Tono**: cercano y breve, nunca culpabilizador («¿Empezamos?» mejor que «Vas tarde»), con un
   máximo de un mensaje proactivo por pantalla y uno por aviso.
 
+### Escuchar a quien usa la app
+
+| #   | Mejora                                                         | Resuelve       |  I  |  E  |
+| --- | -------------------------------------------------------------- | -------------- | :-: | :-: |
+| 19  | **Buzón de sugerencias** que envía un correo al desarrollador. | P12, Qué medir |  A  |  M  |
+
+**19 · Buzón de sugerencias**
+
+- **Dónde**: Ajustes › Ayuda › «Enviar una sugerencia», en el bot («¿Echas algo en falta?
+  Cuéntamelo») y, una sola vez, tras una semana de uso. También al final de cada novedad
+  («¿Qué te parece?»).
+- **Formulario**: tipo (Idea · Algo no funciona · Otra cosa), texto (hasta 2000 caracteres),
+  correo para responder (opcional) y la casilla «Adjuntar datos técnicos» (versión de la app y de
+  Android, modelo y las últimas entradas del registro de errores; **sin** nombres, tareas ni datos
+  del hogar). La mascota da las gracias al enviar.
+- **Cómo llega el correo**: la app guarda la sugerencia en una tabla `feedback` de Supabase y
+  una función de servidor (como `avisar`, la de los avisos push) envía el correo con un servicio
+  de envío (por ejemplo, Resend). El correo de destino y la clave del servicio se guardan como
+  **secretos de Supabase**, no en el código ni en la app, así que no se pueden leer desde el APK.
+  En la tabla quedan todas, aunque un correo falle.
+- **Sin conexión**: se queda en la cola de sincronización y se envía al volver la red.
+- **Contra el abuso**: como mucho 5 sugerencias al día por móvil (lo comprueba el servidor) y
+  solo desde un hogar registrado.
+- **Alternativa sin servidor**: abrir la app de correo del móvil con el mensaje ya escrito
+  (`mailto:`). Es más simple, pero obliga a tener una cuenta de correo configurada, enseña la
+  dirección de quien escribe y el mensaje puede quedarse sin enviar. Sirve como plan B si la
+  función de servidor no responde.
+- **Lo que tendrías que preparar tú**: una cuenta en el servicio de envío (los planes gratuitos
+  bastan) y guardar su clave y tu correo como secretos en Supabase. La app y la migración las
+  haría yo; la CI aplica la tabla como las demás.
+
 ### Orden recomendado
 
 1. **0.29**: 1, 2, 3, 4 y 5, y la **mascota** con sus expresiones en estados vacíos y celebración
    (primera parte de 18).
 2. **0.30**: **tutorial guiado** (17) con primer uso en una pantalla (11).
 3. **0.31**: 6 y 7 (uso diario: completar y ver tareas).
-4. **0.32**: 8 y 12 (arquitectura: dónde está cada cosa), con Ajustes › Ayuda.
+4. **0.32**: 8 y 12 (arquitectura: dónde está cada cosa), con Ajustes › Ayuda y el **buzón de
+   sugerencias** (19).
 5. **0.33**: 9 y 10 (crear tareas) y el **bot que anima y ayuda** (resto de 18).
 6. Después: 13, 14, 16, con la prueba con usuarios (15) antes de la 0.31 y después de la 0.33.
 
@@ -232,3 +264,6 @@ servidor:
 - **Aplazamientos** frente a completadas, y **vencidas acumuladas** por semana.
 - **Uso de cada pantalla de Hogar**, para confirmar qué funciones merecen estar más a mano.
 - **Abandono del primer uso**: en qué pantalla se sale sin terminar.
+
+Y, con el buzón (19), lo que piden quienes usan la app: cuántas sugerencias de cada tipo llegan
+y sobre qué pantallas.
