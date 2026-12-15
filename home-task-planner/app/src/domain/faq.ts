@@ -76,6 +76,13 @@ export const FAQ: Faq[] = [
     action: { label: 'Ver Rutinas', route: '/rutinas' },
   },
   {
+    id: 'urgente',
+    q: '¿Cómo pongo al día una habitación?',
+    a: 'En Habitaciones, pulsa «Hacer lo urgente» en su tarjeta (o dentro de la habitación). Te llevo por lo vencido y lo de hoy, de lo más urgente a lo menos, con el cronómetro: «Hecha · siguiente» pasa a la próxima y «Saltar» la deja para luego.',
+    keys: ['urgente', 'al dia', 'habitacion', 'vencidas', 'atrasadas', 'poner al dia', 'recorrer'],
+    action: { label: 'Ver Habitaciones', route: '/habitaciones' },
+  },
+  {
     id: 'avisos',
     q: 'No me llegan los avisos',
     a: 'Mira Ajustes › Avisos: que haya permiso de notificaciones y prueba «Probar un aviso». Si con la app cerrada no llegan, quita Hogarín de la optimización de batería (en Xiaomi, activa también «Inicio automático»).',

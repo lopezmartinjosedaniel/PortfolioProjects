@@ -8,6 +8,7 @@ import { hapticUndo } from '@/lib/haptics';
 import { useCompleting } from '@/ui/useCompleting';
 import { completeTask, deleteRoom, renameRoom, undoCompletion } from '@/db/repo';
 import { formatRelativeDay } from '@/domain/dates';
+import { urgentSummary, urgentTasks } from '@/domain/urgentRun';
 import { useToday } from '@/lib/useToday';
 import { Button, Card, EmptyState, ProgressBar, SectionTitle, TextField } from '@/ui/components';
 import { TaskRow } from '@/ui/TaskRow';
@@ -39,6 +40,8 @@ export default function HabitacionDetalle() {
       (a, b) => Number(!!a.doneTodayId) - Number(!!b.doneTodayId) || a.due.localeCompare(b.due),
     );
 
+  const urgent = urgentTasks(views, room.id);
+
   const remove = () =>
     alertSheet('Eliminar habitación', `¿Eliminar «${room.name}» y sus ${room.taskCount} tareas?`, [
       { text: 'Cancelar', style: 'cancel' },
@@ -62,6 +65,14 @@ export default function HabitacionDetalle() {
           <Text style={styles.muted}>
             {room.taskCount} tareas · {room.pending} pendientes hoy
           </Text>
+          {urgent.length > 0 && (
+            <Button
+              label={`Hacer lo urgente · ${urgentSummary(urgent)}`}
+              onPress={() =>
+                router.push({ pathname: '/habitacion/urgente', params: { id: room.id } })
+              }
+            />
+          )}
         </Card>
 
         <View style={{ gap: spacing.sm }}>

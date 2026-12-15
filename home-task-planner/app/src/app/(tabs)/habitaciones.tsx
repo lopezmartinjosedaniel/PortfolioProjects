@@ -133,6 +133,20 @@ export default function HabitacionesScreen() {
                 </View>
                 <ProgressBar value={r.cleanliness} color={tone(r.cleanliness)} />
                 <Text style={styles.cardMeta}>{pendingLabel(r)}</Text>
+                {!selecting && r.pending > 0 && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Hacer lo urgente en ${r.name}`}
+                    hitSlop={6}
+                    onPress={() =>
+                      router.push({ pathname: '/habitacion/urgente', params: { id: r.id } })
+                    }
+                    style={({ pressed }) => [styles.urgent, pressed && { opacity: 0.7 }]}
+                  >
+                    <Ionicons name="play" size={12} color={colors.primaryDark} />
+                    <Text style={styles.urgentText}>Hacer lo urgente</Text>
+                  </Pressable>
+                )}
                 {r.next && (
                   <Text style={styles.cardNext} numberOfLines={2}>
                     Próxima: {r.next.title} (
@@ -221,6 +235,17 @@ const styles = StyleSheet.create({
   cardName: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.ink },
   cardPct: { fontSize: 13, fontWeight: '700' },
   cardMeta: { fontSize: 12, color: colors.textSecondary },
+  urgent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 4,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: colors.primarySoft,
+  },
+  urgentText: { fontSize: 12, fontWeight: '600', color: colors.primaryDark },
   cardNext: { fontSize: 12, color: colors.ink },
   add: {
     minHeight: 52,

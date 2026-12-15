@@ -169,6 +169,12 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `ui/Mascot.tsx`: la mascota en SVG (`react-native-svg`) en un lienzo de 100 × 100 con colores fijos del logo; las expresiones combinan ojos, cejas y boca. Es decorativa (oculta a TalkBack). `useMascotOn` (`db/hooks.ts`) lee el ajuste local `ui.mascot`.
 - `ui/DoneCelebration.tsx` (racha: `achievementsData(...).totals.runs.current + 1`), `ui/SortSheet.tsx` y `EmptyState` con `mascot` y `actions`.
 
+### Hacer lo urgente por habitación (HU3.1, 0.34.0)
+
+- `domain/urgentRun.ts`: `urgentTasks` elige y ordena (vencidas primero, después urgencia y título); `roomRunId` guarda el recorrido en `active_timer.routine_id` como `habitacion:<id>` (la tabla es local y sin clave ajena, así que no se toca el esquema) y `roomOfRun` lo reconoce.
+- `ui/Recorrido.tsx`: el recorrido con temporizador encadenado que antes era `rutina/recorrer.tsx`, ahora con la clave, la lista y los textos por props. Lo usan `rutina/recorrer.tsx` y `habitacion/urgente.tsx`.
+- `nextRoutineTask` (`db/timerCommands.ts`), que usa «Hecha» de la notificación: para `habitacion:<id>` devuelve la urgente que quede en la habitación; para una rutina, la siguiente pendiente en su orden.
+
 ### Añadir rápido, formulario por capas y bot (HU4.7–4.8, HU14.10–14.11, 0.33.0)
 
 - `domain/quickAdd.ts`: `parseQuickTask` trabaja sobre el texto sin tildes (`fold`, misma longitud que el original en NFC) y va quitando del nombre la habitación (la de nombre más largo primero) y la primera indicación de cuándo que entiende (reglas en orden, de la más concreta a la más general). `ui/QuickAdd.tsx` lo enseña mientras se escribe; `ui/useQuickAdd.tsx` crea con `createTask` y deshace con `deleteTask`; «Más opciones» pasa lo entendido a `tarea/nueva` por parámetros.

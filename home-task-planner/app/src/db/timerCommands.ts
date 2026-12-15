@@ -1,5 +1,6 @@
 import { toISODate } from '@/domain/dates';
 import { elapsedMs, minutesFromMs, timerStamp } from '@/domain/timer';
+import { roomOfRun, urgentTasks } from '@/domain/urgentRun';
 
 import {
   clearTimer,
@@ -15,15 +16,8 @@ import { completeTask } from './repo';
 import type { Db } from './types';
 import { buildTaskViews } from './views';
 
-/** Siguiente tarea pendiente hoy de la rutina, después de `afterTaskId`. */
-export function nextRoutineTask(
-  db: Db,
-  routineId: string,
-  afterTaskId: string,
-  today: string,
-): string | null {
-  const ids = routineTaskIds(db, routineId);
-  const views = buildTaskViews({
+function viewsOn(db: Db, today: string) {
+  return buildTaskViews({
     tasks: tasksQuery(db).all(),
     rooms: roomsQuery(db).all(),
     lastDone: lastDoneQuery(db).all(),
@@ -31,6 +25,22 @@ export function nextRoutineTask(
     today,
     absences: loadAbsences(db),
   });
+}
+
+/**
+ * Siguiente tarea pendiente hoy del recorrido, después de `afterTaskId`.
+ * En una rutina, por su orden; en «Hacer lo urgente», la más urgente que quede en la habitación.
+ */
+export function nextRoutineTask(
+  db: Db,
+  routineId: string,
+  afterTaskId: string,
+  today: string,
+): string | null {
+  const views = viewsOn(db, today);
+  const roomId = roomOfRun(routineId);
+  if (roomId) return urgentTasks(views, roomId).find((v) => v.id !== afterTaskId)?.id ?? null;
+  const ids = routineTaskIds(db, routineId);
   const pending = new Set(views.filter((v) => !v.doneTodayId && v.due <= today).map((v) => v.id));
   return ids.slice(ids.indexOf(afterTaskId) + 1).find((id) => pending.has(id)) ?? null;
 }

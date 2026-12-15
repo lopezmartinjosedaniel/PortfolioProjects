@@ -253,7 +253,8 @@ M medio, A alto).
 4. **0.32** (hecha): 8 y 12 (arquitectura: dónde está cada cosa), con Ajustes › Ayuda y el **buzón de
    sugerencias** (19).
 5. **0.33** (hecha): 9 y 10 (crear tareas) y el **bot que anima y ayuda** (resto de 18).
-6. Después: 13, 14, 16, con la prueba con usuarios (15) antes de la 0.31 y después de la 0.33.
+6. **0.34** (hecha): 13 («Hacer lo urgente» en cada habitación).
+7. Después: 14, 16, con la prueba con usuarios (15) antes de la 0.31 y después de la 0.33.
 
 ## Qué medir
 

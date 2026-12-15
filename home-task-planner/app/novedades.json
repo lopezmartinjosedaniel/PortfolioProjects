@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.34.0",
+    "cambios": [
+      "«Hacer lo urgente» en cada habitación: te lleva por lo vencido y lo de hoy, de lo más urgente a lo menos, con el cronómetro, como una rutina.",
+      "Está en la tarjeta de cada habitación con tareas pendientes y dentro de la habitación, con las tareas y los minutos que suman.",
+      "Desde la notificación, «Hecha» pasa sola a la siguiente tarea urgente de la habitación."
+    ]
+  },
+  {
     "version": "0.33.0",
     "cambios": [
       "Añade tareas escribiendo: «Regar las plantas cada 3 días en la terraza», «Basura los martes y viernes» o «Llamar al fontanero mañana». Está arriba en Hoy y en cada habitación.",

@@ -167,6 +167,8 @@ Cómo usarla:
   - **Debe pasar:** de entrada solo se ven nombre, habitación y frecuencia; «Más opciones» enseña días concretos, después de otra tarea, intensidad y pasos. Al editar la de pasos, «Más opciones» ya está abierto; en la otra, cerrado.
 - [ ] **5.34** Con tareas pendientes, abre Hoy por la mañana y por la tarde; marca una. Deja 3 vencidas y vuelve. Cierra el mensaje. Luego Ajustes › Ayuda › «Pregúntale a Hogarín»: busca «por qué me toca», «notificaciones», «subtareas» y «xilófono».
   - **Debe pasar:** Hogarín saluda según la hora con las tareas y los minutos que quedan; tras marcar una, anima. Con 3 vencidas propone la más corta y el botón la abre. «Cerrar» lo quita hasta mañana; con la mascota oculta no sale. En Ayuda, cada búsqueda da primero la respuesta que toca (reparto, avisos, pasos), con su botón; «xilófono» dice que no lo sabe y ofrece enviar una sugerencia.
+- [ ] **5.35** Deja una habitación con 2 tareas vencidas y 1 para hoy. En Habitaciones pulsa «Hacer lo urgente» en su tarjeta. Marca la primera con «Hecha · siguiente», salta la segunda y bloquea el móvil: en la notificación pulsa «Hecha». Vuelve a la app. Repite desde dentro de la habitación con un cronómetro de otra tarea en marcha.
+  - **Debe pasar:** solo sale el botón en habitaciones con pendientes; dentro, dice «3 tareas · ~N min». Empieza por la vencida más antigua y el cronómetro arranca solo. «Hecha» en la notificación pasa a la siguiente de esa habitación; al volver, la pantalla sigue ahí. Al acabar, el resumen dice cuántas hechas, los minutos y que la saltada sigue en Hoy. Con otro cronómetro en marcha pregunta antes de descartarlo. Una rutina sigue funcionando igual.
 
 ## 6. Corregir días pasados
 

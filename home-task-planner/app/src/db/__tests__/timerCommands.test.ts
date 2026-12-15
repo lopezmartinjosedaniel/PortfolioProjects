@@ -5,6 +5,7 @@ import { completeTask, createHousehold, getMe } from '../repo';
 import { applyTimerCommand } from '../timerCommands';
 import { timerStamp } from '@/domain/timer';
 import { ALL_DAYS } from '@/domain/time';
+import { roomRunId } from '@/domain/urgentRun';
 import { createTestDb } from '@/test/testDb';
 
 jest.mock('@/lib/id', () => ({ newId: () => globalThis.crypto.randomUUID() }));
@@ -109,6 +110,33 @@ describe('botones de la notificación del temporizador', () => {
 
     const last = applyTimerCommand(db, 'done', stamp(), at(20));
     expect(last).toMatchObject({ applied: true, nextTaskId: null, minutes: 8 });
+    expect(getActiveTimer(db)).toBeNull();
+  });
+
+  it('en «Hacer lo urgente», «Hecha» pasa a la siguiente urgente de la habitación', () => {
+    const { db, me, stamp } = setup();
+    const roomId = tasksQuery(db).all()[0].roomId;
+    const own = tasksQuery(db)
+      .all()
+      .filter((t) => t.roomId === roomId);
+    expect(own.length).toBeGreaterThan(1);
+    const runId = roomRunId(roomId);
+    startTimer(db, { memberId: me.id, taskId: own[0].id, routineId: runId, now: T0 });
+
+    const first = applyTimerCommand(db, 'done', stamp(), at(5));
+    expect(first).toMatchObject({ applied: true });
+    const next = (first as { nextTaskId?: string | null }).nextTaskId;
+    expect(next).toBeTruthy();
+    expect(next).not.toBe(own[0].id);
+    expect(own.map((t) => t.id)).toContain(next);
+    expect(getActiveTimer(db)).toMatchObject({ taskId: next, routineId: runId });
+
+    // Al acabar todas, el temporizador se cierra.
+    let result = first;
+    for (let i = 0; i < own.length && getActiveTimer(db); i++) {
+      result = applyTimerCommand(db, 'done', stamp(), at(10 + i));
+    }
+    expect(result).toMatchObject({ applied: true, nextTaskId: null });
     expect(getActiveTimer(db)).toBeNull();
   });
 });

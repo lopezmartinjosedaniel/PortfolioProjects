@@ -93,6 +93,13 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Crear, renombrar, ordenar y eliminar habitaciones; al crear se ofrecen las tareas de su plantilla.
 - Cada habitación muestra su **estado** (§4) y la próxima tarea.
 
+**HU3.1** Como persona, quiero poner al día una habitación de una vez (0.34.0).
+
+- «Hacer lo urgente» en la tarjeta de la habitación (si tiene pendientes) y dentro de ella, con «N tareas · ~M min».
+- Recorre sus tareas sin hacer **vencidas y de hoy**: primero las vencidas, de más a menos urgente; luego las de hoy. Funciona como el modo rutina (M8): cronómetro encadenado, «Hecha · siguiente» (en una compra pide el coste), «Saltar», «Pausar» y «Terminar lo urgente», y un resumen con lo hecho, los minutos y lo saltado.
+- La lista se fija al empezar. Si se cierra la app, se retoma en la tarea que se cronometraba; «Hecha» en la notificación pasa a la siguiente urgente de la habitación.
+- Si ya hay otro temporizador en marcha, pregunta antes de descartarlo.
+
 ### M4 · Tareas
 
 **HU4.1** Crear/editar tarea: título, habitación, frecuencia (diaria · semanal · cada X días · mensual), intensidad, modo y avisos.
