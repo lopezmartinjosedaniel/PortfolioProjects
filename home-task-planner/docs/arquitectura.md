@@ -171,6 +171,8 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 
 ### Duración típica, filtro y orden de Hoy (0.35.0)
 
+- 0.35.1: `Disclosure` y `DisclosureHeader` (`ui/components.tsx`) para lo que se despliega: fila con título, resumen y flecha, sin aspecto de botón; `accessibilityState.expanded` para TalkBack. Los usan «Más» en la ficha y «Más opciones» en el formulario.
+
 - `domain/typicalMinutes.ts`: reglas por palabras del nombre (sin tildes), de lo más concreto a lo más general; `typicalMinutes` cae a `defaultMinutes(intensidad)`. `createTask` lo usa, y `refreshEstimate` lo pasa como valor sin mediciones a `estimateMinutes(medidas, fallback)`. También se recalcula al cambiar el nombre.
 - `db/estimates.ts`: `recalcEstimatesOnce` recorre las tareas una vez por móvil (clave local `estimaciones.version`), al abrir la base en `db/client.ts`. `est_minutes` se sincroniza; como el cálculo es el mismo en cada móvil, los dos llegan al mismo valor.
 - `db/todaySort.ts`: `TodayPerson` (`'me' | 'all' | {memberId}`, clave `hoy.persona`) y `filterByPerson` (mismo criterio que `splitByAssignee`). `ui/ListControls.tsx` son los chips; `ui/OptionSheet.tsx` (antes `SortSheet`) es la hoja genérica para elegir.

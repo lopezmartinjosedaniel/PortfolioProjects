@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { addDays, formatRelativeDay, type ISODate } from '@/domain/dates';
 import { formatRecurrence, parseRecurrence, type Recurrence } from '@/domain/recurrence';
@@ -10,7 +9,7 @@ import { MAX_STEPS, type StepDraft } from '@/domain/steps';
 import type { Intensity } from '@/domain/templates';
 import { useToday } from '@/lib/useToday';
 
-import { Button, Footer, Chip, FieldLabel, TextField } from './components';
+import { Button, Chip, DisclosureHeader, FieldLabel, Footer, TextField } from './components';
 import { pickDate } from './pickDate';
 import { RecurrencePicker } from './RecurrencePicker';
 import { StepsEditor } from './StepsEditor';
@@ -309,20 +308,12 @@ export function TaskForm({
           )}
         </View>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: more }}
-          onPress={() => setMore((m) => !m)}
-          style={styles.moreToggle}
-          hitSlop={6}
-        >
-          <Text style={styles.moreText}>
-            {more
-              ? 'Menos opciones'
-              : 'Más opciones: días concretos, encadenada, intensidad y pasos'}
-          </Text>
-          <Ionicons name={more ? 'chevron-up' : 'chevron-down'} size={18} color={colors.primary} />
-        </Pressable>
+        <DisclosureHeader
+          title="Más opciones"
+          summary="Días concretos, encadenada, intensidad y pasos"
+          open={more}
+          onToggle={() => setMore((m) => !m)}
+        />
 
         {more && (
           <View style={styles.block}>
@@ -385,6 +376,4 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   hint: { fontSize: 12, color: colors.textSecondary },
   subLabel: { fontSize: 13, color: colors.ink, fontWeight: '600' },
-  moreToggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44 },
-  moreText: { flex: 1, fontSize: 14, fontWeight: '700', color: colors.primary },
 });

@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.35.1",
+    "cambios": [
+      "En la ficha de una tarea, «Más» (aviso, tiempo, pedir y compartir) es ahora un desplegable con su flecha, no un botón. Igual que «Más opciones» en el formulario."
+    ]
+  },
+  {
     "version": "0.35.0",
     "cambios": [
       "La duración de cada tarea parte de lo que suele llevar (sacar la basura ~5 min, limpiar el baño ~30) hasta que la cronometres. Las tareas sin medir se han recalculado.",

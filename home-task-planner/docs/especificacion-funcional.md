@@ -392,7 +392,7 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 **HU14.7** Como miembro, quiero ver una tarea sin entrar en su formulario (0.31.0).
 
 - Tocar una tarea abre su ficha: título, habitación y frecuencia, cuándo toca y a quién; «Hecha» (o «Deshacer «hecha»»), «Cronometrar» y «Aplazar»; sus pasos; lo que viene después; la planificación y, en las de compra, Bring! y Gastos.
-- «Más» despliega el aviso diario, el tiempo (con «Hecha, con tiempo…»), pedírsela a alguien y compartirla.
+- «Más» es un **desplegable** (fila con flecha, no un botón; 0.35.1) con el aviso diario, el tiempo (con «Hecha, con tiempo…»), pedírsela a alguien y compartirla.
 - «Editar» (arriba y al final) abre el formulario, que lleva «Eliminar tarea». Si se elimina, la ficha lo dice y deja volver.
 
 **HU14.8** Como miembro, quiero encontrar cada cosa donde la busco (0.32.0).

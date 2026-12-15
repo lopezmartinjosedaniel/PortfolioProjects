@@ -174,6 +174,66 @@ export function CollapsibleSection({
   );
 }
 
+/**
+ * Desplegable (0.35.1): una fila con título, resumen de lo que hay dentro y una flecha que gira.
+ * No parece un botón, para no confundirlo con algo que hace una acción.
+ */
+export function Disclosure({
+  title,
+  summary,
+  open,
+  onToggle,
+  children,
+}: {
+  title: string;
+  /** Qué hay dentro («Aviso, tiempo, pedir y compartir»); se ve cerrado y abierto. */
+  summary?: string;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <View>
+      <DisclosureHeader title={title} summary={summary} open={open} onToggle={onToggle} />
+      {open && <View style={styles.disclosureBody}>{children}</View>}
+    </View>
+  );
+}
+
+/** Cabecera de un desplegable, para cuando el contenido va en varios bloques. */
+export function DisclosureHeader({
+  title,
+  summary,
+  open,
+  onToggle,
+}: {
+  title: string;
+  summary?: string;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ expanded: open }}
+      accessibilityLabel={summary ? `${title}: ${summary}` : title}
+      accessibilityHint={open ? 'Ocultar' : 'Mostrar'}
+      onPress={onToggle}
+      style={({ pressed }) => [styles.disclosureHeader, pressed && { opacity: 0.7 }]}
+    >
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={styles.disclosureTitle}>{title}</Text>
+        {summary ? <Text style={styles.disclosureSummary}>{summary}</Text> : null}
+      </View>
+      <Ionicons
+        name={open ? 'chevron-up' : 'chevron-down'}
+        size={22}
+        color={colors.textSecondary}
+      />
+    </Pressable>
+  );
+}
+
 export function FieldLabel({ children }: { children: ReactNode }) {
   return <Text style={styles.fieldLabel}>{children}</Text>;
 }
@@ -324,6 +384,18 @@ const styles = StyleSheet.create({
   },
   chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   chipOff: { backgroundColor: colors.surface, borderColor: colors.border },
+  disclosureHeader: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+    minHeight: 56,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  disclosureTitle: { fontSize: 16, fontWeight: '700', color: colors.ink },
+  disclosureSummary: { fontSize: 13, color: colors.textSecondary },
+  disclosureBody: { gap: spacing.md, paddingBottom: spacing.sm },
   chipLabel: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg },
   collapsible: { gap: spacing.sm },

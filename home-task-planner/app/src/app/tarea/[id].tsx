@@ -25,7 +25,7 @@ import { hapticDone, hapticUndo } from '@/lib/haptics';
 import { isShoppingTask, openBring } from '@/lib/bring';
 import { useToday } from '@/lib/useToday';
 import { ensureNotificationPermission } from '@/notifications/setup';
-import { Button, Card, EmptyState, FieldLabel, IconButton } from '@/ui/components';
+import { Button, Card, Disclosure, EmptyState, FieldLabel, IconButton } from '@/ui/components';
 import { MinutesSheet } from '@/ui/MinutesSheet';
 import { pickTime } from '@/ui/pickTime';
 import { PostponeSheet } from '@/ui/PostponeSheet';
@@ -230,12 +230,12 @@ export default function FichaTarea() {
         </Card>
       )}
 
-      <Button
-        label={more ? 'Menos' : 'Más: aviso, tiempo, pedir y compartir'}
-        variant="secondary"
-        onPress={() => setMore((m) => !m)}
-      />
-      {more && (
+      <Disclosure
+        title="Más"
+        summary="Aviso, tiempo, pedir y compartir"
+        open={more}
+        onToggle={() => setMore((m) => !m)}
+      >
         <View style={{ gap: spacing.md }}>
           <Card style={{ gap: spacing.sm }}>
             <FieldLabel>Aviso diario</FieldLabel>
@@ -290,7 +290,7 @@ export default function FichaTarea() {
             <ShareCard task={row} doneToday={done} meId={me.id} onDone={() => router.back()} />
           )}
         </View>
-      )}
+      </Disclosure>
 
       <Button label="Editar la tarea" variant="secondary" onPress={edit} />
 
