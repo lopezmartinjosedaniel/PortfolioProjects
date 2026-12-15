@@ -288,6 +288,11 @@ export default function AjustesScreen() {
         <SectionTitle>Ayuda</SectionTitle>
         <Card style={{ gap: spacing.sm }}>
           <Button
+            label="Pregúntale a Hogarín"
+            variant="secondary"
+            onPress={() => router.push('/ayuda')}
+          />
+          <Button
             label="Ver el tutorial"
             variant="secondary"
             onPress={() => router.navigate({ pathname: '/', params: { tour: 'otra' } })}

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
-import { useMascotOn, useMe, useStepProgress, useTaskViews } from '@/db/hooks';
+import { useMascotOn, useMe, useRooms, useStepProgress, useTaskViews } from '@/db/hooks';
 import { hapticUndo } from '@/lib/haptics';
 import { useCompleting } from '@/ui/useCompleting';
 import { completeTask, deleteRoom, renameRoom, undoCompletion } from '@/db/repo';
@@ -11,6 +11,8 @@ import { formatRelativeDay } from '@/domain/dates';
 import { useToday } from '@/lib/useToday';
 import { Button, Card, EmptyState, ProgressBar, SectionTitle, TextField } from '@/ui/components';
 import { TaskRow } from '@/ui/TaskRow';
+import { QuickAdd } from '@/ui/QuickAdd';
+import { useQuickAdd } from '@/ui/useQuickAdd';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { colors, spacing } from '@/ui/theme';
 import { alertSheet } from '@/ui/confirm';
@@ -27,6 +29,8 @@ export default function HabitacionDetalle() {
   const completing = useCompleting();
   const mascot = useMascotOn();
   const [name, setName] = useState('');
+  const rooms = useRooms();
+  const quick = useQuickAdd(rooms);
   if (!room) return null;
 
   const own = views
@@ -62,6 +66,13 @@ export default function HabitacionDetalle() {
 
         <View style={{ gap: spacing.sm }}>
           <SectionTitle>Tareas</SectionTitle>
+          <QuickAdd
+            rooms={rooms}
+            defaultRoomId={room.id}
+            today={today}
+            onAdd={quick.add}
+            onMore={quick.more}
+          />
           {own.length === 0 && (
             <EmptyState
               mascot={mascot ? 'thinking' : null}
@@ -138,6 +149,7 @@ export default function HabitacionDetalle() {
         )}
         <Button label="Eliminar habitación" variant="danger" onPress={remove} />
       </ScrollView>
+      {quick.snackbar}
       {cost.sheet}
     </>
   );

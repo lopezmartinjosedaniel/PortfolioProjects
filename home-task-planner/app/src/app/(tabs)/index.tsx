@@ -26,6 +26,7 @@ import {
   useStepProgress,
   useHistory,
   useMascotOn,
+  useRoutineViews,
   useProfileRow,
 } from '@/db/hooks';
 import { completedBy } from '@/db/offline';
@@ -52,6 +53,7 @@ import { chainedAfter } from '@/domain/chains';
 import { splitByAssignee, todayLists, type TaskView } from '@/db/views';
 import { formatLongDate, formatRelativeDay, toISODate, type ISODate } from '@/domain/dates';
 import { formatEuros, monthOf } from '@/domain/expenses';
+import { coachMessage, COACH_HIDDEN_KEY } from '@/domain/coach';
 import { tabRect, tourSteps, TOUR_KEY, type Rect, type TourTarget } from '@/domain/tour';
 import { achievementsData } from '@/db/achievementsData';
 import { hapticUndo } from '@/lib/haptics';
@@ -70,6 +72,9 @@ import { Snackbar } from '@/ui/Snackbar';
 import { TaskRow } from '@/ui/TaskRow';
 import { TimerBanner } from '@/ui/TimerBanner';
 import { TipCard } from '@/ui/TipCard';
+import { CoachCard } from '@/ui/CoachCard';
+import { QuickAdd } from '@/ui/QuickAdd';
+import { useQuickAdd } from '@/ui/useQuickAdd';
 import { Tour } from '@/ui/Tour';
 import { useTip } from '@/ui/useTip';
 import { WIDGET_NAME } from '@/widget/TodayWidget';
@@ -124,7 +129,9 @@ export default function HoyScreen() {
   const collapsed = parseCollapsed(collapsedSetting);
   const toggleSection = (key: string) =>
     setLocal(db, TODAY_COLLAPSED_KEY, toggleCollapsed(collapsedSetting, key));
-  const roomOrder = useRooms().map((r) => r.id);
+  const roomList = useRooms();
+  const roomOrder = roomList.map((r) => r.id);
+  const quick = useQuickAdd(roomList);
   const groups = groupToday(lists.overdue, lists.today, sort, roomOrder);
   const { unseen } = useInbox();
   const bringShortcut = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
@@ -299,6 +306,33 @@ export default function HoyScreen() {
       .then((ok) => ok && widgetTip.dismiss())
       .catch(() => undefined);
 
+  // Hogarín anima (0.33): un mensaje, si no hay ya un consejo en pantalla.
+  const routinesInUse = useRoutineViews(today, views).length > 0;
+  const coachHidden = useLocalSetting(COACH_HIDDEN_KEY) === today;
+  const anyTip =
+    (!!firstRowId && swipeTip.show) ||
+    (needsProfile && profileTip.show) ||
+    (hasWidget === false && widgetTip.show);
+  const coach =
+    mascot && !touring && !anyTip && !coachHidden && me
+      ? coachMessage({
+          name: me.name,
+          today,
+          hour: new Date().getHours(),
+          pending: mineLeft,
+          pendingMinutes,
+          overdue: lists.overdue.map((t) => ({
+            id: t.id,
+            title: t.title,
+            estMinutes: t.estMinutes,
+          })),
+          doneToday: lists.done.length,
+          vacation: !!vacation,
+          usesSteps: progress.size > 0,
+          usesRoutines: routinesInUse,
+        })
+      : null;
+
   const open = (t: TaskView) => router.push({ pathname: '/tarea/[id]', params: { id: t.id } });
   const row = (t: TaskView) => {
     const item = (
@@ -386,6 +420,17 @@ export default function HoyScreen() {
             )}
           </View>
 
+          {coach && (
+            <CoachCard
+              message={coach}
+              onAction={() => {
+                const a = coach.action;
+                if (a?.taskId) router.push({ pathname: '/tarea/[id]', params: { id: a.taskId } });
+                else if (a?.route) router.push(a.route as never);
+              }}
+              onClose={() => setLocal(db, COACH_HIDDEN_KEY, today)}
+            />
+          )}
           <TimerBanner views={views} />
           {missing.map((p) => (
             <Pressable
@@ -432,6 +477,16 @@ export default function HoyScreen() {
                 onDismiss={widgetTip.dismiss}
               />
             )
+          )}
+
+          {roomList.length > 0 && (
+            <QuickAdd
+              rooms={roomList}
+              defaultRoomId={roomList[0].id}
+              today={today}
+              onAdd={quick.add}
+              onMore={quick.more}
+            />
           )}
 
           {(vacation || meAway) && (
@@ -554,6 +609,7 @@ export default function HoyScreen() {
         />
       )}
 
+      {quick.snackbar}
       {cost.sheet}
       <SortSheet
         visible={sorting}

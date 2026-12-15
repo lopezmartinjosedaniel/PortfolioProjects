@@ -136,6 +136,16 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Al crear la tarea en varias habitaciones, cada una lleva sus pasos. Al cambiar los pasos, los que siguen conservan su marca.
 - Las versiones anteriores sincronizan igual, pero sin ver los pasos.
 
+**HU4.7** Como persona del hogar, quiero añadir una tarea escribiendo una frase (0.33.0).
+
+- En Hoy y en cada habitación, el campo «Añadir tarea…». Entiende cada cuánto («a diario», «cada 3 días», «cada dos semanas», «cada mes», «semanal»), días de la semana («los martes y viernes», «cada sábado», «de lunes a viernes», «los fines de semana»), una vez («hoy», «mañana», «pasado mañana», «el lunes», «una vez») y la habitación («en la cocina», «del baño»; sin tildes también). Lo que no entiende queda en el nombre; sin indicaciones, semanal.
+- Debajo dice lo que ha entendido («Regar las plantas» · Cada 3 días · Terraza). Sin habitación en la frase: en Hoy, la primera; en una habitación, esa.
+- Se crea con intensidad media y sin pasos; el aviso de abajo deja deshacerlo. «Más opciones» abre el formulario con lo entendido ya puesto.
+
+**HU4.8** Como persona del hogar, quiero un formulario de tarea sencillo (0.33.0).
+
+- A la vista: nombre, habitación y frecuencia (una vez, diaria, cada 2 o 3 días, semanal, cada 2 semanas, mensual u otra). «Más opciones» despliega días concretos, después de otra tarea, intensidad y pasos; al editar se abre solo si la tarea ya usa algo de eso.
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.
@@ -388,6 +398,17 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 - Tipo (Idea · Algo no funciona · Otra cosa), mensaje de hasta 2000 caracteres, correo para responder (opcional) y «Adjuntar datos técnicos» (versión de la app y de Android, modelo y los 5 últimos errores del registro, solo origen y mensaje corto), que se ve antes de enviar. Nunca lleva nombres, tareas ni datos del hogar.
 - Se guarda en el servidor y le llega por correo a quien hace la app. Sin conexión se queda en el móvil y se envía sola tras la siguiente sincronización; Hogarín da las gracias en los dos casos.
 - Como mucho 5 al día por persona y solo desde un hogar registrado. Reintentar no la duplica. Sin servidor configurado, la pantalla lo explica.
+
+**HU14.10** Como miembro, quiero que Hogarín me anime según cómo va el día (0.33.0).
+
+- En Hoy, un bocadillo de Hogarín con un solo mensaje: saludo según la hora con lo que queda («¡Buenos días, Ana! Hoy te tocan 3 tareas, unos 25 min»); si ya has hecho algo, ánimo («¡Una menos! Quedan…»); con 3 o más vencidas, «¿Empezamos por la más corta (5 min)?» con un botón que la abre; algún día, en su lugar, una función que aún no se usa (pasos, rutinas).
+- El texto cambia de un día a otro sin repetirse cada día. No sale si no queda nada (está la celebración), en vacaciones, durante el tutorial, si hay un consejo en pantalla ni con la mascota oculta. «Cerrar» lo quita hasta mañana.
+- Nunca culpabiliza. Todo se decide en el móvil, sin conexión ni enviar datos.
+
+**HU14.11** Como persona que usa la app, quiero preguntar dudas sin salir de la app (0.33.0).
+
+- Ajustes › Ayuda › «Pregúntale a Hogarín»: escribe la duda («¿Por qué me toca a mí?», «no me llegan los avisos») y salen las preguntas que encajan, con una respuesta corta y, si hace falta, un botón a la pantalla. Sin nada escrito, todas.
+- Se busca por palabras clave, sin tildes y sin conexión. Si no encuentra nada, ofrece enviar una sugerencia.
 
 ## 4. Reglas de cálculo
 

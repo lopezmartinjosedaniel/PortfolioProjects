@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.33.0",
+    "cambios": [
+      "Añade tareas escribiendo: «Regar las plantas cada 3 días en la terraza», «Basura los martes y viernes» o «Llamar al fontanero mañana». Está arriba en Hoy y en cada habitación.",
+      "El formulario de tarea es más corto: lo menos habitual (días concretos, encadenadas, intensidad y pasos) está en «Más opciones».",
+      "Hogarín te anima en Hoy y responde dudas en Ajustes › Ayuda › «Pregúntale a Hogarín»."
+    ]
+  },
+  {
     "version": "0.32.0",
     "cambios": [
       "Hogar se ordena: lo del hogar (personas, reparto, gastos, resúmenes y logros) en Hogar, y los ajustes de este móvil en Ajustes, el engranaje de arriba. Allí está también la Ayuda, con el tutorial.",

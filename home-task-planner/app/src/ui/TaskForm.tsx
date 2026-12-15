@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { addDays, formatRelativeDay, type ISODate } from '@/domain/dates';
 import { formatRecurrence, parseRecurrence, type Recurrence } from '@/domain/recurrence';
@@ -102,6 +103,14 @@ export function TaskForm({
   const [afterDays, setAfterDays] = useState(initial.afterDays);
   const [afterText, setAfterText] = useState(String(initial.afterDays));
   const [search, setSearch] = useState('');
+  // Por capas (0.33, HU4.8): nombre, habitación y frecuencia a la vista; lo demás en «Más
+  // opciones», abierto de entrada si la tarea ya usa algo de ahí.
+  const [more, setMore] = useState(
+    initialPattern !== null ||
+      initial.afterTaskId !== null ||
+      initial.steps.length > 0 ||
+      initial.intensity !== 2,
+  );
   const today = useToday();
   const previous = chainOptions.find((o) => o.id === afterTaskId) ?? null;
   const wait = afterCustom ? parseInt(afterText, 10) : afterDays;
@@ -190,8 +199,10 @@ export function TaskForm({
                 setCustom(true);
               }}
             />
-            <Chip label="Días concretos" selected={byDays} onPress={() => choose('days')} />
-            {chainOptions.length > 0 && (
+            {more && (
+              <Chip label="Días concretos" selected={byDays} onPress={() => choose('days')} />
+            )}
+            {more && chainOptions.length > 0 && (
               <Chip
                 label="Después de otra tarea"
                 selected={chained}
@@ -297,24 +308,43 @@ export function TaskForm({
           )}
         </View>
 
-        <View style={styles.block}>
-          <FieldLabel>Intensidad</FieldLabel>
-          <View style={styles.chips}>
-            {INTENSITIES.map((i) => (
-              <Chip
-                key={i.value}
-                label={`${i.label} · ~${defaultMinutes(i.value)} min`}
-                selected={intensity === i.value}
-                onPress={() => setIntensity(i.value)}
-              />
-            ))}
-          </View>
-          <Text style={styles.hint}>
-            Sirve para estimar el tiempo hasta que lo midas con el temporizador.
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: more }}
+          onPress={() => setMore((m) => !m)}
+          style={styles.moreToggle}
+          hitSlop={6}
+        >
+          <Text style={styles.moreText}>
+            {more
+              ? 'Menos opciones'
+              : 'Más opciones: días concretos, encadenada, intensidad y pasos'}
           </Text>
-        </View>
+          <Ionicons name={more ? 'chevron-up' : 'chevron-down'} size={18} color={colors.primary} />
+        </Pressable>
 
-        <StepsEditor steps={steps} onChange={setSteps} text={stepText} onText={setStepText} />
+        {more && (
+          <View style={styles.block}>
+            <FieldLabel>Intensidad</FieldLabel>
+            <View style={styles.chips}>
+              {INTENSITIES.map((i) => (
+                <Chip
+                  key={i.value}
+                  label={`${i.label} · ~${defaultMinutes(i.value)} min`}
+                  selected={intensity === i.value}
+                  onPress={() => setIntensity(i.value)}
+                />
+              ))}
+            </View>
+            <Text style={styles.hint}>
+              Sirve para estimar el tiempo hasta que lo midas con el temporizador.
+            </Text>
+          </View>
+        )}
+
+        {more && (
+          <StepsEditor steps={steps} onChange={setSteps} text={stepText} onText={setStepText} />
+        )}
         {extra}
       </ScrollView>
       <Footer>
@@ -352,4 +382,6 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   hint: { fontSize: 12, color: colors.textSecondary },
   subLabel: { fontSize: 13, color: colors.ink, fontWeight: '600' },
+  moreToggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44 },
+  moreText: { flex: 1, fontSize: 14, fontWeight: '700', color: colors.primary },
 });

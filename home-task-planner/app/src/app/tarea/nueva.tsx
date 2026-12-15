@@ -13,7 +13,18 @@ import { TaskForm } from '@/ui/TaskForm';
  * que llega con ?rooms=id1,id2): se crea una tarea en cada una.
  */
 export default function NuevaTarea() {
-  const { roomId, rooms: roomsParam } = useLocalSearchParams<{ roomId?: string; rooms?: string }>();
+  const params = useLocalSearchParams<{
+    roomId?: string;
+    rooms?: string;
+    // Desde «Añadir tarea…» (HU4.7): lo que se entendió de la frase.
+    title?: string;
+    freq?: string;
+    recurrence?: string;
+    oneOff?: string;
+    date?: string;
+  }>();
+  const { roomId, rooms: roomsParam } = params;
+  const freq = Number(params.freq);
   const { household } = useHousehold();
   const rooms = useRooms();
   const { views } = useTaskViews(useToday());
@@ -27,16 +38,16 @@ export default function NuevaTarea() {
     <TaskForm
       multiRoom
       initial={{
-        title: '',
+        title: params.title ?? '',
         roomId: preselected[0] ?? '',
         roomIds: preselected,
-        frequencyDays: 7,
+        frequencyDays: Number.isInteger(freq) && freq >= 1 && freq <= 365 ? freq : 7,
         intensity: 2,
-        oneOff: false,
-        date: null,
+        oneOff: params.oneOff === '1',
+        date: params.oneOff === '1' && params.date ? params.date : null,
         afterTaskId: null,
         afterDays: 1,
-        recurrence: null,
+        recurrence: params.recurrence ?? null,
         steps: [],
       }}
       rooms={rooms}

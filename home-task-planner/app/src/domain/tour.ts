@@ -69,7 +69,7 @@ export function tourSteps(opts: {
       key: 'nueva',
       target: 'fab',
       title: 'Añadir tareas',
-      body: 'Con + creas una tarea: cada cuántos días, unos días concretos, una sola vez o después de otra.',
+      body: 'Escribe arriba en «Añadir tarea…», por ejemplo «Regar las plantas cada 3 días», o usa + para el formulario completo.',
       expression: 'happy',
     },
     {

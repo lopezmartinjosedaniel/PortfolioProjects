@@ -169,6 +169,13 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `ui/Mascot.tsx`: la mascota en SVG (`react-native-svg`) en un lienzo de 100 × 100 con colores fijos del logo; las expresiones combinan ojos, cejas y boca. Es decorativa (oculta a TalkBack). `useMascotOn` (`db/hooks.ts`) lee el ajuste local `ui.mascot`.
 - `ui/DoneCelebration.tsx` (racha: `achievementsData(...).totals.runs.current + 1`), `ui/SortSheet.tsx` y `EmptyState` con `mascot` y `actions`.
 
+### Añadir rápido, formulario por capas y bot (HU4.7–4.8, HU14.10–14.11, 0.33.0)
+
+- `domain/quickAdd.ts`: `parseQuickTask` trabaja sobre el texto sin tildes (`fold`, misma longitud que el original en NFC) y va quitando del nombre la habitación (la de nombre más largo primero) y la primera indicación de cuándo que entiende (reglas en orden, de la más concreta a la más general). `ui/QuickAdd.tsx` lo enseña mientras se escribe; `ui/useQuickAdd.tsx` crea con `createTask` y deshace con `deleteTask`; «Más opciones» pasa lo entendido a `tarea/nueva` por parámetros.
+- `TaskForm`: estado `more`, abierto de entrada si la tarea tiene días concretos, cadena, pasos o intensidad distinta de media.
+- `domain/coach.ts`: `coachMessage` elige un mensaje con reglas; el texto varía con el número de día (sin azar, para que no cambie en cada render). Hoy lo enseña con `ui/CoachCard.tsx`; `coach.oculto` guarda la fecha en que se cerró.
+- `domain/faq.ts`: preguntas con claves; `searchFaq` puntúa 3 por clave (o prefijo) y 1 por palabra en el texto, sin palabras vacías. Pantalla `app/ayuda.tsx` (acepta `?q=`).
+
 ### Ajustes, hojas propias y buzón (HU14.8–14.9, 0.32.0)
 
 - `app/ajustes.tsx` (pila, desde el engranaje de Hogar) con lo de este móvil; `(tabs)/hogar.tsx` queda con Tú, Personas y Logros. `resetTips` (`ui/useTip.ts`) borra las claves `tip.*`.
