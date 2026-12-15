@@ -1,12 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Modal, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { TaskView } from '@/db/views';
 import { frequencyLabel } from '@/domain/schedule';
 import { formatTime } from '@/domain/time';
 import { parseRecurrence, recurrenceLabel } from '@/domain/recurrence';
 import { stepsLabel, type StepProgress } from '@/domain/steps';
+import { isHorizontalSwipe, swipeAction, swipeOffset } from '@/domain/swipe';
 
 import { IconButton, ProgressBar, urgencyColor } from './components';
 import { MemberBadge, type Assignee } from './MemberBadge';
@@ -79,6 +80,8 @@ export function TaskRow({
   const checked = done || completing;
   const [pop] = useState(() => new Animated.Value(1));
   const [fade] = useState(() => new Animated.Value(1));
+  const [shift] = useState(() => new Animated.Value(0));
+  const [menu, setMenu] = useState(false);
   useEffect(() => {
     if (!completing) {
       fade.setValue(1);
@@ -90,87 +93,234 @@ export function TaskRow({
       Animated.timing(fade, { toValue: 0.45, duration: 300, useNativeDriver: true }),
     ]).start();
   }, [completing, pop, fade]);
+
+  // Deslizar (0.31): a la derecha, hecha (o deshacer); a la izquierda, aplazar.
+  const can = { done: !completing, postpone: !done && !completing && !!onPostpone };
+  const [width, setWidth] = useState(0);
+  // Lo último que ha pintado la fila, para el gesto (que se crea una sola vez).
+  const [latest] = useState(() => ({ width, can, onToggle, onPostpone }));
+  useEffect(() => {
+    Object.assign(latest, { width, can, onToggle, onPostpone });
+  });
+  const [pan] = useState(() => {
+    const back = () =>
+      Animated.spring(shift, { toValue: 0, useNativeDriver: true, bounciness: 6 }).start();
+    return PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => isHorizontalSwipe(g.dx, g.dy),
+      onPanResponderMove: (_, g) => shift.setValue(swipeOffset(g.dx, latest.can)),
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderRelease: (_, g) => {
+        const { width: w, can: c, onToggle: toggle, onPostpone: postpone } = latest;
+        const action = swipeAction(g.dx, w, c);
+        back();
+        if (action === 'done') toggle();
+        else if (action === 'postpone') postpone?.();
+      },
+      onPanResponderTerminate: back,
+    });
+  });
+
   const overdue = !done && task.status === 'overdue';
+  const extra = !done && (onTimer || onPostpone);
+  const menuItems = [
+    onTimer && { label: 'Cronometrar', icon: 'stopwatch-outline' as const, run: onTimer },
+    onPostpone && { label: 'Aplazar', icon: 'calendar-outline' as const, run: onPostpone },
+    onOpen && { label: 'Ver la tarea', icon: 'open-outline' as const, run: onOpen },
+  ].filter((x) => !!x);
+  const a11yActions = [
+    { name: 'toggle', label: done ? 'Deshacer' : 'Marcar como hecha' },
+    ...(can.postpone ? [{ name: 'postpone', label: 'Aplazar' }] : []),
+    ...(!done && onTimer ? [{ name: 'timer', label: 'Cronometrar' }] : []),
+  ];
+
   return (
-    <Animated.View style={[styles.row, { opacity: fade }]}>
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked }}
-        accessibilityLabel={done ? `Deshacer: ${task.title}` : `Marcar como hecha: ${task.title}`}
-        onPress={onToggle}
-        disabled={completing}
-        hitSlop={8}
-      >
-        <Animated.View
+    <View
+      style={styles.wrap}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      testID={`fila-${task.id}`}
+    >
+      <View style={styles.under} importantForAccessibility="no-hide-descendants">
+        <View style={[styles.underSide, { backgroundColor: colors.primarySoft }]}>
+          <Ionicons
+            name={done ? 'arrow-undo' : 'checkmark-circle'}
+            size={22}
+            color={colors.primaryDark}
+          />
+          <Text style={[styles.underText, { color: colors.primaryDark }]}>
+            {done ? 'Deshacer' : 'Hecha'}
+          </Text>
+        </View>
+        <View
           style={[
-            styles.check,
-            checked ? styles.checkOn : styles.checkOff,
-            { transform: [{ scale: pop }] },
+            styles.underSide,
+            { backgroundColor: colors.warningSoft, justifyContent: 'flex-end' },
           ]}
         >
-          {checked && <Ionicons name="checkmark" size={18} color={colors.surface} />}
-        </Animated.View>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Editar ${task.title}`}
-        onPress={onOpen}
-        style={styles.body}
-      >
-        <Text style={[styles.title, done && styles.titleDone]} numberOfLines={2}>
-          {!done && task.pinnedDate === task.due && (
-            <Ionicons
-              name="pin"
-              size={14}
-              color={colors.primaryDark}
-              accessibilityLabel="Planificada"
-            />
-          )}
-          {!done && task.pinnedDate === task.due ? ' ' : ''}
-          {task.title}
-        </Text>
-        <Text style={[styles.meta, overdue && { color: colors.danger }]}>
-          {taskMeta(task)}
-          {!done && steps && steps.total > 0 ? ` · ${stepsLabel(steps)}` : ''}
-        </Text>
-        {note && !done && <Text style={styles.note}>{note}</Text>}
-        {!done && (
-          <ProgressBar
-            value={task.urgency}
-            color={urgencyColor(task.urgency)}
-            height={4}
-            width={120}
-          />
-        )}
-      </Pressable>
-      {assignee && <MemberBadge who={assignee} />}
-      {!done && (onShop || onTimer || onPostpone) && (
-        <View style={styles.actions}>
-          {onShop && (
-            <IconButton icon="cart-outline" label="Abrir la lista de la compra" onPress={onShop} />
-          )}
-          {onTimer && (
-            <IconButton
-              icon="stopwatch-outline"
-              label={`Cronometrar ${task.title}`}
-              onPress={onTimer}
-            />
-          )}
-          {onPostpone && (
-            <IconButton
-              icon="calendar-outline"
-              label={`Aplazar ${task.title}`}
-              onPress={onPostpone}
-            />
+          {can.postpone && (
+            <>
+              <Text style={[styles.underText, { color: colors.warningText }]}>Aplazar</Text>
+              <Ionicons name="calendar" size={22} color={colors.warningText} />
+            </>
           )}
         </View>
+      </View>
+      <Animated.View
+        style={[styles.row, { opacity: fade, transform: [{ translateX: shift }] }]}
+        {...pan.panHandlers}
+      >
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked }}
+          accessibilityLabel={done ? `Deshacer: ${task.title}` : `Marcar como hecha: ${task.title}`}
+          onPress={onToggle}
+          disabled={completing}
+          hitSlop={8}
+        >
+          <Animated.View
+            style={[
+              styles.check,
+              checked ? styles.checkOn : styles.checkOff,
+              { transform: [{ scale: pop }] },
+            ]}
+          >
+            {checked && <Ionicons name="checkmark" size={18} color={colors.surface} />}
+          </Animated.View>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Ver ${task.title}`}
+          accessibilityHint="Desliza la fila a la derecha para marcarla y a la izquierda para aplazarla"
+          accessibilityActions={a11yActions}
+          onAccessibilityAction={(e) => {
+            const name = e.nativeEvent.actionName;
+            if (name === 'toggle') onToggle();
+            else if (name === 'postpone') onPostpone?.();
+            else if (name === 'timer') onTimer?.();
+          }}
+          onPress={onOpen}
+          style={styles.body}
+        >
+          <Text style={[styles.title, done && styles.titleDone]} numberOfLines={2}>
+            {!done && task.pinnedDate === task.due && (
+              <Ionicons
+                name="pin"
+                size={14}
+                color={colors.primaryDark}
+                accessibilityLabel="Planificada"
+              />
+            )}
+            {!done && task.pinnedDate === task.due ? ' ' : ''}
+            {task.title}
+          </Text>
+          <Text style={[styles.meta, overdue && { color: colors.danger }]}>
+            {taskMeta(task)}
+            {!done && steps && steps.total > 0 ? ` · ${stepsLabel(steps)}` : ''}
+          </Text>
+          {note && !done && <Text style={styles.note}>{note}</Text>}
+          {!done && (
+            <ProgressBar
+              value={task.urgency}
+              color={urgencyColor(task.urgency)}
+              height={4}
+              width={120}
+            />
+          )}
+        </Pressable>
+        {assignee && <MemberBadge who={assignee} />}
+        {!done && (onShop || extra) && (
+          <View style={styles.actions}>
+            {onShop && (
+              <IconButton
+                icon="cart-outline"
+                label="Abrir la lista de la compra"
+                onPress={onShop}
+              />
+            )}
+            {extra && (
+              <IconButton
+                icon="ellipsis-horizontal"
+                label={`Más opciones de ${task.title}`}
+                onPress={() => setMenu(true)}
+              />
+            )}
+          </View>
+        )}
+      </Animated.View>
+      {menu && (
+        <Modal visible transparent animationType="slide" onRequestClose={() => setMenu(false)}>
+          <Pressable
+            style={styles.backdrop}
+            onPress={() => setMenu(false)}
+            accessibilityLabel="Cerrar"
+          />
+          <View style={styles.sheet}>
+            <Text style={styles.kicker} numberOfLines={1}>
+              {task.title}
+            </Text>
+            {menuItems.map((m) => (
+              <Pressable
+                key={m.label}
+                accessibilityRole="button"
+                accessibilityLabel={m.label}
+                onPress={() => {
+                  setMenu(false);
+                  m.run();
+                }}
+                style={({ pressed }) => [styles.option, pressed && { opacity: 0.7 }]}
+              >
+                <Ionicons name={m.icon} size={22} color={colors.ink} />
+                <Text style={styles.optionText}>{m.label}</Text>
+              </Pressable>
+            ))}
+            <Text style={styles.hint}>
+              Truco: desliza la fila a la derecha para marcarla y a la izquierda para aplazarla.
+            </Text>
+          </View>
+        </Modal>
       )}
-    </Animated.View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: spacing.sm },
+  wrap: { borderRadius: radius.md, overflow: 'hidden' },
+  under: { ...StyleSheet.absoluteFill, flexDirection: 'row' },
+  underSide: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+  },
+  underText: { fontSize: 14, fontWeight: '700' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(28, 35, 33, 0.45)' },
+  sheet: {
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: spacing.xl,
+    paddingBottom: spacing.xxl,
+    gap: spacing.xs,
+  },
+  kicker: {
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    color: colors.primary,
+    marginBottom: spacing.xs,
+  },
+  option: {
+    minHeight: 52,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  optionText: { fontSize: 16, fontWeight: '600', color: colors.ink },
+  hint: { fontSize: 13, color: colors.textSecondary, marginTop: spacing.sm },
   row: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,

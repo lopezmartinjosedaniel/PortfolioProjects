@@ -1,0 +1,82 @@
+import { eq } from 'drizzle-orm';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Alert } from 'react-native';
+
+import { db } from '@/db/client';
+import { useRooms, useTaskSteps, useTaskViews } from '@/db/hooks';
+import { deleteTask, updateTask } from '@/db/repo';
+import { setTaskSteps } from '@/db/steps';
+import { tasks } from '@/db/schema';
+import { chainOptionsFor } from '@/domain/chains';
+import { useToday } from '@/lib/useToday';
+import { Button } from '@/ui/components';
+import { TaskForm } from '@/ui/TaskForm';
+
+/** Formulario de una tarea (0.31: antes era también su ficha; ahora la ficha es `tarea/[id]`). */
+export default function EditarTarea() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const today = useToday();
+  const rooms = useRooms();
+  const { views } = useTaskViews(today);
+  const view = views.find((v) => v.id === id);
+  const steps = useTaskSteps(id);
+  const row = db.select().from(tasks).where(eq(tasks.id, id)).get();
+  if (!row || row.deletedAt || rooms.length === 0) return null;
+
+  const remove = () =>
+    Alert.alert('Eliminar tarea', `¿Eliminar «${row.title}»? Su historial se conserva.`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Eliminar',
+        style: 'destructive',
+        onPress: () => {
+          deleteTask(db, row.id, new Date());
+          router.back();
+        },
+      },
+    ]);
+
+  return (
+    <TaskForm
+      initial={{
+        title: row.title,
+        roomId: row.roomId,
+        frequencyDays: row.frequencyDays,
+        intensity: row.intensity as 1 | 2 | 3,
+        oneOff: row.oneOff === true,
+        date: row.oneOff ? row.pinnedDate : null,
+        afterTaskId: view?.afterTaskId ?? null,
+        afterDays: view?.afterTaskId ? view.afterDays : 1,
+        recurrence: row.recurrence ?? null,
+        steps: steps.map((st) => ({ id: st.id, title: st.title })),
+      }}
+      rooms={rooms}
+      chainOptions={chainOptionsFor(views, row.id)}
+      submitLabel="Guardar cambios"
+      onSubmit={({ date, afterTaskId, afterDays, recurrence, steps: drafts, ...rest }) => {
+        // La fecha solo se toca si cambia (cambiarla quita el aplazamiento).
+        const changed = rest.oneOff && date !== (row.oneOff ? row.pinnedDate : null);
+        // La cadena, igual: solo si cambia la tarea anterior o la espera.
+        const before = view?.afterTaskId ?? null;
+        const chainChanged =
+          afterTaskId !== before || (afterTaskId !== null && afterDays !== view?.afterDays);
+        const after = afterTaskId ? { taskId: afterTaskId, days: afterDays } : null;
+        updateTask(
+          db,
+          row.id,
+          {
+            ...rest,
+            ...(changed ? { date } : {}),
+            ...(chainChanged ? { after } : {}),
+            // Los días concretos, solo si cambian (cambiarlos quita el aplazamiento).
+            ...(recurrence !== (row.recurrence ?? null) ? { recurrence } : {}),
+          },
+          new Date(),
+        );
+        setTaskSteps(db, row.id, drafts, new Date());
+        router.back();
+      }}
+      extra={<Button label="Eliminar tarea" variant="danger" onPress={remove} />}
+    />
+  );
+}

@@ -166,6 +166,7 @@ export default function HoyScreen() {
   const needsProfile = !!me && !profileRow && getProfile(db, me.id) === null;
   const profileTip = useTip('perfil');
   const widgetTip = useTip('widget');
+  const swipeTip = useTip('gestos');
   const [hasWidget, setHasWidget] = useState<boolean | null>(null);
   useEffect(() => {
     let alive = true;
@@ -288,6 +289,8 @@ export default function HoyScreen() {
   };
   const endTour = () => {
     setLocal(db, TOUR_KEY, 'done');
+    // El tutorial ya enseña los gestos.
+    if (firstRowId) swipeTip.dismiss();
     router.setParams({ tour: undefined });
   };
   const askProfile = () => router.push({ pathname: '/perfil', params: { inicial: '1' } });
@@ -400,7 +403,15 @@ export default function HoyScreen() {
           ))}
           <UpdateCards />
           <LostAccessCard />
-          {!touring && needsProfile && profileTip.show ? (
+          {!touring && firstRowId && swipeTip.show ? (
+            <TipCard
+              mascot={mascot}
+              expression="wink"
+              title="Más rápido, deslizando"
+              body="Desliza una tarea a la derecha para marcarla y a la izquierda para aplazarla. El cronómetro está en «⋯»."
+              onDismiss={swipeTip.dismiss}
+            />
+          ) : !touring && needsProfile && profileTip.show ? (
             <TipCard
               mascot={mascot}
               title="¿A qué hora estás en casa?"

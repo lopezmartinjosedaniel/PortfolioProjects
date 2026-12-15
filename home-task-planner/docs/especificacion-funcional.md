@@ -363,6 +363,18 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 - Crear el hogar o unirse lleva directamente a Hoy. Los horarios y las preferencias se ofrecen después: en el último paso del tutorial («Decirte mis horarios») y con una tarjeta en Hoy mientras no se hayan rellenado. Tras guardarlos, siguen las sugerencias como antes y se vuelve a Hoy.
 - Consejos de la primera vez: una tarjeta de Hogarín con una o dos frases que se cierra con «Entendido» y no vuelve a salir en ese móvil. En Gastos (el saldo del mes), Calendario (tocar un día, apuntar días pasados) y Temporizador (la estimación se ajusta; el tiempo sigue al salir). En Hoy, si no hay widget en la pantalla de inicio, «Añadir el widget» lo coloca (con el diálogo de Android); «Ahora no» lo descarta.
 
+**HU14.6** Como miembro, quiero marcar y aplazar tareas con un gesto (0.31.0).
+
+- En Hoy y en una habitación, deslizar una tarea a la derecha la marca como hecha (o la deshace si ya lo estaba); a la izquierda, la aplaza (abre la hoja de aplazar). Cuenta a partir de un tercio de la fila; si se suelta antes, vuelve a su sitio. Detrás asoma «Hecha» o «Aplazar».
+- El cronómetro y aplazar pasan a un menú «⋯» en la fila (con «Ver la tarea»); el carrito de Bring! se queda a la vista en las de compra.
+- Con TalkBack, las mismas acciones están en el menú de acciones de la fila. Un consejo de Hogarín explica los gestos una vez (el tutorial ya los cuenta).
+
+**HU14.7** Como miembro, quiero ver una tarea sin entrar en su formulario (0.31.0).
+
+- Tocar una tarea abre su ficha: título, habitación y frecuencia, cuándo toca y a quién; «Hecha» (o «Deshacer «hecha»»), «Cronometrar» y «Aplazar»; sus pasos; lo que viene después; la planificación y, en las de compra, Bring! y Gastos.
+- «Más» despliega el aviso diario, el tiempo (con «Hecha, con tiempo…»), pedírsela a alguien y compartirla.
+- «Editar» (arriba y al final) abre el formulario, que lleva «Eliminar tarea». Si se elimina, la ficha lo dice y deja volver.
+
 ## 4. Reglas de cálculo
 
 | Regla                | Definición                                                                                                                                                                                             |

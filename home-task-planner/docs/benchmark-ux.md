@@ -249,7 +249,7 @@ M medio, A alto).
    (primera parte de 18).
 2. **0.30** (hecha): **tutorial guiado** (17) con primer uso en una pantalla (11), y consejos de la
    primera vez en Gastos, Calendario, Temporizador y el widget.
-3. **0.31**: 6 y 7 (uso diario: completar y ver tareas).
+3. **0.31** (hecha): 6 y 7 (uso diario: completar y ver tareas).
 4. **0.32**: 8 y 12 (arquitectura: dónde está cada cosa), con Ajustes › Ayuda y el **buzón de
    sugerencias** (19).
 5. **0.33**: 9 y 10 (crear tareas) y el **bot que anima y ayuda** (resto de 18).

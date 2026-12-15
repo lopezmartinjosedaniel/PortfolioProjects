@@ -169,6 +169,11 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `ui/Mascot.tsx`: la mascota en SVG (`react-native-svg`) en un lienzo de 100 × 100 con colores fijos del logo; las expresiones combinan ojos, cejas y boca. Es decorativa (oculta a TalkBack). `useMascotOn` (`db/hooks.ts`) lee el ajuste local `ui.mascot`.
 - `ui/DoneCelebration.tsx` (racha: `achievementsData(...).totals.runs.current + 1`), `ui/SortSheet.tsx` y `EmptyState` con `mascot` y `actions`.
 
+### Gestos y ficha de la tarea (HU14.6–14.7, 0.31.0)
+
+- `domain/swipe.ts`: umbral (un tercio de la fila, 80–140 dp), si un arrastre es horizontal y qué acción toca al soltar. `TaskRow` usa `PanResponder` (sin dependencias nativas nuevas): la fila se mueve con `translateX` sobre un fondo con las dos acciones; el gesto se crea una vez y lee las props más recientes de un objeto que se actualiza en un efecto. `accessibilityActions` en el cuerpo de la fila para TalkBack. El menú «⋯» es un `Modal` que solo se monta al abrirlo.
+- `app/tarea/[id].tsx` es la ficha (sin formulario); `app/tarea/editar.tsx` el formulario con «Eliminar».
+
 ### Tutorial y primer uso (HU14.4–14.5, 0.30.0)
 
 - `domain/tour.ts`: `tourSteps` arma los pasos según haya fila a la vista, esté solo en el hogar o se haya unido; `padRect` y `tabRect` calculan el hueco (la barra de pestañas se sitúa al final de la pantalla de Hoy, 56 dp de alto, 5 pestañas iguales).

@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.31.0",
+    "cambios": [
+      "Más rápido, deslizando: una tarea a la derecha la marca como hecha y a la izquierda la aplaza. El cronómetro está ahora en el menú «⋯» de cada fila.",
+      "Tocar una tarea abre su ficha: cuándo toca, a quién, sus pasos y los botones «Hecha», «Cronometrar» y «Aplazar». Para cambiarla, «Editar»."
+    ]
+  },
+  {
     "version": "0.30.0",
     "cambios": [
       "Hogarín te enseña la app en un minuto: al crear un hogar o unirte a uno, un tutorial guiado resalta cada cosa y te la explica. Puedes repetirlo en Hogar › Tú › «Ver el tutorial».",

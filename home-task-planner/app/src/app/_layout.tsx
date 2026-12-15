@@ -53,8 +53,9 @@ export default function RootLayout() {
           name="tarea/nueva"
           options={{ title: 'Nueva tarea', presentation: 'modal' }}
         />
+        <Stack.Screen name="tarea/[id]" options={{ title: 'Tarea' }} />
         <Stack.Screen
-          name="tarea/[id]"
+          name="tarea/editar"
           options={{ title: 'Editar tarea', presentation: 'modal' }}
         />
         <Stack.Screen

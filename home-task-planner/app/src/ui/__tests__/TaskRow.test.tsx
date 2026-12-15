@@ -64,14 +64,33 @@ describe('TaskRow', () => {
     await fireEvent.press(
       screen.getByRole('checkbox', { name: 'Marcar como hecha: Limpiar el baño' }),
     );
-    await fireEvent.press(screen.getByRole('button', { name: 'Aplazar Limpiar el baño' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Editar Limpiar el baño' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Cronometrar Limpiar el baño' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver Limpiar el baño' }));
+    // Cronómetro y aplazar, en el menú «⋯» (0.31).
+    await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Limpiar el baño' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Aplazar' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Limpiar el baño' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Cronometrar' }));
+    expect(screen.queryByRole('button', { name: 'Cronometrar' })).toBeNull();
 
     expect(onToggle).toHaveBeenCalledTimes(1);
     expect(onPostpone).toHaveBeenCalledTimes(1);
     expect(onOpen).toHaveBeenCalledTimes(1);
     expect(onTimer).toHaveBeenCalledTimes(1);
+  });
+
+  it('con TalkBack, las acciones del gesto están en la fila', async () => {
+    const onToggle = jest.fn();
+    const onPostpone = jest.fn();
+    await render(<TaskRow task={task} onToggle={onToggle} onPostpone={onPostpone} />);
+    const body = screen.getByRole('button', { name: 'Ver Limpiar el baño' });
+    expect(body.props.accessibilityActions.map((a: { label: string }) => a.label)).toEqual([
+      'Marcar como hecha',
+      'Aplazar',
+    ]);
+    await fireEvent(body, 'accessibilityAction', { nativeEvent: { actionName: 'postpone' } });
+    await fireEvent(body, 'accessibilityAction', { nativeEvent: { actionName: 'toggle' } });
+    expect(onPostpone).toHaveBeenCalledTimes(1);
+    expect(onToggle).toHaveBeenCalledTimes(1);
   });
 
   it('una tarea hecha hoy no se puede aplazar ni cronometrar', async () => {
@@ -83,12 +102,11 @@ describe('TaskRow', () => {
         onTimer={jest.fn()}
       />,
     );
-    expect(screen.queryByRole('button', { name: 'Cronometrar Limpiar el baño' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Más opciones de Limpiar el baño' })).toBeNull();
     expect(screen.getByRole('checkbox', { name: 'Deshacer: Limpiar el baño' })).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Aplazar Limpiar el baño' })).toBeNull();
   });
 
-  it('una tarea de compra muestra el carrito además del temporizador y aplazar', async () => {
+  it('una tarea de compra muestra el carrito además del menú', async () => {
     const onShop = jest.fn();
     await render(
       <TaskRow
@@ -101,7 +119,6 @@ describe('TaskRow', () => {
     );
     await fireEvent.press(screen.getByRole('button', { name: 'Abrir la lista de la compra' }));
     expect(onShop).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('button', { name: 'Cronometrar Compra' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Aplazar Compra' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Más opciones de Compra' })).toBeOnTheScreen();
   });
 });

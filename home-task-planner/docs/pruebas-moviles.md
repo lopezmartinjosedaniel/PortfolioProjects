@@ -153,6 +153,10 @@ Cómo usarla:
   - **Debe pasar:** tras «Crear mi hogar» se llega directamente a Hoy con Hogarín saludando por tu nombre. Cada paso resalta lo que explica (la primera tarea, el +, las pestañas Habitaciones, Rutinas y Hogar) sin que el bocadillo lo tape; «N de M» avanza. Tras las sugerencias se vuelve a Hoy y la tarjeta «¿A qué hora estás en casa?» ya no sale. Al cerrar y abrir la app el tutorial no vuelve; Hogar › Tú › «Ver el tutorial» lo repite. Uniéndose con una invitación sale la variante «Te enseño… cómo os organizáis» sin el paso de invitar.
 - [ ] **5.27** En un hogar nuevo pulsa «Ya lo sé» en el segundo paso. Luego abre Gastos, Calendario y el cronómetro de una tarea; en Hoy, pulsa «Añadir el widget».
   - **Debe pasar:** el tutorial se cierra y no vuelve. Cada pantalla enseña una vez su consejo de Hogarín y, tras «Entendido», no vuelve a salir. «Añadir el widget» abre el diálogo de Android para colocarlo; una vez puesto, la tarjeta desaparece. Quien ya tenía la app antes de actualizar no ve el tutorial.
+- [ ] **5.28** En Hoy, desliza una tarea a la derecha hasta el final y suelta; desliza otra a la izquierda; desliza una tercera solo un poco. Luego desplaza la lista arriba y abajo. Usa «⋯» en una fila.
+  - **Debe pasar:** la primera se marca (vibra, ✓ y baja a «Hechas hoy»); deslizarla a la derecha en «Hechas hoy» la deshace. La segunda abre la hoja de aplazar. La tercera vuelve a su sitio sin hacer nada. El desplazamiento vertical no mueve las filas de lado. «⋯» ofrece «Cronometrar», «Aplazar» y «Ver la tarea». Con TalkBack, las acciones de la fila incluyen «Marcar como hecha» y «Aplazar».
+- [ ] **5.29** Toca el nombre de una tarea. Pulsa «Hecha» y luego «Deshacer «hecha»»; abre «Más»; pulsa «Editar», cambia la frecuencia y guarda; vuelve a «Editar» y «Eliminar tarea».
+  - **Debe pasar:** se abre la ficha (no el formulario) con su estado, a quién le toca y los pasos. «Hecha» la marca sin salir (en una compra pide el coste). «Más» muestra aviso, tiempo, pedir y compartir. Al guardar se vuelve a la ficha con la frecuencia nueva. Al eliminar, la ficha dice «Tarea eliminada» con «Volver».
 
 ## 6. Corregir días pasados
 

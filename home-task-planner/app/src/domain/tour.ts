@@ -52,14 +52,14 @@ export function tourSteps(opts: {
         key: 'hecha',
         target: 'row',
         title: 'Hecha, con un toque',
-        body: 'Toca el cuadrado de la izquierda cuando la hagas. Si te equivocas, «Deshacer». Tocando el nombre ves y cambias la tarea.',
+        body: 'Toca el cuadrado o desliza la tarea a la derecha. Si te equivocas, «Deshacer». Tocando el nombre ves la tarea.',
         expression: 'wink',
       },
       {
         key: 'aplazar',
         target: 'row',
         title: '¿Hoy no puedes?',
-        body: 'Con el calendario de la derecha la aplazas a otro día; con el cronómetro mides lo que tardas y la estimación se ajusta.',
+        body: 'Desliza la tarea a la izquierda para aplazarla. En «⋯» tienes el cronómetro: mide lo que tardas y la estimación se ajusta.',
         expression: 'happy',
       },
     );
