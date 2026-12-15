@@ -175,6 +175,8 @@ Cómo usarla:
   - **Debe pasar:** encima de las tareas se ven los dos chips con lo elegido (en verde si no es lo de por defecto). «Todas» muestra todo con a quién le toca; la otra persona, solo lo suyo y lo conjunto. Ya no aparece la sección «De …». Al hacer lo tuyo, «Lo tuyo está hecho» ofrece «Ver todas». Más cortas y más ligeras dan órdenes distintos (planchar: ligera pero larga). Los botones de dos líneas quedan centrados. En un hogar de una persona solo sale el chip de orden.
 - [ ] **5.38** Hogar › Ausencias: elige tu nombre, «Días sueltos» y marca tres días no seguidos, uno en el mes siguiente (usa la flecha); quita uno y añade. Luego «Del… al…»: toca el día 20 y después el 16, y añade como «Todo el hogar». En Calendario › Mes, toca un día futuro y «Apuntar ausencia o vacaciones».
   - **Debe pasar:** los días marcados se rellenan en verde y debajo se resumen («2 ene, 5 ene y 3 feb»). Al añadir salen en la lista como tramos separados y en el calendario llevan una barra gris. En «Del… al…», tras el primer toque el botón dice «Falta el último día»; con el segundo se marcan del 16 al 20. Volver a marcar días ya apuntados dice «Esos días ya están apuntados». Desde el Calendario se abre con ese día ya marcado y en su mes.
+- [ ] **5.39** Hogar › Personas con alguien sin móvil, con la letra del sistema normal y al máximo.
+  - **Debe pasar:** el nombre y sus líneas («puntos de carga», «Sin móvil · la gestiona un admin») ocupan todo el ancho sin partirse palabra a palabra; «Darle la app» y «Sacar» van debajo, a la misma altura y alineados con el texto.
 
 ## 6. Corregir días pasados
 

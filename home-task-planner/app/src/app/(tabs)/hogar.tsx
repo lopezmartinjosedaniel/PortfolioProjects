@@ -74,63 +74,71 @@ export default function HogarScreen() {
         <SectionTitle>Personas</SectionTitle>
         <Card style={{ gap: spacing.md }}>
           {people.map((p) => (
-            <View key={p.id} style={styles.row}>
-              <MemberBadge who={{ name: p.name, color: p.color }} size={32} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.strong}>
-                  {p.name}
-                  {p.id === me.id ? ' (tú)' : ''}
-                </Text>
-                <Text style={styles.help}>
-                  {loadPoints(loads.get(p.id) ?? 0)} puntos de carga en 14 días
-                </Text>
-                {isOffline(p) && p.id !== me.id && (
-                  <Text style={styles.help}>Sin móvil · la gestiona un admin</Text>
-                )}
-                {p.id === owner ? (
-                  <Text style={styles.admin}>Admin · creó el hogar</Text>
-                ) : me.id === owner && !isOffline(p) ? (
-                  <View style={styles.adminRow}>
-                    <Text style={styles.help}>Admin</Text>
-                    <Switch
-                      accessibilityLabel={`Admin: ${p.name}`}
-                      value={chosenAdmins.includes(p.id)}
-                      onValueChange={(v) => setAdmin(db, p.id, v, new Date())}
-                    />
-                  </View>
-                ) : chosenAdmins.includes(p.id) ? (
-                  <Text style={styles.admin}>Admin</Text>
-                ) : null}
+            <View key={p.id} style={styles.person}>
+              <View style={styles.row}>
+                <MemberBadge who={{ name: p.name, color: p.color }} size={32} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.strong}>
+                    {p.name}
+                    {p.id === me.id ? ' (tú)' : ''}
+                  </Text>
+                  <Text style={styles.help}>
+                    {loadPoints(loads.get(p.id) ?? 0)} puntos de carga en 14 días
+                  </Text>
+                  {isOffline(p) && p.id !== me.id && (
+                    <Text style={styles.help}>Sin móvil · la gestiona un admin</Text>
+                  )}
+                  {p.id === owner ? (
+                    <Text style={styles.admin}>Admin · creó el hogar</Text>
+                  ) : me.id === owner && !isOffline(p) ? (
+                    <View style={styles.adminRow}>
+                      <Text style={styles.help}>Admin</Text>
+                      <Switch
+                        accessibilityLabel={`Admin: ${p.name}`}
+                        value={chosenAdmins.includes(p.id)}
+                        onValueChange={(v) => setAdmin(db, p.id, v, new Date())}
+                      />
+                    </View>
+                  ) : chosenAdmins.includes(p.id) ? (
+                    <Text style={styles.admin}>Admin</Text>
+                  ) : null}
+                </View>
               </View>
-              {p.id !== me.id && sync.configured && (
-                <Button
-                  label={isOffline(p) ? 'Darle la app' : 'Nuevo móvil'}
-                  variant="secondary"
-                  onPress={() => router.push({ pathname: '/invitar', params: { member: p.id } })}
-                />
-              )}
               {p.id !== me.id && (
-                <Button
-                  label="Sacar"
-                  variant="secondary"
-                  onPress={() =>
-                    alertSheet(
-                      'Sacar del hogar',
-                      `${p.name} dejará de ver el hogar. Su historial se conserva y sus tareas se reparten.`,
-                      [
-                        { text: 'Cancelar', style: 'cancel' },
-                        {
-                          text: 'Sacar',
-                          style: 'destructive',
-                          onPress: () => {
-                            const now = new Date();
-                            removeMember(db, p.id, toISODate(now), now);
+                <View style={styles.personActions}>
+                  {sync.configured && (
+                    <Button
+                      label={isOffline(p) ? 'Darle la app' : 'Nuevo móvil'}
+                      variant="secondary"
+                      style={{ flex: 1 }}
+                      onPress={() =>
+                        router.push({ pathname: '/invitar', params: { member: p.id } })
+                      }
+                    />
+                  )}
+                  <Button
+                    label="Sacar"
+                    variant="secondary"
+                    style={{ flex: 1 }}
+                    onPress={() =>
+                      alertSheet(
+                        'Sacar del hogar',
+                        `${p.name} dejará de ver el hogar. Su historial se conserva y sus tareas se reparten.`,
+                        [
+                          { text: 'Cancelar', style: 'cancel' },
+                          {
+                            text: 'Sacar',
+                            style: 'destructive',
+                            onPress: () => {
+                              const now = new Date();
+                              removeMember(db, p.id, toISODate(now), now);
+                            },
                           },
-                        },
-                      ],
-                    )
-                  }
-                />
+                        ],
+                      )
+                    }
+                  />
+                </View>
               )}
             </View>
           ))}
@@ -190,6 +198,9 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 13, color: colors.textSecondary },
   title: { fontSize: 30, fontWeight: '700', color: colors.ink, marginTop: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  person: { gap: spacing.sm },
+  // Los botones van debajo del texto, alineados con él (insignia 32 + hueco).
+  personActions: { flexDirection: 'row', gap: spacing.sm, marginLeft: 32 + spacing.md },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   strong: { fontWeight: '700', color: colors.ink },
   admin: { fontSize: 12, fontWeight: '700', color: colors.primary, marginTop: 2 },
