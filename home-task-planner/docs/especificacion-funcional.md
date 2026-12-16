@@ -438,6 +438,18 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 - Ajustes › Ayuda › «Pregúntale a Hogarín»: escribe la duda («¿Por qué me toca a mí?», «no me llegan los avisos») y salen las preguntas que encajan, con una respuesta corta y, si hace falta, un botón a la pantalla. Sin nada escrito, todas.
 - Se busca por palabras clave, sin tildes y sin conexión. Si no encuentra nada, ofrece enviar una sugerencia.
 
+**HU14.12** Como miembro, quiero tener a mano los atajos de Hogarín (0.38.0).
+
+- En Hoy, la cara de Hogarín (con la expresión de su mensaje del día o, si no hay, dormida en vacaciones, celebrando con todo hecho, preocupada con 3 o más vencidas o contenta) sustituye al botón +. TalkBack la anuncia «Hogarín: acciones, menú».
+- Al tocarla, los atajos suben con una animación corta (sin animación con «reducir movimiento»), de abajo arriba: **Nueva tarea**; **Hacer lo urgente** (solo si alguna habitación tiene algo vencido o para hoy; con varias, se elige cuál); **Empezar una rutina** (solo si alguna toca hoy y tiene pendientes; con varias, se elige); **Cronometrar** (elige entre lo pendiente de Hoy; con un temporizador en marcha, «Ver el temporizador»); **Pregúntale a Hogarín** (la ayuda).
+- Se cierra tocando fuera, con atrás o al elegir. Con la mascota oculta vuelve el + con el mismo menú.
+- El tutorial lo explica en el paso «Añadir tareas y atajos».
+
+**HU14.13** Como miembro, quiero ver a Hogarín en el widget (0.38.0).
+
+- El widget «Hoy» la lleva pequeña junto a «Hoy» cuando hay pendientes y grande en el centro con «Todo al día», «De vacaciones» o «Sin hogar». Su cara: dormida en vacaciones; sin pendientes, celebrando si se ha hecho algo hoy y contenta si no; con 3 o más vencidas, preocupada; si ya se ha hecho algo, guiñando; si no, contenta. Sin hogar, pensativa.
+- Con la mascota oculta en Ajustes no sale; cambiar el ajuste redibuja el widget.
+
 ## 4. Reglas de cálculo
 
 | Regla                | Definición                                                                                                                                                                                             |

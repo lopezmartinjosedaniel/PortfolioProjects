@@ -2,6 +2,7 @@ import { isNull } from 'drizzle-orm';
 
 import { onVacation } from '@/domain/absences';
 import type { ISODate } from '@/domain/dates';
+import { MASCOT_KEY, type Expression } from '@/domain/mascot';
 
 import { BRING_SHORTCUT_KEY, isShoppingTask } from '@/domain/shopping';
 
@@ -27,9 +28,11 @@ export type WidgetItem = {
 };
 
 export type WidgetData =
-  | { kind: 'no-home' }
+  | { kind: 'no-home'; mascot: Expression | null }
   | {
       kind: 'ready';
+      /** Cara de Hogarín según cómo va el día (0.38); null si está oculta en Ajustes. */
+      mascot: Expression | null;
       /** Pendientes mías (y conjuntas o sin nadie), las vencidas primero. */
       pending: WidgetItem[];
       /** Hechas hoy: no salen como filas, solo se cuentan cuando no queda nada. */
@@ -37,10 +40,26 @@ export type WidgetData =
       vacation: boolean;
     };
 
+/**
+ * Cómo está Hogarín en el widget (0.38): dormida de vacaciones, celebrando si ya no queda nada
+ * y se hizo algo, preocupada con 3 o más vencidas, guiñando si ya se ha empezado.
+ */
+export function widgetExpression(
+  pending: WidgetItem[],
+  done: number,
+  vacation: boolean,
+): Expression {
+  if (vacation) return 'sleepy';
+  if (pending.length === 0) return done > 0 ? 'celebrate' : 'happy';
+  if (pending.filter((p) => p.status === 'overdue').length >= 3) return 'worried';
+  return done > 0 ? 'wink' : 'happy';
+}
+
 /** Lo que muestra el widget de Hoy: lo mismo que la pantalla Hoy, sin lo de los demás. */
 export function widgetData(db: Db, today: ISODate): WidgetData {
   const me = getMe(db);
-  if (!me) return { kind: 'no-home' };
+  const showMascot = getLocal(db, MASCOT_KEY) !== 'off';
+  if (!me) return { kind: 'no-home', mascot: showMascot ? 'thinking' : null };
   const absences = loadAbsences(db);
   const views = buildTaskViews({
     tasks: tasksQuery(db).all(),
@@ -66,10 +85,13 @@ export function widgetData(db: Db, today: ISODate): WidgetData {
     shopping: bring && isShoppingTask(v.title),
     purchase: isShoppingTask(v.title),
   });
+  const pending = (vacation ? [] : [...mine(lists.overdue), ...mine(lists.today)]).map(item);
+  const done = lists.done.map(item);
   return {
     kind: 'ready',
-    pending: (vacation ? [] : [...mine(lists.overdue), ...mine(lists.today)]).map(item),
-    done: lists.done.map(item),
+    mascot: showMascot ? widgetExpression(pending, done.length, vacation) : null,
+    pending,
+    done,
     vacation,
   };
 }

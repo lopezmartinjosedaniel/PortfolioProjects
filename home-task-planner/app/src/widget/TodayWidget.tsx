@@ -1,6 +1,7 @@
 import { FlexWidget, ListWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
 
 import type { WidgetData, WidgetItem } from '@/db/widgetData';
+import { mascotSvg, type Expression } from '@/domain/mascot';
 import { colors } from '@/ui/theme';
 
 import { calendarIcon, cartIcon, stopwatchIcon } from './icons';
@@ -112,7 +113,20 @@ function Row({ item }: { item: WidgetItem }) {
   );
 }
 
-function Message({ title, body }: { title: string; body: string }) {
+/** Hogarín (0.38): decorativa, el texto de al lado dice lo importante. */
+function MascotWidget({ expression, size }: { expression: Expression; size: number }) {
+  return <SvgWidget svg={mascotSvg(expression)} style={{ width: size, height: size }} />;
+}
+
+function Message({
+  title,
+  body,
+  mascot,
+}: {
+  title: string;
+  body: string;
+  mascot: Expression | null;
+}) {
   return (
     <FlexWidget
       clickAction="OPEN_APP"
@@ -124,6 +138,7 @@ function Message({ title, body }: { title: string; body: string }) {
         flexGap: 2,
       }}
     >
+      {mascot && <MascotWidget expression={mascot} size={52} />}
       <TextWidget
         text={title}
         style={{ fontSize: 16, fontWeight: '700', color: colors.ink, textAlign: 'center' }}
@@ -139,7 +154,8 @@ function Message({ title, body }: { title: string; body: string }) {
 /**
  * Widget de la pantalla de inicio (espec. HU5.1): solo lo vencido y lo pendiente de hoy, con
  * las mismas acciones que una fila de Hoy (hecha, temporizador, Bring! y aplazar). Lo hecho
- * deja de salir; cuando no queda nada, dice cuántas se han hecho hoy.
+ * deja de salir; cuando no queda nada, dice cuántas se han hecho hoy. Desde la 0.38 lleva a
+ * Hogarín con la cara del día (salvo que esté oculta en Ajustes).
  */
 export function TodayWidget({ data }: { data: WidgetData }) {
   const header =
@@ -147,6 +163,7 @@ export function TodayWidget({ data }: { data: WidgetData }) {
       ? `${data.pending.length} ${data.pending.length === 1 ? 'pendiente' : 'pendientes'}`
       : '';
   const doneCount = data.kind === 'ready' ? data.done.length : 0;
+  const message = data.kind === 'no-home' || data.pending.length === 0;
   return (
     <FlexWidget
       accessibilityLabel="Hogarín, tareas de hoy"
@@ -170,17 +187,25 @@ export function TodayWidget({ data }: { data: WidgetData }) {
           paddingBottom: 4,
         }}
       >
+        {/* Con mensaje, Hogarín sale grande en el centro; si no, pequeña junto a «Hoy». */}
+        {data.mascot && !message && <MascotWidget expression={data.mascot} size={26} />}
         <TextWidget
           text="Hoy"
-          style={{ fontSize: 18, fontWeight: '700', color: colors.primaryDark }}
+          style={{
+            fontSize: 18,
+            fontWeight: '700',
+            color: colors.primaryDark,
+            marginLeft: data.mascot && !message ? 6 : 0,
+          }}
         />
         <FlexWidget style={{ flex: 1 }} />
         <TextWidget text={header} style={{ fontSize: 13, color: colors.textSecondary }} />
       </FlexWidget>
       {data.kind === 'no-home' ? (
-        <Message title="Sin hogar" body="Abre Hogarín para prepararlo." />
+        <Message title="Sin hogar" body="Abre Hogarín para prepararlo." mascot={data.mascot} />
       ) : data.pending.length === 0 ? (
         <Message
+          mascot={data.mascot}
           title={data.vacation ? 'De vacaciones' : 'Todo al día'}
           body={
             data.vacation

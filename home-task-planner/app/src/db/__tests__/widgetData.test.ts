@@ -1,3 +1,4 @@
+import { MASCOT_KEY } from '@/domain/mascot';
 import { BRING_SHORTCUT_KEY } from '@/domain/shopping';
 
 import { addAbsence, setLocal } from '../personalRepo';
@@ -26,7 +27,7 @@ function setup() {
 
 describe('datos del widget', () => {
   it('sin hogar lo dice', () => {
-    expect(widgetData(createTestDb(), TODAY)).toEqual({ kind: 'no-home' });
+    expect(widgetData(createTestDb(), TODAY)).toEqual({ kind: 'no-home', mascot: 'thinking' });
   });
 
   it('lista lo pendiente, vencidas primero, y cuenta lo hecho', () => {
@@ -105,6 +106,14 @@ describe('datos del widget', () => {
       today: TODAY,
       now: NOW,
     });
-    expect(widgetData(db, TODAY)).toMatchObject({ kind: 'ready', pending: [], vacation: true });
+    expect(widgetData(db, TODAY)).toMatchObject({
+      kind: 'ready',
+      pending: [],
+      vacation: true,
+      mascot: 'sleepy',
+    });
+    // Oculta en Ajustes: tampoco sale en el widget.
+    setLocal(db, MASCOT_KEY, 'off');
+    expect(widgetData(db, TODAY).mascot).toBeNull();
   });
 });

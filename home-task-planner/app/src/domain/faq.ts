@@ -76,6 +76,12 @@ export const FAQ: Faq[] = [
     action: { label: 'Ver Rutinas', route: '/rutinas' },
   },
   {
+    id: 'atajos',
+    q: '¿Para qué sirve tocarme abajo a la derecha?',
+    a: 'En Hoy estoy donde antes estaba el +. Al tocarme salen mis atajos: «Nueva tarea», «Hacer lo urgente» y «Empezar una rutina» (si hay algo que hacer), «Cronometrar» y esta ayuda. Si me ocultas en Ajustes, vuelve el + con el mismo menú.',
+    keys: ['mas', 'boton', 'atajos', 'menu', 'nueva tarea', 'crear', 'hogarin', 'mascota'],
+  },
+  {
     id: 'urgente',
     q: '¿Cómo pongo al día una habitación?',
     a: 'En Habitaciones, pulsa «Hacer lo urgente» en su tarjeta (o dentro de la habitación). Te llevo por lo vencido y lo de hoy, de lo más urgente a lo menos, con el cronómetro: «Hecha · siguiente» pasa a la próxima y «Saltar» la deja para luego.',

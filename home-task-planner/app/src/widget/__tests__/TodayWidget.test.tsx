@@ -1,7 +1,8 @@
 // No está en el índice del paquete: se importa el módulo (tipos en src/types).
 import { buildWidgetTree } from 'react-native-android-widget/lib/module/api/build-widget-tree';
 
-import type { WidgetItem } from '@/db/widgetData';
+import { widgetExpression, type WidgetItem } from '@/db/widgetData';
+import type { Expression } from '@/domain/mascot';
 
 import { TodayWidget, widgetLink } from '../TodayWidget';
 
@@ -17,9 +18,11 @@ const item = (over: Partial<WidgetItem>): WidgetItem => ({
   ...over,
 });
 
-function tree(pending: WidgetItem[], done: WidgetItem[] = []) {
+function tree(pending: WidgetItem[], done: WidgetItem[] = [], mascot: Expression | null = null) {
   return JSON.stringify(
-    buildWidgetTree(<TodayWidget data={{ kind: 'ready', pending, done, vacation: false }} />),
+    buildWidgetTree(
+      <TodayWidget data={{ kind: 'ready', mascot, pending, done, vacation: false }} />,
+    ),
   );
 }
 
@@ -59,5 +62,22 @@ describe('widget Hoy', () => {
     const t = tree([item({ id: 'c', title: 'Hacer la compra', purchase: true })]);
     expect(t).toContain(widgetLink('cost', 'c'));
     expect(tree([item({})])).not.toContain(widgetLink('cost', 't1'));
+  });
+
+  it('lleva a Hogarín, con la cara del día, salvo que esté oculta (0.38)', () => {
+    const svgs = (t: string) => (t.match(/<svg/g) ?? []).length;
+    // Sin mascota: solo los iconos de la fila (temporizador y aplazar).
+    expect(svgs(tree([item({})]))).toBe(2);
+    expect(svgs(tree([item({})], [], 'happy'))).toBe(3);
+    // Sin pendientes, sale grande en el mensaje y no junto a «Hoy».
+    expect(svgs(tree([], [], 'celebrate'))).toBe(1);
+
+    const over = item({ status: 'overdue', overdueDays: 1 });
+    expect(widgetExpression([item({})], 0, false)).toBe('happy');
+    expect(widgetExpression([item({})], 1, false)).toBe('wink');
+    expect(widgetExpression([over, over, over], 0, false)).toBe('worried');
+    expect(widgetExpression([], 2, false)).toBe('celebrate');
+    expect(widgetExpression([], 0, false)).toBe('happy');
+    expect(widgetExpression([], 0, true)).toBe('sleepy');
   });
 });

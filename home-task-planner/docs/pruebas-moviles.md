@@ -187,6 +187,9 @@ Cómo usarla:
 - [ ] **5.43** Aplaza dos tareas (+1 día y +3 días). En Hoy, abre «Aplazadas»: salen las dos, la de mañana primero, con «Aplazada hasta …». Cambia el chip a otra persona y vuelve. Marca una como hecha desde ahí; abre la otra y pulsa «Quitar aplazamiento».
 - [ ] **5.44** Marca una tarea y ábrela. En «Lo apuntado hoy», «Guardar cambios» está apagado. Marca a otra persona y sube 5 min: sale «Sin guardar: …». Pulsa «Descartar»; vuelve a cambiarlo y «Guardar cambios»: «Hecha hoy por …» y el tiempo cambian y dice «Cambios guardados.». Repite con «Cambiar» en el aviso al marcar otra.
 
+- [ ] **5.45** En Hoy, toca a Hogarín (abajo a la derecha): suben los atajos. Prueba cada uno: «Nueva tarea», «Hacer lo urgente» (con una y con varias habitaciones con vencidas), «Empezar una rutina» (con una que toque hoy), «Cronometrar» (elige una; repite con el temporizador en marcha) y «Pregúntale a Hogarín». Ciérralo tocando fuera y con atrás. Activa «Quitar animaciones» de Android y ábrelo. Oculta la mascota en Ajustes: vuelve el + con el mismo menú. Con TalkBack: «Hogarín: acciones, menú».
+- [ ] **5.46** Con el widget en la pantalla de inicio: con pendientes, Hogarín pequeña junto a «Hoy» (contenta; guiñando tras marcar una; preocupada con 3 vencidas). Marca todo: grande, celebrando, con «Todo al día». Oculta la mascota en Ajustes y vuelve al inicio: el widget sale sin ella.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

@@ -366,8 +366,8 @@ revisar también los chips y las opciones de las hojas, y probarlo con letra gra
    0.35.1, «Más» de la ficha como desplegable; 0.36, ausencias por días en un calendario.
 2. **0.37** (hecha): 25 (quién la hizo) y 21 (duplicados al crear y tarjeta tras sincronizar, con
    fusión).
-3. **0.38**: 23 (Hogarín en el botón flotante con menú y bocadillo), con el tutorial
-   actualizado.
+3. **0.38** (hecha): 23 (Hogarín en el botón flotante con menú; el mensaje del día sigue como
+   tarjeta en la lista), con el tutorial actualizado, y Hogarín en el widget.
 
 ## Qué medir
 

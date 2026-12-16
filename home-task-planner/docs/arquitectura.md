@@ -169,6 +169,13 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `ui/Mascot.tsx`: la mascota en SVG (`react-native-svg`) en un lienzo de 100 × 100 con colores fijos del logo; las expresiones combinan ojos, cejas y boca. Es decorativa (oculta a TalkBack). `useMascotOn` (`db/hooks.ts`) lee el ajuste local `ui.mascot`.
 - `ui/DoneCelebration.tsx` (racha: `achievementsData(...).totals.runs.current + 1`), `ui/SortSheet.tsx` y `EmptyState` con `mascot` y `actions`.
 
+### Hogarín en el botón flotante y en el widget (HU14.12, HU14.13, 0.38.0)
+
+- El dibujo de la mascota es un SVG en texto, `mascotSvg(expression, blink)` en `src/domain/mascot.ts` (con `Expression`, `EXPRESSIONS` y `MASCOT_KEY`). La app lo pinta con `SvgXml` (`ui/Mascot`) y el widget con `SvgWidget`, así que nunca se separan. Las «z» de dormida son trazos, porque el widget no tiene fuentes dentro del SVG.
+- `widgetExpression(pending, done, vacation)` (`src/db/widgetData.ts`) elige la cara del widget; `widgetData` la devuelve en `mascot` (null con `ui.mascot = off`). `WidgetBridge` redibuja también cuando cambia ese ajuste.
+- `fabItems` (`src/domain/fabMenu.ts`) decide qué atajos salen y en qué orden. `MascotFab` (`src/ui/MascotFab.tsx`) va dentro de la vista de Hoy, no en un `Modal`, para quedar alineado con el botón; el fondo y las opciones se pintan encima de la lista. Usa `BackHandler` mientras está abierto, `AccessibilityInfo.isReduceMotionEnabled` para saltarse la animación y `anchorRef` para el paso del tutorial.
+- «Hacer lo urgente» reutiliza el recorrido por habitación (`/habitacion/urgente`) y «Empezar una rutina», `/rutina/recorrer`; con más de una opción, Hoy abre una `OptionSheet` para elegir.
+
 ### Aplazadas y corregir lo hecho (HU4.10, HU6.11, 0.37.1)
 
 - `postponedTasks(views, today)` (`src/db/todaySort.ts`) elige las de `postponedUntil > today` sin hacer hoy, ordenadas por fecha de vuelta; Hoy las pasa por el mismo `filterByPerson` y las pinta en una `CollapsibleSection` (clave `postponed` en `hoy.collapsed`). Quitar el aplazamiento es `setPostponedUntil(db, id, null)`.

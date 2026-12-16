@@ -3,6 +3,7 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo, useSyncExternalStore } from 'react';
 
 import type { ISODate } from '@/domain/dates';
+import { MASCOT_KEY } from '@/domain/mascot';
 
 import { db } from './client';
 import {
@@ -242,7 +243,7 @@ export function useStepProgress() {
 }
 
 /** Ajuste de este móvil para ocultar a Hogarín, la mascota (0.29). */
-export const MASCOT_KEY = 'ui.mascot';
+export { MASCOT_KEY };
 
 /** Si se muestra la mascota (por defecto, sí). */
 export function useMascotOn() {

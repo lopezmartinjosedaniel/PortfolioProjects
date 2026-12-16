@@ -68,8 +68,8 @@ export function tourSteps(opts: {
     {
       key: 'nueva',
       target: 'fab',
-      title: 'Añadir tareas',
-      body: 'Escribe arriba en «Añadir tarea…», por ejemplo «Regar las plantas cada 3 días», o usa + para el formulario completo.',
+      title: 'Añadir tareas y atajos',
+      body: 'Escribe arriba en «Añadir tarea…», por ejemplo «Regar las plantas cada 3 días». Tócame aquí abajo para el formulario completo («Nueva tarea»), hacer lo urgente, una rutina, cronometrar o preguntarme.',
       expression: 'happy',
     },
     {

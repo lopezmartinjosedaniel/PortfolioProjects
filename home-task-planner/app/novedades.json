@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.38.0",
+    "cambios": [
+      "Hogarín ocupa el sitio del botón +: tócala y salen sus atajos con una pequeña animación. «Nueva tarea» (la primera, junto al dedo), «Hacer lo urgente» y «Empezar una rutina» (si hay algo que hacer), «Cronometrar» y «Pregúntale a Hogarín». Se cierra tocando fuera o con atrás.",
+      "Hogarín también sale en el widget, con la cara del día: contenta, guiñando si ya has empezado, preocupada con muchas vencidas, celebrando cuando está todo hecho y dormida en vacaciones.",
+      "Si ocultas a Hogarín en Ajustes, vuelve el + (con el mismo menú) y el widget sale sin ella."
+    ]
+  },
+  {
     "version": "0.37.1",
     "cambios": [
       "Nueva sección «Aplazadas» en Hoy: lo que has aplazado a otro día, con hasta cuándo. Se puede marcar como hecha desde ahí, y en su ficha «Quitar aplazamiento» la devuelve a Hoy.",

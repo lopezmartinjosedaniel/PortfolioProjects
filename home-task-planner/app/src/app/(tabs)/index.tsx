@@ -26,6 +26,7 @@ import {
   useStepProgress,
   useHistory,
   useMascotOn,
+  useActiveTimer,
   useRoutineViews,
   useProfileRow,
 } from '@/db/hooks';
@@ -71,6 +72,9 @@ import { Card, CollapsibleSection, EmptyState, ProgressBar } from '@/ui/componen
 import { DoneCelebration } from '@/ui/DoneCelebration';
 import { ListControls } from '@/ui/ListControls';
 import { OptionSheet } from '@/ui/OptionSheet';
+import { MascotFab } from '@/ui/MascotFab';
+import { fabItems, type FabAction } from '@/domain/fabMenu';
+import { urgentSummary, urgentTasks } from '@/domain/urgentRun';
 import { useCompleting } from '@/ui/useCompleting';
 import { CostSheet, type Cost } from '@/ui/CostSheet';
 import type { Assignee } from '@/ui/MemberBadge';
@@ -207,7 +211,9 @@ export default function HoyScreen() {
   const cost = useCostPrompt();
   const completing = useCompleting();
   const mascot = useMascotOn();
-  const [sheet, setSheet] = useState<'sort' | 'person' | null>(null);
+  const [sheet, setSheet] = useState<'sort' | 'person' | 'urgent' | 'routine' | 'timer' | null>(
+    null,
+  );
   // Tutorial guiado (0.30): llega como ?tour=nuevo|unido al crear o unirse, o ?tour=otra vez
   // desde Hogar. Se marca como visto en este móvil.
   const { tour: tourParam } = useLocalSearchParams<{ tour?: string }>();
@@ -362,7 +368,8 @@ export default function HoyScreen() {
       .catch(() => undefined);
 
   // Hogarín anima (0.33): un mensaje, si no hay ya un consejo en pantalla.
-  const routinesInUse = useRoutineViews(today, views).length > 0;
+  const routineViews = useRoutineViews(today, views);
+  const routinesInUse = routineViews.length > 0;
   const coachHidden = useLocalSetting(COACH_HIDDEN_KEY) === today;
   const anyTip =
     (!!firstRowId && swipeTip.show) ||
@@ -387,6 +394,41 @@ export default function HoyScreen() {
           usesRoutines: routinesInUse,
         })
       : null;
+
+  // Hogarín en el botón flotante (0.38): su cara del momento y los atajos de su menú.
+  const activeTimer = useActiveTimer();
+  const urgentRooms = roomList
+    .map((r) => ({ room: r, tasks: urgentTasks(views, r.id) }))
+    .filter((r) => r.tasks.length > 0);
+  const routinesToday = routineViews.filter(
+    (r) => r.enabled && r.activeToday && r.pending.length > 0,
+  );
+  const timerCandidates = groups.flatMap((g) => g.items).slice(0, 8);
+  const fabExpression = !mascot
+    ? null
+    : (coach?.expression ??
+      (vacation
+        ? 'sleepy'
+        : celebrate
+          ? 'celebrate'
+          : lists.overdue.length >= 3
+            ? 'worried'
+            : 'happy'));
+  const runUrgent = (roomId: string) =>
+    router.push({ pathname: '/habitacion/urgente', params: { id: roomId } });
+  const runRoutine = (id: string) => router.push({ pathname: '/rutina/recorrer', params: { id } });
+  const pickFab = (key: FabAction) => {
+    if (key === 'new') router.push('/tarea/nueva');
+    else if (key === 'ask') router.push('/ayuda');
+    else if (key === 'urgent') {
+      if (urgentRooms.length === 1) runUrgent(urgentRooms[0].room.id);
+      else setSheet('urgent');
+    } else if (key === 'routine') {
+      if (routinesToday.length === 1) runRoutine(routinesToday[0].id);
+      else setSheet('routine');
+    } else if (activeTimer || timerCandidates.length === 0) router.push('/temporizador');
+    else setSheet('timer');
+  };
 
   const open = (t: TaskView) => router.push({ pathname: '/tarea/[id]', params: { id: t.id } });
   const row = (t: TaskView) => {
@@ -673,15 +715,17 @@ export default function HoyScreen() {
           )}
         </ScrollView>
 
-        <Pressable
-          ref={fabRef}
-          accessibilityRole="button"
-          accessibilityLabel="Nueva tarea"
-          onPress={() => router.push('/tarea/nueva')}
-          style={({ pressed }) => [styles.fab, pressed && { opacity: 0.85 }]}
-        >
-          <Ionicons name="add" size={30} color={colors.surface} />
-        </Pressable>
+        <MascotFab
+          anchorRef={fabRef}
+          expression={fabExpression}
+          items={fabItems({
+            urgentRooms: urgentRooms.length,
+            urgentTasks: urgentRooms.reduce((n, r) => n + r.tasks.length, 0),
+            routinesToday: routinesToday.length,
+            timerRunning: activeTimer !== null,
+          })}
+          onPick={pickFab}
+        />
       </View>
 
       {undo && (
@@ -710,6 +754,51 @@ export default function HoyScreen() {
       {quick.snackbar}
       {cost.sheet}
       {who.sheet}
+      <OptionSheet
+        visible={sheet === 'urgent'}
+        title="Hacer lo urgente en"
+        options={urgentRooms.map((r) => ({
+          value: r.room.id,
+          label: r.room.name,
+          hint: urgentSummary(r.tasks),
+        }))}
+        value=""
+        onPick={(id) => {
+          setSheet(null);
+          runUrgent(id);
+        }}
+        onClose={() => setSheet(null)}
+      />
+      <OptionSheet
+        visible={sheet === 'routine'}
+        title="Empezar la rutina"
+        options={routinesToday.map((r) => ({
+          value: r.id,
+          label: r.name,
+          hint: `${r.pending.length} ${r.pending.length === 1 ? 'tarea' : 'tareas'} · ~${r.pendingMinutes} min`,
+        }))}
+        value=""
+        onPick={(id) => {
+          setSheet(null);
+          runRoutine(id);
+        }}
+        onClose={() => setSheet(null)}
+      />
+      <OptionSheet
+        visible={sheet === 'timer'}
+        title="¿Qué vas a cronometrar?"
+        options={timerCandidates.map((t) => ({
+          value: t.id,
+          label: t.title,
+          hint: `${t.roomName} · ~${t.estMinutes} min`,
+        }))}
+        value=""
+        onPick={(id) => {
+          setSheet(null);
+          if (me) beginTimer(id, me.id);
+        }}
+        onClose={() => setSheet(null)}
+      />
       <OptionSheet
         visible={sheet === 'sort'}
         title="Ordenar Hoy"
