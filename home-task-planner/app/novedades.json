@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.42.0",
+    "cambios": [
+      "Más legible: «Ambos», el color rosa de las personas, las casillas sin marcar, la urgencia media, las vacaciones y el punto «pendiente» del widget tienen ahora un tono con contraste suficiente.",
+      "Con TalkBack, cada tarea lee su estado, habitación, pasos y nota (antes solo «Ver …»), las barras dicen su porcentaje y los emojis se leen en palabras.",
+      "Botones más fáciles de tocar: las cabeceras plegables de Hoy, los filtros y las preguntas de Ayuda."
+    ]
+  },
+  {
     "version": "0.41.0",
     "cambios": [
       "Confeti: al marcar una tarea sale un estallido desde el ✓ (o desde donde acabas de deslizar), y al hacer lo último de hoy o acabar una rutina, una lluvia por toda la pantalla.",

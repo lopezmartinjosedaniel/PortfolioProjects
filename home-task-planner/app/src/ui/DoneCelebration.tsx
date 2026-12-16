@@ -49,7 +49,11 @@ export function DoneCelebration({
         Hoy: {count} {count === 1 ? 'tarea' : 'tareas'}
         {minutes > 0 ? `, ${formatDuration(minutes)}` : ''}.
       </Text>
-      {streak >= 2 && <Text style={styles.streak}>🔥 {streak} días seguidos al día</Text>}
+      {streak >= 2 && (
+        <Text style={styles.streak} accessibilityLabel={`${streak} días seguidos al día`}>
+          🔥 {streak} días seguidos al día
+        </Text>
+      )}
       <View style={{ alignSelf: 'stretch' }}>
         <Button label="Ver los logros" variant="secondary" onPress={onAchievements} />
       </View>

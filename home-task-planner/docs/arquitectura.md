@@ -169,6 +169,12 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `ui/Mascot.tsx`: la mascota en SVG (`react-native-svg`) en un lienzo de 100 × 100 con colores fijos del logo; las expresiones combinan ojos, cejas y boca. Es decorativa (oculta a TalkBack). `useMascotOn` (`db/hooks.ts`) lee el ajuste local `ui.mascot`.
 - `ui/DoneCelebration.tsx` (racha: `achievementsData(...).totals.runs.current + 1`), `ui/SortSheet.tsx` y `EmptyState` con `mascot` y `actions`.
 
+### Accesibilidad (HU4.13, 0.42.0)
+
+- `src/ui/__tests__/contrast.test.ts` calcula el contraste WCAG de cada par texto/fondo y de cada marca sobre la tarjeta en `palettes.light` y `palettes.dark`; un color que no llegue rompe las pruebas.
+- Los colores de las personas viven en `src/domain/memberColors.ts`. `memberColor` cambia al pintar los antiguos poco legibles (el rosa `#D946A8`); lo aplican `useMembers` y `MemberBadge`, sin tocar los datos sincronizados.
+- `rowA11yLabel` (`src/ui/TaskRow.tsx`) arma lo que lee TalkBack en cada fila. La auditoría completa está en `docs/auditoria-accesibilidad.md`.
+
 ### Confeti (HU4.12, 0.41.0)
 
 - `confetti(kind, screen, origin, rand)` (`src/domain/confetti.ts`) calcula las piezas de cada celebración (`done`, `allDone`, `routine`, `trophy`): punto de salida, desplazamiento, giro, tamaño, color, retraso y duración. `trajectory` da las curvas para `interpolate` (arco que frena al subir y acelera al caer; recta en la lluvia). Con `seeded` las pruebas son repetibles.

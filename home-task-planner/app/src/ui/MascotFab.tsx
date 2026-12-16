@@ -88,6 +88,7 @@ export function MascotFab({
         <Pressable
           style={styles.backdrop}
           onPress={toggle}
+          accessibilityRole="button"
           accessibilityLabel="Cerrar el menú de Hogarín"
         />
       )}

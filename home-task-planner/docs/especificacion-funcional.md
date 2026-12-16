@@ -176,6 +176,12 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Con cada logro, un estallido dorado bajo el aviso del trofeo.
 - El confeti no tapa ni recoge toques y TalkBack no lo lee. Se apaga en Ajustes › «Confeti al terminar» y no sale con «Quitar animaciones» del móvil.
 
+**HU4.13** Como persona con baja visión o que usa TalkBack, quiero poder leer y manejar la app (0.42.0).
+
+- Todo el texto cumple WCAG AA (4,5:1) y las marcas con información (casillas, estado, urgencia), 3:1, en tema claro y oscuro. Lo comprueba una prueba automática con toda la paleta.
+- Cada fila de tarea lee nombre, estado, habitación, pasos y nota; las barras de progreso dicen su porcentaje; los emojis con significado tienen etiqueta en palabras.
+- Los objetivos táctiles miden al menos 48 dp. Detalle en `docs/auditoria-accesibilidad.md`.
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

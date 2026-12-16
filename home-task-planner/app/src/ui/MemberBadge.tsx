@@ -1,5 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { memberColor } from '@/domain/memberColors';
+
 import { colors } from './theme';
 
 /**
@@ -60,7 +62,12 @@ export function MemberBadge({ who, size = 26 }: { who: Assignee; size?: number }
       accessibilityLabel={who.label ?? `Le toca a ${who.name}`}
       style={[
         styles.circle,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: who.color },
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: memberColor(who.color),
+        },
       ]}
     >
       <Text style={[styles.initial, { fontSize: size * 0.46 }]}>

@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import type { TaskView } from '@/db/views';
 
-import { TaskRow, taskMeta } from '../TaskRow';
+import { rowA11yLabel, TaskRow, taskMeta } from '../TaskRow';
 
 const task: TaskView = {
   id: 't1',
@@ -36,6 +36,18 @@ const task: TaskView = {
 };
 
 describe('TaskRow', () => {
+  it('TalkBack lee el nombre, el estado, los pasos y la nota, sin «~» ni «·»', () => {
+    expect(rowA11yLabel(task, 'Se la has pedido a Luis', { done: 1, total: 3 })).toBe(
+      'Limpiar el baño. Vencida hace 2 días, Baño. 1 de 3 pasos. Se la has pedido a Luis',
+    );
+    expect(
+      rowA11yLabel({ ...task, status: 'upcoming', overdueDays: 0, pinnedDate: task.due }),
+    ).toBe('Limpiar el baño. planificada. Baño, Semanal, unos 45 min');
+    expect(rowA11yLabel({ ...task, doneTodayId: 'c1' }, null, { done: 3, total: 3 })).toBe(
+      'Limpiar el baño. Baño, hecha hoy',
+    );
+  });
+
   it('las de días concretos muestran el patrón en vez de la frecuencia', () => {
     const meta = taskMeta({ ...task, status: 'upcoming', overdueDays: 0, recurrence: 'w:1,4' });
     expect(meta).toContain('Los martes y viernes');
@@ -64,7 +76,7 @@ describe('TaskRow', () => {
     await fireEvent.press(
       screen.getByRole('checkbox', { name: 'Marcar como hecha: Limpiar el baño' }),
     );
-    await fireEvent.press(screen.getByRole('button', { name: 'Ver Limpiar el baño' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Limpiar el baño\./ }));
     // Cronómetro y aplazar, en el menú «⋯» (0.31).
     await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Limpiar el baño' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Aplazar' }));
@@ -82,7 +94,7 @@ describe('TaskRow', () => {
     const onToggle = jest.fn();
     const onPostpone = jest.fn();
     await render(<TaskRow task={task} onToggle={onToggle} onPostpone={onPostpone} />);
-    const body = screen.getByRole('button', { name: 'Ver Limpiar el baño' });
+    const body = screen.getByRole('button', { name: /^Limpiar el baño\./ });
     expect(body.props.accessibilityActions.map((a: { label: string }) => a.label)).toEqual([
       'Marcar como hecha',
       'Aplazar',

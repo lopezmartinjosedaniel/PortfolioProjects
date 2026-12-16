@@ -60,7 +60,12 @@ export function BottomSheet({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar" />
+      <Pressable
+        style={styles.backdrop}
+        onPress={onClose}
+        accessibilityRole="button"
+        accessibilityLabel="Cerrar"
+      />
       <Animated.View
         {...pan.panHandlers}
         onLayout={(e) => setHeight(e.nativeEvent.layout.height)}

@@ -75,7 +75,10 @@ export default function LogrosScreen() {
         <Card key={p.family.id} style={{ gap: spacing.sm }}>
           <View style={styles.row}>
             <Text style={styles.title}>{p.family.title}</Text>
-            <Text style={styles.stars} accessibilityLabel={`${levelsReached(p)} niveles`}>
+            <Text
+              style={styles.stars}
+              accessibilityLabel={`${levelsReached(p)} de ${p.family.levels.length} niveles`}
+            >
               {p.family.levels.map((l) => (p.value >= l ? '★' : '☆')).join('')}
             </Text>
           </View>

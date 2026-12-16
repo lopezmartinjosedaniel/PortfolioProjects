@@ -1,6 +1,7 @@
 import { eq, isNull } from 'drizzle-orm';
 
 import { toISODate } from '@/domain/dates';
+import { MEMBER_COLORS } from '@/domain/memberColors';
 import { newId } from '@/lib/id';
 
 import { isAdmin } from './admin';
@@ -17,8 +18,7 @@ import type { Db } from './types';
  */
 type MemberRow = typeof members.$inferSelect;
 
-/** Colores para las personas (el verde es de quien crea el hogar; el ámbar, de «Ambos»). */
-export const MEMBER_COLORS = ['#3B5BA9', '#C2410C', '#D946A8', '#0E7490', '#7C3AED'];
+export { MEMBER_COLORS };
 
 /** Máximo de personas en el hogar (con y sin móvil). */
 export const MAX_MEMBERS = 6;

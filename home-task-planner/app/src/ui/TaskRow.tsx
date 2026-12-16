@@ -43,6 +43,27 @@ export function afterLabel(days: number, title: string): string {
   return days === 0 ? `el mismo día que «${title}»` : `${waitLabel(days)} de «${title}»`;
 }
 
+/**
+ * Lo que lee TalkBack en la fila (0.42): el nombre, si está planificada, la línea de detalles, los
+ * pasos y la nota; antes solo decía «Ver …». «~» se lee «unos» y «·» hace de pausa.
+ */
+export function rowA11yLabel(task: TaskView, note?: string | null, steps?: StepProgress): string {
+  const done = !!task.doneTodayId;
+  const parts = [
+    task.title,
+    !done && task.pinnedDate === task.due ? 'planificada' : null,
+    taskMeta(task).replace(/~/g, 'unos '),
+    !done && steps && steps.total > 0
+      ? `${steps.done} de ${steps.total} ${steps.total === 1 ? 'paso' : 'pasos'}`
+      : null,
+    note ?? null,
+  ];
+  return parts
+    .filter((x): x is string => !!x)
+    .join('. ')
+    .replace(/ · /g, ', ');
+}
+
 export function taskMeta(task: TaskView): string {
   if (task.doneTodayId) return `${task.roomName} · hecha hoy`;
   if (task.status === 'overdue') {
@@ -195,8 +216,8 @@ export function TaskRow({
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Ver ${task.title}`}
-          accessibilityHint="Desliza la fila a la derecha para marcarla y a la izquierda para aplazarla"
+          accessibilityLabel={rowA11yLabel(task, note, steps)}
+          accessibilityHint="Toca dos veces para abrirla. Más acciones (marcar, aplazar) en el menú de acciones"
           accessibilityActions={a11yActions}
           onAccessibilityAction={(e) => {
             const name = e.nativeEvent.actionName;

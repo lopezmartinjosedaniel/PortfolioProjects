@@ -371,8 +371,9 @@ revisar también los chips y las opciones de las hojas, y probarlo con letra gra
 4. **0.40** (hecha): 14 (búsqueda global de tareas por nombre, habitación y pasos).
 5. **0.41** (hecha, a petición): confeti al marcar tareas, lluvia al acabar lo de hoy o una rutina
    y estallido dorado con los logros, con ajuste para quitarlo.
-6. **0.42**: 16 (auditoría con TalkBack y contraste, también en el tema oscuro). Después, 15
-   (guion de la prueba con 3–5 personas).
+6. **0.42** (hecha): 16 (auditoría de contraste y TalkBack, con prueba automática de la paleta;
+   ver `auditoria-accesibilidad.md`). Falta recorrerla con el móvil (5.53 y 5.54).
+7. Siguiente: 15 (guion de la prueba con 3–5 personas).
 
 ## Qué medir
 

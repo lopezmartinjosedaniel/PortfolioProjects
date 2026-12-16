@@ -54,7 +54,7 @@ export default function Ayuda() {
                 accessibilityRole="button"
                 accessibilityState={{ expanded }}
                 onPress={() => setOpen(expanded ? null : f.id)}
-                style={{ minHeight: 32, justifyContent: 'center' }}
+                style={{ minHeight: 48, justifyContent: 'center' }}
               >
                 <Text style={styles.q}>{f.q}</Text>
               </Pressable>

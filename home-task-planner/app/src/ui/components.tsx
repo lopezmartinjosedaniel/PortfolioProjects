@@ -162,6 +162,7 @@ export function CollapsibleSection({
         accessibilityLabel={`${title}, ${count}`}
         accessibilityHint={collapsed ? 'Mostrar' : 'Ocultar'}
         onPress={onToggle}
+        hitSlop={{ top: 8, bottom: 8 }}
         style={styles.collapsibleHeader}
       >
         <Text style={[styles.section, { color, flex: 1 }]}>
@@ -284,6 +285,12 @@ export function ProgressBar({
   const pct = `${Math.round(Math.min(Math.max(value, 0), 1) * 100)}%` as const;
   return (
     <View
+      accessibilityRole="progressbar"
+      accessibilityValue={{
+        min: 0,
+        max: 100,
+        now: Math.round(Math.min(Math.max(value, 0), 1) * 100),
+      }}
       style={{
         height,
         width,

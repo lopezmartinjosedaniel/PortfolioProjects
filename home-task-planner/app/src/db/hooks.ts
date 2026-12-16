@@ -3,6 +3,7 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo, useSyncExternalStore } from 'react';
 
 import type { ISODate } from '@/domain/dates';
+import { memberColor } from '@/domain/memberColors';
 import { MASCOT_KEY } from '@/domain/mascot';
 
 import { db } from './client';
@@ -71,7 +72,11 @@ export function useMembers() {
         .orderBy(members.createdAt, members.id),
     ),
   );
-  return (data ?? []) as unknown as (typeof members.$inferSelect)[];
+  const rows = (data ?? []) as unknown as (typeof members.$inferSelect)[];
+  // Los colores antiguos poco legibles se pintan con su versión nueva (0.42).
+  return rows.some((m) => memberColor(m.color) !== m.color)
+    ? rows.map((m) => ({ ...m, color: memberColor(m.color) }))
+    : rows;
 }
 
 export function useRooms() {

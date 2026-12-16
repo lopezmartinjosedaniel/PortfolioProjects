@@ -119,7 +119,13 @@ export default function Estadisticas() {
             </Text>
             {unbalanced !== null && (
               <View style={styles.warning} accessibilityRole="alert">
-                <Text style={styles.warningTitle}>⚠ Reparto desequilibrado</Text>
+                <Text
+                  style={styles.warningTitle}
+                  accessibilityRole="header"
+                  accessibilityLabel="Aviso: reparto desequilibrado"
+                >
+                  ⚠ Reparto desequilibrado
+                </Text>
                 <Text style={styles.help}>
                   En los últimos 14 días la carga difiere un {Math.round(unbalanced * 100)} %. La
                   rotación irá dando más tareas a quien lleva menos.

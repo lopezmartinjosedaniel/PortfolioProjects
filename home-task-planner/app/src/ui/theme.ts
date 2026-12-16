@@ -17,7 +17,7 @@ const light = {
   divider: '#E6E9E4',
   track: '#EEF0EC',
   /** Borde de casillas y controles sin marcar. */
-  control: '#9AA49F',
+  control: '#7D8883',
   primary: '#2E7D5B',
   primaryDark: '#1F5A41',
   primarySoft: '#E3F1EA',
@@ -33,21 +33,22 @@ const light = {
   warningSoft: '#FFF4E0',
   ana: '#2E7D5B',
   luis: '#3B5BA9',
-  both: '#E3A33B',
+  // Ámbar oscuro: el blanco encima («Ambos») se lee (0.42).
+  both: '#A15C00',
   /** Tonos de la vista mes (minutos hechos), de menos a más; un solo tono de verde. */
   shades: ['#DCEFE5', '#B5DEC9', '#7FC3A2', '#3F9A70', '#1F5A41'],
   /** Insignias de logros conseguidas (una por familia) y el texto encima. */
   badges: ['#2E7D5B', '#9A6700', '#C2410C', '#3B5BA9', '#7C3AED'],
   onBadge: '#FFFFFF',
   urgencyLow: '#3FA37A',
-  urgencyMid: '#E3A33B',
+  urgencyMid: '#B7791F',
   urgencyHigh: '#C2410C',
   /** Puntos de estado del widget: vencida, pendiente y hecha. */
   statusOverdue: '#D93025',
-  statusPending: '#E8A317',
+  statusPending: '#B87A00',
   statusDone: '#2E9E6A',
   /** Vacaciones y ausencias en el calendario: neutro, no se confunde con las personas. */
-  vacation: '#8E9BAA',
+  vacation: '#7A8796',
   vacationSoft: '#E9EDF1',
 } as const;
 
@@ -79,7 +80,8 @@ const dark: Palette = {
   warningSoft: '#3A2E14',
   ana: '#2E7D5B',
   luis: '#3B5BA9',
-  both: '#E3A33B',
+  // Ámbar oscuro: el blanco encima («Ambos») se lee (0.42).
+  both: '#A15C00',
   // En oscuro, más minutos = más claro.
   shades: ['#1E3A2E', '#24533F', '#2E7D5B', '#4FB386', '#8FD8B4'],
   badges: ['#5BBE8F', '#F3C66B', '#F0703F', '#8FA8E8', '#B794F6'],
