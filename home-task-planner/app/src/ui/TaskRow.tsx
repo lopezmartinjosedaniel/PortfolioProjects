@@ -217,7 +217,7 @@ export function TaskRow({
             {taskMeta(task)}
             {!done && steps && steps.total > 0 ? ` · ${stepsLabel(steps)}` : ''}
           </Text>
-          {note && !done && <Text style={styles.note}>{note}</Text>}
+          {note && <Text style={styles.note}>{note}</Text>}
           {!done && (
             <ProgressBar
               value={task.urgency}

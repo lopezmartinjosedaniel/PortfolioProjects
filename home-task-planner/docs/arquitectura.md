@@ -169,6 +169,11 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `ui/Mascot.tsx`: la mascota en SVG (`react-native-svg`) en un lienzo de 100 × 100 con colores fijos del logo; las expresiones combinan ojos, cejas y boca. Es decorativa (oculta a TalkBack). `useMascotOn` (`db/hooks.ts`) lee el ajuste local `ui.mascot`.
 - `ui/DoneCelebration.tsx` (racha: `achievementsData(...).totals.runs.current + 1`), `ui/SortSheet.tsx` y `EmptyState` con `mascot` y `actions`.
 
+### Círculo de quién la hizo (HU6.11, 0.38.1)
+
+- `rowBadge(task, people)` (`src/ui/MemberBadge.tsx`) decide el círculo de una fila: en las hechas hoy, `doneTodayBy` (una persona con `label` «La hizo …» para TalkBack; varias, `'joint'`); si no, la asignación de siempre. Antes Hoy usaba solo la asignación, así que cambiar quién la hizo no se veía en la lista aunque el registro sí cambiaba.
+- `TaskRow` enseña la nota también en las hechas; Hoy solo la da si la hizo alguien distinto de a quien le tocaba.
+
 ### Hogarín en el botón flotante y en el widget (HU14.12, HU14.13, 0.38.0)
 
 - El dibujo de la mascota es un SVG en texto, `mascotSvg(expression, blink)` en `src/domain/mascot.ts` (con `Expression`, `EXPRESSIONS` y `MASCOT_KEY`). La app lo pinta con `SvgXml` (`ui/Mascot`) y el widget con `SvgWidget`, así que nunca se separan. Las «z» de dormida son trazos, porque el widget no tiene fuentes dentro del SVG.

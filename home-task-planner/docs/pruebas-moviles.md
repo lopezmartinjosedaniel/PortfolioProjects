@@ -190,6 +190,8 @@ Cómo usarla:
 - [ ] **5.45** En Hoy, toca a Hogarín (abajo a la derecha): suben los atajos. Prueba cada uno: «Nueva tarea», «Hacer lo urgente» (con una y con varias habitaciones con vencidas), «Empezar una rutina» (con una que toque hoy), «Cronometrar» (elige una; repite con el temporizador en marcha) y «Pregúntale a Hogarín». Ciérralo tocando fuera y con atrás. Activa «Quitar animaciones» de Android y ábrelo. Oculta la mascota en Ajustes: vuelve el + con el mismo menú. Con TalkBack: «Hogarín: acciones, menú».
 - [ ] **5.46** Con el widget en la pantalla de inicio: con pendientes, Hogarín pequeña junto a «Hoy» (contenta; guiñando tras marcar una; preocupada con 3 vencidas). Marca todo: grande, celebrando, con «Todo al día». Oculta la mascota en Ajustes y vuelve al inicio: el widget sale sin ella.
 
+- [ ] **5.47** En un hogar de dos, marca una tarea que le toca a la otra persona. En «Hechas hoy» su círculo es el tuyo y dice «Hecha por ti». Abre la ficha, en «Lo apuntado hoy» marca a la otra persona y «Guardar cambios»; vuelve: círculo de la otra persona y sin nota. Marca a las dos: «Ambos».
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

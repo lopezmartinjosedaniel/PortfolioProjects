@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.38.1",
+    "cambios": [
+      "En «Hechas hoy», el círculo de cada tarea es ahora quien la hizo (antes seguía saliendo a quien le tocaba). Si la hicisteis juntos, «Ambos». Al cambiar «¿Quién la hizo?» en la ficha, se ve al momento.",
+      "Si la hizo otra persona distinta de a quien le tocaba, la fila lo dice: «Hecha por …»."
+    ]
+  },
+  {
     "version": "0.38.0",
     "cambios": [
       "Hogarín ocupa el sitio del botón +: tócala y salen sus atajos con una pequeña animación. «Nueva tarea» (la primera, junto al dedo), «Hacer lo urgente» y «Empezar una rutina» (si hay algo que hacer), «Cronometrar» y «Pregúntale a Hogarín». Se cierra tocando fuera o con atrás.",

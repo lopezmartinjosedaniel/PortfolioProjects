@@ -77,7 +77,7 @@ import { fabItems, type FabAction } from '@/domain/fabMenu';
 import { urgentSummary, urgentTasks } from '@/domain/urgentRun';
 import { useCompleting } from '@/ui/useCompleting';
 import { CostSheet, type Cost } from '@/ui/CostSheet';
-import type { Assignee } from '@/ui/MemberBadge';
+import { rowBadge, type Assignee } from '@/ui/MemberBadge';
 import { PostponeSheet } from '@/ui/PostponeSheet';
 import { Snackbar } from '@/ui/Snackbar';
 import { TaskRow } from '@/ui/TaskRow';
@@ -157,13 +157,8 @@ export default function HoyScreen() {
   // Aplazadas (0.37.1): fuera de Hoy hasta su día, pero a la vista en su propia sección.
   const postponed = filterByPerson(postponedTasks(views, today), person, meId);
   const mineView = person === 'me' || !shared;
-  const assigneeOf = (t: TaskView): Assignee | null => {
-    if (!shared) return null;
-    if (t.mode === 'joint') return 'joint';
-    if (t.openToAll) return 'household';
-    const p = people.find((m) => m.id === t.assignedMemberId);
-    return p ? { name: p.name, color: p.color } : null;
-  };
+  // En las hechas, el círculo es quien la hizo, no a quien le tocaba (0.38.0).
+  const assigneeOf = (t: TaskView): Assignee | null => rowBadge(t, people);
   const sort = parseTodaySort(useLocalSetting(TODAY_SORT_KEY));
   const collapsedSetting = useLocalSetting(TODAY_COLLAPSED_KEY);
   const collapsed = parseCollapsed(collapsedSetting);
@@ -181,7 +176,10 @@ export default function HoyScreen() {
   const noteOf = (t: TaskView): string | null => {
     // Hechas hoy (0.37): quién la hizo, que puede no ser a quien le tocaba.
     if (t.doneTodayId) {
-      return shared && t.doneTodayBy.length > 0
+      // Solo si no la hizo a quien le tocaba: si no, el círculo ya lo dice.
+      const usual = t.mode !== 'joint' && !t.openToAll && t.assignedMemberId;
+      const differs = !(t.doneTodayBy.length === 1 && t.doneTodayBy[0] === usual);
+      return shared && t.doneTodayBy.length > 0 && differs
         ? `Hecha por ${doneByLabel(t.doneTodayBy, people, me?.id ?? null)}`
         : null;
     }
