@@ -8,7 +8,6 @@ import {
   StyleSheet,
   Text,
   View,
-  type HostInstance,
   type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -61,7 +60,7 @@ import { splitByAssignee, todayLists, type TaskView } from '@/db/views';
 import { formatLongDate, formatRelativeDay, toISODate, type ISODate } from '@/domain/dates';
 import { formatEuros, monthOf } from '@/domain/expenses';
 import { coachMessage, COACH_HIDDEN_KEY } from '@/domain/coach';
-import { tabRect, tourSteps, TOUR_KEY, type Rect, type TourTarget } from '@/domain/tour';
+import { tourSteps, TOUR_KEY } from '@/domain/tour';
 import { achievementsData } from '@/db/achievementsData';
 import { hapticUndo } from '@/lib/haptics';
 import { beginTimer } from '@/lib/timerActions';
@@ -95,7 +94,7 @@ import { doneByLabel } from '@/domain/whoDid';
 import { useWhoDid } from '@/ui/useWhoDid';
 import { QuickAdd } from '@/ui/QuickAdd';
 import { useQuickAdd } from '@/ui/useQuickAdd';
-import { Tour } from '@/ui/Tour';
+import { startTour, updateTour, useTourAnchor, useTourRun } from '@/ui/tourTargets';
 import { useTip } from '@/ui/useTip';
 import { WIDGET_NAME } from '@/widget/TodayWidget';
 import { useCostPrompt } from '@/ui/useCostPrompt';
@@ -104,15 +103,6 @@ import { LostAccessCard } from '@/ui/LostAccessCard';
 import { colors, spacing } from '@/ui/theme';
 
 type Undo = { message: string; run: () => void; change?: () => void };
-
-/** Dónde está una vista en la pantalla (para el tutorial). */
-const measureView = (v: HostInstance | null) =>
-  new Promise<Rect | null>((resolve) => {
-    if (!v) return resolve(null);
-    v.measureInWindow((x, y, width, height) =>
-      resolve(width > 0 && height > 0 ? { x, y, width, height } : null),
-    );
-  });
 
 export default function HoyScreen() {
   const today = useToday();
@@ -217,10 +207,12 @@ export default function HoyScreen() {
   const { tour: tourParam } = useLocalSearchParams<{ tour?: string }>();
   const tourSeen = useLocalSetting(TOUR_KEY) === 'done';
   const touring = !!tourParam && !!me && !(tourSeen && tourParam !== 'otra');
-  const rootRef = useRef<HostInstance>(null);
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const rowRef = useRef<HostInstance>(null);
-  const fabRef = useRef<HostInstance>(null);
+  // Lo que el tutorial resalta en Hoy (0.43); la lista se sube para que se vea.
+  const toTop = () => scrollRef.current?.scrollTo({ y: 0, animated: false });
+  const rowAnchor = useTourAnchor('hoy.row', toTop);
+  const addAnchor = useTourAnchor('hoy.add', toTop);
+  const fabAnchor = useTourAnchor('hoy.fab');
   // Horarios: se ofrecen aquí en vez de en la bienvenida (0.30).
   const profileRow = useProfileRow(me?.id ?? null);
   const needsProfile = !!me && !profileRow && getProfile(db, me.id) === null;
@@ -335,31 +327,48 @@ export default function HoyScreen() {
 
   // La primera fila visible es la que enseña el tutorial.
   const firstRowId = groups.find((g) => !collapsed.has(g.key) && g.items.length > 0)?.items[0]?.id;
+  const firstRow = groups.flatMap((g) => g.items).find((t) => t.id === firstRowId);
   const steps = tourSteps({
     name: me?.name ?? '',
-    hasRow: !!firstRowId,
+    rowTitle: firstRow?.title ?? null,
     alone: people.length <= 1,
     joined: tourParam === 'unido',
   });
-  const measure = async (target: Exclude<TourTarget, null>): Promise<Rect | null> => {
-    if (target === 'row') {
-      scrollRef.current?.scrollTo({ y: 0, animated: false });
-      return measureView(rowRef.current);
-    }
-    if (target === 'fab') return measureView(fabRef.current);
-    const root = await measureView(rootRef.current);
-    if (!root) return null;
-    const tab =
-      target === 'tab:rutinas' ? 'rutinas' : target === 'tab:hogar' ? 'hogar' : 'habitaciones';
-    return tabRect(tab, root.y + root.height, root.width);
-  };
-  const endTour = () => {
-    setLocal(db, TOUR_KEY, 'done');
-    // El tutorial ya enseña los gestos.
-    if (firstRowId) swipeTip.dismiss();
-    router.setParams({ tour: undefined });
-  };
   const askProfile = () => router.push({ pathname: '/perfil', params: { inicial: '1' } });
+
+  // El tutorial va por varias pantallas (0.43): Hoy lo arranca y `TourHost` lo enseña.
+  const tourRun = useTourRun();
+  const tourStarted = useRef(false);
+  const [tourLatest] = useState(() => ({ steps, needsProfile, firstRowId, swipeTip }));
+  useEffect(() => {
+    Object.assign(tourLatest, { steps, needsProfile, firstRowId, swipeTip });
+  });
+  useEffect(() => {
+    if (!tourParam) {
+      tourStarted.current = false;
+      return;
+    }
+    if (!touring || tourStarted.current) return;
+    tourStarted.current = true;
+    const { steps: first, needsProfile: ask } = tourLatest;
+    startTour({
+      steps: first,
+      finalAction: ask ? { label: 'Decirte mis horarios', onPress: askProfile } : undefined,
+      onFinish: () => {
+        setLocal(db, TOUR_KEY, 'done');
+        // El tutorial ya enseña los gestos.
+        if (tourLatest.firstRowId) tourLatest.swipeTip.dismiss();
+        // Tras volver a Hoy, se quita el parámetro para que no vuelva a empezar.
+        setTimeout(() => router.setParams({ tour: undefined }), 50);
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [touring, tourParam]);
+  const stepsKey = steps.map((st) => `${st.key}:${st.title}`).join('|');
+  useEffect(() => {
+    if (tourRun) updateTour(tourLatest.steps);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stepsKey, !!tourRun]);
   const pinWidget = () =>
     requestPinWidget({ widgetName: WIDGET_NAME })
       .then((ok) => ok && widgetTip.dismiss())
@@ -446,7 +455,7 @@ export default function HoyScreen() {
       />
     );
     return t.id === firstRowId ? (
-      <View key={t.id} ref={rowRef} collapsable={false}>
+      <View key={t.id} ref={rowAnchor} collapsable={false}>
         {item}
       </View>
     ) : (
@@ -456,7 +465,7 @@ export default function HoyScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <View ref={rootRef} collapsable={false} style={{ flex: 1 }}>
+      <View style={{ flex: 1 }}>
         <ScrollView ref={scrollRef} contentContainerStyle={styles.content}>
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
@@ -592,14 +601,16 @@ export default function HoyScreen() {
           )}
 
           {roomList.length > 0 && (
-            <QuickAdd
-              rooms={roomList}
-              defaultRoomId={roomList[0].id}
-              today={today}
-              onAdd={quick.add}
-              onMore={quick.more}
-              duplicateOf={(title, roomId) => duplicateLookup(views)(title, [roomId])}
-            />
+            <View ref={addAnchor} collapsable={false}>
+              <QuickAdd
+                rooms={roomList}
+                defaultRoomId={roomList[0].id}
+                today={today}
+                onAdd={quick.add}
+                onMore={quick.more}
+                duplicateOf={(title, roomId) => duplicateLookup(views)(title, [roomId])}
+              />
+            </View>
           )}
 
           {(vacation || meAway) && (
@@ -723,7 +734,7 @@ export default function HoyScreen() {
         </ScrollView>
 
         <MascotFab
-          anchorRef={fabRef}
+          anchorRef={fabAnchor}
           expression={fabExpression}
           items={fabItems({
             urgentRooms: urgentRooms.length,
@@ -851,16 +862,6 @@ export default function HoyScreen() {
         today={today}
         onPick={postpone}
         onClose={() => setPostponing(null)}
-      />
-      <Tour
-        visible={touring}
-        steps={steps}
-        mascot={mascot}
-        measure={measure}
-        onFinish={endTour}
-        finalAction={
-          needsProfile ? { label: 'Decirte mis horarios', onPress: askProfile } : undefined
-        }
       />
     </SafeAreaView>
   );

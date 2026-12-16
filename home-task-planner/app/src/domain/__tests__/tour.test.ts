@@ -1,26 +1,36 @@
-import { padRect, tabRect, tourSteps } from '../tour';
+import { padRect, tourSteps } from '../tour';
 
 describe('tutorial del primer acceso', () => {
-  it('con tareas y sin nadie más enseña todo', () => {
-    const keys = tourSteps({ name: 'Ana', hasRow: true, alone: true, joined: false }).map(
-      (s) => s.key,
-    );
-    expect(keys).toEqual([
-      'hola',
-      'tarea',
-      'hecha',
-      'aplazar',
-      'nueva',
-      'habitaciones',
-      'rutinas',
-      'invitar',
-      'listo',
+  it('cada paso es un caso de uso en su pantalla, con algo que resaltar allí', () => {
+    const steps = tourSteps({
+      name: 'Ana',
+      rowTitle: 'Fregar los platos',
+      alone: true,
+      joined: false,
+    });
+    expect(steps.map((s) => [s.key, s.route, s.target])).toEqual([
+      ['hola', '/', null],
+      ['hecha', '/', 'hoy.row'],
+      ['aplazar', '/', 'hoy.row'],
+      ['nueva', '/', 'hoy.add'],
+      ['atajos', '/', 'hoy.fab'],
+      ['urgente', '/habitaciones', 'habitaciones.room'],
+      ['calendario', '/calendario', 'calendario.week'],
+      ['rutina', '/rutinas', 'rutinas.new'],
+      ['invitar', '/hogar', 'hogar.people'],
+      ['listo', '/', null],
     ]);
+    // Habla de la tarea que tiene delante.
+    expect(steps[1].title).toBe('¿Ya has hecho «Fregar los platos»?');
+    expect(steps[2].title).toBe('¿Hoy no te da tiempo a «Fregar los platos»?');
   });
 
-  it('se salta lo que no aplica', () => {
-    const steps = tourSteps({ name: 'Luis', hasRow: false, alone: false, joined: true });
-    expect(steps.map((s) => s.key)).toEqual(['hola', 'nueva', 'habitaciones', 'rutinas', 'listo']);
+  it('sin tareas se salta la fila; en un hogar compartido enseña el reparto', () => {
+    const steps = tourSteps({ name: 'Luis', rowTitle: null, alone: false, joined: true });
+    const keys = steps.map((s) => s.key);
+    expect(keys).not.toContain('hecha');
+    expect(keys).not.toContain('invitar');
+    expect(keys).toContain('reparto');
     expect(steps[0].title).toBe('¡Hola, Luis! Soy Hogarín');
     expect(steps[0].body).not.toContain('preparado tus habitaciones');
   });
@@ -33,6 +43,5 @@ describe('tutorial del primer acceso', () => {
       width: 400,
       height: 72,
     });
-    expect(tabRect('habitaciones', 740, 400)).toEqual({ x: 240, y: 740, width: 80, height: 56 });
   });
 });

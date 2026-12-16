@@ -1,32 +1,44 @@
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { padRect, type Rect, type TourStep, type TourTarget } from '@/domain/tour';
+import { padRect, type Rect, type TourStep } from '@/domain/tour';
 
 import { Button } from './components';
 import { Mascot } from './Mascot';
 import { colors, radius, spacing } from './theme';
 
 const DIM = 'rgba(0,0,0,0.6)';
+/** Alto que necesita el bocadillo, más o menos. */
+const BUBBLE_MIN = 260;
+
+export function bubblePlace(rect: Rect, height: number): { top: number } | { bottom: number } {
+  const above = rect.y;
+  const below = height - rect.y - rect.height;
+  if (Math.max(above, below) < BUBBLE_MIN) return { bottom: spacing.xl };
+  return below >= above
+    ? { top: rect.y + rect.height + spacing.md }
+    : { bottom: height - rect.y + spacing.md };
+}
 const PAD = 6;
 
 /**
  * Tutorial guiado del primer acceso (espec. HU14.4): oscurece la pantalla salvo lo que
- * explica cada paso, y Hogarín lo cuenta en un bocadillo. Quien lo usa mide lo que se
- * resalta (`measure`), porque solo esa pantalla sabe dónde está cada cosa.
+ * explica cada paso, y Hogarín lo cuenta en un bocadillo. `prepare` abre la pantalla del paso
+ * y mide lo que se resalta (0.43); mientras, el bocadillo espera.
  */
 export function Tour({
   visible,
   steps,
   mascot,
-  measure,
+  prepare,
   onFinish,
   finalAction,
 }: {
   visible: boolean;
   steps: TourStep[];
   mascot: boolean;
-  measure: (target: Exclude<TourTarget, null>) => Promise<Rect | null>;
+  /** Abre la pantalla del paso y mide lo que resalta (null: nada). */
+  prepare: (step: TourStep) => Promise<Rect | null>;
   /** `skipped`: lo ha cerrado antes del final. */
   onFinish: (how: 'done' | 'skipped') => void;
   /** Botón extra en el último paso (p. ej. «Dinos tus horarios»). */
@@ -44,23 +56,23 @@ export function Tour({
   const last = index === steps.length - 1;
 
   useEffect(() => {
-    if (!visible || !step?.target) return;
+    if (!visible || !step) return;
     let alive = true;
-    const target = step.target;
     const stepKey = step.key;
-    measure(target)
+    prepare(step)
       .then((rect) => alive && setHole({ key: stepKey, rect }))
       .catch(() => alive && setHole({ key: stepKey, rect: null }));
     return () => {
       alive = false;
     };
-    // `measure` cambia en cada render de la pantalla; basta con medir al cambiar de paso.
+    // `prepare` cambia en cada render; basta con preparar al cambiar de paso.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, step?.key, step?.target]);
+  }, [visible, step?.key]);
 
   if (!step) return null;
-  const rect =
-    step.target && hole?.key === step.key && hole.rect ? padRect(hole.rect, PAD, screen) : null;
+  // Hasta que la pantalla del paso está lista no se enseña el bocadillo (no salta de sitio).
+  const ready = hole?.key === step.key;
+  const rect = step.target && ready && hole.rect ? padRect(hole.rect, PAD, screen) : null;
   const next = () => {
     if (last) onFinish('done');
     else setKey(steps[index + 1].key);
@@ -115,13 +127,9 @@ export function Tour({
     </View>
   );
 
-  // Bocadillo al otro lado de lo resaltado, para no taparlo.
-  const below = rect ? rect.y + rect.height / 2 < screen.height / 2 : false;
-  const place = rect
-    ? below
-      ? { top: rect.y + rect.height + spacing.md }
-      : { bottom: screen.height - rect.y + spacing.md }
-    : null;
+  // Bocadillo en el lado con más sitio, para no taparlo. Si lo resaltado ocupa casi toda la
+  // pantalla, va abajo, encima (mejor tapar un poco que quedarse fuera).
+  const place = rect ? bubblePlace(rect, screen.height) : null;
 
   return (
     <Modal
@@ -132,7 +140,9 @@ export function Tour({
       animationType="fade"
       onRequestClose={() => onFinish('skipped')}
     >
-      {rect ? (
+      {!ready ? (
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: DIM }]} testID="tour-wait" />
+      ) : rect ? (
         <>
           <View style={[styles.dim, { left: 0, right: 0, top: 0, height: rect.y }]} />
           <View style={[styles.dim, { left: 0, right: 0, top: rect.y + rect.height, bottom: 0 }]} />

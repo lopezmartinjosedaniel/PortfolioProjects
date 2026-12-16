@@ -15,6 +15,7 @@ import { AchievementBadges } from '@/ui/AchievementBadges';
 import { Button, Card, IconButton, SectionTitle } from '@/ui/components';
 import { alertSheet } from '@/ui/confirm';
 import { MemberBadge } from '@/ui/MemberBadge';
+import { useTourAnchor } from '@/ui/tourTargets';
 import { colors, spacing } from '@/ui/theme';
 
 /**
@@ -22,6 +23,7 @@ import { colors, spacing } from '@/ui/theme';
  * Los ajustes de este móvil están en Ajustes (el engranaje).
  */
 export default function HogarScreen() {
+  const peopleAnchor = useTourAnchor('hogar.people');
   const { household } = useHousehold();
   const me = useMe();
   const people = useMembers();
@@ -72,118 +74,120 @@ export default function HogarScreen() {
         </Card>
 
         <SectionTitle>Personas</SectionTitle>
-        <Card style={{ gap: spacing.md }}>
-          {people.map((p) => (
-            <View key={p.id} style={styles.person}>
-              <View style={styles.row}>
-                <MemberBadge who={{ name: p.name, color: p.color }} size={32} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.strong}>
-                    {p.name}
-                    {p.id === me.id ? ' (tú)' : ''}
-                  </Text>
-                  <Text style={styles.help}>
-                    {loadPoints(loads.get(p.id) ?? 0)} puntos de carga en 14 días
-                  </Text>
-                  {isOffline(p) && p.id !== me.id && (
-                    <Text style={styles.help}>Sin móvil · la gestiona un admin</Text>
-                  )}
-                  {p.id === owner ? (
-                    <Text style={styles.admin}>Admin · creó el hogar</Text>
-                  ) : me.id === owner && !isOffline(p) ? (
-                    <View style={styles.adminRow}>
-                      <Text style={styles.help}>Admin</Text>
-                      <Switch
-                        accessibilityLabel={`Admin: ${p.name}`}
-                        value={chosenAdmins.includes(p.id)}
-                        onValueChange={(v) => setAdmin(db, p.id, v, new Date())}
-                      />
-                    </View>
-                  ) : chosenAdmins.includes(p.id) ? (
-                    <Text style={styles.admin}>Admin</Text>
-                  ) : null}
+        <View ref={peopleAnchor} collapsable={false}>
+          <Card style={{ gap: spacing.md }}>
+            {people.map((p) => (
+              <View key={p.id} style={styles.person}>
+                <View style={styles.row}>
+                  <MemberBadge who={{ name: p.name, color: p.color }} size={32} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.strong}>
+                      {p.name}
+                      {p.id === me.id ? ' (tú)' : ''}
+                    </Text>
+                    <Text style={styles.help}>
+                      {loadPoints(loads.get(p.id) ?? 0)} puntos de carga en 14 días
+                    </Text>
+                    {isOffline(p) && p.id !== me.id && (
+                      <Text style={styles.help}>Sin móvil · la gestiona un admin</Text>
+                    )}
+                    {p.id === owner ? (
+                      <Text style={styles.admin}>Admin · creó el hogar</Text>
+                    ) : me.id === owner && !isOffline(p) ? (
+                      <View style={styles.adminRow}>
+                        <Text style={styles.help}>Admin</Text>
+                        <Switch
+                          accessibilityLabel={`Admin: ${p.name}`}
+                          value={chosenAdmins.includes(p.id)}
+                          onValueChange={(v) => setAdmin(db, p.id, v, new Date())}
+                        />
+                      </View>
+                    ) : chosenAdmins.includes(p.id) ? (
+                      <Text style={styles.admin}>Admin</Text>
+                    ) : null}
+                  </View>
                 </View>
-              </View>
-              {p.id !== me.id && (
-                <View style={styles.personActions}>
-                  {sync.configured && (
+                {p.id !== me.id && (
+                  <View style={styles.personActions}>
+                    {sync.configured && (
+                      <Button
+                        label={isOffline(p) ? 'Darle la app' : 'Nuevo móvil'}
+                        variant="secondary"
+                        style={{ flex: 1 }}
+                        onPress={() =>
+                          router.push({ pathname: '/invitar', params: { member: p.id } })
+                        }
+                      />
+                    )}
                     <Button
-                      label={isOffline(p) ? 'Darle la app' : 'Nuevo móvil'}
+                      label="Sacar"
                       variant="secondary"
                       style={{ flex: 1 }}
                       onPress={() =>
-                        router.push({ pathname: '/invitar', params: { member: p.id } })
+                        alertSheet(
+                          'Sacar del hogar',
+                          `${p.name} dejará de ver el hogar. Su historial se conserva y sus tareas se reparten.`,
+                          [
+                            { text: 'Cancelar', style: 'cancel' },
+                            {
+                              text: 'Sacar',
+                              style: 'destructive',
+                              onPress: () => {
+                                const now = new Date();
+                                removeMember(db, p.id, toISODate(now), now);
+                              },
+                            },
+                          ],
+                        )
                       }
                     />
-                  )}
-                  <Button
-                    label="Sacar"
-                    variant="secondary"
-                    style={{ flex: 1 }}
-                    onPress={() =>
-                      alertSheet(
-                        'Sacar del hogar',
-                        `${p.name} dejará de ver el hogar. Su historial se conserva y sus tareas se reparten.`,
-                        [
-                          { text: 'Cancelar', style: 'cancel' },
-                          {
-                            text: 'Sacar',
-                            style: 'destructive',
-                            onPress: () => {
-                              const now = new Date();
-                              removeMember(db, p.id, toISODate(now), now);
-                            },
-                          },
-                        ],
-                      )
-                    }
-                  />
-                </View>
-              )}
+                  </View>
+                )}
+              </View>
+            ))}
+            {isAdmin(db) && people.length < MAX_MEMBERS && (
+              <Button
+                label="Añadir persona sin móvil"
+                variant="secondary"
+                onPress={() => router.push('/persona-sin-movil')}
+              />
+            )}
+            {people.length > 1 && (
+              <Button label="Reparto de la semana" onPress={() => router.push('/reparto')} />
+            )}
+            <Button
+              label="Gastos del hogar"
+              variant="secondary"
+              onPress={() => router.push('/gastos')}
+            />
+            <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+              <Button
+                label="Resumen semanal"
+                variant="secondary"
+                style={{ flex: 1 }}
+                onPress={() => router.push('/resumen')}
+              />
+              <Button
+                label="Resumen del mes"
+                variant="secondary"
+                style={{ flex: 1 }}
+                onPress={() => router.push('/resumen-mes')}
+              />
             </View>
-          ))}
-          {isAdmin(db) && people.length < MAX_MEMBERS && (
             <Button
-              label="Añadir persona sin móvil"
+              label="Estadísticas"
               variant="secondary"
-              onPress={() => router.push('/persona-sin-movil')}
+              onPress={() => router.push('/estadisticas')}
             />
-          )}
-          {people.length > 1 && (
-            <Button label="Reparto de la semana" onPress={() => router.push('/reparto')} />
-          )}
-          <Button
-            label="Gastos del hogar"
-            variant="secondary"
-            onPress={() => router.push('/gastos')}
-          />
-          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-            <Button
-              label="Resumen semanal"
-              variant="secondary"
-              style={{ flex: 1 }}
-              onPress={() => router.push('/resumen')}
-            />
-            <Button
-              label="Resumen del mes"
-              variant="secondary"
-              style={{ flex: 1 }}
-              onPress={() => router.push('/resumen-mes')}
-            />
-          </View>
-          <Button
-            label="Estadísticas"
-            variant="secondary"
-            onPress={() => router.push('/estadisticas')}
-          />
-          <Text style={styles.help}>
-            Las tareas que rotan van a quien menos carga lleva (minutos × intensidad, últimos 14
-            días). Las conjuntas cuentan enteras para cada uno.
-          </Text>
-          {sync.configured && people.length < MAX_MEMBERS && (
-            <Button label="Invitar a alguien" onPress={() => router.push('/invitar')} />
-          )}
-        </Card>
+            <Text style={styles.help}>
+              Las tareas que rotan van a quien menos carga lleva (minutos × intensidad, últimos 14
+              días). Las conjuntas cuentan enteras para cada uno.
+            </Text>
+            {sync.configured && people.length < MAX_MEMBERS && (
+              <Button label="Invitar a alguien" onPress={() => router.push('/invitar')} />
+            )}
+          </Card>
+        </View>
 
         <SectionTitle>Logros del hogar</SectionTitle>
         <AchievementBadges today={today} />

@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.43.0",
+    "cambios": [
+      "Tutorial nuevo: cada paso es un caso del día a día («¿Ya has hecho «Fregar los platos»?», «Viene visita y la casa está manga por hombro», «¿Qué toca este fin de semana?», «Cada noche haces lo mismo»…) y Hogarín te lleva a la pantalla donde se hace, resaltando el botón o la tarjeta exacta.",
+      "Recorre Hoy (marcar, aplazar, añadir, los atajos de Hogarín), Habitaciones, Calendario, Rutinas y Hogar (invitar o recalcular el reparto), y al acabar vuelve a Hoy.",
+      "El bocadillo se coloca siempre donde hay sitio, aunque lo resaltado sea grande."
+    ]
+  },
+  {
     "version": "0.42.1",
     "cambios": [
       "Invitar a alguien: el QR y el enlace llevan ahora a la página de Hogarín, que se abre con cualquier cámara y se puede tocar en WhatsApp o en el correo.",

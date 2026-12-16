@@ -3,106 +3,148 @@ import type { Expression } from '@/ui/Mascot';
 /** Clave local: el tutorial ya se ha visto en este móvil. */
 export const TOUR_KEY = 'tour.hoy';
 
-/** Qué parte de Hoy resalta un paso del tutorial. */
-export type TourTarget = 'row' | 'fab' | 'tab:rutinas' | 'tab:habitaciones' | 'tab:hogar' | null;
+/**
+ * Qué resalta un paso del tutorial (0.43): un elemento concreto de una pantalla. Cada pantalla
+ * marca los suyos con `useTourAnchor` (src/ui/tourTargets.ts).
+ */
+export type TourTarget =
+  | 'hoy.row'
+  | 'hoy.add'
+  | 'hoy.fab'
+  | 'habitaciones.room'
+  | 'calendario.week'
+  | 'rutinas.new'
+  | 'hogar.people'
+  | null;
+
+/** Pantalla a la que lleva cada paso (las pestañas). */
+export type TourRoute = '/' | '/calendario' | '/rutinas' | '/habitaciones' | '/hogar';
 
 export type TourStep = {
   key: string;
+  /** Pantalla que se abre en este paso. */
+  route: TourRoute;
   target: TourTarget;
   title: string;
   body: string;
   expression: Expression;
 };
 
-/** Pestañas en el orden de la barra (para saber dónde está cada una). */
+/** Pestañas en el orden de la barra. */
 export const TAB_ORDER = ['index', 'calendario', 'rutinas', 'habitaciones', 'hogar'] as const;
 
 /**
- * Pasos del tutorial del primer acceso (HU14.4). Los de la tarea solo salen si hay alguna en
- * Hoy; el de invitar, si aún no hay nadie más en el hogar. `joined`: se ha unido a un hogar
- * que ya existía (no lo ha creado).
+ * Pasos del tutorial del primer acceso (HU14.4; 0.43: un caso de uso por paso, cada uno en su
+ * pantalla). `rowTitle`: la primera tarea de Hoy, para hablar de ella (sin tareas se saltan los
+ * pasos de la fila). `alone`: no hay nadie más (se enseña a invitar; si no, el reparto).
+ * `joined`: se ha unido a un hogar que ya existía.
  */
 export function tourSteps(opts: {
   name: string;
-  hasRow: boolean;
+  rowTitle: string | null;
   alone: boolean;
   joined: boolean;
 }): TourStep[] {
   const steps: TourStep[] = [
     {
       key: 'hola',
+      route: '/',
       target: null,
       title: `¡Hola, ${opts.name}! Soy Hogarín`,
       body: opts.joined
-        ? 'Te enseño en un minuto cómo os organizáis las tareas de casa.'
-        : 'Ya he preparado tus habitaciones con sus tareas habituales. Te enseño en un minuto cómo funciona.',
+        ? 'Te enseño con unos casos del día a día cómo os organizáis. Voy contigo por cada pantalla.'
+        : 'Ya he preparado tus habitaciones con sus tareas habituales. Te enseño con unos casos del día a día cómo funciona; voy contigo por cada pantalla.',
       expression: 'happy',
     },
   ];
-  if (opts.hasRow) {
+  if (opts.rowTitle) {
+    const t = `«${opts.rowTitle}»`;
     steps.push(
       {
-        key: 'tarea',
-        target: 'row',
-        title: 'Esto es Hoy',
-        body: 'Lo que te toca hoy y lo que se ha quedado atrás, lo más urgente primero. La barra de color dice cuánta prisa corre.',
-        expression: 'thinking',
-      },
-      {
         key: 'hecha',
-        target: 'row',
-        title: 'Hecha, con un toque',
-        body: 'Toca el cuadrado o desliza la tarea a la derecha. Si te equivocas, «Deshacer». Tocando el nombre ves la tarea.',
+        route: '/',
+        target: 'hoy.row',
+        title: `¿Ya has hecho ${t}?`,
+        body: 'Toca su cuadrado o desliza la fila a la derecha: queda hecha y se reparte lo siguiente. ¿Te has equivocado? «Deshacer» en el aviso de abajo.',
         expression: 'wink',
       },
       {
         key: 'aplazar',
-        target: 'row',
-        title: '¿Hoy no puedes?',
-        body: 'Desliza la tarea a la izquierda para aplazarla. En «⋯» tienes el cronómetro: mide lo que tardas y la estimación se ajusta.',
-        expression: 'happy',
+        route: '/',
+        target: 'hoy.row',
+        title: `¿Hoy no te da tiempo a ${t}?`,
+        body: 'Desliza la fila a la izquierda y elige el día. Hasta entonces la tienes en «Aplazadas» y no cuenta como vencida.',
+        expression: 'thinking',
       },
     );
   }
   steps.push(
     {
       key: 'nueva',
-      target: 'fab',
-      title: 'Añadir tareas y atajos',
-      body: 'Escribe arriba en «Añadir tarea…», por ejemplo «Regar las plantas cada 3 días». Tócame aquí abajo para el formulario completo («Nueva tarea»), hacer lo urgente, una rutina, cronometrar o preguntarme.',
+      route: '/',
+      target: 'hoy.add',
+      title: 'Se te ocurre algo que hacer',
+      body: 'Escríbelo aquí tal cual: «Regar las plantas cada 3 días». Entiendo la habitación y cada cuánto. Si quieres afinar más, «Más opciones».',
       expression: 'happy',
     },
     {
-      key: 'habitaciones',
-      target: 'tab:habitaciones',
-      title: 'Cada habitación, de un vistazo',
-      body: 'Ves cómo de limpia está cada una y lo que le falta.',
+      key: 'atajos',
+      route: '/',
+      target: 'hoy.fab',
+      title: 'Tienes 10 minutos libres',
+      body: 'Tócame aquí abajo: te propongo lo urgente, empezar una rutina o cronometrar una tarea. También me puedes preguntar dudas.',
+      expression: 'wink',
+    },
+    {
+      key: 'urgente',
+      route: '/habitaciones',
+      target: 'habitaciones.room',
+      title: 'Viene visita y la casa está manga por hombro',
+      body: 'Aquí ves cómo va cada habitación hoy. Si una tiene vencidas, «Hacer lo urgente» te lleva por ellas una a una con el cronómetro.',
+      expression: 'worried',
+    },
+    {
+      key: 'calendario',
+      route: '/calendario',
+      target: 'calendario.week',
+      title: '¿Qué toca este fin de semana?',
+      body: 'Toca un día para ver lo que toca y lo que ya se hizo. Si os vais de viaje, apunta las vacaciones y nada se queda vencido.',
       expression: 'thinking',
     },
     {
-      key: 'rutinas',
-      target: 'tab:rutinas',
-      title: 'Rutinas',
-      body: 'Agrupa tareas que haces seguidas (por ejemplo, «Antes de dormir»): un solo aviso y las recorres con el cronómetro.',
+      key: 'rutina',
+      route: '/rutinas',
+      target: 'rutinas.new',
+      title: 'Cada noche haces lo mismo',
+      body: 'Crea una rutina «Antes de dormir» con esas tareas: un solo aviso a la hora que digas y las haces seguidas con el cronómetro.',
       expression: 'happy',
     },
+    opts.alone
+      ? {
+          key: 'invitar',
+          route: '/hogar',
+          target: 'hogar.people',
+          title: '¿Vives con alguien más?',
+          body: 'Invítale desde aquí con un QR o un enlace (o añádele sin móvil). Las tareas se reparten solas según lo que lleva cada uno.',
+          expression: 'wink',
+        }
+      : {
+          key: 'reparto',
+          route: '/hogar',
+          target: 'hogar.people',
+          title: '¿Alguien va más cargado esta semana?',
+          body: 'En «Reparto de la semana» ves lo de cada uno. «Recalcular reparto» reparte lo que queda según lo que ya habéis hecho.',
+          expression: 'thinking',
+        },
+    {
+      key: 'listo',
+      route: '/',
+      target: null,
+      title: '¡Listo!',
+      body: '¿Buscas una tarea? La lupa de arriba. Si me dices a qué hora te levantas y cuándo estás fuera, aviso en mejores momentos. Este tutorial vuelve desde Ajustes, en Hogar.',
+      expression: 'celebrate',
+    },
   );
-  if (opts.alone) {
-    steps.push({
-      key: 'invitar',
-      target: 'tab:hogar',
-      title: 'Mejor entre varios',
-      body: 'En Hogar invitas a quien viva contigo. El reparto se hace solo, según lo que lleva cada uno.',
-      expression: 'wink',
-    });
-  }
-  steps.push({
-    key: 'listo',
-    target: null,
-    title: '¡Listo!',
-    body: 'Si me dices a qué hora te levantas y cuándo estás fuera, aviso en mejores momentos. Tu código de recuperación y este tutorial están en Ajustes, el engranaje de Hogar.',
-    expression: 'celebrate',
-  });
   return steps;
 }
 
@@ -118,13 +160,4 @@ export function padRect(r: Rect, pad: number, screen: { width: number; height: n
     width: Math.min(screen.width, r.x + r.width + pad) - x,
     height: Math.min(screen.height, r.y + r.height + pad) - y,
   };
-}
-
-/** Alto de la barra de pestañas sin el margen de los gestos del sistema. */
-export const TAB_BAR_HEIGHT = 56;
-
-/** Rectángulo de una pestaña de la barra, sabiendo dónde empieza la barra y el ancho. */
-export function tabRect(tab: (typeof TAB_ORDER)[number], barTop: number, width: number): Rect {
-  const w = width / TAB_ORDER.length;
-  return { x: TAB_ORDER.indexOf(tab) * w, y: barTop, width: w, height: TAB_BAR_HEIGHT };
 }

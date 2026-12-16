@@ -206,6 +206,8 @@ Cómo usarla:
 
 - [ ] **5.55** En Hogar › «Invitar a alguien», escanea el QR con la cámara de otro móvil **sin Hogarín**: abre la página con «Te han invitado a un hogar» y el código. Descarga e instala, vuelve a la página y toca «Abrir en Hogarín»: abre «Unirme a un hogar» con el código puesto. Únete: en Hoy sale el tutorial («Te enseño en un minuto cómo os organizáis…»). Repite con «Enviar el enlace» por WhatsApp: el enlace se puede tocar. En un móvil que ya tenga Hogarín y haya visto el tutorial, únete a otro hogar: vuelve a salir.
 
+- [ ] **5.56** En Ajustes › «Ver el tutorial»: cada paso abre su pantalla y resalta lo que explica. En Hoy, la primera tarea (con su nombre en el título), el campo «Añadir tarea…» y Hogarín. En Habitaciones, la primera habitación. En Calendario, la semana. En Rutinas, «Nueva rutina». En Hogar, Personas: «invitar» si estás solo, «reparto» si no. Al acabar vuelve a Hoy. El bocadillo nunca queda fuera de la pantalla ni tapa lo resaltado (prueba con letra grande y con varias personas). «Ya lo sé» a mitad también vuelve a Hoy y no repite el tutorial.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

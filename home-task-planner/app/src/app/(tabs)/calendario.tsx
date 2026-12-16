@@ -38,6 +38,7 @@ import {
 import { MonthGrid } from '@/ui/calendar/MonthGrid';
 import { WeekStrip } from '@/ui/calendar/WeekStrip';
 import { Button, Chip, IconButton } from '@/ui/components';
+import { useTourAnchor } from '@/ui/tourTargets';
 import { colors, spacing } from '@/ui/theme';
 import { TipCard } from '@/ui/TipCard';
 import { useTip } from '@/ui/useTip';
@@ -45,6 +46,7 @@ import { useTip } from '@/ui/useTip';
 type Mode = 'week' | 'month';
 
 export default function CalendarioScreen() {
+  const weekAnchor = useTourAnchor('calendario.week');
   const today = useToday();
   const people = useMembers();
   const shared = people.length > 1;
@@ -208,17 +210,19 @@ export default function CalendarioScreen() {
 
         {mode === 'week' ? (
           <>
-            <WeekStrip
-              days={week}
-              today={today}
-              selected={selected}
-              onSelect={setSelected}
-              info={(d) => ({
-                dots: dayDots(doneOn(d), people),
-                forecastMinutes: sumMinutes(plannedOn(d)),
-                away: awayOn(d),
-              })}
-            />
+            <View ref={weekAnchor} collapsable={false}>
+              <WeekStrip
+                days={week}
+                today={today}
+                selected={selected}
+                onSelect={setSelected}
+                info={(d) => ({
+                  dots: dayDots(doneOn(d), people),
+                  forecastMinutes: sumMinutes(plannedOn(d)),
+                  away: awayOn(d),
+                })}
+              />
+            </View>
             {shared && (
               <View style={styles.legend}>
                 {people.map((p) => (

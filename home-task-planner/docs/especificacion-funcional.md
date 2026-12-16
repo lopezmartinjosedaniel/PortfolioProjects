@@ -420,7 +420,18 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 
 **HU14.4** Como persona nueva, quiero que la app me enseñe en un minuto cómo funciona (0.30.0).
 
-- Al crear un hogar o unirse a uno, Hoy abre un tutorial guiado: la pantalla se oscurece salvo lo que se explica y Hogarín lo cuenta en un bocadillo. Pasos: saludo; la lista de Hoy, marcar como hecha y deshacer, aplazar y cronometrar (estos tres solo si hay alguna tarea a la vista); el botón +; Habitaciones; Rutinas; invitar en Hogar (solo si aún no hay nadie más); y el final.
+- Al crear un hogar o unirse a uno, Hoy abre un tutorial guiado: la pantalla se oscurece salvo lo que se explica y Hogarín lo cuenta en un bocadillo.
+- Desde 0.43.0 cada paso es un caso de uso concreto y **lleva a la pantalla donde se hace**, resaltando el elemento exacto:
+  1. Saludo (Hoy).
+  2. «¿Ya has hecho «<primera tarea>»?»: marcar y deshacer (la fila, en Hoy).
+  3. «¿Hoy no te da tiempo a «…»?»: aplazar (la misma fila). Los pasos 2 y 3 solo salen si hay una tarea a la vista.
+  4. «Se te ocurre algo que hacer»: el campo «Añadir tarea…» de Hoy.
+  5. «Tienes 10 minutos libres»: Hogarín abajo (lo urgente, rutina, cronómetro, preguntar).
+  6. «Viene visita y la casa está manga por hombro»: la primera habitación en Habitaciones y «Hacer lo urgente».
+  7. «¿Qué toca este fin de semana?»: la semana en Calendario, con las vacaciones.
+  8. «Cada noche haces lo mismo»: «Nueva rutina» en Rutinas.
+  9. En Hogar, la tarjeta de Personas: «¿Vives con alguien más?» (invitar) si estás solo, o «¿Alguien va más cargado esta semana?» (Reparto y «Recalcular reparto») si no.
+  10. «¡Listo!», de vuelta en Hoy, con la lupa y «Decirte mis horarios».
 - «Ya lo sé» (o atrás) lo cierra en cualquier paso; «N de M» dice cuánto queda. Una vez visto o saltado no vuelve a salir en ese móvil; Ajustes › Ayuda › «Ver el tutorial» lo repite.
 - Quien ya usaba la app no lo ve al actualizar.
 

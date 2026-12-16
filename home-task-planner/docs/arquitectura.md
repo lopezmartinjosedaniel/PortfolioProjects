@@ -264,6 +264,13 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `domain/swipe.ts`: umbral (un tercio de la fila, 80–140 dp), si un arrastre es horizontal y qué acción toca al soltar. `TaskRow` usa `PanResponder` (sin dependencias nativas nuevas): la fila se mueve con `translateX` sobre un fondo con las dos acciones; el gesto se crea una vez y lee las props más recientes de un objeto que se actualiza en un efecto. `accessibilityActions` en el cuerpo de la fila para TalkBack. El menú «⋯» es un `Modal` que solo se monta al abrirlo.
 - `app/tarea/[id].tsx` es la ficha (sin formulario); `app/tarea/editar.tsx` el formulario con «Eliminar».
 
+### Tutorial por pantallas (HU14.4, 0.43.0)
+
+- Cada `TourStep` tiene `route` (la pestaña) y `target` (`hoy.row`, `hoy.add`, `hoy.fab`, `habitaciones.room`, `calendario.week`, `rutinas.new`, `hogar.people`). `tourSteps` recibe el título de la primera fila para hablar de ella.
+- `src/ui/tourTargets.ts`: registro de anclas (`useTourAnchor(id, reveal?)` devuelve un `ref` de callback; `reveal` sube la lista de Hoy) y `measureAnchor`, que espera la transición y a que la pantalla marque el elemento (hasta ~2 s) antes de medir con `measureInWindow`. Guarda también el tutorial en curso (`startTour`, `updateTour`, `endTour`, `useTourRun`).
+- `TourHost` (en el `_layout` de las pestañas) enseña `Tour` y, en cada paso, navega a su `route` y mide su ancla (`prepare`). Mientras tanto `Tour` solo oscurece, para que el bocadillo no salte. Al acabar vuelve a Hoy, que guarda `tour.hoy = done` y quita `?tour`. `bubblePlace` pone el bocadillo en el lado con más sitio (o abajo, encima, si no cabe en ninguno).
+- Hoy arranca el tutorial (con `?tour=…`) y actualiza los pasos si cambian (llegan las tareas). `padRect` sigue igual; `tabRect` ya no hace falta.
+
 ### Tutorial y primer uso (HU14.4–14.5, 0.30.0)
 
 - `domain/tour.ts`: `tourSteps` arma los pasos según haya fila a la vista, esté solo en el hogar o se haya unido; `padRect` y `tabRect` calculan el hueco (la barra de pestañas se sitúa al final de la pantalla de Hoy, 56 dp de alto, 5 pestañas iguales).

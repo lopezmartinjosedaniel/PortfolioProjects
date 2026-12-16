@@ -10,6 +10,7 @@ import type { RoutineView } from '@/db/views';
 import { daysLabel, formatTime } from '@/domain/time';
 import { useToday } from '@/lib/useToday';
 import { Button, Card, EmptyState } from '@/ui/components';
+import { useTourAnchor } from '@/ui/tourTargets';
 import { colors, radius, spacing } from '@/ui/theme';
 
 function todayText(r: RoutineView): string {
@@ -94,6 +95,7 @@ export default function RutinasScreen() {
   const mascot = useMascotOn();
   const today = useToday();
   const { views } = useTaskViews(today);
+  const newAnchor = useTourAnchor('rutinas.new');
   const routines = useRoutineViews(today, views);
 
   return (
@@ -118,6 +120,7 @@ export default function RutinasScreen() {
         ))}
 
         <Pressable
+          ref={newAnchor}
           accessibilityRole="button"
           onPress={() => router.push('/rutina/nueva')}
           style={({ pressed }) => [styles.add, pressed && { opacity: 0.7 }]}

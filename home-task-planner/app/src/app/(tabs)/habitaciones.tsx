@@ -9,6 +9,7 @@ import { houseProgress, type RoomView } from '@/db/views';
 import { formatRelativeDay } from '@/domain/dates';
 import { useToday } from '@/lib/useToday';
 import { Button, ProgressBar } from '@/ui/components';
+import { useTourAnchor } from '@/ui/tourTargets';
 import { colors, radius, spacing } from '@/ui/theme';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -27,6 +28,7 @@ function pendingLabel(r: RoomView) {
 }
 
 export default function HabitacionesScreen() {
+  const roomAnchor = useTourAnchor('habitaciones.room');
   const today = useToday();
   const { household } = useHousehold();
   const { roomViews } = useTaskViews(today);
@@ -115,11 +117,12 @@ export default function HabitacionesScreen() {
         </View>
 
         <View style={styles.grid}>
-          {roomViews.map((r) => {
+          {roomViews.map((r, i) => {
             const isSelected = selected?.includes(r.id) ?? false;
             return (
               <Pressable
                 key={r.id}
+                ref={i === 0 ? roomAnchor : undefined}
                 accessibilityRole={selecting ? 'checkbox' : 'button'}
                 accessibilityState={selecting ? { checked: isSelected } : undefined}
                 accessibilityLabel={`${r.name}, ${pct(r.progress)}, ${pendingLabel(r)}`}

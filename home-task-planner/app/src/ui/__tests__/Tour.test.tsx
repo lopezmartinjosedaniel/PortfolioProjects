@@ -3,12 +3,14 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { tourSteps } from '@/domain/tour';
 
 import { TipCard } from '../TipCard';
-import { Tour } from '../Tour';
+import { bubblePlace, Tour } from '../Tour';
 
 describe('tutorial y consejos de la primera vez', () => {
   it('recorre los pasos, resalta lo medido y acaba con la acción final', async () => {
-    const steps = tourSteps({ name: 'Ana', hasRow: true, alone: false, joined: false });
-    const measure = jest.fn(async () => ({ x: 10, y: 200, width: 300, height: 60 }));
+    const steps = tourSteps({ name: 'Ana', rowTitle: 'Fregar', alone: false, joined: false });
+    const prepare = jest.fn(async (s: { target: unknown }) =>
+      s.target ? { x: 10, y: 200, width: 300, height: 60 } : null,
+    );
     const onFinish = jest.fn();
     const horarios = jest.fn();
     await render(
@@ -16,19 +18,23 @@ describe('tutorial y consejos de la primera vez', () => {
         visible
         steps={steps}
         mascot
-        measure={measure}
+        prepare={prepare}
         onFinish={onFinish}
         finalAction={{ label: 'Decirte mis horarios', onPress: horarios }}
       />,
     );
+    await act(async () => undefined);
     expect(screen.getByText('¡Hola, Ana! Soy Hogarín')).toBeTruthy();
     expect(screen.getByText(`1 de ${steps.length}`)).toBeTruthy();
     expect(screen.queryByTestId('tour-hole')).toBeNull();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Siguiente' }));
     await act(async () => undefined);
-    expect(measure).toHaveBeenLastCalledWith('row');
-    expect(screen.getByText('Esto es Hoy')).toBeTruthy();
+    // Cada paso prepara su pantalla y resalta lo que explica.
+    expect(prepare).toHaveBeenLastCalledWith(
+      expect.objectContaining({ route: '/', target: 'hoy.row' }),
+    );
+    expect(screen.getByText('¿Ya has hecho «Fregar»?')).toBeTruthy();
     expect(screen.getByTestId('tour-hole')).toBeTruthy();
 
     for (let i = 2; i < steps.length; i++) {
@@ -50,9 +56,9 @@ describe('tutorial y consejos de la primera vez', () => {
       <>
         <Tour
           visible
-          steps={tourSteps({ name: 'Luis', hasRow: false, alone: true, joined: true })}
+          steps={tourSteps({ name: 'Luis', rowTitle: null, alone: true, joined: true })}
           mascot={false}
-          measure={async () => null}
+          prepare={async () => null}
           onFinish={onFinish}
         />
         <TipCard
@@ -64,11 +70,18 @@ describe('tutorial y consejos de la primera vez', () => {
         />
       </>,
     );
+    await act(async () => undefined);
     await fireEvent.press(screen.getByRole('button', { name: 'Ya lo sé' }));
     expect(onFinish).toHaveBeenCalledWith('skipped');
     await fireEvent.press(screen.getByRole('button', { name: 'Añadir el widget' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Ahora no' }));
     expect(pin).toHaveBeenCalledTimes(1);
     expect(dismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('el bocadillo va donde hay sitio', () => {
+    expect(bubblePlace({ x: 0, y: 100, width: 400, height: 60 }, 800)).toEqual({ top: 172 });
+    expect(bubblePlace({ x: 0, y: 600, width: 400, height: 60 }, 800)).toEqual({ bottom: 212 });
+    expect(bubblePlace({ x: 0, y: 150, width: 400, height: 500 }, 800)).toEqual({ bottom: 20 });
   });
 });
