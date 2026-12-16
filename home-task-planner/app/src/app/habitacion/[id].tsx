@@ -12,6 +12,7 @@ import { urgentSummary, urgentTasks } from '@/domain/urgentRun';
 import { useToday } from '@/lib/useToday';
 import { Button, Card, EmptyState, ProgressBar, SectionTitle, TextField } from '@/ui/components';
 import { TaskRow } from '@/ui/TaskRow';
+import { duplicateLookup } from '@/domain/duplicates';
 import { QuickAdd } from '@/ui/QuickAdd';
 import { useQuickAdd } from '@/ui/useQuickAdd';
 import { useCostPrompt } from '@/ui/useCostPrompt';
@@ -83,6 +84,7 @@ export default function HabitacionDetalle() {
             today={today}
             onAdd={quick.add}
             onMore={quick.more}
+            duplicateOf={(title, roomId) => duplicateLookup(views)(title, [roomId])}
           />
           {own.length === 0 && (
             <EmptyState

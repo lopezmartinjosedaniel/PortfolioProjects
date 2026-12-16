@@ -79,6 +79,15 @@ import { TaskRow } from '@/ui/TaskRow';
 import { TimerBanner } from '@/ui/TimerBanner';
 import { TipCard } from '@/ui/TipCard';
 import { CoachCard } from '@/ui/CoachCard';
+import {
+  duplicateLookup,
+  DUPLICATES_DISMISSED_KEY,
+  duplicatePairs,
+  pairKey,
+  parseDismissed,
+} from '@/domain/duplicates';
+import { doneByLabel } from '@/domain/whoDid';
+import { useWhoDid } from '@/ui/useWhoDid';
 import { QuickAdd } from '@/ui/QuickAdd';
 import { useQuickAdd } from '@/ui/useQuickAdd';
 import { Tour } from '@/ui/Tour';
@@ -89,7 +98,7 @@ import { UpdateCards } from '@/ui/UpdateCards';
 import { LostAccessCard } from '@/ui/LostAccessCard';
 import { colors, spacing } from '@/ui/theme';
 
-type Undo = { message: string; run: () => void };
+type Undo = { message: string; run: () => void; change?: () => void };
 
 /** Dónde está una vista en la pantalla (para el tutorial). */
 const measureView = (v: HostInstance | null) =>
@@ -163,6 +172,12 @@ export default function HoyScreen() {
   const openRequests = useRequests().filter((r) => r.status === 'open');
   const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? 'Alguien';
   const noteOf = (t: TaskView): string | null => {
+    // Hechas hoy (0.37): quién la hizo, que puede no ser a quien le tocaba.
+    if (t.doneTodayId) {
+      return shared && t.doneTodayBy.length > 0
+        ? `Hecha por ${doneByLabel(t.doneTodayBy, people, me?.id ?? null)}`
+        : null;
+    }
     const r = openRequests.find((q) => q.taskId === t.id);
     if (!r || !me) return t.openToAll ? 'Pendiente del hogar: la hace quien pueda' : null;
     if (r.fromMemberId === me.id) return `Se la has pedido a ${nameOf(r.toMemberId)}`;
@@ -179,6 +194,10 @@ export default function HoyScreen() {
     setPicked(t);
   };
   const [undo, setUndo] = useState<Undo | null>(null);
+  const who = useWhoDid(people, me?.id ?? null);
+  // Tareas repetidas en una habitación (0.37), p. ej. dos personas la añadieron a la vez.
+  const dupDismissed = useLocalSetting(DUPLICATES_DISMISSED_KEY);
+  const dupPairs = duplicatePairs(views, parseDismissed(dupDismissed));
   const cost = useCostPrompt();
   const completing = useCompleting();
   const mascot = useMascotOn();
@@ -260,13 +279,19 @@ export default function HoyScreen() {
     const next = chainedAfter(views, task.id)
       .map((n) => ` · «${n.title}» ${n.afterDays === 0 ? 'hoy' : `en ${n.afterDays} d`}`)
       .join('');
-    showUndo({
-      message:
-        (by === me?.id ? `«${task.title}» hecha` : `«${task.title}» hecha por ${nameOf(by)}`) +
-        (paid ? ` · ${formatEuros(paid.cents)}` : '') +
-        next,
-      run: () => undoCompletion(db, completionId, new Date()),
-    });
+    const extra = (paid ? ` · ${formatEuros(paid.cents)}` : '') + next;
+    // En un hogar compartido se puede cambiar quién la hizo desde el aviso (0.37).
+    const announce = (id: string, ids: string[]) =>
+      showUndo({
+        message: shared
+          ? `«${task.title}» hecha por ${doneByLabel(ids, people, me?.id ?? null)}${extra}`
+          : `«${task.title}» hecha${extra}`,
+        run: () => undoCompletion(db, id, new Date()),
+        change: shared
+          ? () => who.open({ completionId: id, title: task.title, current: ids, onDone: announce })
+          : undefined,
+      });
+    announce(completionId, [by]);
   };
 
   const postpone = (until: ISODate) => {
@@ -456,6 +481,29 @@ export default function HoyScreen() {
             </Pressable>
           ))}
           <UpdateCards />
+          {!touring && dupPairs.length > 0 && (
+            <TipCard
+              mascot={mascot}
+              expression="thinking"
+              title="¿Tarea repetida?"
+              body={
+                dupPairs.length === 1
+                  ? `«${dupPairs[0][0].title}» parece estar dos veces en ${dupPairs[0][0].roomName}.`
+                  : `Hay ${dupPairs.length} tareas que parecen repetidas.`
+              }
+              action={{ label: 'Revisar', onPress: () => router.push('/duplicados') }}
+              onDismiss={() =>
+                setLocal(
+                  db,
+                  DUPLICATES_DISMISSED_KEY,
+                  [
+                    ...parseDismissed(dupDismissed),
+                    ...dupPairs.map(([a, b]) => pairKey(a.id, b.id)),
+                  ].join(','),
+                )
+              }
+            />
+          )}
           <LostAccessCard />
           {!touring && firstRowId && swipeTip.show ? (
             <TipCard
@@ -495,6 +543,7 @@ export default function HoyScreen() {
               today={today}
               onAdd={quick.add}
               onMore={quick.more}
+              duplicateOf={(title, roomId) => duplicateLookup(views)(title, [roomId])}
             />
           )}
 
@@ -627,11 +676,24 @@ export default function HoyScreen() {
             undo.run();
             setUndo(null);
           }}
+          secondary={
+            undo.change
+              ? {
+                  label: 'Cambiar',
+                  onPress: () => {
+                    const change = undo.change;
+                    setUndo(null);
+                    change?.();
+                  },
+                }
+              : undefined
+          }
         />
       )}
 
       {quick.snackbar}
       {cost.sheet}
+      {who.sheet}
       <OptionSheet
         visible={sheet === 'sort'}
         title="Ordenar Hoy"

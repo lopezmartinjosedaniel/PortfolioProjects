@@ -10,6 +10,7 @@ import type { Intensity } from '@/domain/templates';
 import { useToday } from '@/lib/useToday';
 
 import { Button, Chip, DisclosureHeader, FieldLabel, Footer, TextField } from './components';
+import { DuplicateNotice } from './DuplicateNotice';
 import { pickDate } from './pickDate';
 import { RecurrencePicker } from './RecurrencePicker';
 import { StepsEditor } from './StepsEditor';
@@ -59,6 +60,12 @@ type Props = {
   multiRoom?: boolean;
   /** Tareas que puede tener delante (para «Después de otra tarea»). */
   chainOptions?: ChainOption[];
+  /** Tarea parecida ya existente en esas habitaciones (aviso de duplicado, 0.37). */
+  duplicateOf?: (
+    title: string,
+    roomIds: string[],
+  ) => { id: string; title: string; roomName: string } | null;
+  onOpenTask?: (id: string) => void;
 };
 
 /** Formulario de tarea (crear y editar). */
@@ -70,6 +77,8 @@ export function TaskForm({
   extra,
   multiRoom,
   chainOptions = [],
+  duplicateOf,
+  onOpenTask,
 }: Props) {
   const [title, setTitle] = useState(initial.title);
   const [roomIds, setRoomIds] = useState<string[]>(
@@ -126,6 +135,8 @@ export function TaskForm({
   };
   const patternValid = pattern.kind !== 'weekdays' || pattern.days.length > 0;
 
+  const dup = duplicateOf?.(title, roomIds) ?? null;
+
   const days = custom ? parseInt(customText, 10) : frequencyDays;
   const valid =
     title.trim().length > 0 &&
@@ -146,6 +157,13 @@ export function TaskForm({
           onChangeText={setTitle}
           placeholder="Limpiar el horno"
         />
+        {dup && (
+          <DuplicateNotice
+            title={dup.title}
+            roomName={dup.roomName}
+            onOpen={onOpenTask ? () => onOpenTask(dup.id) : undefined}
+          />
+        )}
 
         <View style={styles.block}>
           <FieldLabel>{multiRoom ? 'Habitaciones' : 'Habitación'}</FieldLabel>

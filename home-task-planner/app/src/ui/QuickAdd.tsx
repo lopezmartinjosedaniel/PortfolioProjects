@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { ISODate } from '@/domain/dates';
 import { parseQuickTask, quickWhenLabel, type QuickTask } from '@/domain/quickAdd';
 
+import { DuplicateNotice } from './DuplicateNotice';
 import { colors, radius, spacing } from './theme';
 
 export type QuickResult = QuickTask & { roomId: string };
@@ -20,18 +21,22 @@ export function QuickAdd({
   today,
   onAdd,
   onMore,
+  duplicateOf,
 }: {
   rooms: { id: string; name: string }[];
   defaultRoomId: string;
   today: ISODate;
   onAdd: (task: QuickResult) => void;
   onMore: (task: QuickResult) => void;
+  /** Tarea parecida ya existente en esa habitación (aviso de duplicado, 0.37). */
+  duplicateOf?: (title: string, roomId: string) => { title: string; roomName: string } | null;
 }) {
   const [text, setText] = useState('');
   const parsed = parseQuickTask(text, today, rooms);
   const task: QuickResult = { ...parsed, roomId: parsed.roomId ?? defaultRoomId };
   const room = rooms.find((r) => r.id === task.roomId);
   const ready = task.title.length > 0 && !!room;
+  const dup = ready ? (duplicateOf?.(task.title, task.roomId) ?? null) : null;
   const add = () => {
     if (!ready) return;
     onAdd(task);
@@ -83,6 +88,7 @@ export function QuickAdd({
           </Pressable>
         </View>
       )}
+      {dup && <DuplicateNotice title={dup.title} roomName={dup.roomName} />}
     </View>
   );
 }

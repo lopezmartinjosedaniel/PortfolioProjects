@@ -26,7 +26,9 @@ import { isShoppingTask, openBring } from '@/lib/bring';
 import { useToday } from '@/lib/useToday';
 import { ensureNotificationPermission } from '@/notifications/setup';
 import { Button, Card, Disclosure, EmptyState, FieldLabel, IconButton } from '@/ui/components';
+import { doneByLabel } from '@/domain/whoDid';
 import { MinutesSheet } from '@/ui/MinutesSheet';
+import { useWhoDid } from '@/ui/useWhoDid';
 import { pickTime } from '@/ui/pickTime';
 import { PostponeSheet } from '@/ui/PostponeSheet';
 import { RequestCard } from '@/ui/RequestCard';
@@ -49,6 +51,7 @@ export default function FichaTarea() {
   const reminders = useReminders();
   const people = useMembers();
   const me = useMe();
+  const whoDid = useWhoDid(people, me?.id ?? null);
   const mascot = useMascotOn();
   const [manual, setManual] = useState(false);
   const [postponing, setPostponing] = useState(false);
@@ -165,11 +168,32 @@ export default function FichaTarea() {
         {view && <Text style={styles.meta}>{taskMeta(view)}</Text>}
         {status && <Text style={styles.status}>{status}</Text>}
         {who && <Text style={styles.status}>{who}</Text>}
+        {done && shared && view && view.doneTodayBy.length > 0 && (
+          <Text style={styles.status}>
+            Hecha hoy por {doneByLabel(view.doneTodayBy, people, me?.id ?? null)}.
+          </Text>
+        )}
       </View>
 
       <View style={{ gap: spacing.sm }}>
         {done ? (
-          <Button label="Deshacer «hecha»" variant="secondary" onPress={undo} />
+          <>
+            <Button label="Deshacer «hecha»" variant="secondary" onPress={undo} />
+            {shared && view?.doneTodayId && (
+              <Button
+                label="Cambiar quién la hizo"
+                variant="secondary"
+                onPress={() =>
+                  view.doneTodayId &&
+                  whoDid.open({
+                    completionId: view.doneTodayId,
+                    title: row.title,
+                    current: view.doneTodayBy,
+                  })
+                }
+              />
+            )}
+          </>
         ) : (
           <Button label="Hecha" onPress={() => complete()} />
         )}
@@ -312,6 +336,7 @@ export default function FichaTarea() {
         onClose={() => setPostponing(false)}
       />
       {cost.sheet}
+      {whoDid.sheet}
     </ScrollView>
   );
 }

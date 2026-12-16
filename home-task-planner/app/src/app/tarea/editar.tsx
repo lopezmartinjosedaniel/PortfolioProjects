@@ -8,6 +8,7 @@ import { deleteTask, updateTask } from '@/db/repo';
 import { setTaskSteps } from '@/db/steps';
 import { tasks } from '@/db/schema';
 import { chainOptionsFor } from '@/domain/chains';
+import { duplicateLookup } from '@/domain/duplicates';
 import { useToday } from '@/lib/useToday';
 import { Button } from '@/ui/components';
 import { TaskForm } from '@/ui/TaskForm';
@@ -53,6 +54,7 @@ export default function EditarTarea() {
       }}
       rooms={rooms}
       chainOptions={chainOptionsFor(views, row.id)}
+      duplicateOf={duplicateLookup(views, row.id)}
       submitLabel="Guardar cambios"
       onSubmit={({ date, afterTaskId, afterDays, recurrence, steps: drafts, ...rest }) => {
         // La fecha solo se toca si cambia (cambiarla quita el aplazamiento).

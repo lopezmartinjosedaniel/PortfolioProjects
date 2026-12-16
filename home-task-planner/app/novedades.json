@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.37.0",
+    "cambios": [
+      "Di quién hizo una tarea aunque le tocara a otra persona: «Cambiar» en el aviso al marcarla o «Cambiar quién la hizo» en su ficha. La carga, las estadísticas y los logros se van a quien la hizo.",
+      "En «Hechas hoy» se ve quién hizo cada una.",
+      "Aviso de tareas repetidas: al crear una parecida a otra de la misma habitación, y en Hoy si dos personas añadieron la misma. «Revisar» deja fusionarlas en una (con el historial de las dos) o decir que no son la misma."
+    ]
+  },
+  {
     "version": "0.36.2",
     "cambios": [
       "Las hojas que suben desde abajo (ordenar Hoy, aplazar, coste, confirmaciones, el menú «⋯»…) tienen un asa arriba y se cierran deslizándolas hacia abajo."

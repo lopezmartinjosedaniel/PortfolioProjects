@@ -153,6 +153,12 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 - A la vista: nombre, habitación y frecuencia (una vez, diaria, cada 2 o 3 días, semanal, cada 2 semanas, mensual u otra). «Más opciones» despliega días concretos, después de otra tarea, intensidad y pasos; al editar se abre solo si la tarea ya usa algo de eso.
 
+**HU4.9** Como hogar, no queremos la misma tarea dos veces en una habitación (0.37.0).
+
+- Al escribir el nombre (formulario y «Añadir tarea…»), si ya hay una **parecida en la misma habitación** sale un aviso en línea «Ya existe «…» en …» (en el formulario, con «Ver»). No bloquea: se puede crear igual. En habitaciones distintas no es duplicado.
+- «Parecida»: mismas palabras sin tildes, mayúsculas, signos, artículos ni plurales simples, o casi todas (al menos dos en común y 3 de cada 4).
+- Si ya hay parejas repetidas (p. ej. dos personas la añadieron a la vez sin conexión), Hoy enseña «¿Tarea repetida?» con «Revisar». En **Tareas repetidas**, por cada pareja: «Quedarse con «A»» o «con «B»» (la otra se borra y su historial, lo que iba detrás y sus rutinas pasan a la que queda; se mantienen los ajustes de la elegida) o «No son la misma» (no vuelve a avisar en este móvil).
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.
@@ -266,6 +272,12 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 - Pantalla «Resumen semanal» (Hogar): tareas y minutos de lunes a domingo, comparación con la semana anterior, reparto por persona y juntos, y la habitación con más tiempo. Se pueden ver semanas anteriores.
 - En la semana en curso, lo previsto para la siguiente: tareas y minutos por persona, juntos y por turnos, y las vencidas que quedan.
 - Aviso el domingo a las 19:00 con el resumen, que abre la pantalla. Se puede desactivar en Ajustes › Avisos y no suena en vacaciones del hogar.
+
+**HU6.11** Como persona del hogar, quiero decir quién hizo una tarea, aunque le tocara a otra (0.37.0).
+
+- Al marcarla cuenta para quien la marca (o para la persona sin móvil si la marca un admin, como antes). En un hogar compartido el aviso dice «hecha por ti» con **«Cambiar»**, que abre «¿Quién hizo …?» con cada persona y «Ambos»/«Juntos».
+- En la ficha de una tarea hecha hoy: «Hecha hoy por …» y «Cambiar quién la hizo». En Hoy, «Hechas hoy» dice quién hizo cada una.
+- Cambiarlo sustituye el registro por uno igual con las personas nuevas (mismos minutos): la carga, las estadísticas, los logros y el reparto siguiente se van con quien la hizo. Días anteriores: Calendario › día › «Corregir».
 
 **HU6.10** Como hogar, queremos un resumen de cada mes que podamos compartir (0.27.0).
 

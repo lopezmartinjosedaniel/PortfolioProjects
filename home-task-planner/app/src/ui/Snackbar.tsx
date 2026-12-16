@@ -7,16 +7,29 @@ export function Snackbar({
   message,
   action,
   onAction,
+  secondary,
 }: {
   message: string;
   action: string;
   onAction: () => void;
+  /** Segunda acción, más discreta (p. ej. «Cambiar» quién la hizo). */
+  secondary?: { label: string; onPress: () => void };
 }) {
   return (
     <View style={styles.bar} accessibilityLiveRegion="polite">
       <Text style={styles.text} numberOfLines={2}>
         {message}
       </Text>
+      {secondary && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={secondary.onPress}
+          hitSlop={8}
+          style={styles.action}
+        >
+          <Text style={styles.secondaryLabel}>{secondary.label}</Text>
+        </Pressable>
+      )}
       <Pressable accessibilityRole="button" onPress={onAction} hitSlop={8} style={styles.action}>
         <Text style={styles.actionLabel}>{action}</Text>
       </Pressable>
@@ -37,9 +50,10 @@ const styles = StyleSheet.create({
     minHeight: 52,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.xs,
   },
   text: { flex: 1, color: colors.surface, fontSize: 14 },
   action: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.md },
+  secondaryLabel: { color: colors.onInkMuted, fontWeight: '700', fontSize: 15 },
   actionLabel: { color: colors.onInkAccent, fontWeight: '700', fontSize: 15 },
 });

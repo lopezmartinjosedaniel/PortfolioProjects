@@ -4,6 +4,7 @@ import { db } from '@/db/client';
 import { useHousehold, useRooms, useTaskViews } from '@/db/hooks';
 import { createTaskInRooms } from '@/db/repo';
 import { chainOptionsFor } from '@/domain/chains';
+import { duplicateLookup } from '@/domain/duplicates';
 import { toISODate } from '@/domain/dates';
 import { useToday } from '@/lib/useToday';
 import { TaskForm } from '@/ui/TaskForm';
@@ -52,6 +53,8 @@ export default function NuevaTarea() {
       }}
       rooms={rooms}
       chainOptions={chainOptionsFor(views, null)}
+      duplicateOf={duplicateLookup(views)}
+      onOpenTask={(id) => router.push({ pathname: '/tarea/[id]', params: { id } })}
       submitLabel="Guardar tarea"
       onSubmit={({ roomIds, afterTaskId, afterDays, steps, ...v }) => {
         const now = new Date();

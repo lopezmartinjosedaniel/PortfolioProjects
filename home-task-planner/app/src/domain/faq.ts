@@ -83,6 +83,19 @@ export const FAQ: Faq[] = [
     action: { label: 'Ver Habitaciones', route: '/habitaciones' },
   },
   {
+    id: 'quien',
+    q: 'La hizo otra persona, ¿cómo lo digo?',
+    a: 'Al marcarla, pulsa «Cambiar» en el aviso de abajo y elige quién la hizo (o «Ambos»). Si ya pasó, abre la tarea y «Cambiar quién la hizo»; para otros días, Calendario › el día › «Corregir». La carga y los logros se van a quien la hizo.',
+    keys: ['quien', 'otra persona', 'hizo', 'cambiar', 'ambos', 'juntos', 'carga'],
+  },
+  {
+    id: 'repetida',
+    q: 'Tengo una tarea repetida',
+    a: 'Si dos tareas se parecen en la misma habitación, Hoy lo avisa con «Revisar»: eliges con cuál quedarte y el historial de la otra pasa a esa. También te aviso al escribir una que ya existe.',
+    keys: ['repetida', 'duplicada', 'dos veces', 'fusionar', 'doble', 'igual'],
+    action: { label: 'Revisar', route: '/duplicados' },
+  },
+  {
     id: 'avisos',
     q: 'No me llegan los avisos',
     a: 'Mira Ajustes › Avisos: que haya permiso de notificaciones y prueba «Probar un aviso». Si con la app cerrada no llegan, quita Hogarín de la optimización de batería (en Xiaomi, activa también «Inicio automático»).',

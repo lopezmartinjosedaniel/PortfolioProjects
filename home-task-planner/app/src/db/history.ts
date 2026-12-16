@@ -184,3 +184,16 @@ export function changeCompletion(
   if (minutesChanged || c.timed) refreshEstimate(db, c.taskId);
   return id;
 }
+
+/** Cambia solo quién la hizo (0.37.0): mismos minutos. Devuelve el id del registro nuevo. */
+export function changeDoneBy(
+  db: Db,
+  completionId: string,
+  memberIds: string[],
+  today: ISODate,
+  now: Date,
+): string {
+  const c = db.select().from(completions).where(eq(completions.id, completionId)).get();
+  if (!c || c.deletedAt) throw new Error('El registro ya no existe');
+  return changeCompletion(db, completionId, { memberIds, minutes: c.minutes }, today, now);
+}

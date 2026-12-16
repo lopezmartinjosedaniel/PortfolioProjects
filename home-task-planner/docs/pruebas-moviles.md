@@ -179,6 +179,10 @@ Cómo usarla:
   - **Debe pasar:** el nombre y sus líneas («puntos de carga», «Sin móvil · la gestiona un admin») ocupan todo el ancho sin partirse palabra a palabra; «Darle la app» y «Sacar» van debajo, a la misma altura y alineados con el texto.
 - [ ] **5.40** Abre «Orden: …» en Hoy y desliza la hoja hacia abajo poco a poco y suéltala; repite hasta más de un tercio; luego un gesto rápido corto. Prueba también aplazar, el «⋯» de una fila, una confirmación (borrar un gasto) y un gasto nuevo (desde el título).
   - **Debe pasar:** todas llevan un asa gris arriba. La hoja sigue al dedo; si se suelta pronto vuelve a su sitio, y si se baja más de un tercio o con un gesto rápido se cierra sin elegir nada. Arrastrar empezando sobre una opción no la elige. En el gasto, la lista sigue haciendo scroll.
+- [ ] **5.41** En un hogar de dos, marca una tarea que le toca a la otra persona. En el aviso pulsa «Cambiar» y elige a la otra persona; luego «Deshacer». Márcala otra vez y, en su ficha, «Cambiar quién la hizo» › «Ambos». Mira Hoy › «Hechas hoy» y Reparto de la semana.
+  - **Debe pasar:** el aviso dice «hecha por ti» con «Cambiar» y «Deshacer»; tras elegir, dice «hecha por Luis» y «Deshacer» quita la tarea hecha. En la ficha sale «Hecha hoy por ti y Luis». En «Hechas hoy» la fila dice quién la hizo. Los puntos de carga de Hogar › Personas cambian según quién la hizo. En un hogar de una persona no sale «Cambiar».
+- [ ] **5.42** En Cocina, escribe en «Añadir tarea…» «sacar basura» (ya existe «Sacar la basura»); créala igual. En el formulario (+), escribe «Fregar plato» en Cocina y luego elige Baño. Vuelve a Hoy. Pulsa «Revisar», mira la pareja y elige «Quedarse con «Sacar la basura»». Crea otra repetida y pulsa «No son la misma».
+  - **Debe pasar:** mientras escribes sale «Ya existe «Sacar la basura» en Cocina.» sin impedir crearla; en el formulario el aviso tiene «Ver» y desaparece al cambiar a Baño. En Hoy sale «¿Tarea repetida?». Al fusionar queda una sola, con el historial de las dos (Calendario) y sin duplicar en Rutinas. «No son la misma» quita el aviso y no vuelve.
 
 ## 6. Corregir días pasados
 

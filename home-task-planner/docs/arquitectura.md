@@ -169,6 +169,12 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `ui/Mascot.tsx`: la mascota en SVG (`react-native-svg`) en un lienzo de 100 × 100 con colores fijos del logo; las expresiones combinan ojos, cejas y boca. Es decorativa (oculta a TalkBack). `useMascotOn` (`db/hooks.ts`) lee el ajuste local `ui.mascot`.
 - `ui/DoneCelebration.tsx` (racha: `achievementsData(...).totals.runs.current + 1`), `ui/SortSheet.tsx` y `EmptyState` con `mascot` y `actions`.
 
+### Quién la hizo y tareas repetidas (HU6.11, HU4.9, 0.37.0)
+
+- `domain/whoDid.ts` (textos y opciones) y `ui/useWhoDid.tsx` (hoja con `OptionSheet`) llaman a `changeDoneBy` (`db/history.ts`), que reutiliza `changeCompletion`: borra el registro y crea uno igual con las personas nuevas, porque en el servidor las personas de un registro solo se añaden. `Snackbar` admite una segunda acción («Cambiar»); tras cambiar, el aviso se vuelve a enseñar con el id nuevo para que «Deshacer» siga funcionando.
+- `domain/duplicates.ts`: `titleWords` (sin tildes, signos, palabras vacías y plurales simples), `similarTitles`, `findDuplicate`/`duplicateLookup` (formularios) y `duplicatePairs` (Hoy y `app/duplicados.tsx`). Las parejas descartadas se guardan en el móvil (`duplicados.descartados`).
+- `db/duplicates.ts`: `mergeTasks` mueve los registros (`completions.task_id`), las encadenadas que iban detrás y los enlaces de rutinas a la que se queda, borra la otra con `deleteTask` y recalcula la duración. Sin migración: `sync_push` ya acepta cambiar `task_id` de un registro.
+
 ### Ausencias por días del calendario (0.36.0)
 
 - 0.36.2: `ui/BottomSheet.tsx` es la hoja inferior común (antes cada hoja repetía `Modal` + fondo + estilos). Asa arriba y `PanResponder` en toda la hoja: baja con el dedo y se cierra al soltar pasado un tercio de su altura (mín. 80 dp) o con un gesto rápido (`isSheetDrag`, `sheetOffset`, `sheetDismiss` en `domain/swipe.ts`); si no, vuelve con un muelle. Una lista con scroll dentro (gastos) se queda el gesto, y la hoja se baja desde el asa o el título. La usan todas las hojas: ordenar/persona, aplazar, coste, minutos, reparto y gasto, confirmaciones y el menú «⋯».
