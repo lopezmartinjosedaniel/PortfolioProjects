@@ -192,6 +192,8 @@ Cómo usarla:
 
 - [ ] **5.47** En un hogar de dos, marca una tarea que le toca a la otra persona. En «Hechas hoy» su círculo es el tuyo y dice «Hecha por ti». Abre la ficha, en «Lo apuntado hoy» marca a la otra persona y «Guardar cambios»; vuelve: círculo de la otra persona y sin nota. Marca a las dos: «Ambos».
 
+- [ ] **5.48** En un hogar de dos, marca varias tareas como hechas con una persona (hoy o días atrás de esta semana desde Calendario). Abre Hogar › Reparto de la semana › «Recalcular reparto»: la hoja enseña la semana de cada uno antes → después y qué tareas cambian; «Cancelar» no toca nada. «Recalcular»: las tareas cambian de persona en Hoy y en el otro móvil tras sincronizar. Vuelve a pulsarlo: «El reparto ya está equilibrado». Comprueba que una fija, una conjunta y una pedida no se mueven.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

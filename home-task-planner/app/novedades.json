@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.39.0",
+    "cambios": [
+      "Nuevo «Recalcular reparto» en Hogar › Reparto de la semana: vuelve a repartir lo pendiente de la semana contando lo que cada persona ya ha hecho desde el lunes, para que la semana quede pareja.",
+      "Antes de cambiar nada enseña cómo quedaría cada persona (hecho + pendiente) y qué tareas cambian de manos; «Recalcular» lo aplica. No toca las fijas, las conjuntas, lo elegido a mano ni lo pedido, y si ya está equilibrado lo dice."
+    ]
+  },
+  {
     "version": "0.38.1",
     "cambios": [
       "En «Hechas hoy», el círculo de cada tarea es ahora quien la hizo (antes seguía saliendo a quien le tocaba). Si la hicisteis juntos, «Ambos». Al cambiar «¿Quién la hizo?» en la ficha, se ve al momento.",

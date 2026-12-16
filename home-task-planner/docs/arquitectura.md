@@ -169,6 +169,12 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `ui/Mascot.tsx`: la mascota en SVG (`react-native-svg`) en un lienzo de 100 × 100 con colores fijos del logo; las expresiones combinan ojos, cejas y boca. Es decorativa (oculta a TalkBack). `useMascotOn` (`db/hooks.ts`) lee el ajuste local `ui.mascot`.
 - `ui/DoneCelebration.tsx` (racha: `achievementsData(...).totals.runs.current + 1`), `ui/SortSheet.tsx` y `EmptyState` con `mascot` y `actions`.
 
+### Recalcular reparto (HU6.12, 0.39.0)
+
+- `rebalanceWeek` (`src/domain/rebalance.ts`, sin base de datos) parte de la carga hecha desde el lunes, suma lo que no se mueve (`movable: false`: fijas, conjuntas para los presentes, cambios a mano y peticiones abiertas) y reparte lo movible en orden voraz (día, carga descendente, id) con `pickAssignee`, salvo que quien la tiene esté dentro del margen de empate (`LOAD_TIE_MARGIN`), que se la queda. Devuelve los cambios y los minutos de la semana por persona antes y después.
+- `weekRebalance` (`src/db/rebalance.ts`) monta la entrada con `buildTaskViews` (vencido y hasta `planEnd(today)`, sin `waiting` ni `openToAll`), `plannedOverride`, `openRequestFor` y `loadRecords` filtrado desde `startOfWeek`. `applyRebalance` usa `setAssignee`, así que viaja por la sincronización como una reasignación a mano.
+- A diferencia del reparto normal (carga de 14 días, una tarea cada vez al completarla), aquí se mira la semana natural y se reparte todo lo pendiente a la vez. Las veces siguientes que propone la pantalla siguen saliendo de la carga de 14 días.
+
 ### Círculo de quién la hizo (HU6.11, 0.38.1)
 
 - `rowBadge(task, people)` (`src/ui/MemberBadge.tsx`) decide el círculo de una fila: en las hechas hoy, `doneTodayBy` (una persona con `label` «La hizo …» para TalkBack; varias, `'joint'`); si no, la asignación de siempre. Antes Hoy usaba solo la asignación, así que cambiar quién la hizo no se veía en la lista aunque el registro sí cambiaba.

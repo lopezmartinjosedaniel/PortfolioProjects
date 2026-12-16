@@ -190,6 +190,13 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Arriba, los minutos previstos de cada persona con una barra y si el reparto está equilibrado (diferencia ≤ 20 % de la media), algo desigual (≤ 50 %) o desigual.
 - **Ajustar a mano**: tocar una tarea y elegir persona o «Por carga». Si es la próxima vez, cambia al momento el responsable; si es más adelante, queda guardado, se sincroniza y se aplica cuando llegue su turno (también si la tarea se hizo unos días antes o después). «Quitar cambios a mano» vuelve al reparto por carga.
 
+**HU6.12** Como hogar, queremos recalcular el reparto según lo hecho en la semana (0.39.0).
+
+- En Reparto de la semana, **«Recalcular reparto»** vuelve a decidir quién hace lo pendiente: lo vencido y lo que toca de hoy a dentro de 6 días (la próxima vez de cada tarea).
+- Parte de lo que cada persona ha hecho **desde el lunes** (minutos × intensidad; las conjuntas cuentan para cada participante) y suma primero lo que no se mueve: las fijas, las conjuntas, lo elegido a mano en el reparto y lo que tiene una petición pendiente. Lo demás (rotativas) se asigna por días y, dentro del día, de mayor a menor carga, a quien menos lleve en ese momento, sumando lo que se le va dando; nunca a quien está ausente ese día. Si quien la tiene está a menos de un 15 % de quien menos lleva, se la queda (no se mueve nada por mover). Entre empatados mandan las preferencias y quién la hizo hace más tiempo, como en la rotación.
+- Antes de aplicar, una hoja enseña la semana de cada persona (hecho + pendiente) antes → después y las tareas que cambian de persona (hasta 6 y «y N más»); «Recalcular» lo aplica y se sincroniza como cualquier reasignación. Si no hay nada que cambiar: «El reparto ya está equilibrado». Recalcular dos veces seguidas no mueve nada la segunda.
+- Lo pendiente del hogar (para quien pueda) y lo que espera a otra tarea no se toca.
+
 **HU6.7** Como admin, quiero incluir a alguien de casa que no usa la app (0.21.0).
 
 - Hogar › Personas › «Añadir persona sin móvil» (solo admins): solo un nombre. Entra en el reparto, la carga, el calendario, las estadísticas y el reparto de la semana como las demás.

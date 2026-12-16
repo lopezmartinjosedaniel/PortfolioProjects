@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { db } from '@/db/client';
 import { useMembers, usePlanOverrides, useTaskViews } from '@/db/hooks';
 import { clearPlanOverrides, setPlanAssignee, weekPlanData } from '@/db/plan';
+import { applyRebalance, weekRebalance } from '@/db/rebalance';
 import { formatLongDate, formatRelativeDay, type ISODate } from '@/domain/dates';
 import {
   durationLabel,
@@ -37,6 +38,7 @@ export default function Reparto() {
   useTaskViews(today);
   usePlanOverrides();
   const [open, setOpen] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const plan = weekPlanData(db, today);
   const memberIds = people.map((p) => p.id);
@@ -70,6 +72,44 @@ export default function Reparto() {
         },
       ],
     );
+
+  // «Recalcular reparto» (0.39): lo pendiente de la semana, según lo hecho desde el lunes.
+  const recalculate = () => {
+    const r = weekRebalance(db, today);
+    if (r.changes.length === 0) {
+      alertSheet(
+        'El reparto ya está equilibrado',
+        'Con lo hecho desde el lunes, no hace falta cambiar a nadie de tarea.',
+        [{ text: 'Vale' }],
+      );
+      return;
+    }
+    const name = (id: string | null) => (id ? (person.get(id)?.name ?? 'alguien') : 'nadie');
+    const totals = memberIds
+      .map(
+        (id) =>
+          `${name(id)}: ${durationLabel(r.before.get(id) ?? 0)} → ${durationLabel(r.after.get(id) ?? 0)}`,
+      )
+      .join('\n');
+    const shown = r.changes.slice(0, 6).map((c) => `«${c.title}»: ${name(c.from)} → ${name(c.to)}`);
+    const more = r.changes.length > 6 ? `\ny ${r.changes.length - 6} más` : '';
+    alertSheet(
+      'Recalcular reparto',
+      `Contando lo hecho desde el lunes, la semana quedaría (hecho + pendiente):\n${totals}\n\nCambian ${r.changes.length === 1 ? '1 tarea' : `${r.changes.length} tareas`}:\n${shown.join('\n')}${more}`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Recalcular',
+          onPress: () => {
+            const n = applyRebalance(db, r, new Date());
+            setNotice(
+              `Reparto recalculado: ${n === 1 ? '1 tarea cambia' : `${n} tareas cambian`} de persona.`,
+            );
+          },
+        },
+      ],
+    );
+  };
 
   if (people.length < 2) {
     return (
@@ -117,6 +157,12 @@ export default function Reparto() {
             en casa).
           </Text>
         )}
+        <Button label="Recalcular reparto" onPress={recalculate} />
+        <Text style={styles.help}>
+          Vuelve a repartir lo pendiente de la semana contando lo que cada uno ya ha hecho desde el
+          lunes. No toca las fijas, las conjuntas, lo elegido a mano ni lo pedido.
+        </Text>
+        {notice && <Text style={styles.strong}>{notice}</Text>}
         {manualCount > 0 && (
           <Button
             label={`Quitar cambios a mano (${manualCount})`}

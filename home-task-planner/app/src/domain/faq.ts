@@ -89,6 +89,22 @@ export const FAQ: Faq[] = [
     action: { label: 'Ver Habitaciones', route: '/habitaciones' },
   },
   {
+    id: 'recalcular',
+    q: '¿Y si esta semana uno ha hecho mucho más que otro?',
+    a: 'En Hogar › Reparto de la semana, pulsa «Recalcular reparto». Cuento lo que cada uno ha hecho desde el lunes y vuelvo a repartir lo pendiente para que la semana quede pareja. Antes de cambiar nada te enseño cómo quedaría; las fijas, las conjuntas, lo elegido a mano y lo pedido no se mueven.',
+    keys: [
+      'recalcular',
+      'reparto',
+      'repartir',
+      'semana',
+      'injusto',
+      'desigual',
+      'equilibrar',
+      'mucho mas',
+    ],
+    action: { label: 'Ver el reparto', route: '/reparto' },
+  },
+  {
     id: 'quien',
     q: 'La hizo otra persona, ¿cómo lo digo?',
     a: 'Al marcarla, pulsa «Cambiar» en el aviso de abajo y elige quién la hizo (o «Ambos»). Si ya pasó, abre la tarea y «Cambiar quién la hizo»; para otros días, Calendario › el día › «Corregir». La carga y los logros se van a quien la hizo.',
