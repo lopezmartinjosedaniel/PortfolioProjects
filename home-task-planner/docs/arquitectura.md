@@ -169,6 +169,13 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `ui/Mascot.tsx`: la mascota en SVG (`react-native-svg`) en un lienzo de 100 × 100 con colores fijos del logo; las expresiones combinan ojos, cejas y boca. Es decorativa (oculta a TalkBack). `useMascotOn` (`db/hooks.ts`) lee el ajuste local `ui.mascot`.
 - `ui/DoneCelebration.tsx` (racha: `achievementsData(...).totals.runs.current + 1`), `ui/SortSheet.tsx` y `EmptyState` con `mascot` y `actions`.
 
+### Confeti (HU4.12, 0.41.0)
+
+- `confetti(kind, screen, origin, rand)` (`src/domain/confetti.ts`) calcula las piezas de cada celebración (`done`, `allDone`, `routine`, `trophy`): punto de salida, desplazamiento, giro, tamaño, color, retraso y duración. `trajectory` da las curvas para `interpolate` (arco que frena al subir y acelera al caer; recta en la lluvia). Con `seeded` las pruebas son repetibles.
+- `src/ui/celebrations.ts` es una cola fuera de React (como los trofeos): `celebrate(kind)`, `noteTouch(x, y)` desde `TaskRow` (el ✓ o el final del deslizamiento; vale 1,5 s) y `celebrateAllDone()`, que solo lanza la lluvia si se marcó algo en los últimos 4 s.
+- `Confetti` (en `_layout`, sobre todo, `pointerEvents="none"` y oculto a TalkBack) anima cada pieza con un `Animated.Value` en el hilo nativo y quita cada celebración al acabar; como mucho 3 a la vez. Se salta con el ajuste local `ui.confetti` = `off` o con «Quitar animaciones».
+- Lanzan confeti `useCompleting` (Hoy y habitación), la ficha, `Recorrido` (la última de la rutina llueve), `DoneCelebration` y `TrophyToast`.
+
 ### Búsqueda (HU4.11, 0.40.0)
 
 - `searchTasks(query, items)` (`src/domain/search.ts`) pliega con `fold` (sin tildes ni mayúsculas), exige que cada palabra esté en el nombre, la habitación o algún paso, y ordena: empieza igual (0) > todas las palabras en el nombre con alguna al principio de palabra (1) > en el nombre (2) > habitación (3) > mezcla (4) > solo pasos (5), y después por título. Devuelve dónde coincidió y el paso.

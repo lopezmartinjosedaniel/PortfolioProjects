@@ -20,6 +20,7 @@ import { Button, Card, EmptyState, ProgressBar } from '@/ui/components';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { colors, spacing } from '@/ui/theme';
 import { alertSheet } from '@/ui/confirm';
+import { celebrate } from '@/ui/celebrations';
 
 type Result = { taskId: string; title: string; minutes: number | null };
 
@@ -150,6 +151,7 @@ export function Recorrido({ runId, title, pending, views, what, emptyBody }: Rec
         minutes,
         cost: paid,
       });
+      celebrate(pos + 1 >= total ? 'routine' : 'done');
       startAt(pos + 1);
     });
   };

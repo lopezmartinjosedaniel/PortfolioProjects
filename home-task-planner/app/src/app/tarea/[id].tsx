@@ -34,6 +34,7 @@ import { ensureNotificationPermission } from '@/notifications/setup';
 import { Button, Card, Disclosure, EmptyState, FieldLabel, IconButton } from '@/ui/components';
 import { doneByLabel } from '@/domain/whoDid';
 import { MinutesSheet } from '@/ui/MinutesSheet';
+import { celebrate } from '@/ui/celebrations';
 import { DoneEditor } from '@/ui/DoneEditor';
 import { saveDone } from '@/ui/useWhoDid';
 import { pickTime } from '@/ui/pickTime';
@@ -144,6 +145,7 @@ export default function FichaTarea() {
         cost: paid,
         ...(minutes !== undefined ? { minutes } : {}),
       });
+      celebrate('done');
     });
   };
   const undo = () => {

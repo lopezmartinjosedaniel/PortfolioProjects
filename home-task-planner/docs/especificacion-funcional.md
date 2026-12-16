@@ -169,6 +169,13 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Primero lo que empieza como lo buscado, luego lo que lo tiene en el nombre, luego por habitación y por último por paso. Cada resultado dice su habitación y cuándo toca («toca mañana», «vencida hace 2 días», «hecha hoy», «espera a otra tarea») y, si coincide un paso, «Paso: …»; tocarlo abre su ficha. Hasta 50 resultados.
 - Las habitaciones cuyo nombre coincide salen arriba como botones para abrirlas. Sin resultados: «No encuentro nada» con «Crear «…»», que abre el formulario con ese nombre.
 
+**HU4.12** Como persona del hogar, quiero que hacer las cosas se celebre (0.41.0).
+
+- Al marcar una tarea (con el ✓, deslizando, desde su ficha o en una rutina), sale un estallido de confeti desde donde la marcaste.
+- Al hacer lo último de hoy (justo cuando sale «¡Todo hecho por hoy!») o acabar una rutina, llueve confeti por toda la pantalla. Abrir la app con todo ya hecho no lo repite.
+- Con cada logro, un estallido dorado bajo el aviso del trofeo.
+- El confeti no tapa ni recoge toques y TalkBack no lo lee. Se apaga en Ajustes › «Confeti al terminar» y no sale con «Quitar animaciones» del móvil.
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

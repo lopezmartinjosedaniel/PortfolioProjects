@@ -198,6 +198,9 @@ Cómo usarla:
 
 - [ ] **5.50** En Hoy, toca la lupa. Escribe «NEVERA», «baño» (sin y con tilde), «espejo» (un paso del baño) y «limpiar cocina»: comprueba el orden, «Paso: Espejo» y la habitación como botón arriba. Abre un resultado y vuelve. Escribe algo que no exista y pulsa «Crear «…»». Repite desde la lupa de Habitaciones. Con TalkBack, cada resultado lee nombre, habitación y cuándo toca.
 
+- [ ] **5.51** Marca una tarea con el ✓: el confeti sale del ✓ y no tapa nada (puedes tocar otra fila mientras cae). Desliza otra a la derecha: sale de donde soltaste. Márcala desde su ficha: sale del centro. Haz lo último de hoy: llueve confeti con «¡Todo hecho por hoy!». Cierra y abre la app: no vuelve a llover. Acaba una rutina en el modo rutina: llueve. Consigue un logro: estallido dorado bajo el aviso.
+- [ ] **5.52** Apaga Ajustes › «Confeti al terminar» y marca una tarea: sin confeti (sí vibra y sale el ✓). Vuelve a encenderlo, activa «Quitar animaciones» en Accesibilidad del móvil y marca otra: sin confeti. Con TalkBack, el confeti no se lee.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

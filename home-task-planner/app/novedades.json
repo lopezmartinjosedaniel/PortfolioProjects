@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.41.0",
+    "cambios": [
+      "Confeti: al marcar una tarea sale un estallido desde el ✓ (o desde donde acabas de deslizar), y al hacer lo último de hoy o acabar una rutina, una lluvia por toda la pantalla.",
+      "Cada logro nuevo llega con un estallido dorado bajo el aviso.",
+      "Se quita en Ajustes › «Confeti al terminar», y no sale si tienes «Quitar animaciones» en el móvil."
+    ]
+  },
+  {
     "version": "0.40.0",
     "cambios": [
       "Buscar tareas: la lupa de Hoy y de Habitaciones busca por nombre («nevera»), habitación («baño») o paso («espejo»), sin importar tildes ni mayúsculas.",

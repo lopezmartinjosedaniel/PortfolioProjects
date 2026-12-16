@@ -3,6 +3,7 @@ import { Animated, StyleSheet, Text, View } from 'react-native';
 
 import { formatDuration } from '@/domain/monthly';
 
+import { celebrateAllDone } from './celebrations';
 import { Button } from './components';
 import { Mascot } from './Mascot';
 import { colors, radius, spacing } from './theme';
@@ -34,6 +35,8 @@ export function DoneCelebration({
       speed: 14,
       bounciness: 12,
     }).start();
+    // Si acabas de marcar lo último, llueve confeti (0.41).
+    celebrateAllDone();
   }, [scale]);
 
   return (

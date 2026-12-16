@@ -12,6 +12,7 @@ import { UpdateBridge } from '@/lib/UpdateBridge';
 import { AchievementWatcher } from '@/ui/AchievementWatcher';
 import { SheetHost } from '@/ui/confirm';
 import { TrophyToast } from '@/ui/TrophyToast';
+import { Confetti } from '@/ui/Confetti';
 import { colors, isDark } from '@/ui/theme';
 
 const base = isDark ? DarkTheme : DefaultTheme;
@@ -114,6 +115,7 @@ export default function RootLayout() {
       </Stack>
       {/* Encima de todo: aviso emergente de trofeo. */}
       <TrophyToast />
+      <Confetti />
       {/* Hojas de confirmación y avisos (en lugar de Alert.alert). */}
       <SheetHost />
     </ThemeProvider>

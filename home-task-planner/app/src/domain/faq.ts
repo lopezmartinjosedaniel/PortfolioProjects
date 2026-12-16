@@ -83,6 +83,13 @@ export const FAQ: Faq[] = [
     action: { label: 'Buscar', route: '/buscar' },
   },
   {
+    id: 'confeti',
+    q: '¿Cómo quito el confeti?',
+    a: 'En Ajustes, apaga «Confeti al terminar». Tampoco sale si tienes «Quitar animaciones» en la accesibilidad del móvil. Al marcar una tarea seguirá vibrando y saliendo el ✓.',
+    keys: ['confeti', 'animacion', 'animaciones', 'quitar', 'celebracion', 'fiesta'],
+    action: { label: 'Abrir Ajustes', route: '/ajustes' },
+  },
+  {
     id: 'atajos',
     q: '¿Para qué sirve tocarme abajo a la derecha?',
     a: 'En Hoy estoy donde antes estaba el +. Al tocarme salen mis atajos: «Nueva tarea», «Hacer lo urgente» y «Empezar una rutina» (si hay algo que hacer), «Cronometrar» y esta ayuda. Si me ocultas en Ajustes, vuelve el + con el mismo menú.',

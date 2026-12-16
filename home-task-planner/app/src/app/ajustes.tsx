@@ -9,6 +9,7 @@ import { formatTime } from '@/domain/time';
 import { setWeeklyNotice, WEEKLY_NOTICE_KEY } from '@/lib/weeklyNotice';
 import { BRING_SHORTCUT_KEY } from '@/lib/bring';
 import { setLocal } from '@/db/personalRepo';
+import { CONFETTI_KEY } from '@/ui/celebrations';
 import { scheduledReminderCount, sendTestReminder } from '@/notifications/schedule';
 import {
   ensureNotificationPermission,
@@ -75,6 +76,7 @@ export default function AjustesScreen() {
   const weeklyOn = useLocalSetting(WEEKLY_NOTICE_KEY) !== 'off';
   const bringOn = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
   const mascotOn = useMascotOn();
+  const confettiOn = useLocalSetting(CONFETTI_KEY) !== 'off';
   const [theme, setTheme] = useState<ThemePreference>(readThemePreference);
   const sync = useSyncStatus();
   const { status, refresh } = useNotificationStatus();
@@ -231,6 +233,23 @@ export default function AjustesScreen() {
               accessibilityLabel="Mostrar a Hogarín, la mascota"
               value={mascotOn}
               onValueChange={(on) => setLocal(db, MASCOT_KEY, on ? null : 'off')}
+              trackColor={{ true: colors.primary, false: colors.border }}
+              thumbColor={colors.surface}
+            />
+          </View>
+          <View style={styles.row}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <FieldLabel>Confeti al terminar</FieldLabel>
+              <Text style={styles.help}>
+                Un poco de confeti al marcar una tarea, una lluvia al acabar lo de hoy o una rutina
+                y un estallido dorado con cada logro. Si tienes «Quitar animaciones» en el móvil, no
+                sale.
+              </Text>
+            </View>
+            <Switch
+              accessibilityLabel="Confeti al terminar"
+              value={confettiOn}
+              onValueChange={(on) => setLocal(db, CONFETTI_KEY, on ? null : 'off')}
               trackColor={{ true: colors.primary, false: colors.border }}
               thumbColor={colors.surface}
             />

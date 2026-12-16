@@ -369,7 +369,9 @@ revisar también los chips y las opciones de las hojas, y probarlo con letra gra
 3. **0.38** (hecha): 23 (Hogarín en el botón flotante con menú; el mensaje del día sigue como
    tarjeta en la lista), con el tutorial actualizado, y Hogarín en el widget.
 4. **0.40** (hecha): 14 (búsqueda global de tareas por nombre, habitación y pasos).
-5. **0.41**: 16 (auditoría con TalkBack y contraste, también en el tema oscuro). Después, 15
+5. **0.41** (hecha, a petición): confeti al marcar tareas, lluvia al acabar lo de hoy o una rutina
+   y estallido dorado con los logros, con ajuste para quitarlo.
+6. **0.42**: 16 (auditoría con TalkBack y contraste, también en el tema oscuro). Después, 15
    (guion de la prueba con 3–5 personas).
 
 ## Qué medir

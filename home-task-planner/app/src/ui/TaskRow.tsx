@@ -12,6 +12,7 @@ import { isHorizontalSwipe, swipeAction, swipeOffset } from '@/domain/swipe';
 import { IconButton, ProgressBar, urgencyColor } from './components';
 import { MemberBadge, type Assignee } from './MemberBadge';
 import { BottomSheet } from './BottomSheet';
+import { noteTouch } from './celebrations';
 import { colors, radius, spacing } from './theme';
 
 type Props = {
@@ -114,8 +115,10 @@ export function TaskRow({
         const { width: w, can: c, onToggle: toggle, onPostpone: postpone } = latest;
         const action = swipeAction(g.dx, w, c);
         back();
-        if (action === 'done') toggle();
-        else if (action === 'postpone') postpone?.();
+        if (action === 'done') {
+          noteTouch(g.moveX, g.moveY);
+          toggle();
+        } else if (action === 'postpone') postpone?.();
       },
       onPanResponderTerminate: back,
     });
@@ -173,7 +176,10 @@ export function TaskRow({
           accessibilityRole="checkbox"
           accessibilityState={{ checked }}
           accessibilityLabel={done ? `Deshacer: ${task.title}` : `Marcar como hecha: ${task.title}`}
-          onPress={onToggle}
+          onPress={(e) => {
+            noteTouch(e.nativeEvent.pageX, e.nativeEvent.pageY);
+            onToggle();
+          }}
           disabled={completing}
           hitSlop={8}
         >

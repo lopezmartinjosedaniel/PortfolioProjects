@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import { hapticDone } from '@/lib/haptics';
 
+import { celebrate } from './celebrations';
+
 /** Lo que dura la animación de «hecha» antes de mover la tarea a «Hechas hoy». */
 export const COMPLETE_DELAY_MS = 320;
 
@@ -17,6 +19,7 @@ export function useCompleting() {
   const complete = (taskId: string, run: () => void) => {
     if (completingId) return;
     hapticDone();
+    celebrate('done');
     setCompletingId(taskId);
     timer.current = setTimeout(() => {
       setCompletingId(null);

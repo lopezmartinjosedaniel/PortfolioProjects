@@ -4,6 +4,7 @@ import { useContext, useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
+import { celebrate } from './celebrations';
 import { shiftTrophy, TIER_COLOR, TIER_LABEL, useCurrentTrophy } from './trophies';
 
 const SHOW_MS = 4500;
@@ -19,6 +20,7 @@ export function TrophyToast() {
 
   useEffect(() => {
     if (!trophy) return;
+    celebrate('trophy');
     y.setValue(-160);
     const show = Animated.spring(y, { toValue: 0, useNativeDriver: true, bounciness: 6 });
     show.start();
