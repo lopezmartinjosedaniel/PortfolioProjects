@@ -48,7 +48,9 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16
+        # Copia oficial de la imagen de Docker Hub en ECR Public: no depende de Docker Hub, que a
+        # veces rechaza las descargas sin sesión desde los runners.
+        image: public.ecr.aws/docker/library/postgres:16
         env:
           POSTGRES_PASSWORD: postgres
         ports:
