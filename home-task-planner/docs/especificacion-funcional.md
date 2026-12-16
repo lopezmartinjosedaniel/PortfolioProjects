@@ -159,11 +159,16 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - «Parecida»: mismas palabras sin tildes, mayúsculas, signos, artículos ni plurales simples, o casi todas (al menos dos en común y 3 de cada 4).
 - Si ya hay parejas repetidas (p. ej. dos personas la añadieron a la vez sin conexión), Hoy enseña «¿Tarea repetida?» con «Revisar». En **Tareas repetidas**, por cada pareja: «Quedarse con «A»» o «con «B»» (la otra se borra y su historial, lo que iba detrás y sus rutinas pasan a la que queda; se mantienen los ajustes de la elegida) o «No son la misma» (no vuelve a avisar en este móvil).
 
+**HU4.10** Como persona del hogar, quiero ver lo que he aplazado y deshacerlo si cambio de idea (0.37.1).
+
+- Hoy tiene la sección «Aplazadas» (ver M5) y la ficha de una aplazada dice hasta cuándo y ofrece «Quitar aplazamiento».
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.
 - Marcar como hecha en un toque (con o sin temporizador); deshacer durante 5 s.
 - **Aplazar**: +1 día, +3 días o fecha concreta; no suma carga ni penaliza. Las vencidas muestran «hace N días».
+- **Aplazadas** (0.37.1, HU4.10): sección plegable de Hoy con las tareas aplazadas a un día posterior y sin hacer, de la que vuelve antes a la que vuelve después, con «Aplazada hasta …». Respeta el chip de persona. Se pueden marcar, abrir o volver a aplazar desde ahí; en su ficha, «Aplazada hasta …» y **«Quitar aplazamiento»** (vuelve a tocar cuando le correspondía). El aviso al aplazar recuerda dónde está.
 - Encima de las tareas, una fila de chips (0.35.0) dice cómo está la lista y deja cambiarla:
   - **De quién** (en hogares compartidos): «Para mí» (por defecto: lo mío, lo conjunto y lo de quien pueda), «Todas» o cada persona. Sustituye a la sección aparte con lo del resto.
   - **Orden**: **estado** (vencidas y para hoy, por defecto), **habitación** (un grupo por habitación, en el orden de Habitaciones), **más cortas primero** (minutos estimados) o **más ligeras primero** (intensidad). Dentro de cada orden desempata la otra medida y luego la urgencia.
@@ -275,8 +280,8 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 
 **HU6.11** Como persona del hogar, quiero decir quién hizo una tarea, aunque le tocara a otra (0.37.0).
 
-- Al marcarla cuenta para quien la marca (o para la persona sin móvil si la marca un admin, como antes). En un hogar compartido el aviso dice «hecha por ti» con **«Cambiar»**, que abre «¿Quién hizo …?» con cada persona y «Ambos»/«Juntos».
-- En la ficha de una tarea hecha hoy: «Hecha hoy por …» y «Cambiar quién la hizo». En Hoy, «Hechas hoy» dice quién hizo cada una.
+- Al marcarla cuenta para quien la marca (o para la persona sin móvil si la marca un admin, como antes). En un hogar compartido el aviso dice «hecha por ti» con **«Cambiar»**, que abre una hoja con cada persona para marcar (varias = la hicieron juntos).
+- En la ficha de una tarea hecha hoy: «Hecha hoy por …» y la tarjeta **«Lo apuntado hoy»** (0.37.1): quién la hizo y el tiempo (− / + de 5 en 5). Lo que se toca queda como borrador («Sin guardar: la hizo Luis · 25 min»); **«Guardar cambios»** solo se activa si algo cambió y hay al menos una persona, y «Descartar» vuelve a lo guardado. Al guardar dice «Cambios guardados.»; si no se puede, lo explica en un aviso. En Hoy, «Hechas hoy» dice quién hizo cada una.
 - Cambiarlo sustituye el registro por uno igual con las personas nuevas (mismos minutos): la carga, las estadísticas, los logros y el reparto siguiente se van con quien la hizo. Días anteriores: Calendario › día › «Corregir».
 
 **HU6.10** Como hogar, queremos un resumen de cada mes que podamos compartir (0.27.0).

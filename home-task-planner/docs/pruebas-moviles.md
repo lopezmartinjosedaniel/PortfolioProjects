@@ -184,6 +184,9 @@ Cómo usarla:
 - [ ] **5.42** En Cocina, escribe en «Añadir tarea…» «sacar basura» (ya existe «Sacar la basura»); créala igual. En el formulario (+), escribe «Fregar plato» en Cocina y luego elige Baño. Vuelve a Hoy. Pulsa «Revisar», mira la pareja y elige «Quedarse con «Sacar la basura»». Crea otra repetida y pulsa «No son la misma».
   - **Debe pasar:** mientras escribes sale «Ya existe «Sacar la basura» en Cocina.» sin impedir crearla; en el formulario el aviso tiene «Ver» y desaparece al cambiar a Baño. En Hoy sale «¿Tarea repetida?». Al fusionar queda una sola, con el historial de las dos (Calendario) y sin duplicar en Rutinas. «No son la misma» quita el aviso y no vuelve.
 
+- [ ] **5.43** Aplaza dos tareas (+1 día y +3 días). En Hoy, abre «Aplazadas»: salen las dos, la de mañana primero, con «Aplazada hasta …». Cambia el chip a otra persona y vuelve. Marca una como hecha desde ahí; abre la otra y pulsa «Quitar aplazamiento».
+- [ ] **5.44** Marca una tarea y ábrela. En «Lo apuntado hoy», «Guardar cambios» está apagado. Marca a otra persona y sube 5 min: sale «Sin guardar: …». Pulsa «Descartar»; vuelve a cambiarlo y «Guardar cambios»: «Hecha hoy por …» y el tiempo cambian y dice «Cambios guardados.». Repite con «Cambiar» en el aviso al marcar otra.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

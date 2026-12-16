@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.37.1",
+    "cambios": [
+      "Nueva sección «Aplazadas» en Hoy: lo que has aplazado a otro día, con hasta cuándo. Se puede marcar como hecha desde ahí, y en su ficha «Quitar aplazamiento» la devuelve a Hoy.",
+      "Corregir una tarea ya hecha es ahora un borrador: en su ficha, «Lo apuntado hoy» deja marcar quién la hizo (una o varias personas) y el tiempo; avisa de lo que está sin guardar y aplica todo con «Guardar cambios» (o «Descartar»). Lo mismo con «Cambiar» en el aviso al marcarla.",
+      "Si un cambio no se puede guardar, ahora lo dice en vez de no hacer nada."
+    ]
+  },
+  {
     "version": "0.37.0",
     "cambios": [
       "Di quién hizo una tarea aunque le tocara a otra persona: «Cambiar» en el aviso al marcarla o «Cambiar quién la hizo» en su ficha. La carga, las estadísticas y los logros se van a quien la hizo.",

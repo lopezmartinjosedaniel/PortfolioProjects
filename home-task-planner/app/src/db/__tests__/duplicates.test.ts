@@ -2,11 +2,12 @@ import { and, eq, isNull } from 'drizzle-orm';
 
 import { createRoutine } from '../habitsRepo';
 import { mergeTasks } from '../duplicates';
-import { changeDoneBy } from '../history';
-import { tasksQuery } from '../queries';
+import { changeCompletion, changeDoneBy } from '../history';
+import { doneOnQuery, lastDoneQuery, roomsQuery, tasksQuery } from '../queries';
 import { addOfflineMember } from '../offline';
 import { completeTask, createHousehold, createTask, getMe } from '../repo';
 import { completionMembers, completions, routineTasks, tasks } from '../schema';
+import { buildTaskViews } from '../views';
 import { ALL_DAYS } from '@/domain/time';
 import { createTestDb } from '@/test/testDb';
 
@@ -115,5 +116,28 @@ describe('quién la hizo', () => {
     const both = changeDoneBy(db, id, [me.id, otherId], TODAY, T0);
     expect(who(both).sort()).toEqual([me.id, otherId].sort());
     expect(db.select().from(completions).where(eq(completions.id, both)).get()!.isJoint).toBe(true);
+  });
+
+  it('Hoy y la ficha ven a la persona y los minutos nuevos (0.37.1)', () => {
+    const { db, me, byTitle } = setup();
+    const otherId = addOfflineMember(db, 'Luis', T0);
+    const task = byTitle('Fregar los platos');
+    const c = completeTask(db, { taskId: task.id, memberId: me.id, today: TODAY, now: T0 });
+    const view = () =>
+      buildTaskViews({
+        tasks: tasksQuery(db).all(),
+        rooms: roomsQuery(db).all(),
+        lastDone: lastDoneQuery(db).all(),
+        doneToday: doneOnQuery(db, TODAY).all(),
+        today: TODAY,
+        absences: [],
+      }).find((v) => v.id === task.id)!;
+
+    const id = changeCompletion(db, c, { memberIds: [otherId], minutes: 25 }, TODAY, T0);
+    expect(view().doneTodayId).toBe(id);
+    expect(view().doneTodayBy).toEqual([otherId]);
+    expect(db.select().from(completions).where(eq(completions.id, id)).get()!.minutes).toBe(25);
+    // Sin cambios no crea otro registro.
+    expect(changeDoneBy(db, id, [otherId], TODAY, T0)).toBe(id);
   });
 });

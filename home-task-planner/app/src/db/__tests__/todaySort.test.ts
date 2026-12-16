@@ -4,6 +4,7 @@ import {
   parseCollapsed,
   parseTodayPerson,
   parseTodaySort,
+  postponedTasks,
   todayPersonValue,
   toggleCollapsed,
 } from '../todaySort';
@@ -102,5 +103,18 @@ describe('filtrar Hoy por persona', () => {
     expect(todayPersonValue('me')).toBeNull();
     expect(todayPersonValue('all')).toBe('all');
     expect(todayPersonValue({ memberId: 'L' })).toBe('L');
+  });
+});
+
+describe('aplazadas', () => {
+  it('las aplazadas a otro día y sin hacer, de la que vuelve antes a la que vuelve después', () => {
+    const views = [
+      t('lejos', { postponedUntil: '2026-12-20', doneTodayId: null }),
+      t('manana', { postponedUntil: '2026-12-17', doneTodayId: null }),
+      t('hoy', { postponedUntil: '2026-12-16', doneTodayId: null }),
+      t('sin', { postponedUntil: null, doneTodayId: null }),
+      t('hecha', { postponedUntil: '2026-12-18', doneTodayId: 'c1' }),
+    ];
+    expect(postponedTasks(views, '2026-12-16').map((v) => v.id)).toEqual(['manana', 'lejos']);
   });
 });

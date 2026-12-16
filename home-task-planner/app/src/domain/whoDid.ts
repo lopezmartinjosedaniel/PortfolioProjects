@@ -2,8 +2,6 @@
 
 export type Person = { id: string; name: string };
 
-export const ALL_OF_US = '__todos';
-
 /** «ti», «Luis», «ti y Luis», «Ana, Luis y Eva». */
 export function doneByLabel(ids: string[], people: Person[], meId: string | null): string {
   const names = ids.map((id) =>
@@ -15,28 +13,40 @@ export function doneByLabel(ids: string[], people: Person[], meId: string | null
   return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
 }
 
-/** Opciones de la hoja «¿Quién la hizo?»: cada persona y, si hay varias, todas juntas. */
-export function whoOptions(people: Person[], meId: string | null) {
-  return [
-    ...people.map((p) => ({ value: p.id, label: p.id === meId ? `${p.name} (tú)` : p.name })),
-    ...(people.length > 1
-      ? [
-          {
-            value: ALL_OF_US,
-            label: people.length === 2 ? 'Ambos' : 'Juntos',
-            hint: 'La hicisteis a la vez: cuenta entera para cada uno',
-          },
-        ]
-      : []),
-  ];
+/** Marca o desmarca a una persona en la selección de «¿Quién la hizo?» (0.37.1). */
+export function toggleWho(ids: string[], id: string): string[] {
+  return ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id];
 }
 
-/** Valor marcado en la hoja según quién figura ahora. */
-export function whoValue(ids: string[], people: Person[]): string {
-  return ids.length > 1 && ids.length === people.length ? ALL_OF_US : (ids[0] ?? '');
+/** Mismas personas, sin importar el orden. */
+export function sameWho(a: string[], b: string[]): boolean {
+  const sa = new Set(a);
+  const sb = new Set(b);
+  return sa.size === sb.size && [...sa].every((id) => sb.has(id));
 }
 
-/** Personas que corresponden a una opción. */
-export function whoIds(value: string, people: Person[]): string[] {
-  return value === ALL_OF_US ? people.map((p) => p.id) : [value];
+/** Borrador de lo apuntado de una tarea hecha: quién y, si se edita, cuánto. */
+export type DoneDraft = { memberIds: string[]; minutes?: number };
+
+/** Qué ha cambiado respecto a lo guardado; vacío si nada (y entonces no hay que guardar). */
+export function doneChanges(saved: DoneDraft, draft: DoneDraft): ('who' | 'minutes')[] {
+  const out: ('who' | 'minutes')[] = [];
+  if (!sameWho(saved.memberIds, draft.memberIds)) out.push('who');
+  if (draft.minutes !== undefined && draft.minutes !== saved.minutes) out.push('minutes');
+  return out;
+}
+
+/** Se puede guardar: hay cambios, alguien la hizo y los minutos son válidos. */
+export function canSaveDone(saved: DoneDraft, draft: DoneDraft): boolean {
+  if (draft.memberIds.length === 0) return false;
+  if (draft.minutes !== undefined && !(draft.minutes >= 1 && draft.minutes <= 24 * 60)) {
+    return false;
+  }
+  return doneChanges(saved, draft).length > 0;
+}
+
+/** Minutos con los botones − / +: de 5 en 5, entre 1 y 1440. */
+export function stepMinutes(minutes: number, delta: number): number {
+  const next = delta > 0 ? Math.floor(minutes / 5) * 5 + 5 : Math.ceil(minutes / 5) * 5 - 5;
+  return Math.min(24 * 60, Math.max(1, next));
 }

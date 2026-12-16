@@ -169,6 +169,12 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `ui/Mascot.tsx`: la mascota en SVG (`react-native-svg`) en un lienzo de 100 × 100 con colores fijos del logo; las expresiones combinan ojos, cejas y boca. Es decorativa (oculta a TalkBack). `useMascotOn` (`db/hooks.ts`) lee el ajuste local `ui.mascot`.
 - `ui/DoneCelebration.tsx` (racha: `achievementsData(...).totals.runs.current + 1`), `ui/SortSheet.tsx` y `EmptyState` con `mascot` y `actions`.
 
+### Aplazadas y corregir lo hecho (HU4.10, HU6.11, 0.37.1)
+
+- `postponedTasks(views, today)` (`src/db/todaySort.ts`) elige las de `postponedUntil > today` sin hacer hoy, ordenadas por fecha de vuelta; Hoy las pasa por el mismo `filterByPerson` y las pinta en una `CollapsibleSection` (clave `postponed` en `hoy.collapsed`). Quitar el aplazamiento es `setPostponedUntil(db, id, null)`.
+- `DoneEditor` (`src/ui/DoneEditor.tsx`) es un borrador sin base de datos: `doneChanges` / `canSaveDone` (`src/domain/whoDid.ts`) deciden qué ha cambiado y si se puede guardar; quien lo usa le da `key` con id, minutos y personas del registro, así que tras guardar arranca de lo nuevo. La ficha lo pone en «Lo apuntado hoy» (con minutos); `useWhoDid` lo mete en una `BottomSheet` (solo personas) para el «Cambiar» del aviso.
+- `saveDone` (`src/ui/useWhoDid.tsx`) llama a `changeDoneBy` o `changeCompletion` y, si lanzan, enseña el motivo con `Alert` en vez de tragárselo. Antes la hoja aplicaba al tocar una opción y no daba ninguna señal; la capa de datos ya funcionaba (prueba que encadena `changeDoneBy` y `buildTaskViews`).
+
 ### Quién la hizo y tareas repetidas (HU6.11, HU4.9, 0.37.0)
 
 - `domain/whoDid.ts` (textos y opciones) y `ui/useWhoDid.tsx` (hoja con `OptionSheet`) llaman a `changeDoneBy` (`db/history.ts`), que reutiliza `changeCompletion`: borra el registro y crea uno igual con las personas nuevas, porque en el servidor las personas de un registro solo se añaden. `Snackbar` admite una segunda acción («Cambiar»); tras cambiar, el aviso se vuelve a enseñar con el id nuevo para que «Deshacer» siga funcionando.

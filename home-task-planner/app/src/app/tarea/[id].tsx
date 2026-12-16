@@ -14,8 +14,14 @@ import {
   useTaskViews,
 } from '@/db/hooks';
 import { completedBy } from '@/db/offline';
-import { completeTask, measuredMinutes, postponeTask, undoCompletion } from '@/db/repo';
-import { tasks } from '@/db/schema';
+import {
+  completeTask,
+  measuredMinutes,
+  postponeTask,
+  setPostponedUntil,
+  undoCompletion,
+} from '@/db/repo';
+import { completions, tasks } from '@/db/schema';
 import { chainedAfter } from '@/domain/chains';
 import { formatRelativeDay, toISODate, type ISODate } from '@/domain/dates';
 import { formatTime } from '@/domain/time';
@@ -28,7 +34,8 @@ import { ensureNotificationPermission } from '@/notifications/setup';
 import { Button, Card, Disclosure, EmptyState, FieldLabel, IconButton } from '@/ui/components';
 import { doneByLabel } from '@/domain/whoDid';
 import { MinutesSheet } from '@/ui/MinutesSheet';
-import { useWhoDid } from '@/ui/useWhoDid';
+import { DoneEditor } from '@/ui/DoneEditor';
+import { saveDone } from '@/ui/useWhoDid';
 import { pickTime } from '@/ui/pickTime';
 import { PostponeSheet } from '@/ui/PostponeSheet';
 import { RequestCard } from '@/ui/RequestCard';
@@ -51,7 +58,7 @@ export default function FichaTarea() {
   const reminders = useReminders();
   const people = useMembers();
   const me = useMe();
-  const whoDid = useWhoDid(people, me?.id ?? null);
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const mascot = useMascotOn();
   const [manual, setManual] = useState(false);
   const [postponing, setPostponing] = useState(false);
@@ -76,6 +83,10 @@ export default function FichaTarea() {
   if (!row) return null;
 
   const done = view?.doneTodayId != null;
+  const record = view?.doneTodayId
+    ? db.select().from(completions).where(eq(completions.id, view.doneTodayId)).get()
+    : undefined;
+  const postponed = !done && row.postponedUntil != null && row.postponedUntil > today;
   const edit = () => router.push({ pathname: '/tarea/editar', params: { id: row.id } });
   const own = me ? reminders.find((r) => r.taskId === row.id && r.memberId === me.id) : undefined;
   const routine = routines.find(
@@ -168,6 +179,12 @@ export default function FichaTarea() {
         {view && <Text style={styles.meta}>{taskMeta(view)}</Text>}
         {status && <Text style={styles.status}>{status}</Text>}
         {who && <Text style={styles.status}>{who}</Text>}
+        {postponed && (
+          <Text style={styles.status}>
+            Aplazada hasta {formatRelativeDay(row.postponedUntil!, today)}: hasta entonces no sale
+            en Hoy, sino en «Aplazadas».
+          </Text>
+        )}
         {done && shared && view && view.doneTodayBy.length > 0 && (
           <Text style={styles.status}>
             Hecha hoy por {doneByLabel(view.doneTodayBy, people, me?.id ?? null)}.
@@ -179,19 +196,20 @@ export default function FichaTarea() {
         {done ? (
           <>
             <Button label="Deshacer «hecha»" variant="secondary" onPress={undo} />
-            {shared && view?.doneTodayId && (
-              <Button
-                label="Cambiar quién la hizo"
-                variant="secondary"
-                onPress={() =>
-                  view.doneTodayId &&
-                  whoDid.open({
-                    completionId: view.doneTodayId,
-                    title: row.title,
-                    current: view.doneTodayBy,
-                  })
-                }
-              />
+            {view?.doneTodayId && record && (
+              <Card style={{ gap: spacing.sm }}>
+                <FieldLabel>Lo apuntado hoy</FieldLabel>
+                <DoneEditor
+                  key={`${record.id}:${record.minutes}:${view.doneTodayBy.join(',')}`}
+                  people={people}
+                  meId={me?.id ?? null}
+                  saved={{ memberIds: view.doneTodayBy, minutes: record.minutes }}
+                  notice={savedNotice}
+                  onSave={(draft) => {
+                    if (saveDone(record.id, draft)) setSavedNotice('Cambios guardados.');
+                  }}
+                />
+              </Card>
             )}
           </>
         ) : (
@@ -212,6 +230,13 @@ export default function FichaTarea() {
               onPress={() => setPostponing(true)}
             />
           </View>
+        )}
+        {postponed && (
+          <Button
+            label="Quitar aplazamiento"
+            variant="secondary"
+            onPress={() => setPostponedUntil(db, row.id, null, new Date())}
+          />
         )}
       </View>
 
@@ -336,7 +361,6 @@ export default function FichaTarea() {
         onClose={() => setPostponing(false)}
       />
       {cost.sheet}
-      {whoDid.sheet}
     </ScrollView>
   );
 }

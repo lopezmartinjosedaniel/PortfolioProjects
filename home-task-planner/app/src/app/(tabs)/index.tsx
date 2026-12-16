@@ -35,6 +35,7 @@ import {
   groupToday,
   parseCollapsed,
   filterByPerson,
+  postponedTasks,
   parseTodayPerson,
   parseTodaySort,
   TODAY_PERSON_KEY,
@@ -149,6 +150,8 @@ export default function HoyScreen() {
     overdue: filterByPerson(all.overdue, person, meId),
     today: filterByPerson(all.today, person, meId),
   };
+  // Aplazadas (0.37.1): fuera de Hoy hasta su día, pero a la vista en su propia sección.
+  const postponed = filterByPerson(postponedTasks(views, today), person, meId);
   const mineView = person === 'me' || !shared;
   const assigneeOf = (t: TaskView): Assignee | null => {
     if (!shared) return null;
@@ -177,6 +180,9 @@ export default function HoyScreen() {
       return shared && t.doneTodayBy.length > 0
         ? `Hecha por ${doneByLabel(t.doneTodayBy, people, me?.id ?? null)}`
         : null;
+    }
+    if (t.postponedUntil && t.postponedUntil > today) {
+      return `Aplazada hasta ${formatRelativeDay(t.postponedUntil, today)}`;
     }
     const r = openRequests.find((q) => q.taskId === t.id);
     if (!r || !me) return t.openToAll ? 'Pendiente del hogar: la hace quien pueda' : null;
@@ -301,7 +307,7 @@ export default function HoyScreen() {
     postponeTask(db, task.id, until, new Date());
     setPostponing(null);
     showUndo({
-      message: `Aplazada hasta ${formatRelativeDay(until, today)}`,
+      message: `Aplazada hasta ${formatRelativeDay(until, today)}: la tienes en «Aplazadas»`,
       run: () => setPostponedUntil(db, task.id, previous, new Date()),
     });
   };
@@ -644,6 +650,16 @@ export default function HoyScreen() {
               }
               actions={[{ label: 'Ver lo mío', onPress: () => setPerson('me') }]}
             />
+          )}
+          {postponed.length > 0 && (
+            <CollapsibleSection
+              title="Aplazadas"
+              count={postponed.length}
+              collapsed={collapsed.has('postponed')}
+              onToggle={() => toggleSection('postponed')}
+            >
+              {postponed.map(row)}
+            </CollapsibleSection>
           )}
           {lists.done.length > 0 && (
             <CollapsibleSection

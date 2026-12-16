@@ -1,3 +1,5 @@
+import type { ISODate } from '@/domain/dates';
+
 import { splitByAssignee, type TaskView } from './views';
 
 /** Cómo se ordenan las pendientes de Hoy (ajuste de este móvil). */
@@ -115,4 +117,17 @@ export function toggleCollapsed(value: string | null, key: string): string | nul
   if (set.has(key)) set.delete(key);
   else set.add(key);
   return set.size ? [...set].join(',') : null;
+}
+
+/**
+ * Aplazadas (0.37.1): las que alguien aplazó a un día posterior y aún no se han hecho, de
+ * la que vuelve antes a la que vuelve después. Fuera de Hoy hasta ese día, pero a la vista.
+ */
+export function postponedTasks(views: TaskView[], today: ISODate): TaskView[] {
+  return views
+    .filter((v) => !v.doneTodayId && v.postponedUntil !== null && v.postponedUntil > today)
+    .sort(
+      (a, b) =>
+        a.postponedUntil!.localeCompare(b.postponedUntil!) || a.title.localeCompare(b.title, 'es'),
+    );
 }
