@@ -144,7 +144,8 @@ export function MascotFab({
       >
         {expression ? (
           <>
-            <Mascot expression={expression} size={50} />
+            {/* Con margen: la casa entera dentro del círculo, esquinas incluidas. */}
+            <Mascot expression={expression} size={40} />
             {open && (
               <View style={styles.closeBadge}>
                 <Ionicons name="close" size={14} color={colors.surface} />
@@ -210,7 +211,7 @@ const styles = StyleSheet.create({
   fabMascot: {
     backgroundColor: colors.surface,
     borderWidth: 2,
-    borderColor: colors.primarySoft,
+    borderColor: colors.primary,
   },
   closeBadge: {
     position: 'absolute',

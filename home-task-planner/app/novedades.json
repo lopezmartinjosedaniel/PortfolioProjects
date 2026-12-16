@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.39.1",
+    "cambios": [
+      "Hogarín cabe entera dentro de su botón redondo de Hoy, con un borde verde que lo enmarca."
+    ]
+  },
+  {
     "version": "0.39.0",
     "cambios": [
       "Nuevo «Recalcular reparto» en Hogar › Reparto de la semana: vuelve a repartir lo pendiente de la semana contando lo que cada persona ya ha hecho desde el lunes, para que la semana quede pareja.",
