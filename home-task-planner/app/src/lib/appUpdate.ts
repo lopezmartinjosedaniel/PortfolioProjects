@@ -5,12 +5,12 @@ import { db } from '@/db/client';
 import { getLocal, setLocal } from '@/db/personalRepo';
 import { parseLatest, shouldCheck, type ReleaseNotes } from '@/domain/appVersion';
 
+import { DOWNLOAD_PAGE } from './links';
 import { log } from './log';
 
 import notes from '../../novedades.json';
 
-/** Página de descarga (GitHub Pages, la genera la CI con `descarga/generar.mjs`). */
-export const DOWNLOAD_PAGE = 'https://lopezmartinjosedaniel.github.io/PortfolioProjects/hogarin/';
+export { DOWNLOAD_PAGE };
 const VERSION_URL = `${DOWNLOAD_PAGE}version.json`;
 const TIMEOUT_MS = 8000;
 

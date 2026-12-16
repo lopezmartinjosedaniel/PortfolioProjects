@@ -204,6 +204,8 @@ Cómo usarla:
 - [ ] **5.53** Con TalkBack, en Hoy: cada tarea lee «Nombre. Vencida hace N días, Habitación. N de M pasos. Nota» y ofrece «Marcar como hecha» y «Aplazar» en las acciones. Las cabeceras plegables dicen si están abiertas. En Logros, «N de M niveles». En Estadísticas, «Aviso: reparto desequilibrado». Repite en Habitaciones, una habitación, la ficha, Nueva tarea, Calendario, Rutinas, Hogar, Buscar y Ajustes, y apunta en `docs/auditoria-accesibilidad.md` lo que no se entienda.
 - [ ] **5.54** Con el tema claro y luego el oscuro y la letra del móvil al máximo, recorre esas mismas pantallas: ningún texto cortado ni solapado, «Ambos» y las iniciales de las personas se leen bien, y las casillas sin marcar se distinguen.
 
+- [ ] **5.55** En Hogar › «Invitar a alguien», escanea el QR con la cámara de otro móvil **sin Hogarín**: abre la página con «Te han invitado a un hogar» y el código. Descarga e instala, vuelve a la página y toca «Abrir en Hogarín»: abre «Unirme a un hogar» con el código puesto. Únete: en Hoy sale el tutorial («Te enseño en un minuto cómo os organizáis…»). Repite con «Enviar el enlace» por WhatsApp: el enlace se puede tocar. En un móvil que ya tenga Hogarín y haya visto el tutorial, únete a otro hogar: vuelve a salir.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

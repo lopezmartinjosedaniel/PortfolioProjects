@@ -3,7 +3,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { db } from '@/db/client';
 import { useHousehold } from '@/db/hooks';
+import { setLocal } from '@/db/personalRepo';
+import { TOUR_KEY } from '@/domain/tour';
 import { joinHousehold } from '@/sync/manager';
 import { formatInviteCode, parseInvite } from '@/sync/invite';
 import { syncConfigured } from '@/sync/supabase';
@@ -50,6 +53,8 @@ export default function Unirse() {
     setError(null);
     try {
       await joinHousehold(token, name);
+      // Hogar nuevo en este móvil: el tutorial sale aunque ya se viera con otro hogar (0.42.1).
+      setLocal(db, TOUR_KEY, null);
       if (router.canDismiss()) router.dismissAll();
       router.replace({ pathname: '/', params: { tour: 'unido' } });
     } catch (e) {
@@ -106,7 +111,7 @@ export default function Unirse() {
         label="Código o enlace de invitación"
         value={code}
         onChangeText={setCode}
-        placeholder="hogarin://unirse?t=…"
+        placeholder="Código o enlace de la invitación"
       />
       {code.length > 0 && (
         <Text style={[styles.help, !token && { color: colors.danger }]}>

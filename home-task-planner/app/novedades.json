@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.42.1",
+    "cambios": [
+      "Invitar a alguien: el QR y el enlace llevan ahora a la página de Hogarín, que se abre con cualquier cámara y se puede tocar en WhatsApp o en el correo.",
+      "La página enseña la invitación: descargar la app, «Abrir en Hogarín» para entrar directamente y «Copiar el código». Las invitaciones antiguas siguen valiendo.",
+      "Quien se une a un hogar (o crea uno) ve siempre el tutorial al entrar, aunque en ese móvil ya se hubiera visto con otro hogar."
+    ]
+  },
+  {
     "version": "0.42.0",
     "cambios": [
       "Más legible: «Ambos», el color rosa de las personas, las casillas sin marcar, la urgencia media, las vacaciones y el punto «pendiente» del widget tienen ahora un tono con contraste suficiente.",

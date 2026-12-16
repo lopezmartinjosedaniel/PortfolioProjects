@@ -80,6 +80,30 @@
         margin-left: 0.35rem;
       }
       .note { color: var(--muted); font-size: 0.9rem; }
+      .invite { border: 2px solid var(--primary); background: var(--soft); }
+      .invite[hidden] { display: none; }
+      .invite ol { margin-top: 0.5rem; }
+      .code {
+        font: 700 1.15rem/1.4 ui-monospace, 'Roboto Mono', monospace;
+        letter-spacing: 0.04em;
+        word-spacing: 0.3em;
+        user-select: all;
+      }
+      .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }
+      .actions a,
+      .actions button {
+        flex: 1 1 12rem;
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font: 700 1rem system-ui, sans-serif;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .open { background: var(--primary); color: var(--on-primary); border: 0; }
+      .copy { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
     </style>
   </head>
   <body>
@@ -92,7 +116,25 @@
         </div>
       </header>
 
-      <a class="download" href="{{APK_URL}}" download>Descargar para Android</a>
+      <section class="invite" id="invitacion" hidden>
+        <h2>Te han invitado a un hogar</h2>
+        <ol>
+          <li>Si aún no tienes Hogarín, descárgala con el botón de abajo e instálala.</li>
+          <li>
+            Vuelve a esta página y toca <strong>Abrir en Hogarín</strong>: entrarás con la
+            invitación. Si no se abre, en la bienvenida de la app toca
+            <strong>Me han invitado a un hogar</strong> y pega el código.
+          </li>
+        </ol>
+        <p>Código: <span class="code" id="codigo"></span></p>
+        <div class="actions">
+          <a class="open" id="abrir" href="#">Abrir en Hogarín</a>
+          <button class="copy" id="copiar" type="button">Copiar el código</button>
+        </div>
+        <p class="note">Sirve una sola vez y caduca a las 48 horas de crearla.</p>
+      </section>
+
+      <a class="download" id="descargar" href="{{APK_URL}}" download>Descargar para Android</a>
       <p class="meta">Versión {{VERSION}}{{TAMANO}} · {{FECHA}}</p>
 
       <section>
@@ -113,5 +155,32 @@
 
       <p class="note">Uso propio. Para móviles Android de 64 bits. Compilación {{COMMIT}}.</p>
     </main>
+    <script>
+      // Invitación (…/hogarin/?t=<token>): la enseña arriba con el código y un botón que abre la app.
+      (function () {
+        var t = new URLSearchParams(location.search).get('t') || '';
+        if (!/^[0-9a-f]{32}$/i.test(t)) return;
+        t = t.toLowerCase();
+        var box = document.getElementById('invitacion');
+        var grouped = t.match(/.{1,4}/g).join(' ');
+        document.getElementById('codigo').textContent = grouped;
+        var page = location.origin + location.pathname;
+        document.getElementById('abrir').href =
+          'intent://unirse?t=' + t + '#Intent;scheme=hogarin;package=app.hogarin;' +
+          'S.browser_fallback_url=' + encodeURIComponent(page + '?t=' + t + '#instalar') + ';end';
+        var copy = document.getElementById('copiar');
+        copy.addEventListener('click', function () {
+          var done = function () { copy.textContent = 'Copiado'; };
+          if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () {});
+        });
+        box.hidden = false;
+        if (location.hash === '#instalar') {
+          var hint = document.createElement('p');
+          hint.className = 'note';
+          hint.textContent = 'Parece que Hogarín aún no está instalada: descárgala abajo y vuelve aquí.';
+          box.insertBefore(hint, box.querySelector('ol'));
+        }
+      })();
+    </script>
   </body>
 </html>

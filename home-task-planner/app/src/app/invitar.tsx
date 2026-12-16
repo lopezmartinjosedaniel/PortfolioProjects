@@ -62,7 +62,7 @@ export default function Invitar() {
           ? `Para que ${person.name} use la app como la persona que ya está en el hogar, con su historial y sus tareas. En su móvil, en la bienvenida, toca «Me han invitado a un hogar». Sirve una sola vez y caduca en 48 horas.`
           : person
             ? `Para que ${person.name} vuelva a entrar en un móvil nuevo, conservando su historial. En ese móvil, en la bienvenida, toca «Me han invitado a un hogar». Su móvil anterior deja de tener acceso. Sirve una sola vez y caduca en 48 horas.`
-            : 'La otra persona instala Hogarín y, en la bienvenida, toca «Me han invitado a un hogar». Sirve una sola vez y caduca en 48 horas.'}
+            : 'La otra persona escanea el QR con la cámara (o toca el enlace que le envíes): se abre la página para instalar Hogarín y entrar con la invitación. Sirve una sola vez y caduca en 48 horas.'}
       </Text>
       {state.kind === 'loading' && <ActivityIndicator color={colors.primary} />}
       {state.kind === 'error' && <ErrorCard error={state.message} onRetry={retry} />}
@@ -81,7 +81,8 @@ export default function Invitar() {
             label="Enviar el enlace"
             onPress={() =>
               void Share.share({
-                message: `Únete a «${household?.name ?? 'nuestro hogar'}» en Hogarín: ${inviteLink(state.token)}\nO escribe el código: ${formatInviteCode(state.token)}`,
+                // El enlace solo en su línea, para que las apps de mensajes lo dejen tocar.
+                message: `Únete a «${household?.name ?? 'nuestro hogar'}» en Hogarín. Toca el enlace para instalar la app y entrar:\n\n${inviteLink(state.token)}\n\nSi ya la tienes, en la bienvenida toca «Me han invitado a un hogar» y escribe el código: ${formatInviteCode(state.token)}`,
               })
             }
           />

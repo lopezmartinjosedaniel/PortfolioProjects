@@ -182,6 +182,8 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Cada fila de tarea lee nombre, estado, habitación, pasos y nota; las barras de progreso dicen su porcentaje; los emojis con significado tienen etiqueta en palabras.
 - Los objetivos táctiles miden al menos 48 dp. Detalle en `docs/auditoria-accesibilidad.md`.
 
+**Invitaciones por enlace web (0.42.1).** El QR y el enlace de «Invitar a alguien» son `https://…/hogarin/?t=<token>`: se abren con cualquier cámara y se pueden tocar en WhatsApp o en el correo. La página de descarga, con `?t=`, enseña arriba «Te han invitado a un hogar»: descargar la app, «Abrir en Hogarín» (abre la app con la invitación; si no está instalada, vuelve a la página y lo dice) y «Copiar el código». La app sigue aceptando los enlaces `hogarin://unirse?t=…` y el código suelto. Al unirse o crear un hogar, el tutorial sale siempre, aunque en ese móvil ya se hubiera visto.
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

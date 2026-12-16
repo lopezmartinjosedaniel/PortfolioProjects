@@ -4,8 +4,10 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
+import { setLocal } from '@/db/personalRepo';
 import { createHousehold } from '@/db/repo';
 import { toISODate } from '@/domain/dates';
+import { TOUR_KEY } from '@/domain/tour';
 import { ROOM_TEMPLATES, type RoomType } from '@/domain/templates';
 import { Button, Chip, FieldLabel, TextField } from '@/ui/components';
 import { colors, spacing } from '@/ui/theme';
@@ -35,7 +37,8 @@ export default function Bienvenida() {
       today: toISODate(now),
       now,
     });
-    // Directo a Hoy con el tutorial; los horarios se ofrecen allí (0.30).
+    // Directo a Hoy con el tutorial (aunque ya se viera con otro hogar); los horarios, allí.
+    setLocal(db, TOUR_KEY, null);
     router.replace({ pathname: '/', params: { tour: 'nuevo' } });
   };
 

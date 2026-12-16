@@ -1,11 +1,15 @@
-import { formatInviteCode, inviteLink, parseInvite } from '../invite';
+import { appInviteLink, formatInviteCode, inviteLink, parseInvite } from '../invite';
 
 const TOKEN = '0123456789abcdef0123456789abcdef';
 
 describe('invitaciones', () => {
   it('crea y lee el enlace', () => {
-    expect(inviteLink(TOKEN)).toBe(`hogarin://unirse?t=${TOKEN}`);
+    expect(inviteLink(TOKEN)).toBe(
+      `https://lopezmartinjosedaniel.github.io/PortfolioProjects/hogarin/?t=${TOKEN}`,
+    );
     expect(parseInvite(inviteLink(TOKEN))).toBe(TOKEN);
+    // Las invitaciones antiguas (hogarin://) siguen valiendo.
+    expect(parseInvite(appInviteLink(TOKEN))).toBe(TOKEN);
   });
 
   it('acepta el código pegado, con espacios o en mayúsculas', () => {
