@@ -169,6 +169,11 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `ui/Mascot.tsx`: la mascota en SVG (`react-native-svg`) en un lienzo de 100 × 100 con colores fijos del logo; las expresiones combinan ojos, cejas y boca. Es decorativa (oculta a TalkBack). `useMascotOn` (`db/hooks.ts`) lee el ajuste local `ui.mascot`.
 - `ui/DoneCelebration.tsx` (racha: `achievementsData(...).totals.runs.current + 1`), `ui/SortSheet.tsx` y `EmptyState` con `mascot` y `actions`.
 
+### Progreso de habitaciones (0.39.2)
+
+- `buildRoomViews` da `progress = doneToday / due` con `due = doneToday + pending` (vencidas y para hoy sin hacer), y `houseProgress` suma todas las habitaciones. Sustituye a `cleanliness` (urgencia media de todas las tareas, que mezclaba lo que aún no toca); `roomCleanliness` queda sin usar en las pantallas.
+- Habitaciones ordena «necesitan atención» por vencidas y luego por progreso, solo entre las que tienen algo pendiente.
+
 ### Recalcular reparto (HU6.12, 0.39.0)
 
 - `rebalanceWeek` (`src/domain/rebalance.ts`, sin base de datos) parte de la carga hecha desde el lunes, suma lo que no se mueve (`movable: false`: fijas, conjuntas para los presentes, cambios a mano y peticiones abiertas) y reparte lo movible en orden voraz (día, carga descendente, id) con `pickAssignee`, salvo que quien la tiene esté dentro del margen de empate (`LOAD_TIE_MARGIN`), que se la queda. Devuelve los cambios y los minutos de la semana por persona antes y después.

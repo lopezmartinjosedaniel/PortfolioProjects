@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.39.2",
+    "cambios": [
+      "El porcentaje de cada habitación (y el de la casa) es ahora el progreso de hoy: lo hecho hoy sobre lo vencido y lo de hoy, como «N de M hechas» en Hoy. Cada tarjeta dice «3 de 5 hechas · quedan 2»; sin nada para hoy, 100 %."
+    ]
+  },
+  {
     "version": "0.39.1",
     "cambios": [
       "Hogarín cabe entera dentro de su botón redondo de Hoy, con un borde verde que lo enmarca."

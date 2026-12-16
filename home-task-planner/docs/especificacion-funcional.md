@@ -459,17 +459,17 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 
 ## 4. Reglas de cálculo
 
-| Regla                | Definición                                                                                                                                                                                             |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Urgencia             | `días desde la última vez / frecuencia_días` (0–100 %; > 100 % = vencida). Congelada en vacaciones.                                                                                                    |
-| Próxima fecha        | `fecha completada + frecuencia_días`, salvo que la ocurrencia tenga **fecha fijada** en el calendario, que manda. Tras completarse, la siguiente vuelve a calcularse por frecuencia.                   |
-| Estado de habitación | `100 % − media(min(urgencia, 100 %))` de sus tareas.                                                                                                                                                   |
-| Duración estimada    | Mediana de las últimas 5 mediciones válidas de esa persona (o de «Ambos» si es conjunta); sin datos: tiempo típico por nombre o, si no, 10 / 25 / 45 min según intensidad.                             |
-| Carga de un registro | `minutos × factor de intensidad` (1 → 1,0 · 2 → 1,25 · 3 → 1,5). Conjunta: cuenta **entera para cada participante**.                                                                                   |
-| Carga de una persona | Suma de cargas de los últimos 14 días ÷ días presentes × 14.                                                                                                                                           |
-| Rotación             | Se asigna a quien tenga menos carga y esté disponible. Si la diferencia es < 15 %, se prefiere a quien marcó «me gusta» (o a quien no marcó «prefiero evitar»); empate: quien la hizo hace más tiempo. |
-| Puntos mostrados     | `round(carga / 10)`.                                                                                                                                                                                   |
-| Previsión diaria     | Suma de duraciones estimadas de lo previsto para cada persona ese día (conjuntas cuentan para cada participante).                                                                                      |
+| Regla                  | Definición                                                                                                                                                                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Urgencia               | `días desde la última vez / frecuencia_días` (0–100 %; > 100 % = vencida). Congelada en vacaciones.                                                                                                                                                     |
+| Próxima fecha          | `fecha completada + frecuencia_días`, salvo que la ocurrencia tenga **fecha fijada** en el calendario, que manda. Tras completarse, la siguiente vuelve a calcularse por frecuencia.                                                                    |
+| Progreso de habitación | Desde la 0.39.2: `hechas hoy ÷ (hechas hoy + vencidas + para hoy)` de sus tareas (también las puntuales); sin nada para hoy, 100 %. La casa: lo mismo sumando todas las habitaciones. Antes, `100 % − media(min(urgencia, 100 %))` de todas sus tareas. |
+| Duración estimada      | Mediana de las últimas 5 mediciones válidas de esa persona (o de «Ambos» si es conjunta); sin datos: tiempo típico por nombre o, si no, 10 / 25 / 45 min según intensidad.                                                                              |
+| Carga de un registro   | `minutos × factor de intensidad` (1 → 1,0 · 2 → 1,25 · 3 → 1,5). Conjunta: cuenta **entera para cada participante**.                                                                                                                                    |
+| Carga de una persona   | Suma de cargas de los últimos 14 días ÷ días presentes × 14.                                                                                                                                                                                            |
+| Rotación               | Se asigna a quien tenga menos carga y esté disponible. Si la diferencia es < 15 %, se prefiere a quien marcó «me gusta» (o a quien no marcó «prefiero evitar»); empate: quien la hizo hace más tiempo.                                                  |
+| Puntos mostrados       | `round(carga / 10)`.                                                                                                                                                                                                                                    |
+| Previsión diaria       | Suma de duraciones estimadas de lo previsto para cada persona ese día (conjuntas cuentan para cada participante).                                                                                                                                       |
 
 ## 5. Fuera de alcance (MVP)
 

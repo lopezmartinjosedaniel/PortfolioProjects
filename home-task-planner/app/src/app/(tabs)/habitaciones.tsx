@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useHousehold, useTaskViews } from '@/db/hooks';
-import { houseCleanliness, type RoomView } from '@/db/views';
+import { houseProgress, type RoomView } from '@/db/views';
 import { formatRelativeDay } from '@/domain/dates';
 import { useToday } from '@/lib/useToday';
 import { Button, ProgressBar } from '@/ui/components';
@@ -19,19 +19,24 @@ const toneText = (v: number) =>
 
 function pendingLabel(r: RoomView) {
   if (r.taskCount === 0) return 'Sin tareas';
-  if (r.overdue > 0) return r.overdue === 1 ? '1 vencida' : `${r.overdue} vencidas`;
-  if (r.pending > 0) return r.pending === 1 ? '1 para hoy' : `${r.pending} para hoy`;
-  return 'Al día';
+  if (r.due === 0) return 'Nada para hoy';
+  const done = `${r.doneToday} de ${r.due} hechas`;
+  if (r.overdue > 0) return `${done} · ${r.overdue === 1 ? '1 vencida' : `${r.overdue} vencidas`}`;
+  if (r.pending > 0) return `${done} · ${r.pending === 1 ? 'queda 1' : `quedan ${r.pending}`}`;
+  return `${done} · al día`;
 }
 
 export default function HabitacionesScreen() {
   const today = useToday();
   const { household } = useHousehold();
   const { roomViews } = useTaskViews(today);
-  const house = houseCleanliness(roomViews);
+  // Progreso de hoy (0.39.1): sobre lo vencido y lo de hoy, como «N de M hechas» en Hoy.
+  const house = houseProgress(roomViews);
+  const houseDue = roomViews.reduce((s, r) => s + r.due, 0);
+  const houseDone = roomViews.reduce((s, r) => s + r.doneToday, 0);
   const worst = [...roomViews]
-    .filter((r) => r.taskCount > 0 && r.cleanliness < 0.5)
-    .sort((a, b) => a.cleanliness - b.cleanliness)
+    .filter((r) => r.pending > 0 && r.progress < 0.5)
+    .sort((a, b) => b.overdue - a.overdue || a.progress - b.progress)
     .slice(0, 2)
     .map((r) => r.name);
   // Selección de varias habitaciones para añadirles la misma tarea.
@@ -87,10 +92,14 @@ export default function HabitacionesScreen() {
         <View style={styles.summary}>
           <Text style={styles.summaryPct}>{pct(house)}</Text>
           <Text style={styles.summaryText}>
-            Estado general de la casa.{' '}
+            {houseDue === 0
+              ? 'Hoy no hay nada vencido ni para hoy.'
+              : `Hoy: ${houseDone} de ${houseDue} hechas (vencidas y de hoy).`}{' '}
             {worst.length > 0
               ? `${worst.join(' y ')} necesitan atención.`
-              : 'Todo bastante al día.'}
+              : houseDue > houseDone
+                ? 'Vais bien.'
+                : ''}
           </Text>
         </View>
 
@@ -102,7 +111,7 @@ export default function HabitacionesScreen() {
                 key={r.id}
                 accessibilityRole={selecting ? 'checkbox' : 'button'}
                 accessibilityState={selecting ? { checked: isSelected } : undefined}
-                accessibilityLabel={`${r.name}, ${pct(r.cleanliness)}, ${pendingLabel(r)}`}
+                accessibilityLabel={`${r.name}, ${pct(r.progress)}, ${pendingLabel(r)}`}
                 accessibilityHint={selecting ? undefined : 'Mantén pulsado para elegir varias'}
                 onPress={() =>
                   selecting
@@ -127,11 +136,11 @@ export default function HabitacionesScreen() {
                   <Text style={styles.cardName} numberOfLines={1}>
                     {r.name}
                   </Text>
-                  <Text style={[styles.cardPct, { color: toneText(r.cleanliness) }]}>
-                    {pct(r.cleanliness)}
+                  <Text style={[styles.cardPct, { color: toneText(r.progress) }]}>
+                    {pct(r.progress)}
                   </Text>
                 </View>
-                <ProgressBar value={r.cleanliness} color={tone(r.cleanliness)} />
+                <ProgressBar value={r.progress} color={tone(r.progress)} />
                 <Text style={styles.cardMeta}>{pendingLabel(r)}</Text>
                 {!selecting && r.pending > 0 && (
                   <Pressable

@@ -61,10 +61,12 @@ export default function HabitacionDetalle() {
       <Stack.Screen options={{ title: room.name }} />
       <ScrollView contentContainerStyle={styles.content}>
         <Card style={{ gap: spacing.sm }}>
-          <Text style={styles.pct}>{Math.round(room.cleanliness * 100)}%</Text>
-          <ProgressBar value={room.cleanliness} />
+          <Text style={styles.pct}>{Math.round(room.progress * 100)}%</Text>
+          <ProgressBar value={room.progress} />
           <Text style={styles.muted}>
-            {room.taskCount} tareas · {room.pending} pendientes hoy
+            {room.due === 0
+              ? `${room.taskCount} tareas · nada vencido ni para hoy`
+              : `Hoy: ${room.doneToday} de ${room.due} hechas (vencidas y de hoy) · ${room.taskCount} tareas`}
           </Text>
           {urgent.length > 0 && (
             <Button

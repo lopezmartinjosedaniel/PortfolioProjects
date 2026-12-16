@@ -16,7 +16,6 @@ import {
 } from '@/domain/recurrence';
 import type { HistoryRecord } from '@/domain/stats';
 import { maskIncludes } from '@/domain/time';
-import { roomCleanliness } from '@/domain/urgency';
 
 import type { rooms, routines, tasks } from './schema';
 
@@ -219,7 +218,15 @@ export type RoomView = {
   id: string;
   name: string;
   type: string;
-  cleanliness: number;
+  /**
+   * Progreso de hoy (0–1, 0.39.1): hechas hoy ÷ (hechas hoy + vencidas + de hoy). Sin nada
+   * que hacer hoy, 1. Antes era la urgencia media de todas sus tareas, también las futuras.
+   */
+  progress: number;
+  /** Hechas hoy en la habitación. */
+  doneToday: number;
+  /** Lo de hoy: hechas hoy más vencidas y para hoy sin hacer. */
+  due: number;
   pending: number;
   overdue: number;
   next: TaskView | null;
@@ -232,15 +239,17 @@ export function buildRoomViews(rooms: RoomRow[], views: TaskView[]): RoomView[] 
     const open = own.filter((v) => !v.doneTodayId);
     const next =
       [...open].sort((a, b) => a.due.localeCompare(b.due) || b.urgency - a.urgency)[0] ?? null;
+    const pending = open.filter((v) => v.status !== 'upcoming').length;
+    const doneToday = own.filter((v) => v.doneTodayId).length;
+    const due = doneToday + pending;
     return {
       id: r.id,
       name: r.name,
       type: r.type,
-      // Las puntuales no cuentan para el estado de la habitación.
-      cleanliness: roomCleanliness(
-        own.filter((v) => !v.oneOff).map((v) => (v.doneTodayId ? 0 : v.urgency)),
-      ),
-      pending: open.filter((v) => v.status !== 'upcoming').length,
+      progress: due === 0 ? 1 : doneToday / due,
+      doneToday,
+      due,
+      pending,
       overdue: open.filter((v) => v.status === 'overdue').length,
       next,
       taskCount: own.length,
@@ -248,11 +257,10 @@ export function buildRoomViews(rooms: RoomRow[], views: TaskView[]): RoomView[] 
   });
 }
 
-/** Estado medio de la casa (0–1). */
-export function houseCleanliness(roomViews: RoomView[]): number {
-  const withTasks = roomViews.filter((r) => r.taskCount > 0);
-  if (withTasks.length === 0) return 1;
-  return withTasks.reduce((s, r) => s + r.cleanliness, 0) / withTasks.length;
+/** Progreso de hoy de toda la casa (0–1): lo hecho hoy sobre lo vencido y de hoy. */
+export function houseProgress(roomViews: RoomView[]): number {
+  const due = roomViews.reduce((s, r) => s + r.due, 0);
+  return due === 0 ? 1 : roomViews.reduce((s, r) => s + r.doneToday, 0) / due;
 }
 
 type RoutineRow = typeof routines.$inferSelect;

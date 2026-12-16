@@ -103,11 +103,13 @@ describe('tareas puntuales', () => {
     expect(occ.map((o) => o.date)).toEqual(['2026-12-09']);
   });
 
-  it('no cuenta para el estado de la habitación', () => {
+  it('cuenta para el progreso de hoy de la habitación, como en Hoy (0.39.1)', () => {
     const { db, add } = setup();
-    const before = buildRoomViews(roomsQuery(db).all(), views(db))[0].cleanliness;
+    const before = buildRoomViews(roomsQuery(db).all(), views(db))[0];
     add(TODAY);
-    expect(buildRoomViews(roomsQuery(db).all(), views(db))[0].cleanliness).toBe(before);
+    const after = buildRoomViews(roomsQuery(db).all(), views(db))[0];
+    expect(after.due).toBe(before.due + 1);
+    expect(after.pending).toBe(before.pending + 1);
   });
 
   it('se puede pasar de periódica a puntual y cambiar su fecha', () => {

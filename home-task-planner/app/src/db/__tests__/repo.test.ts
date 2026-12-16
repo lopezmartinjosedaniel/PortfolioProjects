@@ -14,7 +14,7 @@ import {
   undoCompletion,
   updateTask,
 } from '../repo';
-import { buildRoomViews, buildTaskViews, houseCleanliness, todayLists } from '../views';
+import { buildRoomViews, buildTaskViews, houseProgress, todayLists } from '../views';
 import { rooms, tasks } from '../schema';
 import { createTestDb } from '@/test/testDb';
 
@@ -206,11 +206,13 @@ describe('repositorio', () => {
     const rv = buildRoomViews(roomsQuery(db).all(), views(db));
     const bath = rv.find((r) => r.name === 'Baño')!;
     const kitchen = rv.find((r) => r.name === 'Cocina')!;
-    expect(bath.cleanliness).toBe(1);
+    // Progreso de hoy: hechas sobre vencidas + de hoy (+ hechas).
+    expect(bath.progress).toBe(1);
     expect(bath.pending).toBe(0);
-    expect(kitchen.cleanliness).toBe(0);
+    expect(bath.doneToday).toBe(bathTasks.length);
+    expect(kitchen.progress).toBe(0);
     expect(kitchen.pending).toBe(5);
-    expect(houseCleanliness(rv)).toBe(0.5);
+    expect(houseProgress(rv)).toBe(bathTasks.length / (bathTasks.length + 5));
   });
 });
 

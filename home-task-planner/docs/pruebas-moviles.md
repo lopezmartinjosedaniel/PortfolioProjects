@@ -194,6 +194,8 @@ Cómo usarla:
 
 - [ ] **5.48** En un hogar de dos, marca varias tareas como hechas con una persona (hoy o días atrás de esta semana desde Calendario). Abre Hogar › Reparto de la semana › «Recalcular reparto»: la hoja enseña la semana de cada uno antes → después y qué tareas cambian; «Cancelar» no toca nada. «Recalcular»: las tareas cambian de persona en Hoy y en el otro móvil tras sincronizar. Vuelve a pulsarlo: «El reparto ya está equilibrado». Comprueba que una fija, una conjunta y una pedida no se mueven.
 
+- [ ] **5.49** En Habitaciones, mira una habitación con 3 tareas vencidas o de hoy: 0 % y «0 de 3 hechas · …». Marca una: 33 % y «1 de 3 hechas · quedan 2»; el porcentaje de arriba (la casa) sube igual. Una habitación sin nada para hoy marca 100 % y «Nada para hoy». Abre la habitación: «Hoy: 1 de 3 hechas (vencidas y de hoy)».
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».
