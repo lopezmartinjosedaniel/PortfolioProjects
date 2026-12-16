@@ -373,7 +373,8 @@ revisar también los chips y las opciones de las hojas, y probarlo con letra gra
    y estallido dorado con los logros, con ajuste para quitarlo.
 6. **0.42** (hecha): 16 (auditoría de contraste y TalkBack, con prueba automática de la paleta;
    ver `auditoria-accesibilidad.md`). Falta recorrerla con el móvil (5.53 y 5.54).
-7. Siguiente: 15 (guion de la prueba con 3–5 personas).
+7. Guion de la prueba con 3–5 personas (15): `prueba-con-usuarios.md`. Falta hacerla y repetirla
+   después de los cambios.
 
 ## Qué medir
 
