@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.39.3",
+    "cambios": [
+      "Hogarín queda centrada en su botón de Hoy: su centro coincide con el del círculo y no toca el borde en ninguna de sus caras."
+    ]
+  },
+  {
     "version": "0.39.2",
     "cambios": [
       "El porcentaje de cada habitación (y el de la casa) es ahora el progreso de hoy: lo hecho hoy sobre lo vencido y lo de hoy, como «N de M hechas» en Hoy. Cada tarjeta dice «3 de 5 hechas · quedan 2»; sin nada para hoy, 100 %."

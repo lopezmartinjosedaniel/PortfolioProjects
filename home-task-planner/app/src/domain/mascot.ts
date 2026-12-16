@@ -76,7 +76,7 @@ function brows({ tilt = 0, lift = 0, raiseRight = 0 } = {}): string {
 
 const mouth = () => line(CHECK, 5);
 
-function face(expression: Expression, blink: boolean): string {
+function face(expression: Expression, blink: boolean, framed = false): string {
   const eye = (kind: Eye): Eye =>
     blink && kind !== 'happy' && kind !== 'closed' ? 'closed' : kind;
   switch (expression) {
@@ -125,8 +125,11 @@ function face(expression: Expression, blink: boolean): string {
         eyeShape(37, 'closed') +
         eyeShape(63, 'closed') +
         line('M46 70 Q50 72 54 70', 3) +
-        line('M80 14 L87 14 L80 22 L87 22', 2.4, BODY) +
-        line('M90 4 L95 4 L90 10 L95 10', 2, BODY)
+        // Enmarcada en un círculo, las «z» se saldrían: bastan los ojos cerrados.
+        (framed
+          ? ''
+          : line('M80 14 L87 14 L80 22 L87 22', 2.4, BODY) +
+            line('M90 4 L95 4 L90 10 L95 10', 2, BODY))
       );
     case 'happy':
     default:
@@ -134,7 +137,26 @@ function face(expression: Expression, blink: boolean): string {
   }
 }
 
-/** La mascota completa como documento SVG de 100 × 100. */
-export function mascotSvg(expression: Expression = 'happy', blink = false): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="${HOUSE}" fill="${BODY}"/>${face(expression, blink)}</svg>`;
+/**
+ * Centro visual de la casa (centroide de su silueta) y distancia desde él hasta lo más
+ * lejano (las esquinas de abajo y la chimenea). La caja va de y 10 a 91, pero el peso está
+ * abajo (el tejado es estrecho): centrada por la caja, se ve subida.
+ */
+export const HOUSE_CENTER = { x: 50.4, y: 56.2 } as const;
+export const HOUSE_RADIUS = 51.3;
+
+/** Lienzo para meterla en un círculo: centrada en su centro visual y con margen (0.39.3). */
+export function framedViewBox(margin = 4 / 24): string {
+  const half = HOUSE_RADIUS * (1 + margin);
+  const r = (n: number) => Math.round(n * 10) / 10;
+  return `${r(HOUSE_CENTER.x - half)} ${r(HOUSE_CENTER.y - half)} ${r(half * 2)} ${r(half * 2)}`;
+}
+
+/**
+ * La mascota completa como documento SVG. Con `framed`, para un círculo (el botón de Hoy):
+ * su centro visual en el centro y sin tocar el borde.
+ */
+export function mascotSvg(expression: Expression = 'happy', blink = false, framed = false): string {
+  const viewBox = framed ? framedViewBox() : '0 0 100 100';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><path d="${HOUSE}" fill="${BODY}"/>${face(expression, blink, framed)}</svg>`;
 }

@@ -447,7 +447,7 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 
 **HU14.12** Como miembro, quiero tener a mano los atajos de Hogarín (0.38.0).
 
-- En Hoy, la cara de Hogarín (con la expresión de su mensaje del día o, si no hay, dormida en vacaciones, celebrando con todo hecho, preocupada con 3 o más vencidas o contenta) sustituye al botón +, dentro de un círculo de 60 dp con borde verde y con margen para que la casa no toque el borde (0.39.1). TalkBack la anuncia «Hogarín: acciones, menú».
+- En Hoy, la cara de Hogarín (con la expresión de su mensaje del día o, si no hay, dormida en vacaciones, celebrando con todo hecho, preocupada con 3 o más vencidas o contenta) sustituye al botón +, dentro de un círculo de 60 dp con borde verde (0.39.1), centrada por su centro visual y con margen para que nada toque el borde; dormida, sin las «z» (0.39.3). TalkBack la anuncia «Hogarín: acciones, menú».
 - Al tocarla, los atajos suben con una animación corta (sin animación con «reducir movimiento»), de abajo arriba: **Nueva tarea**; **Hacer lo urgente** (solo si alguna habitación tiene algo vencido o para hoy; con varias, se elige cuál); **Empezar una rutina** (solo si alguna toca hoy y tiene pendientes; con varias, se elige); **Cronometrar** (elige entre lo pendiente de Hoy; con un temporizador en marcha, «Ver el temporizador»); **Pregúntale a Hogarín** (la ayuda).
 - Se cierra tocando fuera, con atrás o al elegir. Con la mascota oculta vuelve el + con el mismo menú.
 - El tutorial lo explica en el paso «Añadir tareas y atajos».

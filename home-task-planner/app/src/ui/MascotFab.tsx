@@ -144,8 +144,8 @@ export function MascotFab({
       >
         {expression ? (
           <>
-            {/* Con margen: la casa entera dentro del círculo, esquinas incluidas. */}
-            <Mascot expression={expression} size={40} />
+            {/* Ocupa el interior del círculo; el lienzo «framed» la centra y deja margen. */}
+            <Mascot expression={expression} size={56} framed />
             {open && (
               <View style={styles.closeBadge}>
                 <Ionicons name="close" size={14} color={colors.surface} />

@@ -15,9 +15,12 @@ export function Mascot({
   expression = 'happy',
   size = 72,
   blinks = true,
+  framed = false,
 }: {
   expression?: Expression;
   size?: number;
+  /** Dentro de un círculo (botón de Hoy): centrada en su centro visual y con margen. */
+  framed?: boolean;
   /** Parpadeo (desactivar en pruebas o cuando hay muchas en pantalla). */
   blinks?: boolean;
 }) {
@@ -44,7 +47,7 @@ export function Mascot({
       importantForAccessibility="no-hide-descendants"
       style={{ width: size, height: size }}
     >
-      <SvgXml xml={mascotSvg(expression, blink)} width={size} height={size} />
+      <SvgXml xml={mascotSvg(expression, blink, framed)} width={size} height={size} />
     </View>
   );
 }
