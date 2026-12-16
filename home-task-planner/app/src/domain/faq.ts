@@ -76,6 +76,13 @@ export const FAQ: Faq[] = [
     action: { label: 'Ver Rutinas', route: '/rutinas' },
   },
   {
+    id: 'buscar',
+    q: '¿Cómo encuentro una tarea?',
+    a: 'Toca la lupa arriba en Hoy o en Habitaciones y escribe parte del nombre, la habitación o un paso: «nevera», «baño», «espejo». No importan las tildes. Toca un resultado para abrirla.',
+    keys: ['buscar', 'encontrar', 'donde esta', 'lupa', 'busqueda', 'tarea'],
+    action: { label: 'Buscar', route: '/buscar' },
+  },
+  {
     id: 'atajos',
     q: '¿Para qué sirve tocarme abajo a la derecha?',
     a: 'En Hoy estoy donde antes estaba el +. Al tocarme salen mis atajos: «Nueva tarea», «Hacer lo urgente» y «Empezar una rutina» (si hay algo que hacer), «Cronometrar» y esta ayuda. Si me ocultas en Ajustes, vuelve el + con el mismo menú.',

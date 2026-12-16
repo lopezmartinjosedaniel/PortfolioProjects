@@ -62,6 +62,17 @@ export default function HabitacionesScreen() {
               Habitaciones
             </Text>
           </View>
+          {!selecting && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Buscar tareas"
+              onPress={() => router.push('/buscar')}
+              hitSlop={8}
+              style={styles.search}
+            >
+              <Ionicons name="search" size={25} color={colors.ink} />
+            </Pressable>
+          )}
           {roomViews.length > 1 && (
             <Pressable
               accessibilityRole="button"
@@ -200,7 +211,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.xl, paddingBottom: spacing.xxl * 2, gap: spacing.lg },
   subtitle: { fontSize: 13, color: colors.textSecondary },
-  header: { flexDirection: 'row', alignItems: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  search: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   selectBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.sm },
   selectLabel: { fontSize: 15, fontWeight: '600', color: colors.primary },
   summaryHint: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },

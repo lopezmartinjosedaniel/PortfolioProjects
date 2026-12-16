@@ -163,6 +163,12 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 - Hoy tiene la sección «Aplazadas» (ver M5) y la ficha de una aplazada dice hasta cuándo y ofrece «Quitar aplazamiento».
 
+**HU4.11** Como persona del hogar, quiero buscar una tarea sin recorrer las habitaciones (0.40.0).
+
+- Una lupa en la cabecera de Hoy y de Habitaciones abre **Buscar**: un campo con el teclado abierto que busca mientras se escribe en el nombre, la habitación y los pasos de cada tarea, sin tildes ni mayúsculas. Cada palabra tiene que aparecer en alguno de los tres («limpiar cocina» encuentra «Limpiar la nevera» de Cocina).
+- Primero lo que empieza como lo buscado, luego lo que lo tiene en el nombre, luego por habitación y por último por paso. Cada resultado dice su habitación y cuándo toca («toca mañana», «vencida hace 2 días», «hecha hoy», «espera a otra tarea») y, si coincide un paso, «Paso: …»; tocarlo abre su ficha. Hasta 50 resultados.
+- Las habitaciones cuyo nombre coincide salen arriba como botones para abrirlas. Sin resultados: «No encuentro nada» con «Crear «…»», que abre el formulario con ese nombre.
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

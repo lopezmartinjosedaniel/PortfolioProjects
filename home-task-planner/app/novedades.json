@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.40.0",
+    "cambios": [
+      "Buscar tareas: la lupa de Hoy y de Habitaciones busca por nombre («nevera»), habitación («baño») o paso («espejo»), sin importar tildes ni mayúsculas.",
+      "Cada resultado dice su habitación y cuándo toca (o si está vencida o hecha hoy) y abre la tarea; si coincide un paso, lo enseña. Las habitaciones que coinciden salen arriba para abrirlas, y si no hay nada, «Crear «…»» la añade."
+    ]
+  },
+  {
     "version": "0.39.3",
     "cambios": [
       "Hogarín queda centrada en su botón de Hoy: su centro coincide con el del círculo y no toca el borde en ninguna de sus caras."

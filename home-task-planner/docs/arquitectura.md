@@ -169,6 +169,11 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `ui/Mascot.tsx`: la mascota en SVG (`react-native-svg`) en un lienzo de 100 × 100 con colores fijos del logo; las expresiones combinan ojos, cejas y boca. Es decorativa (oculta a TalkBack). `useMascotOn` (`db/hooks.ts`) lee el ajuste local `ui.mascot`.
 - `ui/DoneCelebration.tsx` (racha: `achievementsData(...).totals.runs.current + 1`), `ui/SortSheet.tsx` y `EmptyState` con `mascot` y `actions`.
 
+### Búsqueda (HU4.11, 0.40.0)
+
+- `searchTasks(query, items)` (`src/domain/search.ts`) pliega con `fold` (sin tildes ni mayúsculas), exige que cada palabra esté en el nombre, la habitación o algún paso, y ordena: empieza igual (0) > todas las palabras en el nombre con alguna al principio de palabra (1) > en el nombre (2) > habitación (3) > mezcla (4) > solo pasos (5), y después por título. Devuelve dónde coincidió y el paso.
+- `useStepTitles` (`src/db/hooks.ts`) da los pasos de cada tarea con una consulta en vivo; `app/buscar.tsx` la cruza con `useTaskViews` y limita a 50 resultados.
+
 ### Progreso de habitaciones (0.39.2)
 
 - `buildRoomViews` da `progress = doneToday / due` con `due = doneToday + pending` (vencidas y para hoy sin hacer), y `houseProgress` suma todas las habitaciones. Sustituye a `cleanliness` (urgencia media de todas las tareas, que mezclaba lo que aún no toca); `roomCleanliness` queda sin usar en las pantallas.

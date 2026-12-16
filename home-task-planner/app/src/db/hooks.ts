@@ -242,6 +242,28 @@ export function useStepProgress() {
   }, [data]);
 }
 
+/** Títulos de los pasos de cada tarea, en orden (para la búsqueda, 0.40). */
+export function useStepTitles(): Map<string, string[]> {
+  const { data } = useLiveQuery(
+    live(
+      db
+        .select({ taskId: taskSteps.taskId, title: taskSteps.title, position: taskSteps.position })
+        .from(taskSteps)
+        .where(isNull(taskSteps.deletedAt))
+        .orderBy(taskSteps.taskId, taskSteps.position),
+    ),
+  );
+  return useMemo(() => {
+    const out = new Map<string, string[]>();
+    for (const s of (data ?? []) as { taskId: string; title: string }[]) {
+      const list = out.get(s.taskId) ?? [];
+      list.push(s.title);
+      out.set(s.taskId, list);
+    }
+    return out;
+  }, [data]);
+}
+
 /** Ajuste de este móvil para ocultar a Hogarín, la mascota (0.29). */
 export { MASCOT_KEY };
 

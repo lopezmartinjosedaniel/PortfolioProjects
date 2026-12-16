@@ -196,6 +196,8 @@ Cómo usarla:
 
 - [ ] **5.49** En Habitaciones, mira una habitación con 3 tareas vencidas o de hoy: 0 % y «0 de 3 hechas · …». Marca una: 33 % y «1 de 3 hechas · quedan 2»; el porcentaje de arriba (la casa) sube igual. Una habitación sin nada para hoy marca 100 % y «Nada para hoy». Abre la habitación: «Hoy: 1 de 3 hechas (vencidas y de hoy)».
 
+- [ ] **5.50** En Hoy, toca la lupa. Escribe «NEVERA», «baño» (sin y con tilde), «espejo» (un paso del baño) y «limpiar cocina»: comprueba el orden, «Paso: Espejo» y la habitación como botón arriba. Abre un resultado y vuelve. Escribe algo que no exista y pulsa «Crear «…»». Repite desde la lupa de Habitaciones. Con TalkBack, cada resultado lee nombre, habitación y cuándo toca.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

@@ -465,6 +465,15 @@ export default function HoyScreen() {
                 Hoy
               </Text>
             </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Buscar tareas"
+              onPress={() => router.push('/buscar')}
+              style={styles.bell}
+              hitSlop={8}
+            >
+              <Ionicons name="search" size={25} color={colors.ink} />
+            </Pressable>
             {bringShortcut && (
               <Pressable
                 accessibilityRole="button"

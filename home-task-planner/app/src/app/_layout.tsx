@@ -83,6 +83,7 @@ export default function RootLayout() {
         <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
         <Stack.Screen name="ayuda" options={{ title: 'Pregúntale a Hogarín' }} />
         <Stack.Screen name="duplicados" options={{ title: 'Tareas repetidas' }} />
+        <Stack.Screen name="buscar" options={{ title: 'Buscar' }} />
         <Stack.Screen
           name="sugerencia"
           options={{ title: 'Enviar una sugerencia', presentation: 'modal' }}
