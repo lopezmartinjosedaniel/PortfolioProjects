@@ -32,3 +32,23 @@ export function swipeOffset(dx: number, can: { done: boolean; postpone: boolean 
   if ((dx > 0 && !can.done) || (dx < 0 && !can.postpone)) return dx / 6;
   return dx;
 }
+
+// ── Hojas inferiores (0.36.2) ───────────────────────────────────────────
+
+/** Un arrastre es de la hoja si va claramente hacia abajo. */
+export function isSheetDrag(dx: number, dy: number): boolean {
+  return dy > 8 && dy > Math.abs(dx) * 1.5;
+}
+
+/** Cuánto baja la hoja al arrastrar: libre hacia abajo, con resistencia hacia arriba. */
+export function sheetOffset(dy: number): number {
+  return dy >= 0 ? dy : dy / 6;
+}
+
+/**
+ * Si al soltar se cierra: bajada de más de un tercio de su altura (al menos 80 dp)
+ * o un gesto rápido hacia abajo.
+ */
+export function sheetDismiss(dy: number, vy: number, height: number): boolean {
+  return dy > Math.max(80, height / 3) || (vy > 0.8 && dy > 20);
+}

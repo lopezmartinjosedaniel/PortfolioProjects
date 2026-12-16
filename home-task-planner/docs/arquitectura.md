@@ -171,6 +171,8 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 
 ### Ausencias por días del calendario (0.36.0)
 
+- 0.36.2: `ui/BottomSheet.tsx` es la hoja inferior común (antes cada hoja repetía `Modal` + fondo + estilos). Asa arriba y `PanResponder` en toda la hoja: baja con el dedo y se cierra al soltar pasado un tercio de su altura (mín. 80 dp) o con un gesto rápido (`isSheetDrag`, `sheetOffset`, `sheetDismiss` en `domain/swipe.ts`); si no, vuelve con un muelle. Una lista con scroll dentro (gastos) se queda el gesto, y la hoja se baja desde el asa o el título. La usan todas las hojas: ordenar/persona, aplazar, coste, minutos, reparto y gasto, confirmaciones y el menú «⋯».
+
 - `domain/daySelection.ts`: `tapDay` (modos `days` y `range` con `anchor`), `toRuns` (días → tramos seguidos) y `formatRuns`. Sin cambios en el esquema: cada tramo se guarda con `addAbsence` como hasta ahora, así que el servidor y las versiones anteriores lo entienden igual.
 - `ui/DayPicker.tsx`: mes con flechas, cada día es un `checkbox` (TalkBack dice la fecha, si está marcado y si ya hay ausencia). `app/ausencias.tsx` acepta `?day=`.
 

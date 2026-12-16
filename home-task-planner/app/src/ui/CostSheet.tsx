@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { formatEuros, parseEuros } from '@/domain/expenses';
 
 import { Button, Chip } from './components';
+import { BottomSheet } from './BottomSheet';
 import { colors, radius, spacing } from './theme';
 
 export type Cost = { cents: number; paidBy: string };
@@ -47,62 +48,53 @@ function CostSheetContent({
   const cents = parseEuros(text);
 
   return (
-    <Modal visible={title !== null} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar" />
-      <View style={styles.sheet}>
-        <Text style={styles.kicker}>Coste de la compra</Text>
-        <Text style={styles.title}>{title}</Text>
-        <View style={styles.field}>
-          <TextInput
-            accessibilityLabel="Coste en euros"
-            value={text}
-            onChangeText={(t) => setText(t.replace(/[^0-9.,]/g, ''))}
-            keyboardType="decimal-pad"
-            placeholder="0,00"
-            placeholderTextColor={colors.textSecondary}
-            style={styles.input}
-            maxLength={9}
-            autoFocus
-          />
-          <Text style={styles.unit}>€</Text>
-        </View>
-        {members.length > 1 && (
-          <View style={{ gap: spacing.sm }}>
-            <Text style={styles.label}>¿Quién pagó?</Text>
-            <View style={styles.chips}>
-              {members.map((m) => (
-                <Chip
-                  key={m.id}
-                  label={m.name}
-                  selected={paidBy === m.id}
-                  onPress={() => setPaidBy(m.id)}
-                />
-              ))}
-            </View>
-          </View>
-        )}
-        <Text style={styles.hint}>
-          Cuenta para el saldo del mes: el gasto se reparte a partes iguales en el hogar.
-        </Text>
-        <Button
-          label={cents ? `${saveLabel} · ${formatEuros(cents)}` : saveLabel}
-          disabled={cents === null}
-          onPress={() => cents !== null && onSave({ cents, paidBy })}
+    <BottomSheet visible={title !== null} onClose={onClose} style={styles.sheet}>
+      <Text style={styles.kicker}>Coste de la compra</Text>
+      <Text style={styles.title}>{title}</Text>
+      <View style={styles.field}>
+        <TextInput
+          accessibilityLabel="Coste en euros"
+          value={text}
+          onChangeText={(t) => setText(t.replace(/[^0-9.,]/g, ''))}
+          keyboardType="decimal-pad"
+          placeholder="0,00"
+          placeholderTextColor={colors.textSecondary}
+          style={styles.input}
+          maxLength={9}
+          autoFocus
         />
-        <Button label="Cancelar" variant="secondary" onPress={onClose} style={{ borderWidth: 0 }} />
+        <Text style={styles.unit}>€</Text>
       </View>
-    </Modal>
+      {members.length > 1 && (
+        <View style={{ gap: spacing.sm }}>
+          <Text style={styles.label}>¿Quién pagó?</Text>
+          <View style={styles.chips}>
+            {members.map((m) => (
+              <Chip
+                key={m.id}
+                label={m.name}
+                selected={paidBy === m.id}
+                onPress={() => setPaidBy(m.id)}
+              />
+            ))}
+          </View>
+        </View>
+      )}
+      <Text style={styles.hint}>
+        Cuenta para el saldo del mes: el gasto se reparte a partes iguales en el hogar.
+      </Text>
+      <Button
+        label={cents ? `${saveLabel} · ${formatEuros(cents)}` : saveLabel}
+        disabled={cents === null}
+        onPress={() => cents !== null && onSave({ cents, paidBy })}
+      />
+      <Button label="Cancelar" variant="secondary" onPress={onClose} style={{ borderWidth: 0 }} />
+    </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(28, 35, 33, 0.45)' },
   sheet: {
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: spacing.xl,
-    paddingBottom: spacing.xxl,
     gap: spacing.md,
   },
   kicker: {

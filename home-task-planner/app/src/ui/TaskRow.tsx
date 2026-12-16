@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
-import { Animated, Modal, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { TaskView } from '@/db/views';
 import { frequencyLabel } from '@/domain/schedule';
@@ -11,6 +11,7 @@ import { isHorizontalSwipe, swipeAction, swipeOffset } from '@/domain/swipe';
 
 import { IconButton, ProgressBar, urgencyColor } from './components';
 import { MemberBadge, type Assignee } from './MemberBadge';
+import { BottomSheet } from './BottomSheet';
 import { colors, radius, spacing } from './theme';
 
 type Props = {
@@ -247,36 +248,29 @@ export function TaskRow({
         )}
       </Animated.View>
       {menu && (
-        <Modal visible transparent animationType="slide" onRequestClose={() => setMenu(false)}>
-          <Pressable
-            style={styles.backdrop}
-            onPress={() => setMenu(false)}
-            accessibilityLabel="Cerrar"
-          />
-          <View style={styles.sheet}>
-            <Text style={styles.kicker} numberOfLines={1}>
-              {task.title}
-            </Text>
-            {menuItems.map((m) => (
-              <Pressable
-                key={m.label}
-                accessibilityRole="button"
-                accessibilityLabel={m.label}
-                onPress={() => {
-                  setMenu(false);
-                  m.run();
-                }}
-                style={({ pressed }) => [styles.option, pressed && { opacity: 0.7 }]}
-              >
-                <Ionicons name={m.icon} size={22} color={colors.ink} />
-                <Text style={styles.optionText}>{m.label}</Text>
-              </Pressable>
-            ))}
-            <Text style={styles.hint}>
-              Truco: desliza la fila a la derecha para marcarla y a la izquierda para aplazarla.
-            </Text>
-          </View>
-        </Modal>
+        <BottomSheet visible onClose={() => setMenu(false)} style={styles.sheet}>
+          <Text style={styles.kicker} numberOfLines={1}>
+            {task.title}
+          </Text>
+          {menuItems.map((m) => (
+            <Pressable
+              key={m.label}
+              accessibilityRole="button"
+              accessibilityLabel={m.label}
+              onPress={() => {
+                setMenu(false);
+                m.run();
+              }}
+              style={({ pressed }) => [styles.option, pressed && { opacity: 0.7 }]}
+            >
+              <Ionicons name={m.icon} size={22} color={colors.ink} />
+              <Text style={styles.optionText}>{m.label}</Text>
+            </Pressable>
+          ))}
+          <Text style={styles.hint}>
+            Truco: desliza la fila a la derecha para marcarla y a la izquierda para aplazarla.
+          </Text>
+        </BottomSheet>
       )}
     </View>
   );
@@ -294,15 +288,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   underText: { fontSize: 14, fontWeight: '700' },
-  backdrop: { flex: 1, backgroundColor: 'rgba(28, 35, 33, 0.45)' },
-  sheet: {
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: spacing.xl,
-    paddingBottom: spacing.xxl,
-    gap: spacing.xs,
-  },
+  sheet: { gap: spacing.xs },
   kicker: {
     fontSize: 12,
     fontWeight: '700',

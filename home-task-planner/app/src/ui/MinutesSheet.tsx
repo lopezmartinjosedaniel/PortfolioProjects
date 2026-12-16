@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from './components';
+import { BottomSheet } from './BottomSheet';
 import { colors, radius, spacing } from './theme';
 
 type Props = {
@@ -36,61 +37,52 @@ function MinutesSheetContent({
   const step = (delta: number) => setText(String(clamp((valid ? value : initial) + delta)));
 
   return (
-    <Modal visible={title !== null} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar" />
-      <View style={styles.sheet}>
-        <Text style={styles.kicker}>{kicker}</Text>
-        <Text style={styles.title}>{title}</Text>
-        <View style={styles.row}>
-          {[-5, -1].map((d) => (
-            <Pressable
-              key={d}
-              accessibilityRole="button"
-              accessibilityLabel={`${d} minutos`}
-              onPress={() => step(d)}
-              style={styles.step}
-            >
-              <Text style={styles.stepLabel}>{d}</Text>
-            </Pressable>
-          ))}
-          <View style={styles.field}>
-            <TextInput
-              accessibilityLabel="Minutos"
-              value={text}
-              onChangeText={(t) => setText(t.replace(/[^0-9]/g, ''))}
-              keyboardType="number-pad"
-              style={styles.input}
-              maxLength={4}
-            />
-            <Text style={styles.unit}>min</Text>
-          </View>
-          {[1, 5].map((d) => (
-            <Pressable
-              key={d}
-              accessibilityRole="button"
-              accessibilityLabel={`+${d} minutos`}
-              onPress={() => step(d)}
-              style={styles.step}
-            >
-              <Text style={styles.stepLabel}>+{d}</Text>
-            </Pressable>
-          ))}
+    <BottomSheet visible={title !== null} onClose={onClose} style={styles.sheet}>
+      <Text style={styles.kicker}>{kicker}</Text>
+      <Text style={styles.title}>{title}</Text>
+      <View style={styles.row}>
+        {[-5, -1].map((d) => (
+          <Pressable
+            key={d}
+            accessibilityRole="button"
+            accessibilityLabel={`${d} minutos`}
+            onPress={() => step(d)}
+            style={styles.step}
+          >
+            <Text style={styles.stepLabel}>{d}</Text>
+          </Pressable>
+        ))}
+        <View style={styles.field}>
+          <TextInput
+            accessibilityLabel="Minutos"
+            value={text}
+            onChangeText={(t) => setText(t.replace(/[^0-9]/g, ''))}
+            keyboardType="number-pad"
+            style={styles.input}
+            maxLength={4}
+          />
+          <Text style={styles.unit}>min</Text>
         </View>
-        <Button label={saveLabel} disabled={!valid} onPress={() => valid && onSave(value)} />
-        <Button label="Cancelar" variant="secondary" onPress={onClose} style={{ borderWidth: 0 }} />
+        {[1, 5].map((d) => (
+          <Pressable
+            key={d}
+            accessibilityRole="button"
+            accessibilityLabel={`+${d} minutos`}
+            onPress={() => step(d)}
+            style={styles.step}
+          >
+            <Text style={styles.stepLabel}>+{d}</Text>
+          </Pressable>
+        ))}
       </View>
-    </Modal>
+      <Button label={saveLabel} disabled={!valid} onPress={() => valid && onSave(value)} />
+      <Button label="Cancelar" variant="secondary" onPress={onClose} style={{ borderWidth: 0 }} />
+    </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(28, 35, 33, 0.45)' },
   sheet: {
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: spacing.xl,
-    paddingBottom: spacing.xxl,
     gap: spacing.md,
   },
   kicker: {

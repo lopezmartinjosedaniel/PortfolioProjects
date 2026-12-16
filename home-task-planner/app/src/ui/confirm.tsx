@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from './components';
+import { BottomSheet } from './BottomSheet';
 import { colors, spacing } from './theme';
 
 /** Un botón de la hoja. El último es el principal. */
@@ -83,42 +84,33 @@ export function SheetHost() {
   // El principal, abajo del todo; «Cancelar» encima.
   const ordered = [...sheet.actions].reverse();
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={close}>
-      <Pressable style={styles.backdrop} onPress={close} accessibilityLabel="Cerrar" />
-      <View style={styles.sheet} accessibilityViewIsModal>
-        <Text accessibilityRole="header" style={styles.title}>
-          {sheet.title}
-        </Text>
-        {sheet.message ? <Text style={styles.message}>{sheet.message}</Text> : null}
-        <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
-          {ordered.map((a, i) => (
-            <Button
-              key={a.label}
-              label={a.label}
-              variant={
-                a.style === 'danger'
-                  ? 'danger'
-                  : i === 0 && a.style !== 'cancel'
-                    ? 'primary'
-                    : 'secondary'
-              }
-              onPress={() => run(a)}
-            />
-          ))}
-        </View>
+    <BottomSheet visible={true} onClose={close} style={styles.sheet}>
+      <Text accessibilityRole="header" style={styles.title}>
+        {sheet.title}
+      </Text>
+      {sheet.message ? <Text style={styles.message}>{sheet.message}</Text> : null}
+      <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
+        {ordered.map((a, i) => (
+          <Button
+            key={a.label}
+            label={a.label}
+            variant={
+              a.style === 'danger'
+                ? 'danger'
+                : i === 0 && a.style !== 'cancel'
+                  ? 'primary'
+                  : 'secondary'
+            }
+            onPress={() => run(a)}
+          />
+        ))}
       </View>
-    </Modal>
+    </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(28, 35, 33, 0.45)' },
   sheet: {
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: spacing.xl,
-    paddingBottom: spacing.xxl,
     gap: spacing.sm,
   },
   title: { fontSize: 20, fontWeight: '800', color: colors.ink },

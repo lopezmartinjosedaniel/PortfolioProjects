@@ -177,6 +177,8 @@ Cómo usarla:
   - **Debe pasar:** los días marcados se rellenan en verde y debajo se resumen («2 ene, 5 ene y 3 feb»). Al añadir salen en la lista como tramos separados y en el calendario llevan una barra gris. En «Del… al…», tras el primer toque el botón dice «Falta el último día»; con el segundo se marcan del 16 al 20. Volver a marcar días ya apuntados dice «Esos días ya están apuntados». Desde el Calendario se abre con ese día ya marcado y en su mes.
 - [ ] **5.39** Hogar › Personas con alguien sin móvil, con la letra del sistema normal y al máximo.
   - **Debe pasar:** el nombre y sus líneas («puntos de carga», «Sin móvil · la gestiona un admin») ocupan todo el ancho sin partirse palabra a palabra; «Darle la app» y «Sacar» van debajo, a la misma altura y alineados con el texto.
+- [ ] **5.40** Abre «Orden: …» en Hoy y desliza la hoja hacia abajo poco a poco y suéltala; repite hasta más de un tercio; luego un gesto rápido corto. Prueba también aplazar, el «⋯» de una fila, una confirmación (borrar un gasto) y un gasto nuevo (desde el título).
+  - **Debe pasar:** todas llevan un asa gris arriba. La hoja sigue al dedo; si se suelta pronto vuelve a su sitio, y si se baja más de un tercio o con un gesto rápido se cierra sin elegir nada. Arrastrar empezando sobre una opción no la elige. En el gasto, la lista sigue haciendo scroll.
 
 ## 6. Corregir días pasados
 

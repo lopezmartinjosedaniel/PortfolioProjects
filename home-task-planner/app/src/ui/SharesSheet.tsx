@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { effectiveShares, type Shares } from '@/domain/expenses';
 
 import { Button } from './components';
+import { BottomSheet } from './BottomSheet';
 import { colors, radius, spacing } from './theme';
 
 type Props = {
@@ -36,52 +37,43 @@ function SharesSheetContent({ visible, members, shares, onSave, onClose }: Props
   const valid = values.every((v) => Number.isFinite(v) && v >= 0) && Math.abs(sum - 100) < 0.001;
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar" />
-      <View style={styles.sheet}>
-        <Text style={styles.kicker}>Reparto del gasto</Text>
-        <Text style={styles.hint}>
-          Qué parte del gasto del mes pone cada persona. Por ejemplo, según lo que gana cada una.
-        </Text>
-        {members.map((m, i) => (
-          <View key={m.id} style={styles.row}>
-            <Text style={styles.name}>{m.name}</Text>
-            <TextInput
-              accessibilityLabel={`Porcentaje de ${m.name}`}
-              value={texts[i]}
-              onChangeText={(t) =>
-                setTexts((cur) => cur.map((x, j) => (j === i ? t.replace(/[^0-9.,]/g, '') : x)))
-              }
-              keyboardType="decimal-pad"
-              style={styles.input}
-              maxLength={5}
-            />
-            <Text style={styles.unit}>%</Text>
-          </View>
-        ))}
-        <Text style={[styles.hint, !valid && { color: colors.danger }]}>
-          {valid ? 'Suma 100 %.' : `Suma ${Math.round(sum * 10) / 10} %: tiene que sumar 100 %.`}
-        </Text>
-        <Button
-          label="Guardar"
-          disabled={!valid}
-          onPress={() => onSave(Object.fromEntries(members.map((m, i) => [m.id, values[i]])))}
-        />
-        <Button label="A partes iguales" variant="secondary" onPress={() => onSave(null)} />
-        <Button label="Cancelar" variant="secondary" onPress={onClose} style={{ borderWidth: 0 }} />
-      </View>
-    </Modal>
+    <BottomSheet visible={visible} onClose={onClose} style={styles.sheet}>
+      <Text style={styles.kicker}>Reparto del gasto</Text>
+      <Text style={styles.hint}>
+        Qué parte del gasto del mes pone cada persona. Por ejemplo, según lo que gana cada una.
+      </Text>
+      {members.map((m, i) => (
+        <View key={m.id} style={styles.row}>
+          <Text style={styles.name}>{m.name}</Text>
+          <TextInput
+            accessibilityLabel={`Porcentaje de ${m.name}`}
+            value={texts[i]}
+            onChangeText={(t) =>
+              setTexts((cur) => cur.map((x, j) => (j === i ? t.replace(/[^0-9.,]/g, '') : x)))
+            }
+            keyboardType="decimal-pad"
+            style={styles.input}
+            maxLength={5}
+          />
+          <Text style={styles.unit}>%</Text>
+        </View>
+      ))}
+      <Text style={[styles.hint, !valid && { color: colors.danger }]}>
+        {valid ? 'Suma 100 %.' : `Suma ${Math.round(sum * 10) / 10} %: tiene que sumar 100 %.`}
+      </Text>
+      <Button
+        label="Guardar"
+        disabled={!valid}
+        onPress={() => onSave(Object.fromEntries(members.map((m, i) => [m.id, values[i]])))}
+      />
+      <Button label="A partes iguales" variant="secondary" onPress={() => onSave(null)} />
+      <Button label="Cancelar" variant="secondary" onPress={onClose} style={{ borderWidth: 0 }} />
+    </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(28, 35, 33, 0.45)' },
   sheet: {
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: spacing.xl,
-    paddingBottom: spacing.xxl,
     gap: spacing.md,
   },
   kicker: {

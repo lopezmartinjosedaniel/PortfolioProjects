@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { BottomSheet } from './BottomSheet';
 import { colors, radius, spacing } from './theme';
 
 export type SheetOption<T extends string> = { value: T; label: string; hint?: string };
@@ -22,43 +23,34 @@ export function OptionSheet<T extends string>({
   onClose: () => void;
 }) {
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar" />
-      <View style={styles.sheet}>
-        <Text style={styles.kicker}>{title}</Text>
-        {options.map((o) => {
-          const selected = o.value === value;
-          return (
-            <Pressable
-              key={o.value}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              onPress={() => onPick(o.value)}
-              style={[styles.option, selected && styles.optionOn]}
-            >
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.label, selected && { color: colors.primaryDark }]}>
-                  {o.label}
-                </Text>
-                {o.hint && <Text style={styles.hint}>{o.hint}</Text>}
-              </View>
-              {selected && <Ionicons name="checkmark" size={22} color={colors.primaryDark} />}
-            </Pressable>
-          );
-        })}
-      </View>
-    </Modal>
+    <BottomSheet visible={visible} onClose={onClose} style={styles.sheet}>
+      <Text style={styles.kicker}>{title}</Text>
+      {options.map((o) => {
+        const selected = o.value === value;
+        return (
+          <Pressable
+            key={o.value}
+            accessibilityRole="radio"
+            accessibilityState={{ selected }}
+            onPress={() => onPick(o.value)}
+            style={[styles.option, selected && styles.optionOn]}
+          >
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.label, selected && { color: colors.primaryDark }]}>
+                {o.label}
+              </Text>
+              {o.hint && <Text style={styles.hint}>{o.hint}</Text>}
+            </View>
+            {selected && <Ionicons name="checkmark" size={22} color={colors.primaryDark} />}
+          </Pressable>
+        );
+      })}
+    </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(28, 35, 33, 0.45)' },
   sheet: {
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: spacing.xl,
-    paddingBottom: spacing.xxl,
     gap: spacing.sm,
   },
   kicker: {

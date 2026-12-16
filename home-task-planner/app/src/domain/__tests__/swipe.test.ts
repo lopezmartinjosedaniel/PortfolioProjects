@@ -1,4 +1,12 @@
-import { isHorizontalSwipe, swipeAction, swipeOffset, swipeThreshold } from '../swipe';
+import {
+  isHorizontalSwipe,
+  isSheetDrag,
+  sheetDismiss,
+  sheetOffset,
+  swipeAction,
+  swipeOffset,
+  swipeThreshold,
+} from '../swipe';
 
 describe('gestos en las filas', () => {
   const both = { done: true, postpone: true };
@@ -25,5 +33,28 @@ describe('gestos en las filas', () => {
   it('hacia donde no hay acción, la fila apenas se mueve', () => {
     expect(swipeOffset(-60, { done: true, postpone: false })).toBe(-10);
     expect(swipeOffset(60, both)).toBe(60);
+  });
+});
+
+describe('deslizar una hoja hacia abajo', () => {
+  it('solo cuenta un arrastre claramente hacia abajo', () => {
+    expect(isSheetDrag(0, 20)).toBe(true);
+    expect(isSheetDrag(30, 20)).toBe(false);
+    expect(isSheetDrag(0, -20)).toBe(false);
+    expect(isSheetDrag(0, 5)).toBe(false);
+  });
+
+  it('baja libre y sube con resistencia', () => {
+    expect(sheetOffset(90)).toBe(90);
+    expect(sheetOffset(-60)).toBe(-10);
+  });
+
+  it('se cierra pasado un tercio de su altura o con un gesto rápido', () => {
+    expect(sheetDismiss(150, 0.1, 400)).toBe(true);
+    expect(sheetDismiss(100, 0.1, 400)).toBe(false);
+    // En hojas bajas, al menos 80 dp.
+    expect(sheetDismiss(70, 0.1, 150)).toBe(false);
+    expect(sheetDismiss(40, 1.2, 400)).toBe(true);
+    expect(sheetDismiss(10, 2, 400)).toBe(false);
   });
 });

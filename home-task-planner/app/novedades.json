@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.36.2",
+    "cambios": [
+      "Las hojas que suben desde abajo (ordenar Hoy, aplazar, coste, confirmaciones, el menú «⋯»…) tienen un asa arriba y se cierran deslizándolas hacia abajo."
+    ]
+  },
+  {
     "version": "0.36.1",
     "cambios": [
       "En Hogar › Personas, los datos de cada persona usan todo el ancho y sus botones («Darle la app», «Sacar») van debajo."
