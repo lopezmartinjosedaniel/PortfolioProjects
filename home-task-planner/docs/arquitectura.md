@@ -264,6 +264,12 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `domain/swipe.ts`: umbral (un tercio de la fila, 80–140 dp), si un arrastre es horizontal y qué acción toca al soltar. `TaskRow` usa `PanResponder` (sin dependencias nativas nuevas): la fila se mueve con `translateX` sobre un fondo con las dos acciones; el gesto se crea una vez y lee las props más recientes de un objeto que se actualiza en un efecto. `accessibilityActions` en el cuerpo de la fila para TalkBack. El menú «⋯» es un `Modal` que solo se monta al abrirlo.
 - `app/tarea/[id].tsx` es la ficha (sin formulario); `app/tarea/editar.tsx` el formulario con «Eliminar».
 
+### Eliminar tarea de Hoy (HU4.14, 0.44.0)
+
+- Tabla sincronizada `task_skips` (id, hogar, tarea, persona, día, cuándo tocaba, motivo `no_time|not_needed|other`, nota). Migración 16 en la app y `20261225000000_eliminadas.sql` en el servidor.
+- `db/skips.ts`: `skipTask` guarda el registro y quita aplazamiento y día fijado; `undoSkip` lo deshace. `buildTaskViews` recibe `skips` (`lastSkipQuery`, el último día por tarea) y usa como ancla de «cuándo toca» el máximo entre lo último hecho y lo último eliminado; lo último hecho que se muestra sigue siendo el real.
+- `domain/skips.ts` (`skipStats`) resume el periodo para Estadísticas (`ui/SkipStats.tsx`); la hoja es `ui/SkipSheet.tsx`.
+
 ### Tutorial por pantallas (HU14.4, 0.43.0)
 
 - Cada `TourStep` tiene `route` (la pestaña) y `target` (`hoy.row`, `hoy.add`, `hoy.fab`, `habitaciones.room`, `calendario.week`, `rutinas.new`, `hogar.people`). `tourSteps` recibe el título de la primera fila para hablar de ella.

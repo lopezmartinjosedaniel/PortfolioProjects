@@ -208,6 +208,9 @@ Cómo usarla:
 
 - [ ] **5.56** En Ajustes › «Ver el tutorial»: cada paso abre su pantalla y resalta lo que explica. En Hoy, la primera tarea (con su nombre en el título), el campo «Añadir tarea…» y Hogarín. En Habitaciones, la primera habitación. En Calendario, la semana. En Rutinas, «Nueva rutina». En Hogar, Personas: «invitar» si estás solo, «reparto» si no. Al acabar vuelve a Hoy. El bocadillo nunca queda fuera de la pantalla ni tapa lo resaltado (prueba con letra grande y con varias personas). «Ya lo sé» a mitad también vuelve a Hoy y no repite el tutorial.
 
+- [ ] **5.57** En Hoy, «⋯» de una tarea semanal › «Eliminar tarea». Sin motivo no deja; con «No es necesario», desaparece de Hoy y el aviso dice cuándo vuelve (en una semana). «Deshacer» la devuelve. Con «Otra» y un texto, el texto aparece en Estadísticas. En una tarea de una sola vez no sale la opción.
+- [ ] **5.58** Estadísticas › «Tareas eliminadas de Hoy»: cuenta las eliminadas en los dos móviles, el motivo más repetido va primero y «Qué cambiar» abre la tarea o el reparto.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

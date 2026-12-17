@@ -21,6 +21,13 @@ export const FAQ: Faq[] = [
     keys: ['anadir', 'crear', 'nueva', 'rapido', 'escribir', 'tarea'],
   },
   {
+    id: 'eliminar',
+    q: '¿Cómo quito una tarea de hoy sin hacerla?',
+    a: 'En Hoy, «⋯» de la tarea › «Eliminar tarea» y elige por qué: no tienes tiempo, no hace falta u otra cosa. Vuelve en su siguiente vez y no cuenta como hecha. En Estadísticas ves qué motivo se repite más y qué cambiar.',
+    keys: ['eliminar', 'quitar', 'borrar', 'saltar', 'omitir', 'tiempo', 'necesario', 'motivo'],
+    action: { label: 'Ver estadísticas', route: '/estadisticas' },
+  },
+  {
     id: 'dias',
     q: '¿Cómo hago que una tarea toque los martes?',
     a: 'Escríbelo al añadirla («… los martes y viernes») o, en una tarea que ya existe, Editar › Más opciones › Días concretos. También vale «el primer sábado de cada mes» o «el día 1».',

@@ -184,6 +184,14 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 **Invitaciones por enlace web (0.42.1).** El QR y el enlace de «Invitar a alguien» son `https://…/hogarin/?t=<token>`: se abren con cualquier cámara y se pueden tocar en WhatsApp o en el correo. La página de descarga, con `?t=`, enseña arriba «Te han invitado a un hogar»: descargar la app, «Abrir en Hogarín» (abre la app con la invitación; si no está instalada, vuelve a la página y lo dice) y «Copiar el código». La app sigue aceptando los enlaces `hogarin://unirse?t=…` y el código suelto. Al unirse o crear un hogar, el tutorial sale siempre, aunque en ese móvil ya se hubiera visto.
 
+**HU4.14** Como miembro, quiero quitar una tarea de hoy diciendo por qué, sin que cuente como hecha (0.44.0).
+
+- Menú «⋯» de la fila (y acción de TalkBack) › «Eliminar tarea». No sale en las tareas de una sola vez.
+- Motivo obligatorio: «No tengo tiempo», «No es necesario» u «Otra» (con texto opcional de hasta 140 caracteres).
+- La tarea sale de la programación y vuelve en su siguiente vez, contando desde hoy como si se hubiera hecho, pero no suma a nadie ni a las rachas. Quita cualquier aplazamiento o día fijado. Se puede deshacer desde el aviso.
+- Estadísticas › «Tareas eliminadas de Hoy»: total del periodo, barras por motivo, las 5 tareas que más se eliminan con su motivo principal, «Qué cambiar» (si «No es necesario», espaciarla; si «No tengo tiempo», ver el reparto) y los motivos escritos.
+- Se sincroniza (tabla `task_skips`).
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

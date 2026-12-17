@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.44.0",
+    "cambios": [
+      "Eliminar tarea: en el menú «⋯» de cada tarea de Hoy. Se quita de hoy sin contar como hecha y vuelve en su siguiente vez (una semanal, la semana que viene; una de lunes y jueves, el jueves).",
+      "Hay que decir por qué: «No tengo tiempo», «No es necesario» u «Otra» (con un motivo opcional). Se puede deshacer al momento.",
+      "Estadísticas › «Tareas eliminadas de Hoy»: cuántas, el motivo que más se repite, las tareas que más se quitan y qué cambiar (espaciarla si no hace falta tan a menudo, repartirla si falta tiempo)."
+    ]
+  },
+  {
     "version": "0.43.0",
     "cambios": [
       "Tutorial nuevo: cada paso es un caso del día a día («¿Ya has hecho «Fregar los platos»?», «Viene visita y la casa está manga por hombro», «¿Qué toca este fin de semana?», «Cada noche haces lo mismo»…) y Hogarín te lleva a la pantalla donde se hace, resaltando el botón o la tarjeta exacta.",
