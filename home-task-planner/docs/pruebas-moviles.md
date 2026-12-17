@@ -211,6 +211,10 @@ Cómo usarla:
 - [ ] **5.57** En Hoy, «⋯» de una tarea semanal › «Eliminar tarea». Sin motivo no deja; con «No es necesario», desaparece de Hoy y el aviso dice cuándo vuelve (en una semana). «Deshacer» la devuelve. Con «Otra» y un texto, el texto aparece en Estadísticas. En una tarea de una sola vez no sale la opción.
 - [ ] **5.58** Estadísticas › «Tareas eliminadas de Hoy»: cuenta las eliminadas en los dos móviles, el motivo más repetido va primero y «Qué cambiar» abre la tarea o el reparto.
 
+- [ ] **5.59** Habitaciones › activa «Ver todas las tareas en lista»: salen todas las tareas de cada habitación, lo vencido arriba. Toca una (abre la ficha) y el lápiz de otra (abre «Editar la tarea»). Cierra y abre la app: sigue en lista.
+- [ ] **5.60** Con dos personas: en la ficha de una tarea (desde Hoy) ya no hay «Rotar / Siempre / Juntos»; sí «La hicimos juntos». En «Editar la tarea» › Reparto, cambia a «Siempre María» y guarda: el icono de la fila en Hoy pasa a María. Sin guardar («atrás»), no cambia.
+- [ ] **5.61** Pon «Fregar el suelo del baño» rotativa y «Limpiar la ducha» siempre de María, las dos para hoy y los dos con carga parecida. Hogar › Recalcular reparto: el suelo del baño va a María «(con «Limpiar la ducha», misma habitación)».
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

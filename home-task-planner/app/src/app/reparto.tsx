@@ -6,6 +6,7 @@ import { useMembers, usePlanOverrides, useTaskViews } from '@/db/hooks';
 import { clearPlanOverrides, setPlanAssignee, weekPlanData } from '@/db/plan';
 import { applyRebalance, weekRebalance } from '@/db/rebalance';
 import { formatLongDate, formatRelativeDay, type ISODate } from '@/domain/dates';
+import { changeWhy } from '@/domain/rebalance';
 import {
   durationLabel,
   imbalanceLabel,
@@ -91,7 +92,9 @@ export default function Reparto() {
           `${name(id)}: ${durationLabel(r.before.get(id) ?? 0)} → ${durationLabel(r.after.get(id) ?? 0)}`,
       )
       .join('\n');
-    const shown = r.changes.slice(0, 6).map((c) => `«${c.title}»: ${name(c.from)} → ${name(c.to)}`);
+    const shown = r.changes
+      .slice(0, 6)
+      .map((c) => `«${c.title}»: ${name(c.from)} → ${name(c.to)}${changeWhy(c)}`);
     const more = r.changes.length > 6 ? `\ny ${r.changes.length - 6} más` : '';
     alertSheet(
       'Recalcular reparto',

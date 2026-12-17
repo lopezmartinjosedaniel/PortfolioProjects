@@ -264,6 +264,12 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `domain/swipe.ts`: umbral (un tercio de la fila, 80–140 dp), si un arrastre es horizontal y qué acción toca al soltar. `TaskRow` usa `PanResponder` (sin dependencias nativas nuevas): la fila se mueve con `translateX` sobre un fondo con las dos acciones; el gesto se crea una vez y lee las props más recientes de un objeto que se actualiza en un efecto. `accessibilityActions` en el cuerpo de la fila para TalkBack. El menú «⋯» es un `Modal` que solo se monta al abrirlo.
 - `app/tarea/[id].tsx` es la ficha (sin formulario); `app/tarea/editar.tsx` el formulario con «Eliminar».
 
+### Lista de Habitaciones, reparto en la edición y logística (0.45.0)
+
+- `ui/RoomTaskList.tsx`: lista agrupada por habitación a partir de `views`; ajuste local `ui.roomsView` = `list`. `taskHow` (TaskRow) da el «cada cuánto» sin la habitación.
+- `ui/ShareEditor.tsx` en `tarea/editar` (estado del formulario; `shareChanges` decide si llamar a `setTaskMode` y `setAssignee` al guardar). `ShareCard` en la ficha queda solo con «La hicimos juntos».
+- `domain/rebalance.ts`: `RebalanceTask` lleva `roomId` y `afterTaskId`; se apunta lo que cada persona tiene cada día (fijo o ya repartido) y, entre los empatados, gana la mayor afinidad (cadena 2, habitación 1). `RebalanceChange.with` explica el motivo (`changeWhy`).
+
 ### Eliminar tarea de Hoy (HU4.14, 0.44.0)
 
 - Tabla sincronizada `task_skips` (id, hogar, tarea, persona, día, cuándo tocaba, motivo `no_time|not_needed|other`, nota). Migración 16 en la app y `20261225000000_eliminadas.sql` en el servidor.

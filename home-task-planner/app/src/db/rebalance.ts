@@ -43,6 +43,8 @@ export function weekRebalance(db: Db, today: ISODate): Rebalance {
       estMinutes: v.estMinutes,
       intensity: v.intensity,
       memberId: v.assignedMemberId,
+      roomId: v.roomId,
+      afterTaskId: v.afterTaskId,
     };
     if (v.mode === 'joint') {
       tasks.push({ ...base, memberId: null, movable: false, joint: true });

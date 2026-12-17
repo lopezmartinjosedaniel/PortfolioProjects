@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.45.0",
+    "cambios": [
+      "Habitaciones › «Ver todas las tareas en lista»: todas las tareas de cada habitación de un vistazo, con cuándo toca, cada cuánto y quién la tiene. Toca una para abrirla o el lápiz para editarla. La app recuerda la vista elegida.",
+      "El reparto (rotar, siempre una persona o juntos) se cambia ahora en «Editar la tarea» y se guarda con lo demás. En la ficha que se abre desde Hoy solo se confirma quién la hizo («La hicimos juntos»).",
+      "«Recalcular reparto» junta lo que se hace seguido: entre quienes van parejos, una tarea rotativa va con quien ese día ya tiene la tarea anterior de la cadena o algo en la misma habitación, y lo dice («con «Ducha», misma habitación»)."
+    ]
+  },
+  {
     "version": "0.44.0",
     "cambios": [
       "Eliminar tarea: en el menú «⋯» de cada tarea de Hoy. Se quita de hoy sin contar como hecha y vuelve en su siguiente vez (una semanal, la semana que viene; una de lunes y jueves, el jueves).",

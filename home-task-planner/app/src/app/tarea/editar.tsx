@@ -1,16 +1,18 @@
 import { eq } from 'drizzle-orm';
 import { router, useLocalSearchParams } from 'expo-router';
-import {} from 'react-native';
+import { useState } from 'react';
 
 import { db } from '@/db/client';
-import { useRooms, useTaskSteps, useTaskViews } from '@/db/hooks';
+import { useMembers, useRooms, useTaskSteps, useTaskViews } from '@/db/hooks';
 import { deleteTask, updateTask } from '@/db/repo';
+import { setAssignee, setTaskMode } from '@/db/sharing';
 import { setTaskSteps } from '@/db/steps';
 import { tasks } from '@/db/schema';
 import { chainOptionsFor } from '@/domain/chains';
 import { duplicateLookup } from '@/domain/duplicates';
 import { useToday } from '@/lib/useToday';
 import { Button } from '@/ui/components';
+import { ShareEditor, shareChanges, type ShareMode, type ShareValue } from '@/ui/ShareEditor';
 import { TaskForm } from '@/ui/TaskForm';
 import { alertSheet } from '@/ui/confirm';
 
@@ -22,8 +24,18 @@ export default function EditarTarea() {
   const { views } = useTaskViews(today);
   const view = views.find((v) => v.id === id);
   const steps = useTaskSteps(id);
+  const people = useMembers();
   const row = db.select().from(tasks).where(eq(tasks.id, id)).get();
-  if (!row || row.deletedAt || rooms.length === 0) return null;
+  // El reparto (0.45) se edita aquí y se guarda con lo demás.
+  const savedShare: ShareValue | null = row
+    ? {
+        mode: row.mode as ShareMode,
+        fixedMemberId: row.fixedMemberId,
+        assignedMemberId: row.assignedMemberId,
+      }
+    : null;
+  const [share, setShare] = useState<ShareValue | null>(savedShare);
+  if (!row || row.deletedAt || rooms.length === 0 || !savedShare) return null;
 
   const remove = () =>
     alertSheet('Eliminar tarea', `¿Eliminar «${row.title}»? Su historial se conserva.`, [
@@ -77,9 +89,22 @@ export default function EditarTarea() {
           new Date(),
         );
         setTaskSteps(db, row.id, drafts, new Date());
+        if (share) {
+          const save = shareChanges(savedShare, share);
+          const now = new Date();
+          if (save.mode) {
+            setTaskMode(db, row.id, share.mode, share.fixedMemberId, today, now);
+          }
+          if (save.assignee) setAssignee(db, row.id, save.assignee, now);
+        }
         router.back();
       }}
-      extra={<Button label="Eliminar tarea" variant="danger" onPress={remove} />}
+      extra={
+        <>
+          {share && <ShareEditor people={people} value={share} onChange={setShare} />}
+          <Button label="Eliminar tarea" variant="danger" onPress={remove} />
+        </>
+      }
     />
   );
 }

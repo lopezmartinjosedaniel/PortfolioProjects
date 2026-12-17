@@ -76,8 +76,18 @@ export function taskMeta(task: TaskView): string {
     task.pinnedDate === task.due && task.pinnedMinutes !== null
       ? ` · a las ${formatTime(task.pinnedMinutes)}`
       : '';
+  return `${task.roomName} · ${taskHow(task)} · ~${task.estMinutes} min${pinned}`;
+}
+
+/** Cada cuánto toca: «cada 7 días», «lunes y jueves», «una vez», «1 día después de «X»». */
+export function taskHow(
+  task: Pick<
+    TaskView,
+    'afterTitle' | 'afterDays' | 'recurrence' | 'oneOff' | 'pinnedDate' | 'frequencyDays'
+  >,
+): string {
   const pattern = parseRecurrence(task.recurrence);
-  const how = task.afterTitle
+  return task.afterTitle
     ? afterLabel(task.afterDays, task.afterTitle)
     : pattern
       ? recurrenceLabel(pattern)
@@ -86,7 +96,6 @@ export function taskMeta(task: TaskView): string {
           ? 'una vez'
           : 'una vez, sin fecha'
         : frequencyLabel(task.frequencyDays);
-  return `${task.roomName} · ${how} · ~${task.estMinutes} min${pinned}`;
 }
 
 export function TaskRow({

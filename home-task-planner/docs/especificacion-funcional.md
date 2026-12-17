@@ -192,6 +192,15 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Estadísticas › «Tareas eliminadas de Hoy»: total del periodo, barras por motivo, las 5 tareas que más se eliminan con su motivo principal, «Qué cambiar» (si «No es necesario», espaciarla; si «No tengo tiempo», ver el reparto) y los motivos escritos.
 - Se sincroniza (tabla `task_skips`).
 
+**HU4.15** Como miembro, quiero ver todas las tareas de cada habitación sin entrar en cada una (0.45.0).
+
+- Habitaciones › interruptor «Ver todas las tareas en lista». Cada habitación muestra sus tareas (lo vencido primero; lo hecho hoy, al final) con cuándo toca, cada cuánto, la duración y quién la tiene. Tocar abre la ficha; el lápiz, «Editar la tarea»; «Añadir tarea» y «Hacer lo urgente» por habitación.
+- La vista elegida se recuerda en el móvil.
+
+**Reparto en la edición (0.45.0).** Rotar, «Siempre <persona>» o «Juntos» y, en las rotativas, a quién le toca ahora, están en «Editar la tarea» y se guardan con el resto del formulario. La ficha que se abre desde Hoy enseña quién la tiene y deja confirmar «La hicimos juntos» (y «Cambiar quién la hizo» en lo hecho), pero no cambia el reparto.
+
+**Reparto con logística (0.45.0).** «Recalcular reparto», entre las personas empatadas en carga (a menos de un 15 %), da cada tarea rotativa a quien ese mismo día ya tiene una tarea encadenada con ella (pesa el doble) o en la misma habitación. Nunca a costa del equilibrio: con más diferencia de carga, gana quien menos lleva. La lista de cambios dice el motivo.
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

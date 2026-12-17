@@ -1,14 +1,18 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useHousehold, useTaskViews } from '@/db/hooks';
+import { db } from '@/db/client';
+import { useHousehold, useLocalSetting, useMembers, useTaskViews } from '@/db/hooks';
+import { setLocal } from '@/db/personalRepo';
 import { houseProgress, type RoomView } from '@/db/views';
 import { formatRelativeDay } from '@/domain/dates';
 import { useToday } from '@/lib/useToday';
 import { Button, ProgressBar } from '@/ui/components';
+import { rowBadge } from '@/ui/MemberBadge';
+import { ROOMS_VIEW_KEY, RoomTaskList } from '@/ui/RoomTaskList';
 import { useTourAnchor } from '@/ui/tourTargets';
 import { colors, radius, spacing } from '@/ui/theme';
 
@@ -31,7 +35,9 @@ export default function HabitacionesScreen() {
   const roomAnchor = useTourAnchor('habitaciones.room');
   const today = useToday();
   const { household } = useHousehold();
-  const { roomViews } = useTaskViews(today);
+  const { roomViews, views } = useTaskViews(today);
+  const people = useMembers();
+  const asList = useLocalSetting(ROOMS_VIEW_KEY) === 'list';
   // Progreso de hoy (0.39.1): sobre lo vencido y lo de hoy, como «N de M hechas» en Hoy.
   const house = houseProgress(roomViews);
   const houseDue = roomViews.reduce((s, r) => s + r.due, 0);
@@ -75,7 +81,7 @@ export default function HabitacionesScreen() {
               <Ionicons name="search" size={25} color={colors.ink} />
             </Pressable>
           )}
-          {roomViews.length > 1 && (
+          {roomViews.length > 1 && !asList && (
             <Pressable
               accessibilityRole="button"
               accessibilityHint="Para añadir la misma tarea a varias habitaciones"
@@ -116,70 +122,97 @@ export default function HabitacionesScreen() {
           </Text>
         </View>
 
-        <View style={styles.grid}>
-          {roomViews.map((r, i) => {
-            const isSelected = selected?.includes(r.id) ?? false;
-            return (
-              <Pressable
-                key={r.id}
-                ref={i === 0 ? roomAnchor : undefined}
-                accessibilityRole={selecting ? 'checkbox' : 'button'}
-                accessibilityState={selecting ? { checked: isSelected } : undefined}
-                accessibilityLabel={`${r.name}, ${pct(r.progress)}, ${pendingLabel(r)}`}
-                accessibilityHint={selecting ? undefined : 'Mantén pulsado para elegir varias'}
-                onPress={() =>
-                  selecting
-                    ? toggle(r.id)
-                    : router.push({ pathname: '/habitacion/[id]', params: { id: r.id } })
-                }
-                onLongPress={() => toggle(r.id)}
-                style={({ pressed }) => [
-                  styles.card,
-                  isSelected && styles.cardSelected,
-                  pressed && { opacity: 0.8 },
-                ]}
-              >
-                <View style={styles.cardHead}>
-                  {selecting && (
-                    <Ionicons
-                      name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
-                      size={20}
-                      color={isSelected ? colors.primary : colors.textSecondary}
-                    />
+        {!selecting && roomViews.length > 0 && (
+          <View style={styles.viewSwitch}>
+            <Text style={styles.viewLabel}>Ver todas las tareas en lista</Text>
+            <Switch
+              accessibilityLabel="Ver las habitaciones como lista de tareas"
+              value={asList}
+              onValueChange={(on) => setLocal(db, ROOMS_VIEW_KEY, on ? 'list' : null)}
+              trackColor={{ true: colors.primary, false: colors.border }}
+              thumbColor={colors.surface}
+            />
+          </View>
+        )}
+
+        {asList && !selecting ? (
+          <RoomTaskList
+            rooms={roomViews}
+            tasks={views}
+            today={today}
+            assigneeOf={(t) => rowBadge(t, people)}
+            onOpen={(id) => router.push({ pathname: '/tarea/[id]', params: { id } })}
+            onEdit={(id) => router.push({ pathname: '/tarea/editar', params: { id } })}
+            onAdd={(roomId) => router.push({ pathname: '/tarea/nueva', params: { roomId } })}
+            onUrgent={(id) => router.push({ pathname: '/habitacion/urgente', params: { id } })}
+            firstRef={roomAnchor}
+          />
+        ) : (
+          <View style={styles.grid}>
+            {roomViews.map((r, i) => {
+              const isSelected = selected?.includes(r.id) ?? false;
+              return (
+                <Pressable
+                  key={r.id}
+                  ref={i === 0 ? roomAnchor : undefined}
+                  accessibilityRole={selecting ? 'checkbox' : 'button'}
+                  accessibilityState={selecting ? { checked: isSelected } : undefined}
+                  accessibilityLabel={`${r.name}, ${pct(r.progress)}, ${pendingLabel(r)}`}
+                  accessibilityHint={selecting ? undefined : 'Mantén pulsado para elegir varias'}
+                  onPress={() =>
+                    selecting
+                      ? toggle(r.id)
+                      : router.push({ pathname: '/habitacion/[id]', params: { id: r.id } })
+                  }
+                  onLongPress={() => toggle(r.id)}
+                  style={({ pressed }) => [
+                    styles.card,
+                    isSelected && styles.cardSelected,
+                    pressed && { opacity: 0.8 },
+                  ]}
+                >
+                  <View style={styles.cardHead}>
+                    {selecting && (
+                      <Ionicons
+                        name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
+                        size={20}
+                        color={isSelected ? colors.primary : colors.textSecondary}
+                      />
+                    )}
+                    <Text style={styles.cardName} numberOfLines={1}>
+                      {r.name}
+                    </Text>
+                    <Text style={[styles.cardPct, { color: toneText(r.progress) }]}>
+                      {pct(r.progress)}
+                    </Text>
+                  </View>
+                  <ProgressBar value={r.progress} color={tone(r.progress)} />
+                  <Text style={styles.cardMeta}>{pendingLabel(r)}</Text>
+                  {!selecting && r.pending > 0 && (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Hacer lo urgente en ${r.name}`}
+                      hitSlop={6}
+                      onPress={() =>
+                        router.push({ pathname: '/habitacion/urgente', params: { id: r.id } })
+                      }
+                      style={({ pressed }) => [styles.urgent, pressed && { opacity: 0.7 }]}
+                    >
+                      <Ionicons name="play" size={12} color={colors.primaryDark} />
+                      <Text style={styles.urgentText}>Hacer lo urgente</Text>
+                    </Pressable>
                   )}
-                  <Text style={styles.cardName} numberOfLines={1}>
-                    {r.name}
-                  </Text>
-                  <Text style={[styles.cardPct, { color: toneText(r.progress) }]}>
-                    {pct(r.progress)}
-                  </Text>
-                </View>
-                <ProgressBar value={r.progress} color={tone(r.progress)} />
-                <Text style={styles.cardMeta}>{pendingLabel(r)}</Text>
-                {!selecting && r.pending > 0 && (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Hacer lo urgente en ${r.name}`}
-                    hitSlop={6}
-                    onPress={() =>
-                      router.push({ pathname: '/habitacion/urgente', params: { id: r.id } })
-                    }
-                    style={({ pressed }) => [styles.urgent, pressed && { opacity: 0.7 }]}
-                  >
-                    <Ionicons name="play" size={12} color={colors.primaryDark} />
-                    <Text style={styles.urgentText}>Hacer lo urgente</Text>
-                  </Pressable>
-                )}
-                {r.next && (
-                  <Text style={styles.cardNext} numberOfLines={2}>
-                    Próxima: {r.next.title} (
-                    {formatRelativeDay(r.next.due < today ? today : r.next.due, today)})
-                  </Text>
-                )}
-              </Pressable>
-            );
-          })}
-        </View>
+                  {r.next && (
+                    <Text style={styles.cardNext} numberOfLines={2}>
+                      Próxima: {r.next.title} (
+                      {formatRelativeDay(r.next.due < today ? today : r.next.due, today)})
+                    </Text>
+                  )}
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
 
         {!selecting && (
           <Pressable
@@ -232,6 +265,8 @@ const styles = StyleSheet.create({
   },
   summaryPct: { fontSize: 34, fontWeight: '700', color: colors.surface },
   summaryText: { flex: 1, fontSize: 13, lineHeight: 19, color: colors.onInkMuted },
+  viewSwitch: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48 },
+  viewLabel: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.ink },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   // Encima de la barra de pestañas, que ya deja sitio a la de Android.
   bar: {

@@ -64,3 +64,67 @@ describe('recalcular reparto (0.39)', () => {
     expect(r.changes).toEqual([]);
   });
 });
+
+describe('logística del reparto (0.45)', () => {
+  it('entre empatados, la tarea va con quien ya tiene algo en la misma habitación', () => {
+    const r = rebalanceWeek(
+      input(
+        [
+          t('ducha', { memberId: 'm', movable: false, roomId: 'baño', estMinutes: 30 }),
+          t('cocina', { memberId: 'm', movable: false, roomId: 'cocina', estMinutes: 30 }),
+          t('espejo', { memberId: 'd', roomId: 'baño', estMinutes: 10 }),
+        ],
+        { d: 55, m: 0 },
+      ),
+    );
+    // María lleva 60 de lo fijo y Dani 55 hechos: empatados. El espejo va al baño con María.
+    expect(r.changes).toEqual([
+      {
+        taskId: 'espejo',
+        title: 'espejo',
+        from: 'd',
+        to: 'm',
+        with: { kind: 'room', title: 'ducha' },
+      },
+    ]);
+  });
+
+  it('lo encadenado pesa más que la habitación', () => {
+    const r = rebalanceWeek(
+      input([
+        t('lavadora', { memberId: 'd', movable: false, roomId: 'galeria' }),
+        t('fregona', { memberId: 'm', movable: false, roomId: 'cocina' }),
+        t('tender', { memberId: 'm', roomId: 'cocina', afterTaskId: 'lavadora' }),
+      ]),
+    );
+    expect(r.changes.map((c) => [c.taskId, c.to, c.with?.kind])).toEqual([
+      ['tender', 'd', 'chain'],
+    ]);
+  });
+
+  it('no rompe el equilibrio: con mucha diferencia de carga gana quien menos lleva', () => {
+    const r = rebalanceWeek(
+      input(
+        [
+          t('ducha', { memberId: 'm', movable: false, roomId: 'baño' }),
+          t('espejo', { memberId: 'm', roomId: 'baño' }),
+        ],
+        { d: 0, m: 120 },
+      ),
+    );
+    expect(r.changes.map((c) => [c.taskId, c.to, c.with])).toEqual([['espejo', 'd', undefined]]);
+  });
+
+  it('solo junta en el mismo día', () => {
+    const r = rebalanceWeek(
+      input(
+        [
+          t('ducha', { memberId: 'm', movable: false, roomId: 'baño', due: '2026-12-18' }),
+          t('espejo', { memberId: 'd', roomId: 'baño' }),
+        ],
+        { d: 20, m: 0 },
+      ),
+    );
+    expect(r.changes).toEqual([]);
+  });
+});
