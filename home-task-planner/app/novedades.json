@@ -1,0 +1,357 @@
+[
+  {
+    "version": "0.45.0",
+    "cambios": [
+      "Habitaciones › «Ver todas las tareas en lista»: todas las tareas de cada habitación de un vistazo, con cuándo toca, cada cuánto y quién la tiene. Toca una para abrirla o el lápiz para editarla. La app recuerda la vista elegida.",
+      "El reparto (rotar, siempre una persona o juntos) se cambia ahora en «Editar la tarea» y se guarda con lo demás. En la ficha que se abre desde Hoy solo se confirma quién la hizo («La hicimos juntos»).",
+      "«Recalcular reparto» junta lo que se hace seguido: entre quienes van parejos, una tarea rotativa va con quien ese día ya tiene la tarea anterior de la cadena o algo en la misma habitación, y lo dice («con «Ducha», misma habitación»)."
+    ]
+  },
+  {
+    "version": "0.44.0",
+    "cambios": [
+      "Eliminar tarea: en el menú «⋯» de cada tarea de Hoy. Se quita de hoy sin contar como hecha y vuelve en su siguiente vez (una semanal, la semana que viene; una de lunes y jueves, el jueves).",
+      "Hay que decir por qué: «No tengo tiempo», «No es necesario» u «Otra» (con un motivo opcional). Se puede deshacer al momento.",
+      "Estadísticas › «Tareas eliminadas de Hoy»: cuántas, el motivo que más se repite, las tareas que más se quitan y qué cambiar (espaciarla si no hace falta tan a menudo, repartirla si falta tiempo)."
+    ]
+  },
+  {
+    "version": "0.43.0",
+    "cambios": [
+      "Tutorial nuevo: cada paso es un caso del día a día («¿Ya has hecho «Fregar los platos»?», «Viene visita y la casa está manga por hombro», «¿Qué toca este fin de semana?», «Cada noche haces lo mismo»…) y Hogarín te lleva a la pantalla donde se hace, resaltando el botón o la tarjeta exacta.",
+      "Recorre Hoy (marcar, aplazar, añadir, los atajos de Hogarín), Habitaciones, Calendario, Rutinas y Hogar (invitar o recalcular el reparto), y al acabar vuelve a Hoy.",
+      "El bocadillo se coloca siempre donde hay sitio, aunque lo resaltado sea grande."
+    ]
+  },
+  {
+    "version": "0.42.1",
+    "cambios": [
+      "Invitar a alguien: el QR y el enlace llevan ahora a la página de Hogarín, que se abre con cualquier cámara y se puede tocar en WhatsApp o en el correo.",
+      "La página enseña la invitación: descargar la app, «Abrir en Hogarín» para entrar directamente y «Copiar el código». Las invitaciones antiguas siguen valiendo.",
+      "Quien se une a un hogar (o crea uno) ve siempre el tutorial al entrar, aunque en ese móvil ya se hubiera visto con otro hogar."
+    ]
+  },
+  {
+    "version": "0.42.0",
+    "cambios": [
+      "Más legible: «Ambos», el color rosa de las personas, las casillas sin marcar, la urgencia media, las vacaciones y el punto «pendiente» del widget tienen ahora un tono con contraste suficiente.",
+      "Con TalkBack, cada tarea lee su estado, habitación, pasos y nota (antes solo «Ver …»), las barras dicen su porcentaje y los emojis se leen en palabras.",
+      "Botones más fáciles de tocar: las cabeceras plegables de Hoy, los filtros y las preguntas de Ayuda."
+    ]
+  },
+  {
+    "version": "0.41.0",
+    "cambios": [
+      "Confeti: al marcar una tarea sale un estallido desde el ✓ (o desde donde acabas de deslizar), y al hacer lo último de hoy o acabar una rutina, una lluvia por toda la pantalla.",
+      "Cada logro nuevo llega con un estallido dorado bajo el aviso.",
+      "Se quita en Ajustes › «Confeti al terminar», y no sale si tienes «Quitar animaciones» en el móvil."
+    ]
+  },
+  {
+    "version": "0.40.0",
+    "cambios": [
+      "Buscar tareas: la lupa de Hoy y de Habitaciones busca por nombre («nevera»), habitación («baño») o paso («espejo»), sin importar tildes ni mayúsculas.",
+      "Cada resultado dice su habitación y cuándo toca (o si está vencida o hecha hoy) y abre la tarea; si coincide un paso, lo enseña. Las habitaciones que coinciden salen arriba para abrirlas, y si no hay nada, «Crear «…»» la añade."
+    ]
+  },
+  {
+    "version": "0.39.3",
+    "cambios": [
+      "Hogarín queda centrada en su botón de Hoy: su centro coincide con el del círculo y no toca el borde en ninguna de sus caras."
+    ]
+  },
+  {
+    "version": "0.39.2",
+    "cambios": [
+      "El porcentaje de cada habitación (y el de la casa) es ahora el progreso de hoy: lo hecho hoy sobre lo vencido y lo de hoy, como «N de M hechas» en Hoy. Cada tarjeta dice «3 de 5 hechas · quedan 2»; sin nada para hoy, 100 %."
+    ]
+  },
+  {
+    "version": "0.39.1",
+    "cambios": [
+      "Hogarín cabe entera dentro de su botón redondo de Hoy, con un borde verde que lo enmarca."
+    ]
+  },
+  {
+    "version": "0.39.0",
+    "cambios": [
+      "Nuevo «Recalcular reparto» en Hogar › Reparto de la semana: vuelve a repartir lo pendiente de la semana contando lo que cada persona ya ha hecho desde el lunes, para que la semana quede pareja.",
+      "Antes de cambiar nada enseña cómo quedaría cada persona (hecho + pendiente) y qué tareas cambian de manos; «Recalcular» lo aplica. No toca las fijas, las conjuntas, lo elegido a mano ni lo pedido, y si ya está equilibrado lo dice."
+    ]
+  },
+  {
+    "version": "0.38.1",
+    "cambios": [
+      "En «Hechas hoy», el círculo de cada tarea es ahora quien la hizo (antes seguía saliendo a quien le tocaba). Si la hicisteis juntos, «Ambos». Al cambiar «¿Quién la hizo?» en la ficha, se ve al momento.",
+      "Si la hizo otra persona distinta de a quien le tocaba, la fila lo dice: «Hecha por …»."
+    ]
+  },
+  {
+    "version": "0.38.0",
+    "cambios": [
+      "Hogarín ocupa el sitio del botón +: tócala y salen sus atajos con una pequeña animación. «Nueva tarea» (la primera, junto al dedo), «Hacer lo urgente» y «Empezar una rutina» (si hay algo que hacer), «Cronometrar» y «Pregúntale a Hogarín». Se cierra tocando fuera o con atrás.",
+      "Hogarín también sale en el widget, con la cara del día: contenta, guiñando si ya has empezado, preocupada con muchas vencidas, celebrando cuando está todo hecho y dormida en vacaciones.",
+      "Si ocultas a Hogarín en Ajustes, vuelve el + (con el mismo menú) y el widget sale sin ella."
+    ]
+  },
+  {
+    "version": "0.37.1",
+    "cambios": [
+      "Nueva sección «Aplazadas» en Hoy: lo que has aplazado a otro día, con hasta cuándo. Se puede marcar como hecha desde ahí, y en su ficha «Quitar aplazamiento» la devuelve a Hoy.",
+      "Corregir una tarea ya hecha es ahora un borrador: en su ficha, «Lo apuntado hoy» deja marcar quién la hizo (una o varias personas) y el tiempo; avisa de lo que está sin guardar y aplica todo con «Guardar cambios» (o «Descartar»). Lo mismo con «Cambiar» en el aviso al marcarla.",
+      "Si un cambio no se puede guardar, ahora lo dice en vez de no hacer nada."
+    ]
+  },
+  {
+    "version": "0.37.0",
+    "cambios": [
+      "Di quién hizo una tarea aunque le tocara a otra persona: «Cambiar» en el aviso al marcarla o «Cambiar quién la hizo» en su ficha. La carga, las estadísticas y los logros se van a quien la hizo.",
+      "En «Hechas hoy» se ve quién hizo cada una.",
+      "Aviso de tareas repetidas: al crear una parecida a otra de la misma habitación, y en Hoy si dos personas añadieron la misma. «Revisar» deja fusionarlas en una (con el historial de las dos) o decir que no son la misma."
+    ]
+  },
+  {
+    "version": "0.36.2",
+    "cambios": [
+      "Las hojas que suben desde abajo (ordenar Hoy, aplazar, coste, confirmaciones, el menú «⋯»…) tienen un asa arriba y se cierran deslizándolas hacia abajo."
+    ]
+  },
+  {
+    "version": "0.36.1",
+    "cambios": [
+      "En Hogar › Personas, los datos de cada persona usan todo el ancho y sus botones («Darle la app», «Sacar») van debajo."
+    ]
+  },
+  {
+    "version": "0.36.0",
+    "cambios": [
+      "Ausencias y vacaciones con calendario: marca días sueltos (un toque cada uno) o un tramo «Del… al…» (primer y último día). Los días ya apuntados se ven con una barra.",
+      "Desde el Calendario, en un día del mes, «Apuntar ausencia o vacaciones» lo abre con ese día marcado."
+    ]
+  },
+  {
+    "version": "0.35.1",
+    "cambios": [
+      "En la ficha de una tarea, «Más» (aviso, tiempo, pedir y compartir) es ahora un desplegable con su flecha, no un botón. Igual que «Más opciones» en el formulario."
+    ]
+  },
+  {
+    "version": "0.35.0",
+    "cambios": [
+      "La duración de cada tarea parte de lo que suele llevar (sacar la basura ~5 min, limpiar el baño ~30) hasta que la cronometres. Las tareas sin medir se han recalculado.",
+      "Encima de las tareas de Hoy eliges de quién verlas (para ti, todas o de cada persona) y cómo ordenarlas. Ya no hay sección aparte para lo del resto.",
+      "«Más cortas primero» y «Más ligeras primero» ahora dan listas distintas.",
+      "Los botones con texto en dos líneas se ven centrados."
+    ]
+  },
+  {
+    "version": "0.34.0",
+    "cambios": [
+      "«Hacer lo urgente» en cada habitación: te lleva por lo vencido y lo de hoy, de lo más urgente a lo menos, con el cronómetro, como una rutina.",
+      "Está en la tarjeta de cada habitación con tareas pendientes y dentro de la habitación, con las tareas y los minutos que suman.",
+      "Desde la notificación, «Hecha» pasa sola a la siguiente tarea urgente de la habitación."
+    ]
+  },
+  {
+    "version": "0.33.0",
+    "cambios": [
+      "Añade tareas escribiendo: «Regar las plantas cada 3 días en la terraza», «Basura los martes y viernes» o «Llamar al fontanero mañana». Está arriba en Hoy y en cada habitación.",
+      "El formulario de tarea es más corto: lo menos habitual (días concretos, encadenadas, intensidad y pasos) está en «Más opciones».",
+      "Hogarín te anima en Hoy y responde dudas en Ajustes › Ayuda › «Pregúntale a Hogarín»."
+    ]
+  },
+  {
+    "version": "0.32.0",
+    "cambios": [
+      "Hogar se ordena: lo del hogar (personas, reparto, gastos, resúmenes y logros) en Hogar, y los ajustes de este móvil en Ajustes, el engranaje de arriba. Allí está también la Ayuda, con el tutorial.",
+      "Buzón de sugerencias: cuéntame qué echas en falta o qué no va bien desde Ajustes › Ayuda, o con «¿Qué te parece?» aquí mismo. Le llega a quien hace la app.",
+      "Las confirmaciones («¿Eliminar…?») salen en una hoja con los colores de la app, también en tema oscuro."
+    ]
+  },
+  {
+    "version": "0.31.0",
+    "cambios": [
+      "Más rápido, deslizando: una tarea a la derecha la marca como hecha y a la izquierda la aplaza. El cronómetro está ahora en el menú «⋯» de cada fila.",
+      "Tocar una tarea abre su ficha: cuándo toca, a quién, sus pasos y los botones «Hecha», «Cronometrar» y «Aplazar». Para cambiarla, «Editar»."
+    ]
+  },
+  {
+    "version": "0.30.0",
+    "cambios": [
+      "Hogarín te enseña la app en un minuto: al crear un hogar o unirte a uno, un tutorial guiado resalta cada cosa y te la explica. Puedes repetirlo en Hogar › Tú › «Ver el tutorial».",
+      "Empezar es más rápido: al crear el hogar entras directamente en Hoy. Tus horarios te los pido después, cuando quieras.",
+      "La primera vez que abres Gastos, el Calendario o el cronómetro, un consejo corto te cuenta para qué sirven. Y si aún no tienes el widget, te ayudo a ponerlo."
+    ]
+  },
+  {
+    "version": "0.29.0",
+    "cambios": [
+      "¡Hola! Soy Hogarín, la mascota de la app. Te acompaño en las listas vacías y cuando terminas lo de hoy. Si prefieres no verme, Hogar › Aspecto.",
+      "Al marcar una tarea el móvil vibra un instante y el ✓ aparece con un salto. Al terminar lo tuyo: «¡Todo hecho por hoy!» con los días seguidos al día.",
+      "Las listas vacías te dicen qué hacer, «Ordenar por» está en un icono arriba en Hoy y los textos más pequeños se leen mejor."
+    ]
+  },
+  {
+    "version": "0.28.1",
+    "cambios": [
+      "El widget solo muestra lo vencido y lo pendiente: al marcar una tarea como hecha, desaparece. Si no queda nada, dice cuántas se han hecho hoy."
+    ]
+  },
+  {
+    "version": "0.28.0",
+    "cambios": [
+      "Pasos en las tareas: en el formulario, «Pasos (opcional)». Por ejemplo, «Limpiar el baño»: espejo, lavabo, váter y suelo.",
+      "Márcalos mientras la haces, en su detalle o con el cronómetro; en Hoy se ve por dónde vas («2/4 pasos»). Al terminarla se desmarcan solos."
+    ]
+  },
+  {
+    "version": "0.27.0",
+    "cambios": [
+      "Resumen del mes: en Hogar, cómo os ha ido cada mes: tareas, tiempo, reparto, dónde más tiempo y lo más repetido, con los gastos.",
+      "Compártelo: «Compartir el resumen» lo manda como texto por WhatsApp o la app que quieras, con o sin los gastos."
+    ]
+  },
+  {
+    "version": "0.26.0",
+    "cambios": [
+      "Gastos del hogar: además de la compra, apunta cualquier gasto compartido (luz, farmacia…) con «Añadir gasto».",
+      "Reparto en porcentajes: los admins pueden decidir qué parte pone cada persona (por ejemplo, 60 % y 40 %).",
+      "Saldar: apunta los pagos entre vosotros, o «Saldar el mes» de una vez, y los saldos quedan a 0."
+    ]
+  },
+  {
+    "version": "0.25.0",
+    "cambios": [
+      "Tareas en días concretos: en Frecuencia, «Días concretos». Por ejemplo, la basura los martes y viernes, el reciclaje el primer sábado de cada mes o algo el día 1 de cada mes.",
+      "El calendario y el reparto de la semana las prevén solo esos días.",
+      "Hace falta actualizar Hogarín en todos los móviles del hogar a esta versión para seguir sincronizando."
+    ]
+  },
+  {
+    "version": "0.24.0",
+    "cambios": [
+      "Coste de la compra: al marcar como hecha una tarea de compra se pide cuánto costó y quién pagó.",
+      "Nuevo en Hogar: «Gastos de la compra», con el total de cada mes, lo que pagó cada persona y su saldo (quién debe a quién para quedar en paz)."
+    ]
+  },
+  {
+    "version": "0.23.0",
+    "cambios": [
+      "Tareas encadenadas: en Frecuencia, «Después de otra tarea». Por ejemplo, «Recoger tendedero» 2 días después de «Lavadora de color».",
+      "Mientras la anterior no se hace, la encadenada espera y no sale en Hoy ni avisa. Al hacer la anterior, el aviso dice cuándo tocará.",
+      "Hace falta actualizar Hogarín en todos los móviles del hogar a esta versión para seguir sincronizando."
+    ]
+  },
+  {
+    "version": "0.22.0",
+    "cambios": [
+      "Una tarea en varias habitaciones a la vez: al crearla marca varias (o «Todas») y se crea en cada una.",
+      "En Habitaciones, «Seleccionar» (o mantener pulsada una habitación) para añadir la misma tarea a las que elijas."
+    ]
+  },
+  {
+    "version": "0.21.0",
+    "cambios": [
+      "Personas sin móvil: un admin puede añadir a alguien de casa que no usa la app y gestionar sus tareas y su reparto.",
+      "Lo que un admin marca como hecho de esa persona cuenta para ella. Si algún día quiere la app, «Darle la app» la invita con su historial."
+    ]
+  },
+  {
+    "version": "0.20.0",
+    "cambios": [
+      "Reparto de la semana: qué hará cada persona hoy y los próximos 6 días, con los minutos de cada uno y si está equilibrado.",
+      "Toca una tarea para elegir quién la hace; el cambio se sincroniza y se aplica cuando llegue su turno."
+    ]
+  },
+  {
+    "version": "0.19.0",
+    "cambios": [
+      "Avisos al momento: las peticiones y los cambios llegan en segundos a los demás móviles, aunque tengan la app cerrada (si el hogar tiene Firebase configurado).",
+      "El aviso no lleva ningún dato del hogar: solo despierta la app para que sincronice."
+    ]
+  },
+  {
+    "version": "0.18.0",
+    "cambios": [
+      "Al reinstalar la app o cambiar de móvil, tu hogar vuelve solo con la copia de seguridad de Android, sin escribir el código.",
+      "Si este móvil pierde el acceso al hogar, Hoy lo avisa arriba con el botón para recuperarlo."
+    ]
+  },
+  {
+    "version": "0.17.0",
+    "cambios": [
+      "Quien creó el hogar es siempre admin y puede hacer admin a otras personas en Hogar › Personas.",
+      "Los admins elegidos también entran en el modo de prueba y el registro."
+    ]
+  },
+  {
+    "version": "0.16.0",
+    "cambios": [
+      "Retos diarios (bronce), semanales (plata) y mensuales (oro), ajustados a vuestra casa.",
+      "Aviso emergente de trofeo al conseguir un reto o un logro.",
+      "Modo de prueba y registro de errores para quien creó el hogar."
+    ]
+  },
+  {
+    "version": "0.15.1",
+    "cambios": [
+      "Hogar › Logros del hogar: todas las insignias de un vistazo, en gris hasta conseguirlas y a color después.",
+      "Modo de prueba de logros (oculto) para verlos sin esperar."
+    ]
+  },
+  {
+    "version": "0.15.0",
+    "cambios": [
+      "Logros del hogar: días al día seguidos, semanas sin vencidas, constancia, tareas y horas.",
+      "Hoy celebra cada logro nuevo; todos están en Estadísticas › Logros del hogar."
+    ]
+  },
+  {
+    "version": "0.14.0",
+    "cambios": [
+      "Hoy avisa cuando hay una versión nueva, con un botón a la página de descarga.",
+      "Después de actualizar, Hoy enseña una vez las novedades.",
+      "Hogar › Versión: la versión instalada y «Buscar actualizaciones»."
+    ]
+  },
+  {
+    "version": "0.13.0",
+    "cambios": [
+      "Widget con un punto de color por estado (vencida, pendiente, hecha) y las hechas de hoy.",
+      "Desde el widget: temporizador, aplazar y Bring! en cada tarea.",
+      "Hoy se puede ordenar por estado, habitación, tiempo o esfuerzo, y sus secciones se pliegan."
+    ]
+  },
+  {
+    "version": "0.12.2",
+    "cambios": ["El botón de guardar de los formularios ya no queda bajo la barra de Android."]
+  },
+  {
+    "version": "0.12.1",
+    "cambios": ["Las tareas de compra muestran carrito, temporizador y aplazar."]
+  },
+  {
+    "version": "0.12.0",
+    "cambios": ["Modo oscuro: Hogar › Aspecto (automático, claro u oscuro)."]
+  },
+  {
+    "version": "0.11.1",
+    "cambios": ["Icono y pantalla de arranque propios."]
+  },
+  {
+    "version": "0.11.0",
+    "cambios": ["Acceso directo a la lista de la compra de Bring!."]
+  },
+  {
+    "version": "0.10.0",
+    "cambios": ["Tareas puntuales: «una vez», con o sin fecha."]
+  },
+  {
+    "version": "0.9.0",
+    "cambios": ["Resumen semanal, con aviso el domingo por la tarde."]
+  },
+  {
+    "version": "0.8.0",
+    "cambios": ["Pedir a la otra persona que haga una tarea, y peticiones y avisos."]
+  }
+]

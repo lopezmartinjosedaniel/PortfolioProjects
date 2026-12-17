@@ -1,0 +1,243 @@
+# Pruebas en los móviles — Hogarín 0.11.1
+
+Lista para comprobar en dos móviles reales lo que hasta ahora solo tiene pruebas automáticas (pendientes D1). Se tarda unos 15 minutos. Los móviles son **A** y **B**, los dos del mismo hogar.
+
+Cómo usarla:
+
+- Marca cada casilla cuando el resultado sea el esperado.
+- Si algo no sale como dice «Debe pasar», haz una captura (y, si hay, del detalle del error en Hogar) y anota el número de la prueba.
+- Las pruebas crean tareas de ejemplo: al final, en el paso 9, se borran.
+
+## 0. Preparación
+
+- [ ] **0.1** En Supabase, `comprobar.sql` da 41 filas, todas ✅.
+- [ ] **0.2** Instala el APK nuevo en **A** y en **B** (encima del anterior, sin desinstalar).
+  - **Debe pasar:** el icono es la casa blanca con ✓ sobre verde y, al abrir, la pantalla de arranque muestra la casa verde.
+- [ ] **0.3** En los dos: Ajustes › Sincronización › «Sincronizar ahora».
+  - **Debe pasar:** sale «Última vez: …» sin ningún error, y cada móvil ve las tareas del otro.
+
+## 1. Tareas puntuales
+
+- [ ] **1.1** En **A**, toca **+** y crea «Prueba sin fecha» con frecuencia **Una vez** y **Sin fecha**.
+  - **Debe pasar:** aparece en Hoy de **A**, con «una vez, sin fecha» debajo del título. A los pocos segundos aparece también en **B**.
+- [ ] **1.2** En **A**, crea «Prueba con fecha»: **Una vez** › «Elegir fecha…» › mañana.
+  - **Debe pasar:** no sale en Hoy. En Calendario aparece **solo** mañana, no en días siguientes.
+- [ ] **1.3** Marca «Prueba sin fecha» como hecha en **A**.
+  - **Debe pasar:** pasa a «Hechas» (se puede deshacer). En **B** también se ve hecha.
+- [ ] **1.4** (Al día siguiente) Abre Hoy en **A**.
+  - **Debe pasar:** «Prueba sin fecha» ya no aparece; «Prueba con fecha» sí, porque es su día.
+- [ ] **1.5** Edita «Prueba con fecha» y pásala a **Sin fecha**.
+  - **Debe pasar:** aparece en Hoy y no cambia el % de la habitación en Habitaciones.
+
+## 2. Peticiones
+
+- [ ] **2.1** En **A**, abre una tarea que le toque a **A** (con su color) y toca **«Pedir a …»**.
+  - **Debe pasar:** el aviso dice el nombre de quien la usa en **B**; al confirmar, la tarjeta pasa a «Pedida» y en Hoy sale «Se la has pedido a …».
+- [ ] **2.2** En **B**, espera unos segundos con la app abierta (o «Sincronizar ahora»).
+  - **Debe pasar:** llega una **notificación** «… te pide …». Además, la **campana** de Hoy lleva un número y la pestaña Hoy una insignia.
+- [ ] **2.3** En **B**, toca la notificación.
+  - **Debe pasar:** abre «Peticiones y avisos» con la petición en «Te piden».
+- [ ] **2.4** En **B**, toca **Aceptar**.
+  - **Debe pasar:** la tarea pasa a **B** en los dos móviles. A los pocos segundos, **A** recibe la notificación «… se encarga de …» y lo ve en «Novedades».
+- [ ] **2.5** Repite 2.1 con otra tarea y en **B** toca **«No puedo»**.
+  - **Debe pasar:** la tarea queda **sin responsable**, con la etiqueta «Hogar» en los dos móviles, y sale en «Pendientes del hogar». **A** recibe «… queda pendiente del hogar».
+- [ ] **2.6** En **A** (o **B**), en esa tarea, toca **«Me la quedo»**.
+  - **Debe pasar:** pasa a ser de quien la tocó, en los dos móviles.
+- [ ] **2.7** Pide otra tarea en **A** y, antes de que **B** responda, toca **«Retirar»** en Peticiones y avisos.
+  - **Debe pasar:** la petición desaparece en los dos y la tarea sigue siendo de **A**.
+- [ ] **2.8** En Hogar › Estadísticas, mira la sección «Peticiones».
+  - **Debe pasar:** cuenta las pedidas, aceptadas y rechazadas de esta prueba; las retiradas no.
+
+> La caducidad a las 24 h no se puede probar rápido. Si pides algo y nadie responde, al día siguiente debería aparecer como «pendiente del hogar» y «no respondió a tiempo».
+
+## 3. Bring!
+
+- [ ] **3.1** En Hoy, toca el **carrito** de la cabecera.
+  - **Debe pasar:** se abre Bring! (o su ficha en Google Play si no está instalada en ese móvil).
+- [ ] **3.2** Crea una tarea puntual «Comprar pilas».
+  - **Debe pasar:** su fila lleva tres botones: carrito, temporizador y aplazar, y en su detalle hay «Abrir Bring!». Los dos abren Bring!.
+- [ ] **3.3** En Ajustes › Lista de la compra, desactiva «Accesos a Bring!».
+  - **Debe pasar:** desaparecen los carritos de Hoy (vuelve a activarlo después).
+
+## 4. Resumen semanal
+
+- [ ] **4.1** Hogar › **Resumen semanal**.
+  - **Debe pasar:** tareas y minutos de esta semana, comparación con la anterior, reparto por persona y «La semana que viene». La flecha ‹ muestra la semana pasada.
+- [ ] **4.2** Ajustes › Avisos: «Resumen semanal» está activado.
+- [ ] **4.3** (El domingo a las 19:00) Llega la notificación «Resumen de la semana».
+  - **Debe pasar:** al tocarla se abre el resumen.
+
+## 5. Avisos, temporizador y widget (que lo anterior siga bien)
+
+- [ ] **5.1** Ajustes › Avisos › «Probar un aviso».
+  - **Debe pasar:** llega en unos segundos.
+- [ ] **5.2** Empieza el temporizador de una tarea, sal de la app y vuelve.
+  - **Debe pasar:** la notificación fija sigue contando. «Hecha» desde la notificación marca la tarea.
+- [ ] **5.3** Widget «Hoy»: toca el punto de una tarea.
+  - **Debe pasar:** la fila desaparece del widget sin abrir la app; en el widget solo quedan las vencidas (punto rojo) y pendientes (ámbar). Queda hecha también dentro de la app y en el otro móvil. Sin nada pendiente, dice «Todo al día» y cuántas se han hecho hoy.
+- [ ] **5.4** En el widget, toca el temporizador, el calendario y (en una tarea de compra) el carrito.
+  - **Debe pasar:** se abre Hogarín con el temporizador en marcha, con la hoja de aplazar de esa tarea, o Bring!, respectivamente.
+- [ ] **5.5** Al día siguiente, mira el widget.
+  - **Debe pasar:** salen las que tocan hoy y las vencidas (puede tardar hasta 30 min tras la medianoche, o abre la app).
+- [ ] **5.6** En Hoy, cambia el orden (chip «Orden: …») a Habitación, Más cortas y Más ligeras, y pliega una sección.
+  - **Debe pasar:** se agrupan por habitación o se ordenan de menos a más; la sección plegada solo muestra título y recuento, y sigue plegada al volver a la app.
+
+## 5 bis. Actualizaciones
+
+- [ ] **5.7** Instala la 0.14.0 encima de la 0.13.0 y abre Hoy.
+  - **Debe pasar:** sale «Novedades de la 0.14.0»; tras «Entendido» no vuelve a salir.
+- [ ] **5.8** Ajustes › Versión › «Buscar actualizaciones».
+  - **Debe pasar:** dice «Es la última». Cuando la CI publique una versión más nueva, Hoy muestra «Hay una versión nueva» y «Descargar» abre la página.
+
+## 5 ter. Logros
+
+- [ ] **5.9** Hogar › Logros del hogar, y tócalo para ver el detalle.
+  - **Debe pasar:** la racha «al día» tiene sentido con lo que recordáis de los últimos días, y cada logro muestra lo que falta. Lo mismo en los dos móviles.
+- [ ] **5.10** Ajustes › Versión: toca 7 veces seguidas «Tienes la versión…» (con quien creó el hogar).
+  - **Debe pasar:** se abre «Modo de prueba». En el otro móvil, lo mismo dice que es solo para quien creó el hogar.
+- [ ] **5.10b** En el modo de prueba, toca Bronce, Plata, Oro y Platino.
+  - **Debe pasar:** baja desde arriba un aviso de trofeo de cada color, de uno en uno; al tocarlo se abren los logros.
+- [ ] **5.10c** «Simular valores de logros» y en Hogar › Logros pulsa «+» en Al día.
+  - **Debe pasar:** la insignia pasa a color y sale el trofeo de platino. «Salir del modo de prueba de logros» vuelve a lo real.
+- [ ] **5.10d** Prueba los avisos de prueba (tarea, petición, resumen), «Simular que hay versión nueva» y «Volver a ver las novedades».
+  - **Debe pasar:** cada aviso llega a los 5 s y al tocarlo abre lo mismo que uno real; Hoy muestra la tarjeta de versión nueva y la de novedades.
+- [ ] **5.10e** Ver el registro.
+  - **Debe pasar:** aparecen el arranque, las sincronizaciones y los avisos programados; «Compartir» abre el menú de Android con el texto.
+- [ ] **5.10f** Haz las tareas de hoy hasta dejar Hoy vacío.
+  - **Debe pasar:** sale el trofeo de bronce «Todo hecho»; en Logros del hogar, los retos de hoy lo marcan conseguido.
+- [ ] **5.11** Deja Hoy sin vencidas varios días seguidos (o haz tareas hasta pasar de 50).
+  - **Debe pasar:** al alcanzar un nivel sale el aviso de trofeo de platino, una sola vez.
+
+- [ ] **5.12** En el móvil de quien creó el hogar, Hogar › Personas › activa «Admin» en otra persona y sincroniza.
+  - **Debe pasar:** en el móvil de esa persona sale «Admin» y los 7 toques en la versión abren el modo de prueba. Al desactivarlo, se le dice que es solo para admins. En su móvil no hay interruptores.
+
+- [ ] **5.13** Con la copia de seguridad de Google activada (Ajustes › Google › Copia de seguridad), pulsa «Crear copia ahora», desinstala Hogarín y vuelve a instalar el APK.
+  - **Debe pasar:** al abrir, está tu hogar y en unos segundos sincroniza sin pedir el código. Si Android no restauró nada, sale la bienvenida (usa «Recuperar mi hogar»).
+  - Con cable también se puede forzar: `adb shell bmgr backupnow app.hogarin`, desinstalar e instalar con `adb install`.
+
+- [ ] **5.14** (Con Firebase configurado.) Cierra Hogarín del todo en el móvil B. Desde el A, pide una tarea a B.
+  - **Debe pasar:** en unos segundos B muestra «A te pide …» sin abrir la app, y su widget se actualiza. En Xiaomi, si no llega, activa «Inicio automático» para Hogarín y quita el ahorro de batería.
+
+- [ ] **5.15** Hogar › Personas › «Reparto de la semana». Toca una tarea de pasado mañana y elige a otra persona.
+  - **Debe pasar:** sale «a mano» y cambian los minutos de arriba. En el otro móvil, tras sincronizar, se ve igual. Cuando se haga la vez anterior, esa tarea pasa a la persona elegida.
+
+- [ ] **5.16** Como admin, Hogar › Personas › «Añadir persona sin móvil» (p. ej. «Abuela»). Marca en Hoy una tarea que le toque.
+  - **Debe pasar:** sale «Sin móvil» en Personas, recibe tareas en el reparto y el aviso dice «hecha por Abuela»; en Estadísticas suma para ella. En el otro móvil aparece tras sincronizar. «Darle la app» genera una invitación con la que entra como esa persona.
+
+- [ ] **5.17** Habitaciones › «Seleccionar», marca cocina, salón y baño y pulsa «Añadir tarea a 3 habitaciones». Crea «Barrer» cada 3 días.
+  - **Debe pasar:** cada una de esas habitaciones tiene su «Barrer». Mantener pulsada una habitación también entra en la selección.
+
+- [ ] **5.18** Crea «Recoger tendedero» con Frecuencia › «Después de otra tarea» › «Lavadora» y «2 días después».
+  - **Debe pasar:** no sale en Hoy; su detalle dice «Espera a que alguien haga «Lavadora»». Marca «Lavadora»: el aviso dice ««Recoger tendedero» en 2 d» y, pasados 2 días, sale en Hoy (en el otro móvil también, tras sincronizar). Deshacer «Lavadora» la devuelve a la espera.
+
+- [ ] **5.19** Marca «Hacer la compra» como hecha en Hoy: escribe 42,50 y elige quién pagó. Repite desde el otro móvil con otro importe. Luego, Hogar › «Gastos de la compra».
+  - **Debe pasar:** no se marca hasta guardar el coste (cancelar la deja pendiente); el aviso dice «· 42,50 €». En Gastos salen las dos compras, el total, lo que pagó cada uno y el saldo (uno en positivo y el otro en negativo por la misma cantidad), con «X paga … a Y». Tocar una compra deja corregirla. Desde el widget, «Hecha» en la compra abre Hoy pidiendo el coste.
+
+- [ ] **5.20** Crea «Sacar la basura» con Frecuencia › «Días concretos» › martes y viernes, y «Reciclaje» › «Un día de la semana al mes» › 1.º sábado.
+  - **Debe pasar:** el formulario dice cuándo toca la próxima; en la lista sale «Los martes y viernes»; en el calendario solo aparece esos días y el primer sábado. Hecha el martes, vuelve el viernes. En el otro móvil (0.25.0) se ve igual tras sincronizar.
+
+- [ ] **5.21** Hogar › «Gastos del hogar» › «Añadir gasto»: «Luz», 60 €, pagó la otra persona. Como admin, «Cambiar» el reparto a 60 % / 40 %. Luego «Saldar el mes».
+  - **Debe pasar:** el total suma la luz y las compras; los saldos cambian al cambiar el reparto; tras saldar, los saldos quedan a 0 y en la lista sale «X pagó a Y» sin sumar al total. En el otro móvil se ve igual tras sincronizar.
+
+- [ ] **5.22** Hogar › «Resumen del mes»: mira el mes en curso y el anterior (‹). «Compartir el resumen» con «Incluir los gastos» y sin él, y mándalo por WhatsApp.
+  - **Debe pasar:** las cifras coinciden con el resumen semanal y con «Gastos del hogar»; el texto se lee bien, dice «hasta hoy» en el mes en curso y no lleva importes sin «Incluir los gastos».
+
+- [ ] **5.23** Edita «Limpiar el baño» y añade los pasos «Espejo», «Lavabo», «Váter» y «Suelo» (el último escrito sin pulsar «+»). Marca dos en el detalle, empieza el cronómetro y marca otro allí. Termina la tarea.
+  - **Debe pasar:** se guardan los cuatro pasos; en Hoy sale «2/4 pasos» y luego «3/4 pasos»; en el otro móvil se ven las mismas marcas tras sincronizar; al terminar, los pasos quedan desmarcados.
+
+- [ ] **5.24** Marca una tarea en Hoy y otra en una habitación; deshaz una; marca un paso. Termina todo lo tuyo de hoy.
+  - **Debe pasar:** el móvil vibra un instante (si «Respuesta táctil» está activada), el ✓ aparece con un salto y la tarea baja a «Hechas hoy». Al terminar sale «¡Todo hecho por hoy!» con la mascota celebrando y, si ayer también estaba todo, la racha.
+- [ ] **5.25** Mira las listas vacías (Hoy, una habitación sin tareas, Rutinas, Gastos de un mes sin gastos), cambia el orden de Hoy con el icono de la cabecera y oculta la mascota en Ajustes › Aspecto.
+  - **Debe pasar:** cada lista vacía tiene la mascota y, donde toca, un botón que lleva a hacerlo; el icono de ordenar queda verde con un orden distinto de «Estado»; al ocultar la mascota desaparece de todas partes. En tema oscuro se ve igual de bien.
+- [ ] **5.26** Borra los datos de la app (o instálala en otro móvil) y crea un hogar nuevo. Sigue el tutorial hasta el final y pulsa «Decirte mis horarios»; guarda y aplica las sugerencias.
+  - **Debe pasar:** tras «Crear mi hogar» se llega directamente a Hoy con Hogarín saludando por tu nombre. Cada paso resalta lo que explica (la primera tarea, el +, las pestañas Habitaciones, Rutinas y Hogar) sin que el bocadillo lo tape; «N de M» avanza. Tras las sugerencias se vuelve a Hoy y la tarjeta «¿A qué hora estás en casa?» ya no sale. Al cerrar y abrir la app el tutorial no vuelve; Ajustes › Ayuda › «Ver el tutorial» lo repite. Uniéndose con una invitación sale la variante «Te enseño… cómo os organizáis» sin el paso de invitar.
+- [ ] **5.27** En un hogar nuevo pulsa «Ya lo sé» en el segundo paso. Luego abre Gastos, Calendario y el cronómetro de una tarea; en Hoy, pulsa «Añadir el widget».
+  - **Debe pasar:** el tutorial se cierra y no vuelve. Cada pantalla enseña una vez su consejo de Hogarín y, tras «Entendido», no vuelve a salir. «Añadir el widget» abre el diálogo de Android para colocarlo; una vez puesto, la tarjeta desaparece. Quien ya tenía la app antes de actualizar no ve el tutorial.
+- [ ] **5.28** En Hoy, desliza una tarea a la derecha hasta el final y suelta; desliza otra a la izquierda; desliza una tercera solo un poco. Luego desplaza la lista arriba y abajo. Usa «⋯» en una fila.
+  - **Debe pasar:** la primera se marca (vibra, ✓ y baja a «Hechas hoy»); deslizarla a la derecha en «Hechas hoy» la deshace. La segunda abre la hoja de aplazar. La tercera vuelve a su sitio sin hacer nada. El desplazamiento vertical no mueve las filas de lado. «⋯» ofrece «Cronometrar», «Aplazar» y «Ver la tarea». Con TalkBack, las acciones de la fila incluyen «Marcar como hecha» y «Aplazar».
+- [ ] **5.29** Toca el nombre de una tarea. Pulsa «Hecha» y luego «Deshacer «hecha»»; abre «Más»; pulsa «Editar», cambia la frecuencia y guarda; vuelve a «Editar» y «Eliminar tarea».
+  - **Debe pasar:** se abre la ficha (no el formulario) con su estado, a quién le toca y los pasos. «Hecha» la marca sin salir (en una compra pide el coste). «Más» es una fila con flecha (no parece un botón) que despliega aviso, tiempo, pedir y compartir y se vuelve a plegar; con TalkBack dice si está desplegado. «Más opciones» del formulario se ve igual. Al guardar se vuelve a la ficha con la frecuencia nueva. Al eliminar, la ficha dice «Tarea eliminada» con «Volver».
+- [ ] **5.30** Abre Hogar y pulsa el engranaje. Recorre Ajustes; en Ayuda pulsa «Volver a ver los consejos». Elimina un gasto y saca a alguien (cancela).
+  - **Debe pasar:** Hogar tiene Tú, Personas (con reparto, gastos, resúmenes y estadísticas) y Logros; Ajustes tiene Avisos, Aspecto, Lista de la compra, Seguridad, Sincronización, Ayuda y Versión. Calendario ya no tiene los iconos de reparto y estadísticas. Los consejos de Gastos, Calendario y el cronómetro vuelven a salir. Las confirmaciones salen en una hoja de la app (en tema oscuro también), con el botón de borrar en rojo y «Cancelar» que no hace nada.
+- [ ] **5.31** Ajustes › Ayuda › «Enviar una sugerencia»: tipo «Algo no funciona», un mensaje, tu correo y «Adjuntar datos técnicos». Envía. Repite en modo avión y vuelve a conectar. Envía 6 en un día.
+  - **Debe pasar:** los datos técnicos se ven antes de enviar y no llevan nombres ni tareas. Sale «¡Gracias!» y el correo llega al buzón configurado, con «Responder a» tu correo. En modo avión dice que se enviará sola; al volver la conexión y sincronizar, llega. La sexta del día dice que ya van 5. Desde las novedades, «¿Qué te parece?» abre el mismo formulario.
+- [ ] **5.32** En Hoy, escribe en «Añadir tarea…»: «Regar las plantas cada 3 días en la terraza» (si no tienes terraza, otra habitación), «basura los martes y viernes», «llamar al fontanero mañana» y «limpiar el horno». Deshaz la última. Escribe otra y pulsa «Más opciones».
+  - **Debe pasar:** mientras escribes, debajo sale lo que entiende (nombre · cuándo · habitación). Cada una se crea al pulsar + o Intro con eso; la del fontanero sale mañana y desaparece al hacerla. «Deshacer» quita la tarea. «Más opciones» abre el formulario con el nombre, la frecuencia y la habitación ya puestos. En una habitación, sin decir dónde, se crea en esa.
+- [ ] **5.33** Pulsa + en Hoy: mira el formulario y abre «Más opciones». Edita una tarea con pasos y otra sin nada especial.
+  - **Debe pasar:** de entrada solo se ven nombre, habitación y frecuencia; «Más opciones» enseña días concretos, después de otra tarea, intensidad y pasos. Al editar la de pasos, «Más opciones» ya está abierto; en la otra, cerrado.
+- [ ] **5.34** Con tareas pendientes, abre Hoy por la mañana y por la tarde; marca una. Deja 3 vencidas y vuelve. Cierra el mensaje. Luego Ajustes › Ayuda › «Pregúntale a Hogarín»: busca «por qué me toca», «notificaciones», «subtareas» y «xilófono».
+  - **Debe pasar:** Hogarín saluda según la hora con las tareas y los minutos que quedan; tras marcar una, anima. Con 3 vencidas propone la más corta y el botón la abre. «Cerrar» lo quita hasta mañana; con la mascota oculta no sale. En Ayuda, cada búsqueda da primero la respuesta que toca (reparto, avisos, pasos), con su botón; «xilófono» dice que no lo sabe y ofrece enviar una sugerencia.
+- [ ] **5.35** Deja una habitación con 2 tareas vencidas y 1 para hoy. En Habitaciones pulsa «Hacer lo urgente» en su tarjeta. Marca la primera con «Hecha · siguiente», salta la segunda y bloquea el móvil: en la notificación pulsa «Hecha». Vuelve a la app. Repite desde dentro de la habitación con un cronómetro de otra tarea en marcha.
+  - **Debe pasar:** solo sale el botón en habitaciones con pendientes; dentro, dice «3 tareas · ~N min». Empieza por la vencida más antigua y el cronómetro arranca solo. «Hecha» en la notificación pasa a la siguiente de esa habitación; al volver, la pantalla sigue ahí. Al acabar, el resumen dice cuántas hechas, los minutos y que la saltada sigue en Hoy. Con otro cronómetro en marcha pregunta antes de descartarlo. Una rutina sigue funcionando igual.
+- [ ] **5.36** Actualiza desde la 0.34. Abre una tarea que nunca hayas cronometrado («Sacar la basura») y otra que sí. Crea «Limpiar los cristales» y «Llamar al gestor» (intensidad alta).
+  - **Debe pasar:** la basura dice «~5 min, aproximado»; la cronometrada conserva su tiempo y dice «medido». Los cristales nacen con ~30 min; lo del gestor, con ~45. En el formulario, la intensidad ya no lleva minutos y la nota explica de dónde sale el tiempo.
+- [ ] **5.37** En un hogar de dos, en Hoy toca el chip «Para mí» y elige «Todas», luego la otra persona y vuelve a «Para mí». Toca «Orden: Estado» y elige «Más cortas primero» y «Más ligeras primero». Pon la letra del sistema al máximo y mira los botones largos («Hacer lo urgente · …»).
+  - **Debe pasar:** encima de las tareas se ven los dos chips con lo elegido (en verde si no es lo de por defecto). «Todas» muestra todo con a quién le toca; la otra persona, solo lo suyo y lo conjunto. Ya no aparece la sección «De …». Al hacer lo tuyo, «Lo tuyo está hecho» ofrece «Ver todas». Más cortas y más ligeras dan órdenes distintos (planchar: ligera pero larga). Los botones de dos líneas quedan centrados. En un hogar de una persona solo sale el chip de orden.
+- [ ] **5.38** Hogar › Ausencias: elige tu nombre, «Días sueltos» y marca tres días no seguidos, uno en el mes siguiente (usa la flecha); quita uno y añade. Luego «Del… al…»: toca el día 20 y después el 16, y añade como «Todo el hogar». En Calendario › Mes, toca un día futuro y «Apuntar ausencia o vacaciones».
+  - **Debe pasar:** los días marcados se rellenan en verde y debajo se resumen («2 ene, 5 ene y 3 feb»). Al añadir salen en la lista como tramos separados y en el calendario llevan una barra gris. En «Del… al…», tras el primer toque el botón dice «Falta el último día»; con el segundo se marcan del 16 al 20. Volver a marcar días ya apuntados dice «Esos días ya están apuntados». Desde el Calendario se abre con ese día ya marcado y en su mes.
+- [ ] **5.39** Hogar › Personas con alguien sin móvil, con la letra del sistema normal y al máximo.
+  - **Debe pasar:** el nombre y sus líneas («puntos de carga», «Sin móvil · la gestiona un admin») ocupan todo el ancho sin partirse palabra a palabra; «Darle la app» y «Sacar» van debajo, a la misma altura y alineados con el texto.
+- [ ] **5.40** Abre «Orden: …» en Hoy y desliza la hoja hacia abajo poco a poco y suéltala; repite hasta más de un tercio; luego un gesto rápido corto. Prueba también aplazar, el «⋯» de una fila, una confirmación (borrar un gasto) y un gasto nuevo (desde el título).
+  - **Debe pasar:** todas llevan un asa gris arriba. La hoja sigue al dedo; si se suelta pronto vuelve a su sitio, y si se baja más de un tercio o con un gesto rápido se cierra sin elegir nada. Arrastrar empezando sobre una opción no la elige. En el gasto, la lista sigue haciendo scroll.
+- [ ] **5.41** En un hogar de dos, marca una tarea que le toca a la otra persona. En el aviso pulsa «Cambiar» y elige a la otra persona; luego «Deshacer». Márcala otra vez y, en su ficha, «Cambiar quién la hizo» › «Ambos». Mira Hoy › «Hechas hoy» y Reparto de la semana.
+  - **Debe pasar:** el aviso dice «hecha por ti» con «Cambiar» y «Deshacer»; tras elegir, dice «hecha por Luis» y «Deshacer» quita la tarea hecha. En la ficha sale «Hecha hoy por ti y Luis». En «Hechas hoy» la fila dice quién la hizo. Los puntos de carga de Hogar › Personas cambian según quién la hizo. En un hogar de una persona no sale «Cambiar».
+- [ ] **5.42** En Cocina, escribe en «Añadir tarea…» «sacar basura» (ya existe «Sacar la basura»); créala igual. En el formulario (+), escribe «Fregar plato» en Cocina y luego elige Baño. Vuelve a Hoy. Pulsa «Revisar», mira la pareja y elige «Quedarse con «Sacar la basura»». Crea otra repetida y pulsa «No son la misma».
+  - **Debe pasar:** mientras escribes sale «Ya existe «Sacar la basura» en Cocina.» sin impedir crearla; en el formulario el aviso tiene «Ver» y desaparece al cambiar a Baño. En Hoy sale «¿Tarea repetida?». Al fusionar queda una sola, con el historial de las dos (Calendario) y sin duplicar en Rutinas. «No son la misma» quita el aviso y no vuelve.
+
+- [ ] **5.43** Aplaza dos tareas (+1 día y +3 días). En Hoy, abre «Aplazadas»: salen las dos, la de mañana primero, con «Aplazada hasta …». Cambia el chip a otra persona y vuelve. Marca una como hecha desde ahí; abre la otra y pulsa «Quitar aplazamiento».
+- [ ] **5.44** Marca una tarea y ábrela. En «Lo apuntado hoy», «Guardar cambios» está apagado. Marca a otra persona y sube 5 min: sale «Sin guardar: …». Pulsa «Descartar»; vuelve a cambiarlo y «Guardar cambios»: «Hecha hoy por …» y el tiempo cambian y dice «Cambios guardados.». Repite con «Cambiar» en el aviso al marcar otra.
+
+- [ ] **5.45** En Hoy, toca a Hogarín (abajo a la derecha): suben los atajos. Prueba cada uno: «Nueva tarea», «Hacer lo urgente» (con una y con varias habitaciones con vencidas), «Empezar una rutina» (con una que toque hoy), «Cronometrar» (elige una; repite con el temporizador en marcha) y «Pregúntale a Hogarín». Ciérralo tocando fuera y con atrás. Activa «Quitar animaciones» de Android y ábrelo. Oculta la mascota en Ajustes: vuelve el + con el mismo menú. Con TalkBack: «Hogarín: acciones, menú».
+- [ ] **5.46** Con el widget en la pantalla de inicio: con pendientes, Hogarín pequeña junto a «Hoy» (contenta; guiñando tras marcar una; preocupada con 3 vencidas). Marca todo: grande, celebrando, con «Todo al día». Oculta la mascota en Ajustes y vuelve al inicio: el widget sale sin ella.
+
+- [ ] **5.47** En un hogar de dos, marca una tarea que le toca a la otra persona. En «Hechas hoy» su círculo es el tuyo y dice «Hecha por ti». Abre la ficha, en «Lo apuntado hoy» marca a la otra persona y «Guardar cambios»; vuelve: círculo de la otra persona y sin nota. Marca a las dos: «Ambos».
+
+- [ ] **5.48** En un hogar de dos, marca varias tareas como hechas con una persona (hoy o días atrás de esta semana desde Calendario). Abre Hogar › Reparto de la semana › «Recalcular reparto»: la hoja enseña la semana de cada uno antes → después y qué tareas cambian; «Cancelar» no toca nada. «Recalcular»: las tareas cambian de persona en Hoy y en el otro móvil tras sincronizar. Vuelve a pulsarlo: «El reparto ya está equilibrado». Comprueba que una fija, una conjunta y una pedida no se mueven.
+
+- [ ] **5.49** En Habitaciones, mira una habitación con 3 tareas vencidas o de hoy: 0 % y «0 de 3 hechas · …». Marca una: 33 % y «1 de 3 hechas · quedan 2»; el porcentaje de arriba (la casa) sube igual. Una habitación sin nada para hoy marca 100 % y «Nada para hoy». Abre la habitación: «Hoy: 1 de 3 hechas (vencidas y de hoy)».
+
+- [ ] **5.50** En Hoy, toca la lupa. Escribe «NEVERA», «baño» (sin y con tilde), «espejo» (un paso del baño) y «limpiar cocina»: comprueba el orden, «Paso: Espejo» y la habitación como botón arriba. Abre un resultado y vuelve. Escribe algo que no exista y pulsa «Crear «…»». Repite desde la lupa de Habitaciones. Con TalkBack, cada resultado lee nombre, habitación y cuándo toca.
+
+- [ ] **5.51** Marca una tarea con el ✓: el confeti sale del ✓ y no tapa nada (puedes tocar otra fila mientras cae). Desliza otra a la derecha: sale de donde soltaste. Márcala desde su ficha: sale del centro. Haz lo último de hoy: llueve confeti con «¡Todo hecho por hoy!». Cierra y abre la app: no vuelve a llover. Acaba una rutina en el modo rutina: llueve. Consigue un logro: estallido dorado bajo el aviso.
+- [ ] **5.52** Apaga Ajustes › «Confeti al terminar» y marca una tarea: sin confeti (sí vibra y sale el ✓). Vuelve a encenderlo, activa «Quitar animaciones» en Accesibilidad del móvil y marca otra: sin confeti. Con TalkBack, el confeti no se lee.
+
+- [ ] **5.53** Con TalkBack, en Hoy: cada tarea lee «Nombre. Vencida hace N días, Habitación. N de M pasos. Nota» y ofrece «Marcar como hecha» y «Aplazar» en las acciones. Las cabeceras plegables dicen si están abiertas. En Logros, «N de M niveles». En Estadísticas, «Aviso: reparto desequilibrado». Repite en Habitaciones, una habitación, la ficha, Nueva tarea, Calendario, Rutinas, Hogar, Buscar y Ajustes, y apunta en `docs/auditoria-accesibilidad.md` lo que no se entienda.
+- [ ] **5.54** Con el tema claro y luego el oscuro y la letra del móvil al máximo, recorre esas mismas pantallas: ningún texto cortado ni solapado, «Ambos» y las iniciales de las personas se leen bien, y las casillas sin marcar se distinguen.
+
+- [ ] **5.55** En Hogar › «Invitar a alguien», escanea el QR con la cámara de otro móvil **sin Hogarín**: abre la página con «Te han invitado a un hogar» y el código. Descarga e instala, vuelve a la página y toca «Abrir en Hogarín»: abre «Unirme a un hogar» con el código puesto. Únete: en Hoy sale el tutorial («Te enseño en un minuto cómo os organizáis…»). Repite con «Enviar el enlace» por WhatsApp: el enlace se puede tocar. En un móvil que ya tenga Hogarín y haya visto el tutorial, únete a otro hogar: vuelve a salir.
+
+- [ ] **5.56** En Ajustes › «Ver el tutorial»: cada paso abre su pantalla y resalta lo que explica. En Hoy, la primera tarea (con su nombre en el título), el campo «Añadir tarea…» y Hogarín. En Habitaciones, la primera habitación. En Calendario, la semana. En Rutinas, «Nueva rutina». En Hogar, Personas: «invitar» si estás solo, «reparto» si no. Al acabar vuelve a Hoy. El bocadillo nunca queda fuera de la pantalla ni tapa lo resaltado (prueba con letra grande y con varias personas). «Ya lo sé» a mitad también vuelve a Hoy y no repite el tutorial.
+
+- [ ] **5.57** En Hoy, «⋯» de una tarea semanal › «Eliminar tarea». Sin motivo no deja; con «No es necesario», desaparece de Hoy y el aviso dice cuándo vuelve (en una semana). «Deshacer» la devuelve. Con «Otra» y un texto, el texto aparece en Estadísticas. En una tarea de una sola vez no sale la opción.
+- [ ] **5.58** Estadísticas › «Tareas eliminadas de Hoy»: cuenta las eliminadas en los dos móviles, el motivo más repetido va primero y «Qué cambiar» abre la tarea o el reparto.
+
+- [ ] **5.59** Habitaciones › activa «Ver todas las tareas en lista»: salen todas las tareas de cada habitación, lo vencido arriba. Toca una (abre la ficha) y el lápiz de otra (abre «Editar la tarea»). Cierra y abre la app: sigue en lista.
+- [ ] **5.60** Con dos personas: en la ficha de una tarea (desde Hoy) ya no hay «Rotar / Siempre / Juntos»; sí «La hicimos juntos». En «Editar la tarea» › Reparto, cambia a «Siempre María» y guarda: el icono de la fila en Hoy pasa a María. Sin guardar («atrás»), no cambia.
+- [ ] **5.61** Pon «Fregar el suelo del baño» rotativa y «Limpiar la ducha» siempre de María, las dos para hoy y los dos con carga parecida. Hogar › Recalcular reparto: el suelo del baño va a María «(con «Limpiar la ducha», misma habitación)».
+
+## 6. Corregir días pasados
+
+- [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».
+  - **Debe pasar:** queda registrado en ese día, y en el otro móvil también.
+- [ ] **6.2** Toca ese registro y cambia quién lo hizo.
+  - **Debe pasar:** el cambio se ve en el calendario de los dos móviles.
+
+## 7. Sin conexión
+
+- [ ] **7.1** Pon **A** en modo avión, marca una tarea como hecha y quita el modo avión.
+  - **Debe pasar:** se sube sola en unos segundos y **B** la ve hecha.
+
+## 8. Copia de seguridad
+
+- [ ] **8.1** Ajustes › Copia de seguridad › «Hacer una copia y guardarla…».
+  - **Debe pasar:** se guarda el archivo sin error.
+
+## 9. Limpiar
+
+- [ ] **9.1** Borra «Prueba con fecha», «Comprar pilas» y las demás tareas de prueba (detalle de la tarea › «Eliminar tarea»).
+
+## Resultado
+
+Anota aquí lo que haya fallado (número de prueba y qué pasó), o pásame las capturas:
+
+-

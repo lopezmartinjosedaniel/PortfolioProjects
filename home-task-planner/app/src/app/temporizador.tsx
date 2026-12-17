@@ -1,0 +1,207 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+
+import { db } from '@/db/client';
+import { clearTimer, pauseTimer, resumeTimer } from '@/db/habitsRepo';
+import { useActiveTimer, useMascotOn, useMembers, useTaskViews } from '@/db/hooks';
+import { completeTask } from '@/db/repo';
+import { formatRelativeDay, toISODate } from '@/domain/dates';
+import { elapsedMs, formatClock, minutesFromMs } from '@/domain/timer';
+import { useNow } from '@/lib/useNow';
+import { useToday } from '@/lib/useToday';
+import { Button, Card, EmptyState } from '@/ui/components';
+import { MinutesSheet } from '@/ui/MinutesSheet';
+import { StepsChecklist } from '@/ui/StepsChecklist';
+import { useCostPrompt } from '@/ui/useCostPrompt';
+import { colors, spacing } from '@/ui/theme';
+import { TipCard } from '@/ui/TipCard';
+import { useTip } from '@/ui/useTip';
+import { alertSheet } from '@/ui/confirm';
+
+const INTENSITY = { 1: 'intensidad baja', 2: 'intensidad media', 3: 'intensidad alta' } as const;
+
+type Finished = { title: string; minutes: number; taskId: string };
+
+export default function TemporizadorScreen() {
+  const today = useToday();
+  const timer = useActiveTimer();
+  const { views } = useTaskViews(today);
+  const running = timer !== null && timer.pausedAt === null;
+  const now = useNow();
+  const [confirming, setConfirming] = useState<number | null>(null);
+  const [finished, setFinished] = useState<Finished | null>(null);
+  const [together, setTogether] = useState(false);
+  const shared = useMembers().length > 1;
+  const cost = useCostPrompt();
+  const mascot = useMascotOn();
+  const tip = useTip('temporizador');
+
+  if (finished) {
+    const view = views.find((v) => v.id === finished.taskId);
+    return (
+      <View style={styles.screen}>
+        <Card style={styles.done}>
+          <Text style={styles.doneTitle}>¡Hecha en {finished.minutes} min!</Text>
+          <Text style={styles.doneBody}>«{finished.title}» queda registrada.</Text>
+          {view && (
+            <Text style={styles.doneBody}>
+              Próxima vez: {formatRelativeDay(view.due, today)} · ahora se estima en ~
+              {view.estMinutes} min
+            </Text>
+          )}
+        </Card>
+        <Button label="Volver" onPress={() => router.back()} />
+      </View>
+    );
+  }
+
+  if (!timer) {
+    return (
+      <View style={styles.screen}>
+        <EmptyState
+          title="Sin temporizador"
+          body="Empieza uno desde el cronómetro de cualquier tarea en Hoy o en su detalle."
+        />
+        <Button label="Volver" variant="secondary" onPress={() => router.back()} />
+      </View>
+    );
+  }
+
+  const task = views.find((v) => v.id === timer.taskId);
+  const ms = elapsedMs(timer, now);
+
+  const save = (minutes: number) => {
+    const { taskId, memberId } = timer;
+    setConfirming(null);
+    // Una compra pide antes lo que costó (HU6.8).
+    cost.confirm({ title: task?.title ?? '' }, memberId, (paid) => {
+      const at = new Date();
+      completeTask(db, {
+        taskId,
+        memberId,
+        today: toISODate(at),
+        now: at,
+        minutes,
+        together,
+        cost: paid,
+      });
+      clearTimer(db);
+      setFinished({ title: task?.title ?? 'La tarea', minutes, taskId });
+    });
+  };
+
+  const discard = () =>
+    alertSheet('Descartar temporizador', 'El tiempo no se guardará y la tarea no se marcará.', [
+      { text: 'Seguir', style: 'cancel' },
+      {
+        text: 'Descartar',
+        style: 'destructive',
+        onPress: () => {
+          clearTimer(db);
+          router.back();
+        },
+      },
+    ]);
+
+  return (
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.screenContent}>
+      {tip.show && (
+        <TipCard
+          mascot={mascot}
+          title="Mide lo que tardas"
+          body="Al terminar, la estimación de la tarea se ajusta a lo que tardas de verdad. Puedes salir de la app: el tiempo sigue contando."
+          onDismiss={tip.dismiss}
+        />
+      )}
+      <View style={{ gap: spacing.xs }}>
+        {task && (
+          <Text style={styles.kicker}>
+            {task.roomName} · {INTENSITY[task.intensity]}
+          </Text>
+        )}
+        <Text style={styles.title}>{task?.title ?? 'Tarea'}</Text>
+      </View>
+
+      <Card style={styles.clockCard}>
+        <Text
+          accessibilityRole="timer"
+          accessibilityLabel={`Tiempo: ${formatClock(ms)}`}
+          style={[styles.clock, !running && { color: colors.textSecondary }]}
+        >
+          {formatClock(ms)}
+        </Text>
+        <Text style={styles.ref}>
+          {running ? 'En marcha' : 'En pausa'}
+          {task ? ` · estimado ~${task.estMinutes} min` : ''}
+        </Text>
+        <Text style={styles.hint}>Sigue contando aunque cierres la app.</Text>
+      </Card>
+
+      {shared && task?.mode !== 'joint' && (
+        <View style={styles.together}>
+          <Text style={styles.togetherLabel}>La hacemos juntos</Text>
+          <Switch
+            accessibilityLabel="La hacemos juntos"
+            value={together}
+            onValueChange={setTogether}
+            trackColor={{ true: colors.primary, false: colors.border }}
+            thumbColor={colors.surface}
+          />
+        </View>
+      )}
+
+      <View style={{ gap: spacing.md }}>
+        <View style={styles.buttons}>
+          <Button
+            label={running ? 'Pausar' : 'Reanudar'}
+            variant="secondary"
+            style={{ flex: 1 }}
+            onPress={() => (running ? pauseTimer(db, new Date()) : resumeTimer(db, new Date()))}
+          />
+          <Button
+            label="Terminar"
+            style={{ flex: 1 }}
+            onPress={() => setConfirming(minutesFromMs(elapsedMs(timer, Date.now())))}
+          />
+        </View>
+        <Button label="Descartar" variant="danger" onPress={discard} />
+      </View>
+
+      <StepsChecklist taskId={timer.taskId} />
+
+      <MinutesSheet
+        title={confirming !== null ? (task?.title ?? 'Tarea') : null}
+        kicker="¿Cuánto ha llevado?"
+        initial={confirming ?? 1}
+        saveLabel="Guardar y marcar hecha"
+        onSave={save}
+        onClose={() => setConfirming(null)}
+      />
+      {cost.sheet}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, padding: spacing.xl, gap: spacing.xl, backgroundColor: colors.background },
+  scroll: { flex: 1, backgroundColor: colors.background },
+  screenContent: { padding: spacing.xl, gap: spacing.xl, paddingBottom: 60 },
+  kicker: { fontSize: 13, color: colors.textSecondary },
+  title: { fontSize: 26, fontWeight: '700', color: colors.ink },
+  clockCard: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxl },
+  clock: {
+    fontSize: 64,
+    fontWeight: '700',
+    color: colors.ink,
+    fontVariant: ['tabular-nums'],
+  },
+  ref: { fontSize: 15, color: colors.inkMuted },
+  hint: { fontSize: 12, color: colors.textSecondary },
+  buttons: { flexDirection: 'row', gap: spacing.md },
+  done: { gap: spacing.sm, backgroundColor: colors.primarySoft },
+  together: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  togetherLabel: { fontSize: 15, fontWeight: '600', color: colors.ink },
+  doneTitle: { fontSize: 24, fontWeight: '700', color: colors.primaryDark },
+  doneBody: { fontSize: 14, color: colors.inkMuted },
+});

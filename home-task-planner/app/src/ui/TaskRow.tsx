@@ -1,0 +1,377 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useEffect, useState } from 'react';
+import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import type { TaskView } from '@/db/views';
+import { frequencyLabel } from '@/domain/schedule';
+import { formatTime } from '@/domain/time';
+import { parseRecurrence, recurrenceLabel } from '@/domain/recurrence';
+import { stepsLabel, type StepProgress } from '@/domain/steps';
+import { isHorizontalSwipe, swipeAction, swipeOffset } from '@/domain/swipe';
+
+import { IconButton, ProgressBar, urgencyColor } from './components';
+import { MemberBadge, type Assignee } from './MemberBadge';
+import { BottomSheet } from './BottomSheet';
+import { noteTouch } from './celebrations';
+import { colors, radius, spacing } from './theme';
+
+type Props = {
+  task: TaskView;
+  onToggle: () => void;
+  onPostpone?: () => void;
+  onTimer?: () => void;
+  onOpen?: () => void;
+  /** «Eliminar tarea» (0.44): quitarla de hoy con un motivo. */
+  onSkip?: () => void;
+  /** Quién la tiene (solo se muestra si el hogar es compartido). */
+  assignee?: Assignee | null;
+  /** Línea extra (p. ej. «Se la has pedido a Luis»). */
+  note?: string | null;
+  /** Tarea de compra: añade un botón que abre la lista (Bring!). */
+  onShop?: () => void;
+  /** Progreso de sus pasos (HU4.6), si tiene. */
+  steps?: StepProgress;
+  /** Se está marcando como hecha: enseña el ✓ con una animación antes de moverse. */
+  completing?: boolean;
+};
+
+/** «2 días después» · «el mismo día». */
+export function waitLabel(days: number): string {
+  return days === 0 ? 'el mismo día' : days === 1 ? '1 día después' : `${days} días después`;
+}
+
+/** «2 días después de «Lavadora de color»». */
+export function afterLabel(days: number, title: string): string {
+  return days === 0 ? `el mismo día que «${title}»` : `${waitLabel(days)} de «${title}»`;
+}
+
+/**
+ * Lo que lee TalkBack en la fila (0.42): el nombre, si está planificada, la línea de detalles, los
+ * pasos y la nota; antes solo decía «Ver …». «~» se lee «unos» y «·» hace de pausa.
+ */
+export function rowA11yLabel(task: TaskView, note?: string | null, steps?: StepProgress): string {
+  const done = !!task.doneTodayId;
+  const parts = [
+    task.title,
+    !done && task.pinnedDate === task.due ? 'planificada' : null,
+    taskMeta(task).replace(/~/g, 'unos '),
+    !done && steps && steps.total > 0
+      ? `${steps.done} de ${steps.total} ${steps.total === 1 ? 'paso' : 'pasos'}`
+      : null,
+    note ?? null,
+  ];
+  return parts
+    .filter((x): x is string => !!x)
+    .join('. ')
+    .replace(/ · /g, ', ');
+}
+
+export function taskMeta(task: TaskView): string {
+  if (task.doneTodayId) return `${task.roomName} · hecha hoy`;
+  if (task.status === 'overdue') {
+    const days = task.overdueDays === 1 ? 'ayer' : `hace ${task.overdueDays} días`;
+    return `Vencida ${days} · ${task.roomName}`;
+  }
+  const pinned =
+    task.pinnedDate === task.due && task.pinnedMinutes !== null
+      ? ` · a las ${formatTime(task.pinnedMinutes)}`
+      : '';
+  return `${task.roomName} · ${taskHow(task)} · ~${task.estMinutes} min${pinned}`;
+}
+
+/** Cada cuánto toca: «cada 7 días», «lunes y jueves», «una vez», «1 día después de «X»». */
+export function taskHow(
+  task: Pick<
+    TaskView,
+    'afterTitle' | 'afterDays' | 'recurrence' | 'oneOff' | 'pinnedDate' | 'frequencyDays'
+  >,
+): string {
+  const pattern = parseRecurrence(task.recurrence);
+  return task.afterTitle
+    ? afterLabel(task.afterDays, task.afterTitle)
+    : pattern
+      ? recurrenceLabel(pattern)
+      : task.oneOff
+        ? task.pinnedDate
+          ? 'una vez'
+          : 'una vez, sin fecha'
+        : frequencyLabel(task.frequencyDays);
+}
+
+export function TaskRow({
+  task,
+  onToggle,
+  onPostpone,
+  onTimer,
+  onOpen,
+  onSkip,
+  assignee,
+  note,
+  onShop,
+  steps,
+  completing = false,
+}: Props) {
+  const done = task.doneTodayId !== null;
+  const checked = done || completing;
+  const [pop] = useState(() => new Animated.Value(1));
+  const [fade] = useState(() => new Animated.Value(1));
+  const [shift] = useState(() => new Animated.Value(0));
+  const [menu, setMenu] = useState(false);
+  useEffect(() => {
+    if (!completing) {
+      fade.setValue(1);
+      return;
+    }
+    pop.setValue(0.6);
+    Animated.parallel([
+      Animated.spring(pop, { toValue: 1, useNativeDriver: true, speed: 30, bounciness: 14 }),
+      Animated.timing(fade, { toValue: 0.45, duration: 300, useNativeDriver: true }),
+    ]).start();
+  }, [completing, pop, fade]);
+
+  // Deslizar (0.31): a la derecha, hecha (o deshacer); a la izquierda, aplazar.
+  const can = { done: !completing, postpone: !done && !completing && !!onPostpone };
+  const [width, setWidth] = useState(0);
+  // Lo último que ha pintado la fila, para el gesto (que se crea una sola vez).
+  const [latest] = useState(() => ({ width, can, onToggle, onPostpone }));
+  useEffect(() => {
+    Object.assign(latest, { width, can, onToggle, onPostpone });
+  });
+  const [pan] = useState(() => {
+    const back = () =>
+      Animated.spring(shift, { toValue: 0, useNativeDriver: true, bounciness: 6 }).start();
+    return PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => isHorizontalSwipe(g.dx, g.dy),
+      onPanResponderMove: (_, g) => shift.setValue(swipeOffset(g.dx, latest.can)),
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderRelease: (_, g) => {
+        const { width: w, can: c, onToggle: toggle, onPostpone: postpone } = latest;
+        const action = swipeAction(g.dx, w, c);
+        back();
+        if (action === 'done') {
+          noteTouch(g.moveX, g.moveY);
+          toggle();
+        } else if (action === 'postpone') postpone?.();
+      },
+      onPanResponderTerminate: back,
+    });
+  });
+
+  const overdue = !done && task.status === 'overdue';
+  const extra = !done && (onTimer || onPostpone || onSkip);
+  const menuItems = [
+    onTimer && { label: 'Cronometrar', icon: 'stopwatch-outline' as const, run: onTimer },
+    onPostpone && { label: 'Aplazar', icon: 'calendar-outline' as const, run: onPostpone },
+    onOpen && { label: 'Ver la tarea', icon: 'open-outline' as const, run: onOpen },
+    onSkip && { label: 'Eliminar tarea', icon: 'trash-outline' as const, run: onSkip },
+  ].filter((x) => !!x);
+  const a11yActions = [
+    { name: 'toggle', label: done ? 'Deshacer' : 'Marcar como hecha' },
+    ...(can.postpone ? [{ name: 'postpone', label: 'Aplazar' }] : []),
+    ...(!done && onTimer ? [{ name: 'timer', label: 'Cronometrar' }] : []),
+    ...(!done && onSkip ? [{ name: 'skip', label: 'Eliminar tarea' }] : []),
+  ];
+
+  return (
+    <View
+      style={styles.wrap}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      testID={`fila-${task.id}`}
+    >
+      <View style={styles.under} importantForAccessibility="no-hide-descendants">
+        <View style={[styles.underSide, { backgroundColor: colors.primarySoft }]}>
+          <Ionicons
+            name={done ? 'arrow-undo' : 'checkmark-circle'}
+            size={22}
+            color={colors.primaryDark}
+          />
+          <Text style={[styles.underText, { color: colors.primaryDark }]}>
+            {done ? 'Deshacer' : 'Hecha'}
+          </Text>
+        </View>
+        <View
+          style={[
+            styles.underSide,
+            { backgroundColor: colors.warningSoft, justifyContent: 'flex-end' },
+          ]}
+        >
+          {can.postpone && (
+            <>
+              <Text style={[styles.underText, { color: colors.warningText }]}>Aplazar</Text>
+              <Ionicons name="calendar" size={22} color={colors.warningText} />
+            </>
+          )}
+        </View>
+      </View>
+      <Animated.View
+        style={[styles.row, { opacity: fade, transform: [{ translateX: shift }] }]}
+        {...pan.panHandlers}
+      >
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked }}
+          accessibilityLabel={done ? `Deshacer: ${task.title}` : `Marcar como hecha: ${task.title}`}
+          onPress={(e) => {
+            noteTouch(e.nativeEvent.pageX, e.nativeEvent.pageY);
+            onToggle();
+          }}
+          disabled={completing}
+          hitSlop={8}
+        >
+          <Animated.View
+            style={[
+              styles.check,
+              checked ? styles.checkOn : styles.checkOff,
+              { transform: [{ scale: pop }] },
+            ]}
+          >
+            {checked && <Ionicons name="checkmark" size={18} color={colors.surface} />}
+          </Animated.View>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={rowA11yLabel(task, note, steps)}
+          accessibilityHint="Toca dos veces para abrirla. Más acciones (marcar, aplazar) en el menú de acciones"
+          accessibilityActions={a11yActions}
+          onAccessibilityAction={(e) => {
+            const name = e.nativeEvent.actionName;
+            if (name === 'toggle') onToggle();
+            else if (name === 'postpone') onPostpone?.();
+            else if (name === 'timer') onTimer?.();
+            else if (name === 'skip') onSkip?.();
+          }}
+          onPress={onOpen}
+          style={styles.body}
+        >
+          <Text style={[styles.title, done && styles.titleDone]} numberOfLines={2}>
+            {!done && task.pinnedDate === task.due && (
+              <Ionicons
+                name="pin"
+                size={14}
+                color={colors.primaryDark}
+                accessibilityLabel="Planificada"
+              />
+            )}
+            {!done && task.pinnedDate === task.due ? ' ' : ''}
+            {task.title}
+          </Text>
+          <Text style={[styles.meta, overdue && { color: colors.danger }]}>
+            {taskMeta(task)}
+            {!done && steps && steps.total > 0 ? ` · ${stepsLabel(steps)}` : ''}
+          </Text>
+          {note && <Text style={styles.note}>{note}</Text>}
+          {!done && (
+            <ProgressBar
+              value={task.urgency}
+              color={urgencyColor(task.urgency)}
+              height={4}
+              width={120}
+            />
+          )}
+        </Pressable>
+        {assignee && <MemberBadge who={assignee} />}
+        {!done && (onShop || extra) && (
+          <View style={styles.actions}>
+            {onShop && (
+              <IconButton
+                icon="cart-outline"
+                label="Abrir la lista de la compra"
+                onPress={onShop}
+              />
+            )}
+            {extra && (
+              <IconButton
+                icon="ellipsis-horizontal"
+                label={`Más opciones de ${task.title}`}
+                onPress={() => setMenu(true)}
+              />
+            )}
+          </View>
+        )}
+      </Animated.View>
+      {menu && (
+        <BottomSheet visible onClose={() => setMenu(false)} style={styles.sheet}>
+          <Text style={styles.kicker} numberOfLines={1}>
+            {task.title}
+          </Text>
+          {menuItems.map((m) => (
+            <Pressable
+              key={m.label}
+              accessibilityRole="button"
+              accessibilityLabel={m.label}
+              onPress={() => {
+                setMenu(false);
+                m.run();
+              }}
+              style={({ pressed }) => [styles.option, pressed && { opacity: 0.7 }]}
+            >
+              <Ionicons name={m.icon} size={22} color={colors.ink} />
+              <Text style={styles.optionText}>{m.label}</Text>
+            </Pressable>
+          ))}
+          <Text style={styles.hint}>
+            Truco: desliza la fila a la derecha para marcarla y a la izquierda para aplazarla.
+          </Text>
+        </BottomSheet>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  actions: { flexDirection: 'row', gap: spacing.sm },
+  wrap: { borderRadius: radius.md, overflow: 'hidden' },
+  under: { ...StyleSheet.absoluteFill, flexDirection: 'row' },
+  underSide: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+  },
+  underText: { fontSize: 14, fontWeight: '700' },
+  sheet: { gap: spacing.xs },
+  kicker: {
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    color: colors.primary,
+    marginBottom: spacing.xs,
+  },
+  option: {
+    minHeight: 52,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  optionText: { fontSize: 16, fontWeight: '600', color: colors.ink },
+  hint: { fontSize: 13, color: colors.textSecondary, marginTop: spacing.sm },
+  row: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
+    paddingLeft: 14,
+    paddingRight: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  check: {
+    width: 30,
+    height: 30,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+  },
+  checkOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  checkOff: { backgroundColor: colors.surface, borderColor: colors.control },
+  body: { flex: 1, gap: 4, minHeight: 44, justifyContent: 'center' },
+  title: { fontSize: 15, fontWeight: '600', color: colors.ink },
+  titleDone: { color: colors.textSecondary, textDecorationLine: 'line-through' },
+  meta: { fontSize: 12, color: colors.textSecondary },
+  note: { fontSize: 12, fontWeight: '600', color: colors.primaryDark },
+});

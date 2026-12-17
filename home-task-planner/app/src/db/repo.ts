@@ -1,0 +1,526 @@
+import { and, desc, eq, isNull, max } from 'drizzle-orm';
+
+import { canChain, validAfterDays } from '@/domain/chains';
+import { MAX_COST_CENTS } from '@/domain/expenses';
+import { approxFrequency, formatRecurrence, parseRecurrence } from '@/domain/recurrence';
+import { estimateMinutes } from '@/domain/timer';
+import { typicalMinutes } from '@/domain/typicalMinutes';
+import { roomTemplate, type Intensity, type RoomType } from '@/domain/templates';
+import type { ISODate } from '@/domain/dates';
+import { newId } from '@/lib/id';
+
+import { completionMembers, completions, households, members, rooms, tasks } from './schema';
+import { closeRequestsForTask } from './requests';
+import { clearSteps, removeSteps, setTaskSteps } from './steps';
+import { assignPending, jointParticipants, reassignTask } from './sharing';
+import type { Db } from './types';
+
+const stamp = (now: Date) => {
+  const iso = now.toISOString();
+  return { createdAt: iso, updatedAt: iso };
+};
+
+export const ME_COLOR = '#2E7D5B';
+
+export function getHousehold(db: Db) {
+  return db.select().from(households).where(isNull(households.deletedAt)).limit(1).get();
+}
+
+export function getMe(db: Db) {
+  return db
+    .select()
+    .from(members)
+    .where(and(eq(members.isMe, true), isNull(members.deletedAt)))
+    .limit(1)
+    .get();
+}
+
+type CreateHouseholdInput = {
+  name: string;
+  myName: string;
+  roomTypes: RoomType[];
+  today: ISODate;
+  now: Date;
+};
+
+/** Crea el hogar, el miembro «yo» y las habitaciones elegidas con sus tareas de plantilla. */
+export function createHousehold(db: Db, input: CreateHouseholdInput): string {
+  const householdId = newId();
+  db.transaction((tx) => {
+    tx.insert(households)
+      .values({ id: householdId, name: input.name.trim(), ...stamp(input.now) })
+      .run();
+    tx.insert(members)
+      .values({
+        id: newId(),
+        householdId,
+        name: input.myName.trim(),
+        color: ME_COLOR,
+        isMe: true,
+        ...stamp(input.now),
+      })
+      .run();
+    input.roomTypes.forEach((type, index) => {
+      insertRoom(tx as unknown as Db, {
+        householdId,
+        type,
+        name: roomTemplate(type).name,
+        withTemplate: true,
+        sortOrder: index,
+        today: input.today,
+        now: input.now,
+      });
+    });
+  });
+  assignPending(db, input.today, input.now);
+  return householdId;
+}
+
+type AddRoomInput = {
+  householdId: string;
+  type: RoomType;
+  name: string;
+  withTemplate: boolean;
+  sortOrder?: number;
+  today: ISODate;
+  now: Date;
+};
+
+/** Detrás de la última habitación (un número pequeño: el servidor lo guarda como entero). */
+function nextRoomOrder(db: Db, householdId: string): number {
+  const row = db
+    .select({ max: max(rooms.sortOrder) })
+    .from(rooms)
+    .where(eq(rooms.householdId, householdId))
+    .get();
+  return (row?.max ?? -1) + 1;
+}
+
+function insertRoom(db: Db, input: AddRoomInput): string {
+  const roomId = newId();
+  db.insert(rooms)
+    .values({
+      id: roomId,
+      householdId: input.householdId,
+      name: input.name.trim(),
+      type: input.type,
+      sortOrder: input.sortOrder ?? nextRoomOrder(db, input.householdId),
+      ...stamp(input.now),
+    })
+    .run();
+  if (input.withTemplate) {
+    for (const t of roomTemplate(input.type).tasks) {
+      insertTask(db, {
+        householdId: input.householdId,
+        roomId,
+        title: t.title,
+        frequencyDays: t.frequencyDays,
+        intensity: t.intensity,
+        today: input.today,
+        now: input.now,
+      });
+    }
+  }
+  return roomId;
+}
+
+export function addRoom(db: Db, input: AddRoomInput): string {
+  let id = '';
+  db.transaction((tx) => {
+    id = insertRoom(tx as unknown as Db, input);
+  });
+  assignPending(db, input.today, input.now);
+  return id;
+}
+
+export function renameRoom(db: Db, roomId: string, name: string, now: Date) {
+  db.update(rooms)
+    .set({ name: name.trim(), updatedAt: now.toISOString() })
+    .where(eq(rooms.id, roomId))
+    .run();
+}
+
+/** Borrado lógico de la habitación y de sus tareas. */
+export function deleteRoom(db: Db, roomId: string, now: Date) {
+  const iso = now.toISOString();
+  db.transaction((tx) => {
+    tx.update(tasks)
+      .set({ deletedAt: iso, updatedAt: iso })
+      .where(and(eq(tasks.roomId, roomId), isNull(tasks.deletedAt)))
+      .run();
+    tx.update(rooms).set({ deletedAt: iso, updatedAt: iso }).where(eq(rooms.id, roomId)).run();
+  });
+}
+
+export type TaskInput = {
+  householdId: string;
+  roomId: string;
+  title: string;
+  frequencyDays: number;
+  intensity: Intensity;
+  today: ISODate;
+  now: Date;
+  /** Tarea puntual (pendientes F3): se hace una vez y desaparece. */
+  oneOff?: boolean;
+  /** Fecha de una puntual; null = sin fecha (toca cada día hasta hacerla). */
+  date?: ISODate | null;
+  /** Encadenada: toca `days` días después de hacer `taskId`. */
+  after?: { taskId: string; days: number } | null;
+  /** Días concretos (HU4.5): patrón de domain/recurrence.ts («w:1,4»); null = cada N días. */
+  recurrence?: string | null;
+  /** Pasos (HU4.6), en orden. */
+  steps?: string[];
+};
+
+/** Patrón válido y normalizado, o error. */
+function checkRecurrence(text: string): { recurrence: string; frequencyDays: number } {
+  const pattern = parseRecurrence(text);
+  if (!pattern) throw new RangeError('Elige al menos un día');
+  return { recurrence: formatRecurrence(pattern), frequencyDays: approxFrequency(pattern) };
+}
+
+/** Comprueba la tarea anterior de una encadenada y devuelve su frecuencia (para la previsión). */
+function checkChain(
+  db: Db,
+  taskId: string | null,
+  after: { taskId: string; days: number },
+): number {
+  if (!validAfterDays(after.days)) throw new RangeError('La espera va de 0 a 60 días');
+  const links = db
+    .select({ id: tasks.id, afterTaskId: tasks.afterTaskId, frequencyDays: tasks.frequencyDays })
+    .from(tasks)
+    .where(isNull(tasks.deletedAt))
+    .all();
+  if (!canChain(links, taskId, after.taskId)) {
+    throw new Error('No puede ir detrás de esa tarea');
+  }
+  return links.find((t) => t.id === after.taskId)!.frequencyDays;
+}
+
+function insertTask(db: Db, input: TaskInput): string {
+  const id = newId();
+  const after = input.oneOff ? null : (input.after ?? null);
+  const chainFrequency = after ? checkChain(db, null, after) : null;
+  const pattern =
+    input.oneOff || after || !input.recurrence ? null : checkRecurrence(input.recurrence);
+  db.insert(tasks)
+    .values({
+      id,
+      householdId: input.householdId,
+      roomId: input.roomId,
+      title: input.title.trim(),
+      // Las puntuales guardan 1 para que las versiones anteriores no fallen.
+      frequencyDays: input.oneOff
+        ? 1
+        : (chainFrequency ?? pattern?.frequencyDays ?? input.frequencyDays),
+      recurrence: pattern?.recurrence ?? null,
+      intensity: input.intensity,
+      estMinutes: typicalMinutes(input.title, input.intensity),
+      startDate: input.today,
+      oneOff: input.oneOff === true,
+      pinnedDate: input.oneOff ? (input.date ?? null) : null,
+      afterTaskId: after?.taskId ?? null,
+      afterDays: after?.days ?? null,
+      ...stamp(input.now),
+    })
+    .run();
+  return id;
+}
+
+export function createTask(db: Db, input: TaskInput): string {
+  if (!input.title.trim()) throw new Error('La tarea necesita un nombre');
+  if (!input.oneOff && !input.after && !input.recurrence && input.frequencyDays < 1) {
+    throw new RangeError('La frecuencia mínima es 1 día');
+  }
+  if (input.oneOff && input.date && input.date < input.today) {
+    throw new RangeError('La fecha no puede ser anterior a hoy');
+  }
+  const id = insertTask(db, input);
+  if (input.steps?.length) {
+    setTaskSteps(
+      db,
+      id,
+      input.steps.map((title) => ({ id: null, title })),
+      input.now,
+    );
+  }
+  reassignTask(db, id, input.today, input.now);
+  return id;
+}
+
+/**
+ * La misma tarea en varias habitaciones (p. ej. «Barrer» en cocina, salón y baño): una tarea
+ * por habitación, cada una con su propio seguimiento y reparto. Devuelve los ids.
+ */
+export function createTaskInRooms(
+  db: Db,
+  input: Omit<TaskInput, 'roomId'>,
+  roomIds: string[],
+): string[] {
+  const unique = [...new Set(roomIds)];
+  if (unique.length === 0) throw new Error('Elige al menos una habitación');
+  const ids: string[] = [];
+  db.transaction((tx) => {
+    for (const roomId of unique) ids.push(createTask(tx as unknown as Db, { ...input, roomId }));
+  });
+  return ids;
+}
+
+export type TaskPatch = Partial<
+  Pick<
+    TaskInput,
+    'roomId' | 'title' | 'frequencyDays' | 'intensity' | 'oneOff' | 'date' | 'after' | 'recurrence'
+  >
+>;
+
+export function updateTask(db: Db, taskId: string, patch: TaskPatch, now: Date) {
+  const values: Record<string, unknown> = { updatedAt: now.toISOString() };
+  if (patch.title !== undefined) {
+    if (!patch.title.trim()) throw new Error('La tarea necesita un nombre');
+    values.title = patch.title.trim();
+  }
+  if (patch.roomId !== undefined) values.roomId = patch.roomId;
+  if (patch.frequencyDays !== undefined) {
+    if (patch.frequencyDays < 1) throw new RangeError('La frecuencia mínima es 1 día');
+    values.frequencyDays = patch.frequencyDays;
+  }
+  if (patch.intensity !== undefined) values.intensity = patch.intensity;
+  if (patch.oneOff !== undefined) {
+    values.oneOff = patch.oneOff;
+    if (patch.oneOff) {
+      values.frequencyDays = 1;
+      values.afterTaskId = null;
+      values.afterDays = null;
+      values.recurrence = null;
+    }
+  }
+  // Encadenarla (o soltarla, con null). Una encadenada repite al ritmo de la anterior.
+  if (patch.after !== undefined && !patch.oneOff) {
+    if (patch.after) {
+      values.frequencyDays = checkChain(db, taskId, patch.after);
+      values.afterTaskId = patch.after.taskId;
+      values.afterDays = patch.after.days;
+      values.postponedUntil = null;
+      values.recurrence = null;
+    } else {
+      values.afterTaskId = null;
+      values.afterDays = null;
+    }
+  }
+  // La fecha de una puntual es su planificación; cambiarla quita el aplazamiento.
+  if (patch.date !== undefined) {
+    values.pinnedDate = patch.date;
+    values.postponedUntil = null;
+    if (patch.date === null) values.pinnedMinutes = null;
+  }
+  // Días concretos (o volver a «cada N días», con null). Cambiarlos quita el aplazamiento.
+  if (patch.recurrence !== undefined && !patch.oneOff && !patch.after) {
+    if (patch.recurrence) {
+      const pattern = checkRecurrence(patch.recurrence);
+      values.recurrence = pattern.recurrence;
+      values.frequencyDays = pattern.frequencyDays;
+      values.postponedUntil = null;
+    } else {
+      values.recurrence = null;
+    }
+  }
+  // Encadenadas y de días concretos no usan la frecuencia del formulario: la suya sale de la
+  // tarea anterior o del patrón (aunque no cambien).
+  const current = db.select().from(tasks).where(eq(tasks.id, taskId)).get();
+  const oneOff = (values.oneOff as boolean | undefined) ?? current?.oneOff === true;
+  const afterId =
+    'afterTaskId' in values
+      ? (values.afterTaskId as string | null)
+      : (current?.afterTaskId ?? null);
+  const recurrence =
+    'recurrence' in values ? (values.recurrence as string | null) : (current?.recurrence ?? null);
+  if (!oneOff && afterId && !('afterTaskId' in values)) {
+    const previous = db.select().from(tasks).where(eq(tasks.id, afterId)).get();
+    if (previous && !previous.deletedAt) values.frequencyDays = previous.frequencyDays;
+  } else if (!oneOff && !afterId && recurrence && !('recurrence' in values)) {
+    values.frequencyDays = checkRecurrence(recurrence).frequencyDays;
+  }
+  db.update(tasks).set(values).where(eq(tasks.id, taskId)).run();
+  if (patch.intensity !== undefined || patch.title !== undefined) refreshEstimate(db, taskId);
+}
+
+/**
+ * Recalcula la duración estimada con las mediciones (temporizador o tiempo a mano).
+ * Las tareas hechas en conjunto no cuentan: van al apartado «Ambos» (fase 3).
+ */
+export function refreshEstimate(db: Db, taskId: string) {
+  const task = db.select().from(tasks).where(eq(tasks.id, taskId)).get();
+  if (!task) return;
+  const measured = measuredMinutes(db, taskId);
+  const est = estimateMinutes(measured, typicalMinutes(task.title, task.intensity as Intensity));
+  if (est !== task.estMinutes) {
+    db.update(tasks).set({ estMinutes: est }).where(eq(tasks.id, taskId)).run();
+  }
+}
+
+/** Minutos medidos con cronómetro (individuales), del más reciente al más antiguo. */
+export function measuredMinutes(db: Db, taskId: string): number[] {
+  return db
+    .select({ minutes: completions.minutes })
+    .from(completions)
+    .where(
+      and(
+        eq(completions.taskId, taskId),
+        eq(completions.timed, true),
+        eq(completions.isJoint, false),
+        isNull(completions.deletedAt),
+      ),
+    )
+    .orderBy(desc(completions.completedAt))
+    .limit(50)
+    .all()
+    .map((r) => r.minutes);
+}
+
+export function deleteTask(db: Db, taskId: string, now: Date) {
+  const iso = now.toISOString();
+  db.transaction((tx) => {
+    tx.update(tasks).set({ deletedAt: iso, updatedAt: iso }).where(eq(tasks.id, taskId)).run();
+    // Las que iban detrás quedan sueltas: siguen solas, con la frecuencia que tenían.
+    tx.update(tasks)
+      .set({ afterTaskId: null, afterDays: null, updatedAt: iso })
+      .where(and(eq(tasks.afterTaskId, taskId), isNull(tasks.deletedAt)))
+      .run();
+    removeSteps(tx as unknown as Db, taskId, now);
+  });
+  closeRequestsForTask(db, taskId, now);
+}
+
+/** Restaura (o quita, con null) el aplazamiento de una tarea. Lo usa «Deshacer». */
+export function setPostponedUntil(db: Db, taskId: string, until: ISODate | null, now: Date) {
+  db.update(tasks)
+    .set({ postponedUntil: until, updatedAt: now.toISOString() })
+    .where(eq(tasks.id, taskId))
+    .run();
+}
+
+export function postponeTask(db: Db, taskId: string, until: ISODate, now: Date) {
+  db.update(tasks)
+    .set({
+      postponedUntil: until,
+      pinnedDate: null,
+      pinnedMinutes: null,
+      updatedAt: now.toISOString(),
+    })
+    .where(eq(tasks.id, taskId))
+    .run();
+}
+
+type CompleteInput = {
+  taskId: string;
+  memberId: string;
+  today: ISODate;
+  now: Date;
+  /** Minutos reales (temporizador o a mano). Sin ellos se guarda la duración estimada. */
+  minutes?: number;
+  /** «La hicimos juntos»: cuenta entera para todas las personas del hogar. */
+  together?: boolean;
+  /** Tarea de compra: lo que costó (céntimos) y quién lo pagó (HU6.8). */
+  cost?: { cents: number; paidBy: string } | null;
+};
+
+/** Marca la tarea como hecha hoy. Devuelve el id del registro, para poder deshacer. */
+export function completeTask(db: Db, input: CompleteInput): string {
+  const task = db.select().from(tasks).where(eq(tasks.id, input.taskId)).get();
+  if (!task || task.deletedAt) throw new Error('La tarea no existe');
+  if (input.minutes !== undefined && !(input.minutes >= 1 && input.minutes <= 24 * 60)) {
+    throw new RangeError('Los minutos deben estar entre 1 y 1440');
+  }
+  if (input.cost && !validCost(input.cost.cents)) {
+    throw new RangeError('El importe debe estar entre 0,01 y 10.000 €');
+  }
+  const id = newId();
+  const iso = input.now.toISOString();
+  const joint = task.mode === 'joint' || input.together === true;
+  const memberIds = joint
+    ? [...new Set([input.memberId, ...jointParticipants(db, input.today)])]
+    : [input.memberId];
+  db.transaction((tx) => {
+    tx.insert(completions)
+      .values({
+        id,
+        householdId: task.householdId,
+        taskId: task.id,
+        doneOn: input.today,
+        completedAt: iso,
+        minutes: input.minutes ?? task.estMinutes,
+        timed: input.minutes !== undefined,
+        isJoint: joint,
+        prevPostponedUntil: task.postponedUntil,
+        prevPinnedDate: task.pinnedDate,
+        prevPinnedMinutes: task.pinnedMinutes,
+        prevAssignedMemberId: task.assignedMemberId,
+        costCents: input.cost?.cents ?? null,
+        paidBy: input.cost?.paidBy ?? null,
+        ...stamp(input.now),
+      })
+      .run();
+    for (const memberId of memberIds) {
+      tx.insert(completionMembers).values({ completionId: id, memberId }).run();
+    }
+    tx.update(tasks)
+      .set({ postponedUntil: null, pinnedDate: null, pinnedMinutes: null, updatedAt: iso })
+      .where(eq(tasks.id, task.id))
+      .run();
+  });
+  if (input.minutes !== undefined) refreshEstimate(db, task.id);
+  // La próxima vez empieza con los pasos sin marcar (HU4.6).
+  clearSteps(db, task.id, input.now);
+  // Hecha: una petición que esperaba respuesta ya no hace falta.
+  closeRequestsForTask(db, task.id, input.now);
+  // La próxima vez le toca a quien corresponda por carga (espec. M6).
+  reassignTask(db, task.id, input.today, input.now);
+  return id;
+}
+
+const validCost = (cents: number) =>
+  Number.isInteger(cents) && cents > 0 && cents <= MAX_COST_CENTS;
+
+/** Apunta o corrige lo que costó una compra ya hecha (null lo quita). */
+export function setPurchaseCost(
+  db: Db,
+  completionId: string,
+  cost: { cents: number; paidBy: string } | null,
+  now: Date,
+) {
+  if (cost && !validCost(cost.cents)) {
+    throw new RangeError('El importe debe estar entre 0,01 y 10.000 €');
+  }
+  db.update(completions)
+    .set({
+      costCents: cost?.cents ?? null,
+      paidBy: cost?.paidBy ?? null,
+      updatedAt: now.toISOString(),
+    })
+    .where(eq(completions.id, completionId))
+    .run();
+}
+
+/** Deshace un «hecha»: borra el registro y devuelve a la tarea su aplazamiento o fecha fijada. */
+export function undoCompletion(db: Db, completionId: string, now: Date) {
+  const c = db.select().from(completions).where(eq(completions.id, completionId)).get();
+  if (!c || c.deletedAt) return;
+  const iso = now.toISOString();
+  db.transaction((tx) => {
+    tx.update(completions)
+      .set({ deletedAt: iso, updatedAt: iso })
+      .where(eq(completions.id, c.id))
+      .run();
+    tx.update(tasks)
+      .set({
+        postponedUntil: c.prevPostponedUntil,
+        pinnedDate: c.prevPinnedDate,
+        pinnedMinutes: c.prevPinnedMinutes,
+        assignedMemberId: c.prevAssignedMemberId,
+        updatedAt: iso,
+      })
+      .where(eq(tasks.id, c.taskId))
+      .run();
+  });
+  if (c.timed) refreshEstimate(db, c.taskId);
+}

@@ -1,0 +1,178 @@
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { db } from '@/db/client';
+import { useMascotOn, useMe, useRooms, useStepProgress, useTaskViews } from '@/db/hooks';
+import { hapticUndo } from '@/lib/haptics';
+import { useCompleting } from '@/ui/useCompleting';
+import { completeTask, deleteRoom, renameRoom, undoCompletion } from '@/db/repo';
+import { formatRelativeDay } from '@/domain/dates';
+import { urgentSummary, urgentTasks } from '@/domain/urgentRun';
+import { useToday } from '@/lib/useToday';
+import { Button, Card, EmptyState, ProgressBar, SectionTitle, TextField } from '@/ui/components';
+import { TaskRow } from '@/ui/TaskRow';
+import { duplicateLookup } from '@/domain/duplicates';
+import { QuickAdd } from '@/ui/QuickAdd';
+import { useQuickAdd } from '@/ui/useQuickAdd';
+import { useCostPrompt } from '@/ui/useCostPrompt';
+import { colors, spacing } from '@/ui/theme';
+import { alertSheet } from '@/ui/confirm';
+
+export default function HabitacionDetalle() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const today = useToday();
+  const me = useMe();
+  const progress = useStepProgress();
+  const { views, roomViews } = useTaskViews(today);
+  const room = roomViews.find((r) => r.id === id);
+  const [editing, setEditing] = useState(false);
+  const cost = useCostPrompt();
+  const completing = useCompleting();
+  const mascot = useMascotOn();
+  const [name, setName] = useState('');
+  const rooms = useRooms();
+  const quick = useQuickAdd(rooms);
+  if (!room) return null;
+
+  const own = views
+    .filter((v) => v.roomId === room.id)
+    .sort(
+      (a, b) => Number(!!a.doneTodayId) - Number(!!b.doneTodayId) || a.due.localeCompare(b.due),
+    );
+
+  const urgent = urgentTasks(views, room.id);
+
+  const remove = () =>
+    alertSheet('Eliminar habitación', `¿Eliminar «${room.name}» y sus ${room.taskCount} tareas?`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Eliminar',
+        style: 'destructive',
+        onPress: () => {
+          deleteRoom(db, room.id, new Date());
+          router.back();
+        },
+      },
+    ]);
+
+  return (
+    <>
+      <Stack.Screen options={{ title: room.name }} />
+      <ScrollView contentContainerStyle={styles.content}>
+        <Card style={{ gap: spacing.sm }}>
+          <Text style={styles.pct}>{Math.round(room.progress * 100)}%</Text>
+          <ProgressBar value={room.progress} />
+          <Text style={styles.muted}>
+            {room.due === 0
+              ? `${room.taskCount} tareas · nada vencido ni para hoy`
+              : `Hoy: ${room.doneToday} de ${room.due} hechas (vencidas y de hoy) · ${room.taskCount} tareas`}
+          </Text>
+          {urgent.length > 0 && (
+            <Button
+              label={`Hacer lo urgente · ${urgentSummary(urgent)}`}
+              onPress={() =>
+                router.push({ pathname: '/habitacion/urgente', params: { id: room.id } })
+              }
+            />
+          )}
+        </Card>
+
+        <View style={{ gap: spacing.sm }}>
+          <SectionTitle>Tareas</SectionTitle>
+          <QuickAdd
+            rooms={rooms}
+            defaultRoomId={room.id}
+            today={today}
+            onAdd={quick.add}
+            onMore={quick.more}
+            duplicateOf={(title, roomId) => duplicateLookup(views)(title, [roomId])}
+          />
+          {own.length === 0 && (
+            <EmptyState
+              mascot={mascot ? 'thinking' : null}
+              title="Sin tareas"
+              body="Esta habitación aún no tiene tareas."
+              actions={[
+                {
+                  label: 'Añadir tarea',
+                  onPress: () =>
+                    router.push({ pathname: '/tarea/nueva', params: { roomId: room.id } }),
+                },
+              ]}
+            />
+          )}
+          {own.map((t) => (
+            <View key={t.id} style={{ gap: 2 }}>
+              <TaskRow
+                task={t}
+                onToggle={() => {
+                  if (t.doneTodayId) {
+                    hapticUndo();
+                    undoCompletion(db, t.doneTodayId, new Date());
+                  } else if (me)
+                    completing.complete(t.id, () =>
+                      cost.confirm(t, me.id, (paid) =>
+                        completeTask(db, {
+                          taskId: t.id,
+                          memberId: me.id,
+                          today,
+                          now: new Date(),
+                          cost: paid,
+                        }),
+                      ),
+                    );
+                }}
+                onOpen={() => router.push({ pathname: '/tarea/[id]', params: { id: t.id } })}
+                steps={progress.get(t.id)}
+                completing={completing.completingId === t.id}
+              />
+              {!t.doneTodayId && t.status === 'upcoming' && (
+                <Text style={styles.due}>Toca {formatRelativeDay(t.due, today)}</Text>
+              )}
+            </View>
+          ))}
+        </View>
+
+        <Button
+          label="+ Nueva tarea aquí"
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/tarea/nueva', params: { roomId: room.id } })}
+        />
+
+        {editing ? (
+          <View style={{ gap: spacing.sm }}>
+            <TextField label="Nombre de la habitación" value={name} onChangeText={setName} />
+            <Button
+              label="Guardar nombre"
+              disabled={!name.trim()}
+              onPress={() => {
+                renameRoom(db, room.id, name, new Date());
+                setEditing(false);
+              }}
+            />
+          </View>
+        ) : (
+          <Button
+            label="Renombrar"
+            variant="secondary"
+            onPress={() => {
+              setName(room.name);
+              setEditing(true);
+            }}
+          />
+        )}
+        <Button label="Eliminar habitación" variant="danger" onPress={remove} />
+      </ScrollView>
+      {quick.snackbar}
+      {cost.sheet}
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { padding: spacing.xl, paddingBottom: spacing.xxl * 2, gap: spacing.lg },
+  pct: { fontSize: 30, fontWeight: '700', color: colors.ink },
+  muted: { fontSize: 13, color: colors.textSecondary },
+  due: { fontSize: 12, color: colors.textSecondary, paddingLeft: 14 },
+});

@@ -1,0 +1,951 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { requestPinWidget, getWidgetInfo } from 'react-native-android-widget';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { db } from '@/db/client';
+import {
+  useAbsences,
+  useLocalSetting,
+  useMe,
+  useMembers,
+  usePurchases,
+  useRequests,
+  useRooms,
+  useTaskViews,
+  useStepProgress,
+  useHistory,
+  useMascotOn,
+  useActiveTimer,
+  useRoutineViews,
+  useProfileRow,
+} from '@/db/hooks';
+import { completedBy } from '@/db/offline';
+import { getProfile, setLocal } from '@/db/personalRepo';
+import {
+  groupToday,
+  parseCollapsed,
+  filterByPerson,
+  postponedTasks,
+  parseTodayPerson,
+  parseTodaySort,
+  TODAY_PERSON_KEY,
+  todayPersonValue,
+  type TodayPerson,
+  TODAY_COLLAPSED_KEY,
+  TODAY_SORT_KEY,
+  TODAY_SORTS,
+  toggleCollapsed,
+} from '@/db/todaySort';
+import { covers, onVacation } from '@/domain/absences';
+import { creditedMember, type PurchaseRow } from '@/db/expenses';
+import {
+  completeTask,
+  postponeTask,
+  setPostponedUntil,
+  setPurchaseCost,
+  undoCompletion,
+} from '@/db/repo';
+import { chainedAfter } from '@/domain/chains';
+import { splitByAssignee, todayLists, type TaskView } from '@/db/views';
+import { formatLongDate, formatRelativeDay, toISODate, type ISODate } from '@/domain/dates';
+import { formatEuros, monthOf } from '@/domain/expenses';
+import { coachMessage, COACH_HIDDEN_KEY } from '@/domain/coach';
+import { tourSteps, TOUR_KEY } from '@/domain/tour';
+import { achievementsData } from '@/db/achievementsData';
+import { hapticUndo } from '@/lib/haptics';
+import { beginTimer } from '@/lib/timerActions';
+import { BRING_SHORTCUT_KEY, isShoppingTask, openBring } from '@/lib/bring';
+import { useInbox } from '@/lib/useInbox';
+import { useToday } from '@/lib/useToday';
+import { Card, CollapsibleSection, EmptyState, ProgressBar } from '@/ui/components';
+import { DoneCelebration } from '@/ui/DoneCelebration';
+import { ListControls } from '@/ui/ListControls';
+import { OptionSheet } from '@/ui/OptionSheet';
+import { MascotFab } from '@/ui/MascotFab';
+import { fabItems, type FabAction } from '@/domain/fabMenu';
+import { urgentSummary, urgentTasks } from '@/domain/urgentRun';
+import { useCompleting } from '@/ui/useCompleting';
+import { CostSheet, type Cost } from '@/ui/CostSheet';
+import { rowBadge, type Assignee } from '@/ui/MemberBadge';
+import { PostponeSheet } from '@/ui/PostponeSheet';
+import { SkipSheet } from '@/ui/SkipSheet';
+import { nextDueOf, skipTask, undoSkip } from '@/db/skips';
+import type { SkipReason } from '@/domain/skips';
+import { Snackbar } from '@/ui/Snackbar';
+import { TaskRow } from '@/ui/TaskRow';
+import { TimerBanner } from '@/ui/TimerBanner';
+import { TipCard } from '@/ui/TipCard';
+import { CoachCard } from '@/ui/CoachCard';
+import {
+  duplicateLookup,
+  DUPLICATES_DISMISSED_KEY,
+  duplicatePairs,
+  pairKey,
+  parseDismissed,
+} from '@/domain/duplicates';
+import { doneByLabel } from '@/domain/whoDid';
+import { useWhoDid } from '@/ui/useWhoDid';
+import { QuickAdd } from '@/ui/QuickAdd';
+import { useQuickAdd } from '@/ui/useQuickAdd';
+import { startTour, updateTour, useTourAnchor, useTourRun } from '@/ui/tourTargets';
+import { useTip } from '@/ui/useTip';
+import { WIDGET_NAME } from '@/widget/TodayWidget';
+import { useCostPrompt } from '@/ui/useCostPrompt';
+import { UpdateCards } from '@/ui/UpdateCards';
+import { LostAccessCard } from '@/ui/LostAccessCard';
+import { colors, spacing } from '@/ui/theme';
+
+type Undo = { message: string; run: () => void; change?: () => void };
+
+export default function HoyScreen() {
+  const today = useToday();
+  const me = useMe();
+  const progress = useStepProgress();
+  const { views } = useTaskViews(today);
+  const people = useMembers();
+  const shared = people.length > 1;
+  const absences = useAbsences();
+  const vacation = onVacation(absences, today);
+  const meAway = me ? absences.find((a) => a.memberId === me.id && covers(a, today)) : undefined;
+  const all = todayLists(views);
+  // En un hogar compartido, arriba lo mío (y lo conjunto); lo del resto va aparte.
+  const split = (list: TaskView[]) => splitByAssignee(list, shared ? (me?.id ?? null) : null);
+  const lists = {
+    overdue: split(all.overdue).mine,
+    today: split(all.today).mine,
+    done: all.done,
+  };
+  const others = shared ? [...split(all.overdue).others, ...split(all.today).others] : [];
+  const otherNames = people
+    .filter((p) => p.id !== me?.id)
+    .map((p) => p.name)
+    .join(' y ');
+  // Filtro de persona (0.35): sustituye a la sección «De …».
+  const person = parseTodayPerson(
+    useLocalSetting(TODAY_PERSON_KEY),
+    people.map((p) => p.id),
+  );
+  const setPerson = (p: TodayPerson) => setLocal(db, TODAY_PERSON_KEY, todayPersonValue(p));
+  const personName = (p: TodayPerson) =>
+    p === 'me'
+      ? 'Para mí'
+      : p === 'all'
+        ? 'Todas'
+        : (people.find((m) => m.id === p.memberId)?.name ?? '');
+  const meId = shared ? (me?.id ?? null) : null;
+  const shown = {
+    overdue: filterByPerson(all.overdue, person, meId),
+    today: filterByPerson(all.today, person, meId),
+  };
+  // Aplazadas (0.37.1): fuera de Hoy hasta su día, pero a la vista en su propia sección.
+  const postponed = filterByPerson(postponedTasks(views, today), person, meId);
+  const mineView = person === 'me' || !shared;
+  // En las hechas, el círculo es quien la hizo, no a quien le tocaba (0.38.0).
+  const assigneeOf = (t: TaskView): Assignee | null => rowBadge(t, people);
+  const sort = parseTodaySort(useLocalSetting(TODAY_SORT_KEY));
+  const collapsedSetting = useLocalSetting(TODAY_COLLAPSED_KEY);
+  const collapsed = parseCollapsed(collapsedSetting);
+  const toggleSection = (key: string) =>
+    setLocal(db, TODAY_COLLAPSED_KEY, toggleCollapsed(collapsedSetting, key));
+  const roomList = useRooms();
+  const roomOrder = roomList.map((r) => r.id);
+  const quick = useQuickAdd(roomList);
+  const groups = groupToday(shown.overdue, shown.today, sort, roomOrder);
+  const { unseen } = useInbox();
+  const bringShortcut = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
+  const shop = () => void openBring();
+  const openRequests = useRequests().filter((r) => r.status === 'open');
+  const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? 'Alguien';
+  const noteOf = (t: TaskView): string | null => {
+    // Hechas hoy (0.37): quién la hizo, que puede no ser a quien le tocaba.
+    if (t.doneTodayId) {
+      // Solo si no la hizo a quien le tocaba: si no, el círculo ya lo dice.
+      const usual = t.mode !== 'joint' && !t.openToAll && t.assignedMemberId;
+      const differs = !(t.doneTodayBy.length === 1 && t.doneTodayBy[0] === usual);
+      return shared && t.doneTodayBy.length > 0 && differs
+        ? `Hecha por ${doneByLabel(t.doneTodayBy, people, me?.id ?? null)}`
+        : null;
+    }
+    if (t.postponedUntil && t.postponedUntil > today) {
+      return `Aplazada hasta ${formatRelativeDay(t.postponedUntil, today)}`;
+    }
+    const r = openRequests.find((q) => q.taskId === t.id);
+    if (!r || !me) return t.openToAll ? 'Pendiente del hogar: la hace quien pueda' : null;
+    if (r.fromMemberId === me.id) return `Se la has pedido a ${nameOf(r.toMemberId)}`;
+    if (r.toMemberId === me.id) return `${nameOf(r.fromMemberId)} te la pide`;
+    return null;
+  };
+  const [picked, setPicked] = useState<TaskView | null>(null);
+  // «Aplazar» desde el widget llega como ?postpone=<id>: abre la misma hoja.
+  const { postpone: postponeParam } = useLocalSearchParams<{ postpone?: string }>();
+  const fromWidget = postponeParam ? views.find((v) => v.id === postponeParam) : undefined;
+  const postponing = picked ?? (fromWidget && !fromWidget.doneTodayId ? fromWidget : null);
+  const setPostponing = (t: TaskView | null) => {
+    if (!t && postponeParam) router.setParams({ postpone: undefined });
+    setPicked(t);
+  };
+  // «Eliminar tarea» (0.44): se quita de hoy con un motivo y vuelve en su siguiente vez.
+  const [skipping, setSkipping] = useState<TaskView | null>(null);
+  const [undo, setUndo] = useState<Undo | null>(null);
+  const who = useWhoDid(people, me?.id ?? null);
+  // Tareas repetidas en una habitación (0.37), p. ej. dos personas la añadieron a la vez.
+  const dupDismissed = useLocalSetting(DUPLICATES_DISMISSED_KEY);
+  const dupPairs = duplicatePairs(views, parseDismissed(dupDismissed));
+  const cost = useCostPrompt();
+  const completing = useCompleting();
+  const mascot = useMascotOn();
+  const [sheet, setSheet] = useState<'sort' | 'person' | 'urgent' | 'routine' | 'timer' | null>(
+    null,
+  );
+  // Tutorial guiado (0.30): llega como ?tour=nuevo|unido al crear o unirse, o ?tour=otra vez
+  // desde Hogar. Se marca como visto en este móvil.
+  const { tour: tourParam } = useLocalSearchParams<{ tour?: string }>();
+  const tourSeen = useLocalSetting(TOUR_KEY) === 'done';
+  const touring = !!tourParam && !!me && !(tourSeen && tourParam !== 'otra');
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  // Lo que el tutorial resalta en Hoy (0.43); la lista se sube para que se vea.
+  const toTop = () => scrollRef.current?.scrollTo({ y: 0, animated: false });
+  const rowAnchor = useTourAnchor('hoy.row', toTop);
+  const addAnchor = useTourAnchor('hoy.add', toTop);
+  const fabAnchor = useTourAnchor('hoy.fab');
+  // Horarios: se ofrecen aquí en vez de en la bienvenida (0.30).
+  const profileRow = useProfileRow(me?.id ?? null);
+  const needsProfile = !!me && !profileRow && getProfile(db, me.id) === null;
+  const profileTip = useTip('perfil');
+  const widgetTip = useTip('widget');
+  const swipeTip = useTip('gestos');
+  const [hasWidget, setHasWidget] = useState<boolean | null>(null);
+  useEffect(() => {
+    let alive = true;
+    getWidgetInfo(WIDGET_NAME)
+      .then((list) => alive && setHasWidget(list.length > 0))
+      .catch(() => alive && setHasWidget(true));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  // «Hecha» de una compra desde el widget o un aviso llega como ?coste=<id>: pide el coste.
+  const { coste: costParam } = useLocalSearchParams<{ coste?: string }>();
+  const fromLink = costParam ? views.find((v) => v.id === costParam && !v.doneTodayId) : undefined;
+  const closeLink = () => router.setParams({ coste: undefined });
+  // Compras marcadas sin coste (p. ej. desde el temporizador): se piden aquí.
+  const { missing } = usePurchases(monthOf(today), today);
+  const fixCost = (p: PurchaseRow) =>
+    cost.ask(
+      {
+        title: p.title,
+        payer: creditedMember(db, p.completionId) ?? me?.id ?? '',
+        saveLabel: 'Guardar',
+      },
+      (paid) => setPurchaseCost(db, p.completionId, paid, new Date()),
+    );
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
+
+  const showUndo = (u: Undo) => {
+    if (timer.current) clearTimeout(timer.current);
+    setUndo(u);
+    timer.current = setTimeout(() => setUndo(null), 5000);
+  };
+
+  const toggle = (task: TaskView) => {
+    const now = new Date();
+    if (task.doneTodayId) {
+      hapticUndo();
+      undoCompletion(db, task.doneTodayId, now);
+      return;
+    }
+    if (!me) return;
+    // Lo de una persona sin móvil, marcado por un admin, cuenta para ella.
+    const by = completedBy(db, task.id, me.id);
+    // Vibra y enseña el ✓ al momento; se completa al acabar la animación.
+    completing.complete(task.id, () => cost.confirm(task, by, (paid) => complete(task, by, paid)));
+  };
+
+  const complete = (task: { id: string; title: string }, by: string, paid: Cost | null) => {
+    const now = new Date();
+    const completionId = completeTask(db, {
+      taskId: task.id,
+      memberId: by,
+      today: toISODate(now),
+      now,
+      cost: paid,
+    });
+    // Encadenadas: avisa de lo que viene después («Recoger el tendedero» en 2 días).
+    const next = chainedAfter(views, task.id)
+      .map((n) => ` · «${n.title}» ${n.afterDays === 0 ? 'hoy' : `en ${n.afterDays} d`}`)
+      .join('');
+    const extra = (paid ? ` · ${formatEuros(paid.cents)}` : '') + next;
+    // En un hogar compartido se puede cambiar quién la hizo desde el aviso (0.37).
+    const announce = (id: string, ids: string[]) =>
+      showUndo({
+        message: shared
+          ? `«${task.title}» hecha por ${doneByLabel(ids, people, me?.id ?? null)}${extra}`
+          : `«${task.title}» hecha${extra}`,
+        run: () => undoCompletion(db, id, new Date()),
+        change: shared
+          ? () => who.open({ completionId: id, title: task.title, current: ids, onDone: announce })
+          : undefined,
+      });
+    announce(completionId, [by]);
+  };
+
+  const postpone = (until: ISODate) => {
+    if (!postponing) return;
+    const task = postponing;
+    const previous = task.postponedUntil;
+    postponeTask(db, task.id, until, new Date());
+    setPostponing(null);
+    showUndo({
+      message: `Aplazada hasta ${formatRelativeDay(until, today)}: la tienes en «Aplazadas»`,
+      run: () => setPostponedUntil(db, task.id, previous, new Date()),
+    });
+  };
+
+  const skip = (reason: SkipReason, note: string | null) => {
+    if (!skipping || !me) return;
+    const task = skipping;
+    setSkipping(null);
+    const now = new Date();
+    const undoInfo = skipTask(db, {
+      taskId: task.id,
+      memberId: me.id,
+      today,
+      due: task.due,
+      reason,
+      note,
+      now,
+    });
+    hapticUndo();
+    const next = nextDueOf(db, task.id, today);
+    showUndo({
+      message: `«${task.title}» eliminada de hoy${next ? `: vuelve ${formatRelativeDay(next, today)}` : ''}`,
+      run: () => undoSkip(db, undoInfo, new Date()),
+    });
+  };
+
+  const total = lists.overdue.length + lists.today.length + others.length + lists.done.length;
+  const pendingMinutes = [...lists.overdue, ...lists.today].reduce((s, t) => s + t.estMinutes, 0);
+  const next = views
+    .filter((v) => !v.doneTodayId && v.status === 'upcoming')
+    .sort((a, b) => a.due.localeCompare(b.due))[0];
+
+  // Todo lo mío hecho y algo hecho hoy: se celebra (0.29).
+  const mineLeft = lists.overdue.length + lists.today.length;
+  const celebrate = mineLeft === 0 && lists.done.length > 0 && !vacation;
+  const todayRecords = useHistory(today, today);
+  const todayMinutes = todayRecords.reduce((sum, r) => sum + r.minutes, 0);
+  const streak = useMemo(
+    // Días seguidos al día hasta ayer, más hoy (ya está todo hecho).
+    () => (celebrate ? achievementsData(db, today).totals.runs.current + 1 : 0),
+    [celebrate, today],
+  );
+
+  // La primera fila visible es la que enseña el tutorial.
+  const firstRowId = groups.find((g) => !collapsed.has(g.key) && g.items.length > 0)?.items[0]?.id;
+  const firstRow = groups.flatMap((g) => g.items).find((t) => t.id === firstRowId);
+  const steps = tourSteps({
+    name: me?.name ?? '',
+    rowTitle: firstRow?.title ?? null,
+    alone: people.length <= 1,
+    joined: tourParam === 'unido',
+  });
+  const askProfile = () => router.push({ pathname: '/perfil', params: { inicial: '1' } });
+
+  // El tutorial va por varias pantallas (0.43): Hoy lo arranca y `TourHost` lo enseña.
+  const tourRun = useTourRun();
+  const tourStarted = useRef(false);
+  const [tourLatest] = useState(() => ({ steps, needsProfile, firstRowId, swipeTip }));
+  useEffect(() => {
+    Object.assign(tourLatest, { steps, needsProfile, firstRowId, swipeTip });
+  });
+  useEffect(() => {
+    if (!tourParam) {
+      tourStarted.current = false;
+      return;
+    }
+    if (!touring || tourStarted.current) return;
+    tourStarted.current = true;
+    const { steps: first, needsProfile: ask } = tourLatest;
+    startTour({
+      steps: first,
+      finalAction: ask ? { label: 'Decirte mis horarios', onPress: askProfile } : undefined,
+      onFinish: () => {
+        setLocal(db, TOUR_KEY, 'done');
+        // El tutorial ya enseña los gestos.
+        if (tourLatest.firstRowId) tourLatest.swipeTip.dismiss();
+        // Tras volver a Hoy, se quita el parámetro para que no vuelva a empezar.
+        setTimeout(() => router.setParams({ tour: undefined }), 50);
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [touring, tourParam]);
+  const stepsKey = steps.map((st) => `${st.key}:${st.title}`).join('|');
+  useEffect(() => {
+    if (tourRun) updateTour(tourLatest.steps);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stepsKey, !!tourRun]);
+  const pinWidget = () =>
+    requestPinWidget({ widgetName: WIDGET_NAME })
+      .then((ok) => ok && widgetTip.dismiss())
+      .catch(() => undefined);
+
+  // Hogarín anima (0.33): un mensaje, si no hay ya un consejo en pantalla.
+  const routineViews = useRoutineViews(today, views);
+  const routinesInUse = routineViews.length > 0;
+  const coachHidden = useLocalSetting(COACH_HIDDEN_KEY) === today;
+  const anyTip =
+    (!!firstRowId && swipeTip.show) ||
+    (needsProfile && profileTip.show) ||
+    (hasWidget === false && widgetTip.show);
+  const coach =
+    mascot && !touring && !anyTip && !coachHidden && me
+      ? coachMessage({
+          name: me.name,
+          today,
+          hour: new Date().getHours(),
+          pending: mineLeft,
+          pendingMinutes,
+          overdue: lists.overdue.map((t) => ({
+            id: t.id,
+            title: t.title,
+            estMinutes: t.estMinutes,
+          })),
+          doneToday: lists.done.length,
+          vacation: !!vacation,
+          usesSteps: progress.size > 0,
+          usesRoutines: routinesInUse,
+        })
+      : null;
+
+  // Hogarín en el botón flotante (0.38): su cara del momento y los atajos de su menú.
+  const activeTimer = useActiveTimer();
+  const urgentRooms = roomList
+    .map((r) => ({ room: r, tasks: urgentTasks(views, r.id) }))
+    .filter((r) => r.tasks.length > 0);
+  const routinesToday = routineViews.filter(
+    (r) => r.enabled && r.activeToday && r.pending.length > 0,
+  );
+  const timerCandidates = groups.flatMap((g) => g.items).slice(0, 8);
+  const fabExpression = !mascot
+    ? null
+    : (coach?.expression ??
+      (vacation
+        ? 'sleepy'
+        : celebrate
+          ? 'celebrate'
+          : lists.overdue.length >= 3
+            ? 'worried'
+            : 'happy'));
+  const runUrgent = (roomId: string) =>
+    router.push({ pathname: '/habitacion/urgente', params: { id: roomId } });
+  const runRoutine = (id: string) => router.push({ pathname: '/rutina/recorrer', params: { id } });
+  const pickFab = (key: FabAction) => {
+    if (key === 'new') router.push('/tarea/nueva');
+    else if (key === 'ask') router.push('/ayuda');
+    else if (key === 'urgent') {
+      if (urgentRooms.length === 1) runUrgent(urgentRooms[0].room.id);
+      else setSheet('urgent');
+    } else if (key === 'routine') {
+      if (routinesToday.length === 1) runRoutine(routinesToday[0].id);
+      else setSheet('routine');
+    } else if (activeTimer || timerCandidates.length === 0) router.push('/temporizador');
+    else setSheet('timer');
+  };
+
+  const open = (t: TaskView) => router.push({ pathname: '/tarea/[id]', params: { id: t.id } });
+  const row = (t: TaskView) => {
+    const item = (
+      <TaskRow
+        key={t.id}
+        task={t}
+        onToggle={() => toggle(t)}
+        onPostpone={() => setPostponing(t)}
+        onSkip={!t.oneOff && me ? () => setSkipping(t) : undefined}
+        onTimer={me ? () => beginTimer(t.id, me.id) : undefined}
+        onOpen={() => open(t)}
+        assignee={assigneeOf(t)}
+        note={noteOf(t)}
+        onShop={bringShortcut && isShoppingTask(t.title) ? shop : undefined}
+        steps={progress.get(t.id)}
+        completing={completing.completingId === t.id}
+      />
+    );
+    return t.id === firstRowId ? (
+      <View key={t.id} ref={rowAnchor} collapsable={false}>
+        {item}
+      </View>
+    ) : (
+      item
+    );
+  };
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <View style={{ flex: 1 }}>
+        <ScrollView ref={scrollRef} contentContainerStyle={styles.content}>
+          <View style={styles.header}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.date}>{formatLongDate(today)}</Text>
+              <Text accessibilityRole="header" style={styles.title}>
+                Hoy
+              </Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Buscar tareas"
+              onPress={() => router.push('/buscar')}
+              style={styles.bell}
+              hitSlop={8}
+            >
+              <Ionicons name="search" size={25} color={colors.ink} />
+            </Pressable>
+            {bringShortcut && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Lista de la compra (Bring!)"
+                onPress={shop}
+                style={styles.bell}
+                hitSlop={8}
+              >
+                <Ionicons name="cart-outline" size={26} color={colors.ink} />
+              </Pressable>
+            )}
+            {shared && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  unseen > 0 ? `Peticiones y avisos: ${unseen} sin ver` : 'Peticiones y avisos'
+                }
+                onPress={() => router.push('/peticiones')}
+                style={styles.bell}
+                hitSlop={8}
+              >
+                <Ionicons
+                  name={unseen > 0 ? 'notifications' : 'notifications-outline'}
+                  size={26}
+                  color={colors.ink}
+                />
+                {unseen > 0 && (
+                  <View style={styles.badge}>
+                    <Text style={styles.badgeText}>{unseen > 9 ? '9+' : unseen}</Text>
+                  </View>
+                )}
+              </Pressable>
+            )}
+          </View>
+
+          {coach && (
+            <CoachCard
+              message={coach}
+              onAction={() => {
+                const a = coach.action;
+                if (a?.taskId) router.push({ pathname: '/tarea/[id]', params: { id: a.taskId } });
+                else if (a?.route) router.push(a.route as never);
+              }}
+              onClose={() => setLocal(db, COACH_HIDDEN_KEY, today)}
+            />
+          )}
+          <TimerBanner views={views} />
+          {missing.map((p) => (
+            <Pressable
+              key={p.completionId}
+              accessibilityRole="button"
+              onPress={() => fixCost(p)}
+              style={styles.away}
+            >
+              <Ionicons name="receipt-outline" size={22} color={colors.ink} />
+              <Text style={[styles.muted, { flex: 1, color: colors.ink }]}>
+                Falta el coste de «{p.title}» ({formatRelativeDay(p.doneOn, today)}). Toca para
+                apuntarlo.
+              </Text>
+            </Pressable>
+          ))}
+          <UpdateCards />
+          {!touring && dupPairs.length > 0 && (
+            <TipCard
+              mascot={mascot}
+              expression="thinking"
+              title="¿Tarea repetida?"
+              body={
+                dupPairs.length === 1
+                  ? `«${dupPairs[0][0].title}» parece estar dos veces en ${dupPairs[0][0].roomName}.`
+                  : `Hay ${dupPairs.length} tareas que parecen repetidas.`
+              }
+              action={{ label: 'Revisar', onPress: () => router.push('/duplicados') }}
+              onDismiss={() =>
+                setLocal(
+                  db,
+                  DUPLICATES_DISMISSED_KEY,
+                  [
+                    ...parseDismissed(dupDismissed),
+                    ...dupPairs.map(([a, b]) => pairKey(a.id, b.id)),
+                  ].join(','),
+                )
+              }
+            />
+          )}
+          <LostAccessCard />
+          {!touring && firstRowId && swipeTip.show ? (
+            <TipCard
+              mascot={mascot}
+              expression="wink"
+              title="Más rápido, deslizando"
+              body="Desliza una tarea a la derecha para marcarla y a la izquierda para aplazarla. El cronómetro está en «⋯»."
+              onDismiss={swipeTip.dismiss}
+            />
+          ) : !touring && needsProfile && profileTip.show ? (
+            <TipCard
+              mascot={mascot}
+              title="¿A qué hora estás en casa?"
+              body="Dime cuándo te levantas, te acuestas y estás fuera, y te aviso en mejores momentos."
+              action={{ label: 'Decírtelo', onPress: askProfile }}
+              onDismiss={profileTip.dismiss}
+            />
+          ) : (
+            !touring &&
+            hasWidget === false &&
+            widgetTip.show && (
+              <TipCard
+                mascot={mascot}
+                expression="happy"
+                title="Hoy, en la pantalla de inicio"
+                body="Con el widget ves lo que toca y lo marcas sin abrir la app."
+                action={{ label: 'Añadir el widget', onPress: () => void pinWidget() }}
+                onDismiss={widgetTip.dismiss}
+              />
+            )
+          )}
+
+          {roomList.length > 0 && (
+            <View ref={addAnchor} collapsable={false}>
+              <QuickAdd
+                rooms={roomList}
+                defaultRoomId={roomList[0].id}
+                today={today}
+                onAdd={quick.add}
+                onMore={quick.more}
+                duplicateOf={(title, roomId) => duplicateLookup(views)(title, [roomId])}
+              />
+            </View>
+          )}
+
+          {(vacation || meAway) && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/ausencias')}
+              style={styles.away}
+            >
+              <Ionicons name="airplane-outline" size={22} color={colors.ink} />
+              <Text style={[styles.muted, { flex: 1, color: colors.ink }]}>
+                {vacation
+                  ? `De vacaciones hasta el ${formatLongDate(vacation.endDate).toLowerCase()}: no hay avisos y las tareas no se acumulan.`
+                  : `Estás fuera hasta el ${formatLongDate(meAway!.endDate).toLowerCase()}: no te toca nada nuevo.`}
+              </Text>
+            </Pressable>
+          )}
+
+          {(shared || mineLeft > 1) && (
+            <ListControls
+              person={shared ? personName(person) : null}
+              sort={TODAY_SORTS.find((o) => o.value === sort)?.short ?? 'Estado'}
+              onPerson={() => setSheet('person')}
+              onSort={() => setSheet('sort')}
+            />
+          )}
+
+          {total > 0 && (
+            <Card style={{ gap: spacing.sm, paddingVertical: spacing.md }}>
+              <View style={styles.progressText}>
+                <Text style={styles.strong}>
+                  {lists.done.length} de {total} hechas
+                </Text>
+                <Text style={styles.muted}>{pendingMinutes} min pendientes</Text>
+              </View>
+              <ProgressBar value={total ? lists.done.length / total : 0} />
+            </Card>
+          )}
+
+          {groups.map((g) => (
+            <CollapsibleSection
+              key={g.key}
+              title={g.title}
+              count={g.items.length}
+              color={g.danger ? colors.danger : undefined}
+              collapsed={collapsed.has(g.key)}
+              onToggle={() => toggleSection(g.key)}
+            >
+              {g.items.map(row)}
+            </CollapsibleSection>
+          ))}
+          {mineView && celebrate && others.length === 0 && (
+            <DoneCelebration
+              count={lists.done.length}
+              minutes={todayMinutes}
+              streak={streak}
+              mascot={mascot}
+              onAchievements={() => router.push('/logros')}
+            />
+          )}
+          {mineView && mineLeft === 0 && others.length === 0 && !celebrate && (
+            <EmptyState
+              mascot={
+                mascot ? (vacation ? 'sleepy' : views.length === 0 ? 'thinking' : 'happy') : null
+              }
+              title={views.length === 0 ? 'Aún no hay tareas' : 'Todo al día'}
+              body={
+                views.length === 0
+                  ? 'Añade las tareas de la casa y Hogarín os dirá qué toca cada día.'
+                  : next
+                    ? `Lo próximo: «${next.title}» ${formatRelativeDay(next.due, today)}.`
+                    : 'No hay nada previsto.'
+              }
+              actions={[
+                { label: 'Añadir tarea', onPress: () => router.push('/tarea/nueva') },
+                ...(views.length === 0
+                  ? [{ label: 'Ver habitaciones', onPress: () => router.push('/habitaciones') }]
+                  : [{ label: 'Ver el calendario', onPress: () => router.push('/calendario') }]),
+              ]}
+            />
+          )}
+          {mineView && mineLeft === 0 && others.length > 0 && (
+            <EmptyState
+              mascot={mascot ? 'wink' : null}
+              title="Lo tuyo está hecho"
+              body={`Queda lo que le toca a ${otherNames}.`}
+              actions={[{ label: 'Ver todas', onPress: () => setPerson('all') }]}
+            />
+          )}
+          {!mineView && groups.length === 0 && (
+            <EmptyState
+              mascot={mascot ? 'happy' : null}
+              title="Nada pendiente"
+              body={
+                person === 'all'
+                  ? 'En casa no queda nada para hoy.'
+                  : `${personName(person)} no tiene nada pendiente hoy.`
+              }
+              actions={[{ label: 'Ver lo mío', onPress: () => setPerson('me') }]}
+            />
+          )}
+          {postponed.length > 0 && (
+            <CollapsibleSection
+              title="Aplazadas"
+              count={postponed.length}
+              collapsed={collapsed.has('postponed')}
+              onToggle={() => toggleSection('postponed')}
+            >
+              {postponed.map(row)}
+            </CollapsibleSection>
+          )}
+          {lists.done.length > 0 && (
+            <CollapsibleSection
+              title="Hechas hoy"
+              count={lists.done.length}
+              collapsed={collapsed.has('done')}
+              onToggle={() => toggleSection('done')}
+            >
+              {lists.done.map(row)}
+            </CollapsibleSection>
+          )}
+        </ScrollView>
+
+        <MascotFab
+          anchorRef={fabAnchor}
+          expression={fabExpression}
+          items={fabItems({
+            urgentRooms: urgentRooms.length,
+            urgentTasks: urgentRooms.reduce((n, r) => n + r.tasks.length, 0),
+            routinesToday: routinesToday.length,
+            timerRunning: activeTimer !== null,
+          })}
+          onPick={pickFab}
+        />
+      </View>
+
+      {undo && (
+        <Snackbar
+          message={undo.message}
+          action="Deshacer"
+          onAction={() => {
+            undo.run();
+            setUndo(null);
+          }}
+          secondary={
+            undo.change
+              ? {
+                  label: 'Cambiar',
+                  onPress: () => {
+                    const change = undo.change;
+                    setUndo(null);
+                    change?.();
+                  },
+                }
+              : undefined
+          }
+        />
+      )}
+
+      {quick.snackbar}
+      {cost.sheet}
+      {who.sheet}
+      <OptionSheet
+        visible={sheet === 'urgent'}
+        title="Hacer lo urgente en"
+        options={urgentRooms.map((r) => ({
+          value: r.room.id,
+          label: r.room.name,
+          hint: urgentSummary(r.tasks),
+        }))}
+        value=""
+        onPick={(id) => {
+          setSheet(null);
+          runUrgent(id);
+        }}
+        onClose={() => setSheet(null)}
+      />
+      <OptionSheet
+        visible={sheet === 'routine'}
+        title="Empezar la rutina"
+        options={routinesToday.map((r) => ({
+          value: r.id,
+          label: r.name,
+          hint: `${r.pending.length} ${r.pending.length === 1 ? 'tarea' : 'tareas'} · ~${r.pendingMinutes} min`,
+        }))}
+        value=""
+        onPick={(id) => {
+          setSheet(null);
+          runRoutine(id);
+        }}
+        onClose={() => setSheet(null)}
+      />
+      <OptionSheet
+        visible={sheet === 'timer'}
+        title="¿Qué vas a cronometrar?"
+        options={timerCandidates.map((t) => ({
+          value: t.id,
+          label: t.title,
+          hint: `${t.roomName} · ~${t.estMinutes} min`,
+        }))}
+        value=""
+        onPick={(id) => {
+          setSheet(null);
+          if (me) beginTimer(id, me.id);
+        }}
+        onClose={() => setSheet(null)}
+      />
+      <OptionSheet
+        visible={sheet === 'sort'}
+        title="Ordenar Hoy"
+        options={TODAY_SORTS}
+        value={sort}
+        onPick={(o) => {
+          setLocal(db, TODAY_SORT_KEY, o === 'status' ? null : o);
+          setSheet(null);
+        }}
+        onClose={() => setSheet(null)}
+      />
+      <OptionSheet
+        visible={sheet === 'person'}
+        title="Ver las tareas de"
+        options={[
+          { value: 'me', label: 'Para mí', hint: 'Lo tuyo, lo conjunto y lo de quien pueda' },
+          { value: 'all', label: 'Todas', hint: 'Lo de todo el hogar' },
+          ...people
+            .filter((p) => p.id !== me?.id)
+            .map((p) => ({ value: p.id, label: p.name, hint: `Lo que le toca a ${p.name}` })),
+        ]}
+        value={todayPersonValue(person) ?? 'me'}
+        onPick={(v) => {
+          setPerson(v === 'me' ? 'me' : v === 'all' ? 'all' : { memberId: v });
+          setSheet(null);
+        }}
+        onClose={() => setSheet(null)}
+      />
+      <CostSheet
+        title={fromLink?.title ?? null}
+        members={people.map((p) => ({ id: p.id, name: p.name }))}
+        payer={fromLink && me ? completedBy(db, fromLink.id, me.id) : ''}
+        saveLabel="Hecha"
+        onSave={(paid) => {
+          if (fromLink && me) complete(fromLink, completedBy(db, fromLink.id, me.id), paid);
+          closeLink();
+        }}
+        onClose={closeLink}
+      />
+
+      <SkipSheet
+        key={skipping?.id ?? 'none'}
+        title={skipping?.title ?? null}
+        onPick={skip}
+        onClose={() => setSkipping(null)}
+      />
+      <PostponeSheet
+        title={postponing?.title ?? null}
+        today={today}
+        onPick={postpone}
+        onClose={() => setPostponing(null)}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.xl, paddingBottom: 120, gap: spacing.lg },
+  header: { flexDirection: 'row', alignItems: 'center' },
+  bell: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  badge: {
+    position: 'absolute',
+    top: 4,
+    right: 2,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 4,
+    borderRadius: 10,
+    backgroundColor: colors.primary,
+    borderWidth: 2,
+    borderColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: { fontSize: 12, fontWeight: '700', color: colors.surface },
+  date: { fontSize: 13, color: colors.textSecondary },
+  title: { fontSize: 30, fontWeight: '700', color: colors.ink, marginTop: 2 },
+  progressText: { flexDirection: 'row', justifyContent: 'space-between' },
+  strong: { fontSize: 14, fontWeight: '700', color: colors.ink },
+  muted: { fontSize: 14, color: colors.textSecondary },
+  away: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: 14,
+    backgroundColor: colors.vacationSoft,
+    borderLeftWidth: 5,
+    borderLeftColor: colors.vacation,
+  },
+  fab: {
+    position: 'absolute',
+    right: spacing.xl,
+    bottom: spacing.xl,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 4,
+  },
+});

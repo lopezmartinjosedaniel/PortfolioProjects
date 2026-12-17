@@ -1,0 +1,133 @@
+import type { ISODate } from '@/domain/dates';
+
+import { splitByAssignee, type TaskView } from './views';
+
+/** Cómo se ordenan las pendientes de Hoy (ajuste de este móvil). */
+export type TodaySort = 'status' | 'room' | 'time' | 'effort';
+
+export const TODAY_SORT_KEY = 'hoy.sort';
+export const TODAY_COLLAPSED_KEY = 'hoy.collapsed';
+
+export const TODAY_SORTS: { value: TodaySort; label: string; short: string; hint: string }[] = [
+  { value: 'status', label: 'Estado', short: 'Estado', hint: 'Vencidas y para hoy' },
+  { value: 'room', label: 'Habitación', short: 'Habitación', hint: 'Agrupadas por habitación' },
+  {
+    value: 'time',
+    label: 'Más cortas primero',
+    short: 'Más cortas',
+    hint: 'Por los minutos que suelen llevar',
+  },
+  {
+    value: 'effort',
+    label: 'Más ligeras primero',
+    short: 'Más ligeras',
+    hint: 'Por lo que cansan (intensidad)',
+  },
+];
+
+/** De quién se ven las pendientes en Hoy (ajuste de este móvil): mías, todas o de alguien. */
+export const TODAY_PERSON_KEY = 'hoy.persona';
+export type TodayPerson = 'me' | 'all' | { memberId: string };
+
+/** Lee el ajuste; una persona que ya no está en el hogar vuelve a «Para mí». */
+export function parseTodayPerson(value: string | null, memberIds: string[]): TodayPerson {
+  if (value === 'all') return 'all';
+  if (value && memberIds.includes(value)) return { memberId: value };
+  return 'me';
+}
+
+export function todayPersonValue(person: TodayPerson): string | null {
+  return person === 'me' ? null : person === 'all' ? 'all' : person.memberId;
+}
+
+/**
+ * Filtra por persona: lo suyo (asignado a ella, conjunto o sin nadie, igual que «lo mío»).
+ * Sin `meId` (hogar de una persona) no se filtra.
+ */
+export function filterByPerson(
+  list: TaskView[],
+  person: TodayPerson,
+  meId: string | null,
+): TaskView[] {
+  if (meId === null || person === 'all') return list;
+  return splitByAssignee(list, person === 'me' ? meId : person.memberId).mine;
+}
+
+export function parseTodaySort(value: string | null): TodaySort {
+  return TODAY_SORTS.some((s) => s.value === value) ? (value as TodaySort) : 'status';
+}
+
+export type TodayGroup = { key: string; title: string; items: TaskView[]; danger?: boolean };
+
+/**
+ * Las pendientes de Hoy en grupos según el orden elegido. `overdue` y `today` llegan ya
+ * ordenadas por urgencia, que sirve de desempate en todos los órdenes.
+ * - Estado: Vencidas y Para hoy (lo de siempre).
+ * - Habitación: un grupo por habitación, en el orden de Habitaciones.
+ * - Más cortas / más ligeras: una sola lista por minutos (o intensidad); empata la otra.
+ */
+export function groupToday(
+  overdue: TaskView[],
+  today: TaskView[],
+  sort: TodaySort,
+  roomOrder: string[] = [],
+): TodayGroup[] {
+  if (sort === 'status') {
+    return [
+      { key: 'overdue', title: 'Vencidas', items: overdue, danger: true },
+      { key: 'today', title: 'Para hoy', items: today },
+    ].filter((g) => g.items.length > 0);
+  }
+  const all = [...overdue, ...today];
+  const rank = new Map(all.map((t, i) => [t.id, i]));
+  const byRank = (a: TaskView, b: TaskView) => rank.get(a.id)! - rank.get(b.id)!;
+  if (sort === 'room') {
+    const pos = (id: string) => {
+      const i = roomOrder.indexOf(id);
+      return i === -1 ? roomOrder.length : i;
+    };
+    const rooms = [...new Set(all.map((t) => t.roomId))].sort(
+      (a, b) => pos(a) - pos(b) || roomName(all, a).localeCompare(roomName(all, b), 'es'),
+    );
+    return rooms.map((id) => ({
+      key: `room:${id}`,
+      title: roomName(all, id),
+      items: all.filter((t) => t.roomId === id).sort(byRank),
+    }));
+  }
+  const items = [...all].sort((a, b) =>
+    sort === 'time'
+      ? a.estMinutes - b.estMinutes || a.intensity - b.intensity || byRank(a, b)
+      : a.intensity - b.intensity || a.estMinutes - b.estMinutes || byRank(a, b),
+  );
+  return all.length ? [{ key: 'pending', title: 'Pendientes', items }] : [];
+}
+
+function roomName(tasks: TaskView[], roomId: string) {
+  return tasks.find((t) => t.roomId === roomId)?.roomName ?? '';
+}
+
+/** Secciones plegadas, guardadas como «clave,clave». */
+export function parseCollapsed(value: string | null): Set<string> {
+  return new Set((value ?? '').split(',').filter(Boolean));
+}
+
+export function toggleCollapsed(value: string | null, key: string): string | null {
+  const set = parseCollapsed(value);
+  if (set.has(key)) set.delete(key);
+  else set.add(key);
+  return set.size ? [...set].join(',') : null;
+}
+
+/**
+ * Aplazadas (0.37.1): las que alguien aplazó a un día posterior y aún no se han hecho, de
+ * la que vuelve antes a la que vuelve después. Fuera de Hoy hasta ese día, pero a la vista.
+ */
+export function postponedTasks(views: TaskView[], today: ISODate): TaskView[] {
+  return views
+    .filter((v) => !v.doneTodayId && v.postponedUntil !== null && v.postponedUntil > today)
+    .sort(
+      (a, b) =>
+        a.postponedUntil!.localeCompare(b.postponedUntil!) || a.title.localeCompare(b.title, 'es'),
+    );
+}
