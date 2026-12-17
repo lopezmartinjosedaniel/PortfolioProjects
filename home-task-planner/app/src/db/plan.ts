@@ -13,7 +13,7 @@ import {
 
 import { loadAbsences } from './personalRepo';
 import { activeOverrides } from './planOverrides';
-import { doneOnQuery, lastDoneQuery, roomsQuery, tasksQuery } from './queries';
+import { doneOnQuery, lastDoneQuery, lastSkipQuery, roomsQuery, tasksQuery } from './queries';
 import { getHousehold } from './repo';
 import { planOverrides } from './schema';
 import {
@@ -37,6 +37,7 @@ export function weekPlanData(db: Db, today: ISODate): WeekPlanData {
     tasks: taskRows,
     rooms: roomsQuery(db).all(),
     lastDone: lastDoneQuery(db).all(),
+    skips: lastSkipQuery(db).all(),
     doneToday: doneOnQuery(db, today).all(),
     today,
     absences,

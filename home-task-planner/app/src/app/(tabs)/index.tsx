@@ -78,6 +78,9 @@ import { useCompleting } from '@/ui/useCompleting';
 import { CostSheet, type Cost } from '@/ui/CostSheet';
 import { rowBadge, type Assignee } from '@/ui/MemberBadge';
 import { PostponeSheet } from '@/ui/PostponeSheet';
+import { SkipSheet } from '@/ui/SkipSheet';
+import { nextDueOf, skipTask, undoSkip } from '@/db/skips';
+import type { SkipReason } from '@/domain/skips';
 import { Snackbar } from '@/ui/Snackbar';
 import { TaskRow } from '@/ui/TaskRow';
 import { TimerBanner } from '@/ui/TimerBanner';
@@ -191,6 +194,8 @@ export default function HoyScreen() {
     if (!t && postponeParam) router.setParams({ postpone: undefined });
     setPicked(t);
   };
+  // «Eliminar tarea» (0.44): se quita de hoy con un motivo y vuelve en su siguiente vez.
+  const [skipping, setSkipping] = useState<TaskView | null>(null);
   const [undo, setUndo] = useState<Undo | null>(null);
   const who = useWhoDid(people, me?.id ?? null);
   // Tareas repetidas en una habitación (0.37), p. ej. dos personas la añadieron a la vez.
@@ -305,6 +310,28 @@ export default function HoyScreen() {
     showUndo({
       message: `Aplazada hasta ${formatRelativeDay(until, today)}: la tienes en «Aplazadas»`,
       run: () => setPostponedUntil(db, task.id, previous, new Date()),
+    });
+  };
+
+  const skip = (reason: SkipReason, note: string | null) => {
+    if (!skipping || !me) return;
+    const task = skipping;
+    setSkipping(null);
+    const now = new Date();
+    const undoInfo = skipTask(db, {
+      taskId: task.id,
+      memberId: me.id,
+      today,
+      due: task.due,
+      reason,
+      note,
+      now,
+    });
+    hapticUndo();
+    const next = nextDueOf(db, task.id, today);
+    showUndo({
+      message: `«${task.title}» eliminada de hoy${next ? `: vuelve ${formatRelativeDay(next, today)}` : ''}`,
+      run: () => undoSkip(db, undoInfo, new Date()),
     });
   };
 
@@ -445,6 +472,7 @@ export default function HoyScreen() {
         task={t}
         onToggle={() => toggle(t)}
         onPostpone={() => setPostponing(t)}
+        onSkip={!t.oneOff && me ? () => setSkipping(t) : undefined}
         onTimer={me ? () => beginTimer(t.id, me.id) : undefined}
         onOpen={() => open(t)}
         assignee={assigneeOf(t)}
@@ -857,6 +885,12 @@ export default function HoyScreen() {
         onClose={closeLink}
       />
 
+      <SkipSheet
+        key={skipping?.id ?? 'none'}
+        title={skipping?.title ?? null}
+        onPick={skip}
+        onClose={() => setSkipping(null)}
+      />
       <PostponeSheet
         title={postponing?.title ?? null}
         today={today}

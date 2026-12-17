@@ -5,7 +5,7 @@ import { expiresAt, pickRequestTarget } from '@/domain/requests';
 import { newId } from '@/lib/id';
 
 import { loadAbsences } from './personalRepo';
-import { doneOnQuery, lastDoneQuery, roomsQuery, tasksQuery } from './queries';
+import { doneOnQuery, lastDoneQuery, lastSkipQuery, roomsQuery, tasksQuery } from './queries';
 import { taskRequests, tasks } from './schema';
 import { availableMembers, currentLoads, openToHousehold, setAssignee } from './sharing';
 import type { Db } from './types';
@@ -44,6 +44,7 @@ export function remainingMinutes(db: Db, today: ISODate): Map<string, number> {
     tasks: tasksQuery(db).all(),
     rooms: roomsQuery(db).all(),
     lastDone: lastDoneQuery(db).all(),
+    skips: lastSkipQuery(db).all(),
     doneToday: doneOnQuery(db, today).all(),
     today,
     absences: loadAbsences(db),

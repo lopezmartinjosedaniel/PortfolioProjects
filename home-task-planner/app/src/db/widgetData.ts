@@ -7,7 +7,7 @@ import { MASCOT_KEY, type Expression } from '@/domain/mascot';
 import { BRING_SHORTCUT_KEY, isShoppingTask } from '@/domain/shopping';
 
 import { getLocal, loadAbsences } from './personalRepo';
-import { doneOnQuery, lastDoneQuery, roomsQuery, tasksQuery } from './queries';
+import { doneOnQuery, lastDoneQuery, lastSkipQuery, roomsQuery, tasksQuery } from './queries';
 import { getMe } from './repo';
 import { members } from './schema';
 import type { Db } from './types';
@@ -65,6 +65,7 @@ export function widgetData(db: Db, today: ISODate): WidgetData {
     tasks: tasksQuery(db).all(),
     rooms: roomsQuery(db).all(),
     lastDone: lastDoneQuery(db).all(),
+    skips: lastSkipQuery(db).all(),
     doneToday: doneOnQuery(db, today).all(),
     today,
     absences,

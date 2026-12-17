@@ -6,7 +6,7 @@ import { planEnd } from '@/domain/weekPlan';
 
 import { loadAbsences } from './personalRepo';
 import { plannedOverride } from './planOverrides';
-import { doneOnQuery, lastDoneQuery, roomsQuery, tasksQuery } from './queries';
+import { doneOnQuery, lastDoneQuery, lastSkipQuery, roomsQuery, tasksQuery } from './queries';
 import { openRequestFor } from './requests';
 import { activeMembers, lastDoneBy, loadRecords, preferencesFor, setAssignee } from './sharing';
 import type { Db } from './types';
@@ -24,6 +24,7 @@ export function weekRebalance(db: Db, today: ISODate): Rebalance {
     tasks: taskRows,
     rooms: roomsQuery(db).all(),
     lastDone: lastDoneQuery(db).all(),
+    skips: lastSkipQuery(db).all(),
     doneToday: doneOnQuery(db, today).all(),
     today,
     absences,

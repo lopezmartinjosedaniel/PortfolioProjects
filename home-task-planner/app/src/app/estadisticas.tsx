@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
-import { useHistory, useMembers, useRequests, useTaskViews } from '@/db/hooks';
+import { useHistory, useMembers, useRequests, useSkips, useTaskViews } from '@/db/hooks';
 import { currentLoads } from '@/db/sharing';
 import { addDays, parseISODate } from '@/domain/dates';
 import {
@@ -20,6 +20,7 @@ import {
 import { requestStats } from '@/domain/requests';
 import { useToday } from '@/lib/useToday';
 import { Button, Card, Chip, FieldLabel, SectionTitle } from '@/ui/components';
+import { SkipStats } from '@/ui/SkipStats';
 import { StackedBar } from '@/ui/StackedBar';
 import { colors, radius, spacing } from '@/ui/theme';
 
@@ -49,6 +50,7 @@ export default function Estadisticas() {
 
   const from = addDays(today, -(days - 1));
   const period = useMemo(() => inRange(all, from, today), [all, from, today]);
+  const skipped = useSkips(from, today);
   const split = splitMinutes(period, memberIds);
   const joint = jointSummary(period);
   const total = period.reduce((s, r) => s + r.minutes, 0);
@@ -211,6 +213,13 @@ export default function Estadisticas() {
           <AverageLine key={r.key} row={r} shared={shared} />
         ))}
       </Card>
+
+      <SectionTitle>Tareas eliminadas de Hoy</SectionTitle>
+      <SkipStats
+        records={skipped}
+        onEdit={(id) => router.push({ pathname: '/tarea/editar', params: { id } })}
+        onReparto={shared ? () => router.push('/reparto') : undefined}
+      />
 
       <Text style={styles.help}>
         «A tiempo»: hecha antes o el mismo día que tocaba. Racha: días seguidos con algo hecho.

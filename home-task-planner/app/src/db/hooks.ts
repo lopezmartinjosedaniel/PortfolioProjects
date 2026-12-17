@@ -4,6 +4,7 @@ import { useMemo, useSyncExternalStore } from 'react';
 
 import type { ISODate } from '@/domain/dates';
 import { memberColor } from '@/domain/memberColors';
+import { asSkipRecords, skipsBetweenQuery } from './skips';
 import { MASCOT_KEY } from '@/domain/mascot';
 
 import { db } from './client';
@@ -11,6 +12,7 @@ import {
   doneOnQuery,
   historyQuery,
   lastDoneQuery,
+  lastSkipQuery,
   remindersQuery,
   roomsQuery,
   routinesQuery,
@@ -84,11 +86,18 @@ export function useRooms() {
   return (data ?? []) as unknown as ReturnType<ReturnType<typeof roomsQuery>['all']>;
 }
 
+/** Tareas quitadas de hoy entre dos días, con su motivo (Estadísticas, 0.44). */
+export function useSkips(from: ISODate, to: ISODate) {
+  const { data } = useLiveQuery(live(skipsBetweenQuery(db, from, to)), [from, to]);
+  return useMemo(() => asSkipRecords((data ?? []) as Parameters<typeof asSkipRecords>[0]), [data]);
+}
+
 /** Todas las tareas con su estado calculado para `today`, y las habitaciones. */
 export function useTaskViews(today: ISODate) {
   const rooms = useRooms();
   const { data: taskRows } = useLiveQuery(live(tasksQuery(db)));
   const { data: lastDone } = useLiveQuery(live(lastDoneQuery(db)));
+  const { data: skips } = useLiveQuery(live(lastSkipQuery(db)));
   const { data: doneToday } = useLiveQuery(live(doneOnQuery(db, today)), [today]);
   const absenceRows = useAbsences();
 
@@ -98,11 +107,12 @@ export function useTaskViews(today: ISODate) {
       rooms,
       lastDone: (lastDone ?? []) as unknown as ReturnType<ReturnType<typeof lastDoneQuery>['all']>,
       doneToday: (doneToday ?? []) as unknown as ReturnType<ReturnType<typeof doneOnQuery>['all']>,
+      skips: (skips ?? []) as unknown as ReturnType<ReturnType<typeof lastSkipQuery>['all']>,
       today,
       absences: absenceRows,
     });
     return { views, rooms, roomViews: buildRoomViews(rooms, views) };
-  }, [taskRows, rooms, lastDone, doneToday, today, absenceRows]);
+  }, [taskRows, rooms, lastDone, skips, doneToday, today, absenceRows]);
 }
 
 type Rows<Q extends (...args: never[]) => { all: () => unknown }> = ReturnType<

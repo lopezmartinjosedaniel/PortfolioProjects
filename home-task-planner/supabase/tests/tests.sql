@@ -239,6 +239,18 @@ select pg_temp.check((select r -> 'row' ->> 'title' = 'Espejo' and r -> 'row' ->
   from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
   where r ->> 'table' = 'task_steps'), 'los pasos de una tarea se sincronizan');
 
+-- Tareas quitadas de hoy (0.44): se sincronizan con su motivo; un motivo desconocido no entra.
+select public.sync_push('[{"table":"task_skips","row":{"id":"k1","household_id":"h1","task_id":"t1","member_id":"m-ana","day":"2026-12-08","due":"2026-12-07","reason":"not_needed","created_at":"2026-12-08T10:00:00.000Z","updated_at":"2026-12-08T10:00:00.000Z"}}]');
+select pg_temp.check((select r -> 'row' ->> 'reason' = 'not_needed'
+  from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
+  where r ->> 'table' = 'task_skips'), 'las tareas quitadas de hoy se sincronizan con su motivo');
+do $$ begin
+  perform public.sync_push('[{"table":"task_skips","row":{"id":"k2","household_id":"h1","task_id":"t1","member_id":"m-ana","day":"2026-12-08","due":"2026-12-07","reason":"pereza","created_at":"2026-12-08T10:00:00.000Z","updated_at":"2026-12-08T10:00:00.000Z"}}]');
+exception when others then null;
+end $$;
+select pg_temp.check(not exists (select 1 from public.task_skips where id = 'k2'),
+  'un motivo que no es de la lista no se guarda');
+
 -- Gastos de la compra: el importe y quién pagó se sincronizan; una versión anterior que no
 -- los envía (p. ej. al deshacer) no los borra.
 select public.sync_push('[{"table":"completions","row":{"id":"c-compra","household_id":"h1","task_id":"t1","done_on":"2026-12-08","completed_at":"2026-12-08T11:00:00.000Z","minutes":30,"timed":0,"is_joint":0,"cost_cents":4250,"paid_by":"m-ana","created_at":"2026-12-08T11:00:00.000Z","updated_at":"2026-12-08T11:00:00.000Z"}}]');

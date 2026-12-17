@@ -302,6 +302,24 @@ export const taskSteps = sqliteTable('task_steps', {
   ...syncColumns,
 });
 
+/**
+ * Tareas quitadas de hoy con su motivo (0.44): no se hacen esta vez y vuelven en su siguiente
+ * vez, contando desde `day`. `due` es cuándo tocaba. Se siguen en Estadísticas.
+ */
+export const taskSkips = sqliteTable('task_skips', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  taskId: text('task_id').notNull(),
+  memberId: text('member_id').notNull(),
+  day: text('day').notNull(),
+  due: text('due').notNull(),
+  reason: text('reason').notNull(),
+  note: text('note'),
+  ...syncColumns,
+});
+
 /** Ajustes solo de este móvil. */
 export const localSettings = sqliteTable('local_settings', {
   key: text('key').primaryKey(),
@@ -323,6 +341,7 @@ export const schema = {
   planOverrides,
   expenses,
   taskSteps,
+  taskSkips,
   households,
   members,
   rooms,

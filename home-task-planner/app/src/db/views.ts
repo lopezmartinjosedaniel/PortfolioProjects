@@ -69,6 +69,8 @@ type Input = {
   rooms: RoomRow[];
   lastDone: { taskId: string; lastDone: string | null }[];
   doneToday: { id: string; taskId: string; memberId?: string | null }[];
+  /** Último día que se quitó cada tarea de hoy (0.44): la siguiente vez cuenta desde ahí. */
+  skips?: { taskId: string; day: string | null }[];
   today: ISODate;
   /** Vacaciones y ausencias: las del hogar congelan la urgencia (fase 5). */
   absences?: Absence[];
@@ -79,12 +81,22 @@ export function buildTaskViews({
   rooms,
   lastDone,
   doneToday,
+  skips = [],
   today,
   absences = [],
 }: Input): TaskView[] {
   const vacations = absences.filter((a) => a.memberId === null);
   const roomNames = new Map(rooms.map((r) => [r.id, r.name]));
   const last = new Map(lastDone.map((l) => [l.taskId, l.lastDone]));
+  // Punto de partida de cada tarea: la última vez que se hizo o que se quitó de hoy (0.44). Una
+  // tarea quitada vuelve en su siguiente vez, como si se hubiera hecho ese día, pero sin contar
+  // como hecha (ni para «Última vez» ni para las encadenadas detrás de ella).
+  const anchor = new Map(last);
+  for (const k of skips) {
+    if (!k.day) continue;
+    const prev = anchor.get(k.taskId);
+    if (!prev || k.day > prev) anchor.set(k.taskId, k.day);
+  }
   const done = new Map(doneToday.map((d) => [d.taskId, d.id]));
   const doneBy = new Map<string, string[]>();
   for (const d of doneToday) {
@@ -107,7 +119,7 @@ export function buildTaskViews({
         afterDays: t.afterDays ?? 0,
         previousLastDone: last.get(previous.id) ?? null,
         previousDue: before ? before.due : plainDue(previous),
-        lastDone: last.get(t.id) ?? null,
+        lastDone: anchor.get(t.id) ?? null,
         today,
       });
       result = { due, waiting, previous };
@@ -121,7 +133,7 @@ export function buildTaskViews({
       return recurrenceDue(
         pattern,
         {
-          lastDone: last.get(t.id) ?? null,
+          lastDone: anchor.get(t.id) ?? null,
           pinnedDate: t.pinnedDate,
           postponedUntil: t.postponedUntil,
         },
@@ -134,7 +146,7 @@ export function buildTaskViews({
       : dueDate(
           {
             frequencyDays: t.frequencyDays,
-            lastDone: last.get(t.id) ?? null,
+            lastDone: anchor.get(t.id) ?? null,
             pinnedDate: t.pinnedDate,
             postponedUntil: t.postponedUntil,
           },
@@ -180,7 +192,7 @@ export function buildTaskViews({
                 ? due <= today
                   ? 1
                   : 0
-                : urgencyOn(lastDoneOn, t.frequencyDays, today, vacations),
+                : urgencyOn(anchor.get(t.id) ?? null, t.frequencyDays, today, vacations),
           postponedUntil: t.postponedUntil,
           doneTodayId: done.get(t.id) ?? null,
           mode: t.mode as TaskView['mode'],

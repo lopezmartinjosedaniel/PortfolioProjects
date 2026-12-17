@@ -10,6 +10,7 @@ import {
   routineTasks,
   taskReminders,
   tasks,
+  taskSkips,
 } from './schema';
 import type { Db } from './types';
 
@@ -30,6 +31,14 @@ export const lastDoneQuery = (db: Db) =>
     .from(completions)
     .where(isNull(completions.deletedAt))
     .groupBy(completions.taskId);
+
+/** Último día que se quitó cada tarea de hoy (0.44): cuenta como punto de partida. */
+export const lastSkipQuery = (db: Db) =>
+  db
+    .select({ taskId: taskSkips.taskId, day: max(taskSkips.day) })
+    .from(taskSkips)
+    .where(isNull(taskSkips.deletedAt))
+    .groupBy(taskSkips.taskId);
 
 export const doneOnQuery = (db: Db, day: ISODate) =>
   db

@@ -10,7 +10,7 @@ import {
   routineTaskIds,
   startTimer,
 } from './habitsRepo';
-import { doneOnQuery, lastDoneQuery, roomsQuery, tasksQuery } from './queries';
+import { doneOnQuery, lastDoneQuery, lastSkipQuery, roomsQuery, tasksQuery } from './queries';
 import { loadAbsences } from './personalRepo';
 import { completeTask } from './repo';
 import type { Db } from './types';
@@ -21,6 +21,7 @@ function viewsOn(db: Db, today: string) {
     tasks: tasksQuery(db).all(),
     rooms: roomsQuery(db).all(),
     lastDone: lastDoneQuery(db).all(),
+    skips: lastSkipQuery(db).all(),
     doneToday: doneOnQuery(db, today).all(),
     today,
     absences: loadAbsences(db),

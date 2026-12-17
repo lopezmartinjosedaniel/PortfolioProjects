@@ -23,6 +23,7 @@ export const SYNCED_TABLES: { name: string; pk: string[] }[] = [
   { name: 'plan_overrides', pk: ['id'] },
   { name: 'expenses', pk: ['id'] },
   { name: 'task_steps', pk: ['id'] },
+  { name: 'task_skips', pk: ['id'] },
 ];
 
 function outboxTriggers({ name, pk }: { name: string; pk: string[] }): string[] {
@@ -130,6 +131,12 @@ export const MIGRATIONS: string[][] = [
     `CREATE TABLE task_steps (id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL REFERENCES households(id), task_id TEXT NOT NULL, title TEXT NOT NULL, position INTEGER NOT NULL, checked_at TEXT, ${sync})`,
     `CREATE INDEX idx_task_steps_task ON task_steps(task_id)`,
     ...outboxTriggers({ name: 'task_steps', pk: ['id'] }),
+  ],
+  // 16 · Tareas quitadas de hoy con su motivo (0.44): vuelven en su siguiente vez.
+  [
+    `CREATE TABLE task_skips (id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL REFERENCES households(id), task_id TEXT NOT NULL, member_id TEXT NOT NULL, day TEXT NOT NULL, due TEXT NOT NULL, reason TEXT NOT NULL CHECK (reason IN ('no_time', 'not_needed', 'other')), note TEXT, ${sync})`,
+    `CREATE INDEX idx_task_skips_task ON task_skips(task_id, day)`,
+    ...outboxTriggers({ name: 'task_skips', pk: ['id'] }),
   ],
 ];
 

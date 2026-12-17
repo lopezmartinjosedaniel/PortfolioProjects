@@ -21,6 +21,8 @@ type Props = {
   onPostpone?: () => void;
   onTimer?: () => void;
   onOpen?: () => void;
+  /** «Eliminar tarea» (0.44): quitarla de hoy con un motivo. */
+  onSkip?: () => void;
   /** Quién la tiene (solo se muestra si el hogar es compartido). */
   assignee?: Assignee | null;
   /** Línea extra (p. ej. «Se la has pedido a Luis»). */
@@ -93,6 +95,7 @@ export function TaskRow({
   onPostpone,
   onTimer,
   onOpen,
+  onSkip,
   assignee,
   note,
   onShop,
@@ -146,16 +149,18 @@ export function TaskRow({
   });
 
   const overdue = !done && task.status === 'overdue';
-  const extra = !done && (onTimer || onPostpone);
+  const extra = !done && (onTimer || onPostpone || onSkip);
   const menuItems = [
     onTimer && { label: 'Cronometrar', icon: 'stopwatch-outline' as const, run: onTimer },
     onPostpone && { label: 'Aplazar', icon: 'calendar-outline' as const, run: onPostpone },
     onOpen && { label: 'Ver la tarea', icon: 'open-outline' as const, run: onOpen },
+    onSkip && { label: 'Eliminar tarea', icon: 'trash-outline' as const, run: onSkip },
   ].filter((x) => !!x);
   const a11yActions = [
     { name: 'toggle', label: done ? 'Deshacer' : 'Marcar como hecha' },
     ...(can.postpone ? [{ name: 'postpone', label: 'Aplazar' }] : []),
     ...(!done && onTimer ? [{ name: 'timer', label: 'Cronometrar' }] : []),
+    ...(!done && onSkip ? [{ name: 'skip', label: 'Eliminar tarea' }] : []),
   ];
 
   return (
@@ -224,6 +229,7 @@ export function TaskRow({
             if (name === 'toggle') onToggle();
             else if (name === 'postpone') onPostpone?.();
             else if (name === 'timer') onTimer?.();
+            else if (name === 'skip') onSkip?.();
           }}
           onPress={onOpen}
           style={styles.body}
