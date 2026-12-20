@@ -207,8 +207,9 @@ export const FAQ: Faq[] = [
   {
     id: 'widget',
     q: '¿Cómo pongo el widget?',
-    a: 'Mantén pulsado un hueco de la pantalla de inicio › Widgets › Hogarín. Enseña lo vencido y lo pendiente y deja marcarlo sin abrir la app.',
-    keys: ['widget', 'pantalla de inicio', 'escritorio'],
+    a: 'Hay tres: «Hoy» (lo vencido y lo pendiente, para marcarlo sin abrir la app), «Racha» (Hogarín con los días seguidos al día) y «Tiempo de hoy» (lo que te queda, en minutos). Ponlos desde Ajustes › Widgets o manteniendo pulsado un hueco de la pantalla de inicio › Widgets › Hogarín.',
+    keys: ['widget', 'widgets', 'pantalla de inicio', 'escritorio', 'racha', 'tiempo'],
+    action: { label: 'Abrir Ajustes', route: '/ajustes' },
   },
   {
     id: 'oscuro',

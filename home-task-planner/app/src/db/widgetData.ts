@@ -7,6 +7,7 @@ import { MASCOT_KEY, type Expression } from '@/domain/mascot';
 
 import { BRING_SHORTCUT_KEY, isShoppingTask } from '@/domain/shopping';
 
+import { achievementsData } from './achievementsData';
 import { getLocal, loadAbsences } from './personalRepo';
 import { doneOnQuery, lastDoneQuery, lastSkipQuery, roomsQuery, tasksQuery } from './queries';
 import { getMe } from './repo';
@@ -41,7 +42,27 @@ export type WidgetData =
       /** Hechas hoy: no salen como filas, solo se cuentan cuando no queda nada. */
       done: WidgetItem[];
       vacation: boolean;
+      /** Widgets «Racha» y «Tiempo de hoy» (0.50). */
+      /** Días seguidos con todo lo mío al día (hoy cuenta si ya no queda nada). */
+      streak: number;
+      /** Minutos de lo que me queda hoy (vencidas incluidas). */
+      pendingMinutes: number;
+      /** Minutos de lo que he hecho hoy. */
+      doneMinutes: number;
     };
+
+/** Frase de Hogarín en el widget «Racha» (0.50), según cómo va el día. */
+export function streakMessage(data: WidgetData): string {
+  if (data.kind === 'no-home') return 'Abre Hogarín para empezar';
+  if (data.vacation) return 'De vacaciones: la racha espera';
+  const overdue = data.pending.filter((p) => p.status === 'overdue').length;
+  if (data.pending.length === 0) {
+    return data.done.length > 0 ? '¡Todo hecho por hoy!' : 'Hoy no toca nada';
+  }
+  if (overdue >= 3) return `Hay ${overdue} vencidas: ¡vamos!`;
+  const left = data.pending.length === 1 ? 'Te queda 1 tarea' : `Te quedan ${data.pending.length}`;
+  return data.streak > 0 ? `${left} para seguir la racha` : left;
+}
 
 /**
  * Cómo está Hogarín en el widget (0.38): dormida de vacaciones, celebrando si ya no queda nada
@@ -90,8 +111,16 @@ export function widgetData(db: Db, today: ISODate): WidgetData {
     shopping: bring && isShoppingTask(v.title),
     purchase: isShoppingTask(v.title),
   });
-  const pending = (vacation ? [] : [...mine(lists.overdue), ...mine(lists.today)]).map(item);
+  const pendingViews = vacation ? [] : [...mine(lists.overdue), ...mine(lists.today)];
+  const pending = pendingViews.map(item);
   const done = lists.done.map(item);
+  // Lo hecho hoy por mí (o por todos, si vivo solo).
+  const doneMinutes = lists.done
+    .filter((v) => !shared || v.doneTodayBy.includes(me.id))
+    .reduce((s, v) => s + v.estMinutes, 0);
+  // La racha de «al día» hasta ayer; hoy suma cuando ya no queda nada hecho algo.
+  const runs = achievementsData(db, today).totals.runs.current;
+  const streak = runs + (pending.length === 0 && done.length > 0 && !vacation ? 1 : 0);
   return {
     kind: 'ready',
     mascot: showMascot ? widgetExpression(pending, done.length, vacation) : null,
@@ -99,5 +128,8 @@ export function widgetData(db: Db, today: ISODate): WidgetData {
     pending,
     done,
     vacation,
+    streak,
+    pendingMinutes: pendingViews.reduce((s, v) => s + v.estMinutes, 0),
+    doneMinutes,
   };
 }

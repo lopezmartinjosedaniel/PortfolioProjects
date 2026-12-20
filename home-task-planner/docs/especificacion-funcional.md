@@ -222,6 +222,12 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 **Barra de urgencia en cuatro tramos (0.49.0).** La barra de cada tarea se llena con días desde la última vez ÷ cada cuánto toca. Verde por debajo del 50 %, ámbar del 50 al 80 %, naranja del 80 al 100 % (toca pronto o hoy) y rojo si está vencida (pasado el 100 %, o una puntual o encadenada con la fecha pasada). La explican un paso del tutorial («¿Y la rayita de colores?», sobre la primera tarea), la pregunta «¿Qué significa la barra de color…?» de «Pregúntale a Hogarín» y una pista de la primera vez en Hoy con la leyenda (se salta si ya se hizo el tutorial; «Ver los consejos otra vez» la recupera).
 
+**Widgets «Racha» y «Tiempo de hoy» (0.50.0).**
+
+- «Racha» (2 × 2): llama y días seguidos con todo lo mío al día (hoy suma cuando ya no queda nada), una frase («Te quedan 2 para seguir la racha», «¡Todo hecho por hoy!», «Hay 3 vencidas: ¡vamos!», «De vacaciones: la racha espera») y Hogarín en un círculo, con la cara del día y su disfraz. Sin Hogarín (Ajustes), solo la racha y la frase.
+- «Tiempo de hoy» (3 × 2, fondo oscuro): «Te queda hoy» con los minutos de lo mío pendiente (vencidas incluidas) en grande y «N tareas · llevas X»; sin nada pendiente, «Hecho hoy» con lo hecho.
+- Tocarlos abre la app. Se redibujan con el de Hoy. Ajustes › «Widgets en la pantalla de inicio» los pone con un toque.
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

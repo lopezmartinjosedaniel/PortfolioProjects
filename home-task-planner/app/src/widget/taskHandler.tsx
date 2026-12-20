@@ -9,7 +9,8 @@ import { toISODate } from '@/domain/dates';
 import { log } from '@/lib/log';
 import { syncNow } from '@/sync/manager';
 
-import { ACTION_DONE, ACTION_UNDO, TodayWidget } from './TodayWidget';
+import { renderFor } from './render';
+import { ACTION_DONE, ACTION_UNDO } from './TodayWidget';
 
 const SYNC_WAIT_MS = 10_000;
 
@@ -56,7 +57,7 @@ export async function widgetTaskHandler(props: WidgetTaskHandlerProps) {
   if (props.widgetAction === 'WIDGET_CLICK') {
     log.info('widget', `${props.clickAction ?? 'toque'}${changed ? '' : ' (sin cambios)'}`);
   }
-  props.renderWidget(<TodayWidget data={widgetData(db, today)} />);
+  props.renderWidget(renderFor(props.widgetInfo.widgetName, widgetData(db, today)));
   if (!changed) return;
   // Se sube en cuanto se pueda; si no da tiempo, se sube al abrir la app.
   await Promise.race([

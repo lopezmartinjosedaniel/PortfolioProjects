@@ -21,7 +21,18 @@ const item = (over: Partial<WidgetItem>): WidgetItem => ({
 function tree(pending: WidgetItem[], done: WidgetItem[] = [], mascot: Expression | null = null) {
   return JSON.stringify(
     buildWidgetTree(
-      <TodayWidget data={{ kind: 'ready', mascot, pending, done, vacation: false }} />,
+      <TodayWidget
+        data={{
+          kind: 'ready',
+          mascot,
+          pending,
+          done,
+          vacation: false,
+          streak: 0,
+          pendingMinutes: 0,
+          doneMinutes: 0,
+        }}
+      />,
     ),
   );
 }

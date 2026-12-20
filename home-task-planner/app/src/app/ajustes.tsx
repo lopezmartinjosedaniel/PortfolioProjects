@@ -1,4 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
+import { requestPinWidget } from 'react-native-android-widget';
 import { useCallback, useState } from 'react';
 import { AppState, Linking, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
@@ -12,6 +13,9 @@ import { setLocal } from '@/db/personalRepo';
 import { CONFETTI_KEY } from '@/ui/celebrations';
 import { FESTIVE_KEY, festiveHelp } from '@/domain/festive';
 import { useToday } from '@/lib/useToday';
+import { STREAK_WIDGET, TIME_WIDGET } from '@/widget/StatWidgets';
+import { WIDGET_NAME } from '@/widget/TodayWidget';
+
 import { scheduledReminderCount, sendTestReminder } from '@/notifications/schedule';
 import {
   ensureNotificationPermission,
@@ -31,6 +35,12 @@ import { RecoveryCard } from '@/ui/RecoveryCard';
 import { Mascot } from '@/ui/Mascot';
 import { resetTips } from '@/ui/useTip';
 import { colors, spacing } from '@/ui/theme';
+
+const WIDGET_CHOICES = [
+  { name: WIDGET_NAME, label: 'Hoy' },
+  { name: STREAK_WIDGET, label: 'Racha' },
+  { name: TIME_WIDGET, label: 'Tiempo de hoy' },
+];
 
 type Status = { permission: PermissionState; exact: boolean; scheduled: number };
 
@@ -256,6 +266,25 @@ export default function AjustesScreen() {
               />
             </View>
           )}
+          <View style={{ gap: spacing.sm }}>
+            <FieldLabel>Widgets en la pantalla de inicio</FieldLabel>
+            <Text style={styles.help}>
+              «Hoy» con tus tareas; «Racha», Hogarín con los días seguidos al día; «Tiempo de hoy»,
+              lo que te queda en minutos. Toca uno para ponerlo.
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+              {WIDGET_CHOICES.map((w) => (
+                <Chip
+                  key={w.name}
+                  label={w.label}
+                  selected={false}
+                  onPress={() =>
+                    void requestPinWidget({ widgetName: w.name }).catch(() => undefined)
+                  }
+                />
+              ))}
+            </View>
+          </View>
           <View style={styles.row}>
             <View style={{ flex: 1, gap: 2 }}>
               <FieldLabel>Confeti al terminar</FieldLabel>

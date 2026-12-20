@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.50.0",
+    "cambios": [
+      "Dos widgets nuevos para la pantalla de inicio: «Racha», con Hogarín (y su disfraz si toca), tus días seguidos al día y una frase según cómo va el día; y «Tiempo de hoy», con lo que te queda en grande y lo que llevas hecho.",
+      "Ajustes › «Widgets en la pantalla de inicio» pone cualquiera de los tres con un toque."
+    ]
+  },
+  {
     "version": "0.49.0",
     "cambios": [
       "La barra de color de cada tarea tiene ahora cuatro tramos: verde (va sobrada, menos de la mitad), ámbar (ha pasado la mitad), naranja (toca pronto o hoy) y rojo (vencida).",

@@ -223,6 +223,8 @@ Cómo usarla:
 
 - [ ] **5.65** En Hoy, las vencidas tienen la barra roja; las que tocan hoy, naranja. En Habitaciones › lista, los puntos siguen los mismos colores. Ajustes › «Ver los consejos otra vez»: en Hoy sale «La rayita de colores» con la leyenda. «Pregúntale a Hogarín» › «barra» la encuentra. «Ver el tutorial»: después de «¿Ya has hecho…?» sale «¿Y la rayita de colores?» resaltando la fila.
 
+- [ ] **5.66** Ajustes › Widgets › «Racha» y «Tiempo de hoy»: se ofrecen para la pantalla de inicio (también en el selector de widgets del móvil, con su imagen). La racha y los minutos coinciden con la app; al marcar algo en la app (o en el widget de Hoy) cambian al salir. Con todo hecho: «¡Todo hecho por hoy!» y «Hecho hoy». Tocar cualquiera abre la app.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

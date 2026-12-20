@@ -8,13 +8,17 @@ import { widgetData } from '@/db/widgetData';
 import type { ISODate } from '@/domain/dates';
 import { useToday } from '@/lib/useToday';
 
-import { TodayWidget, WIDGET_NAME } from './TodayWidget';
+import { renderFor, WIDGET_NAMES } from './render';
 
+/** Redibuja los tres widgets (Hoy, Racha y Tiempo de hoy) con los mismos datos. */
 export function refreshWidget(today: ISODate) {
-  requestWidgetUpdate({
-    widgetName: WIDGET_NAME,
-    renderWidget: () => <TodayWidget data={widgetData(db, today)} />,
-  }).catch((e: unknown) => console.warn('[widget] no se pudo actualizar', e));
+  const data = widgetData(db, today);
+  for (const name of WIDGET_NAMES) {
+    requestWidgetUpdate({
+      widgetName: name,
+      renderWidget: () => renderFor(name, data),
+    }).catch((e: unknown) => console.warn('[widget] no se pudo actualizar', e));
+  }
 }
 
 /** Redibuja el widget cuando cambian las tareas en la app y al salir de ella. */
