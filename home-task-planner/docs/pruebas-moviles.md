@@ -225,6 +225,8 @@ Cómo usarla:
 
 - [ ] **5.66** Ajustes › Widgets › «Racha» y «Tiempo de hoy»: se ofrecen para la pantalla de inicio (también en el selector de widgets del móvil, con su imagen). La racha y los minutos coinciden con la app; al marcar algo en la app (o en el widget de Hoy) cambian al salir. Con todo hecho: «¡Todo hecho por hoy!» y «Hecho hoy». Tocar cualquiera abre la app.
 
+- [ ] **5.67** Aplaza una tarea a pasado mañana. En Hoy › Aplazadas › «⋯»: salen «Quitar aplazamiento» y «Cambiar el día». «Quitar aplazamiento» la devuelve a Hoy (o a su día) y «Deshacer» la vuelve a aplazar.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

@@ -322,6 +322,16 @@ export default function HoyScreen() {
     });
   };
 
+  // «Quitar aplazamiento» (0.51) desde el «⋯» de una aplazada: vuelve a su día, con deshacer.
+  const unpostpone = (task: TaskView) => {
+    const previous = task.postponedUntil;
+    setPostponedUntil(db, task.id, null, new Date());
+    showUndo({
+      message: `«${task.title}» ya no está aplazada`,
+      run: () => setPostponedUntil(db, task.id, previous, new Date()),
+    });
+  };
+
   const skip = (reason: SkipReason, note: string | null) => {
     if (!skipping || !me) return;
     const task = skipping;
@@ -485,6 +495,9 @@ export default function HoyScreen() {
         onToggle={() => toggle(t)}
         onPostpone={() => setPostponing(t)}
         onSkip={!t.oneOff && me ? () => setSkipping(t) : undefined}
+        onUnpostpone={
+          t.postponedUntil && t.postponedUntil > today ? () => unpostpone(t) : undefined
+        }
         onTimer={me ? () => beginTimer(t.id, me.id) : undefined}
         onOpen={() => open(t)}
         assignee={assigneeOf(t)}

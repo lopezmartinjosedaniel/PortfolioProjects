@@ -93,6 +93,26 @@ describe('TaskRow', () => {
     expect(onTimer).toHaveBeenCalledTimes(1);
   });
 
+  it('en una aplazada, «⋯» ofrece «Quitar aplazamiento» y «Cambiar el día» (0.51)', async () => {
+    const onUnpostpone = jest.fn();
+    const onPostpone = jest.fn();
+    await render(
+      <TaskRow
+        task={{ ...task, status: 'upcoming', overdueDays: 0, postponedUntil: '2026-12-09' }}
+        onToggle={jest.fn()}
+        onPostpone={onPostpone}
+        onUnpostpone={onUnpostpone}
+      />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Limpiar el baño' }));
+    expect(screen.queryByRole('button', { name: 'Aplazar' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Quitar aplazamiento' }));
+    expect(onUnpostpone).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Limpiar el baño' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Cambiar el día' }));
+    expect(onPostpone).toHaveBeenCalledTimes(1);
+  });
+
   it('con TalkBack, las acciones del gesto están en la fila', async () => {
     const onToggle = jest.fn();
     const onPostpone = jest.fn();

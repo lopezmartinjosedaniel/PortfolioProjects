@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.51.0",
+    "cambios": [
+      "Hoy › Aplazadas: el menú «⋯» de cada tarea aplazada tiene «Quitar aplazamiento» (vuelve a tocar cuando le correspondía; se puede deshacer) y «Cambiar el día»."
+    ]
+  },
+  {
     "version": "0.50.0",
     "cambios": [
       "Dos widgets nuevos para la pantalla de inicio: «Racha», con Hogarín (y su disfraz si toca), tus días seguidos al día y una frase según cómo va el día; y «Tiempo de hoy», con lo que te queda en grande y lo que llevas hecho.",

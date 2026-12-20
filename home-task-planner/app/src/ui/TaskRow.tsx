@@ -24,6 +24,8 @@ type Props = {
   onOpen?: () => void;
   /** «Eliminar tarea» (0.44): quitarla de hoy con un motivo. */
   onSkip?: () => void;
+  /** «Quitar aplazamiento» (0.51): en las aplazadas, vuelve a tocar cuando le correspondía. */
+  onUnpostpone?: () => void;
   /** Quién la tiene (solo se muestra si el hogar es compartido). */
   assignee?: Assignee | null;
   /** Línea extra (p. ej. «Se la has pedido a Luis»). */
@@ -112,6 +114,7 @@ export function TaskRow({
   onTimer,
   onOpen,
   onSkip,
+  onUnpostpone,
   assignee,
   note,
   onShop,
@@ -165,16 +168,28 @@ export function TaskRow({
   });
 
   const overdue = !done && task.status === 'overdue';
-  const extra = !done && (onTimer || onPostpone || onSkip);
+  const extra = !done && (onTimer || onPostpone || onSkip || onUnpostpone);
   const menuItems = [
     onTimer && { label: 'Cronometrar', icon: 'stopwatch-outline' as const, run: onTimer },
-    onPostpone && { label: 'Aplazar', icon: 'calendar-outline' as const, run: onPostpone },
+    onUnpostpone && {
+      label: 'Quitar aplazamiento',
+      icon: 'arrow-undo-outline' as const,
+      run: onUnpostpone,
+    },
+    onPostpone && {
+      label: onUnpostpone ? 'Cambiar el día' : 'Aplazar',
+      icon: 'calendar-outline' as const,
+      run: onPostpone,
+    },
     onOpen && { label: 'Ver la tarea', icon: 'open-outline' as const, run: onOpen },
     onSkip && { label: 'Eliminar tarea', icon: 'trash-outline' as const, run: onSkip },
   ].filter((x) => !!x);
   const a11yActions = [
     { name: 'toggle', label: done ? 'Deshacer' : 'Marcar como hecha' },
-    ...(can.postpone ? [{ name: 'postpone', label: 'Aplazar' }] : []),
+    ...(!done && onUnpostpone ? [{ name: 'unpostpone', label: 'Quitar aplazamiento' }] : []),
+    ...(can.postpone
+      ? [{ name: 'postpone', label: onUnpostpone ? 'Cambiar el día' : 'Aplazar' }]
+      : []),
     ...(!done && onTimer ? [{ name: 'timer', label: 'Cronometrar' }] : []),
     ...(!done && onSkip ? [{ name: 'skip', label: 'Eliminar tarea' }] : []),
   ];
@@ -246,6 +261,7 @@ export function TaskRow({
             else if (name === 'postpone') onPostpone?.();
             else if (name === 'timer') onTimer?.();
             else if (name === 'skip') onSkip?.();
+            else if (name === 'unpostpone') onUnpostpone?.();
           }}
           onPress={onOpen}
           style={styles.body}

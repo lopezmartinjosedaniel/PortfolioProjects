@@ -228,6 +228,8 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - «Tiempo de hoy» (3 × 2, fondo oscuro): «Te queda hoy» con los minutos de lo mío pendiente (vencidas incluidas) en grande y «N tareas · llevas X»; sin nada pendiente, «Hecho hoy» con lo hecho.
 - Tocarlos abre la app. Se redibujan con el de Hoy. Ajustes › «Widgets en la pantalla de inicio» los pone con un toque.
 
+**Quitar aplazamiento desde Hoy (0.51.0).** En la sección «Aplazadas» de Hoy, el menú «⋯» (y las acciones de TalkBack) de cada tarea ofrece «Quitar aplazamiento», que la devuelve a cuando le tocaba (si ya ha pasado, a Vencidas o Para hoy), con «Deshacer» en el aviso, y «Cambiar el día» (la hoja de aplazar).
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.
