@@ -7,6 +7,7 @@ import { useMascotOn, useMe, useRooms, useStepProgress, useTaskViews } from '@/d
 import { hapticUndo } from '@/lib/haptics';
 import { useCompleting } from '@/ui/useCompleting';
 import { completeTask, deleteRoom, renameRoom, undoCompletion } from '@/db/repo';
+import { inRoom } from '@/db/views';
 import { formatRelativeDay } from '@/domain/dates';
 import { urgentSummary, urgentTasks } from '@/domain/urgentRun';
 import { useToday } from '@/lib/useToday';
@@ -36,7 +37,7 @@ export default function HabitacionDetalle() {
   if (!room) return null;
 
   const own = views
-    .filter((v) => v.roomId === room.id)
+    .filter((v) => inRoom(v, room.id))
     .sort(
       (a, b) => Number(!!a.doneTodayId) - Number(!!b.doneTodayId) || a.due.localeCompare(b.due),
     );

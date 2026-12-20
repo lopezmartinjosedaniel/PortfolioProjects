@@ -43,7 +43,7 @@ export function weekRebalance(db: Db, today: ISODate): Rebalance {
       estMinutes: v.estMinutes,
       intensity: v.intensity,
       memberId: v.assignedMemberId,
-      roomId: v.roomId,
+      roomId: v.wholeHouse ? undefined : v.roomId,
       afterTaskId: v.afterTaskId,
     };
     if (v.mode === 'joint') {

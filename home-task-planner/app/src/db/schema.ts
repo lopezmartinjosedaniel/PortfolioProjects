@@ -75,6 +75,8 @@ export const tasks = sqliteTable('tasks', {
   recurrence: text('recurrence'),
   /** Momento del día (0.46): morning, afternoon o night; null = cuando sea. */
   dayPart: text('day_part'),
+  /** Toda la casa (0.48): cuenta en cada habitación; los minutos son por habitación. */
+  wholeHouse: integer('whole_house', { mode: 'boolean' }).default(false),
   /** A quién le toca la próxima vez (tareas rotativas o fijas). */
   assignedMemberId: text('assigned_member_id'),
   ...syncColumns,

@@ -36,6 +36,8 @@ const base: TaskView = {
   recurrence: null,
   oneOff: false,
   dayPart: null,
+  wholeHouse: false,
+  perRoomMinutes: 30,
 };
 
 describe('Habitaciones en lista (0.45)', () => {

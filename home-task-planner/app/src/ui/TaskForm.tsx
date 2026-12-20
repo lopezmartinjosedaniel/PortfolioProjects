@@ -37,6 +37,8 @@ export type TaskFormValues = {
   steps: StepDraft[];
   /** Momento del día (0.46); null = cuando sea. */
   dayPart: DayPart | null;
+  /** Toda la casa (0.48): una sola tarea que cuenta en cada habitación. */
+  wholeHouse?: boolean;
 };
 
 /** Una tarea que puede ir antes (sin ciclos: no incluye esta ni las que van detrás de ella). */
@@ -101,6 +103,7 @@ export function TaskForm({
   const [date, setDate] = useState<ISODate | null>(initial.date);
   const [steps, setSteps] = useState<StepDraft[]>(initial.steps);
   const [dayPart, setDayPart] = useState<DayPart | null>(initial.dayPart);
+  const [wholeHouse, setWholeHouse] = useState(initial.wholeHouse === true);
   const [stepText, setStepText] = useState('');
   const [chained, setChained] = useState(initial.afterTaskId !== null);
   const initialPattern = parseRecurrence(initial.recurrence);
@@ -144,7 +147,7 @@ export function TaskForm({
   const days = custom ? parseInt(customText, 10) : frequencyDays;
   const valid =
     title.trim().length > 0 &&
-    roomId !== '' &&
+    (roomId !== '' || (wholeHouse && rooms.length > 0)) &&
     (oneOff ||
       (chained
         ? previous !== null && Number.isInteger(wait) && wait >= 0 && wait <= 60
@@ -172,15 +175,23 @@ export function TaskForm({
         <View style={styles.block}>
           <FieldLabel>{multiRoom ? 'Habitaciones' : 'Habitación'}</FieldLabel>
           <View style={styles.chips}>
-            {rooms.map((r) => (
+            {rooms.length > 1 && (
               <Chip
-                key={r.id}
-                label={r.name}
-                selected={roomIds.includes(r.id)}
-                onPress={() => pickRoom(r.id)}
+                label="Toda la casa"
+                selected={wholeHouse}
+                onPress={() => setWholeHouse((w) => !w)}
               />
-            ))}
-            {multiRoom && rooms.length > 1 && (
+            )}
+            {!wholeHouse &&
+              rooms.map((r) => (
+                <Chip
+                  key={r.id}
+                  label={r.name}
+                  selected={roomIds.includes(r.id)}
+                  onPress={() => pickRoom(r.id)}
+                />
+              ))}
+            {multiRoom && !wholeHouse && rooms.length > 1 && (
               <Chip
                 label={allRooms ? 'Ninguna' : 'Todas'}
                 selected={false}
@@ -188,12 +199,18 @@ export function TaskForm({
               />
             )}
           </View>
-          {multiRoom && (
+          {wholeHouse ? (
             <Text style={styles.hint}>
-              {roomIds.length > 1
-                ? `Se creará en ${roomIds.length} habitaciones: una tarea en cada una, con su propio seguimiento.`
-                : 'Puedes elegir varias: se crea una tarea en cada una.'}
+              {`Una sola tarea que cuenta en las ${rooms.length} habitaciones. Lleva lo de una habitación por ${rooms.length}: ~${typicalMinutes(title, intensity)} min × ${rooms.length} = ~${typicalMinutes(title, intensity) * rooms.length} min.`}
             </Text>
+          ) : (
+            multiRoom && (
+              <Text style={styles.hint}>
+                {roomIds.length > 1
+                  ? `Se creará en ${roomIds.length} habitaciones: una tarea en cada una, con su propio seguimiento.`
+                  : 'Puedes elegir varias: se crea una tarea en cada una.'}
+              </Text>
+            )
           )}
         </View>
 
@@ -388,8 +405,8 @@ export function TaskForm({
           onPress={() =>
             onSubmit({
               title,
-              roomId,
-              roomIds,
+              roomId: roomId || rooms[0].id,
+              roomIds: wholeHouse && roomIds.length === 0 ? [rooms[0].id] : roomIds,
               frequencyDays: oneOff || chained || byDays ? 1 : days,
               intensity,
               oneOff,
@@ -398,6 +415,7 @@ export function TaskForm({
               afterDays: !oneOff && chained ? wait : 0,
               recurrence: byDays && patternValid ? formatRecurrence(pattern) : null,
               dayPart,
+              wholeHouse,
               // Lo escrito en «Nuevo paso» cuenta aunque no se haya pulsado «+».
               steps:
                 stepText.trim() && steps.length < MAX_STEPS

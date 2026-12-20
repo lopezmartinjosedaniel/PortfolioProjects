@@ -219,6 +219,8 @@ Cómo usarla:
 
 - [ ] **5.63** Estos días (Navidad), Hogarín lleva gorro rojo en Hoy (botón y listas vacías), en Ajustes y en el widget. Ajustes › «Disfraces en fiestas» lo apaga en la app y, al volver a la pantalla de inicio, en el widget. Con Hogarín desactivado, el interruptor de disfraces no sale.
 
+- [ ] **5.64** Nueva tarea «Aspirar» › Habitación › «Toda la casa»: el texto dice la duración (por habitación × habitaciones). Guarda: hay una sola tarea, en Hoy se lee «Toda la casa · … · ~N min (M × K habitaciones)» y aparece en la ficha de cada habitación y en Habitaciones › lista. Márcala: el progreso de todas las habitaciones sube. Edítala y quita «Toda la casa»: vuelve a una sola habitación.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

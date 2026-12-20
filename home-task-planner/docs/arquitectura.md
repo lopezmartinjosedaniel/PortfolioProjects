@@ -264,6 +264,12 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `domain/swipe.ts`: umbral (un tercio de la fila, 80–140 dp), si un arrastre es horizontal y qué acción toca al soltar. `TaskRow` usa `PanResponder` (sin dependencias nativas nuevas): la fila se mueve con `translateX` sobre un fondo con las dos acciones; el gesto se crea una vez y lee las props más recientes de un objeto que se actualiza en un efecto. `accessibilityActions` en el cuerpo de la fila para TalkBack. El menú «⋯» es un `Modal` que solo se monta al abrirlo.
 - `app/tarea/[id].tsx` es la ficha (sin formulario); `app/tarea/editar.tsx` el formulario con «Eliminar».
 
+### Tareas de toda la casa (HU4.17, 0.48.0)
+
+- Columna `tasks.whole_house` (migración 18; servidor `20261227000000_toda_la_casa.sql`). `room_id` apunta a una habitación cualquiera (la primera al crearla; otra si se borra esa).
+- `est_minutes` guarda lo de una habitación. La vista (`TaskView.estMinutes`) y `taskMinutes()` (al completar o apuntar) multiplican por las habitaciones; `refreshEstimate` divide lo cronometrado entre ellas. `TaskView.perRoomMinutes` es lo de una.
+- `inRoom(view, roomId)` (views.ts) decide si cuenta en una habitación: `buildRoomViews`, la ficha de habitación y la lista de Habitaciones. En el reparto no hace afinidad de habitación.
+
 ### Hogarín en fiestas (HU14.12, 0.47.0)
 
 - `domain/festive.ts`: `festiveCostume(fecha)` (Carnaval con `easterSunday`) y el ajuste local `ui.mascotFestive`. `mascotSvg(…, costume)` añade una capa bajo la cara (antifaz, corazones) o sobre el tejado (gorros, corona).

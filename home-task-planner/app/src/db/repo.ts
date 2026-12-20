@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, max } from 'drizzle-orm';
+import { and, count, desc, eq, isNull, max, ne } from 'drizzle-orm';
 
 import { canChain, validAfterDays } from '@/domain/chains';
 import { MAX_COST_CENTS } from '@/domain/expenses';
@@ -145,6 +145,20 @@ export function renameRoom(db: Db, roomId: string, name: string, now: Date) {
 export function deleteRoom(db: Db, roomId: string, now: Date) {
   const iso = now.toISOString();
   db.transaction((tx) => {
+    // Las de toda la casa (0.48) no son de esta habitación: pasan a apuntar a otra. Si era la
+    // última, se borran con el resto.
+    const other = (tx as unknown as Db)
+      .select({ id: rooms.id })
+      .from(rooms)
+      .where(and(isNull(rooms.deletedAt), ne(rooms.id, roomId)))
+      .orderBy(rooms.sortOrder)
+      .get();
+    if (other) {
+      tx.update(tasks)
+        .set({ roomId: other.id, updatedAt: iso })
+        .where(and(eq(tasks.roomId, roomId), eq(tasks.wholeHouse, true), isNull(tasks.deletedAt)))
+        .run();
+    }
     tx.update(tasks)
       .set({ deletedAt: iso, updatedAt: iso })
       .where(and(eq(tasks.roomId, roomId), isNull(tasks.deletedAt)))
@@ -173,7 +187,25 @@ export type TaskInput = {
   steps?: string[];
   /** Momento del día (0.46); null = cuando sea. */
   dayPart?: DayPart | null;
+  /** Toda la casa (0.48): una sola tarea que cuenta en cada habitación. */
+  wholeHouse?: boolean;
 };
+
+/** Habitaciones de la casa (para las tareas de toda la casa). */
+export function roomCount(db: Db): number {
+  return db.select({ n: count() }).from(rooms).where(isNull(rooms.deletedAt)).get()?.n ?? 0;
+}
+
+/**
+ * Minutos que lleva una vez la tarea: los suyos o, si es de toda la casa (0.48), los de una
+ * habitación por el número de habitaciones.
+ */
+export function taskMinutes(
+  db: Db,
+  task: { estMinutes: number; wholeHouse: boolean | null },
+): number {
+  return task.wholeHouse === true ? task.estMinutes * Math.max(1, roomCount(db)) : task.estMinutes;
+}
 
 function checkDayPart(part: DayPart | null): DayPart | null {
   if (part !== null && !isDayPart(part)) throw new RangeError('Momento del día no válido');
@@ -230,6 +262,7 @@ function insertTask(db: Db, input: TaskInput): string {
       afterTaskId: after?.taskId ?? null,
       afterDays: after?.days ?? null,
       dayPart: checkDayPart(input.dayPart ?? null),
+      wholeHouse: input.wholeHouse === true,
       ...stamp(input.now),
     })
     .run();
@@ -268,6 +301,8 @@ export function createTaskInRooms(
 ): string[] {
   const unique = [...new Set(roomIds)];
   if (unique.length === 0) throw new Error('Elige al menos una habitación');
+  // Toda la casa (0.48): una sola tarea, apuntada a la primera habitación.
+  if (input.wholeHouse) return [createTask(db, { ...input, roomId: unique[0] })];
   const ids: string[] = [];
   db.transaction((tx) => {
     for (const roomId of unique) ids.push(createTask(tx as unknown as Db, { ...input, roomId }));
@@ -287,6 +322,7 @@ export type TaskPatch = Partial<
     | 'after'
     | 'recurrence'
     | 'dayPart'
+    | 'wholeHouse'
   >
 >;
 
@@ -303,6 +339,7 @@ export function updateTask(db: Db, taskId: string, patch: TaskPatch, now: Date) 
   }
   if (patch.intensity !== undefined) values.intensity = patch.intensity;
   if (patch.dayPart !== undefined) values.dayPart = checkDayPart(patch.dayPart);
+  if (patch.wholeHouse !== undefined) values.wholeHouse = patch.wholeHouse;
   if (patch.oneOff !== undefined) {
     values.oneOff = patch.oneOff;
     if (patch.oneOff) {
@@ -369,7 +406,9 @@ export function updateTask(db: Db, taskId: string, patch: TaskPatch, now: Date) 
 export function refreshEstimate(db: Db, taskId: string) {
   const task = db.select().from(tasks).where(eq(tasks.id, taskId)).get();
   if (!task) return;
-  const measured = measuredMinutes(db, taskId);
+  // Toda la casa (0.48): lo cronometrado es la casa entera; se aprende por habitación.
+  const rooms = task.wholeHouse === true ? Math.max(1, roomCount(db)) : 1;
+  const measured = measuredMinutes(db, taskId).map((m) => Math.round(m / rooms));
   const est = estimateMinutes(measured, typicalMinutes(task.title, task.intensity as Intensity));
   if (est !== task.estMinutes) {
     db.update(tasks).set({ estMinutes: est }).where(eq(tasks.id, taskId)).run();
@@ -466,7 +505,7 @@ export function completeTask(db: Db, input: CompleteInput): string {
         taskId: task.id,
         doneOn: input.today,
         completedAt: iso,
-        minutes: input.minutes ?? task.estMinutes,
+        minutes: input.minutes ?? taskMinutes(db, task),
         timed: input.minutes !== undefined,
         isJoint: joint,
         prevPostponedUntil: task.postponedUntil,

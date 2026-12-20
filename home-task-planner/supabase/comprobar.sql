@@ -59,6 +59,8 @@ with checks(comprobacion, ok) as (
   select '0.44 · tareas eliminadas de hoy (task_skips)', to_regclass('public.task_skips') is not null  union all
   select '0.46 · momento del día (tasks.day_part)', exists (select 1 from information_schema.columns
     where table_schema = 'public' and table_name = 'tasks' and column_name = 'day_part')  union all
+  select '0.48 · tareas de toda la casa (tasks.whole_house)', exists (select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'tasks' and column_name = 'whole_house')  union all
   select 'schema_status(): no falta ninguna migración',
     to_regprocedure('public.schema_status()') is not null
     and public.schema_status() -> 'missing' = '[]'::jsonb

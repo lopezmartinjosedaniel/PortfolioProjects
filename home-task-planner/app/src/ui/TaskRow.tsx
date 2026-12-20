@@ -78,7 +78,12 @@ export function taskMeta(task: TaskView): string {
       ? ` · a las ${formatTime(task.pinnedMinutes)}`
       : '';
   const part = task.dayPart && !pinned ? ` · ${DAY_PART_PHRASE[task.dayPart]}` : '';
-  return `${task.roomName} · ${taskHow(task)} · ~${task.estMinutes} min${pinned}${part}`;
+  // Toda la casa (0.48): el total y de dónde sale.
+  const rooms =
+    task.wholeHouse && task.perRoomMinutes > 0
+      ? ` (${task.perRoomMinutes} × ${Math.round(task.estMinutes / task.perRoomMinutes)} habitaciones)`
+      : '';
+  return `${task.roomName} · ${taskHow(task)} · ~${task.estMinutes} min${rooms}${pinned}${part}`;
 }
 
 /** Cada cuánto toca: «cada 7 días», «lunes y jueves», «una vez», «1 día después de «X»». */

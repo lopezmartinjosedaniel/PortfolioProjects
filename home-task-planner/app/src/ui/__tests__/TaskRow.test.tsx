@@ -34,6 +34,8 @@ const task: TaskView = {
   recurrence: null,
   oneOff: false,
   dayPart: null,
+  wholeHouse: false,
+  perRoomMinutes: 45,
 };
 
 describe('TaskRow', () => {

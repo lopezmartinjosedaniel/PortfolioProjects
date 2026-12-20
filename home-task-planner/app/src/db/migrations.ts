@@ -142,6 +142,9 @@ export const MIGRATIONS: string[][] = [
   [
     `ALTER TABLE tasks ADD COLUMN day_part TEXT CHECK (day_part IN ('morning', 'afternoon', 'night'))`,
   ],
+  // 18 · Tareas de toda la casa (0.48): una sola tarea que cuenta en cada habitación; room_id
+  // guarda una habitación cualquiera (la ven así las versiones anteriores).
+  [`ALTER TABLE tasks ADD COLUMN whole_house INTEGER DEFAULT 0`],
 ];
 
 export type SqlRunner = {

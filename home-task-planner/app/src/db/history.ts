@@ -3,7 +3,7 @@ import { and, desc, eq, isNull } from 'drizzle-orm';
 import { parseISODate, type ISODate } from '@/domain/dates';
 import { newId } from '@/lib/id';
 
-import { refreshEstimate, undoCompletion } from './repo';
+import { refreshEstimate, taskMinutes, undoCompletion } from './repo';
 import { closeRequestsForTask } from './requests';
 import { completionMembers, completions, tasks } from './schema';
 import { reassignTask } from './sharing';
@@ -100,7 +100,7 @@ export function logCompletion(db: Db, input: LogInput): string {
         taskId,
         doneOn: day,
         completedAt: completedAtFor(day, today, now),
-        minutes: input.minutes ?? task.estMinutes,
+        minutes: input.minutes ?? taskMinutes(db, task),
         timed: input.minutes !== undefined,
         isJoint: task.mode === 'joint' || memberIds.length > 1,
         prevPostponedUntil: task.postponedUntil,

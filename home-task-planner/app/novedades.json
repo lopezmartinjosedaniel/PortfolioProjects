@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.48.0",
+    "cambios": [
+      "Tareas de toda la casa: en el formulario, «Toda la casa» crea una sola tarea (p. ej. «Quitar el polvo» o «Aspirar») que cuenta en cada habitación. Se edita, se marca y se reparte una vez.",
+      "Su duración es la de una habitación por el número de habitaciones («~60 min (10 × 6 habitaciones)»); con el cronómetro aprende lo que lleva por habitación.",
+      "Sale en cada habitación (su progreso de hoy y la lista) y, en Hoy › Ordenar › Habitación, en su propio grupo «Toda la casa»."
+    ]
+  },
+  {
     "version": "0.47.0",
     "cambios": [
       "Hogarín se disfraza en fiestas: gorro de Navidad (del 15 de diciembre al 5 de enero), gorro de fiesta en Nochevieja y Año Nuevo, corona el día de Reyes, antifaz en Carnaval, corazones en San Valentín y sombrero de bruja en Halloween.",

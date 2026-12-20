@@ -65,6 +65,12 @@ export type TaskView = {
   recurrence: string | null;
   /** Momento del día elegido (0.46); null = cuando sea. */
   dayPart: DayPart | null;
+  /**
+   * Toda la casa (0.48): una tarea que cuenta en cada habitación. `estMinutes` es el total
+   * (minutos por habitación × habitaciones) y `perRoomMinutes`, lo de una habitación.
+   */
+  wholeHouse: boolean;
+  perRoomMinutes: number;
 };
 
 type Input = {
@@ -178,11 +184,13 @@ export function buildTaskViews({
           id: t.id,
           title: t.title,
           roomId: t.roomId,
-          roomName: roomNames.get(t.roomId) ?? '',
+          roomName: t.wholeHouse === true ? WHOLE_HOUSE : (roomNames.get(t.roomId) ?? ''),
           frequencyDays: t.frequencyDays,
           oneOff,
           intensity: t.intensity as 1 | 2 | 3,
-          estMinutes: t.estMinutes,
+          estMinutes: t.wholeHouse === true ? t.estMinutes * roomNames.size : t.estMinutes,
+          wholeHouse: t.wholeHouse === true,
+          perRoomMinutes: t.estMinutes,
           lastDone: lastDoneOn,
           due,
           status: waiting ? 'upcoming' : dueStatus(due, today),
@@ -230,6 +238,14 @@ export function todayLists(views: TaskView[]): TodayLists {
   };
 }
 
+/** Nombre que se muestra en lugar de la habitación en las tareas de toda la casa (0.48). */
+export const WHOLE_HOUSE = 'Toda la casa';
+
+/** Si la tarea cuenta en esa habitación: la suya o, si es de toda la casa, cualquiera. */
+export function inRoom(v: Pick<TaskView, 'roomId' | 'wholeHouse'>, roomId: string): boolean {
+  return v.wholeHouse || v.roomId === roomId;
+}
+
 export type RoomView = {
   id: string;
   name: string;
@@ -251,7 +267,7 @@ export type RoomView = {
 
 export function buildRoomViews(rooms: RoomRow[], views: TaskView[]): RoomView[] {
   return rooms.map((r) => {
-    const own = views.filter((v) => v.roomId === r.id);
+    const own = views.filter((v) => inRoom(v, r.id));
     const open = own.filter((v) => !v.doneTodayId);
     const next =
       [...open].sort((a, b) => a.due.localeCompare(b.due) || b.urgency - a.urgency)[0] ?? null;

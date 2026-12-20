@@ -109,17 +109,24 @@ export function groupToday(
       .filter((g) => g.items.length > 0);
   }
   if (sort === 'room') {
+    // Las de toda la casa (0.48) van en su propio grupo, al final.
+    const HOUSE = '*house';
+    const keyOf = (t: TaskView) => (t.wholeHouse ? HOUSE : t.roomId);
     const pos = (id: string) => {
+      if (id === HOUSE) return roomOrder.length + 1;
       const i = roomOrder.indexOf(id);
       return i === -1 ? roomOrder.length : i;
     };
-    const rooms = [...new Set(all.map((t) => t.roomId))].sort(
-      (a, b) => pos(a) - pos(b) || roomName(all, a).localeCompare(roomName(all, b), 'es'),
+    const keys = [...new Set(all.map(keyOf))].sort(
+      (a, b) => pos(a) - pos(b) || titleOf(a).localeCompare(titleOf(b), 'es'),
     );
-    return rooms.map((id) => ({
-      key: `room:${id}`,
-      title: roomName(all, id),
-      items: all.filter((t) => t.roomId === id).sort(byRank),
+    function titleOf(key: string) {
+      return all.find((t) => keyOf(t) === key)?.roomName ?? '';
+    }
+    return keys.map((key) => ({
+      key: key === HOUSE ? 'house' : `room:${key}`,
+      title: titleOf(key),
+      items: all.filter((t) => keyOf(t) === key).sort(byRank),
     }));
   }
   const items = [...all].sort((a, b) =>
@@ -128,10 +135,6 @@ export function groupToday(
       : a.intensity - b.intensity || a.estMinutes - b.estMinutes || byRank(a, b),
   );
   return all.length ? [{ key: 'pending', title: 'Pendientes', items }] : [];
-}
-
-function roomName(tasks: TaskView[], roomId: string) {
-  return tasks.find((t) => t.roomId === roomId)?.roomName ?? '';
 }
 
 /** Secciones plegadas, guardadas como «clave,clave». */

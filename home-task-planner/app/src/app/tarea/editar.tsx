@@ -64,6 +64,7 @@ export default function EditarTarea() {
         afterDays: view?.afterTaskId ? view.afterDays : 1,
         recurrence: row.recurrence ?? null,
         dayPart: isDayPart(row.dayPart) ? row.dayPart : null,
+        wholeHouse: row.wholeHouse === true,
         steps: steps.map((st) => ({ id: st.id, title: st.title })),
       }}
       rooms={rooms}

@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View, type HostInstance } from 'react-native';
 
-import type { TaskView } from '@/db/views';
+import { inRoom, type TaskView } from '@/db/views';
 import { formatRelativeDay, type ISODate } from '@/domain/dates';
 
 import { IconButton, urgencyColor } from './components';
@@ -68,7 +68,7 @@ export function RoomTaskList({
   return (
     <View style={{ gap: spacing.lg }}>
       {rooms.map((room, i) => {
-        const list = tasks.filter((t) => t.roomId === room.id).sort(byDue);
+        const list = tasks.filter((t) => inRoom(t, room.id)).sort(byDue);
         return (
           <View key={room.id} ref={i === 0 ? firstRef : undefined} style={styles.room}>
             <View style={styles.roomHead}>

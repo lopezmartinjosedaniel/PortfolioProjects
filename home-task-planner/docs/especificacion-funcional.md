@@ -212,6 +212,14 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Disfraces según el día: gorro de Navidad (15 dic – 5 ene), gorro de fiesta (31 dic y 1 ene), corona (6 ene), antifaz (Carnaval: del sábado al martes antes del Miércoles de Ceniza, según la Pascua de cada año), corazones (14 feb) y sombrero de bruja (25 oct – 1 nov).
 - Se ve en toda la app y en el widget. Opcional: Ajustes › «Disfraces en fiestas», debajo del interruptor de Hogarín (solo sale si Hogarín está activado; por defecto, sí). El texto del ajuste dice qué lleva hoy.
 
+**HU4.17** Como miembro, quiero una tarea que afecte a toda la casa sin tener que repetirla en cada habitación (0.48.0).
+
+- Formulario (crear y editar) › Habitación › «Toda la casa» (con más de una habitación): una sola tarea. Se edita, se marca, se aplaza y se reparte una vez.
+- Cuenta como tarea de cada habitación: sale en su lista y en su progreso de hoy (y por tanto en el de la casa una vez por habitación). No entra en «Hacer lo urgente» de una habitación, que es para hacer allí.
+- Duración = minutos por habitación × número de habitaciones. Es la que se apunta al marcarla, la que suma en el reparto y la que se muestra («~60 min (10 × 6 habitaciones)»). El cronómetro mide la casa entera y aprende lo que lleva por habitación.
+- En Hoy › Ordenar › Habitación tiene su grupo «Toda la casa». Al borrar la habitación a la que apunta por dentro, pasa a otra.
+- Se sincroniza (`tasks.whole_house`). Una versión anterior la ve como tarea de una sola habitación.
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.
