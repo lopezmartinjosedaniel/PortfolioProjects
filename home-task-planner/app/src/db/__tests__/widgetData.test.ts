@@ -1,3 +1,4 @@
+import { FESTIVE_KEY } from '@/domain/festive';
 import { MASCOT_KEY } from '@/domain/mascot';
 import { BRING_SHORTCUT_KEY } from '@/domain/shopping';
 
@@ -27,7 +28,21 @@ function setup() {
 
 describe('datos del widget', () => {
   it('sin hogar lo dice', () => {
-    expect(widgetData(createTestDb(), TODAY)).toEqual({ kind: 'no-home', mascot: 'thinking' });
+    expect(widgetData(createTestDb(), TODAY)).toEqual({
+      kind: 'no-home',
+      mascot: 'thinking',
+      costume: null,
+    });
+  });
+
+  it('Hogarín se disfraza en fiestas, salvo con el ajuste apagado (0.47)', () => {
+    const db = createTestDb();
+    expect(widgetData(db, '2026-12-24').costume).toBe('christmas');
+    setLocal(db, FESTIVE_KEY, 'off');
+    expect(widgetData(db, '2026-12-24').costume).toBeNull();
+    setLocal(db, FESTIVE_KEY, null);
+    setLocal(db, MASCOT_KEY, 'off');
+    expect(widgetData(db, '2026-12-24').costume).toBeNull();
   });
 
   it('lista lo pendiente, vencidas primero, y cuenta lo hecho', () => {

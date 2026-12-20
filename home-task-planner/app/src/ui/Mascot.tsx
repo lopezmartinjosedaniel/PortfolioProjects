@@ -4,6 +4,8 @@ import { SvgXml } from 'react-native-svg';
 
 import { mascotSvg, type Expression } from '@/domain/mascot';
 
+import { useCostume } from './costume';
+
 export { EXPRESSIONS, type Expression } from '@/domain/mascot';
 
 /**
@@ -25,6 +27,7 @@ export function Mascot({
   blinks?: boolean;
 }) {
   const [blink, setBlink] = useState(false);
+  const costume = useCostume();
   useEffect(() => {
     if (!blinks) return;
     let close: ReturnType<typeof setTimeout> | null = null;
@@ -47,7 +50,7 @@ export function Mascot({
       importantForAccessibility="no-hide-descendants"
       style={{ width: size, height: size }}
     >
-      <SvgXml xml={mascotSvg(expression, blink, framed)} width={size} height={size} />
+      <SvgXml xml={mascotSvg(expression, blink, framed, costume)} width={size} height={size} />
     </View>
   );
 }

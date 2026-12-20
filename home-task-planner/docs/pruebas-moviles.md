@@ -217,6 +217,8 @@ Cómo usarla:
 
 - [ ] **5.62** Edita «Fregar los platos» › Momento del día › «Noche» y guarda. En Hoy › Ordenar › «Momento del día»: aparece en «Noche» y su línea dice «por la noche». El grupo de la franja actual lleva «· ahora». En el otro móvil, tras sincronizar, también está en «Noche».
 
+- [ ] **5.63** Estos días (Navidad), Hogarín lleva gorro rojo en Hoy (botón y listas vacías), en Ajustes y en el widget. Ajustes › «Disfraces en fiestas» lo apaga en la app y, al volver a la pantalla de inicio, en el widget. Con Hogarín desactivado, el interruptor de disfraces no sale.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

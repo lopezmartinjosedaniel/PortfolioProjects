@@ -10,6 +10,8 @@ import { setWeeklyNotice, WEEKLY_NOTICE_KEY } from '@/lib/weeklyNotice';
 import { BRING_SHORTCUT_KEY } from '@/lib/bring';
 import { setLocal } from '@/db/personalRepo';
 import { CONFETTI_KEY } from '@/ui/celebrations';
+import { FESTIVE_KEY, festiveHelp } from '@/domain/festive';
+import { useToday } from '@/lib/useToday';
 import { scheduledReminderCount, sendTestReminder } from '@/notifications/schedule';
 import {
   ensureNotificationPermission,
@@ -76,6 +78,8 @@ export default function AjustesScreen() {
   const weeklyOn = useLocalSetting(WEEKLY_NOTICE_KEY) !== 'off';
   const bringOn = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
   const mascotOn = useMascotOn();
+  const festiveOn = useLocalSetting(FESTIVE_KEY) !== 'off';
+  const today = useToday();
   const confettiOn = useLocalSetting(CONFETTI_KEY) !== 'off';
   const [theme, setTheme] = useState<ThemePreference>(readThemePreference);
   const sync = useSyncStatus();
@@ -237,6 +241,21 @@ export default function AjustesScreen() {
               thumbColor={colors.surface}
             />
           </View>
+          {mascotOn && (
+            <View style={[styles.row, { paddingLeft: spacing.lg }]}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <FieldLabel>Disfraces en fiestas</FieldLabel>
+                <Text style={styles.help}>{festiveHelp(today)}</Text>
+              </View>
+              <Switch
+                accessibilityLabel="Disfraces de Hogarín en fiestas"
+                value={festiveOn}
+                onValueChange={(on) => setLocal(db, FESTIVE_KEY, on ? null : 'off')}
+                trackColor={{ true: colors.primary, false: colors.border }}
+                thumbColor={colors.surface}
+              />
+            </View>
+          )}
           <View style={styles.row}>
             <View style={{ flex: 1, gap: 2 }}>
               <FieldLabel>Confeti al terminar</FieldLabel>

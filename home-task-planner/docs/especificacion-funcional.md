@@ -207,6 +207,11 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Hoy › Ordenar › «Momento del día»: grupos Mañana, Tarde, Noche y Cuando sea, plegables como los demás; dentro, lo vencido primero y luego por urgencia. El grupo del momento actual lleva «· ahora». Una tarea sin momento planificada hoy a una hora va al grupo de esa hora.
 - La línea de la tarea añade «por la mañana / tarde / noche» (si no tiene hora fijada).
 
+**HU14.12** Como miembro, quiero que Hogarín se vista para las fiestas (0.47.0).
+
+- Disfraces según el día: gorro de Navidad (15 dic – 5 ene), gorro de fiesta (31 dic y 1 ene), corona (6 ene), antifaz (Carnaval: del sábado al martes antes del Miércoles de Ceniza, según la Pascua de cada año), corazones (14 feb) y sombrero de bruja (25 oct – 1 nov).
+- Se ve en toda la app y en el widget. Opcional: Ajustes › «Disfraces en fiestas», debajo del interruptor de Hogarín (solo sale si Hogarín está activado; por defecto, sí). El texto del ajuste dice qué lleva hoy.
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

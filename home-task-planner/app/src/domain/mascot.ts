@@ -3,6 +3,8 @@
  * widget de la pantalla de inicio (0.38), que no puede usar componentes de react-native-svg.
  */
 
+import type { Costume } from './festive';
+
 /** Expresiones de Hogarín. */
 export type Expression =
   | 'happy' // contenta: por defecto
@@ -137,6 +139,60 @@ function face(expression: Expression, blink: boolean, framed = false): string {
   }
 }
 
+function heart(cx: number, cy: number, size: number, color: string): string {
+  const k = (n: number) => Math.round(n * 10) / 10;
+  return (
+    `<path d="M${k(cx)} ${k(cy + size * 0.9)} ` +
+    `C${k(cx - size * 1.6)} ${k(cy + size * 0.1)} ${k(cx - size * 0.9)} ${k(cy - size * 1.1)} ${k(cx)} ${k(cy - size * 0.3)} ` +
+    `C${k(cx + size * 0.9)} ${k(cy - size * 1.1)} ${k(cx + size * 1.6)} ${k(cy + size * 0.1)} ${k(cx)} ${k(cy + size * 0.9)} Z" fill="${color}"/>`
+  );
+}
+
+const GOLD = '#F2B632';
+
+/**
+ * Disfraces de fiesta (0.47). `under` va entre la casa y la cara (antifaz, corazones); `over`,
+ * encima de todo (gorros y corona, sobre el tejado). Dentro del lienzo de 100 × 100.
+ */
+const COSTUME_LAYERS: Record<Costume, { under?: string; over?: string }> = {
+  christmas: {
+    over:
+      '<path d="M38 15 Q36 6 27 5 Q48 0 61 11 Z" fill="#D7263D"/>' +
+      `<path d="M35 14 Q48 9 63 10 L64 17 Q49 16 36 21 Z" fill="${FACE}" stroke="#D9D4CC" stroke-width="0.8"/>` +
+      `<circle cx="26.5" cy="5.5" r="5" fill="${FACE}" stroke="#D9D4CC" stroke-width="0.8"/>`,
+  },
+  newYear: {
+    over:
+      '<path d="M40 16 L50 1.5 L60 15 Z" fill="#7C5CFF"/>' +
+      line('M44.4 10 L55.8 9.7', 2.4, GOLD) +
+      line('M42 13.6 L58.2 13.2', 2.4, GOLD) +
+      `<circle cx="50" cy="3" r="3" fill="${GOLD}"/>` +
+      '<circle cx="22" cy="18" r="2" fill="#FF6B8A"/>' +
+      '<circle cx="30" cy="8" r="1.6" fill="#36C5F0"/>' +
+      `<circle cx="84" cy="8" r="1.8" fill="${GOLD}"/>`,
+  },
+  kings: {
+    over:
+      `<path d="M37 19 L37 7 L43.5 13 L50 3 L56.5 13 L63 7 L63 19 Z" fill="${GOLD}" stroke="#C98A12" stroke-width="1.5" stroke-linejoin="round"/>` +
+      '<circle cx="50" cy="15" r="2.2" fill="#D7263D"/>' +
+      '<circle cx="42" cy="16" r="1.6" fill="#2E86DE"/>' +
+      '<circle cx="58" cy="16" r="1.6" fill="#2E86DE"/>',
+  },
+  carnival: {
+    under: `<path d="M20 50 Q20 40 32 41 Q42 42 50 46 Q58 42 68 41 Q80 40 80 50 Q80 61 67 61 Q57 61 50 55 Q43 61 33 61 Q20 61 20 50 Z" fill="#8E44AD" stroke="${GOLD}" stroke-width="1.5" stroke-linejoin="round"/>`,
+  },
+  valentine: {
+    under: heart(24, 64, 4.2, '#FF6B8A') + heart(76, 64, 4.2, '#FF6B8A'),
+    over: heart(20, 14, 5, '#E63950'),
+  },
+  halloween: {
+    over:
+      '<ellipse cx="50" cy="16" rx="21" ry="4" fill="#3B2A4F"/>' +
+      '<path d="M39 15 Q44 8 47 3 Q52 -1 60 1 Q54 4 61 15 Z" fill="#3B2A4F"/>' +
+      '<path d="M40.5 12.2 L59.6 12.2 L60.6 15 L39.4 15 Z" fill="#F28C28"/>',
+  },
+};
+
 /**
  * Centro visual de la casa (centroide de su silueta) y distancia desde él hasta lo más
  * lejano (las esquinas de abajo y la chimenea). La caja va de y 10 a 91, pero el peso está
@@ -154,9 +210,15 @@ export function framedViewBox(margin = 4 / 24): string {
 
 /**
  * La mascota completa como documento SVG. Con `framed`, para un círculo (el botón de Hoy):
- * su centro visual en el centro y sin tocar el borde.
+ * su centro visual en el centro y sin tocar el borde. Con `costume`, disfrazada (0.47).
  */
-export function mascotSvg(expression: Expression = 'happy', blink = false, framed = false): string {
+export function mascotSvg(
+  expression: Expression = 'happy',
+  blink = false,
+  framed = false,
+  costume: Costume | null = null,
+): string {
   const viewBox = framed ? framedViewBox() : '0 0 100 100';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><path d="${HOUSE}" fill="${BODY}"/>${face(expression, blink, framed)}</svg>`;
+  const layer = costume ? COSTUME_LAYERS[costume] : {};
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><path d="${HOUSE}" fill="${BODY}"/>${layer.under ?? ''}${face(expression, blink, framed)}${layer.over ?? ''}</svg>`;
 }

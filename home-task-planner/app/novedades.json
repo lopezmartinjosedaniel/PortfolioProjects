@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.47.0",
+    "cambios": [
+      "Hogarín se disfraza en fiestas: gorro de Navidad (del 15 de diciembre al 5 de enero), gorro de fiesta en Nochevieja y Año Nuevo, corona el día de Reyes, antifaz en Carnaval, corazones en San Valentín y sombrero de bruja en Halloween.",
+      "También en el widget de la pantalla de inicio.",
+      "Es opcional: Ajustes › Hogarín, la mascota › «Disfraces en fiestas»."
+    ]
+  },
+  {
     "version": "0.46.0",
     "cambios": [
       "Momento del día: en el formulario de cada tarea elige «Mañana», «Tarde», «Noche» o «Cuando sea».",

@@ -1,6 +1,7 @@
 import { FlexWidget, ListWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
 
 import type { WidgetData, WidgetItem } from '@/db/widgetData';
+import type { Costume } from '@/domain/festive';
 import { mascotSvg, type Expression } from '@/domain/mascot';
 import { colors } from '@/ui/theme';
 
@@ -114,18 +115,33 @@ function Row({ item }: { item: WidgetItem }) {
 }
 
 /** Hogarín (0.38): decorativa, el texto de al lado dice lo importante. */
-function MascotWidget({ expression, size }: { expression: Expression; size: number }) {
-  return <SvgWidget svg={mascotSvg(expression)} style={{ width: size, height: size }} />;
+function MascotWidget({
+  expression,
+  size,
+  costume = null,
+}: {
+  expression: Expression;
+  size: number;
+  costume?: Costume | null;
+}) {
+  return (
+    <SvgWidget
+      svg={mascotSvg(expression, false, false, costume)}
+      style={{ width: size, height: size }}
+    />
+  );
 }
 
 function Message({
   title,
   body,
   mascot,
+  costume = null,
 }: {
   title: string;
   body: string;
   mascot: Expression | null;
+  costume?: Costume | null;
 }) {
   return (
     <FlexWidget
@@ -138,7 +154,7 @@ function Message({
         flexGap: 2,
       }}
     >
-      {mascot && <MascotWidget expression={mascot} size={52} />}
+      {mascot && <MascotWidget expression={mascot} size={52} costume={costume} />}
       <TextWidget
         text={title}
         style={{ fontSize: 16, fontWeight: '700', color: colors.ink, textAlign: 'center' }}
@@ -188,7 +204,9 @@ export function TodayWidget({ data }: { data: WidgetData }) {
         }}
       >
         {/* Con mensaje, Hogarín sale grande en el centro; si no, pequeña junto a «Hoy». */}
-        {data.mascot && !message && <MascotWidget expression={data.mascot} size={26} />}
+        {data.mascot && !message && (
+          <MascotWidget expression={data.mascot} size={26} costume={data.costume} />
+        )}
         <TextWidget
           text="Hoy"
           style={{
@@ -202,10 +220,16 @@ export function TodayWidget({ data }: { data: WidgetData }) {
         <TextWidget text={header} style={{ fontSize: 13, color: colors.textSecondary }} />
       </FlexWidget>
       {data.kind === 'no-home' ? (
-        <Message title="Sin hogar" body="Abre Hogarín para prepararlo." mascot={data.mascot} />
+        <Message
+          title="Sin hogar"
+          body="Abre Hogarín para prepararlo."
+          mascot={data.mascot}
+          costume={data.costume}
+        />
       ) : data.pending.length === 0 ? (
         <Message
           mascot={data.mascot}
+          costume={data.costume}
           title={data.vacation ? 'De vacaciones' : 'Todo al día'}
           body={
             data.vacation

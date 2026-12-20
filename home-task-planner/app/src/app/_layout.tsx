@@ -13,6 +13,7 @@ import { AchievementWatcher } from '@/ui/AchievementWatcher';
 import { SheetHost } from '@/ui/confirm';
 import { TrophyToast } from '@/ui/TrophyToast';
 import { Confetti } from '@/ui/Confetti';
+import { CostumeBridge } from '@/ui/CostumeBridge';
 import { colors, isDark } from '@/ui/theme';
 
 const base = isDark ? DarkTheme : DefaultTheme;
@@ -40,6 +41,7 @@ export default function RootLayout() {
       <WidgetBridge />
       <UpdateBridge />
       <AchievementWatcher />
+      <CostumeBridge />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: colors.background },

@@ -2,6 +2,7 @@ import { isNull } from 'drizzle-orm';
 
 import { onVacation } from '@/domain/absences';
 import type { ISODate } from '@/domain/dates';
+import { FESTIVE_KEY, festiveCostume, type Costume } from '@/domain/festive';
 import { MASCOT_KEY, type Expression } from '@/domain/mascot';
 
 import { BRING_SHORTCUT_KEY, isShoppingTask } from '@/domain/shopping';
@@ -28,9 +29,11 @@ export type WidgetItem = {
 };
 
 export type WidgetData =
-  | { kind: 'no-home'; mascot: Expression | null }
+  | { kind: 'no-home'; mascot: Expression | null; costume?: Costume | null }
   | {
       kind: 'ready';
+      /** Disfraz de fiesta de Hogarín (0.47), si toca y está activado. */
+      costume?: Costume | null;
       /** Cara de Hogarín según cómo va el día (0.38); null si está oculta en Ajustes. */
       mascot: Expression | null;
       /** Pendientes mías (y conjuntas o sin nadie), las vencidas primero. */
@@ -59,7 +62,8 @@ export function widgetExpression(
 export function widgetData(db: Db, today: ISODate): WidgetData {
   const me = getMe(db);
   const showMascot = getLocal(db, MASCOT_KEY) !== 'off';
-  if (!me) return { kind: 'no-home', mascot: showMascot ? 'thinking' : null };
+  const costume = showMascot && getLocal(db, FESTIVE_KEY) !== 'off' ? festiveCostume(today) : null;
+  if (!me) return { kind: 'no-home', mascot: showMascot ? 'thinking' : null, costume };
   const absences = loadAbsences(db);
   const views = buildTaskViews({
     tasks: tasksQuery(db).all(),
@@ -91,6 +95,7 @@ export function widgetData(db: Db, today: ISODate): WidgetData {
   return {
     kind: 'ready',
     mascot: showMascot ? widgetExpression(pending, done.length, vacation) : null,
+    costume,
     pending,
     done,
     vacation,
