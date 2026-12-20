@@ -49,6 +49,7 @@ export default function NuevaTarea() {
         afterTaskId: null,
         afterDays: 1,
         recurrence: params.recurrence ?? null,
+        dayPart: null,
         steps: [],
       }}
       rooms={rooms}

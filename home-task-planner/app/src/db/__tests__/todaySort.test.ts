@@ -28,6 +28,30 @@ const today = [
 ];
 
 describe('ordenar Hoy', () => {
+  it('por momento del día: mañana, tarde, noche y «cuando sea», con el momento actual', () => {
+    const base = { dayPart: null, pinnedDate: null, pinnedMinutes: null, due: '2026-12-20' };
+    const g = groupToday(
+      [t('v', { ...base, dayPart: 'night' })],
+      [
+        t('m', { ...base, dayPart: 'morning' }),
+        t('x', base),
+        t('n', { ...base, dayPart: 'night' }),
+        // Sin momento pero planificada a las 17:30 de hoy: va a la tarde.
+        t('p', { ...base, pinnedDate: '2026-12-20', pinnedMinutes: 17 * 60 + 30 }),
+      ],
+      'dayPart',
+      [],
+      15 * 60,
+    );
+    expect(g.map((x) => [x.title, x.items.map((i) => i.id)])).toEqual([
+      ['Mañana', ['m']],
+      ['Tarde · ahora', ['p']],
+      ['Noche', ['v', 'n']],
+      ['Cuando sea', ['x']],
+    ]);
+    expect(parseTodaySort('dayPart')).toBe('dayPart');
+  });
+
   it('por estado: vencidas y para hoy', () => {
     const g = groupToday(overdue, today, 'status');
     expect(g.map((x) => [x.title, x.items.map((i) => i.id)])).toEqual([

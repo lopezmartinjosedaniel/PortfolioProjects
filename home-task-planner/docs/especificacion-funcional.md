@@ -201,6 +201,12 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 **Reparto con logística (0.45.0).** «Recalcular reparto», entre las personas empatadas en carga (a menos de un 15 %), da cada tarea rotativa a quien ese mismo día ya tiene una tarea encadenada con ella (pesa el doble) o en la misma habitación. Nunca a costa del equilibrio: con más diferencia de carga, gana quien menos lleva. La lista de cambios dice el motivo.
 
+**HU4.16** Como miembro, quiero decir en qué momento del día se hace cada tarea y ver Hoy ordenado así (0.46.0).
+
+- Formulario de la tarea (crear y editar) › «Momento del día»: Cuando sea, Mañana (hasta las 14:00), Tarde (de 14:00 a 20:00) o Noche (desde las 20:00). Se sincroniza (`tasks.day_part`).
+- Hoy › Ordenar › «Momento del día»: grupos Mañana, Tarde, Noche y Cuando sea, plegables como los demás; dentro, lo vencido primero y luego por urgencia. El grupo del momento actual lleva «· ahora». Una tarea sin momento planificada hoy a una hora va al grupo de esa hora.
+- La línea de la tarea añade «por la mañana / tarde / noche» (si no tiene hora fijada).
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

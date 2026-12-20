@@ -1,3 +1,4 @@
+import { isDayPart, type DayPart } from '@/domain/dayPart';
 import type { Absence } from '@/domain/absences';
 import { diffDays, type ISODate } from '@/domain/dates';
 import {
@@ -62,6 +63,8 @@ export type TaskView = {
   waiting: boolean;
   /** Días concretos (HU4.5): patrón de domain/recurrence.ts; null = cada N días. */
   recurrence: string | null;
+  /** Momento del día elegido (0.46); null = cuando sea. */
+  dayPart: DayPart | null;
 };
 
 type Input = {
@@ -208,6 +211,7 @@ export function buildTaskViews({
           afterTitle: chain ? chain.previous.title : null,
           waiting,
           recurrence: pattern ? formatRecurrence(pattern) : null,
+          dayPart: isDayPart(t.dayPart) ? t.dayPart : null,
         };
       })
   );

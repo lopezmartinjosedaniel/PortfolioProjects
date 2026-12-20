@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { TaskView } from '@/db/views';
+import { DAY_PART_PHRASE } from '@/domain/dayPart';
 import { frequencyLabel } from '@/domain/schedule';
 import { formatTime } from '@/domain/time';
 import { parseRecurrence, recurrenceLabel } from '@/domain/recurrence';
@@ -76,7 +77,8 @@ export function taskMeta(task: TaskView): string {
     task.pinnedDate === task.due && task.pinnedMinutes !== null
       ? ` · a las ${formatTime(task.pinnedMinutes)}`
       : '';
-  return `${task.roomName} · ${taskHow(task)} · ~${task.estMinutes} min${pinned}`;
+  const part = task.dayPart && !pinned ? ` · ${DAY_PART_PHRASE[task.dayPart]}` : '';
+  return `${task.roomName} · ${taskHow(task)} · ~${task.estMinutes} min${pinned}${part}`;
 }
 
 /** Cada cuánto toca: «cada 7 días», «lunes y jueves», «una vez», «1 día después de «X»». */

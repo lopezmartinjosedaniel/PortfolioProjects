@@ -1,15 +1,28 @@
 import type { ISODate } from '@/domain/dates';
+import {
+  DAY_PART_LABEL,
+  DAY_PARTS,
+  dayPartAt,
+  effectiveDayPart,
+  type DayPart,
+} from '@/domain/dayPart';
 
 import { splitByAssignee, type TaskView } from './views';
 
 /** Cómo se ordenan las pendientes de Hoy (ajuste de este móvil). */
-export type TodaySort = 'status' | 'room' | 'time' | 'effort';
+export type TodaySort = 'status' | 'dayPart' | 'room' | 'time' | 'effort';
 
 export const TODAY_SORT_KEY = 'hoy.sort';
 export const TODAY_COLLAPSED_KEY = 'hoy.collapsed';
 
 export const TODAY_SORTS: { value: TodaySort; label: string; short: string; hint: string }[] = [
   { value: 'status', label: 'Estado', short: 'Estado', hint: 'Vencidas y para hoy' },
+  {
+    value: 'dayPart',
+    label: 'Momento del día',
+    short: 'Momento',
+    hint: 'Mañana, tarde y noche',
+  },
   { value: 'room', label: 'Habitación', short: 'Habitación', hint: 'Agrupadas por habitación' },
   {
     value: 'time',
@@ -63,6 +76,8 @@ export type TodayGroup = { key: string; title: string; items: TaskView[]; danger
  * Las pendientes de Hoy en grupos según el orden elegido. `overdue` y `today` llegan ya
  * ordenadas por urgencia, que sirve de desempate en todos los órdenes.
  * - Estado: Vencidas y Para hoy (lo de siempre).
+ * - Momento del día (0.46): Mañana, Tarde, Noche y «Cuando sea»; el momento en curso lo dice
+ *   («Tarde · ahora») y los que ya pasaron, si tienen algo, siguen ahí para no perderlo.
  * - Habitación: un grupo por habitación, en el orden de Habitaciones.
  * - Más cortas / más ligeras: una sola lista por minutos (o intensidad); empata la otra.
  */
@@ -71,6 +86,7 @@ export function groupToday(
   today: TaskView[],
   sort: TodaySort,
   roomOrder: string[] = [],
+  nowMinutes: number | null = null,
 ): TodayGroup[] {
   if (sort === 'status') {
     return [
@@ -81,6 +97,17 @@ export function groupToday(
   const all = [...overdue, ...today];
   const rank = new Map(all.map((t, i) => [t.id, i]));
   const byRank = (a: TaskView, b: TaskView) => rank.get(a.id)! - rank.get(b.id)!;
+  if (sort === 'dayPart') {
+    const current = nowMinutes === null ? null : dayPartAt(nowMinutes);
+    const parts: (DayPart | null)[] = [...DAY_PARTS.map((p) => p.value), null];
+    return parts
+      .map((part) => ({
+        key: `part:${part ?? 'any'}`,
+        title: part ? `${DAY_PART_LABEL[part]}${part === current ? ' · ahora' : ''}` : 'Cuando sea',
+        items: all.filter((t) => effectiveDayPart(t) === part).sort(byRank),
+      }))
+      .filter((g) => g.items.length > 0);
+  }
   if (sort === 'room') {
     const pos = (id: string) => {
       const i = roomOrder.indexOf(id);

@@ -2,6 +2,7 @@ import { and, desc, eq, isNull, max } from 'drizzle-orm';
 
 import { canChain, validAfterDays } from '@/domain/chains';
 import { MAX_COST_CENTS } from '@/domain/expenses';
+import { isDayPart, type DayPart } from '@/domain/dayPart';
 import { approxFrequency, formatRecurrence, parseRecurrence } from '@/domain/recurrence';
 import { estimateMinutes } from '@/domain/timer';
 import { typicalMinutes } from '@/domain/typicalMinutes';
@@ -170,7 +171,14 @@ export type TaskInput = {
   recurrence?: string | null;
   /** Pasos (HU4.6), en orden. */
   steps?: string[];
+  /** Momento del día (0.46); null = cuando sea. */
+  dayPart?: DayPart | null;
 };
+
+function checkDayPart(part: DayPart | null): DayPart | null {
+  if (part !== null && !isDayPart(part)) throw new RangeError('Momento del día no válido');
+  return part;
+}
 
 /** Patrón válido y normalizado, o error. */
 function checkRecurrence(text: string): { recurrence: string; frequencyDays: number } {
@@ -221,6 +229,7 @@ function insertTask(db: Db, input: TaskInput): string {
       pinnedDate: input.oneOff ? (input.date ?? null) : null,
       afterTaskId: after?.taskId ?? null,
       afterDays: after?.days ?? null,
+      dayPart: checkDayPart(input.dayPart ?? null),
       ...stamp(input.now),
     })
     .run();
@@ -269,7 +278,15 @@ export function createTaskInRooms(
 export type TaskPatch = Partial<
   Pick<
     TaskInput,
-    'roomId' | 'title' | 'frequencyDays' | 'intensity' | 'oneOff' | 'date' | 'after' | 'recurrence'
+    | 'roomId'
+    | 'title'
+    | 'frequencyDays'
+    | 'intensity'
+    | 'oneOff'
+    | 'date'
+    | 'after'
+    | 'recurrence'
+    | 'dayPart'
   >
 >;
 
@@ -285,6 +302,7 @@ export function updateTask(db: Db, taskId: string, patch: TaskPatch, now: Date) 
     values.frequencyDays = patch.frequencyDays;
   }
   if (patch.intensity !== undefined) values.intensity = patch.intensity;
+  if (patch.dayPart !== undefined) values.dayPart = checkDayPart(patch.dayPart);
   if (patch.oneOff !== undefined) {
     values.oneOff = patch.oneOff;
     if (patch.oneOff) {

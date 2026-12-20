@@ -225,6 +225,13 @@ select pg_temp.check((select r -> 'row' ->> 'recurrence' = 'w:1,4'
   from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
   where r ->> 'table' = 'tasks' and r -> 'row' ->> 'id' = 't-basura'), 'las tareas en días concretos se sincronizan');
 
+-- Momento del día (0.46): se sincroniza; un envío sin la columna (versión anterior) no lo borra.
+select public.sync_push('[{"table":"tasks","row":{"id":"t-cena","household_id":"h1","room_id":"r1","title":"Recoger la cena","frequency_days":1,"intensity":1,"mode":"rotating","fixed_member_id":null,"est_minutes":10,"start_date":"2026-12-08","postponed_until":null,"pinned_date":null,"assigned_member_id":"m-ana","open_to_all":0,"one_off":0,"day_part":"night","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T00:00:00.000Z","deleted_at":null}}]');
+select public.sync_push('[{"table":"tasks","row":{"id":"t-cena","household_id":"h1","room_id":"r1","title":"Recoger la cena y la mesa","frequency_days":1,"intensity":1,"mode":"rotating","fixed_member_id":null,"est_minutes":10,"start_date":"2026-12-08","postponed_until":null,"pinned_date":null,"assigned_member_id":"m-ana","open_to_all":0,"one_off":0,"created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T00:00:01.000Z","deleted_at":null}}]');
+select pg_temp.check((select r -> 'row' ->> 'day_part' = 'night' and r -> 'row' ->> 'title' = 'Recoger la cena y la mesa'
+  from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
+  where r ->> 'table' = 'tasks' and r -> 'row' ->> 'id' = 't-cena'), 'el momento del día se sincroniza y una versión anterior no lo borra');
+
 -- Gastos del hogar y pagos entre personas: se sincronizan y solo los ve el hogar.
 select public.sync_push('[{"table":"expenses","row":{"id":"e-luz","household_id":"h1","spent_on":"2026-12-10","concept":"Luz","cost_cents":6420,"paid_by":"m-ana","to_member_id":null,"created_at":"2026-12-10T00:00:00.000Z","updated_at":"2026-12-10T00:00:00.000Z","deleted_at":null}},{"table":"expenses","row":{"id":"e-pago","household_id":"h1","spent_on":"2026-12-11","concept":"Pago","cost_cents":1500,"paid_by":"m-ana","to_member_id":"m-ana","created_at":"2026-12-11T00:00:00.000Z","updated_at":"2026-12-11T00:00:00.000Z","deleted_at":null}},{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","expense_shares":"{\"m-ana\":60}","created_at":"2026-12-10T00:00:00.000Z","updated_at":"2026-12-10T00:00:01.000Z","deleted_at":null}}]');
 select pg_temp.check((select count(*) = 2 from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r

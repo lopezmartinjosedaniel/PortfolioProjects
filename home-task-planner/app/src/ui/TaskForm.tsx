@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { addDays, formatRelativeDay, type ISODate } from '@/domain/dates';
+import { DAY_PARTS, type DayPart } from '@/domain/dayPart';
 import { formatRecurrence, parseRecurrence, type Recurrence } from '@/domain/recurrence';
 import { frequencyLabel } from '@/domain/schedule';
 import { typicalMinutes, typicalMinutesFor } from '@/domain/typicalMinutes';
@@ -34,6 +35,8 @@ export type TaskFormValues = {
   recurrence: string | null;
   /** Pasos (HU4.6), en orden. */
   steps: StepDraft[];
+  /** Momento del día (0.46); null = cuando sea. */
+  dayPart: DayPart | null;
 };
 
 /** Una tarea que puede ir antes (sin ciclos: no incluye esta ni las que van detrás de ella). */
@@ -97,6 +100,7 @@ export function TaskForm({
   const [oneOff, setOneOff] = useState(initial.oneOff);
   const [date, setDate] = useState<ISODate | null>(initial.date);
   const [steps, setSteps] = useState<StepDraft[]>(initial.steps);
+  const [dayPart, setDayPart] = useState<DayPart | null>(initial.dayPart);
   const [stepText, setStepText] = useState('');
   const [chained, setChained] = useState(initial.afterTaskId !== null);
   const initialPattern = parseRecurrence(initial.recurrence);
@@ -326,6 +330,24 @@ export function TaskForm({
           )}
         </View>
 
+        <View style={styles.block}>
+          <FieldLabel>Momento del día</FieldLabel>
+          <View style={styles.chips}>
+            <Chip label="Cuando sea" selected={dayPart === null} onPress={() => setDayPart(null)} />
+            {DAY_PARTS.map((p) => (
+              <Chip
+                key={p.value}
+                label={p.label}
+                selected={dayPart === p.value}
+                onPress={() => setDayPart(p.value)}
+              />
+            ))}
+          </View>
+          <Text style={styles.hint}>
+            Para agrupar Hoy por mañana, tarde y noche (Hoy › Ordenar › Momento del día).
+          </Text>
+        </View>
+
         <DisclosureHeader
           title="Más opciones"
           summary="Días concretos, encadenada, intensidad y pasos"
@@ -375,6 +397,7 @@ export function TaskForm({
               afterTaskId: !oneOff && chained ? afterTaskId : null,
               afterDays: !oneOff && chained ? wait : 0,
               recurrence: byDays && patternValid ? formatRecurrence(pattern) : null,
+              dayPart,
               // Lo escrito en «Nuevo paso» cuenta aunque no se haya pulsado «+».
               steps:
                 stepText.trim() && steps.length < MAX_STEPS

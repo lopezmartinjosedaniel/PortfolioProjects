@@ -9,6 +9,7 @@ import { setAssignee, setTaskMode } from '@/db/sharing';
 import { setTaskSteps } from '@/db/steps';
 import { tasks } from '@/db/schema';
 import { chainOptionsFor } from '@/domain/chains';
+import { isDayPart } from '@/domain/dayPart';
 import { duplicateLookup } from '@/domain/duplicates';
 import { useToday } from '@/lib/useToday';
 import { Button } from '@/ui/components';
@@ -62,6 +63,7 @@ export default function EditarTarea() {
         afterTaskId: view?.afterTaskId ?? null,
         afterDays: view?.afterTaskId ? view.afterDays : 1,
         recurrence: row.recurrence ?? null,
+        dayPart: isDayPart(row.dayPart) ? row.dayPart : null,
         steps: steps.map((st) => ({ id: st.id, title: st.title })),
       }}
       rooms={rooms}

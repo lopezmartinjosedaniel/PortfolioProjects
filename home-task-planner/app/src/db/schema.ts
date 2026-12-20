@@ -73,6 +73,8 @@ export const tasks = sqliteTable('tasks', {
   afterDays: integer('after_days'),
   /** Días concretos (HU4.5): patrón de domain/recurrence.ts; null = cada N días. */
   recurrence: text('recurrence'),
+  /** Momento del día (0.46): morning, afternoon o night; null = cuando sea. */
+  dayPart: text('day_part'),
   /** A quién le toca la próxima vez (tareas rotativas o fijas). */
   assignedMemberId: text('assigned_member_id'),
   ...syncColumns,

@@ -138,6 +138,10 @@ export const MIGRATIONS: string[][] = [
     `CREATE INDEX idx_task_skips_task ON task_skips(task_id, day)`,
     ...outboxTriggers({ name: 'task_skips', pk: ['id'] }),
   ],
+  // 17 · Momento del día de una tarea (0.46): mañana, tarde o noche; null = cuando sea.
+  [
+    `ALTER TABLE tasks ADD COLUMN day_part TEXT CHECK (day_part IN ('morning', 'afternoon', 'night'))`,
+  ],
 ];
 
 export type SqlRunner = {

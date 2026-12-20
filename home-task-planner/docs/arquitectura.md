@@ -264,6 +264,11 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - `domain/swipe.ts`: umbral (un tercio de la fila, 80–140 dp), si un arrastre es horizontal y qué acción toca al soltar. `TaskRow` usa `PanResponder` (sin dependencias nativas nuevas): la fila se mueve con `translateX` sobre un fondo con las dos acciones; el gesto se crea una vez y lee las props más recientes de un objeto que se actualiza en un efecto. `accessibilityActions` en el cuerpo de la fila para TalkBack. El menú «⋯» es un `Modal` que solo se monta al abrirlo.
 - `app/tarea/[id].tsx` es la ficha (sin formulario); `app/tarea/editar.tsx` el formulario con «Eliminar».
 
+### Momento del día (HU4.16, 0.46.0)
+
+- Columna `tasks.day_part` (`morning|afternoon|night`, null = cuando sea): migración 17 en la app y `20261226000000_momento.sql` en el servidor (no sube `min_app`: `sync_push` solo escribe las columnas que llegan).
+- `domain/dayPart.ts`: etiquetas, `dayPartAt(minutos)` y `effectiveDayPart` (el elegido o el de la hora planificada hoy). `groupToday(..., 'dayPart', roomOrder, nowMinutes)` en `db/todaySort.ts`.
+
 ### Lista de Habitaciones, reparto en la edición y logística (0.45.0)
 
 - `ui/RoomTaskList.tsx`: lista agrupada por habitación a partir de `views`; ajuste local `ui.roomsView` = `list`. `taskHow` (TaskRow) da el «cada cuánto» sin la habitación.

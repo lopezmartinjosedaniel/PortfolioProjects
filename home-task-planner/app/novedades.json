@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.46.0",
+    "cambios": [
+      "Momento del día: en el formulario de cada tarea elige «Mañana», «Tarde», «Noche» o «Cuando sea».",
+      "Hoy › Ordenar › «Momento del día»: las tareas se agrupan en Mañana, Tarde, Noche y Cuando sea; el momento en curso lo pone («Tarde · ahora»). Una tarea sin momento pero planificada a una hora va a su franja.",
+      "La línea de cada tarea dice «por la mañana», «por la tarde» o «por la noche»."
+    ]
+  },
+  {
     "version": "0.45.0",
     "cambios": [
       "Habitaciones › «Ver todas las tareas en lista»: todas las tareas de cada habitación de un vistazo, con cuándo toca, cada cuánto y quién la tiene. Toca una para abrirla o el lápiz para editarla. La app recuerda la vista elegida.",

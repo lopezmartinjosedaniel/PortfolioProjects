@@ -33,6 +33,7 @@ const task: TaskView = {
   waiting: false,
   recurrence: null,
   oneOff: false,
+  dayPart: null,
 };
 
 describe('TaskRow', () => {

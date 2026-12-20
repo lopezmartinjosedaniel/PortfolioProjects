@@ -160,7 +160,14 @@ export default function HoyScreen() {
   const roomList = useRooms();
   const roomOrder = roomList.map((r) => r.id);
   const quick = useQuickAdd(roomList);
-  const groups = groupToday(shown.overdue, shown.today, sort, roomOrder);
+  const clock = new Date();
+  const groups = groupToday(
+    shown.overdue,
+    shown.today,
+    sort,
+    roomOrder,
+    clock.getHours() * 60 + clock.getMinutes(),
+  );
   const { unseen } = useInbox();
   const bringShortcut = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
   const shop = () => void openBring();

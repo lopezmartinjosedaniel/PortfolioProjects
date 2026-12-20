@@ -215,6 +215,8 @@ Cómo usarla:
 - [ ] **5.60** Con dos personas: en la ficha de una tarea (desde Hoy) ya no hay «Rotar / Siempre / Juntos»; sí «La hicimos juntos». En «Editar la tarea» › Reparto, cambia a «Siempre María» y guarda: el icono de la fila en Hoy pasa a María. Sin guardar («atrás»), no cambia.
 - [ ] **5.61** Pon «Fregar el suelo del baño» rotativa y «Limpiar la ducha» siempre de María, las dos para hoy y los dos con carga parecida. Hogar › Recalcular reparto: el suelo del baño va a María «(con «Limpiar la ducha», misma habitación)».
 
+- [ ] **5.62** Edita «Fregar los platos» › Momento del día › «Noche» y guarda. En Hoy › Ordenar › «Momento del día»: aparece en «Noche» y su línea dice «por la noche». El grupo de la franja actual lleva «· ahora». En el otro móvil, tras sincronizar, también está en «Noche».
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

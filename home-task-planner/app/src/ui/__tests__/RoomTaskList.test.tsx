@@ -35,6 +35,7 @@ const base: TaskView = {
   waiting: false,
   recurrence: null,
   oneOff: false,
+  dayPart: null,
 };
 
 describe('Habitaciones en lista (0.45)', () => {
