@@ -134,7 +134,22 @@ jobs:
         env:
           EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
-        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+        # En esta rama la caché de Gradle es de solo lectura y cada compilación descarga los
+        # plugins; a veces el portal de plugins falla («Plugin … was not found»). Solo en ese
+        # caso (descarga de dependencias) se reintenta; un error de compilación falla a la primera.
+        run: |
+          set -o pipefail
+          for i in 1 2 3; do
+            if ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then
+              exit 0
+            fi
+            if ! grep -qE "was not found in any of the following sources|Could not resolve|Could not GET|Read timed out|Connection reset" "$RUNNER_TEMP/gradle.log"; then
+              exit 1
+            fi
+            echo "::warning::Fallo al descargar dependencias de Gradle (intento $i); reintentando"
+            sleep $((30 * i))
+          done
+          exit 1
       - name: Renombrar APK
         run: cp android/app/build/outputs/apk/release/app-release.apk hogarin.apk
       - uses: actions/upload-artifact@v4
