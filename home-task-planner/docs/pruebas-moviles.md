@@ -227,6 +227,8 @@ Cómo usarla:
 
 - [ ] **5.67** Aplaza una tarea a pasado mañana. En Hoy › Aplazadas › «⋯»: salen «Quitar aplazamiento» y «Cambiar el día». «Quitar aplazamiento» la devuelve a Hoy (o a su día) y «Deshacer» la vuelve a aplazar.
 
+- [ ] **5.68** En Calendario › Semana, toca «Hecho · …» y luego «Queda · …»: cada apartado se pliega por separado (se siguen viendo el recuento y los minutos). Cambia de día y sal y vuelve a la pestaña: siguen como los dejaste.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

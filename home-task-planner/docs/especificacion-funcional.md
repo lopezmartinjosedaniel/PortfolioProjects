@@ -230,6 +230,8 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 **Quitar aplazamiento desde Hoy (0.51.0).** En la sección «Aplazadas» de Hoy, el menú «⋯» (y las acciones de TalkBack) de cada tarea ofrece «Quitar aplazamiento», que la devuelve a cuando le tocaba (si ya ha pasado, a Vencidas o Para hoy), con «Deshacer» en el aviso, y «Cambiar el día» (la hoja de aplazar).
 
+**Apartados plegables en Calendario › Semana (0.52.0).** En el detalle del día, «Hecho» y «Queda»/«Previsto» son plegables: el título muestra siempre el número de tareas y los minutos, y el estado plegado se guarda en el dispositivo (clave local `calendario.collapsed`) y se mantiene al cambiar de día.
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

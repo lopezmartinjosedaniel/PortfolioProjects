@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.52.0",
+    "cambios": [
+      "Calendario › Semana: los apartados «Hecho» y «Queda»/«Previsto» del día se pliegan y despliegan tocando su título, y la app recuerda cómo los dejaste."
+    ]
+  },
+  {
     "version": "0.51.0",
     "cambios": [
       "Hoy › Aplazadas: el menú «⋯» de cada tarea aplazada tiene «Quitar aplazamiento» (vuelve a tocar cuando le correspondía; se puede deshacer) y «Cambiar el día»."

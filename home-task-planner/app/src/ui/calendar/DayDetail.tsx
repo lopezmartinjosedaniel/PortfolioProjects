@@ -8,7 +8,7 @@ import type { Occurrence } from '@/domain/forecast';
 import type { HistoryRecord } from '@/domain/stats';
 import { formatTime } from '@/domain/time';
 
-import { Button, Card, SectionTitle } from '../components';
+import { Button, Card, CollapsibleSection } from '../components';
 import { MemberBadge, type Assignee } from '../MemberBadge';
 import { colors, radius, spacing } from '../theme';
 import { sumMinutes, type Member } from './model';
@@ -21,6 +21,9 @@ type Props = {
   routines: RoutineView[];
   views: Map<string, TaskView>;
   people: Member[];
+  /** Apartados plegados ('done', 'planned') y cómo cambiarlos (0.51). */
+  collapsed?: ReadonlySet<string>;
+  onToggle?: (key: string) => void;
 };
 
 function localTime(iso: string): string {
@@ -29,7 +32,17 @@ function localTime(iso: string): string {
 }
 
 /** Lo hecho y lo previsto de un día (espec. HU12.1 y HU12.2). */
-export function DayDetail({ day, today, done, planned, routines, views, people }: Props) {
+export function DayDetail({
+  day,
+  today,
+  done,
+  planned,
+  routines,
+  views,
+  people,
+  collapsed,
+  onToggle,
+}: Props) {
   const shared = people.length > 1;
   const person = (id: string): Assignee | null => {
     const p = people.find((m) => m.id === id);
@@ -44,10 +57,13 @@ export function DayDetail({ day, today, done, planned, routines, views, people }
       </Text>
 
       {day <= today && (
-        <View style={styles.group}>
-          <SectionTitle>
-            Hecho · {done.length} · {sumMinutes(done)} min
-          </SectionTitle>
+        <CollapsibleSection
+          title="Hecho"
+          count={done.length}
+          detail={`${sumMinutes(done)} min`}
+          collapsed={collapsed?.has('done') ?? false}
+          onToggle={() => onToggle?.('done')}
+        >
           {done.length === 0 && <Text style={styles.empty}>Nada registrado.</Text>}
           {done.map((r) => {
             const who: (Assignee | null)[] = r.isJoint ? ['joint'] : r.memberIds.map(person);
@@ -81,14 +97,17 @@ export function DayDetail({ day, today, done, planned, routines, views, people }
             variant="secondary"
             onPress={() => router.push({ pathname: '/registro', params: { date: day } })}
           />
-        </View>
+        </CollapsibleSection>
       )}
 
       {showPlanned && (
-        <View style={styles.group}>
-          <SectionTitle>
-            {day === today ? 'Queda' : 'Previsto'} · {planned.length} · {sumMinutes(planned)} min
-          </SectionTitle>
+        <CollapsibleSection
+          title={day === today ? 'Queda' : 'Previsto'}
+          count={planned.length}
+          detail={`${sumMinutes(planned)} min`}
+          collapsed={collapsed?.has('planned') ?? false}
+          onToggle={() => onToggle?.('planned')}
+        >
           {routines.map((r) => (
             <Pressable
               key={r.id}
@@ -158,7 +177,7 @@ export function DayDetail({ day, today, done, planned, routines, views, people }
             variant="secondary"
             onPress={() => router.push({ pathname: '/planificar', params: { date: day } })}
           />
-        </View>
+        </CollapsibleSection>
       )}
     </View>
   );
@@ -194,7 +213,6 @@ export function DaySummary({
 
 const styles = StyleSheet.create({
   dayTitle: { fontSize: 18, fontWeight: '700', color: colors.ink },
-  group: { gap: spacing.sm },
   row: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,

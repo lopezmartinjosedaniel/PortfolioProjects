@@ -3,14 +3,18 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { db } from '@/db/client';
 import {
   useAbsences,
   useHistory,
+  useLocalSetting,
   useMascotOn,
   useMembers,
   useRoutineViews,
   useTaskViews,
 } from '@/db/hooks';
+import { setLocal } from '@/db/personalRepo';
+import { parseCollapsed, toggleCollapsed } from '@/db/todaySort';
 import { covers, onVacation } from '@/domain/absences';
 import {
   addMonths,
@@ -45,6 +49,9 @@ import { useTip } from '@/ui/useTip';
 
 type Mode = 'week' | 'month';
 
+/** Apartados plegados de la vista Semana («Hecho», «Previsto»), por dispositivo (0.51). */
+const WEEK_COLLAPSED_KEY = 'calendario.collapsed';
+
 export default function CalendarioScreen() {
   const weekAnchor = useTourAnchor('calendario.week');
   const today = useToday();
@@ -57,6 +64,10 @@ export default function CalendarioScreen() {
   const [month, setMonth] = useState<ISOMonth>(monthOf(today));
   const [monthDay, setMonthDay] = useState<ISODate | null>(null);
   const [filter, setFilter] = useState<Filter>({ kind: 'all' });
+  const collapsedSetting = useLocalSetting(WEEK_COLLAPSED_KEY);
+  const collapsed = parseCollapsed(collapsedSetting);
+  const toggleSection = (key: string) =>
+    setLocal(db, WEEK_COLLAPSED_KEY, toggleCollapsed(collapsedSetting, key));
 
   const week = weekDays(selected);
   const monthDays = daysInMonth(month);
@@ -254,6 +265,8 @@ export default function CalendarioScreen() {
               routines={routinesFor(selected)}
               views={viewMap}
               people={people}
+              collapsed={collapsed}
+              onToggle={toggleSection}
             />
           </>
         ) : (

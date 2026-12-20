@@ -143,12 +143,15 @@ export function CollapsibleSection({
   title,
   count,
   color = colors.textSecondary,
+  detail,
   collapsed,
   onToggle,
   children,
 }: {
   title: string;
   count: number;
+  /** Texto tras el recuento (p. ej. «25 min») (0.51). */
+  detail?: string;
   color?: string;
   collapsed: boolean;
   onToggle: () => void;
@@ -159,7 +162,7 @@ export function CollapsibleSection({
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: !collapsed }}
-        accessibilityLabel={`${title}, ${count}`}
+        accessibilityLabel={`${title}, ${count}${detail ? `, ${detail}` : ''}`}
         accessibilityHint={collapsed ? 'Mostrar' : 'Ocultar'}
         onPress={onToggle}
         hitSlop={{ top: 8, bottom: 8 }}
@@ -167,6 +170,7 @@ export function CollapsibleSection({
       >
         <Text style={[styles.section, { color, flex: 1 }]}>
           {title} · {count}
+          {detail ? ` · ${detail}` : ''}
         </Text>
         <Ionicons name={collapsed ? 'chevron-down' : 'chevron-up'} size={18} color={color} />
       </Pressable>
