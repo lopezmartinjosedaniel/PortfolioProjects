@@ -42,7 +42,9 @@ const light = {
   onBadge: '#FFFFFF',
   urgencyLow: '#3FA37A',
   urgencyMid: '#B7791F',
-  urgencyHigh: '#C2410C',
+  urgencyHigh: '#DD6B0F',
+  /** Barra de una tarea vencida (0.49). */
+  urgencyOverdue: '#C5221F',
   /** Puntos de estado del widget: vencida, pendiente y hecha. */
   statusOverdue: '#D93025',
   statusPending: '#B87A00',
@@ -88,7 +90,8 @@ const dark: Palette = {
   onBadge: '#121614',
   urgencyLow: '#4FB386',
   urgencyMid: '#E3A33B',
-  urgencyHigh: '#F0703F',
+  urgencyHigh: '#F28C38',
+  urgencyOverdue: '#FF5A4E',
   statusOverdue: '#FF6B5E',
   statusPending: '#F3C66B',
   statusDone: '#5BBE8F',

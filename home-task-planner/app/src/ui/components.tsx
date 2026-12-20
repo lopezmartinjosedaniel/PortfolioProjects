@@ -268,8 +268,16 @@ export function TextField({
   );
 }
 
-export const urgencyColor = (u: number) =>
-  ({ low: colors.urgencyLow, mid: colors.urgencyMid, high: colors.urgencyHigh })[urgencyLevel(u)];
+export const URGENCY_COLORS = {
+  low: colors.urgencyLow,
+  mid: colors.urgencyMid,
+  high: colors.urgencyHigh,
+  overdue: colors.urgencyOverdue,
+} as const;
+
+/** Color de la barra de urgencia; `overdue` (vencida) la pone roja aunque no pase del 100 %. */
+export const urgencyColor = (u: number, overdue = false) =>
+  URGENCY_COLORS[urgencyLevel(u, overdue)];
 
 export function ProgressBar({
   value,

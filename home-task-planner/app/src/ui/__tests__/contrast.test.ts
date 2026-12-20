@@ -57,6 +57,7 @@ const UI: Key[] = [
   'urgencyLow',
   'urgencyMid',
   'urgencyHigh',
+  'urgencyOverdue',
   'vacation',
 ];
 

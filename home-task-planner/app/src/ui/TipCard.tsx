@@ -15,6 +15,7 @@ export function TipCard({
   expression = 'thinking',
   action,
   onDismiss,
+  children,
 }: {
   title: string;
   body: string;
@@ -22,6 +23,8 @@ export function TipCard({
   expression?: Expression;
   action?: { label: string; onPress: () => void };
   onDismiss: () => void;
+  /** Algo más bajo el texto (p. ej. la leyenda de la barra). */
+  children?: React.ReactNode;
 }) {
   return (
     <View style={styles.card}>
@@ -32,6 +35,7 @@ export function TipCard({
           <Text style={styles.body}>{body}</Text>
         </View>
       </View>
+      {children}
       <View style={styles.actions}>
         <Pressable
           accessibilityRole="button"

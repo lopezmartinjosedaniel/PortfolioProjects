@@ -23,14 +23,28 @@ export function urgency(lastDone: Date | null, frequencyDays: number, today: Dat
   return Math.max(0, daysBetween(lastDone, today) / frequencyDays);
 }
 
-export type UrgencyLevel = 'low' | 'mid' | 'high';
+export type UrgencyLevel = 'low' | 'mid' | 'high' | 'overdue';
 
-/** Nivel de color de la barra: alto desde 90 %, medio desde 65 %. */
-export function urgencyLevel(value: number): UrgencyLevel {
-  if (value >= 0.9) return 'high';
-  if (value >= 0.65) return 'mid';
+/**
+ * Tramos de la barra (0.49): verde hasta la mitad del intervalo, ámbar desde el 50 %, naranja
+ * desde el 80 % (toca pronto o hoy) y rojo si está vencida (pasado el 100 %, o `overdue`).
+ */
+export const URGENCY_STEPS = { mid: 0.5, high: 0.8 } as const;
+
+export function urgencyLevel(value: number, overdue = false): UrgencyLevel {
+  if (overdue || value > 1 + 1e-9) return 'overdue';
+  if (value >= URGENCY_STEPS.high) return 'high';
+  if (value >= URGENCY_STEPS.mid) return 'mid';
   return 'low';
 }
+
+/** Explicación de la barra (tutorial, «Pregúntale a Hogarín» y la pista de Hoy). */
+export const URGENCY_LEGEND: { level: UrgencyLevel; label: string }[] = [
+  { level: 'low', label: 'Verde: va sobrada (menos de la mitad del tiempo)' },
+  { level: 'mid', label: 'Ámbar: ha pasado la mitad' },
+  { level: 'high', label: 'Naranja: toca pronto o hoy' },
+  { level: 'overdue', label: 'Rojo: vencida' },
+];
 
 /** Días de retraso de una tarea vencida (0 si no está vencida). */
 export function daysOverdue(lastDone: Date | null, frequencyDays: number, today: Date): number {

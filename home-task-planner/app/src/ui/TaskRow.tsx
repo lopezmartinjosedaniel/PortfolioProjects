@@ -270,7 +270,7 @@ export function TaskRow({
           {!done && (
             <ProgressBar
               value={task.urgency}
-              color={urgencyColor(task.urgency)}
+              color={urgencyColor(task.urgency, task.status === 'overdue')}
               height={4}
               width={120}
             />

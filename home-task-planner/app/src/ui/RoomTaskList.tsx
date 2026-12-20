@@ -102,7 +102,9 @@ export function RoomTaskList({
                     style={[
                       styles.dot,
                       {
-                        backgroundColor: t.doneTodayId ? colors.border : urgencyColor(t.urgency),
+                        backgroundColor: t.doneTodayId
+                          ? colors.border
+                          : urgencyColor(t.urgency, t.status === 'overdue'),
                       },
                     ]}
                   />

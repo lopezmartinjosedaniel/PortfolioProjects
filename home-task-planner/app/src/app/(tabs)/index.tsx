@@ -85,6 +85,7 @@ import { Snackbar } from '@/ui/Snackbar';
 import { TaskRow } from '@/ui/TaskRow';
 import { TimerBanner } from '@/ui/TimerBanner';
 import { TipCard } from '@/ui/TipCard';
+import { UrgencyLegend } from '@/ui/UrgencyLegend';
 import { CoachCard } from '@/ui/CoachCard';
 import {
   duplicateLookup,
@@ -231,6 +232,7 @@ export default function HoyScreen() {
   const profileTip = useTip('perfil');
   const widgetTip = useTip('widget');
   const swipeTip = useTip('gestos');
+  const barTip = useTip('barra');
   const [hasWidget, setHasWidget] = useState<boolean | null>(null);
   useEffect(() => {
     let alive = true;
@@ -373,9 +375,9 @@ export default function HoyScreen() {
   // El tutorial va por varias pantallas (0.43): Hoy lo arranca y `TourHost` lo enseña.
   const tourRun = useTourRun();
   const tourStarted = useRef(false);
-  const [tourLatest] = useState(() => ({ steps, needsProfile, firstRowId, swipeTip }));
+  const [tourLatest] = useState(() => ({ steps, needsProfile, firstRowId, swipeTip, barTip }));
   useEffect(() => {
-    Object.assign(tourLatest, { steps, needsProfile, firstRowId, swipeTip });
+    Object.assign(tourLatest, { steps, needsProfile, firstRowId, swipeTip, barTip });
   });
   useEffect(() => {
     if (!tourParam) {
@@ -391,7 +393,10 @@ export default function HoyScreen() {
       onFinish: () => {
         setLocal(db, TOUR_KEY, 'done');
         // El tutorial ya enseña los gestos.
-        if (tourLatest.firstRowId) tourLatest.swipeTip.dismiss();
+        if (tourLatest.firstRowId) {
+          tourLatest.swipeTip.dismiss();
+          tourLatest.barTip.dismiss();
+        }
         // Tras volver a Hoy, se quita el parámetro para que no vuelva a empezar.
         setTimeout(() => router.setParams({ tour: undefined }), 50);
       },
@@ -413,7 +418,7 @@ export default function HoyScreen() {
   const routinesInUse = routineViews.length > 0;
   const coachHidden = useLocalSetting(COACH_HIDDEN_KEY) === today;
   const anyTip =
-    (!!firstRowId && swipeTip.show) ||
+    (!!firstRowId && (swipeTip.show || barTip.show)) ||
     (needsProfile && profileTip.show) ||
     (hasWidget === false && widgetTip.show);
   const coach =
@@ -612,6 +617,16 @@ export default function HoyScreen() {
               body="Desliza una tarea a la derecha para marcarla y a la izquierda para aplazarla. El cronómetro está en «⋯»."
               onDismiss={swipeTip.dismiss}
             />
+          ) : !touring && firstRowId && barTip.show ? (
+            <TipCard
+              mascot={mascot}
+              expression="thinking"
+              title="La rayita de colores"
+              body="Es lo que le falta a cada tarea para tocar: se llena según pasan los días desde la última vez."
+              onDismiss={barTip.dismiss}
+            >
+              <UrgencyLegend />
+            </TipCard>
           ) : !touring && needsProfile && profileTip.show ? (
             <TipCard
               mascot={mascot}

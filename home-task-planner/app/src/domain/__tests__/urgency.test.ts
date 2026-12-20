@@ -40,12 +40,18 @@ describe('urgency', () => {
 describe('urgencyLevel', () => {
   it.each([
     [0.2, 'low'],
-    [0.65, 'mid'],
-    [0.89, 'mid'],
-    [0.9, 'high'],
-    [1.5, 'high'],
+    [0.49, 'low'],
+    [0.5, 'mid'],
+    [0.79, 'mid'],
+    [0.8, 'high'],
+    [1, 'high'],
+    [1.5, 'overdue'],
   ] as const)('%p → %p', (value, level) => {
     expect(urgencyLevel(value)).toBe(level);
+  });
+
+  it('una vencida es roja aunque su barra no pase del 100 % (puntuales, encadenadas)', () => {
+    expect(urgencyLevel(1, true)).toBe('overdue');
   });
 });
 

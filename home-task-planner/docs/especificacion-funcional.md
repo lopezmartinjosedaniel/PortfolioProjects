@@ -220,6 +220,8 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - En Hoy › Ordenar › Habitación tiene su grupo «Toda la casa». Al borrar la habitación a la que apunta por dentro, pasa a otra.
 - Se sincroniza (`tasks.whole_house`). Una versión anterior la ve como tarea de una sola habitación.
 
+**Barra de urgencia en cuatro tramos (0.49.0).** La barra de cada tarea se llena con días desde la última vez ÷ cada cuánto toca. Verde por debajo del 50 %, ámbar del 50 al 80 %, naranja del 80 al 100 % (toca pronto o hoy) y rojo si está vencida (pasado el 100 %, o una puntual o encadenada con la fecha pasada). La explican un paso del tutorial («¿Y la rayita de colores?», sobre la primera tarea), la pregunta «¿Qué significa la barra de color…?» de «Pregúntale a Hogarín» y una pista de la primera vez en Hoy con la leyenda (se salta si ya se hizo el tutorial; «Ver los consejos otra vez» la recupera).
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

@@ -23,7 +23,15 @@ export function useTip(id: string): { show: boolean; dismiss: () => void } {
 
 /** Vuelve a enseñar todos los consejos de la primera vez (Ajustes › Ayuda). */
 export function resetTips() {
-  for (const id of ['perfil', 'widget', 'gestos', 'gastos', 'calendario', 'temporizador']) {
+  for (const id of [
+    'perfil',
+    'widget',
+    'gestos',
+    'barra',
+    'gastos',
+    'calendario',
+    'temporizador',
+  ]) {
     setLocal(db, tipKey(id), null);
   }
 }

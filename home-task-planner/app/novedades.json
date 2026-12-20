@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.49.0",
+    "cambios": [
+      "La barra de color de cada tarea tiene ahora cuatro tramos: verde (va sobrada, menos de la mitad), ámbar (ha pasado la mitad), naranja (toca pronto o hoy) y rojo (vencida).",
+      "Hogarín lo explica: un paso nuevo del tutorial, la pregunta «¿Qué significa la barra de color de cada tarea?» en «Pregúntale a Hogarín» y una pista en Hoy la primera vez, con la leyenda de colores."
+    ]
+  },
+  {
     "version": "0.48.0",
     "cambios": [
       "Tareas de toda la casa: en el formulario, «Toda la casa» crea una sola tarea (p. ej. «Quitar el polvo» o «Aspirar») que cuenta en cada habitación. Se edita, se marca y se reparte una vez.",

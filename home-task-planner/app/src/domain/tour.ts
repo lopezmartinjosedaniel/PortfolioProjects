@@ -69,6 +69,14 @@ export function tourSteps(opts: {
         expression: 'wink',
       },
       {
+        key: 'barra',
+        route: '/',
+        target: 'hoy.row',
+        title: '¿Y la rayita de colores?',
+        body: 'Es lo que le falta para tocar: se llena según pasa el tiempo desde la última vez. Verde, va sobrada; ámbar, ha pasado la mitad; naranja, toca pronto o hoy; rojo, vencida.',
+        expression: 'thinking',
+      },
+      {
         key: 'aplazar',
         route: '/',
         target: 'hoy.row',

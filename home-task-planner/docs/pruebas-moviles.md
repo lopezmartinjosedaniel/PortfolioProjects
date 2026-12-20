@@ -221,6 +221,8 @@ Cómo usarla:
 
 - [ ] **5.64** Nueva tarea «Aspirar» › Habitación › «Toda la casa»: el texto dice la duración (por habitación × habitaciones). Guarda: hay una sola tarea, en Hoy se lee «Toda la casa · … · ~N min (M × K habitaciones)» y aparece en la ficha de cada habitación y en Habitaciones › lista. Márcala: el progreso de todas las habitaciones sube. Edítala y quita «Toda la casa»: vuelve a una sola habitación.
 
+- [ ] **5.65** En Hoy, las vencidas tienen la barra roja; las que tocan hoy, naranja. En Habitaciones › lista, los puntos siguen los mismos colores. Ajustes › «Ver los consejos otra vez»: en Hoy sale «La rayita de colores» con la leyenda. «Pregúntale a Hogarín» › «barra» la encuentra. «Ver el tutorial»: después de «¿Ya has hecho…?» sale «¿Y la rayita de colores?» resaltando la fila.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».
