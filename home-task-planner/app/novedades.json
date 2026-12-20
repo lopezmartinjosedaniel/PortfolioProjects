@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.53.0",
+    "cambios": [
+      "El widget «Racha» es ahora más bajo (2×1, como los widgets de racha de otras apps): la racha y la frase a la izquierda y Hogarín a la derecha.",
+      "El widget «Tiempo de hoy» ocupa ahora 3×1 y tiene menos margen: el contenido llena el widget sin franjas vacías.",
+      "Si ya tenías estos widgets en la pantalla de inicio, mantén el dedo sobre ellos y ajusta el tamaño, o vuelve a añadirlos."
+    ]
+  },
+  {
     "version": "0.52.0",
     "cambios": [
       "Calendario › Semana: los apartados «Hecho» y «Queda»/«Previsto» del día se pliegan y despliegan tocando su título, y la app recuerda cómo los dejaste."

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Hogarín",
     "slug": "hogarin",
-    "version": "0.52.0",
+    "version": "0.53.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -71,9 +71,9 @@
               "label": "Hogarín · Racha",
               "description": "Hogarín con tu racha de días al día",
               "minWidth": "110dp",
-              "minHeight": "110dp",
+              "minHeight": "40dp",
               "targetCellWidth": 2,
-              "targetCellHeight": 2,
+              "targetCellHeight": 1,
               "resizeMode": "horizontal|vertical",
               "previewImage": "./assets/widget-racha.png",
               "updatePeriodMillis": 1800000
@@ -83,9 +83,9 @@
               "label": "Hogarín · Tiempo de hoy",
               "description": "Lo que te queda hoy, en minutos",
               "minWidth": "180dp",
-              "minHeight": "110dp",
+              "minHeight": "40dp",
               "targetCellWidth": 3,
-              "targetCellHeight": 2,
+              "targetCellHeight": 1,
               "resizeMode": "horizontal|vertical",
               "previewImage": "./assets/widget-tiempo.png",
               "updatePeriodMillis": 1800000

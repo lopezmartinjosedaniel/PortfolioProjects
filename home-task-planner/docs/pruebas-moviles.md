@@ -229,6 +229,8 @@ Cómo usarla:
 
 - [ ] **5.68** En Calendario › Semana, toca «Hecho · …» y luego «Queda · …»: cada apartado se pliega por separado (se siguen viendo el recuento y los minutos). Cambia de día y sal y vuelve a la pestaña: siguen como los dejaste.
 
+- [ ] **5.69** Añade el widget «Hogarín · Racha» desde el selector de widgets: ocupa 2×1 (como el de racha de Duolingo), con la racha y la frase a la izquierda y Hogarín a la derecha, sin recortes. Agrándalo a 2×2: sigue viéndose bien. Añade «Hogarín · Tiempo de hoy»: ocupa 3×1, con el título, la cifra y la línea de tareas llenando el widget sin márgenes grandes arriba ni abajo.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

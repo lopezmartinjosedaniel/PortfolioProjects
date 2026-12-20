@@ -24,6 +24,7 @@ const flameSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><p
 
 export function StreakWidget({ data }: { data: WidgetData }) {
   const streak = data.kind === 'ready' ? data.streak : 0;
+  // 2×1 como los de otras apps de rachas (0.53): racha y frase a la izquierda, Hogarín a la derecha.
   return (
     <FlexWidget
       clickAction="OPEN_APP"
@@ -33,40 +34,43 @@ export function StreakWidget({ data }: { data: WidgetData }) {
         height: 'match_parent',
         borderRadius: 24,
         backgroundGradient: { from: '#3A9A6F', to: '#1F5A41', orientation: 'TL_BR' },
-        padding: 10,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        flexGap: 2,
+        flexGap: 8,
       }}
     >
-      <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 4 }}>
-        <SvgWidget svg={flameSvg} style={{ width: 26, height: 26 }} />
+      <FlexWidget style={{ flex: 1, alignItems: 'center', justifyContent: 'center', flexGap: 2 }}>
+        <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 4 }}>
+          <SvgWidget svg={flameSvg} style={{ width: 24, height: 24 }} />
+          <TextWidget
+            text={String(streak)}
+            style={{ fontSize: 26, fontWeight: '700', color: ON_GREEN }}
+          />
+        </FlexWidget>
         <TextWidget
-          text={String(streak)}
-          style={{ fontSize: 26, fontWeight: '700', color: ON_GREEN }}
+          text={streakMessage(data)}
+          maxLines={2}
+          style={{ fontSize: 12, color: ON_GREEN_MUTED, textAlign: 'center' }}
         />
       </FlexWidget>
-      <TextWidget
-        text={streakMessage(data)}
-        maxLines={2}
-        style={{ fontSize: 13, color: ON_GREEN_MUTED, textAlign: 'center' }}
-      />
       {/* Con Hogarín oculta en Ajustes, solo la racha y la frase. */}
       {data.mascot && (
         <FlexWidget
           style={{
-            width: 66,
-            height: 66,
-            borderRadius: 33,
+            width: 60,
+            height: 60,
+            borderRadius: 30,
             backgroundColor: '#F4F1EA',
             alignItems: 'center',
             justifyContent: 'center',
-            marginTop: 4,
           }}
         >
           <SvgWidget
             svg={mascotSvg(data.mascot, false, true, data.costume ?? null)}
-            style={{ width: 62, height: 62 }}
+            style={{ width: 56, height: 56 }}
           />
         </FlexWidget>
       )}
@@ -106,28 +110,29 @@ export function TimeWidget({ data }: { data: WidgetData }) {
         height: 'match_parent',
         borderRadius: 24,
         backgroundColor: DARK,
-        paddingHorizontal: 18,
-        paddingVertical: 14,
+        // 3×1 y poco margen (0.53): el contenido ocupa el widget, sin franjas vacías.
+        paddingHorizontal: 14,
+        paddingVertical: 6,
         justifyContent: 'center',
-        flexGap: 2,
+        flexGap: 0,
       }}
     >
       <FlexWidget style={{ width: 'match_parent', flexDirection: 'row', alignItems: 'center' }}>
-        <TextWidget text={title} style={{ fontSize: 15, color: ON_DARK }} />
+        <TextWidget text={title} style={{ fontSize: 14, color: ON_DARK }} />
         <FlexWidget style={{ flex: 1 }} />
         {data.mascot && (
           <SvgWidget
             svg={mascotSvg(data.mascot, false, false, data.costume ?? null)}
-            style={{ width: 24, height: 24 }}
+            style={{ width: 22, height: 22 }}
           />
         )}
       </FlexWidget>
       <TextWidget
         text={big}
         maxLines={1}
-        style={{ fontSize: 40, fontWeight: '700', color: ON_DARK }}
+        style={{ fontSize: 34, fontWeight: '700', color: ON_DARK }}
       />
-      <TextWidget text={sub} maxLines={1} style={{ fontSize: 13, color: ON_DARK_MUTED }} />
+      <TextWidget text={sub} maxLines={1} style={{ fontSize: 12, color: ON_DARK_MUTED }} />
     </FlexWidget>
   );
 }

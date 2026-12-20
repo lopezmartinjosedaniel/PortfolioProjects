@@ -232,6 +232,8 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 **Apartados plegables en Calendario › Semana (0.52.0).** En el detalle del día, «Hecho» y «Queda»/«Previsto» son plegables: el título muestra siempre el número de tareas y los minutos, y el estado plegado se guarda en el dispositivo (clave local `calendario.collapsed`) y se mantiene al cambiar de día.
 
+**Widget «Racha» en 2×1 (0.53.0).** El widget de racha ocupa por defecto 2×1 celdas (mínimo 110×40 dp, redimensionable): llama y número con la frase debajo a la izquierda, y Hogarín (con su disfraz si toca) en un círculo a la derecha. El widget «Tiempo de hoy» pasa a 3×1 (mínimo 40 dp de alto) con menos relleno (14×6 dp), para que el texto ocupe el widget sin franjas vacías.
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.
