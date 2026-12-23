@@ -57,7 +57,9 @@ export async function widgetTaskHandler(props: WidgetTaskHandlerProps) {
   if (props.widgetAction === 'WIDGET_CLICK') {
     log.info('widget', `${props.clickAction ?? 'toque'}${changed ? '' : ' (sin cambios)'}`);
   }
-  props.renderWidget(renderFor(props.widgetInfo.widgetName, widgetData(db, today)));
+  props.renderWidget(
+    renderFor(props.widgetInfo.widgetName, widgetData(db, today), props.widgetInfo),
+  );
   if (!changed) return;
   // Se sube en cuanto se pueda; si no da tiempo, se sube al abrir la app.
   await Promise.race([

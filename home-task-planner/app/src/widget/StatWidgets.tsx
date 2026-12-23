@@ -1,11 +1,12 @@
 import { FlexWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
 
 import { streakMessage, type WidgetData } from '@/db/widgetData';
-import { mascotSvg } from '@/domain/mascot';
+import { mascotPeekSvg, mascotSvg, PEEK_RATIO } from '@/domain/mascot';
 import { durationLabel } from '@/domain/weekPlan';
 
 /**
  * Widgets pequeños (0.50): «Racha», con Hogarín grande, y «Tiempo de hoy», una cifra grande.
+ * Desde la 0.54 se adaptan al tamaño real del widget: letras que caben sin solaparse.
  * Usan los mismos datos que el widget de Hoy. Colores fijos: se ven sobre cualquier fondo de
  * pantalla, en tema claro u oscuro. Tocarlos abre la app.
  */
@@ -13,18 +14,72 @@ export const STREAK_WIDGET = 'Racha';
 export const TIME_WIDGET = 'Tiempo';
 
 const FLAME = '#FF7A45';
-const ON_GREEN = '#FFFFFF';
-const ON_GREEN_MUTED = '#D7F0E3';
-const DARK = '#1C2220';
-const ON_DARK = '#F4F1EA';
-const ON_DARK_MUTED = '#B9C2BD';
+// «Racha», claro (0.54): crema como la app y tinta oscura; la casa verde destaca sin círculo.
+const STREAK_FROM = '#FFFDF7';
+const STREAK_TO = '#E9E0CB';
+const STREAK_INK = '#1C2220';
+const STREAK_SOFT = '#3F4944';
+// «Tiempo de hoy», claro con barra (0.54): verde suave de la app y la barra de lo hecho.
+const TIME_BG = '#DDEEE4';
+const TIME_INK = '#12382A';
+const TIME_SOFT = '#2F5546';
+const TIME_TRACK = '#B7D6C5';
+const TIME_FILL = '#2E7D5B';
+/** Alto de la barra de progreso y su margen (dp). */
+const BAR = 6;
+const BAR_SPACE = BAR + 4;
+
+/** Tamaño del widget en dp (Android lo da al dibujar). Por defecto, el de 2×1 / 3×1 típico. */
+export type WidgetSize = { width: number; height: number };
+const DEFAULT_SIZE: WidgetSize = { width: 150, height: 100 };
+
+/** Alto de una línea de texto de `font` sp (con el interlineado de Android). */
+const line = (font: number) => Math.ceil(font * 1.25);
+const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.floor(n)));
+/** Tamaño de letra para que `text` quepa en `width` dp (ancho medio de carácter ≈ 0,58 em). */
+const fitWidth = (text: string, width: number) => width / (Math.max(text.length, 1) * 0.58);
 
 /** Una llama sencilla (el widget no puede usar la fuente de iconos ni emojis de color fiables). */
 const flameSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2 C13 6 18 8.5 18 14 A6 6 0 0 1 6 14 C6 11 7.5 9.5 9 8 C9 10 10 11 11 11 C11 8 10.5 5 12 2 Z" fill="${FLAME}"/><path d="M12 12 C13.5 13.5 15 14.5 15 16.5 A3 3 0 0 1 9 16.5 C9 15 10.5 14 12 12 Z" fill="#FFD23F"/></svg>`;
 
-export function StreakWidget({ data }: { data: WidgetData }) {
+/**
+ * Cómo se reparte el widget «Racha» según su tamaño (0.54): arriba la llama y la cifra, debajo la
+ * frase y, abajo del todo, Hogarín asomando por el borde (sin círculo: el fondo es un degradado
+ * crema en el que la casa verde destaca). Si no cabe, Hogarín se esconde antes que el texto.
+ */
+export function streakLayout(size: WidgetSize, hasMascot: boolean, message: string) {
+  const padX = 10;
+  const padTop = size.height < 90 ? 4 : 8;
+  const inner = size.width - padX * 2;
+  const number = clamp(size.height * 0.26, 18, 34);
+  const text = clamp(Math.min(13, fitWidth(message, inner)), 10, 13);
+  const lines = size.height >= 130 ? 2 : 1;
+  const used = padTop + line(number) + line(text) * lines;
+  const free = size.height - used;
+  // Ni más alta que el hueco ni más ancha que el widget.
+  const mascotHeight = hasMascot && free >= 26 ? Math.min(free, 110, (inner * 1) / PEEK_RATIO) : 0;
+  return {
+    padX,
+    padTop,
+    number,
+    text,
+    lines,
+    mascotWidth: Math.floor(mascotHeight * PEEK_RATIO),
+    mascotHeight: Math.floor(mascotHeight),
+  };
+}
+
+export function StreakWidget({
+  data,
+  size = DEFAULT_SIZE,
+}: {
+  data: WidgetData;
+  size?: WidgetSize;
+}) {
   const streak = data.kind === 'ready' ? data.streak : 0;
-  // 2×1 como los de otras apps de rachas (0.53): racha y frase a la izquierda, Hogarín a la derecha.
+  const narrow = size.width < 200;
+  const message = streakMessage(data, narrow);
+  const l = streakLayout(size, data.mascot !== null, message);
   return (
     <FlexWidget
       clickAction="OPEN_APP"
@@ -33,44 +88,39 @@ export function StreakWidget({ data }: { data: WidgetData }) {
         width: 'match_parent',
         height: 'match_parent',
         borderRadius: 24,
-        backgroundGradient: { from: '#3A9A6F', to: '#1F5A41', orientation: 'TL_BR' },
-        paddingHorizontal: 12,
-        paddingVertical: 8,
-        flexDirection: 'row',
+        backgroundGradient: { from: STREAK_FROM, to: STREAK_TO, orientation: 'TOP_BOTTOM' },
+        paddingHorizontal: l.padX,
+        paddingTop: l.padTop,
         alignItems: 'center',
-        justifyContent: 'center',
-        flexGap: 8,
+        justifyContent: l.mascotHeight ? 'flex-start' : 'center',
       }}
     >
-      <FlexWidget style={{ flex: 1, alignItems: 'center', justifyContent: 'center', flexGap: 2 }}>
-        <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 4 }}>
-          <SvgWidget svg={flameSvg} style={{ width: 24, height: 24 }} />
-          <TextWidget
-            text={String(streak)}
-            style={{ fontSize: 26, fontWeight: '700', color: ON_GREEN }}
-          />
-        </FlexWidget>
+      <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 4 }}>
+        <SvgWidget svg={flameSvg} style={{ width: l.number, height: l.number }} />
         <TextWidget
-          text={streakMessage(data)}
-          maxLines={2}
-          style={{ fontSize: 12, color: ON_GREEN_MUTED, textAlign: 'center' }}
+          text={String(streak)}
+          style={{ fontSize: l.number, fontWeight: '700', color: STREAK_INK }}
         />
       </FlexWidget>
-      {/* Con Hogarín oculta en Ajustes, solo la racha y la frase. */}
-      {data.mascot && (
+      <TextWidget
+        text={message}
+        maxLines={l.lines}
+        truncate="END"
+        style={{ fontSize: l.text, color: STREAK_SOFT, textAlign: 'center' }}
+      />
+      {/* Con Hogarín oculta en Ajustes, solo la racha y la frase. Abajo, pegada al borde. */}
+      {data.mascot && l.mascotHeight > 0 && (
         <FlexWidget
           style={{
-            width: 60,
-            height: 60,
-            borderRadius: 30,
-            backgroundColor: '#F4F1EA',
+            width: 'match_parent',
+            flex: 1,
             alignItems: 'center',
-            justifyContent: 'center',
+            justifyContent: 'flex-end',
           }}
         >
           <SvgWidget
-            svg={mascotSvg(data.mascot, false, true, data.costume ?? null)}
-            style={{ width: 56, height: 56 }}
+            svg={mascotPeekSvg(data.mascot, data.costume ?? null)}
+            style={{ width: l.mascotWidth, height: l.mascotHeight }}
           />
         </FlexWidget>
       )}
@@ -99,8 +149,33 @@ export function timeWidgetText(data: WidgetData): { title: string; big: string; 
   };
 }
 
-export function TimeWidget({ data }: { data: WidgetData }) {
-  const { title, big, sub } = timeWidgetText(data);
+/** Lo hecho hoy frente a lo de hoy (hecho + pendiente), de 0 a 1, para la barra (0.54). */
+export function timeProgress(data: WidgetData): number {
+  if (data.kind !== 'ready') return 0;
+  const total = data.doneMinutes + data.pendingMinutes;
+  return total > 0 ? data.doneMinutes / total : 0;
+}
+
+/** Letras del widget «Tiempo de hoy» para que las tres líneas quepan sin solaparse (0.54). */
+export function timeLayout(size: WidgetSize, big: string, sub: string) {
+  const padX = 12;
+  const padY = size.height < 90 ? 4 : 6;
+  const inner = size.width - padX * 2;
+  const title = clamp(size.height * 0.14, 11, 16);
+  const small = clamp(Math.min(title - 1, fitWidth(sub, inner)), 10, 15);
+  // La barra de lo hecho solo si hay alto para ella sin achicar la cifra de más.
+  const bar = size.height >= 90;
+  const room = size.height - padY * 2 - line(title) - line(small) - (bar ? BAR_SPACE : 0);
+  const bigFont = clamp(Math.min(room / 1.2, fitWidth(big, inner), 60), 18, 60);
+  return { padX, padY, title, small, big: bigFont, icon: line(title), bar, inner };
+}
+
+export function TimeWidget({ data, size = DEFAULT_SIZE }: { data: WidgetData; size?: WidgetSize }) {
+  const { title, big, sub: full } = timeWidgetText(data);
+  // Estrecho (2×1): solo «4 tareas», sin «· llevas …», para que no se corte (0.54).
+  const sub = size.width < 200 ? full.split(' · ')[0] : full;
+  const l = timeLayout(size, big, sub);
+  const progress = timeProgress(data);
   return (
     <FlexWidget
       clickAction="OPEN_APP"
@@ -109,30 +184,56 @@ export function TimeWidget({ data }: { data: WidgetData }) {
         width: 'match_parent',
         height: 'match_parent',
         borderRadius: 24,
-        backgroundColor: DARK,
-        // 3×1 y poco margen (0.53): el contenido ocupa el widget, sin franjas vacías.
-        paddingHorizontal: 14,
-        paddingVertical: 6,
+        backgroundColor: TIME_BG,
+        paddingHorizontal: l.padX,
+        paddingVertical: l.padY,
         justifyContent: 'center',
-        flexGap: 0,
       }}
     >
       <FlexWidget style={{ width: 'match_parent', flexDirection: 'row', alignItems: 'center' }}>
-        <TextWidget text={title} style={{ fontSize: 14, color: ON_DARK }} />
+        <TextWidget text={title} maxLines={1} style={{ fontSize: l.title, color: TIME_INK }} />
         <FlexWidget style={{ flex: 1 }} />
         {data.mascot && (
           <SvgWidget
             svg={mascotSvg(data.mascot, false, false, data.costume ?? null)}
-            style={{ width: 22, height: 22 }}
+            style={{ width: l.icon, height: l.icon }}
           />
         )}
       </FlexWidget>
       <TextWidget
         text={big}
         maxLines={1}
-        style={{ fontSize: 34, fontWeight: '700', color: ON_DARK }}
+        style={{ fontSize: l.big, fontWeight: '700', color: TIME_INK }}
       />
-      <TextWidget text={sub} maxLines={1} style={{ fontSize: 12, color: ON_DARK_MUTED }} />
+      {l.bar && (
+        <FlexWidget
+          style={{
+            width: 'match_parent',
+            height: BAR,
+            borderRadius: BAR / 2,
+            backgroundColor: TIME_TRACK,
+            marginVertical: 2,
+            flexDirection: 'row',
+          }}
+        >
+          {progress > 0 && (
+            <FlexWidget
+              style={{
+                width: Math.max(BAR, Math.round(l.inner * progress)),
+                height: BAR,
+                borderRadius: BAR / 2,
+                backgroundColor: TIME_FILL,
+              }}
+            />
+          )}
+        </FlexWidget>
+      )}
+      <TextWidget
+        text={sub}
+        maxLines={1}
+        truncate="END"
+        style={{ fontSize: l.small, color: TIME_SOFT }}
+      />
     </FlexWidget>
   );
 }

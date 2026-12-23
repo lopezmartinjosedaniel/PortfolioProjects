@@ -16,7 +16,7 @@ export function refreshWidget(today: ISODate) {
   for (const name of WIDGET_NAMES) {
     requestWidgetUpdate({
       widgetName: name,
-      renderWidget: () => renderFor(name, data),
+      renderWidget: (info) => renderFor(name, data, info),
     }).catch((e: unknown) => console.warn('[widget] no se pudo actualizar', e));
   }
 }

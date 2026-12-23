@@ -222,3 +222,15 @@ export function mascotSvg(
   const layer = costume ? COSTUME_LAYERS[costume] : {};
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><path d="${HOUSE}" fill="${BODY}"/>${layer.under ?? ''}${face(expression, blink, framed)}${layer.over ?? ''}</svg>`;
 }
+
+/** Ancho / alto del lienzo de {@link mascotPeekSvg}. */
+export const PEEK_RATIO = 108 / 80;
+
+/**
+ * Hogarín «asomando» por el borde de abajo (widget «Racha», 0.54): sin círculo detrás, cortada
+ * por debajo de la sonrisa y con sitio arriba para el gorro del disfraz.
+ */
+export function mascotPeekSvg(expression: Expression, costume: Costume | null = null): string {
+  const layer = costume ? COSTUME_LAYERS[costume] : {};
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -2 108 80"><path d="${HOUSE}" fill="${BODY}"/>${layer.under ?? ''}${face(expression, false, false)}${layer.over ?? ''}</svg>`;
+}

@@ -3,7 +3,14 @@ import { buildWidgetTree } from 'react-native-android-widget/lib/module/api/buil
 import { streakMessage, type WidgetData, type WidgetItem } from '@/db/widgetData';
 
 import { renderFor } from '../render';
-import { STREAK_WIDGET, TIME_WIDGET, timeWidgetText } from '../StatWidgets';
+import {
+  STREAK_WIDGET,
+  streakLayout,
+  TIME_WIDGET,
+  timeLayout,
+  timeProgress,
+  timeWidgetText,
+} from '../StatWidgets';
 
 const item = (over: Partial<WidgetItem> = {}): WidgetItem => ({
   id: 't1',
@@ -64,5 +71,51 @@ describe('widgets «Racha» y «Tiempo de hoy» (0.50)', () => {
   it('sin Hogarín (oculta en Ajustes), no la dibuja', () => {
     const t = JSON.stringify(buildWidgetTree(renderFor(STREAK_WIDGET, ready({ mascot: null }))));
     expect(t).not.toContain('M50 10');
+  });
+
+  it('se adaptan al tamaño: nada se sale ni se solapa (0.54)', () => {
+    const line = (f: number) => Math.ceil(f * 1.25);
+    for (const [width, height] of [
+      [110, 60],
+      [150, 100],
+      [150, 200],
+      [300, 100],
+      [320, 320],
+    ]) {
+      const s = streakLayout({ width, height }, true, 'Te quedan 10');
+      const used = s.padTop + line(s.number) + line(s.text) * s.lines + s.mascotHeight;
+      expect(used).toBeLessThanOrEqual(height);
+      expect(s.mascotWidth).toBeLessThanOrEqual(width);
+      const t = timeLayout({ width, height }, '1 h 15 min', '4 tareas · llevas 35 min');
+      expect(
+        t.padY * 2 + line(t.title) + Math.ceil(t.big * 1.2) + line(t.small),
+      ).toBeLessThanOrEqual(Math.max(height, 18 * 1.2 + 2 * line(11) + 8));
+      // La cifra grande cabe a lo ancho.
+      expect(t.big * 0.58 * '1 h 15 min'.length).toBeLessThanOrEqual(Math.max(width - 24, 18 * 6));
+    }
+    // En 2×1 hay sitio para Hogarín asomando; en uno muy bajo se esconde antes que el texto.
+    expect(
+      streakLayout({ width: 150, height: 100 }, true, 'Te quedan 10').mascotHeight,
+    ).toBeGreaterThan(30);
+    expect(streakLayout({ width: 110, height: 60 }, true, 'Te quedan 10').mascotHeight).toBe(0);
+  });
+
+  it('en un widget estrecho, la frase corta (sin «para seguir la racha»)', () => {
+    expect(streakMessage(ready(), true)).toBe('Te quedan 2');
+    const t = JSON.stringify(
+      buildWidgetTree(renderFor(STREAK_WIDGET, ready(), { width: 150, height: 100 })),
+    );
+    expect(t).toContain('"Te quedan 2"');
+    const wide = JSON.stringify(
+      buildWidgetTree(renderFor(STREAK_WIDGET, ready(), { width: 320, height: 160 })),
+    );
+    expect(wide).toContain('Te quedan 2 para seguir la racha');
+  });
+
+  it('«Tiempo de hoy» lleva la barra de lo hecho si hay alto (0.54)', () => {
+    expect(timeProgress(ready())).toBeCloseTo(35 / 110);
+    expect(timeProgress(ready({ doneMinutes: 0, pendingMinutes: 0 }))).toBe(0);
+    expect(timeLayout({ width: 225, height: 100 }, '1 h 15 min', '4 tareas').bar).toBe(true);
+    expect(timeLayout({ width: 225, height: 70 }, '1 h 15 min', '4 tareas').bar).toBe(false);
   });
 });

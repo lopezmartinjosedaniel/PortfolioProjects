@@ -234,6 +234,8 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 **Widget «Racha» en 2×1 (0.53.0).** El widget de racha ocupa por defecto 2×1 celdas (mínimo 110×40 dp, redimensionable): llama y número con la frase debajo a la izquierda, y Hogarín (con su disfraz si toca) en un círculo a la derecha. El widget «Tiempo de hoy» pasa a 3×1 (mínimo 40 dp de alto) con menos relleno (14×6 dp), para que el texto ocupe el widget sin franjas vacías.
 
+**Widgets adaptables (0.54.0).** «Racha» y «Tiempo de hoy» se dibujan con el tamaño real que da Android (al añadirlos, al redimensionarlos y al actualizarse). «Racha» (fondo crema degradado, tinta oscura): llama y cifra arriba, frase de una línea (dos si el widget mide 130 dp o más; corta, sin «para seguir la racha», por debajo de 200 dp de ancho) y Hogarín asomando por el borde inferior, sin círculo, del alto que quede libre (mínimo 26 dp; si no cabe, se oculta antes que el texto). «Tiempo de hoy» (verde claro): título, cifra grande y línea de tareas con letras calculadas para que quepan; una barra de lo hecho frente a lo de hoy si el widget mide 90 dp de alto o más; por debajo de 200 dp de ancho la línea se queda en «N tareas». Diseño elegido tras un benchmark (Duolingo, Bienestar digital, Streaks, Habit Grid, Sweepy).
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

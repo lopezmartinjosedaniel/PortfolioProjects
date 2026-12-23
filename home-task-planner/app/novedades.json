@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.54.0",
+    "cambios": [
+      "Widget «Racha» renovado: fondo crema, la racha arriba y Hogarín asomando por abajo, sin círculo. Se adapta al tamaño: si lo haces muy bajo, Hogarín se esconde y el texto se queda entero.",
+      "Widget «Tiempo de hoy» en verde claro, con una barra de lo hecho hoy. Las letras se ajustan al tamaño del widget para que nada se corte ni se solape."
+    ]
+  },
+  {
     "version": "0.53.0",
     "cambios": [
       "El widget «Racha» es ahora más bajo (2×1, como los widgets de racha de otras apps): la racha y la frase a la izquierda y Hogarín a la derecha.",
