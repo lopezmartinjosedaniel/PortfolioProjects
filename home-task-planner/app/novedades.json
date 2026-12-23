@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.56.0",
+    "cambios": [
+      "Widget «Hoy» renovado: tu siguiente tarea destacada con un botón «Hecha» grande y, arriba, cuántas llevas y lo que te queda, con una barra del día.",
+      "Se adapta al tamaño: en 4×1, solo la siguiente tarea; en 4×2, la siguiente y un resumen; más grande, la lista con temporizador y aplazar. Fondo crema, igual con tema claro u oscuro."
+    ]
+  },
+  {
     "version": "0.55.0",
     "cambios": [
       "Hogarín estrena modelado: más blandita y con volumen, ojos grandes con brillo, mofletes y patitas. El ✓ de la boca ya no se acerca a los ojos.",

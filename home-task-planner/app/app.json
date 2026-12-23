@@ -2,7 +2,7 @@
   "expo": {
     "name": "Hogarín",
     "slug": "hogarin",
-    "version": "0.55.0",
+    "version": "0.56.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -62,9 +62,9 @@
             {
               "name": "Hoy",
               "label": "Hogarín · Hoy",
-              "description": "Tus tareas de hoy, con «Hecha» en un toque",
+              "description": "Tu siguiente tarea con «Hecha» y el progreso del día",
               "minWidth": "250dp",
-              "minHeight": "110dp",
+              "minHeight": "50dp",
               "targetCellWidth": 4,
               "targetCellHeight": 2,
               "resizeMode": "horizontal|vertical",

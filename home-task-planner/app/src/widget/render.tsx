@@ -18,5 +18,5 @@ export function renderFor(name: string, data: WidgetData, size?: WidgetSize) {
   const known = size && size.width > 0 && size.height > 0 ? size : undefined;
   if (name === STREAK_WIDGET) return <StreakWidget data={data} size={known} />;
   if (name === TIME_WIDGET) return <TimeWidget data={data} size={known} />;
-  return <TodayWidget data={data} />;
+  return <TodayWidget data={data} size={known} />;
 }

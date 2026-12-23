@@ -238,6 +238,8 @@ Cómo usarla:
 
 - [ ] **5.73** Actualiza a la 0.55: el icono de la app es Hogarín sobre crema, centrada y sin tocar los bordes (prueba también con iconos temáticos de Android 13: se ve la silueta con ojos y ✓). Al abrir, el arranque es crema. En Hoy y en el botón redondo, Hogarín tiene volumen, patitas y mofletes; el ✓ de la boca no toca los ojos en ninguna cara (celebrando, preocupada, dormida…) ni con el gorro de Navidad. Los fondos son crema y los títulos de las pestañas usan la letra redondeada.
 
+- [ ] **5.74** Widget «Hoy» en 4×2: fondo crema, «Hoy · 3 de 8 · quedan …» con barra, la siguiente tarea en tarjeta con «Hecha» y debajo otra con «+N más». Toca «Hecha»: desaparece y sube la siguiente; la barra avanza. Redúcelo a 4×1: queda una fila con Hogarín, la tarea y «Hecha», sin cortes. Agrándalo a 4×3 o más: aparece la lista con temporizador y aplazar. Con el tema oscuro se ve igual. Sin pendientes: «¡Todo al día!» con lo hecho.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».
