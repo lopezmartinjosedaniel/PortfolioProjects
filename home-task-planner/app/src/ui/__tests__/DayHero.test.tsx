@@ -12,6 +12,13 @@ describe('tarjeta del día en Hoy (0.57)', () => {
     ).toBe('1 tarea');
   });
 
+  it('en un hogar compartido separa lo tuyo de lo del resto', () => {
+    expect(
+      dayHeroText({ done: 5, total: 19, pendingMinutes: 15, pending: 1, overdue: 0, others: 13 })
+        .detail,
+    ).toBe('1 tuya · 13 del resto');
+  });
+
   it('con todo hecho lo celebra', () => {
     expect(
       dayHeroText({ done: 4, total: 4, pendingMinutes: 0, pending: 0, overdue: 0 }),
@@ -21,9 +28,9 @@ describe('tarjeta del día en Hoy (0.57)', () => {
   it('la racha solo sale desde 2 días y se anuncia en la etiqueta', async () => {
     const props = { done: 1, total: 3, pendingMinutes: 20, pending: 2, overdue: 0 };
     const { rerender } = await render(<DayHero {...props} streak={1} />);
-    expect(screen.queryByText(/Racha de/)).toBeNull();
+    expect(screen.queryByText(/🔥/)).toBeNull();
     await rerender(<DayHero {...props} streak={12} />);
-    expect(screen.getByText('Racha de 12 días')).toBeTruthy();
+    expect(screen.getByText('🔥 12')).toBeTruthy();
     expect(screen.getByLabelText('1 de 3 hechas. Quedan 20 min. Racha de 12 días')).toBeTruthy();
   });
 });

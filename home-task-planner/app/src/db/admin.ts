@@ -64,6 +64,19 @@ export function isAdmin(db: Db): boolean {
   return !!me && adminIds(db).includes(me);
 }
 
+/**
+ * Quién puede sacar a otra persona o pasarla a un móvil nuevo (0.58, igual que el servidor):
+ * un admin, y nunca a quien creó el hogar (si no, otra persona pasaría a ser la dueña).
+ */
+export function canManageMember(p: {
+  meId: string;
+  targetId: string;
+  ownerId: string | null;
+  admin: boolean;
+}): boolean {
+  return p.targetId !== p.meId && p.admin && p.targetId !== p.ownerId;
+}
+
 /** Solo quien creó el hogar elige admins. */
 export function isOwner(db: Db): boolean {
   const me = myId(db);

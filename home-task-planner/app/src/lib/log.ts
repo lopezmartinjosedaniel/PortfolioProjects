@@ -2,6 +2,7 @@ import { desc, lt } from 'drizzle-orm';
 
 import { appLog } from '@/db/schema';
 import type { Db } from '@/db/types';
+import { redact } from '@/domain/redact';
 
 /**
  * Registro de errores y eventos de este móvil (tabla local `app_log`, no se sincroniza),
@@ -40,8 +41,9 @@ function write(level: LogLevel, source: string, message: string, detail?: unknow
         at: new Date().toISOString(),
         level,
         source,
-        message: message.slice(0, MAX_TEXT),
-        detail: detail === undefined ? null : text(detail).slice(0, MAX_TEXT),
+        // Sin sesiones, invitaciones ni códigos: el registro se puede compartir (0.58).
+        message: redact(message).slice(0, MAX_TEXT),
+        detail: detail === undefined ? null : redact(text(detail)).slice(0, MAX_TEXT),
       })
       .run();
     if (++writes % 50 === 0) prune(sink);

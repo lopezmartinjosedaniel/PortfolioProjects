@@ -5,8 +5,9 @@ import { durationLabel } from '@/domain/weekPlan';
 
 import { colors, fonts, radius, spacing } from './theme';
 
-const SIZE = 72;
-const STROKE = 8;
+// Compacta (0.58): una sola fila baja, para que las tareas se vean sin desplazar.
+const SIZE = 46;
+const STROKE = 6;
 const R = (SIZE - STROKE) / 2;
 const C = 2 * Math.PI * R;
 
@@ -17,19 +18,30 @@ export function dayHeroText({
   pendingMinutes,
   pending,
   overdue,
+  others = 0,
 }: {
   done: number;
   total: number;
   pendingMinutes: number;
   pending: number;
   overdue: number;
+  /** Pendientes de las demás personas (hogar compartido): no son tuyas, pero se ven abajo. */
+  others?: number;
 }): { title: string; detail: string; label: string } {
   const title = pending === 0 ? '¡Todo hecho!' : `Quedan ${durationLabel(pendingMinutes)}`;
-  const parts = [`${pending} ${pending === 1 ? 'tarea' : 'tareas'}`];
+  const parts = [
+    others > 0
+      ? `${pending} ${pending === 1 ? 'tuya' : 'tuyas'}`
+      : `${pending} ${pending === 1 ? 'tarea' : 'tareas'}`,
+  ];
   if (overdue > 0) parts.push(`${overdue} ${overdue === 1 ? 'vencida' : 'vencidas'}`);
+  if (others > 0) parts.push(`${others} del resto`);
   return {
     title,
-    detail: pending === 0 ? `${done} de ${total} hechas` : parts.join(' · '),
+    detail:
+      pending === 0
+        ? `${done} de ${total} hechas` + (others > 0 ? ` · ${others} del resto` : '')
+        : parts.join(' · '),
     label: `${done} de ${total} hechas. ${title}`,
   };
 }
@@ -44,6 +56,7 @@ export function DayHero({
   pendingMinutes,
   pending,
   overdue,
+  others = 0,
   streak,
 }: {
   done: number;
@@ -51,10 +64,11 @@ export function DayHero({
   pendingMinutes: number;
   pending: number;
   overdue: number;
+  others?: number;
   streak: number;
 }) {
   const progress = total > 0 ? Math.min(1, done / total) : 0;
-  const text = dayHeroText({ done, total, pendingMinutes, pending, overdue });
+  const text = dayHeroText({ done, total, pendingMinutes, pending, overdue, others });
   return (
     <View
       accessible
@@ -86,9 +100,9 @@ export function DayHero({
         )}
         <SvgText
           x={SIZE / 2}
-          y={SIZE / 2 + 6}
+          y={SIZE / 2 + 4}
           textAnchor="middle"
-          fontSize={17}
+          fontSize={total >= 10 ? 11 : 13}
           fontFamily={fonts.display}
           fill="#FFFFFF"
         >
@@ -96,14 +110,18 @@ export function DayHero({
         </SvgText>
       </Svg>
       <View style={styles.texts}>
-        <Text style={styles.title}>{text.title}</Text>
-        <Text style={styles.detail}>{text.detail}</Text>
-        {streak > 1 && (
-          <View style={styles.pill}>
-            <Text style={styles.pillText}>Racha de {streak} días</Text>
-          </View>
-        )}
+        <Text style={styles.title} numberOfLines={1}>
+          {text.title}
+        </Text>
+        <Text style={styles.detail} numberOfLines={1}>
+          {text.detail}
+        </Text>
       </View>
+      {streak > 1 && (
+        <View style={styles.pill}>
+          <Text style={styles.pillText}>🔥 {streak}</Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -116,22 +134,21 @@ const RING_TRACK = 'rgba(63,163,122,0.35)';
 const styles = StyleSheet.create({
   card: {
     backgroundColor: FOREST,
-    borderRadius: radius.xl + 4,
-    padding: spacing.lg,
+    borderRadius: radius.xl,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.lg,
+    gap: spacing.md,
   },
-  texts: { flex: 1, gap: 4 },
-  title: { fontFamily: fonts.heading, fontSize: 20, color: '#FFFFFF' },
-  detail: { fontSize: 13, color: '#D5ECE0' },
+  texts: { flex: 1, gap: 1 },
+  title: { fontFamily: fonts.heading, fontSize: 16, color: '#FFFFFF' },
+  detail: { fontSize: 12, color: '#D5ECE0' },
   pill: {
-    alignSelf: 'flex-start',
     backgroundColor: colors.sunflower,
     borderRadius: radius.pill,
     paddingHorizontal: 10,
-    paddingVertical: 3,
-    marginTop: 2,
+    paddingVertical: 4,
   },
-  pillText: { fontSize: 12, fontWeight: '700', color: colors.onSunflower },
+  pillText: { fontSize: 13, fontWeight: '700', color: colors.onSunflower },
 });

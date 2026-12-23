@@ -533,12 +533,12 @@ export default function HoyScreen() {
           <View style={styles.header}>
             {mascot && (
               <View style={styles.headerMascot}>
-                <Mascot size={44} expression={vacation ? 'sleepy' : 'happy'} />
+                <Mascot size={36} expression={vacation ? 'sleepy' : 'happy'} />
               </View>
             )}
             <View style={{ flex: 1 }}>
               {/* El saludo es el título de la pantalla (0.57); «Hoy» va en la pestaña. */}
-              <Text accessibilityRole="header" style={styles.title} numberOfLines={1}>
+              <Text accessibilityRole="header" style={styles.title} numberOfLines={2}>
                 {greeting(new Date().getHours(), me?.name)}
               </Text>
               <Text style={styles.date}>{formatLongDate(today)}</Text>
@@ -722,6 +722,7 @@ export default function HoyScreen() {
               total={total}
               pendingMinutes={pendingMinutes}
               pending={mineLeft}
+              others={others.length}
               overdue={lists.overdue.length}
               streak={heroStreak}
             />
@@ -955,7 +956,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.xl, paddingBottom: 120, gap: spacing.lg },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  headerMascot: { width: 44, height: 44 },
+  headerMascot: { width: 36, height: 36 },
   bell: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   badge: {
     position: 'absolute',
@@ -973,7 +974,7 @@ const styles = StyleSheet.create({
   },
   badgeText: { fontSize: 12, fontWeight: '700', color: colors.surface },
   date: { fontSize: 13, color: colors.textSecondary },
-  title: { fontSize: 24, fontFamily: fonts.display, color: colors.ink },
+  title: { fontSize: 19, lineHeight: 24, fontFamily: fonts.heading, color: colors.ink },
   strong: { fontSize: 14, fontWeight: '700', color: colors.ink },
   muted: { fontSize: 14, color: colors.textSecondary },
   away: {

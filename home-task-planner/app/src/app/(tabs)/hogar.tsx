@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
-import { isAdmin, ownerMemberId, setAdmin } from '@/db/admin';
+import { canManageMember, isAdmin, ownerMemberId, setAdmin } from '@/db/admin';
 import { isOffline, MAX_MEMBERS } from '@/db/offline';
 import { useChosenAdmins, useHousehold, useMe, useMembers, useTaskViews } from '@/db/hooks';
 import { currentLoads, removeMember } from '@/db/sharing';
@@ -36,6 +36,7 @@ export default function HogarScreen() {
   const loads = currentLoads(db, today);
   const sync = useSyncStatus();
   if (!household || !me) return null;
+  const admin = isAdmin(db);
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -107,7 +108,7 @@ export default function HogarScreen() {
                     ) : null}
                   </View>
                 </View>
-                {p.id !== me.id && (
+                {canManageMember({ meId: me.id, targetId: p.id, ownerId: owner, admin }) && (
                   <View style={styles.personActions}>
                     {sync.configured && (
                       <Button
@@ -145,7 +146,7 @@ export default function HogarScreen() {
                 )}
               </View>
             ))}
-            {isAdmin(db) && people.length < MAX_MEMBERS && (
+            {admin && people.length < MAX_MEMBERS && (
               <Button
                 label="Añadir persona sin móvil"
                 variant="secondary"

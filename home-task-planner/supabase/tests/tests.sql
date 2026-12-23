@@ -436,6 +436,124 @@ select pg_temp.check(public.schema_status() -> 'missing' = '["20261208000000_pla
   'detecta una migración saltada');
 rollback;
 
+-- Seguridad (0.58): nadie saca a otra persona ni se queda con su identidad sin permiso.
+begin;
+create function pg_temp.later() returns text language sql as $$
+  select to_char((clock_timestamp() + interval '1 hour') at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+$$;
+grant execute on function pg_temp.later() to authenticated;
+\set o '\'00000000-0000-0000-0000-0000000000f1\''
+\set x '\'00000000-0000-0000-0000-0000000000f2\''
+\set y '\'00000000-0000-0000-0000-0000000000f3\''
+\set z '\'00000000-0000-0000-0000-0000000000f4\''
+select pg_temp.as_user(:o);
+select public.register_household('{"id":"hs","name":"Casa S","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"}',
+  '{"id":"m-o","name":"Olga","color":"#111111","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"}');
+select set_config('t.inv1', public.create_invite('hs'), false);
+select set_config('t.inv2', public.create_invite('hs'), false);
+select pg_temp.as_user(:x);
+select public.accept_invite(current_setting('t.inv1'), '{"id":"m-x","name":"Xavi","color":"#222222","created_at":"2026-12-02T00:00:00.000Z","updated_at":"2026-12-02T00:00:00.000Z"}');
+select pg_temp.as_user(:y);
+select public.accept_invite(current_setting('t.inv2'), '{"id":"m-y","name":"Yago","color":"#333333","created_at":"2026-12-03T00:00:00.000Z","updated_at":"2026-12-03T00:00:00.000Z"}');
+
+-- Xavi (sin ser admin) intenta sacar a Olga, que creó el hogar, y a Yago, y borrar el hogar.
+select pg_temp.as_user(:x);
+select public.sync_push('[
+ {"table":"members","row":{"id":"m-o","household_id":"hs","name":"Olga","color":"#111111","updated_at":"2026-12-10T00:00:00.000Z","deleted_at":"2026-12-10T00:00:00.000Z"}},
+ {"table":"members","row":{"id":"m-y","household_id":"hs","name":"Yaguito","color":"#333333","updated_at":"2026-12-10T00:00:00.000Z","deleted_at":"2026-12-10T00:00:00.000Z"}},
+ {"table":"households","row":{"id":"hs","name":"Casa S","updated_at":"2026-12-10T00:00:00.000Z","deleted_at":"2026-12-10T00:00:00.000Z"}}
+]');
+reset role;
+select pg_temp.check((select deleted_at is null from public.members where id = 'm-o'), 'nadie saca a quien creó el hogar');
+select pg_temp.check((select deleted_at is null and name = 'Yago' from public.members where id = 'm-y'), 'sin ser admin no se cambia a otra persona');
+select pg_temp.check((select deleted_at is null from public.households where id = 'hs'), 'sin crearlo no se borra el hogar');
+select pg_temp.check((select updated_at > '2026-12-10T00:00:00.000Z' from public.members where id = 'm-o'),
+  'la fila buena vuelve más nueva, para que el móvil deshaga su cambio');
+
+-- Su propia fila sí la cambia, y las fechas del futuro se recortan.
+select pg_temp.as_user(:x);
+select public.sync_push('[{"table":"members","row":{"id":"m-x","household_id":"hs","name":"Xavier","color":"#222222","updated_at":"2999-01-01T00:00:00.000Z","deleted_at":null}}]');
+reset role;
+select pg_temp.check((select name = 'Xavier' and updated_at < '2100' from public.members where id = 'm-x'),
+  'cada cual cambia su nombre; una fecha del futuro se deja en ahora');
+
+-- «Quién la hizo» solo con personas del hogar.
+select pg_temp.as_user(:x);
+select public.sync_push('[
+ {"table":"rooms","row":{"id":"rs","household_id":"hs","name":"Baño","type":"bano","sort_order":0,"created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z","deleted_at":null}},
+ {"table":"tasks","row":{"id":"ts","household_id":"hs","room_id":"rs","title":"Limpiar","frequency_days":7,"intensity":1,"mode":"rotating","fixed_member_id":null,"est_minutes":10,"start_date":"2026-12-01","assigned_member_id":"m-x","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z","deleted_at":null}},
+ {"table":"completions","row":{"id":"cs","household_id":"hs","task_id":"ts","done_on":"2026-12-05","completed_at":"2026-12-05T10:00:00.000Z","minutes":10,"timed":0,"is_joint":0,"created_at":"2026-12-05T10:00:00.000Z","updated_at":"2026-12-05T10:00:00.000Z"}},
+ {"table":"completion_members","row":{"completion_id":"cs","member_id":"m-ana"}},
+ {"table":"completion_members","row":{"completion_id":"cs","member_id":"m-x"}}
+]');
+reset role;
+select pg_temp.check((select array_agg(member_id order by member_id) = '{m-x}' from public.completion_members where completion_id = 'cs'),
+  '«quién la hizo» ignora personas de otro hogar');
+
+-- Xavi no puede pasar a Olga ni a Yago a un móvil nuevo; sí a sí mismo.
+select pg_temp.as_user(:x);
+do $$ begin
+  perform public.create_invite('hs', 'm-o');
+  raise exception 'FALLA: Xavi creó un «Nuevo móvil» de Olga';
+exception when insufficient_privilege then raise notice 'ok · sin ser admin no se pasa a otra persona a otro móvil';
+end $$;
+do $$ begin
+  perform public.create_invite('hs', 'm-y');
+  raise exception 'FALLA: Xavi creó un «Nuevo móvil» de Yago';
+exception when insufficient_privilege then raise notice 'ok · ni a quien no es admin';
+end $$;
+select pg_temp.check(public.create_invite('hs', 'm-x') is not null, 'cada cual se pasa a sí mismo a un móvil nuevo');
+
+-- Olga hace admin a Xavi: ya puede sacar a Yago, pero no a Olga ni pasarla a otro móvil.
+select pg_temp.as_user(:o);
+select public.sync_push('[{"table":"household_settings","row":{"id":"hs","household_id":"hs","strictness":"normal","admin_member_ids":"[\"m-x\"]","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-11T00:00:00.000Z"}}]');
+select pg_temp.as_user(:x);
+select pg_temp.check(public.create_invite('hs', 'm-y') is not null, 'un admin pasa a otra persona a un móvil nuevo');
+do $$ begin
+  perform public.create_invite('hs', 'm-o');
+  raise exception 'FALLA: un admin creó un «Nuevo móvil» de quien creó el hogar';
+exception when insufficient_privilege then raise notice 'ok · a quien creó el hogar, solo ella';
+end $$;
+-- Con la hora de ahora: el intento anterior dejó las filas con la fecha de hoy.
+select public.sync_push(jsonb_build_array(
+  jsonb_build_object('table', 'members', 'row', jsonb_build_object('id', 'm-o', 'household_id', 'hs',
+    'name', 'Olga', 'color', '#111111', 'updated_at', pg_temp.later(), 'deleted_at', pg_temp.later())),
+  jsonb_build_object('table', 'members', 'row', jsonb_build_object('id', 'm-y', 'household_id', 'hs',
+    'name', 'Yago', 'color', '#333333', 'updated_at', pg_temp.later(), 'deleted_at', pg_temp.later()))));
+reset role;
+select pg_temp.check((select deleted_at is null from public.members where id = 'm-o'), 'un admin tampoco saca a quien creó el hogar');
+select pg_temp.check((select deleted_at is not null from public.members where id = 'm-y'), 'un admin saca a otra persona');
+
+-- Quien creó el hogar puede borrarlo; y más de 20 invitaciones en una hora, no.
+select pg_temp.as_user(:o);
+do $$ begin
+  for i in 1..25 loop perform public.create_invite('hs'); end loop;
+  raise exception 'FALLA: sin límite de invitaciones';
+exception when program_limit_exceeded then raise notice 'ok · máximo 20 invitaciones por hora';
+end $$;
+select public.sync_push(jsonb_build_array(jsonb_build_object('table', 'households', 'row',
+  jsonb_build_object('id', 'hs', 'name', 'Casa S', 'updated_at', pg_temp.later(), 'deleted_at', pg_temp.later()))));
+reset role;
+select pg_temp.check((select deleted_at is not null from public.households where id = 'hs'), 'quien creó el hogar puede borrarlo');
+
+-- Funciones con permisos del dueño: pg_temp al final del search_path y sin acceso anónimo.
+select pg_temp.check(not exists (
+  select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.prosecdef
+    and not exists (select 1 from unnest(p.proconfig) c where c like 'search_path=%pg_temp')),
+  'todas las funciones del dueño acaban su search_path en pg_temp');
+select pg_temp.check(not exists (
+  select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')),
+  'ninguna función se puede llamar sin sesión');
+select pg_temp.check(not exists (
+  select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind = 'r'
+    and (not c.relrowsecurity or has_table_privilege('authenticated', c.oid, 'insert,update,delete')
+         or has_table_privilege('anon', c.oid, 'select'))),
+  'todas las tablas con RLS y sin escritura directa');
+rollback;
+
 -- Sin sesión no se puede llamar a nada.
 reset role;
 select set_config('request.jwt.claim.sub', '', false);

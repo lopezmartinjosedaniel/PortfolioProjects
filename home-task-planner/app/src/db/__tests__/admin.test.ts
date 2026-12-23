@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 
-import { adminIds, isAdmin, isOwner, parseAdminIds, setAdmin } from '../admin';
+import { adminIds, canManageMember, isAdmin, isOwner, parseAdminIds, setAdmin } from '../admin';
 import { createHousehold, getMe } from '../repo';
 import { members } from '../schema';
 import { createTestDb } from '@/test/testDb';
@@ -103,5 +103,19 @@ describe('admins elegidos', () => {
     expect(adminIds(db)).toEqual([ana]);
     expect(parseAdminIds('no es json')).toEqual([]);
     expect(parseAdminIds('["a",3]')).toEqual(['a']);
+  });
+});
+
+describe('quién saca o pasa a otra persona a un móvil nuevo (0.58)', () => {
+  const base = { meId: 'yo', ownerId: 'dueña', admin: true };
+  it('un admin, a otra persona que no creó el hogar', () => {
+    expect(canManageMember({ ...base, targetId: 'otra' })).toBe(true);
+  });
+  it('nadie a quien creó el hogar ni a sí mismo', () => {
+    expect(canManageMember({ ...base, targetId: 'dueña' })).toBe(false);
+    expect(canManageMember({ ...base, targetId: 'yo' })).toBe(false);
+  });
+  it('sin ser admin, a nadie', () => {
+    expect(canManageMember({ ...base, admin: false, targetId: 'otra' })).toBe(false);
   });
 });

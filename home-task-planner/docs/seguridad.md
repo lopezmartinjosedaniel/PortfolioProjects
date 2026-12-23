@@ -1,0 +1,124 @@
+# Seguridad de Hogarín
+
+Auditoría de la fase de seguridad (0.58.0, diciembre de 2026): servidor (Supabase: tablas, RLS,
+funciones y Edge Functions), app Android, copia de seguridad, registro y CI. Cada hallazgo dice
+su gravedad, cómo se comprobó y en qué quedó.
+
+## Resumen
+
+| #   | Hallazgo                                                                                     | Gravedad | Estado                                           |
+| --- | -------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------ |
+| 1   | Cualquier persona del hogar podía sacar a otra, también a quien lo creó, y pasar a ser admin | Alta     | Corregido (servidor y app)                       |
+| 2   | Cualquier persona podía crear un «Nuevo móvil» de otra y quedarse con su identidad           | Alta     | Corregido (servidor y app)                       |
+| 3   | El APK se firma con la clave de pruebas pública de la plantilla de Expo                      | Alta     | Preparado: falta crear la clave (ver abajo)      |
+| 4   | Cualquier persona podía borrar el hogar entero                                               | Media    | Corregido: solo quien lo creó                    |
+| 5   | Una fecha del futuro en una fila la dejaba bloqueada para los demás                          | Media    | Corregido: se recorta a «ahora»                  |
+| 6   | «Quién la hizo» aceptaba personas de otro hogar                                              | Baja     | Corregido                                        |
+| 7   | Sin límite de invitaciones                                                                   | Baja     | Corregido: 20 por hora                           |
+| 8   | `search_path` de las funciones sin `pg_temp` al final                                        | Baja     | Corregido, con prueba que lo vigila              |
+| 9   | Copia de Android en la nube sin exigir cifrado (lleva la sesión y la copia del código)       | Media    | Corregido: solo con cifrado de extremo a extremo |
+| 10  | Permisos de Android que la app no usa (superponer ventanas, almacenamiento)                  | Baja     | Quitados                                         |
+| 11  | El registro (Diagnóstico) podía guardar tokens, enlaces de invitación o códigos              | Baja     | Corregido: se tapan                              |
+| 12  | El token de GitHub de la CI tenía los permisos por defecto en todos los trabajos             | Baja     | Corregido: solo lectura salvo donde hace falta   |
+| 13  | Dependencias con avisos de `npm audit` (2 altas, 24 moderadas)                               | Baja     | Aceptado de momento (ver abajo)                  |
+
+## Lo que ya estaba bien
+
+- **RLS en todas las tablas** y ninguna escritura directa: todo pasa por funciones que comprueban
+  que quien llama es del hogar. Sin sesión no se puede llamar a nada.
+- **Invitaciones** de 128 bits, guardadas como hash, de un solo uso y con caducidad de 48 h.
+- **Código de recuperación** de ~97 bits en el almacén seguro; el servidor guarda su SHA-256 y
+  limita los intentos.
+- **Edge Functions** (`avisar`, `sugerencia`): comprueban la sesión, solo tocan lo de quien llama
+  y el correo es texto plano (nada de lo que escribe alguien se interpreta).
+- **Copia de seguridad del usuario**: AES-256-GCM con clave derivada del código (scrypt).
+- **Widgets**: sus receptores no se exportan; unirse a un hogar por enlace pide confirmación.
+
+## Detalle
+
+### 1, 2 y 4 · Personas, invitaciones y hogar (`20261228000000_seguridad.sql`)
+
+`sync_push` aplicaba cualquier cambio de una persona o del hogar que mandara alguien del hogar.
+Como quien creó el hogar es «la persona más antigua que sigue en él», sacarla convertía a la
+siguiente en dueña y admin. Y `create_invite(hogar, persona)` dejaba crear el «Nuevo móvil» de
+cualquiera: quien aceptaba pasaba a ser esa persona y su móvil perdía el acceso.
+
+Ahora:
+
+- Cada cual cambia su propia fila (nombre, color, salir del hogar). Las de los demás, solo un
+  admin, y a quien creó el hogar no lo cambia ni lo saca nadie más.
+- Si un cambio no está permitido, el servidor lo ignora y vuelve a marcar la fila buena como más
+  nueva: el móvil que lo intentó la baja y deshace su cambio (no se queda la sincronización
+  atascada).
+- Borrar o recuperar el hogar, solo quien lo creó.
+- «Nuevo móvil» y «Darle la app»: para uno mismo, siempre; para otra persona, solo un admin; para
+  quien creó el hogar, solo ella. En la app, «Sacar», «Nuevo móvil» y «Darle la app» solo
+  aparecen a quien puede usarlos.
+
+### 3 · Firma del APK
+
+La plantilla de Expo firma la versión «release» con `debug.keystore`, que es la misma en todos
+los proyectos. Cualquiera podría firmar un APK falso que Android instalaría como actualización de
+Hogarín, con acceso a sus datos. La CI ya está preparada (`plugins/withReleaseSigning.js` y el
+paso «Clave de firma propia»): en cuanto existan los secretos, firma con la clave propia y
+comprueba que el APK no salió con la de pruebas.
+
+**Para activarlo** (en tu ordenador, nunca en un chat):
+
+```sh
+keytool -genkeypair -v -keystore hogarin.jks -alias hogarin -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 hogarin.jks > hogarin.jks.b64   # en macOS: base64 -i hogarin.jks -o hogarin.jks.b64
+```
+
+En GitHub › Settings › Secrets and variables › Actions › «New repository secret»:
+`ANDROID_KEYSTORE_BASE64` (el contenido de `hogarin.jks.b64`), `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS` (`hogarin`) y, si pusiste otra para la clave, `ANDROID_KEY_PASSWORD`. Guarda
+`hogarin.jks` y las contraseñas en un sitio seguro: sin ellos no se pueden publicar
+actualizaciones.
+
+**Ojo**: al cambiar de clave, Android no deja instalar la nueva versión encima de la anterior.
+Hay que desinstalar e instalar; los datos vuelven con «Recuperar mi hogar» y el código de
+recuperación (o la copia de seguridad cifrada). Hazlo una sola vez y cuanto antes.
+
+### 5, 6, 7 y 8 · Más límites en el servidor
+
+- Una fila con `updated_at` más de un día en el futuro se guarda con la hora del servidor.
+- `completion_members` solo acepta personas del mismo hogar.
+- Máximo 20 invitaciones por hora y usuario.
+- Todas las funciones `security definer` llevan `pg_temp` al final del `search_path`, y las
+  funciones nuevas ya no se pueden ejecutar por defecto (`alter default privileges`). Las pruebas
+  del servidor comprueban en cada CI que ninguna función se puede llamar sin sesión, que todas las
+  tablas tienen RLS y que ninguna admite escritura directa.
+
+### 9 y 10 · Android
+
+- Auto Backup en la nube solo si va cifrado de extremo a extremo (`disableIfNoEncryption` en
+  Android 12+, `requireFlags="clientSideEncryption"` en 9–11), porque la base de datos lleva la
+  sesión y la copia del código. El paso directo a un móvil nuevo (cable o Wi-Fi) sigue igual. En
+  un móvil sin bloqueo de pantalla no se hace copia en la nube: al reinstalar, se recupera con el
+  código.
+- Fuera `SYSTEM_ALERT_WINDOW`, `READ_EXTERNAL_STORAGE` y `WRITE_EXTERNAL_STORAGE`: la copia usa el
+  selector de documentos, que no necesita permisos.
+
+### 11 · Registro
+
+`lib/log.ts` pasa todo por `domain/redact.ts`, que tapa sesiones (JWT, `Bearer`), tokens y
+enlaces de invitación y códigos de recuperación, con o sin guiones.
+
+### 13 · Dependencias
+
+`npm audit --omit=dev` avisa de `minimatch`, `glob`, `css-what` y `domutils`. Llegan por las
+herramientas de compilación de Expo y por el lector de CSS de `react-native-svg`, que la app no
+usa con datos de fuera (sus SVG son propios). Arreglarlo exige bajar Expo de versión: se revisará
+al actualizar Expo.
+
+## Riesgos aceptados
+
+- **Usuarios anónimos**: cualquiera puede crear una sesión. Sin un hogar no ve ni cambia nada;
+  Supabase limita las altas por IP. Si hiciera falta, se puede activar un CAPTCHA.
+- **Límite de intentos del código por usuario**: alguien podría crear usuarios nuevos para
+  saltárselo, pero el código tiene ~97 bits: probarlos todos es inviable.
+- **Avisos push**: alguien del hogar podría llamar a `avisar` muchas veces. Los avisos no llevan
+  contenido (solo «sincroniza») y solo llegan a su propio hogar.
+- **Personas del mismo hogar**: se confía en ellas para las tareas y los registros (las pueden
+  cambiar todas); los límites de arriba solo impiden quitar a otra persona su acceso.

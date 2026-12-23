@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.58.0",
+    "cambios": [
+      "Más seguridad: solo un admin puede sacar a otra persona o pasarla a un móvil nuevo, y a quien creó el hogar no la saca nadie más. El servidor también lo comprueba.",
+      "La copia automática de Android en la nube solo se hace si va cifrada (con bloqueo de pantalla en el móvil).",
+      "La app ya no pide permisos que no usaba, y el registro de Diagnóstico tapa códigos y enlaces de invitación.",
+      "Hoy, más compacta: el saludo es más pequeño (y pasa a dos líneas si hace falta) y la tarjeta del día ocupa una sola fila, con lo tuyo separado de lo del resto. Las tareas se ven sin desplazar."
+    ]
+  },
+  {
     "version": "0.57.0",
     "cambios": [
       "Hoy, renovada: Hogarín te saluda arriba y una tarjeta verde muestra con un anillo cuántas llevas, lo que te queda y tu racha.",

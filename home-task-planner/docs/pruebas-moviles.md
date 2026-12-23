@@ -242,6 +242,8 @@ Cómo usarla:
 
 - [ ] **5.75** Hoy: arriba Hogarín, «¡Buenos días/tardes/noches, (tu nombre)!» y la fecha. La tarjeta verde muestra el anillo «hechas/total», «Quedan …» y las vencidas; con racha de 2 días o más, la píldora amarilla. Marca una tarea con el círculo de la derecha: el anillo avanza. Desliza otra: sigue funcionando. Habitaciones: cada tarjeta con su anillo y porcentaje; arriba «Toda la casa» con «Lo urgente», que abre el recorrido de la habitación más atrasada. La pestaña activa lleva una píldora verde.
 
+- [ ] **5.76** Con dos móviles en el hogar, en el que no es admin: en Hogar › Personas no salen «Sacar» ni «Nuevo móvil» en las demás personas. En el de quien creó el hogar, sí (y en su propia fila no). Haz admin a la otra persona: ya los ve en las demás, pero no en quien creó el hogar. Ajustes › Diagnóstico: comparte el registro y comprueba que no aparece ningún código ni enlace `hogarin://unirse?t=…` completo.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

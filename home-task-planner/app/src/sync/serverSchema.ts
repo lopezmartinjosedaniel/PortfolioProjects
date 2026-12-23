@@ -25,6 +25,7 @@ export const REQUIRED_MIGRATIONS = [
   '20261225000000_eliminadas.sql',
   '20261226000000_momento.sql',
   '20261227000000_toda_la_casa.sql',
+  '20261228000000_seguridad.sql',
 ] as const;
 
 /** Lo que responde schema_status(); null si el servidor aún no tiene esa función. */
