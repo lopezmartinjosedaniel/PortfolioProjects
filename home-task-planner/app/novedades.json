@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.57.0",
+    "cambios": [
+      "Hoy, renovada: Hogarín te saluda arriba y una tarjeta verde muestra con un anillo cuántas llevas, lo que te queda y tu racha.",
+      "Cada tarea tiene un círculo grande a la derecha para marcarla, más fácil con el pulgar (deslizar sigue funcionando).",
+      "Habitaciones: un anillo por estancia con su porcentaje, y arriba «Toda la casa» con «Lo urgente», que empieza por la que más lo necesita.",
+      "La pestaña activa se marca con una píldora y su icono relleno."
+    ]
+  },
+  {
     "version": "0.56.0",
     "cambios": [
       "Widget «Hoy» renovado: tu siguiente tarea destacada con un botón «Hecha» grande y, arriba, cuántas llevas y lo que te queda, con una barra del día.",

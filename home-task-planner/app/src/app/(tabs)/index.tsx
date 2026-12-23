@@ -67,8 +67,11 @@ import { beginTimer } from '@/lib/timerActions';
 import { BRING_SHORTCUT_KEY, isShoppingTask, openBring } from '@/lib/bring';
 import { useInbox } from '@/lib/useInbox';
 import { useToday } from '@/lib/useToday';
-import { Card, CollapsibleSection, EmptyState, ProgressBar } from '@/ui/components';
+import { CollapsibleSection, EmptyState } from '@/ui/components';
+import { DayHero } from '@/ui/DayHero';
 import { DoneCelebration } from '@/ui/DoneCelebration';
+import { Mascot } from '@/ui/Mascot';
+import { greeting } from '@/domain/greeting';
 import { ListControls } from '@/ui/ListControls';
 import { OptionSheet } from '@/ui/OptionSheet';
 import { MascotFab } from '@/ui/MascotFab';
@@ -365,6 +368,13 @@ export default function HoyScreen() {
   const celebrate = mineLeft === 0 && lists.done.length > 0 && !vacation;
   const todayRecords = useHistory(today, today);
   const todayMinutes = todayRecords.reduce((sum, r) => sum + r.minutes, 0);
+  // Racha para la tarjeta del día: los días seguidos al día, y hoy si ya no queda nada (0.57).
+  const heroStreak = useMemo(
+    () => (total > 0 ? achievementsData(db, today).totals.runs.current + (celebrate ? 1 : 0) : 0),
+    // Se recalcula al marcar o desmarcar algo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [today, celebrate, lists.done.length, total],
+  );
   const streak = useMemo(
     // Días seguidos al día hasta ayer, más hoy (ya está todo hecho).
     () => (celebrate ? achievementsData(db, today).totals.runs.current + 1 : 0),
@@ -521,11 +531,17 @@ export default function HoyScreen() {
       <View style={{ flex: 1 }}>
         <ScrollView ref={scrollRef} contentContainerStyle={styles.content}>
           <View style={styles.header}>
+            {mascot && (
+              <View style={styles.headerMascot}>
+                <Mascot size={44} expression={vacation ? 'sleepy' : 'happy'} />
+              </View>
+            )}
             <View style={{ flex: 1 }}>
-              <Text style={styles.date}>{formatLongDate(today)}</Text>
-              <Text accessibilityRole="header" style={styles.title}>
-                Hoy
+              {/* El saludo es el título de la pantalla (0.57); «Hoy» va en la pestaña. */}
+              <Text accessibilityRole="header" style={styles.title} numberOfLines={1}>
+                {greeting(new Date().getHours(), me?.name)}
               </Text>
+              <Text style={styles.date}>{formatLongDate(today)}</Text>
             </View>
             <Pressable
               accessibilityRole="button"
@@ -701,15 +717,14 @@ export default function HoyScreen() {
           )}
 
           {total > 0 && (
-            <Card style={{ gap: spacing.sm, paddingVertical: spacing.md }}>
-              <View style={styles.progressText}>
-                <Text style={styles.strong}>
-                  {lists.done.length} de {total} hechas
-                </Text>
-                <Text style={styles.muted}>{pendingMinutes} min pendientes</Text>
-              </View>
-              <ProgressBar value={total ? lists.done.length / total : 0} />
-            </Card>
+            <DayHero
+              done={lists.done.length}
+              total={total}
+              pendingMinutes={pendingMinutes}
+              pending={mineLeft}
+              overdue={lists.overdue.length}
+              streak={heroStreak}
+            />
           )}
 
           {groups.map((g) => (
@@ -939,7 +954,8 @@ export default function HoyScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.xl, paddingBottom: 120, gap: spacing.lg },
-  header: { flexDirection: 'row', alignItems: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  headerMascot: { width: 44, height: 44 },
   bell: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   badge: {
     position: 'absolute',
@@ -957,8 +973,7 @@ const styles = StyleSheet.create({
   },
   badgeText: { fontSize: 12, fontWeight: '700', color: colors.surface },
   date: { fontSize: 13, color: colors.textSecondary },
-  title: { fontSize: 30, fontFamily: fonts.display, color: colors.ink, marginTop: 2 },
-  progressText: { flexDirection: 'row', justifyContent: 'space-between' },
+  title: { fontSize: 24, fontFamily: fonts.display, color: colors.ink },
   strong: { fontSize: 14, fontWeight: '700', color: colors.ink },
   muted: { fontSize: 14, color: colors.textSecondary },
   away: {

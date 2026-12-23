@@ -240,6 +240,8 @@ Cómo usarla:
 
 - [ ] **5.74** Widget «Hoy» en 4×2: fondo crema, «Hoy · 3 de 8 · quedan …» con barra, la siguiente tarea en tarjeta con «Hecha» y debajo otra con «+N más». Toca «Hecha»: desaparece y sube la siguiente; la barra avanza. Redúcelo a 4×1: queda una fila con Hogarín, la tarea y «Hecha», sin cortes. Agrándalo a 4×3 o más: aparece la lista con temporizador y aplazar. Con el tema oscuro se ve igual. Sin pendientes: «¡Todo al día!» con lo hecho.
 
+- [ ] **5.75** Hoy: arriba Hogarín, «¡Buenos días/tardes/noches, (tu nombre)!» y la fecha. La tarjeta verde muestra el anillo «hechas/total», «Quedan …» y las vencidas; con racha de 2 días o más, la píldora amarilla. Marca una tarea con el círculo de la derecha: el anillo avanza. Desliza otra: sigue funcionando. Habitaciones: cada tarjeta con su anillo y porcentaje; arriba «Toda la casa» con «Lo urgente», que abre el recorrido de la habitación más atrasada. La pestaña activa lleva una píldora verde.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

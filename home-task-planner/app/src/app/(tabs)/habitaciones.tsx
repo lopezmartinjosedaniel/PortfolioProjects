@@ -5,12 +5,14 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
-import { useHousehold, useLocalSetting, useMembers, useTaskViews } from '@/db/hooks';
+import { useHousehold, useLocalSetting, useMascotOn, useMembers, useTaskViews } from '@/db/hooks';
 import { setLocal } from '@/db/personalRepo';
 import { houseProgress, type RoomView } from '@/db/views';
 import { formatRelativeDay } from '@/domain/dates';
 import { useToday } from '@/lib/useToday';
-import { Button, ProgressBar } from '@/ui/components';
+import { Button } from '@/ui/components';
+import { Mascot } from '@/ui/Mascot';
+import { ProgressRing } from '@/ui/ProgressRing';
 import { rowBadge } from '@/ui/MemberBadge';
 import { ROOMS_VIEW_KEY, RoomTaskList } from '@/ui/RoomTaskList';
 import { useTourAnchor } from '@/ui/tourTargets';
@@ -42,6 +44,12 @@ export default function HabitacionesScreen() {
   const house = houseProgress(roomViews);
   const houseDue = roomViews.reduce((s, r) => s + r.due, 0);
   const houseDone = roomViews.reduce((s, r) => s + r.doneToday, 0);
+  const mascot = useMascotOn();
+  const housePending = roomViews.reduce((s, r) => s + r.pending, 0);
+  // «Lo urgente» de toda la casa (0.57): empieza por la habitación que más lo necesita.
+  const neediest = [...roomViews]
+    .filter((r) => r.pending > 0)
+    .sort((a, b) => b.overdue - a.overdue || a.progress - b.progress)[0];
   const worst = [...roomViews]
     .filter((r) => r.pending > 0 && r.progress < 0.5)
     .sort((a, b) => b.overdue - a.overdue || a.progress - b.progress)
@@ -109,17 +117,36 @@ export default function HabitacionesScreen() {
         )}
 
         <View style={styles.summary}>
-          <Text style={styles.summaryPct}>{pct(house)}</Text>
-          <Text style={styles.summaryText}>
-            {houseDue === 0
-              ? 'Hoy no hay nada vencido ni para hoy.'
-              : `Hoy: ${houseDone} de ${houseDue} hechas (vencidas y de hoy).`}{' '}
-            {worst.length > 0
-              ? `${worst.join(' y ')} necesitan atención.`
-              : houseDue > houseDone
-                ? 'Vais bien.'
-                : ''}
-          </Text>
+          {mascot && (
+            <View style={styles.summaryMascot}>
+              <Mascot size={40} expression={worst.length > 0 ? 'worried' : 'happy'} />
+            </View>
+          )}
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={styles.summaryTitle}>Toda la casa · {pct(house)}</Text>
+            <Text style={styles.summaryText}>
+              {houseDue === 0
+                ? 'Hoy no hay nada vencido ni para hoy.'
+                : `Hoy: ${houseDone} de ${houseDue} hechas${housePending > 0 ? ` · quedan ${housePending}` : ''}.`}{' '}
+              {worst.length > 0
+                ? `${worst.join(' y ')} necesitan atención.`
+                : houseDue > houseDone
+                  ? 'Vais bien.'
+                  : ''}
+            </Text>
+          </View>
+          {neediest && !selecting && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Hacer lo urgente, empezando por ${neediest.name}`}
+              onPress={() =>
+                router.push({ pathname: '/habitacion/urgente', params: { id: neediest.id } })
+              }
+              style={({ pressed }) => [styles.summaryBtn, pressed && { opacity: 0.8 }]}
+            >
+              <Text style={styles.summaryBtnText}>Lo urgente</Text>
+            </Pressable>
+          )}
         </View>
 
         {!selecting && roomViews.length > 0 && (
@@ -172,22 +199,21 @@ export default function HabitacionesScreen() {
                   ]}
                 >
                   <View style={styles.cardHead}>
+                    <ProgressRing value={r.progress} color={tone(r.progress)} />
                     {selecting && (
                       <Ionicons
                         name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
-                        size={20}
+                        size={22}
                         color={isSelected ? colors.primary : colors.textSecondary}
                       />
                     )}
-                    <Text style={styles.cardName} numberOfLines={1}>
-                      {r.name}
-                    </Text>
-                    <Text style={[styles.cardPct, { color: toneText(r.progress) }]}>
-                      {pct(r.progress)}
-                    </Text>
                   </View>
-                  <ProgressBar value={r.progress} color={tone(r.progress)} />
-                  <Text style={styles.cardMeta}>{pendingLabel(r)}</Text>
+                  <Text style={styles.cardName} numberOfLines={1}>
+                    {r.name}
+                  </Text>
+                  <Text style={[styles.cardMeta, r.overdue > 0 && { color: toneText(r.progress) }]}>
+                    {pendingLabel(r)}
+                  </Text>
                   {!selecting && r.pending > 0 && (
                     <Pressable
                       accessibilityRole="button"
@@ -256,15 +282,24 @@ const styles = StyleSheet.create({
   cardSelected: { borderWidth: 2, borderColor: colors.primary },
   title: { fontSize: 30, fontFamily: fonts.display, color: colors.ink, marginTop: 2 },
   summary: {
-    backgroundColor: colors.ink,
-    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
     padding: spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
   },
-  summaryPct: { fontSize: 34, fontFamily: fonts.heading, color: colors.surface },
-  summaryText: { flex: 1, fontSize: 13, lineHeight: 19, color: colors.onInkMuted },
+  summaryMascot: { width: 40, height: 40 },
+  summaryTitle: { fontSize: 17, fontFamily: fonts.heading, color: colors.ink },
+  summaryText: { fontSize: 13, lineHeight: 18, color: colors.textSecondary },
+  summaryBtn: {
+    backgroundColor: colors.primary,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    minHeight: 40,
+    justifyContent: 'center',
+  },
+  summaryBtnText: { fontSize: 13, fontWeight: '700', color: colors.onAccent },
   viewSwitch: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48 },
   viewLabel: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.ink },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
@@ -281,18 +316,17 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
     width: '47.8%',
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: 14,
     gap: spacing.sm,
   },
   cardHead: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: spacing.xs,
   },
-  cardName: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.ink },
-  cardPct: { fontSize: 13, fontWeight: '700' },
+  cardName: { fontSize: 16, fontFamily: fonts.heading, color: colors.ink },
   cardMeta: { fontSize: 12, color: colors.textSecondary },
   urgent: {
     flexDirection: 'row',
@@ -308,7 +342,7 @@ const styles = StyleSheet.create({
   cardNext: { fontSize: 12, color: colors.ink },
   add: {
     minHeight: 52,
-    borderRadius: radius.md,
+    borderRadius: radius.xl,
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: colors.control,

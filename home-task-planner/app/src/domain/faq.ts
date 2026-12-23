@@ -65,7 +65,7 @@ export const FAQ: Faq[] = [
   {
     id: 'hecha',
     q: '¿Cómo marco una tarea como hecha?',
-    a: 'Toca el cuadrado de la izquierda o desliza la fila a la derecha. Si te equivocas, «Deshacer» en el aviso de abajo, o desliza otra vez en «Hechas hoy».',
+    a: 'Toca el círculo de la derecha o desliza la fila a la derecha. Si te equivocas, «Deshacer» en el aviso de abajo, o desliza otra vez en «Hechas hoy».',
     keys: ['hecha', 'marcar', 'completar', 'terminar', 'deshacer', 'deslizar'],
   },
   {

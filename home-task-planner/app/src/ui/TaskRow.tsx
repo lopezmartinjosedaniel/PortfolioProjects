@@ -230,27 +230,6 @@ export function TaskRow({
         {...pan.panHandlers}
       >
         <Pressable
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked }}
-          accessibilityLabel={done ? `Deshacer: ${task.title}` : `Marcar como hecha: ${task.title}`}
-          onPress={(e) => {
-            noteTouch(e.nativeEvent.pageX, e.nativeEvent.pageY);
-            onToggle();
-          }}
-          disabled={completing}
-          hitSlop={8}
-        >
-          <Animated.View
-            style={[
-              styles.check,
-              checked ? styles.checkOn : styles.checkOff,
-              { transform: [{ scale: pop }] },
-            ]}
-          >
-            {checked && <Ionicons name="checkmark" size={18} color={colors.surface} />}
-          </Animated.View>
-        </Pressable>
-        <Pressable
           accessibilityRole="button"
           accessibilityLabel={rowA11yLabel(task, note, steps)}
           accessibilityHint="Toca dos veces para abrirla. Más acciones (marcar, aplazar) en el menú de acciones"
@@ -288,7 +267,6 @@ export function TaskRow({
               value={task.urgency}
               color={urgencyColor(task.urgency, task.status === 'overdue')}
               height={4}
-              width={120}
             />
           )}
         </Pressable>
@@ -311,6 +289,28 @@ export function TaskRow({
             )}
           </View>
         )}
+        {/* Marcar, a la derecha y redondo, al alcance del pulgar (0.57). */}
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked }}
+          accessibilityLabel={done ? `Deshacer: ${task.title}` : `Marcar como hecha: ${task.title}`}
+          onPress={(e) => {
+            noteTouch(e.nativeEvent.pageX, e.nativeEvent.pageY);
+            onToggle();
+          }}
+          disabled={completing}
+          hitSlop={8}
+        >
+          <Animated.View
+            style={[
+              styles.check,
+              checked ? styles.checkOn : styles.checkOff,
+              { transform: [{ scale: pop }] },
+            ]}
+          >
+            {checked && <Ionicons name="checkmark" size={20} color={colors.surface} />}
+          </Animated.View>
+        </Pressable>
       </Animated.View>
       {menu && (
         <BottomSheet visible onClose={() => setMenu(false)} style={styles.sheet}>
@@ -343,7 +343,7 @@ export function TaskRow({
 
 const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: spacing.sm },
-  wrap: { borderRadius: radius.md, overflow: 'hidden' },
+  wrap: { borderRadius: radius.xl, overflow: 'hidden' },
   under: { ...StyleSheet.absoluteFill, flexDirection: 'row' },
   underSide: {
     flex: 1,
@@ -374,24 +374,24 @@ const styles = StyleSheet.create({
   hint: { fontSize: 13, color: colors.textSecondary, marginTop: spacing.sm },
   row: {
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
+    borderRadius: radius.xl,
     paddingVertical: spacing.md,
-    paddingLeft: 14,
-    paddingRight: spacing.sm,
+    paddingLeft: spacing.lg,
+    paddingRight: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
   },
   check: {
-    width: 30,
-    height: 30,
-    borderRadius: 9,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
+    borderWidth: 2.5,
   },
   checkOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  checkOff: { backgroundColor: colors.surface, borderColor: colors.control },
+  checkOff: { backgroundColor: colors.surface, borderColor: colors.primary },
   body: { flex: 1, gap: 4, minHeight: 44, justifyContent: 'center' },
   title: { fontSize: 15, fontWeight: '600', color: colors.ink },
   titleDone: { color: colors.textSecondary, textDecorationLine: 'line-through' },
