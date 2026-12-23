@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.54.1",
+    "cambios": [
+      "Arreglado: en el widget «Tiempo de hoy» la última línea se cortaba por abajo. Las letras se calculan ahora con el alto real que ocupan en Android, también en «Racha»."
+    ]
+  },
+  {
     "version": "0.54.0",
     "cambios": [
       "Widget «Racha» renovado: fondo crema, la racha arriba y Hogarín asomando por abajo, sin círculo. Se adapta al tamaño: si lo haces muy bajo, Hogarín se esconde y el texto se queda entero.",

@@ -33,8 +33,14 @@ const BAR_SPACE = BAR + 4;
 export type WidgetSize = { width: number; height: number };
 const DEFAULT_SIZE: WidgetSize = { width: 150, height: 100 };
 
-/** Alto de una línea de texto de `font` sp (con el interlineado de Android). */
-const line = (font: number) => Math.ceil(font * 1.25);
+/**
+ * Alto real de una línea de `font` sp en un TextView de Android: Roboto ocupa ≈1,32 veces su
+ * tamaño contando el relleno de la fuente (0.54.1: con 1,2–1,25 la última línea se salía).
+ */
+export const LINE_FACTOR = 1.35;
+export const line = (font: number) => Math.ceil(font * LINE_FACTOR);
+/** Margen de seguridad (dp): algunos lanzadores dan un alto algo mayor que el que dibujan. */
+const SAFETY = 4;
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.floor(n)));
 /** Tamaño de letra para que `text` quepa en `width` dp (ancho medio de carácter ≈ 0,58 em). */
 const fitWidth = (text: string, width: number) => width / (Math.max(text.length, 1) * 0.58);
@@ -54,7 +60,7 @@ export function streakLayout(size: WidgetSize, hasMascot: boolean, message: stri
   const number = clamp(size.height * 0.26, 18, 34);
   const text = clamp(Math.min(13, fitWidth(message, inner)), 10, 13);
   const lines = size.height >= 130 ? 2 : 1;
-  const used = padTop + line(number) + line(text) * lines;
+  const used = padTop + line(number) + line(text) * lines + SAFETY;
   const free = size.height - used;
   // Ni más alta que el hueco ni más ancha que el widget.
   const mascotHeight = hasMascot && free >= 26 ? Math.min(free, 110, (inner * 1) / PEEK_RATIO) : 0;
@@ -164,9 +170,11 @@ export function timeLayout(size: WidgetSize, big: string, sub: string) {
   const title = clamp(size.height * 0.14, 11, 16);
   const small = clamp(Math.min(title - 1, fitWidth(sub, inner)), 10, 15);
   // La barra de lo hecho solo si hay alto para ella sin achicar la cifra de más.
-  const bar = size.height >= 90;
-  const room = size.height - padY * 2 - line(title) - line(small) - (bar ? BAR_SPACE : 0);
-  const bigFont = clamp(Math.min(room / 1.2, fitWidth(big, inner), 60), 18, 60);
+  const base = size.height - padY * 2 - line(title) - line(small) - SAFETY;
+  // La barra solo si, con ella, la cifra aún puede ser grande (≥ 24 sp).
+  const bar = size.height >= 90 && (base - BAR_SPACE) / LINE_FACTOR >= 24;
+  const room = base - (bar ? BAR_SPACE : 0);
+  const bigFont = clamp(Math.min(room / LINE_FACTOR, fitWidth(big, inner), 60), 18, 60);
   return { padX, padY, title, small, big: bigFont, icon: line(title), bar, inner };
 }
 

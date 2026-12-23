@@ -4,6 +4,7 @@ import { streakMessage, type WidgetData, type WidgetItem } from '@/db/widgetData
 
 import { renderFor } from '../render';
 import {
+  line,
   STREAK_WIDGET,
   streakLayout,
   TIME_WIDGET,
@@ -74,7 +75,6 @@ describe('widgets «Racha» y «Tiempo de hoy» (0.50)', () => {
   });
 
   it('se adaptan al tamaño: nada se sale ni se solapa (0.54)', () => {
-    const line = (f: number) => Math.ceil(f * 1.25);
     for (const [width, height] of [
       [110, 60],
       [150, 100],
@@ -87,9 +87,9 @@ describe('widgets «Racha» y «Tiempo de hoy» (0.50)', () => {
       expect(used).toBeLessThanOrEqual(height);
       expect(s.mascotWidth).toBeLessThanOrEqual(width);
       const t = timeLayout({ width, height }, '1 h 15 min', '4 tareas · llevas 35 min');
-      expect(
-        t.padY * 2 + line(t.title) + Math.ceil(t.big * 1.2) + line(t.small),
-      ).toBeLessThanOrEqual(Math.max(height, 18 * 1.2 + 2 * line(11) + 8));
+      expect(t.padY * 2 + line(t.title) + line(t.big) + line(t.small)).toBeLessThanOrEqual(
+        Math.max(height, line(18) + 2 * line(11) + 8),
+      );
       // La cifra grande cabe a lo ancho.
       expect(t.big * 0.58 * '1 h 15 min'.length).toBeLessThanOrEqual(Math.max(width - 24, 18 * 6));
     }
@@ -110,6 +110,12 @@ describe('widgets «Racha» y «Tiempo de hoy» (0.50)', () => {
       buildWidgetTree(renderFor(STREAK_WIDGET, ready(), { width: 320, height: 160 })),
     );
     expect(wide).toContain('Te quedan 2 para seguir la racha');
+  });
+
+  it('el caso del pantallazo (3×1, ~101 dp): las tres líneas y la barra caben (0.54.1)', () => {
+    const t = timeLayout({ width: 223, height: 101 }, '15 min', '1 tarea · llevas 13 min');
+    const total = t.padY * 2 + line(t.title) + line(t.big) + line(t.small) + (t.bar ? 10 : 0);
+    expect(total).toBeLessThanOrEqual(101 - 4);
   });
 
   it('«Tiempo de hoy» lleva la barra de lo hecho si hay alto (0.54)', () => {
