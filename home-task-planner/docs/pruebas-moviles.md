@@ -236,6 +236,8 @@ Cómo usarla:
 
 - [ ] **5.72** Widget «Tiempo de hoy» en 3×1 con una sola tarea pendiente («1 tarea · llevas X min»): la línea de abajo se ve entera, sin cortarse por el borde inferior.
 
+- [ ] **5.73** Actualiza a la 0.55: el icono de la app es Hogarín sobre crema, centrada y sin tocar los bordes (prueba también con iconos temáticos de Android 13: se ve la silueta con ojos y ✓). Al abrir, el arranque es crema. En Hoy y en el botón redondo, Hogarín tiene volumen, patitas y mofletes; el ✓ de la boca no toca los ojos en ninguna cara (celebrando, preocupada, dormida…) ni con el gorro de Navidad. Los fondos son crema y los títulos de las pestañas usan la letra redondeada.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

@@ -16,7 +16,7 @@ import { Button, Card, IconButton, SectionTitle } from '@/ui/components';
 import { alertSheet } from '@/ui/confirm';
 import { MemberBadge } from '@/ui/MemberBadge';
 import { useTourAnchor } from '@/ui/tourTargets';
-import { colors, spacing } from '@/ui/theme';
+import { colors, fonts, spacing } from '@/ui/theme';
 
 /**
  * Hogar (0.32, HU14.8): tú, las personas y lo del hogar (reparto, gastos, resúmenes y logros).
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.xl, paddingBottom: 60, gap: spacing.lg },
   subtitle: { fontSize: 13, color: colors.textSecondary },
-  title: { fontSize: 30, fontWeight: '700', color: colors.ink, marginTop: 2 },
+  title: { fontSize: 30, fontFamily: fonts.display, color: colors.ink, marginTop: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   person: { gap: spacing.sm },
   // Los botones van debajo del texto, alineados con él (insignia 32 + hueco).

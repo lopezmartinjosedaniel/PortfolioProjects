@@ -43,7 +43,7 @@ import { MonthGrid } from '@/ui/calendar/MonthGrid';
 import { WeekStrip } from '@/ui/calendar/WeekStrip';
 import { Button, Chip, IconButton } from '@/ui/components';
 import { useTourAnchor } from '@/ui/tourTargets';
-import { colors, spacing } from '@/ui/theme';
+import { colors, fonts, spacing } from '@/ui/theme';
 import { TipCard } from '@/ui/TipCard';
 import { useTip } from '@/ui/useTip';
 
@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
   content: { padding: spacing.xl, paddingBottom: 60, gap: spacing.lg },
   header: { flexDirection: 'row', alignItems: 'center' },
   subtitle: { fontSize: 13, color: colors.textSecondary },
-  title: { fontSize: 30, fontWeight: '700', color: colors.ink, marginTop: 2 },
+  title: { fontSize: 30, fontFamily: fonts.display, color: colors.ink, marginTop: 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   period: { fontSize: 16, fontWeight: '700', color: colors.ink },

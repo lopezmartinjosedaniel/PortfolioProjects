@@ -14,7 +14,7 @@ import {
 import { useToday } from '@/lib/useToday';
 import { Button, Card, EmptyState, FieldLabel, SectionTitle } from '@/ui/components';
 import { StackedBar } from '@/ui/StackedBar';
-import { colors, radius, spacing } from '@/ui/theme';
+import { colors, fonts, radius, spacing } from '@/ui/theme';
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   nav: { flexDirection: 'row', alignItems: 'center' },
   arrow: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   arrowText: { fontSize: 30, color: colors.ink },
-  title: { fontSize: 20, fontWeight: '700', color: colors.ink },
+  title: { fontSize: 20, fontFamily: fonts.heading, color: colors.ink },
   tiles: { flexDirection: 'row', gap: spacing.sm },
   tile: {
     flex: 1,
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: 2,
   },
-  tileValue: { fontSize: 24, fontWeight: '700', color: colors.ink },
+  tileValue: { fontSize: 24, fontFamily: fonts.heading, color: colors.ink },
   body: { fontSize: 15, color: colors.ink },
   help: { fontSize: 12, lineHeight: 17, color: colors.textSecondary },
   label: { fontSize: 14, fontWeight: '600', color: colors.ink },

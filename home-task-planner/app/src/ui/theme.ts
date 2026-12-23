@@ -7,20 +7,27 @@ import { Appearance } from 'react-native';
  */
 type Hex = `#${string}`;
 
+// Paleta cálida (0.55): fondo crema, bordes y pistas tostados y el girasol de acento.
 const light = {
-  background: '#F5F6F2',
+  background: '#F4F1EA',
   surface: '#FFFFFF',
   ink: '#1C2321',
   inkMuted: '#4A5551',
   textSecondary: '#5B6661',
-  border: '#D5DBD8',
-  divider: '#E6E9E4',
-  track: '#EEF0EC',
+  border: '#D9D1BF',
+  divider: '#E8E2D5',
+  track: '#ECE7DC',
   /** Borde de casillas y controles sin marcar. */
   control: '#7D8883',
-  primary: '#2E7D5B',
+  // Un punto más oscuro que el del logo (#2E7D5B): sobre crema llega al 4,5 de contraste.
+  primary: '#2B7857',
   primaryDark: '#1F5A41',
   primarySoft: '#E3F1EA',
+  /** Verde hoja: rellenos alegres (anillos, barras) junto al verde principal. */
+  leaf: '#3FA37A',
+  /** Girasol: solo como relleno (racha, logros); como texto no llega al contraste. */
+  sunflower: '#F2B632',
+  onSunflower: '#1C2321',
   /** Texto sobre colores fijos (personas, «Ambos»): siempre blanco. */
   onAccent: '#FFFFFF',
   /** Texto secundario y acentos sobre fondos `ink` (temporizador, avisos con deshacer). */
@@ -72,6 +79,9 @@ const dark: Palette = {
   primary: '#5BBE8F',
   primaryDark: '#8FD8B4',
   primarySoft: '#1E3A2E',
+  leaf: '#4FB386',
+  sunflower: '#F2B632',
+  onSunflower: '#1C2321',
   onAccent: '#FFFFFF',
   onInkMuted: '#4A5551',
   onInkAccent: '#1F5A41',
@@ -130,4 +140,14 @@ export const palettes = { light, dark };
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;
 
-export const radius = { sm: 10, md: 14, lg: 16, pill: 999 } as const;
+export const radius = { sm: 10, md: 14, lg: 16, xl: 20, pill: 999 } as const;
+
+/**
+ * Letra de los títulos (0.55): Nunito, redondeada y cálida, va incrustada en la app
+ * (`assets/fonts`, plugin expo-font). En Android el nombre es el del archivo; con ella no se pone
+ * `fontWeight`, que ya va en el propio archivo. El texto sigue con la del sistema.
+ */
+export const fonts = {
+  heading: 'Nunito_800ExtraBold',
+  display: 'Nunito_900Black',
+} as const;

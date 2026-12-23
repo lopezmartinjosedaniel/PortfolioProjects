@@ -28,7 +28,7 @@ import { syncNow, useSyncStatus, type SyncStatus } from '@/sync/manager';
 import { Button, Card, Chip, FieldLabel, SectionTitle } from '@/ui/components';
 import { VersionCard } from '@/ui/VersionCard';
 import { setThemePreference } from '@/ui/ThemeBridge';
-import { readThemePreference, type ThemePreference } from '@/ui/theme';
+import { fonts, readThemePreference, type ThemePreference } from '@/ui/theme';
 import { pickTime } from '@/ui/pickTime';
 import { ErrorCard } from '@/ui/ErrorCard';
 import { RecoveryCard } from '@/ui/RecoveryCard';
@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.xl, paddingBottom: 60, gap: spacing.lg },
   subtitle: { fontSize: 13, color: colors.textSecondary },
-  title: { fontSize: 30, fontWeight: '700', color: colors.ink, marginTop: 2 },
+  title: { fontSize: 30, fontFamily: fonts.display, color: colors.ink, marginTop: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   strong: { fontWeight: '700', color: colors.ink },

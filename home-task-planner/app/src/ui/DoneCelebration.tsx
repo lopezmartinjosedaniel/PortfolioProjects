@@ -6,7 +6,7 @@ import { formatDuration } from '@/domain/monthly';
 import { celebrateAllDone } from './celebrations';
 import { Button } from './components';
 import { Mascot } from './Mascot';
-import { colors, radius, spacing } from './theme';
+import { colors, fonts, radius, spacing } from './theme';
 
 /**
  * «¡Todo hecho por hoy!» (0.29): sale en Hoy cuando ya no te queda nada y hoy se ha hecho algo.
@@ -69,7 +69,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
-  title: { fontSize: 22, fontWeight: '800', color: colors.primaryDark, textAlign: 'center' },
+  title: {
+    fontSize: 22,
+    fontFamily: fonts.heading,
+    color: colors.primaryDark,
+    textAlign: 'center',
+  },
   body: { fontSize: 15, color: colors.ink, textAlign: 'center' },
   streak: { fontSize: 15, fontWeight: '700', color: colors.ink },
 });

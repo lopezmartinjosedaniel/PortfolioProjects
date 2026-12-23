@@ -17,7 +17,7 @@ import { duplicateLookup } from '@/domain/duplicates';
 import { QuickAdd } from '@/ui/QuickAdd';
 import { useQuickAdd } from '@/ui/useQuickAdd';
 import { useCostPrompt } from '@/ui/useCostPrompt';
-import { colors, spacing } from '@/ui/theme';
+import { colors, fonts, spacing } from '@/ui/theme';
 import { alertSheet } from '@/ui/confirm';
 
 export default function HabitacionDetalle() {
@@ -173,7 +173,7 @@ export default function HabitacionDetalle() {
 
 const styles = StyleSheet.create({
   content: { padding: spacing.xl, paddingBottom: spacing.xxl * 2, gap: spacing.lg },
-  pct: { fontSize: 30, fontWeight: '700', color: colors.ink },
+  pct: { fontSize: 30, fontFamily: fonts.heading, color: colors.ink },
   muted: { fontSize: 13, color: colors.textSecondary },
   due: { fontSize: 12, color: colors.textSecondary, paddingLeft: 14 },
 });

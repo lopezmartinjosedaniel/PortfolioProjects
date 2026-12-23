@@ -5,7 +5,7 @@ import { formatEuros, parseEuros } from '@/domain/expenses';
 
 import { Button, Chip } from './components';
 import { BottomSheet } from './BottomSheet';
-import { colors, radius, spacing } from './theme';
+import { colors, fonts, radius, spacing } from './theme';
 
 export type Cost = { cents: number; paidBy: string };
 
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: colors.primary,
   },
-  title: { fontSize: 22, fontWeight: '700', color: colors.ink, marginBottom: spacing.xs },
+  title: { fontSize: 22, fontFamily: fonts.heading, color: colors.ink, marginBottom: spacing.xs },
   field: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -104,7 +104,7 @@ import { WIDGET_NAME } from '@/widget/TodayWidget';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { UpdateCards } from '@/ui/UpdateCards';
 import { LostAccessCard } from '@/ui/LostAccessCard';
-import { colors, spacing } from '@/ui/theme';
+import { colors, fonts, spacing } from '@/ui/theme';
 
 type Undo = { message: string; run: () => void; change?: () => void };
 
@@ -957,7 +957,7 @@ const styles = StyleSheet.create({
   },
   badgeText: { fontSize: 12, fontWeight: '700', color: colors.surface },
   date: { fontSize: 13, color: colors.textSecondary },
-  title: { fontSize: 30, fontWeight: '700', color: colors.ink, marginTop: 2 },
+  title: { fontSize: 30, fontFamily: fonts.display, color: colors.ink, marginTop: 2 },
   progressText: { flexDirection: 'row', justifyContent: 'space-between' },
   strong: { fontSize: 14, fontWeight: '700', color: colors.ink },
   muted: { fontSize: 14, color: colors.textSecondary },

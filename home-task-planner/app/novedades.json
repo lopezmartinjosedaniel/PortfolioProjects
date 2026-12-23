@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.55.0",
+    "cambios": [
+      "Hogarín estrena modelado: más blandita y con volumen, ojos grandes con brillo, mofletes y patitas. El ✓ de la boca ya no se acerca a los ojos.",
+      "Nuevo icono: Hogarín en persona sobre fondo crema, centrada en su forma para que no toque los bordes con ninguna máscara del móvil.",
+      "Colores más cálidos (fondo crema) y títulos con una letra redondeada (Nunito)."
+    ]
+  },
+  {
     "version": "0.54.1",
     "cambios": [
       "Arreglado: en el widget «Tiempo de hoy» la última línea se cortaba por abajo. Las letras se calculan ahora con el alto real que ocupan en Android, también en «Racha»."

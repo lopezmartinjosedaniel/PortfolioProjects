@@ -5,7 +5,7 @@ import { padRect, type Rect, type TourStep } from '@/domain/tour';
 
 import { Button } from './components';
 import { Mascot } from './Mascot';
-import { colors, radius, spacing } from './theme';
+import { colors, fonts, radius, spacing } from './theme';
 
 const DIM = 'rgba(0,0,0,0.6)';
 /** Alto que necesita el bocadillo, más o menos. */
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   bubbleRow: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' },
-  title: { fontSize: 18, fontWeight: '800', color: colors.ink },
+  title: { fontSize: 18, fontFamily: fonts.heading, color: colors.ink },
   body: { fontSize: 15, lineHeight: 21, color: colors.ink },
   actions: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   skip: { minHeight: 32, justifyContent: 'center' },

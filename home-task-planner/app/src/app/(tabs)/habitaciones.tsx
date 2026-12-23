@@ -14,7 +14,7 @@ import { Button, ProgressBar } from '@/ui/components';
 import { rowBadge } from '@/ui/MemberBadge';
 import { ROOMS_VIEW_KEY, RoomTaskList } from '@/ui/RoomTaskList';
 import { useTourAnchor } from '@/ui/tourTargets';
-import { colors, radius, spacing } from '@/ui/theme';
+import { colors, fonts, radius, spacing } from '@/ui/theme';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const tone = (v: number) =>
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
   summaryHint: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   link: { color: colors.primary, fontWeight: '700' },
   cardSelected: { borderWidth: 2, borderColor: colors.primary },
-  title: { fontSize: 30, fontWeight: '700', color: colors.ink, marginTop: 2 },
+  title: { fontSize: 30, fontFamily: fonts.display, color: colors.ink, marginTop: 2 },
   summary: {
     backgroundColor: colors.ink,
     borderRadius: radius.lg,
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
   },
-  summaryPct: { fontSize: 34, fontWeight: '700', color: colors.surface },
+  summaryPct: { fontSize: 34, fontFamily: fonts.heading, color: colors.surface },
   summaryText: { flex: 1, fontSize: 13, lineHeight: 19, color: colors.onInkMuted },
   viewSwitch: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48 },
   viewLabel: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.ink },

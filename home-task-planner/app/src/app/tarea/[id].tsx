@@ -44,7 +44,7 @@ import { ShareCard } from '@/ui/ShareCard';
 import { StepsChecklist } from '@/ui/StepsChecklist';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { afterLabel, taskMeta, waitLabel } from '@/ui/TaskRow';
-import { colors, radius, spacing } from '@/ui/theme';
+import { colors, fonts, radius, spacing } from '@/ui/theme';
 
 /**
  * Ficha de una tarea (espec. HU14.6, 0.31): arriba lo que se hace con ella (hecha,
@@ -369,7 +369,7 @@ export default function FichaTarea() {
 
 const styles = StyleSheet.create({
   content: { padding: spacing.xl, gap: spacing.lg, paddingBottom: spacing.xxl * 2 },
-  title: { fontSize: 24, fontWeight: '800', color: colors.ink },
+  title: { fontSize: 24, fontFamily: fonts.heading, color: colors.ink },
   titleDone: { color: colors.textSecondary, textDecorationLine: 'line-through' },
   meta: { fontSize: 14, color: colors.textSecondary },
   status: { fontSize: 14, color: colors.inkMuted, lineHeight: 20 },
