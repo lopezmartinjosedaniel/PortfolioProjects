@@ -244,6 +244,8 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 **Seguridad (0.58.0).** Auditoría completa en `docs/seguridad.md`. «Sacar», «Nuevo móvil» y «Darle la app» solo los ve y los puede usar un admin, nunca sobre quien creó el hogar (para uno mismo, «Nuevo móvil» vale siempre); el servidor lo comprueba en `sync_push` y `create_invite` e ignora los cambios no permitidos devolviendo la fila buena. Borrar el hogar, solo quien lo creó. Máximo 20 invitaciones por hora. Auto Backup en la nube solo cifrado de extremo a extremo; sin permisos de superponer ventanas ni de almacenamiento. El registro tapa sesiones, invitaciones y códigos. Firma propia del APK preparada en la CI (secretos `ANDROID_KEYSTORE_*`). Hoy más compacta: saludo a 19 en Nunito 800 (hasta dos líneas) con Hogarín de 36; la tarjeta del día pasa a una fila (anillo de 46, «Quedan X», «N tuyas · M vencidas · K del resto» en hogar compartido) y la racha a una píldora «🔥 N» a la derecha.
 
+**Hoy como en la propuesta (0.59.0).** Filtros en píldoras desplazables (`ListControls`): «Para mí», «Todas» y cada persona (sustituyen a la hoja «Ver las tareas de»), «Urgentes» (solo vencidas; no se guarda, vale mientras dure la visita) y el orden al final, que sigue abriendo su hoja. Con «Urgentes» y nada vencido, «Nada urgente» con «Ver todo». El botón flotante es una píldora «Añadir» con la cara de Hogarín (o + sin mascota) que abre el mismo menú y se recoge en el círculo al desplazar más de 24 px. Widgets: títulos y cifras en Nunito (assets/fonts, por nombre).
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

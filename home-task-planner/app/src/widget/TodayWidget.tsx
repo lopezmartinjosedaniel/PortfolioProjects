@@ -7,6 +7,7 @@ import { mascotSvg, type Expression } from '@/domain/mascot';
 
 import { calendarIcon, cartIcon, stopwatchIcon } from './icons';
 import { line, type WidgetSize } from './StatWidgets';
+import { WIDGET_HEADING } from './fonts';
 
 export const WIDGET_NAME = 'Hoy';
 export const ACTION_DONE = 'DONE';
@@ -177,7 +178,10 @@ function DoneButton({
         justifyContent: 'center',
       }}
     >
-      <TextWidget text="Hecha" style={{ fontSize: font, fontWeight: '700', color: '#FFFFFF' }} />
+      <TextWidget
+        text="Hecha"
+        style={{ fontSize: font, fontFamily: WIDGET_HEADING, color: '#FFFFFF' }}
+      />
     </FlexWidget>
   );
 }
@@ -244,7 +248,7 @@ function Message({
         truncate="END"
         style={{
           fontSize: compact ? 17 : 16,
-          fontWeight: '700',
+          fontFamily: WIDGET_HEADING,
           color: TITLE,
           textAlign: compact ? 'left' : 'center',
         }}
@@ -466,7 +470,10 @@ export function TodayWidget({
           )}
           <FlexWidget style={{ flex: 1, flexDirection: 'column', flexGap: 4 }}>
             <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 8 }}>
-              <TextWidget text="Hoy" style={{ fontSize: 16, fontWeight: '700', color: TITLE }} />
+              <TextWidget
+                text="Hoy"
+                style={{ fontSize: 17, fontFamily: WIDGET_HEADING, color: TITLE }}
+              />
               {header.text !== '' && (
                 <TextWidget
                   text={header.text}

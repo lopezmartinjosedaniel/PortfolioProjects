@@ -32,3 +32,14 @@ describe('Hogarín en el botón flotante (0.38)', () => {
     expect(onPick).not.toHaveBeenCalled();
   });
 });
+
+describe('«Añadir» como en la propuesta (0.59)', () => {
+  it('arriba es una píldora con texto y abre el mismo menú', async () => {
+    const onPick = jest.fn();
+    await render(<MascotFab expression="happy" items={items} onPick={onPick} extended />);
+    expect(screen.getByText('Añadir')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Añadir y más acciones, menú' }));
+    await fireEvent.press(screen.getByText('Nueva tarea'));
+    expect(onPick).toHaveBeenCalledWith('new');
+  });
+});

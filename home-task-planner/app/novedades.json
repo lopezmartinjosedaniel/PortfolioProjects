@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.59.0",
+    "cambios": [
+      "Hoy, como en la propuesta: los filtros son píldoras a la vista (Para mí, Todas, cada persona y «Urgentes», que deja solo lo vencido) y el orden queda al final.",
+      "El botón de Hogarín pasa a ser «Añadir» con su cara; al bajar por la lista se recoge en el círculo para tapar menos.",
+      "Los widgets usan la misma letra que la app en títulos y cifras."
+    ]
+  },
+  {
     "version": "0.58.0",
     "cambios": [
       "Más seguridad: solo un admin puede sacar a otra persona o pasarla a un móvil nuevo, y a quien creó el hogar no la saca nadie más. El servidor también lo comprueba.",

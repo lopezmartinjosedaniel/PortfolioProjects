@@ -15,7 +15,7 @@ import type { FabAction, FabItem } from '@/domain/fabMenu';
 import type { Expression } from '@/domain/mascot';
 
 import { Mascot } from './Mascot';
-import { colors, radius, spacing } from './theme';
+import { colors, fonts, radius, spacing } from './theme';
 
 const ICONS: Record<FabAction, keyof typeof Ionicons.glyphMap> = {
   new: 'add',
@@ -26,7 +26,9 @@ const ICONS: Record<FabAction, keyof typeof Ionicons.glyphMap> = {
 };
 
 /**
- * Botón flotante de Hoy (0.38): la cara de Hogarín en lugar del +. Al tocarla, los atajos se
+ * Botón flotante de Hoy (0.38): la cara de Hogarín en lugar del +. Desde la 0.59, como en la
+ * propuesta aprobada, es una píldora «Añadir» con la cara de Hogarín (`extended`), que se
+ * recoge en el círculo al desplazar la lista para tapar menos. Al tocarla, los atajos se
  * despliegan hacia arriba con una animación corta (ninguna con «reducir movimiento»). Se
  * cierra tocando fuera, con atrás o eligiendo. Con la mascota oculta (`expression` null)
  * vuelve el + de siempre, con el mismo menú.
@@ -36,8 +38,11 @@ export function MascotFab({
   items,
   onPick,
   anchorRef,
+  extended = false,
 }: {
   expression: Expression | null;
+  /** Píldora con «Añadir» (arriba del todo); si no, solo el círculo. */
+  extended?: boolean;
   items: FabItem[];
   onPick: (key: FabAction) => void;
   /** Para que el tutorial pueda resaltar el botón. */
@@ -134,16 +139,33 @@ export function MascotFab({
       <Pressable
         ref={anchorRef}
         accessibilityRole="button"
-        accessibilityLabel={expression ? 'Hogarín: acciones, menú' : 'Acciones, menú'}
+        accessibilityLabel={
+          extended
+            ? 'Añadir y más acciones, menú'
+            : expression
+              ? 'Hogarín: acciones, menú'
+              : 'Acciones, menú'
+        }
         accessibilityState={{ expanded: open }}
         onPress={toggle}
         style={({ pressed }) => [
           styles.fab,
-          expression ? styles.fabMascot : styles.fabPlain,
+          extended ? styles.fabExtended : expression ? styles.fabMascot : styles.fabPlain,
           pressed && { opacity: 0.85 },
         ]}
       >
-        {expression ? (
+        {extended ? (
+          <>
+            {expression ? (
+              <View style={styles.face}>
+                <Mascot expression={expression} size={38} framed />
+              </View>
+            ) : (
+              <Ionicons name={open ? 'close' : 'add'} size={26} color={colors.surface} />
+            )}
+            <Text style={styles.fabLabel}>{open ? 'Cerrar' : 'Añadir'}</Text>
+          </>
+        ) : expression ? (
           <>
             {/* Ocupa el interior del círculo; el lienzo «framed» la centra y deja margen. */}
             <Mascot expression={expression} size={56} framed />
@@ -209,6 +231,24 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   fabPlain: { backgroundColor: colors.primary },
+  fabExtended: {
+    width: undefined,
+    flexDirection: 'row',
+    gap: spacing.sm,
+    paddingLeft: 8,
+    paddingRight: 20,
+    borderRadius: 20,
+    backgroundColor: colors.primary,
+  },
+  face: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fabLabel: { fontFamily: fonts.heading, fontSize: 17, color: colors.surface },
   fabMascot: {
     backgroundColor: colors.surface,
     borderWidth: 2,

@@ -3,42 +3,73 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ListControls } from '../ListControls';
 import { OptionSheet } from '../OptionSheet';
 
-describe('filtro y orden encima de Hoy', () => {
-  it('los chips dicen cómo está la lista y abren su hoja', async () => {
+const people = [
+  { value: 'me', label: 'Para mí' },
+  { value: 'all', label: 'Todas' },
+  { value: 'm-2', label: 'Luis' },
+];
+
+describe('filtros encima de Hoy (0.59)', () => {
+  it('las personas son píldoras a la vista y marcan la elegida', async () => {
     const onPerson = jest.fn();
-    const onSort = jest.fn();
     await render(
-      <>
-        <ListControls person="Para mí" sort="Más cortas" onPerson={onPerson} onSort={onSort} />
-        <ListControls person={null} sort="Estado" onPerson={onPerson} onSort={onSort} />
-      </>,
+      <ListControls
+        people={people}
+        person="me"
+        onPerson={onPerson}
+        urgent={false}
+        onUrgent={jest.fn()}
+        sort="Estado"
+        onSort={jest.fn()}
+      />,
     );
-    await fireEvent.press(screen.getByRole('button', { name: 'Mostrar: Para mí. Cambiar' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Orden: Más cortas. Cambiar' }));
-    expect(onPerson).toHaveBeenCalledTimes(1);
-    expect(onSort).toHaveBeenCalledTimes(1);
-    // En un hogar de una persona no hay filtro de persona.
-    expect(screen.getAllByRole('button', { name: /^Mostrar/ })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Ver: Para mí' })).toBeSelected();
+    expect(screen.getByRole('button', { name: 'Ver: Luis' })).not.toBeSelected();
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver: Luis' }));
+    expect(onPerson).toHaveBeenCalledWith('m-2');
   });
 
-  it('la hoja marca la opción elegida y devuelve la nueva', async () => {
+  it('«Urgentes» se activa y el orden abre su hoja; sin hogar compartido no hay personas', async () => {
+    const onUrgent = jest.fn();
+    const onSort = jest.fn();
+    await render(
+      <ListControls
+        people={null}
+        person="me"
+        onPerson={jest.fn()}
+        urgent
+        onUrgent={onUrgent}
+        sort="Más cortas"
+        onSort={onSort}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: /^Ver:/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Solo lo urgente' })).toBeSelected();
+    await fireEvent.press(screen.getByRole('button', { name: 'Solo lo urgente' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Orden: Más cortas. Cambiar' }));
+    expect(onUrgent).toHaveBeenCalledTimes(1);
+    expect(onSort).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Más cortas')).toBeTruthy();
+  });
+
+  it('la hoja de orden marca la opción elegida y devuelve la nueva', async () => {
     const onPick = jest.fn();
     await render(
       <OptionSheet
         visible
-        title="Ver las tareas de"
+        title="Ordenar Hoy"
         options={[
-          { value: 'me', label: 'Para mí' },
-          { value: 'all', label: 'Todas', hint: 'Lo de todo el hogar' },
+          { value: 'status', label: 'Estado' },
+          { value: 'short', label: 'Más cortas', hint: 'Lo rápido primero' },
         ]}
-        value="me"
+        value="status"
         onPick={onPick}
         onClose={() => undefined}
       />,
     );
-    expect(screen.getByText('Lo de todo el hogar')).toBeTruthy();
+    expect(screen.getByText('Lo rápido primero')).toBeTruthy();
     expect(screen.getAllByRole('radio')[0].props.accessibilityState).toEqual({ selected: true });
-    await fireEvent.press(screen.getByText('Todas'));
-    expect(onPick).toHaveBeenCalledWith('all');
+    await fireEvent.press(screen.getByText('Más cortas'));
+    expect(onPick).toHaveBeenCalledWith('short');
   });
 });

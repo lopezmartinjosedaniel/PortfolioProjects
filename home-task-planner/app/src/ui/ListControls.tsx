@@ -1,95 +1,119 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { colors, spacing } from './theme';
 
+export type PersonOption = { value: string; label: string };
+
 /**
- * Fila de chips encima de las tareas de Hoy (0.35): de quién se ven y cómo se ordenan.
- * Cada chip dice cómo está la lista; al tocarlo se elige en una hoja.
+ * Filtros encima de Hoy (0.59, como en la propuesta aprobada): píldoras a la vista en lugar de
+ * desplegables. De quién se ven (Para mí, Todas y cada persona), «Urgentes» (solo lo vencido) y,
+ * al final, el orden, que sigue abriendo su hoja. Se desplaza de lado si no cabe.
  */
 export function ListControls({
+  people,
   person,
-  sort,
   onPerson,
+  urgent,
+  onUrgent,
+  sort,
   onSort,
 }: {
-  /** Texto del filtro de persona («Para mí», «Todas», «Ana»); null si no hay a quién filtrar. */
-  person: string | null;
+  /** Opciones de persona; null en un hogar de una persona (no hay a quién filtrar). */
+  people: PersonOption[] | null;
+  person: string;
+  onPerson: (value: string) => void;
+  urgent: boolean;
+  onUrgent: () => void;
   sort: string;
-  onPerson: () => void;
   onSort: () => void;
 }) {
   return (
-    <View style={styles.row}>
-      {person !== null && (
-        <ControlChip
-          icon="person-outline"
-          text={person}
-          a11y={`Mostrar: ${person}. Cambiar`}
-          active={person !== 'Para mí'}
-          onPress={onPerson}
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.row}
+      accessibilityRole="toolbar"
+    >
+      {people?.map((p) => (
+        <Pill
+          key={p.value}
+          text={p.label}
+          a11y={`Ver: ${p.label}`}
+          selected={p.value === person}
+          onPress={() => onPerson(p.value)}
         />
-      )}
-      <ControlChip
+      ))}
+      <Pill
+        icon="flash-outline"
+        text="Urgentes"
+        a11y="Solo lo urgente"
+        selected={urgent}
+        onPress={onUrgent}
+      />
+      <Pill
         icon="swap-vertical"
-        text={`Orden: ${sort}`}
+        text={sort === 'Estado' ? 'Orden' : sort}
         a11y={`Orden: ${sort}. Cambiar`}
-        active={sort !== 'Estado'}
+        selected={false}
+        chevron
         onPress={onSort}
       />
-    </View>
+    </ScrollView>
   );
 }
 
-function ControlChip({
+function Pill({
   icon,
   text,
   a11y,
-  active,
+  selected,
+  chevron,
   onPress,
 }: {
-  icon: 'person-outline' | 'swap-vertical';
+  icon?: 'flash-outline' | 'swap-vertical';
   text: string;
   a11y: string;
-  active: boolean;
+  selected: boolean;
+  chevron?: boolean;
   onPress: () => void;
 }) {
-  const color = active ? colors.primaryDark : colors.ink;
+  const color = selected ? colors.background : colors.ink;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={a11y}
+      accessibilityState={chevron ? undefined : { selected }}
       onPress={onPress}
       hitSlop={4}
       style={({ pressed }) => [
-        styles.chip,
-        active && styles.chipActive,
+        styles.pill,
+        selected && styles.pillSelected,
         pressed && { opacity: 0.75 },
       ]}
     >
-      <Ionicons name={icon} size={16} color={color} />
+      {icon && <Ionicons name={icon} size={15} color={color} />}
       <Text style={[styles.text, { color }]} numberOfLines={1}>
         {text}
       </Text>
-      <Ionicons name="chevron-down" size={14} color={color} />
+      {chevron && <Ionicons name="chevron-down" size={13} color={color} />}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  chip: {
-    minHeight: 40,
+  row: { flexDirection: 'row', gap: spacing.sm, paddingRight: spacing.sm },
+  pill: {
+    minHeight: 36,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: spacing.md,
+    gap: 5,
+    paddingHorizontal: 14,
     borderRadius: 18,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
-    maxWidth: '100%',
   },
-  chipActive: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-  text: { fontSize: 14, fontWeight: '600', flexShrink: 1 },
+  pillSelected: { backgroundColor: colors.ink, borderColor: colors.ink },
+  text: { fontSize: 13.5, fontWeight: '600' },
 });

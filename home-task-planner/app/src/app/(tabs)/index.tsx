@@ -147,9 +147,11 @@ export default function HoyScreen() {
         ? 'Todas'
         : (people.find((m) => m.id === p.memberId)?.name ?? '');
   const meId = shared ? (me?.id ?? null) : null;
+  // «Urgentes» (0.59): solo lo vencido, mientras dure la visita a Hoy.
+  const [urgentOnly, setUrgentOnly] = useState(false);
   const shown = {
     overdue: filterByPerson(all.overdue, person, meId),
-    today: filterByPerson(all.today, person, meId),
+    today: urgentOnly ? [] : filterByPerson(all.today, person, meId),
   };
   // Aplazadas (0.37.1): fuera de Hoy hasta su día, pero a la vista en su propia sección.
   const postponed = filterByPerson(postponedTasks(views, today), person, meId);
@@ -215,15 +217,15 @@ export default function HoyScreen() {
   const cost = useCostPrompt();
   const completing = useCompleting();
   const mascot = useMascotOn();
-  const [sheet, setSheet] = useState<'sort' | 'person' | 'urgent' | 'routine' | 'timer' | null>(
-    null,
-  );
+  const [sheet, setSheet] = useState<'sort' | 'urgent' | 'routine' | 'timer' | null>(null);
   // Tutorial guiado (0.30): llega como ?tour=nuevo|unido al crear o unirse, o ?tour=otra vez
   // desde Hogar. Se marca como visto en este móvil.
   const { tour: tourParam } = useLocalSearchParams<{ tour?: string }>();
   const tourSeen = useLocalSetting(TOUR_KEY) === 'done';
   const touring = !!tourParam && !!me && !(tourSeen && tourParam !== 'otra');
   const scrollRef = useRef<ScrollViewInstance>(null);
+  // «Añadir» con texto arriba del todo; al bajar se recoge en el círculo (0.59).
+  const [fabExtended, setFabExtended] = useState(true);
   // Lo que el tutorial resalta en Hoy (0.43); la lista se sube para que se vea.
   const toTop = () => scrollRef.current?.scrollTo({ y: 0, animated: false });
   const rowAnchor = useTourAnchor('hoy.row', toTop);
@@ -529,7 +531,15 @@ export default function HoyScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={{ flex: 1 }}>
-        <ScrollView ref={scrollRef} contentContainerStyle={styles.content}>
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={styles.content}
+          scrollEventThrottle={64}
+          onScroll={(e) => {
+            const top = e.nativeEvent.contentOffset.y < 24;
+            if (top !== fabExtended) setFabExtended(top);
+          }}
+        >
           <View style={styles.header}>
             {mascot && (
               <View style={styles.headerMascot}>
@@ -709,9 +719,22 @@ export default function HoyScreen() {
 
           {(shared || mineLeft > 1) && (
             <ListControls
-              person={shared ? personName(person) : null}
+              people={
+                shared
+                  ? [
+                      { value: 'me', label: 'Para mí' },
+                      { value: 'all', label: 'Todas' },
+                      ...people
+                        .filter((p) => p.id !== me?.id)
+                        .map((p) => ({ value: p.id, label: p.name })),
+                    ]
+                  : null
+              }
+              person={todayPersonValue(person) ?? 'me'}
+              onPerson={(v) => setPerson(v === 'me' ? 'me' : v === 'all' ? 'all' : { memberId: v })}
+              urgent={urgentOnly}
+              onUrgent={() => setUrgentOnly((u) => !u)}
               sort={TODAY_SORTS.find((o) => o.value === sort)?.short ?? 'Estado'}
-              onPerson={() => setSheet('person')}
               onSort={() => setSheet('sort')}
             />
           )}
@@ -778,7 +801,15 @@ export default function HoyScreen() {
               actions={[{ label: 'Ver todas', onPress: () => setPerson('all') }]}
             />
           )}
-          {!mineView && groups.length === 0 && (
+          {urgentOnly && groups.length === 0 && (
+            <EmptyState
+              mascot={mascot ? 'happy' : null}
+              title="Nada urgente"
+              body="No hay nada vencido. Lo de hoy sigue en su sitio."
+              actions={[{ label: 'Ver todo', onPress: () => setUrgentOnly(false) }]}
+            />
+          )}
+          {!urgentOnly && !mineView && groups.length === 0 && (
             <EmptyState
               mascot={mascot ? 'happy' : null}
               title="Nada pendiente"
@@ -814,6 +845,7 @@ export default function HoyScreen() {
 
         <MascotFab
           anchorRef={fabAnchor}
+          extended={fabExtended}
           expression={fabExpression}
           items={fabItems({
             urgentRooms: urgentRooms.length,
@@ -903,23 +935,6 @@ export default function HoyScreen() {
         value={sort}
         onPick={(o) => {
           setLocal(db, TODAY_SORT_KEY, o === 'status' ? null : o);
-          setSheet(null);
-        }}
-        onClose={() => setSheet(null)}
-      />
-      <OptionSheet
-        visible={sheet === 'person'}
-        title="Ver las tareas de"
-        options={[
-          { value: 'me', label: 'Para mí', hint: 'Lo tuyo, lo conjunto y lo de quien pueda' },
-          { value: 'all', label: 'Todas', hint: 'Lo de todo el hogar' },
-          ...people
-            .filter((p) => p.id !== me?.id)
-            .map((p) => ({ value: p.id, label: p.name, hint: `Lo que le toca a ${p.name}` })),
-        ]}
-        value={todayPersonValue(person) ?? 'me'}
-        onPick={(v) => {
-          setPerson(v === 'me' ? 'me' : v === 'all' ? 'all' : { memberId: v });
           setSheet(null);
         }}
         onClose={() => setSheet(null)}

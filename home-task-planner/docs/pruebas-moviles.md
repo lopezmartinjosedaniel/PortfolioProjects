@@ -244,6 +244,8 @@ Cómo usarla:
 
 - [ ] **5.76** Con dos móviles en el hogar, en el que no es admin: en Hogar › Personas no salen «Sacar» ni «Nuevo móvil» en las demás personas. En el de quien creó el hogar, sí (y en su propia fila no). Haz admin a la otra persona: ya los ve en las demás, pero no en quien creó el hogar. Ajustes › Diagnóstico: comparte el registro y comprueba que no aparece ningún código ni enlace `hogarin://unirse?t=…` completo.
 
+- [ ] **5.77** Hoy: bajo la tarjeta del día salen píldoras (en hogar compartido «Para mí», «Todas» y cada persona; siempre «Urgentes» y el orden). Toca «Urgentes»: solo quedan las vencidas; sin vencidas sale «Nada urgente». Abajo a la derecha, «Añadir» con la cara de Hogarín abre el menú; al bajar por la lista se queda en círculo y vuelve a «Añadir» arriba. En la pantalla de inicio, «Hoy» y las cifras de los widgets salen en la letra redondeada de la app.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

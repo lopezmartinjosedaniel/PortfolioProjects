@@ -3,6 +3,7 @@ import { FlexWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
 import { streakMessage, type WidgetData } from '@/db/widgetData';
 import { mascotPeekSvg, mascotSvg, PEEK_RATIO } from '@/domain/mascot';
 import { durationLabel } from '@/domain/weekPlan';
+import { WIDGET_DISPLAY } from './fonts';
 
 /**
  * Widgets pequeños (0.50): «Racha», con Hogarín grande, y «Tiempo de hoy», una cifra grande.
@@ -105,7 +106,7 @@ export function StreakWidget({
         <SvgWidget svg={flameSvg} style={{ width: l.number, height: l.number }} />
         <TextWidget
           text={String(streak)}
-          style={{ fontSize: l.number, fontWeight: '700', color: STREAK_INK }}
+          style={{ fontSize: l.number, fontFamily: WIDGET_DISPLAY, color: STREAK_INK }}
         />
       </FlexWidget>
       <TextWidget
@@ -211,7 +212,7 @@ export function TimeWidget({ data, size = DEFAULT_SIZE }: { data: WidgetData; si
       <TextWidget
         text={big}
         maxLines={1}
-        style={{ fontSize: l.big, fontWeight: '700', color: TIME_INK }}
+        style={{ fontSize: l.big, fontFamily: WIDGET_DISPLAY, color: TIME_INK }}
       />
       {l.bar && (
         <FlexWidget
