@@ -15,7 +15,7 @@ const tabs: { name: string; title: string; icon: IconName; active: IconName }[] 
   { name: 'index', title: 'Hoy', icon: 'checkbox-outline', active: 'checkbox' },
   { name: 'calendario', title: 'Calendario', icon: 'calendar-outline', active: 'calendar' },
   { name: 'rutinas', title: 'Rutinas', icon: 'time-outline', active: 'time' },
-  { name: 'habitaciones', title: 'Habitaciones', icon: 'grid-outline', active: 'grid' },
+  { name: 'habitaciones', title: 'Casa', icon: 'grid-outline', active: 'grid' },
   { name: 'hogar', title: 'Hogar', icon: 'home-outline', active: 'home' },
 ];
 

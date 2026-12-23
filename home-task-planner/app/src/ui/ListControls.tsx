@@ -1,119 +1,206 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
-import { colors, spacing } from './theme';
+import { BottomSheet } from './BottomSheet';
+import { Button } from './components';
+import { Segmented } from './Segmented';
+import { colors, fonts, spacing } from './theme';
 
 export type PersonOption = { value: string; label: string };
 
 /**
- * Filtros encima de Hoy (0.59, como en la propuesta aprobada): píldoras a la vista en lugar de
- * desplegables. De quién se ven (Para mí, Todas y cada persona), «Urgentes» (solo lo vencido) y,
- * al final, el orden, que sigue abriendo su hoja. Se desplaza de lado si no cabe.
+ * Controles encima de Hoy (0.60, segunda ronda de UX aprobada): una sola fila, sin carrusel.
+ * En un hogar compartido, «Mías | Todas» segmentado; siempre, un botón «Ver» que abre la hoja
+ * con la persona, «Solo lo urgente» y el orden (como el menú «Vista» de Todoist). El punto del
+ * botón avisa de que hay algo de la hoja activo.
  */
 export function ListControls({
+  shared,
+  person,
+  onPerson,
+  active,
+  onView,
+}: {
+  shared: boolean;
+  /** 'me', 'all' o el id de una persona. */
+  person: string;
+  onPerson: (value: string) => void;
+  /** Hay algo elegido en la hoja (otra persona, solo urgente u otro orden). */
+  active: boolean;
+  onView: () => void;
+}) {
+  return (
+    <View style={styles.row}>
+      {shared ? (
+        <Segmented
+          label="De quién se ven las tareas"
+          options={[
+            { value: 'me', label: 'Mías' },
+            { value: 'all', label: 'Todas' },
+          ]}
+          value={person === 'me' || person === 'all' ? person : null}
+          onChange={onPerson}
+        />
+      ) : (
+        <View style={{ flex: 1 }} />
+      )}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={active ? 'Ver y ordenar, con filtros activos' : 'Ver y ordenar'}
+        onPress={onView}
+        hitSlop={4}
+        style={({ pressed }) => [styles.view, pressed && { opacity: 0.75 }]}
+      >
+        <Ionicons name="options-outline" size={17} color={colors.ink} />
+        <Text style={styles.viewText}>Ver</Text>
+        {active && <View style={styles.dot} />}
+      </Pressable>
+    </View>
+  );
+}
+
+/** Hoja «Ver y ordenar»: cada cambio se aplica al momento; «Listo» la cierra. */
+export function ViewSheet({
+  visible,
+  onClose,
   people,
   person,
   onPerson,
   urgent,
   onUrgent,
+  sorts,
   sort,
   onSort,
 }: {
-  /** Opciones de persona; null en un hogar de una persona (no hay a quién filtrar). */
+  visible: boolean;
+  onClose: () => void;
+  /** Null en un hogar de una persona. */
   people: PersonOption[] | null;
   person: string;
   onPerson: (value: string) => void;
   urgent: boolean;
-  onUrgent: () => void;
+  onUrgent: (on: boolean) => void;
+  sorts: PersonOption[];
   sort: string;
-  onSort: () => void;
+  onSort: (value: string) => void;
 }) {
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.row}
-      accessibilityRole="toolbar"
-    >
-      {people?.map((p) => (
-        <Pill
-          key={p.value}
-          text={p.label}
-          a11y={`Ver: ${p.label}`}
-          selected={p.value === person}
-          onPress={() => onPerson(p.value)}
+    <BottomSheet visible={visible} onClose={onClose}>
+      <Text style={styles.title}>Ver y ordenar</Text>
+      {people && (
+        <View style={styles.group}>
+          <Text style={styles.kicker}>De quién</Text>
+          <ChipGroup options={people} value={person} onPick={onPerson} />
+        </View>
+      )}
+      <View style={styles.switchRow}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.switchLabel}>Solo lo urgente</Text>
+          <Text style={styles.switchHint}>Solo las vencidas</Text>
+        </View>
+        <Switch
+          accessibilityLabel="Solo lo urgente"
+          value={urgent}
+          onValueChange={onUrgent}
+          trackColor={{ true: colors.primary, false: colors.border }}
+          thumbColor={colors.surface}
         />
-      ))}
-      <Pill
-        icon="flash-outline"
-        text="Urgentes"
-        a11y="Solo lo urgente"
-        selected={urgent}
-        onPress={onUrgent}
-      />
-      <Pill
-        icon="swap-vertical"
-        text={sort === 'Estado' ? 'Orden' : sort}
-        a11y={`Orden: ${sort}. Cambiar`}
-        selected={false}
-        chevron
-        onPress={onSort}
-      />
-    </ScrollView>
+      </View>
+      <View style={styles.group}>
+        <Text style={styles.kicker}>Orden</Text>
+        <ChipGroup options={sorts} value={sort} onPick={onSort} />
+      </View>
+      <Button label="Listo" onPress={onClose} />
+    </BottomSheet>
   );
 }
 
-function Pill({
-  icon,
-  text,
-  a11y,
-  selected,
-  chevron,
-  onPress,
+function ChipGroup({
+  options,
+  value,
+  onPick,
 }: {
-  icon?: 'flash-outline' | 'swap-vertical';
-  text: string;
-  a11y: string;
-  selected: boolean;
-  chevron?: boolean;
-  onPress: () => void;
+  options: PersonOption[];
+  value: string;
+  onPick: (value: string) => void;
 }) {
-  const color = selected ? colors.background : colors.ink;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={a11y}
-      accessibilityState={chevron ? undefined : { selected }}
-      onPress={onPress}
-      hitSlop={4}
-      style={({ pressed }) => [
-        styles.pill,
-        selected && styles.pillSelected,
-        pressed && { opacity: 0.75 },
-      ]}
-    >
-      {icon && <Ionicons name={icon} size={15} color={color} />}
-      <Text style={[styles.text, { color }]} numberOfLines={1}>
-        {text}
-      </Text>
-      {chevron && <Ionicons name="chevron-down" size={13} color={color} />}
-    </Pressable>
+    <View style={styles.chips} accessibilityRole="radiogroup">
+      {options.map((o) => {
+        const selected = o.value === value;
+        return (
+          <Pressable
+            key={o.value}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: selected }}
+            onPress={() => onPick(o.value)}
+            style={({ pressed }) => [
+              styles.chip,
+              selected && styles.chipOn,
+              pressed && { opacity: 0.75 },
+            ]}
+          >
+            <Text style={[styles.chipText, selected && { color: colors.background }]}>
+              {o.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: spacing.sm, paddingRight: spacing.sm },
-  pill: {
-    minHeight: 36,
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  view: {
+    minHeight: 40,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 6,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  viewText: { fontSize: 14, fontWeight: '600', color: colors.ink },
+  dot: {
+    position: 'absolute',
+    top: 6,
+    right: 8,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.sunflower,
+  },
+  title: { fontFamily: fonts.heading, fontSize: 20, color: colors.ink },
+  group: { gap: spacing.sm },
+  kicker: {
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    color: colors.textSecondary,
+  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  chip: {
+    minHeight: 36,
+    justifyContent: 'center',
     paddingHorizontal: 14,
     borderRadius: 18,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.surface,
   },
-  pillSelected: { backgroundColor: colors.ink, borderColor: colors.ink },
-  text: { fontSize: 13.5, fontWeight: '600' },
+  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipText: { fontSize: 14, fontWeight: '600', color: colors.ink },
+  switchRow: {
+    minHeight: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: colors.divider,
+  },
+  switchLabel: { fontSize: 15, fontWeight: '600', color: colors.ink },
+  switchHint: { fontSize: 12, color: colors.textSecondary },
 });

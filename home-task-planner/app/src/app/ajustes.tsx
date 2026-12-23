@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.xl, paddingBottom: 60, gap: spacing.lg },
   subtitle: { fontSize: 13, color: colors.textSecondary },
-  title: { fontSize: 30, fontFamily: fonts.display, color: colors.ink, marginTop: 2 },
+  title: { fontSize: 26, lineHeight: 31, fontFamily: fonts.heading, color: colors.ink },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   strong: { fontWeight: '700', color: colors.ink },

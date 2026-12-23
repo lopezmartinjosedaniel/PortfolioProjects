@@ -72,7 +72,7 @@ import { DayHero } from '@/ui/DayHero';
 import { DoneCelebration } from '@/ui/DoneCelebration';
 import { Mascot } from '@/ui/Mascot';
 import { greeting } from '@/domain/greeting';
-import { ListControls } from '@/ui/ListControls';
+import { ListControls, ViewSheet } from '@/ui/ListControls';
 import { OptionSheet } from '@/ui/OptionSheet';
 import { MascotFab } from '@/ui/MascotFab';
 import { fabItems, type FabAction } from '@/domain/fabMenu';
@@ -140,6 +140,8 @@ export default function HoyScreen() {
     people.map((p) => p.id),
   );
   const setPerson = (p: TodayPerson) => setLocal(db, TODAY_PERSON_KEY, todayPersonValue(p));
+  const pickPerson = (v: string) =>
+    setPerson(v === 'me' ? 'me' : v === 'all' ? 'all' : { memberId: v });
   const personName = (p: TodayPerson) =>
     p === 'me'
       ? 'Para mí'
@@ -719,23 +721,11 @@ export default function HoyScreen() {
 
           {(shared || mineLeft > 1) && (
             <ListControls
-              people={
-                shared
-                  ? [
-                      { value: 'me', label: 'Para mí' },
-                      { value: 'all', label: 'Todas' },
-                      ...people
-                        .filter((p) => p.id !== me?.id)
-                        .map((p) => ({ value: p.id, label: p.name })),
-                    ]
-                  : null
-              }
+              shared={shared}
               person={todayPersonValue(person) ?? 'me'}
-              onPerson={(v) => setPerson(v === 'me' ? 'me' : v === 'all' ? 'all' : { memberId: v })}
-              urgent={urgentOnly}
-              onUrgent={() => setUrgentOnly((u) => !u)}
-              sort={TODAY_SORTS.find((o) => o.value === sort)?.short ?? 'Estado'}
-              onSort={() => setSheet('sort')}
+              onPerson={pickPerson}
+              active={urgentOnly || sort !== 'status' || typeof person === 'object'}
+              onView={() => setSheet('sort')}
             />
           )}
 
@@ -928,16 +918,27 @@ export default function HoyScreen() {
         }}
         onClose={() => setSheet(null)}
       />
-      <OptionSheet
+      <ViewSheet
         visible={sheet === 'sort'}
-        title="Ordenar Hoy"
-        options={TODAY_SORTS}
-        value={sort}
-        onPick={(o) => {
-          setLocal(db, TODAY_SORT_KEY, o === 'status' ? null : o);
-          setSheet(null);
-        }}
         onClose={() => setSheet(null)}
+        people={
+          shared
+            ? [
+                { value: 'me', label: 'Para mí' },
+                { value: 'all', label: 'Todas' },
+                ...people
+                  .filter((p) => p.id !== me?.id)
+                  .map((p) => ({ value: p.id, label: p.name })),
+              ]
+            : null
+        }
+        person={todayPersonValue(person) ?? 'me'}
+        onPerson={pickPerson}
+        urgent={urgentOnly}
+        onUrgent={setUrgentOnly}
+        sorts={TODAY_SORTS.map((o) => ({ value: o.value, label: o.label }))}
+        sort={sort}
+        onSort={(o) => setLocal(db, TODAY_SORT_KEY, o === 'status' ? null : o)}
       />
       <CostSheet
         title={fromLink?.title ?? null}

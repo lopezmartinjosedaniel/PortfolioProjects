@@ -246,6 +246,8 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 **Hoy como en la propuesta (0.59.0).** Filtros en píldoras desplazables (`ListControls`): «Para mí», «Todas» y cada persona (sustituyen a la hoja «Ver las tareas de»), «Urgentes» (solo vencidas; no se guarda, vale mientras dure la visita) y el orden al final, que sigue abriendo su hoja. Con «Urgentes» y nada vencido, «Nada urgente» con «Ver todo». El botón flotante es una píldora «Añadir» con la cara de Hogarín (o + sin mascota) que abre el mismo menú y se recoge en el círculo al desplazar más de 24 px. Widgets: títulos y cifras en Nunito (assets/fonts, por nombre).
 
+**Densidad (0.60.0, segunda ronda de UX aprobada).** Benchmark y mockups en el lienzo de diseño (tableros 6–8). Hoy: `ListControls` en una fila: «Mías | Todas» (`Segmented`, solo en hogar compartido) y «Ver» (punto si hay otra persona, solo urgente u otro orden) que abre `ViewSheet` (De quién, «Solo lo urgente», Orden; cada cambio al momento, «Listo» cierra). Habitaciones: lista agrupada de filas de 56 px (anillo de 38, nombre y `roomLine`: «N vencidas · tarea, cuándo», «N para hoy · tarea» o «Al día · tarea, cuándo»), ▶ solo si hay algo pendiente, «Toda la casa» en una línea (`houseLine`) y «Habitaciones | Todas las tareas» segmentado en vez del interruptor. Pestaña «Casa». Títulos de pantalla a 26 (Nunito 800).
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

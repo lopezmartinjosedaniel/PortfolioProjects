@@ -246,6 +246,8 @@ Cómo usarla:
 
 - [ ] **5.77** Hoy: bajo la tarjeta del día salen píldoras (en hogar compartido «Para mí», «Todas» y cada persona; siempre «Urgentes» y el orden). Toca «Urgentes»: solo quedan las vencidas; sin vencidas sale «Nada urgente». Abajo a la derecha, «Añadir» con la cara de Hogarín abre el menú; al bajar por la lista se queda en círculo y vuelve a «Añadir» arriba. En la pantalla de inicio, «Hoy» y las cifras de los widgets salen en la letra redondeada de la app.
 
+- [ ] **5.78** Hoy: bajo la tarjeta del día hay una sola fila: «Mías | Todas» (en hogar compartido) y «Ver». En «Ver» elige otra persona, activa «Solo lo urgente» y cambia el orden: la lista cambia al momento y el botón muestra un punto amarillo. Pestaña «Casa»: las habitaciones en filas, cada una con su anillo y una línea; ▶ en las que tienen algo pendiente abre lo urgente; «Todas las tareas» cambia a la lista; «Seleccionar» sigue marcando varias.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

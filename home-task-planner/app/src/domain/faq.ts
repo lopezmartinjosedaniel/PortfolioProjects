@@ -103,7 +103,7 @@ export const FAQ: Faq[] = [
   {
     id: 'buscar',
     q: '¿Cómo encuentro una tarea?',
-    a: 'Toca la lupa arriba en Hoy o en Habitaciones y escribe parte del nombre, la habitación o un paso: «nevera», «baño», «espejo». No importan las tildes. Toca un resultado para abrirla.',
+    a: 'Toca la lupa arriba en Hoy o en Casa (Habitaciones) y escribe parte del nombre, la habitación o un paso: «nevera», «baño», «espejo». No importan las tildes. Toca un resultado para abrirla.',
     keys: ['buscar', 'encontrar', 'donde esta', 'lupa', 'busqueda', 'tarea'],
     action: { label: 'Buscar', route: '/buscar' },
   },
@@ -123,9 +123,9 @@ export const FAQ: Faq[] = [
   {
     id: 'urgente',
     q: '¿Cómo pongo al día una habitación?',
-    a: 'En Habitaciones, pulsa «Hacer lo urgente» en su tarjeta (o dentro de la habitación). Te llevo por lo vencido y lo de hoy, de lo más urgente a lo menos, con el cronómetro: «Hecha · siguiente» pasa a la próxima y «Saltar» la deja para luego.',
+    a: 'En la pestaña Casa, pulsa ▶ en la fila de la habitación (o «Lo urgente» arriba, para toda la casa). Te llevo por lo vencido y lo de hoy, de lo más urgente a lo menos, con el cronómetro: «Hecha · siguiente» pasa a la próxima y «Saltar» la deja para luego.',
     keys: ['urgente', 'al dia', 'habitacion', 'vencidas', 'atrasadas', 'poner al dia', 'recorrer'],
-    action: { label: 'Ver Habitaciones', route: '/habitaciones' },
+    action: { label: 'Ver las habitaciones', route: '/habitaciones' },
   },
   {
     id: 'recalcular',

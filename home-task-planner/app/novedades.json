@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.60.0",
+    "cambios": [
+      "Hoy: los controles caben en una fila. «Mías | Todas» y un botón «Ver» que abre la persona, «Solo lo urgente» y el orden; un punto avisa si hay algo activo.",
+      "Habitaciones en filas compactas: anillo, nombre y una línea con lo vencido y lo siguiente. Se ven todas casi sin desplazar; ▶ hace lo urgente de cada una.",
+      "La pestaña Habitaciones se llama «Casa» para que no se corte, y los títulos de las pantallas son más pequeños."
+    ]
+  },
+  {
     "version": "0.59.0",
     "cambios": [
       "Hoy, como en la propuesta: los filtros son píldoras a la vista (Para mí, Todas, cada persona y «Urgentes», que deja solo lo vencido) y el orden queda al final.",

@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
   content: { padding: spacing.xl, paddingBottom: 60, gap: spacing.lg },
   header: { flexDirection: 'row', alignItems: 'center' },
   subtitle: { fontSize: 13, color: colors.textSecondary },
-  title: { fontSize: 30, fontFamily: fonts.display, color: colors.ink, marginTop: 2 },
+  title: { fontSize: 26, lineHeight: 31, fontFamily: fonts.heading, color: colors.ink },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   period: { fontSize: 16, fontWeight: '700', color: colors.ink },

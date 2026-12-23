@@ -1,37 +1,32 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
 import { useHousehold, useLocalSetting, useMascotOn, useMembers, useTaskViews } from '@/db/hooks';
 import { setLocal } from '@/db/personalRepo';
-import { houseProgress, type RoomView } from '@/db/views';
-import { formatRelativeDay } from '@/domain/dates';
+import { houseProgress } from '@/db/views';
+import { houseLine, roomLine, type RoomTone } from '@/domain/roomLine';
 import { useToday } from '@/lib/useToday';
 import { Button } from '@/ui/components';
 import { Mascot } from '@/ui/Mascot';
 import { ProgressRing } from '@/ui/ProgressRing';
 import { rowBadge } from '@/ui/MemberBadge';
 import { ROOMS_VIEW_KEY, RoomTaskList } from '@/ui/RoomTaskList';
+import { Segmented } from '@/ui/Segmented';
 import { useTourAnchor } from '@/ui/tourTargets';
 import { colors, fonts, radius, spacing } from '@/ui/theme';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const tone = (v: number) =>
   v < 0.5 ? colors.urgencyHigh : v < 0.7 ? colors.urgencyMid : colors.urgencyLow;
-const toneText = (v: number) =>
-  v < 0.5 ? colors.danger : v < 0.7 ? colors.warningText : colors.primaryDark;
-
-function pendingLabel(r: RoomView) {
-  if (r.taskCount === 0) return 'Sin tareas';
-  if (r.due === 0) return 'Nada para hoy';
-  const done = `${r.doneToday} de ${r.due} hechas`;
-  if (r.overdue > 0) return `${done} · ${r.overdue === 1 ? '1 vencida' : `${r.overdue} vencidas`}`;
-  if (r.pending > 0) return `${done} · ${r.pending === 1 ? 'queda 1' : `quedan ${r.pending}`}`;
-  return `${done} · al día`;
-}
+const LINE_COLOR: Record<RoomTone, string> = {
+  overdue: colors.dangerText,
+  pending: colors.warningText,
+  calm: colors.textSecondary,
+};
 
 export default function HabitacionesScreen() {
   const roomAnchor = useTourAnchor('habitaciones.room');
@@ -45,7 +40,6 @@ export default function HabitacionesScreen() {
   const houseDue = roomViews.reduce((s, r) => s + r.due, 0);
   const houseDone = roomViews.reduce((s, r) => s + r.doneToday, 0);
   const mascot = useMascotOn();
-  const housePending = roomViews.reduce((s, r) => s + r.pending, 0);
   // «Lo urgente» de toda la casa (0.57): empieza por la habitación que más lo necesita.
   const neediest = [...roomViews]
     .filter((r) => r.pending > 0)
@@ -86,7 +80,7 @@ export default function HabitacionesScreen() {
               hitSlop={8}
               style={styles.search}
             >
-              <Ionicons name="search" size={25} color={colors.ink} />
+              <Ionicons name="search" size={23} color={colors.ink} />
             </Pressable>
           )}
           {roomViews.length > 1 && !asList && (
@@ -119,20 +113,13 @@ export default function HabitacionesScreen() {
         <View style={styles.summary}>
           {mascot && (
             <View style={styles.summaryMascot}>
-              <Mascot size={40} expression={worst.length > 0 ? 'worried' : 'happy'} />
+              <Mascot size={34} expression={worst.length > 0 ? 'worried' : 'happy'} />
             </View>
           )}
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.summaryTitle}>Toda la casa · {pct(house)}</Text>
-            <Text style={styles.summaryText}>
-              {houseDue === 0
-                ? 'Hoy no hay nada vencido ni para hoy.'
-                : `Hoy: ${houseDone} de ${houseDue} hechas${housePending > 0 ? ` · quedan ${housePending}` : ''}.`}{' '}
-              {worst.length > 0
-                ? `${worst.join(' y ')} necesitan atención.`
-                : houseDue > houseDone
-                  ? 'Vais bien.'
-                  : ''}
+            <Text style={styles.summaryText} numberOfLines={1}>
+              {houseLine({ done: houseDone, due: houseDue, worst })}
             </Text>
           </View>
           {neediest && !selecting && (
@@ -144,20 +131,22 @@ export default function HabitacionesScreen() {
               }
               style={({ pressed }) => [styles.summaryBtn, pressed && { opacity: 0.8 }]}
             >
+              <Ionicons name="play" size={12} color={colors.onAccent} />
               <Text style={styles.summaryBtnText}>Lo urgente</Text>
             </Pressable>
           )}
         </View>
 
         {!selecting && roomViews.length > 0 && (
-          <View style={styles.viewSwitch}>
-            <Text style={styles.viewLabel}>Ver todas las tareas en lista</Text>
-            <Switch
-              accessibilityLabel="Ver las habitaciones como lista de tareas"
-              value={asList}
-              onValueChange={(on) => setLocal(db, ROOMS_VIEW_KEY, on ? 'list' : null)}
-              trackColor={{ true: colors.primary, false: colors.border }}
-              thumbColor={colors.surface}
+          <View style={{ flexDirection: 'row' }}>
+            <Segmented
+              label="Cómo ver las habitaciones"
+              options={[
+                { value: 'rooms', label: 'Habitaciones' },
+                { value: 'list', label: 'Todas las tareas' },
+              ]}
+              value={asList ? 'list' : 'rooms'}
+              onChange={(v) => setLocal(db, ROOMS_VIEW_KEY, v === 'list' ? 'list' : null)}
             />
           </View>
         )}
@@ -175,66 +164,74 @@ export default function HabitacionesScreen() {
             firstRef={roomAnchor}
           />
         ) : (
-          <View style={styles.grid}>
+          <View style={styles.list}>
             {roomViews.map((r, i) => {
               const isSelected = selected?.includes(r.id) ?? false;
+              const line = roomLine(r, today);
+              const urgent = !selecting && r.pending > 0;
               return (
-                <Pressable
+                <View
                   key={r.id}
-                  ref={i === 0 ? roomAnchor : undefined}
-                  accessibilityRole={selecting ? 'checkbox' : 'button'}
-                  accessibilityState={selecting ? { checked: isSelected } : undefined}
-                  accessibilityLabel={`${r.name}, ${pct(r.progress)}, ${pendingLabel(r)}`}
-                  accessibilityHint={selecting ? undefined : 'Mantén pulsado para elegir varias'}
-                  onPress={() =>
-                    selecting
-                      ? toggle(r.id)
-                      : router.push({ pathname: '/habitacion/[id]', params: { id: r.id } })
-                  }
-                  onLongPress={() => toggle(r.id)}
-                  style={({ pressed }) => [
-                    styles.card,
-                    isSelected && styles.cardSelected,
-                    pressed && { opacity: 0.8 },
-                  ]}
+                  style={[styles.row, i > 0 && styles.rowDivider, isSelected && styles.rowSelected]}
                 >
-                  <View style={styles.cardHead}>
-                    <ProgressRing value={r.progress} color={tone(r.progress)} />
-                    {selecting && (
+                  <Pressable
+                    ref={i === 0 ? roomAnchor : undefined}
+                    accessibilityRole={selecting ? 'checkbox' : 'button'}
+                    accessibilityState={selecting ? { checked: isSelected } : undefined}
+                    accessibilityLabel={`${r.name}, ${pct(r.progress)}, ${line.text}`}
+                    accessibilityHint={selecting ? undefined : 'Mantén pulsado para elegir varias'}
+                    onPress={() =>
+                      selecting
+                        ? toggle(r.id)
+                        : router.push({ pathname: '/habitacion/[id]', params: { id: r.id } })
+                    }
+                    onLongPress={() => toggle(r.id)}
+                    style={({ pressed }) => [styles.rowMain, pressed && { opacity: 0.7 }]}
+                  >
+                    {selecting ? (
                       <Ionicons
                         name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
-                        size={22}
+                        size={30}
                         color={isSelected ? colors.primary : colors.textSecondary}
+                        style={{ width: 38, textAlign: 'center' }}
+                      />
+                    ) : (
+                      <ProgressRing
+                        value={r.progress}
+                        color={tone(r.progress)}
+                        size={38}
+                        stroke={5}
                       />
                     )}
-                  </View>
-                  <Text style={styles.cardName} numberOfLines={1}>
-                    {r.name}
-                  </Text>
-                  <Text style={[styles.cardMeta, r.overdue > 0 && { color: toneText(r.progress) }]}>
-                    {pendingLabel(r)}
-                  </Text>
-                  {!selecting && r.pending > 0 && (
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={styles.rowName} numberOfLines={1}>
+                        {r.name}
+                      </Text>
+                      <Text
+                        style={[styles.rowLine, { color: LINE_COLOR[line.tone] }]}
+                        numberOfLines={1}
+                      >
+                        {line.text}
+                      </Text>
+                    </View>
+                    {!urgent && !selecting && (
+                      <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+                    )}
+                  </Pressable>
+                  {urgent && (
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={`Hacer lo urgente en ${r.name}`}
-                      hitSlop={6}
+                      hitSlop={4}
                       onPress={() =>
                         router.push({ pathname: '/habitacion/urgente', params: { id: r.id } })
                       }
-                      style={({ pressed }) => [styles.urgent, pressed && { opacity: 0.7 }]}
+                      style={({ pressed }) => [styles.play, pressed && { opacity: 0.7 }]}
                     >
-                      <Ionicons name="play" size={12} color={colors.primaryDark} />
-                      <Text style={styles.urgentText}>Hacer lo urgente</Text>
+                      <Ionicons name="play" size={15} color={colors.primaryDark} />
                     </Pressable>
                   )}
-                  {r.next && (
-                    <Text style={styles.cardNext} numberOfLines={2}>
-                      Próxima: {r.next.title} (
-                      {formatRelativeDay(r.next.due < today ? today : r.next.due, today)})
-                    </Text>
-                  )}
-                </Pressable>
+                </View>
               );
             })}
           </View>
@@ -271,7 +268,7 @@ export default function HabitacionesScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.xl, paddingBottom: spacing.xxl * 2, gap: spacing.lg },
+  content: { padding: spacing.lg, paddingBottom: spacing.xxl * 2, gap: spacing.md },
   subtitle: { fontSize: 13, color: colors.textSecondary },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   search: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
@@ -279,30 +276,29 @@ const styles = StyleSheet.create({
   selectLabel: { fontSize: 15, fontWeight: '600', color: colors.primary },
   summaryHint: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   link: { color: colors.primary, fontWeight: '700' },
-  cardSelected: { borderWidth: 2, borderColor: colors.primary },
-  title: { fontSize: 30, fontFamily: fonts.display, color: colors.ink, marginTop: 2 },
+  title: { fontSize: 26, lineHeight: 31, fontFamily: fonts.heading, color: colors.ink },
   summary: {
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
-    padding: spacing.lg,
+    paddingVertical: spacing.sm + 2,
+    paddingHorizontal: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
   },
-  summaryMascot: { width: 40, height: 40 },
-  summaryTitle: { fontSize: 17, fontFamily: fonts.heading, color: colors.ink },
-  summaryText: { fontSize: 13, lineHeight: 18, color: colors.textSecondary },
+  summaryMascot: { width: 34, height: 34 },
+  summaryTitle: { fontSize: 15, fontFamily: fonts.heading, color: colors.ink },
+  summaryText: { fontSize: 12, color: colors.textSecondary },
   summaryBtn: {
     backgroundColor: colors.primary,
     borderRadius: radius.pill,
     paddingHorizontal: spacing.md,
-    minHeight: 40,
-    justifyContent: 'center',
+    minHeight: 36,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   summaryBtnText: { fontSize: 13, fontWeight: '700', color: colors.onAccent },
-  viewSwitch: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48 },
-  viewLabel: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.ink },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   // Encima de la barra de pestañas, que ya deja sitio a la de Android.
   bar: {
     padding: spacing.md,
@@ -311,35 +307,36 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.border,
   },
-  card: {
-    borderWidth: 2,
-    borderColor: 'transparent',
-    width: '47.8%',
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    padding: 14,
-    gap: spacing.sm,
-  },
-  cardHead: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: spacing.xs,
-  },
-  cardName: { fontSize: 16, fontFamily: fonts.heading, color: colors.ink },
-  cardMeta: { fontSize: 12, color: colors.textSecondary },
-  urgent: {
+  list: { backgroundColor: colors.surface, borderRadius: radius.xl, overflow: 'hidden' },
+  row: {
+    minHeight: 56,
     flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 4,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-    borderRadius: 999,
-    backgroundColor: colors.primarySoft,
+    paddingRight: spacing.sm,
+    borderWidth: 2,
+    borderColor: 'transparent',
   },
-  urgentText: { fontSize: 12, fontWeight: '600', color: colors.primaryDark },
-  cardNext: { fontSize: 12, color: colors.ink },
+  rowDivider: { borderTopWidth: 1, borderTopColor: colors.divider },
+  rowSelected: { borderColor: colors.primary, borderRadius: radius.lg },
+  rowMain: {
+    flex: 1,
+    minHeight: 56,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingLeft: spacing.md,
+    paddingRight: spacing.sm,
+  },
+  rowName: { fontSize: 15, fontWeight: '600', color: colors.ink },
+  rowLine: { fontSize: 12 },
+  play: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   add: {
     minHeight: 52,
     borderRadius: radius.xl,
