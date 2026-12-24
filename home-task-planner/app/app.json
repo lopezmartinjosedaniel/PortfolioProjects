@@ -15,9 +15,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "app.hogarin",
-      "permissions": [
-        "android.permission.SCHEDULE_EXACT_ALARM"
-      ],
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW",
@@ -35,10 +33,7 @@
       [
         "expo-font",
         {
-          "fonts": [
-            "./assets/fonts/Nunito_800ExtraBold.ttf",
-            "./assets/fonts/Nunito_900Black.ttf"
-          ]
+          "fonts": ["./assets/fonts/Nunito_800ExtraBold.ttf", "./assets/fonts/Nunito_900Black.ttf"]
         }
       ],
       "expo-asset",
@@ -125,9 +120,7 @@
       ]
     ],
     "scheme": "hogarin",
-    "platforms": [
-      "android"
-    ],
+    "platforms": ["android"],
     "updates": {
       "enabled": false
     }
