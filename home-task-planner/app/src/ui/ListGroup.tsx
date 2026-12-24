@@ -13,7 +13,11 @@ export function ListGroup({ title, children }: { title?: string; children: React
   if (rows.length === 0) return null;
   return (
     <View style={{ gap: spacing.sm }}>
-      {title && <Text style={styles.kicker}>{title}</Text>}
+      {title && (
+        <Text style={styles.kicker} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+          {title}
+        </Text>
+      )}
       <View style={styles.card}>
         {rows.map((row, i) => (
           <View key={i} style={i > 0 && styles.divider}>
@@ -77,11 +81,11 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.xl, overflow: 'hidden' },
   divider: { borderTopWidth: 1, borderTopColor: colors.divider },
   row: {
-    minHeight: 50,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
   },
   label: { flex: 1, fontSize: 15, color: colors.ink },
   accent: { fontWeight: '700', color: colors.primary },

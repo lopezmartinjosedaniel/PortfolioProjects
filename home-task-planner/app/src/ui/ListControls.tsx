@@ -127,7 +127,14 @@ export function ViewSheet({
       <Text style={styles.title}>Ver y ordenar</Text>
       {people && (
         <View style={styles.group}>
-          <Text style={styles.kicker}>De quién</Text>
+          <Text
+            style={styles.kicker}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
+          >
+            De quién
+          </Text>
           <ChipGroup options={people} value={person} onPick={onPerson} />
         </View>
       )}
@@ -145,7 +152,9 @@ export function ViewSheet({
         />
       </View>
       <View style={styles.group}>
-        <Text style={styles.kicker}>Orden</Text>
+        <Text style={styles.kicker} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+          Orden
+        </Text>
         <ChipGroup options={sorts} value={sort} onPick={onSort} />
       </View>
       <Button label="Listo" onPress={onClose} />

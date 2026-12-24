@@ -24,7 +24,9 @@ export function OptionSheet<T extends string>({
 }) {
   return (
     <BottomSheet visible={visible} onClose={onClose} style={styles.sheet}>
-      <Text style={styles.kicker}>{title}</Text>
+      <Text style={styles.kicker} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+        {title}
+      </Text>
       {options.map((o) => {
         const selected = o.value === value;
         return (

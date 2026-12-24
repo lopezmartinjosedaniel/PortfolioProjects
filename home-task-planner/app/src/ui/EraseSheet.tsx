@@ -77,7 +77,7 @@ export function EraseSheet({
 
   return (
     <BottomSheet visible={mode !== null} onClose={close}>
-      <Text style={styles.kicker}>
+      <Text style={styles.kicker} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
         {mode === 'household' ? 'Borrar el hogar entero' : 'Borrar mis datos'}
       </Text>
       <Text accessibilityRole="header" style={styles.title}>

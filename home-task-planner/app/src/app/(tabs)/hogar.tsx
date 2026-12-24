@@ -85,7 +85,13 @@ export default function HogarScreen() {
         <View style={styles.row}>
           <View style={{ flex: 1 }}>
             <Text style={styles.subtitle}>{household.name}</Text>
-            <Text accessibilityRole="header" style={styles.title}>
+            <Text
+              accessibilityRole="header"
+              style={styles.title}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+            >
               Hogar
             </Text>
           </View>
@@ -184,7 +190,7 @@ export default function HogarScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.lg, paddingBottom: 60, gap: spacing.lg },
+  content: { padding: spacing.lg, paddingBottom: 60, gap: spacing.md },
   subtitle: { fontSize: 12, color: colors.textSecondary },
   title: {
     fontSize: heading(26),

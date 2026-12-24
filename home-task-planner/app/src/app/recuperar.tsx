@@ -136,7 +136,7 @@ export default function Recuperar() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.lg, paddingBottom: 60 },
+  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 60 },
   body: { fontSize: 14, lineHeight: 20, color: colors.ink },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
 });

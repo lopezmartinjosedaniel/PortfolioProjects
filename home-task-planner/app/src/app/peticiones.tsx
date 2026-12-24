@@ -205,7 +205,7 @@ export default function Peticiones() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.lg, paddingBottom: 60 },
+  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 60 },
   card: { gap: spacing.md, borderLeftWidth: 5, borderLeftColor: colors.primary },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   strong: { fontSize: 15, fontWeight: '700', color: colors.ink },

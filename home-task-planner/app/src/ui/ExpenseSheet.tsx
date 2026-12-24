@@ -59,7 +59,7 @@ function ExpenseSheetContent({ draft, members, today, onSave, onDelete, onClose 
   return (
     <BottomSheet visible={draft !== null} onClose={onClose} style={styles.sheet}>
       <ScrollView contentContainerStyle={{ gap: spacing.md }} keyboardShouldPersistTaps="handled">
-        <Text style={styles.kicker}>
+        <Text style={styles.kicker} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
           {transfer ? 'Pago entre personas' : draft?.id ? 'Gasto del hogar' : 'Nuevo gasto'}
         </Text>
         {!transfer && (

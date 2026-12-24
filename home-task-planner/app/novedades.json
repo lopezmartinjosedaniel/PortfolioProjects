@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.69.0",
+    "cambios": [
+      "Bienvenida en 4 pasos: quién vive en casa, habitaciones con número (Baño 1, Baño 2), mascotas, plantas y coche, y la exigencia, con tu plan antes de crear («34 tareas · ~40 min al día»). «Crear ya con lo sugerido» se salta lo que quede.",
+      "Tutorial corto de 3 pasos y «Primeros pasos» en Hoy: cinco cosas para empezar que se tachan solas. Los avisos se piden con una explicación antes del permiso de Android.",
+      "Los títulos de pantalla y de sección van siempre en una línea.",
+      "Pantallas más compactas: menos relleno en tarjetas, filas y márgenes."
+    ]
+  },
+  {
     "version": "0.68.0",
     "cambios": [
       "Estadísticas en una pantalla: elige Semana, Mes o Año y cada cifra se compara con el periodo anterior (▲ ▼). Hogarín resume lo importante en tres frases y el calendario de calor enseña la constancia.",

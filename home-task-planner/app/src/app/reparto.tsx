@@ -252,7 +252,7 @@ export default function Reparto() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, paddingBottom: 60, gap: spacing.lg },
+  content: { padding: spacing.lg, paddingBottom: 60, gap: spacing.md },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   strong: { fontWeight: '700', color: colors.ink },
   title: { fontSize: 15, fontWeight: '600', color: colors.ink },

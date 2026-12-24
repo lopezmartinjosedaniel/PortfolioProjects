@@ -187,7 +187,7 @@ export default function Ausencias() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.lg, paddingBottom: 60 },
+  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 60 },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   strong: { fontSize: 15, fontWeight: '700', color: colors.ink },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

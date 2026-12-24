@@ -38,7 +38,9 @@ function MinutesSheetContent({
 
   return (
     <BottomSheet visible={title !== null} onClose={onClose} style={styles.sheet}>
-      <Text style={styles.kicker}>{kicker}</Text>
+      <Text style={styles.kicker} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+        {kicker}
+      </Text>
       <Text style={styles.title}>{title}</Text>
       <View style={styles.row}>
         {[-5, -1].map((d) => (

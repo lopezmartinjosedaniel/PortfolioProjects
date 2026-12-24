@@ -172,7 +172,13 @@ export default function CalendarioScreen() {
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
             <Text style={styles.subtitle}>Quién hizo qué y qué toca</Text>
-            <Text accessibilityRole="header" style={styles.title}>
+            <Text
+              accessibilityRole="header"
+              style={styles.title}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+            >
               Calendario
             </Text>
           </View>
@@ -310,7 +316,14 @@ export default function CalendarioScreen() {
                 )}
               </DaySummary>
             )}
-            <Text style={styles.section}>Totales de {formatMonth(month)}</Text>
+            <Text
+              style={styles.section}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+            >
+              Totales de {formatMonth(month)}
+            </Text>
             <DaySummary
               lines={[
                 {

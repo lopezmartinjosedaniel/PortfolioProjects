@@ -85,7 +85,7 @@ export default function Privacidad() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.xl, paddingBottom: 60, gap: spacing.lg },
+  content: { padding: spacing.lg, paddingBottom: 60, gap: spacing.md },
   intro: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg },
   introText: { fontSize: 14, lineHeight: 21, color: colors.ink },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },

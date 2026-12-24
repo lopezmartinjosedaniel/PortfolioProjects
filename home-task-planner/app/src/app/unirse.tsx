@@ -1,4 +1,5 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { FIRST_STEPS_KEY } from '@/ui/FirstStepsCard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -56,6 +57,7 @@ export default function Unirse() {
       // Hogar nuevo en este móvil: el tutorial sale aunque ya se viera con otro hogar (0.42.1).
       setLocal(db, TOUR_KEY, null);
       if (router.canDismiss()) router.dismissAll();
+      setLocal(db, FIRST_STEPS_KEY, 'unido');
       router.replace({ pathname: '/', params: { tour: 'unido' } });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -136,7 +138,7 @@ export default function Unirse() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 20, gap: spacing.lg, paddingBottom: 60 },
+  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 60 },
   body: { fontSize: 14, lineHeight: 20, color: colors.ink },
   help: { fontSize: 13, color: colors.inkMuted },
   camera: { height: 280, borderRadius: 16, overflow: 'hidden', backgroundColor: '#000' },

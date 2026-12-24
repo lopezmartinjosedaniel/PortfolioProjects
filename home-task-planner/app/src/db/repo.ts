@@ -8,6 +8,7 @@ import { estimateMinutes } from '@/domain/timer';
 import { typicalMinutes } from '@/domain/typicalMinutes';
 import { roomTemplate, type Intensity, type RoomType } from '@/domain/templates';
 import type { ISODate } from '@/domain/dates';
+import type { PlannedRoom } from '@/domain/onboarding';
 import { newId } from '@/lib/id';
 
 import { completionMembers, completions, households, members, rooms, tasks } from './schema';
@@ -40,6 +41,8 @@ type CreateHouseholdInput = {
   name: string;
   myName: string;
   roomTypes: RoomType[];
+  /** Bienvenida en 4 pasos (0.69): habitaciones y tareas ya planificadas; si está, manda. */
+  plan?: PlannedRoom[];
   today: ISODate;
   now: Date;
 };
@@ -61,6 +64,31 @@ export function createHousehold(db: Db, input: CreateHouseholdInput): string {
         ...stamp(input.now),
       })
       .run();
+    if (input.plan) {
+      input.plan.forEach((room, index) => {
+        const roomId = insertRoom(tx as unknown as Db, {
+          householdId,
+          type: room.type,
+          name: room.name,
+          withTemplate: false,
+          sortOrder: index,
+          today: input.today,
+          now: input.now,
+        });
+        for (const t of room.tasks) {
+          insertTask(tx as unknown as Db, {
+            householdId,
+            roomId,
+            title: t.title,
+            frequencyDays: t.frequencyDays,
+            intensity: t.intensity,
+            today: input.today,
+            now: input.now,
+          });
+        }
+      });
+      return;
+    }
     input.roomTypes.forEach((type, index) => {
       insertRoom(tx as unknown as Db, {
         householdId,

@@ -26,7 +26,9 @@ export function SkipSheet({
   const [note, setNote] = useState('');
   return (
     <BottomSheet visible={title !== null} onClose={onClose} style={styles.sheet}>
-      <Text style={styles.kicker}>Eliminar tarea</Text>
+      <Text style={styles.kicker} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+        Eliminar tarea
+      </Text>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.help}>
         Se quita de hoy sin contar como hecha y vuelve en su siguiente vez. ¿Por qué?

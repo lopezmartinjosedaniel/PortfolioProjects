@@ -49,7 +49,9 @@ function CostSheetContent({
 
   return (
     <BottomSheet visible={title !== null} onClose={onClose} style={styles.sheet}>
-      <Text style={styles.kicker}>Coste de la compra</Text>
+      <Text style={styles.kicker} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+        Coste de la compra
+      </Text>
       <Text style={styles.title}>{title}</Text>
       <View style={styles.field}>
         <TextInput

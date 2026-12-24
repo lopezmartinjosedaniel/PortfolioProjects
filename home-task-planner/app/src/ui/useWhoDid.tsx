@@ -49,7 +49,9 @@ export function useWhoDid(people: Person[], meId: string | null) {
   const saved: DoneDraft = { memberIds: target?.current ?? [] };
   const sheet = (
     <BottomSheet visible={target !== null} onClose={() => setTarget(null)} style={styles.sheet}>
-      <Text style={styles.kicker}>{target ? `«${target.title}» · hecha` : ''}</Text>
+      <Text style={styles.kicker} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+        {target ? `«${target.title}» · hecha` : ''}
+      </Text>
       {target && (
         <DoneEditor
           key={target.completionId}

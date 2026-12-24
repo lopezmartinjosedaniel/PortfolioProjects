@@ -604,7 +604,7 @@ function WeekDetail({
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.lg, paddingBottom: 60 },
+  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 60 },
   change: { fontSize: 12, fontWeight: '700' },
   heatTitle: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, color: colors.textSecondary },
   heatWeek: { flexDirection: 'row', gap: 6 },

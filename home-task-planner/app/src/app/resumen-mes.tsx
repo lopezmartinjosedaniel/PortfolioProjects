@@ -267,7 +267,7 @@ function Line({
 
 const styles = StyleSheet.create({
   change: { fontSize: 12, fontWeight: '700' },
-  content: { padding: spacing.xl, gap: spacing.lg, paddingBottom: 60 },
+  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 60 },
   nav: { flexDirection: 'row', alignItems: 'center' },
   arrow: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   arrowText: { fontSize: 30, color: colors.ink },

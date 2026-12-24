@@ -132,7 +132,9 @@ function PlanForm({
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <View style={{ gap: 2 }}>
-        <Text style={styles.kicker}>Planificar</Text>
+        <Text style={styles.kicker} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+          Planificar
+        </Text>
         <Text style={styles.title}>{task.title}</Text>
         <Text style={styles.help}>
           {task.roomName} · ~{task.estMinutes} min · ahora toca {formatRelativeDay(task.due, today)}
@@ -229,7 +231,7 @@ function formatShort(day: ISODate): string {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.lg, paddingBottom: 60 },
+  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 60 },
   kicker: {
     fontSize: 12,
     fontWeight: '700',

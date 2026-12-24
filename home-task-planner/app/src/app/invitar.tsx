@@ -94,7 +94,7 @@ export default function Invitar() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 20, gap: spacing.lg, paddingBottom: 60 },
+  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 60 },
   body: { fontSize: 14, lineHeight: 20, color: colors.ink },
   qr: {
     alignSelf: 'center',

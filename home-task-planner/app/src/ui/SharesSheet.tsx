@@ -38,7 +38,9 @@ function SharesSheetContent({ visible, members, shares, onSave, onClose }: Props
 
   return (
     <BottomSheet visible={visible} onClose={onClose} style={styles.sheet}>
-      <Text style={styles.kicker}>Reparto del gasto</Text>
+      <Text style={styles.kicker} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+        Reparto del gasto
+      </Text>
       <Text style={styles.hint}>
         Qué parte del gasto del mes pone cada persona. Por ejemplo, según lo que gana cada una.
       </Text>

@@ -67,7 +67,13 @@ export default function HabitacionesScreen() {
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
             <Text style={styles.subtitle}>{household?.name}</Text>
-            <Text accessibilityRole="header" style={styles.title}>
+            <Text
+              accessibilityRole="header"
+              style={styles.title}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+            >
               Habitaciones
             </Text>
           </View>
@@ -324,7 +330,7 @@ const styles = StyleSheet.create({
   },
   list: { backgroundColor: colors.surface, borderRadius: radius.xl, overflow: 'hidden' },
   row: {
-    minHeight: 56,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     paddingRight: spacing.sm,
@@ -335,10 +341,10 @@ const styles = StyleSheet.create({
   rowSelected: { borderColor: colors.primary, borderRadius: radius.lg },
   rowMain: {
     flex: 1,
-    minHeight: 56,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.sm,
     paddingLeft: spacing.md,
     paddingRight: spacing.sm,
   },
@@ -353,7 +359,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   add: {
-    minHeight: 52,
+    minHeight: 48,
     borderRadius: radius.xl,
     borderWidth: 1.5,
     borderStyle: 'dashed',

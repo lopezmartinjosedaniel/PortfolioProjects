@@ -86,7 +86,7 @@ export default function NuevaHabitacion() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.xl },
+  content: { padding: spacing.lg, gap: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   task: { fontSize: 14, color: colors.inkMuted },
 });

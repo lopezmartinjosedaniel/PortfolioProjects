@@ -145,7 +145,9 @@ function RecordForm({
   return (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <View style={{ gap: 2 }}>
-        <Text style={styles.kicker}>{record ? 'Corregir' : 'Apuntar como hecha'}</Text>
+        <Text style={styles.kicker} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+          {record ? 'Corregir' : 'Apuntar como hecha'}
+        </Text>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.help}>
           {formatLongDate(day)}
@@ -201,7 +203,7 @@ function RecordForm({
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.lg, paddingBottom: 60 },
+  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 60 },
   kicker: {
     fontSize: 12,
     fontWeight: '700',

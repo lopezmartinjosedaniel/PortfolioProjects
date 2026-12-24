@@ -67,7 +67,9 @@ function Group({ title, routines }: { title: string; routines: RoutineView[] }) 
   if (routines.length === 0) return null;
   return (
     <>
-      <Text style={styles.kicker}>{title}</Text>
+      <Text style={styles.kicker} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+        {title}
+      </Text>
       <View style={styles.list}>
         {routines.map((r, i) => (
           <RoutineRow key={r.id} routine={r} first={i === 0} />
@@ -94,7 +96,13 @@ export default function RutinasScreen() {
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
             <Text style={styles.subtitle}>Un aviso por rutina, no por tarea</Text>
-            <Text accessibilityRole="header" style={styles.title}>
+            <Text
+              accessibilityRole="header"
+              style={styles.title}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+            >
               Rutinas
             </Text>
           </View>

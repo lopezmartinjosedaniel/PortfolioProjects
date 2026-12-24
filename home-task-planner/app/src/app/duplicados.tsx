@@ -70,7 +70,9 @@ export default function Duplicados() {
       </Text>
       {pairs.map(([a, b]) => (
         <Card key={pairKey(a.id, b.id)} style={{ gap: spacing.md }}>
-          <Text style={styles.room}>{a.roomName}</Text>
+          <Text style={styles.room} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+            {a.roomName}
+          </Text>
           {[a, b].map((t) => (
             <View key={t.id} style={{ gap: 2 }}>
               <Text style={styles.title}>{t.title}</Text>
@@ -96,7 +98,7 @@ export default function Duplicados() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.lg, paddingBottom: 60 },
+  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 60 },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   room: {
     fontSize: 12,

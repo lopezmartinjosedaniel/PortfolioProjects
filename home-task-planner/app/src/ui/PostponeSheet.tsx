@@ -29,7 +29,9 @@ export function PostponeSheet({ title, today, onPick, onClose }: Props) {
   };
   return (
     <BottomSheet visible={title !== null} onClose={onClose} style={styles.sheet}>
-      <Text style={styles.kicker}>Aplazar</Text>
+      <Text style={styles.kicker} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+        Aplazar
+      </Text>
       <Text style={styles.title}>{title}</Text>
       <Button label="Mañana" variant="secondary" onPress={() => onPick(postponeBy(1, today))} />
       <Button label="En 3 días" variant="secondary" onPress={() => onPick(postponeBy(3, today))} />

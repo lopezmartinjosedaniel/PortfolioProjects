@@ -367,7 +367,7 @@ export default function Gastos() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.lg, paddingBottom: 80 },
+  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 80 },
   monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   month: {
     fontSize: heading(20),

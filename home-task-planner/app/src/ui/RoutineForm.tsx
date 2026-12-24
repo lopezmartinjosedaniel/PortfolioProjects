@@ -206,7 +206,7 @@ export function RoutineForm({ initial, tasks, meId, submitLabel, onSubmit, extra
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.xl, paddingBottom: spacing.xxl },
+  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   days: { flexDirection: 'row', justifyContent: 'space-between' },
   day: {

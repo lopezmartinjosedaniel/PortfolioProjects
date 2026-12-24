@@ -44,6 +44,8 @@ export function tourSteps(opts: {
   rowTitle: string | null;
   alone: boolean;
   joined: boolean;
+  /** Tutorial corto (0.69) tras crear o unirse: el resto va en «Primeros pasos». */
+  short?: boolean;
 }): TourStep[] {
   const steps: TourStep[] = [
     {
@@ -153,6 +155,26 @@ export function tourSteps(opts: {
       expression: 'celebrate',
     },
   );
+  if (opts.short) {
+    const keep = new Set(['hola', 'hecha', 'nueva', 'listo']);
+    return steps
+      .filter((st) => keep.has(st.key))
+      .map((st) =>
+        st.key === 'listo'
+          ? {
+              ...st,
+              body: 'Lo demás, a tu ritmo: arriba en Hoy tienes «Primeros pasos». Este tutorial completo vuelve desde Ajustes, en Hogar.',
+            }
+          : st.key === 'hola'
+            ? {
+                ...st,
+                body: opts.joined
+                  ? 'Te enseño lo básico en tres pasos; lo demás, a tu ritmo.'
+                  : 'Ya he preparado tus habitaciones con sus tareas. Te enseño lo básico en tres pasos.',
+              }
+            : st,
+      );
+  }
   return steps;
 }
 

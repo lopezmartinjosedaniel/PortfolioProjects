@@ -240,7 +240,7 @@ function PerfilForm({ memberId }: { memberId: string }) {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.lg, paddingBottom: 40 },
+  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 40 },
   body: { fontSize: 15, lineHeight: 21, color: colors.ink },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

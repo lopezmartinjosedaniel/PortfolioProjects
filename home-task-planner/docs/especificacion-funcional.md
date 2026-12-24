@@ -264,6 +264,8 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 > **0.68 · Estadísticas y resumen.** Estadísticas en una pantalla con periodo Semana (últimos 7 días), Mes (del 1 a hoy) o Año (del 1 de enero a hoy), cada cifra comparada con el mismo tramo del periodo anterior; frases de Hogarín (día más fuerte, habitación que más tiempo lleva, cambio o tarea estrella); calendario de calor; reparto por minutos, esfuerzo (minutos × intensidad) u organización (tareas creadas, con su autor desde la 0.68, y peticiones enviadas); el resto, plegado. «Tu año en casa»: tarjetas del año (tiempo, tarea estrella, mejor racha, reparto, habitación, logros) que se comparten como imagen; aviso en Hoy del 20/12 al 6/1. Columna `tasks.created_by` (local y servidor).
 
+> **0.69 · Primera vez.** Bienvenida en 4 pasos (hogar, tu nombre y quién vive; habitaciones con contador 0–6 y nombres numerados; mascotas, plantas y coche que añaden sus tareas; exigencia) con vista previa de tareas y minutos al día (minutos típicos ÷ frecuencia), en total y por persona. Con 3 o más personas, cocina y baño van a 0,75 de la frecuencia. Tras crear o unirse, tutorial corto (hola, hecha, nueva, listo) y tarjeta «Primeros pasos» en Hoy (primera tarea, avisos con explicación previa, invitar o mirar el reparto, rutina, widget), que se tachan solos, se ocultan y vuelven desde Ajustes. Títulos de pantalla y de sección en una línea (la letra se reduce hasta un 75 %).
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

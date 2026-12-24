@@ -137,7 +137,7 @@ export default function Buscar() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.md },
+  content: { padding: spacing.lg, gap: spacing.md },
   field: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -430,7 +430,7 @@ export function TaskForm({
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.xl },
+  content: { padding: spacing.lg, gap: spacing.md },
   block: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   hint: { fontSize: 12, color: colors.textSecondary },

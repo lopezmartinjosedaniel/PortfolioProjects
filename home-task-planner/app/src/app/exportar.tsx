@@ -78,7 +78,7 @@ export default function Exportar() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.xl, paddingBottom: 60, gap: spacing.lg },
+  content: { padding: spacing.lg, paddingBottom: 60, gap: spacing.md },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   row: {
     minHeight: 48,

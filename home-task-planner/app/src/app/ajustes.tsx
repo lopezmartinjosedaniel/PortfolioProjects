@@ -11,6 +11,7 @@ import { setWeeklyNotice, WEEKLY_NOTICE_KEY } from '@/lib/weeklyNotice';
 import { BRING_SHORTCUT_KEY } from '@/lib/bring';
 import { setLocal } from '@/db/personalRepo';
 import { CONFETTI_KEY } from '@/ui/celebrations';
+import { FIRST_STEPS_KEY } from '@/ui/FirstStepsCard';
 import { FESTIVE_KEY, festiveHelp } from '@/domain/festive';
 import { useToday } from '@/lib/useToday';
 import { STREAK_WIDGET, TIME_WIDGET } from '@/widget/StatWidgets';
@@ -371,6 +372,14 @@ export default function AjustesScreen() {
             onPress={() => router.navigate({ pathname: '/', params: { tour: 'otra' } })}
           />
           <Button
+            label="Ver «Primeros pasos» en Hoy"
+            variant="secondary"
+            onPress={() => {
+              setLocal(db, FIRST_STEPS_KEY, 'nuevo');
+              router.navigate('/');
+            }}
+          />
+          <Button
             label="Volver a ver los consejos"
             variant="secondary"
             onPress={() => {
@@ -394,7 +403,7 @@ export default function AjustesScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.xl, paddingBottom: 60, gap: spacing.lg },
+  content: { padding: spacing.lg, paddingBottom: 60, gap: spacing.md },
   subtitle: { fontSize: 13, color: colors.textSecondary },
   title: {
     fontSize: heading(26),

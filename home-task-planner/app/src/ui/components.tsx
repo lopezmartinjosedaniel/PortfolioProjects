@@ -137,7 +137,13 @@ export function SectionTitle({
   color?: string;
 }) {
   return (
-    <Text accessibilityRole="header" style={[styles.section, { color }]}>
+    <Text
+      accessibilityRole="header"
+      style={[styles.section, { color }]}
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      minimumFontScale={0.75}
+    >
       {children}
     </Text>
   );
@@ -173,7 +179,12 @@ export function CollapsibleSection({
         hitSlop={{ top: 8, bottom: 8 }}
         style={styles.collapsibleHeader}
       >
-        <Text style={[styles.section, { color, flex: 1 }]}>
+        <Text
+          style={[styles.section, { color, flex: 1 }]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.75}
+        >
           {title} · {count}
           {detail ? ` · ${detail}` : ''}
         </Text>
@@ -232,7 +243,14 @@ export function DisclosureHeader({
       style={({ pressed }) => [styles.disclosureHeader, pressed && { opacity: 0.7 }]}
     >
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={styles.disclosureTitle}>{title}</Text>
+        <Text
+          style={styles.disclosureTitle}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.75}
+        >
+          {title}
+        </Text>
         {summary ? <Text style={styles.disclosureSummary}>{summary}</Text> : null}
       </View>
       <Ionicons
@@ -435,7 +453,7 @@ const styles = StyleSheet.create({
   disclosureSummary: { fontSize: 13, color: colors.textSecondary },
   disclosureBody: { gap: spacing.md, paddingBottom: spacing.sm },
   chipLabel: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md },
   collapsible: { gap: spacing.sm },
   collapsibleHeader: { flexDirection: 'row', alignItems: 'center', minHeight: 36 },
   section: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },

@@ -45,6 +45,6 @@ export default function PersonaSinMovil() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.lg },
+  content: { padding: spacing.lg, gap: spacing.md },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
 });

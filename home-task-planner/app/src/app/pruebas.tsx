@@ -245,7 +245,7 @@ export default function PruebasScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, paddingBottom: 60, gap: spacing.md },
+  content: { padding: spacing.lg, paddingBottom: 60, gap: spacing.md },
   card: { gap: spacing.sm },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   grow: { flex: 1 },

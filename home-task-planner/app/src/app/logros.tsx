@@ -129,7 +129,7 @@ const levelsReached = (p: { value: number; family: { levels: number[] } }) =>
   p.family.levels.filter((l) => p.value >= l).length;
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, paddingBottom: 60, gap: spacing.md },
+  content: { padding: spacing.lg, paddingBottom: 60, gap: spacing.md },
   hero: { gap: spacing.xs, alignItems: 'center', paddingVertical: spacing.xl },
   big: { fontSize: heading(44), fontFamily: fonts.heading, color: colors.primaryDark },
   unit: { fontSize: 20, fontWeight: '600' },

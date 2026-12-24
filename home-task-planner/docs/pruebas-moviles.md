@@ -283,6 +283,16 @@ Cómo usarla:
 7. Resumen semanal y mensual: bajo los minutos sale el cambio en % y debajo las frases de Hogarín.
 8. Con nombre y letra grandes, el saludo de Hoy cabe en una línea (la letra se reduce un poco).
 
+### 5.85 · Bienvenida y primeros pasos (0.69)
+
+1. Borra los datos (o instala limpia). La bienvenida tiene 4 pasos con puntos de progreso; «Siguiente» se activa al poner tu nombre.
+2. Paso 2: pon 2 baños y 0 lavaderos. Paso 3: activa Perro y Plantas. El plan («N tareas · ~M min al día») cambia con cada cambio y con la exigencia del paso 4.
+3. «Crear mi hogar»: en Casa salen «Baño 1», «Baño 2» y «Mascotas»; no hay lavadero.
+4. El tutorial tiene 4 pantallas (hola, marcar hecha, añadir, listo). Después, en Hoy, «Primeros pasos · 0/5».
+5. Marca una tarea: se tacha la primera. «Activa los avisos» abre la explicación de Hogarín y luego el permiso de Android.
+6. ✕ oculta la tarjeta; Ajustes › «Ver «Primeros pasos» en Hoy» la trae de vuelta.
+7. Con letra grande: «Habitaciones» y los títulos de sección caben en una línea.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

@@ -79,7 +79,7 @@ export default function Ayuda() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.md, paddingBottom: spacing.xxl * 2 },
+  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl * 2 },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   intro: { flex: 1, fontSize: 15, lineHeight: 21, color: colors.ink },
   input: {

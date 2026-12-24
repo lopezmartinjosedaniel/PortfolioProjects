@@ -386,8 +386,8 @@ const styles = StyleSheet.create({
   row: {
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
-    paddingVertical: spacing.md,
-    paddingLeft: spacing.lg,
+    paddingVertical: spacing.sm,
+    paddingLeft: spacing.md,
     paddingRight: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',

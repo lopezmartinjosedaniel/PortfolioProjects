@@ -172,7 +172,7 @@ export default function HabitacionDetalle() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, paddingBottom: spacing.xxl * 2, gap: spacing.lg },
+  content: { padding: spacing.lg, paddingBottom: spacing.xxl * 2, gap: spacing.md },
   pct: { fontSize: heading(30), fontFamily: fonts.heading, color: colors.ink },
   muted: { fontSize: 13, color: colors.textSecondary },
   due: { fontSize: 12, color: colors.textSecondary, paddingLeft: 14 },

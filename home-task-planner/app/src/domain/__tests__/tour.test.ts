@@ -47,3 +47,17 @@ describe('tutorial del primer acceso', () => {
     });
   });
 });
+
+describe('tutorial corto (0.69)', () => {
+  it('tras crear el hogar: hola, hecha, nueva y listo', () => {
+    const steps = tourSteps({
+      name: 'Ana',
+      rowTitle: 'Fregar',
+      alone: true,
+      joined: false,
+      short: true,
+    });
+    expect(steps.map((s) => s.key)).toEqual(['hola', 'hecha', 'nueva', 'listo']);
+    expect(steps.at(-1)?.body).toContain('Primeros pasos');
+  });
+});

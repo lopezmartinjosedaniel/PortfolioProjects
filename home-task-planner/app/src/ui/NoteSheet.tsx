@@ -26,7 +26,9 @@ function NoteSheetContent({ visible, title, initial, onSave, onClose }: Props) {
   const [text, setText] = useState(initial ?? '');
   return (
     <BottomSheet visible={visible} onClose={onClose} style={styles.sheet}>
-      <Text style={styles.kicker}>Nota</Text>
+      <Text style={styles.kicker} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+        Nota
+      </Text>
       <Text style={styles.title}>{title}</Text>
       <TextInput
         accessibilityLabel="Nota de la tarea"

@@ -108,6 +108,7 @@ import { useCostPrompt } from '@/ui/useCostPrompt';
 import { UpdateCards } from '@/ui/UpdateCards';
 import { NoticeCard } from '@/ui/NoticeCard';
 import { YearReviewCard } from '@/ui/YearReviewCard';
+import { FIRST_STEPS_KEY, FirstStepsCard } from '@/ui/FirstStepsCard';
 import { LostAccessCard } from '@/ui/LostAccessCard';
 import { colors, fonts, spacing, heading } from '@/ui/theme';
 
@@ -395,6 +396,7 @@ export default function HoyScreen() {
     rowTitle: firstRow?.title ?? null,
     alone: people.length <= 1,
     joined: tourParam === 'unido',
+    short: tourParam === 'nuevo' || tourParam === 'unido',
   });
   const askProfile = () => router.push({ pathname: '/perfil', params: { inicial: '1' } });
 
@@ -415,7 +417,11 @@ export default function HoyScreen() {
     const { steps: first, needsProfile: ask } = tourLatest;
     startTour({
       steps: first,
-      finalAction: ask ? { label: 'Decirte mis horarios', onPress: askProfile } : undefined,
+      // Con el tutorial corto, los horarios están en «Primeros pasos».
+      finalAction:
+        ask && tourParam === 'otra'
+          ? { label: 'Decirte mis horarios', onPress: askProfile }
+          : undefined,
       onFinish: () => {
         setLocal(db, TOUR_KEY, 'done');
         // El tutorial ya enseña los gestos.
@@ -443,7 +449,11 @@ export default function HoyScreen() {
   const routineViews = useRoutineViews(today, views);
   const routinesInUse = routineViews.length > 0;
   const coachHidden = useLocalSetting(COACH_HIDDEN_KEY) === today;
+  // «Primeros pasos» (0.69) ya incluye la rutina y el widget: sin sus consejos sueltos.
+  const firstStepsState = useLocalSetting(FIRST_STEPS_KEY);
+  const firstStepsOn = firstStepsState === 'nuevo' || firstStepsState === 'unido';
   const anyTip =
+    firstStepsOn ||
     (!!firstRowId && (swipeTip.show || barTip.show)) ||
     (needsProfile && profileTip.show) ||
     (hasWidget === false && widgetTip.show);
@@ -636,6 +646,15 @@ export default function HoyScreen() {
           ))}
           <NoticeCard />
           <UpdateCards />
+          {!touring && (
+            <FirstStepsCard
+              anyDone={views.some((v) => v.lastDone !== null)}
+              alone={people.length <= 1}
+              hasWidget={hasWidget !== false}
+              hasProfile={!needsProfile}
+              onPinWidget={() => void pinWidget()}
+            />
+          )}
           {!touring && <YearReviewCard hasHistory={views.some((v) => v.lastDone !== null)} />}
           {!touring && dupPairs.length > 0 && (
             <TipCard
@@ -679,7 +698,7 @@ export default function HoyScreen() {
             >
               <UrgencyLegend />
             </TipCard>
-          ) : !touring && needsProfile && profileTip.show ? (
+          ) : !touring && !firstStepsOn && needsProfile && profileTip.show ? (
             <TipCard
               mascot={mascot}
               title="¿A qué hora estás en casa?"
@@ -689,6 +708,7 @@ export default function HoyScreen() {
             />
           ) : (
             !touring &&
+            !firstStepsOn &&
             hasWidget === false &&
             widgetTip.show && (
               <TipCard
@@ -982,7 +1002,7 @@ export default function HoyScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.xl, paddingBottom: 120, gap: spacing.lg },
+  content: { padding: spacing.lg, paddingBottom: 120, gap: spacing.md },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   headerMascot: { width: 36, height: 36 },
   // 44 dp visibles y 48+ al tocar (hitSlop 8), para dejar sitio al saludo.

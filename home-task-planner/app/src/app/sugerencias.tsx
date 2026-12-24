@@ -195,7 +195,7 @@ export default function Sugerencias() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.lg, paddingBottom: 40 },
+  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 40 },
   body: { fontSize: 15, lineHeight: 21, color: colors.ink },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   strong: { fontSize: 15, fontWeight: '700', color: colors.ink },
