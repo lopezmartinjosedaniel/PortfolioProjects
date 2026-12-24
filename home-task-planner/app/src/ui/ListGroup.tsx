@@ -1,0 +1,83 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Children, isValidElement, type ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { colors, radius, spacing } from './theme';
+
+/**
+ * Lista agrupada estilo Ajustes (0.61, segunda ronda de UX): un título pequeño y filas de
+ * 48–56 px con separadores, en una sola tarjeta. Hogar y el detalle de una tarea.
+ */
+export function ListGroup({ title, children }: { title?: string; children: ReactNode }) {
+  const rows = Children.toArray(children).filter(isValidElement);
+  if (rows.length === 0) return null;
+  return (
+    <View style={{ gap: spacing.sm }}>
+      {title && <Text style={styles.kicker}>{title}</Text>}
+      <View style={styles.card}>
+        {rows.map((row, i) => (
+          <View key={i} style={i > 0 && styles.divider}>
+            {row}
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** Fila tocable: etiqueta, valor opcional a la derecha y flecha. `accent`: acción (verde). */
+export function ListRow({
+  label,
+  value,
+  onPress,
+  accent,
+  icon,
+}: {
+  label: string;
+  value?: string;
+  onPress: () => void;
+  accent?: boolean;
+  icon?: keyof typeof Ionicons.glyphMap;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={value ? `${label}: ${value}` : label}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
+    >
+      {icon && <Ionicons name={icon} size={20} color={accent ? colors.primary : colors.ink} />}
+      <Text style={[styles.label, accent && styles.accent]} numberOfLines={1}>
+        {label}
+      </Text>
+      {value !== undefined && (
+        <Text style={styles.value} numberOfLines={1}>
+          {value}
+        </Text>
+      )}
+      {!accent && <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  kicker: {
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    color: colors.textSecondary,
+  },
+  card: { backgroundColor: colors.surface, borderRadius: radius.xl, overflow: 'hidden' },
+  divider: { borderTopWidth: 1, borderTopColor: colors.divider },
+  row: {
+    minHeight: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+  },
+  label: { flex: 1, fontSize: 15, color: colors.ink },
+  accent: { fontWeight: '700', color: colors.primary },
+  value: { maxWidth: '50%', fontSize: 14, color: colors.textSecondary },
+});

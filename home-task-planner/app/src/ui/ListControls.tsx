@@ -44,18 +44,42 @@ export function ListControls({
       ) : (
         <View style={{ flex: 1 }} />
       )}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={active ? 'Ver y ordenar, con filtros activos' : 'Ver y ordenar'}
+      <ViewButton
+        text="Ver"
+        a11y={active ? 'Ver y ordenar, con filtros activos' : 'Ver y ordenar'}
+        active={active}
         onPress={onView}
-        hitSlop={4}
-        style={({ pressed }) => [styles.view, pressed && { opacity: 0.75 }]}
-      >
-        <Ionicons name="options-outline" size={17} color={colors.ink} />
-        <Text style={styles.viewText}>Ver</Text>
-        {active && <View style={styles.dot} />}
-      </Pressable>
+      />
     </View>
+  );
+}
+
+/** Botón «Ver» (Hoy, Calendario): abre una hoja; el punto avisa de que hay un filtro activo. */
+export function ViewButton({
+  text,
+  a11y,
+  active,
+  onPress,
+}: {
+  text: string;
+  a11y: string;
+  active: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={a11y}
+      onPress={onPress}
+      hitSlop={4}
+      style={({ pressed }) => [styles.view, pressed && { opacity: 0.75 }]}
+    >
+      <Ionicons name="options-outline" size={17} color={colors.ink} />
+      <Text style={styles.viewText} numberOfLines={1}>
+        {text}
+      </Text>
+      {active && <View style={styles.dot} />}
+    </Pressable>
   );
 }
 
@@ -161,6 +185,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: colors.border,
+    maxWidth: 160,
   },
   viewText: { fontSize: 14, fontWeight: '600', color: colors.ink },
   dot: {

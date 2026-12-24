@@ -49,7 +49,19 @@ export default function EditarRutina() {
         if (v.timeMinutes !== null) ensureNotificationPermission().catch(() => undefined);
         router.back();
       }}
-      extra={<Button label="Eliminar rutina" variant="danger" onPress={remove} />}
+      extra={
+        <>
+          <Button
+            label={routine.enabled ? 'Desactivar rutina' : 'Activar rutina'}
+            variant="secondary"
+            onPress={() => {
+              updateRoutine(db, routine.id, { enabled: !routine.enabled }, new Date());
+              router.back();
+            }}
+          />
+          <Button label="Eliminar rutina" variant="danger" onPress={remove} />
+        </>
+      }
     />
   );
 }

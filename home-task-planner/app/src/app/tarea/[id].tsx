@@ -1,7 +1,8 @@
 import { eq } from 'drizzle-orm';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import { setTaskReminder } from '@/db/habitsRepo';
@@ -31,7 +32,9 @@ import { hapticDone, hapticUndo } from '@/lib/haptics';
 import { isShoppingTask, openBring } from '@/lib/bring';
 import { useToday } from '@/lib/useToday';
 import { ensureNotificationPermission } from '@/notifications/setup';
-import { Button, Card, Disclosure, EmptyState, FieldLabel, IconButton } from '@/ui/components';
+import { Button, Card, Disclosure, EmptyState, FieldLabel } from '@/ui/components';
+import { alertSheet } from '@/ui/confirm';
+import { ListGroup, ListRow } from '@/ui/ListGroup';
 import { doneByLabel } from '@/domain/whoDid';
 import { MinutesSheet } from '@/ui/MinutesSheet';
 import { celebrate } from '@/ui/celebrations';
@@ -170,7 +173,15 @@ export default function FichaTarea() {
       <Stack.Screen
         options={{
           headerRight: () => (
-            <IconButton icon="create-outline" label="Editar la tarea" onPress={edit} />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Editar la tarea"
+              onPress={edit}
+              hitSlop={8}
+              style={styles.editBtn}
+            >
+              <Text style={styles.editText}>Editar</Text>
+            </Pressable>
           ),
         }}
       />
@@ -215,21 +226,14 @@ export default function FichaTarea() {
             )}
           </>
         ) : (
-          <Button label="Hecha" onPress={() => complete()} />
-        )}
-        {!done && (
-          <View style={styles.pair}>
-            <Button
+          // «Hecha» grande; Aplazar y Cronometrar como iconos al lado (0.61).
+          <View style={styles.actions}>
+            <Button label="Hecha" onPress={() => complete()} style={{ flex: 1 }} />
+            <SquareAction icon="time-outline" label="Aplazar" onPress={() => setPostponing(true)} />
+            <SquareAction
+              icon="stopwatch-outline"
               label="Cronometrar"
-              variant="secondary"
-              style={{ flex: 1 }}
               onPress={() => me && beginTimer(row.id, me.id)}
-            />
-            <Button
-              label="Aplazar"
-              variant="secondary"
-              style={{ flex: 1 }}
-              onPress={() => setPostponing(true)}
             />
           </View>
         )}
@@ -249,85 +253,75 @@ export default function FichaTarea() {
         </Text>
       )}
 
-      <Card style={{ gap: spacing.sm }}>
-        <FieldLabel>Calendario</FieldLabel>
-        <Text style={styles.body}>
-          {row.pinnedDate
-            ? `Planificada ${formatRelativeDay(row.pinnedDate, today)}${
-                row.pinnedMinutes !== null ? ` a las ${formatTime(row.pinnedMinutes)}` : ''
-              }.`
-            : 'Fija un día y una hora para la próxima vez.'}
-        </Text>
-        <Button
-          label={row.pinnedDate ? 'Cambiar planificación' : 'Planificar'}
-          variant="secondary"
+      <ListGroup>
+        <ListRow
+          label="Calendario"
+          value={
+            row.pinnedDate
+              ? `${formatRelativeDay(row.pinnedDate, today)}${
+                  row.pinnedMinutes !== null ? `, ${formatTime(row.pinnedMinutes)}` : ''
+                }`
+              : 'Sin fijar'
+          }
           onPress={() => router.push({ pathname: '/planificar', params: { task: row.id } })}
         />
-      </Card>
-
-      {isShoppingTask(row.title) && (
-        <Card style={{ gap: spacing.sm }}>
-          <FieldLabel>Lista de la compra</FieldLabel>
-          <Text style={styles.small}>
-            La lista está en Bring!. Al terminar, marca la tarea como hecha: se pide lo que costó y
-            cuenta para el saldo del mes.
-          </Text>
-          <Button label="Abrir Bring!" variant="secondary" onPress={() => void openBring()} />
-          <Button
-            label="Gastos del hogar"
-            variant="secondary"
-            onPress={() => router.push('/gastos')}
+        <ListRow
+          label="Aviso diario"
+          value={
+            routine
+              ? `Con «${routine.name}»`
+              : own
+                ? formatTime(own.timeMinutes)
+                : me?.defaultReminderMinutes != null
+                  ? `${formatTime(me.defaultReminderMinutes)} (por defecto)`
+                  : 'Sin aviso'
+          }
+          onPress={() =>
+            own && me
+              ? alertSheet('Aviso diario', reminderText, [
+                  { text: 'Cancelar', style: 'cancel' },
+                  {
+                    text: 'Quitar aviso',
+                    style: 'destructive',
+                    onPress: () =>
+                      setTaskReminder(db, {
+                        taskId: row.id,
+                        memberId: me.id,
+                        minutes: null,
+                        now: new Date(),
+                      }),
+                  },
+                  { text: 'Cambiar hora', onPress: chooseTime },
+                ])
+              : chooseTime()
+          }
+        />
+        {!done && (
+          <ListRow
+            label="Hecha, con tiempo…"
+            value={`~${row.estMinutes} min`}
+            onPress={() => setManual(true)}
           />
-        </Card>
-      )}
+        )}
+        {isShoppingTask(row.title) && (
+          <ListRow label="Lista de la compra" value="Bring!" onPress={() => void openBring()} />
+        )}
+        {isShoppingTask(row.title) && (
+          <ListRow label="Gastos del hogar" onPress={() => router.push('/gastos')} />
+        )}
+      </ListGroup>
+      <Text style={styles.small}>
+        {estimateLabel(row.estMinutes, measuredMinutes(db, row.id).length)}
+        {routine ? ` ${reminderText}` : ''}
+      </Text>
 
       <Disclosure
         title="Más"
-        summary="Aviso, tiempo, pedir y compartir"
+        summary="Pedírsela a alguien y compartir"
         open={more}
         onToggle={() => setMore((m) => !m)}
       >
         <View style={{ gap: spacing.md }}>
-          <Card style={{ gap: spacing.sm }}>
-            <FieldLabel>Aviso diario</FieldLabel>
-            <Text style={styles.body}>{reminderText}</Text>
-            <View style={styles.pair}>
-              <Button
-                label={own ? 'Cambiar hora' : 'Elegir hora'}
-                variant="secondary"
-                style={{ flex: 1 }}
-                onPress={chooseTime}
-              />
-              {own && me && (
-                <Button
-                  label="Quitar"
-                  variant="secondary"
-                  style={{ flex: 1 }}
-                  onPress={() =>
-                    setTaskReminder(db, {
-                      taskId: row.id,
-                      memberId: me.id,
-                      minutes: null,
-                      now: new Date(),
-                    })
-                  }
-                />
-              )}
-            </View>
-          </Card>
-          <Card style={{ gap: spacing.sm }}>
-            <FieldLabel>Tiempo</FieldLabel>
-            <Text style={styles.body}>
-              {estimateLabel(row.estMinutes, measuredMinutes(db, row.id).length)}
-            </Text>
-            {!done && (
-              <Button
-                label="Hecha, con tiempo…"
-                variant="secondary"
-                onPress={() => setManual(true)}
-              />
-            )}
-          </Card>
           {me && (
             <RequestCard
               task={row}
@@ -342,8 +336,6 @@ export default function FichaTarea() {
           )}
         </View>
       </Disclosure>
-
-      <Button label="Editar la tarea" variant="secondary" onPress={edit} />
 
       <MinutesSheet
         title={manual ? row.title : null}
@@ -367,8 +359,43 @@ export default function FichaTarea() {
   );
 }
 
+/** Botón cuadrado con icono (Aplazar, Cronometrar), al lado de «Hecha». */
+function SquareAction({
+  icon,
+  label,
+  onPress,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [styles.square, pressed && { opacity: 0.7 }]}
+    >
+      <Ionicons name={icon} size={22} color={colors.ink} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.lg, paddingBottom: spacing.xxl * 2 },
+  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl * 2 },
+  actions: { flexDirection: 'row', gap: spacing.sm, alignItems: 'stretch' },
+  square: {
+    width: 52,
+    minHeight: 52,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  editBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.sm },
+  editText: { fontSize: 15, fontWeight: '700', color: colors.primary },
   title: { fontSize: 24, fontFamily: fonts.heading, color: colors.ink },
   titleDone: { color: colors.textSecondary, textDecorationLine: 'line-through' },
   meta: { fontSize: 14, color: colors.textSecondary },

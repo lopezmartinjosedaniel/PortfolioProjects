@@ -41,7 +41,10 @@ import {
 } from '@/ui/calendar/model';
 import { MonthGrid } from '@/ui/calendar/MonthGrid';
 import { WeekStrip } from '@/ui/calendar/WeekStrip';
-import { Button, Chip, IconButton } from '@/ui/components';
+import { Button, IconButton } from '@/ui/components';
+import { ViewButton } from '@/ui/ListControls';
+import { OptionSheet } from '@/ui/OptionSheet';
+import { Segmented } from '@/ui/Segmented';
 import { useTourAnchor } from '@/ui/tourTargets';
 import { colors, fonts, spacing } from '@/ui/theme';
 import { TipCard } from '@/ui/TipCard';
@@ -64,6 +67,14 @@ export default function CalendarioScreen() {
   const [month, setMonth] = useState<ISOMonth>(monthOf(today));
   const [monthDay, setMonthDay] = useState<ISODate | null>(null);
   const [filter, setFilter] = useState<Filter>({ kind: 'all' });
+  // Persona en una hoja (0.61): una sola fila de controles, como en Hoy.
+  const [picking, setPicking] = useState(false);
+  const filterLabel =
+    filter.kind === 'all'
+      ? 'Todos'
+      : filter.kind === 'joint'
+        ? 'Ambos'
+        : (people.find((p) => p.id === filter.id)?.name ?? 'Todos');
   const collapsedSetting = useLocalSetting(WEEK_COLLAPSED_KEY);
   const collapsed = parseCollapsed(collapsedSetting);
   const toggleSection = (key: string) =>
@@ -175,47 +186,48 @@ export default function CalendarioScreen() {
           />
         )}
 
-        <View style={styles.chips}>
-          <Chip label="Semana" selected={mode === 'week'} onPress={() => setMode('week')} />
-          <Chip
-            label="Mes"
-            selected={mode === 'month'}
-            onPress={() => {
-              setMonth(monthOf(selected));
-              setMonthDay(selected);
-              setMode('month');
+        <View style={styles.controls}>
+          <Segmented
+            label="Vista del calendario"
+            options={[
+              { value: 'week', label: 'Semana' },
+              { value: 'month', label: 'Mes' },
+            ]}
+            value={mode}
+            onChange={(m) => {
+              if (m === 'month' && mode !== 'month') {
+                setMonth(monthOf(selected));
+                setMonthDay(selected);
+              }
+              setMode(m);
             }}
           />
+          {shared && (
+            <ViewButton
+              text={filterLabel}
+              a11y={`Ver las tareas de: ${filterLabel}. Cambiar`}
+              active={filter.kind !== 'all'}
+              onPress={() => setPicking(true)}
+            />
+          )}
         </View>
-
-        {shared && (
-          <View style={styles.chips}>
-            <Chip
-              label="Todos"
-              selected={filter.kind === 'all'}
-              onPress={() => setFilter({ kind: 'all' })}
-            />
-            {people.map((p) => (
-              <Chip
-                key={p.id}
-                label={p.name}
-                selected={filter.kind === 'member' && filter.id === p.id}
-                onPress={() => setFilter({ kind: 'member', id: p.id })}
-              />
-            ))}
-            <Chip
-              label="Ambos"
-              selected={filter.kind === 'joint'}
-              onPress={() => setFilter({ kind: 'joint' })}
-            />
-          </View>
-        )}
 
         <View style={styles.nav}>
           <IconButton icon="chevron-back" label="Anterior" onPress={() => shift(-1)} />
-          <Text style={styles.period}>
-            {mode === 'week' ? formatWeek(selected) : formatMonth(month)}
-          </Text>
+          <View style={{ flex: 1, alignItems: 'center' }}>
+            <Text style={styles.period}>
+              {mode === 'week' ? formatWeek(selected) : formatMonth(month)}
+            </Text>
+            {mode === 'week' && selected !== today && (
+              <Text
+                accessibilityRole="button"
+                onPress={() => setSelected(today)}
+                style={styles.backToday}
+              >
+                Volver a hoy
+              </Text>
+            )}
+          </View>
           <IconButton icon="chevron-forward" label="Siguiente" onPress={() => shift(1)} />
         </View>
 
@@ -253,9 +265,6 @@ export default function CalendarioScreen() {
                 <View style={styles.awayBar} />
                 <Text style={styles.legendText}>{awayOn(selected)}</Text>
               </View>
-            )}
-            {selected !== today && (
-              <Button label="Volver a hoy" variant="secondary" onPress={() => setSelected(today)} />
             )}
             <DayDetail
               day={selected}
@@ -328,17 +337,33 @@ export default function CalendarioScreen() {
           </>
         )}
       </ScrollView>
+      <OptionSheet
+        visible={picking}
+        title="Ver las tareas de"
+        options={[
+          { value: 'all', label: 'Todos', hint: 'Lo de todo el hogar' },
+          ...people.map((p) => ({ value: p.id, label: p.name, hint: `Lo que hizo o le toca` })),
+          { value: 'joint', label: 'Ambos', hint: 'Solo las conjuntas' },
+        ]}
+        value={filter.kind === 'member' ? filter.id : filter.kind}
+        onPick={(v) => {
+          setFilter(v === 'all' || v === 'joint' ? { kind: v } : { kind: 'member', id: v });
+          setPicking(false);
+        }}
+        onClose={() => setPicking(false)}
+      />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.xl, paddingBottom: 60, gap: spacing.lg },
+  content: { padding: spacing.lg, paddingBottom: 60, gap: spacing.md },
   header: { flexDirection: 'row', alignItems: 'center' },
   subtitle: { fontSize: 13, color: colors.textSecondary },
   title: { fontSize: 26, lineHeight: 31, fontFamily: fonts.heading, color: colors.ink },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  controls: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  backToday: { fontSize: 13, fontWeight: '700', color: colors.primary, paddingVertical: 2 },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   period: { fontSize: 16, fontWeight: '700', color: colors.ink },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },

@@ -248,6 +248,8 @@ Cómo usarla:
 
 - [ ] **5.78** Hoy: bajo la tarjeta del día hay una sola fila: «Mías | Todas» (en hogar compartido) y «Ver». En «Ver» elige otra persona, activa «Solo lo urgente» y cambia el orden: la lista cambia al momento y el botón muestra un punto amarillo. Pestaña «Casa»: las habitaciones en filas, cada una con su anillo y una línea; ▶ en las que tienen algo pendiente abre lo urgente; «Todas las tareas» cambia a la lista; «Seleccionar» sigue marcando varias.
 
+- [ ] **5.79** Calendario: una fila con «Semana | Mes» y «Ver» (en hogar compartido); en otra semana sale «Volver a hoy» bajo la fecha. Rutinas: las de hoy arriba con barra y «Empezar»/«Seguir»; tocar una abre la edición, con «Desactivar rutina». Hogar: personas en filas; el ⋯ solo sale si puedes hacer algo con esa persona y ofrece solo lo permitido. Ficha de una tarea: «Hecha» con dos iconos al lado; tocar «Aviso diario» elige hora (o, si ya tiene, cambiarla o quitarla).
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

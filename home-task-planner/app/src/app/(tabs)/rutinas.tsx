@@ -1,93 +1,79 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { db } from '@/db/client';
-import { updateRoutine } from '@/db/habitsRepo';
 import { useMascotOn, useRoutineViews, useTaskViews } from '@/db/hooks';
 import type { RoutineView } from '@/db/views';
 import { daysLabel, formatTime } from '@/domain/time';
 import { useToday } from '@/lib/useToday';
-import { Button, Card, EmptyState } from '@/ui/components';
+import { EmptyState } from '@/ui/components';
+import { routineRow } from '@/domain/routineRow';
 import { useTourAnchor } from '@/ui/tourTargets';
 import { colors, fonts, radius, spacing } from '@/ui/theme';
 
-function todayText(r: RoutineView): string {
-  if (!r.enabled) return 'Desactivada';
-  if (!r.activeToday) return 'Hoy no toca';
-  if (r.pending.length === 0)
-    return r.doneToday.length ? 'Hecha hoy' : 'Hoy no hay tareas pendientes';
-  const n = r.pending.length;
-  return `Hoy: ${n} ${n === 1 ? 'tarea' : 'tareas'} · ~${r.pendingMinutes} min`;
-}
-
-function RoutineCard({ routine }: { routine: RoutineView }) {
-  const canStart = routine.enabled && routine.pending.length > 0;
+function RoutineRow({ routine, first }: { routine: RoutineView; first: boolean }) {
+  const row = routineRow({
+    enabled: routine.enabled,
+    activeToday: routine.activeToday,
+    pendingCount: routine.pending.length,
+    doneCount: routine.doneToday.length,
+    taskCount: routine.tasks.length,
+    pendingMinutes: routine.pendingMinutes,
+    time: routine.timeMinutes === null ? null : formatTime(routine.timeMinutes),
+    days: daysLabel(routine.daysMask),
+  });
   return (
-    <Card style={{ gap: spacing.md }}>
-      <View style={styles.head}>
-        <View style={styles.time}>
-          <Text style={styles.timeText}>
-            {routine.timeMinutes === null ? '—' : formatTime(routine.timeMinutes)}
-          </Text>
-          <Text style={styles.small}>{daysLabel(routine.daysMask)}</Text>
-        </View>
+    <View style={[styles.row, !first && styles.divider]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${routine.name}, ${row.meta}. Editar`}
+        onPress={() => router.push({ pathname: '/rutina/[id]', params: { id: routine.id } })}
+        style={({ pressed }) => [styles.rowMain, pressed && { opacity: 0.7 }]}
+      >
+        <Text
+          style={[styles.name, !routine.enabled && { color: colors.textSecondary }]}
+          numberOfLines={1}
+        >
+          {routine.name}
+        </Text>
+        <Text style={styles.small} numberOfLines={1}>
+          {row.meta}
+        </Text>
+        {row.today && (
+          <View style={styles.track}>
+            <View style={[styles.fill, { width: `${Math.round(row.progress * 100)}%` }]} />
+          </View>
+        )}
+      </Pressable>
+      {row.cta ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Editar ${routine.name}`}
-          onPress={() => router.push({ pathname: '/rutina/[id]', params: { id: routine.id } })}
-          style={{ flex: 1, minHeight: 44, justifyContent: 'center' }}
+          accessibilityLabel={`${row.cta} ${routine.name}`}
+          onPress={() => router.push({ pathname: '/rutina/recorrer', params: { id: routine.id } })}
+          style={({ pressed }) => [styles.cta, pressed && { opacity: 0.8 }]}
         >
-          <Text style={styles.name}>{routine.name}</Text>
-          <Text style={styles.small}>
-            {routine.ownerMemberId === null ? 'Hogar' : 'Tuya'} · {routine.tasks.length}{' '}
-            {routine.tasks.length === 1 ? 'tarea' : 'tareas'}
-          </Text>
+          <Ionicons name="play" size={12} color={colors.onAccent} />
+          <Text style={styles.ctaText}>{row.cta}</Text>
         </Pressable>
-        <Switch
-          accessibilityLabel={`Activar ${routine.name}`}
-          value={routine.enabled}
-          onValueChange={(enabled) => updateRoutine(db, routine.id, { enabled }, new Date())}
-          trackColor={{ true: colors.primary, false: colors.border }}
-          thumbColor={colors.surface}
-        />
-      </View>
-
-      {routine.enabled && routine.activeToday && routine.pending.length > 0 && (
-        <View style={{ gap: spacing.xs }}>
-          {routine.pending.map((t, i) => (
-            <View key={t.id} style={styles.step}>
-              <Text style={styles.stepNum}>{i + 1}</Text>
-              <Text style={styles.stepTitle} numberOfLines={1}>
-                {t.title}
-              </Text>
-              <Text style={styles.small}>~{t.estMinutes} min</Text>
-            </View>
-          ))}
-        </View>
+      ) : (
+        <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
       )}
-      {routine.enabled && routine.activeToday && routine.notToday.length > 0 && (
-        <Text style={styles.small}>
-          Hoy no toca: {routine.notToday.map((t) => t.title).join(', ')}
-        </Text>
-      )}
+    </View>
+  );
+}
 
-      <View style={styles.foot}>
-        <Text style={[styles.status, canStart && { color: colors.primaryDark }]}>
-          {todayText(routine)}
-        </Text>
-        {canStart && (
-          <Button
-            label="Empezar"
-            onPress={() =>
-              router.push({ pathname: '/rutina/recorrer', params: { id: routine.id } })
-            }
-            style={{ minHeight: 44 }}
-          />
-        )}
+function Group({ title, routines }: { title: string; routines: RoutineView[] }) {
+  if (routines.length === 0) return null;
+  return (
+    <>
+      <Text style={styles.kicker}>{title}</Text>
+      <View style={styles.list}>
+        {routines.map((r, i) => (
+          <RoutineRow key={r.id} routine={r} first={i === 0} />
+        ))}
       </View>
-    </Card>
+    </>
   );
 }
 
@@ -97,15 +83,31 @@ export default function RutinasScreen() {
   const { views } = useTaskViews(today);
   const newAnchor = useTourAnchor('rutinas.new');
   const routines = useRoutineViews(today, views);
+  const isToday = (r: RoutineView) =>
+    r.enabled && r.activeToday && r.pending.length + r.doneToday.length > 0;
+  const todayList = routines.filter(isToday);
+  const other = routines.filter((r) => !isToday(r));
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View>
-          <Text style={styles.subtitle}>Un aviso por rutina, no por tarea</Text>
-          <Text accessibilityRole="header" style={styles.title}>
-            Rutinas
-          </Text>
+        <View style={styles.header}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.subtitle}>Un aviso por rutina, no por tarea</Text>
+            <Text accessibilityRole="header" style={styles.title}>
+              Rutinas
+            </Text>
+          </View>
+          <Pressable
+            ref={newAnchor}
+            accessibilityRole="button"
+            accessibilityLabel="Nueva rutina"
+            onPress={() => router.push('/rutina/nueva')}
+            hitSlop={8}
+            style={styles.newBtn}
+          >
+            <Text style={styles.newText}>+ Nueva</Text>
+          </Pressable>
         </View>
 
         {routines.length === 0 && (
@@ -115,19 +117,8 @@ export default function RutinasScreen() {
             body="Agrupa tareas que haces seguidas, como «Rutina de noche»: un solo aviso y las recorres con el temporizador."
           />
         )}
-        {routines.map((r) => (
-          <RoutineCard key={r.id} routine={r} />
-        ))}
-
-        <Pressable
-          ref={newAnchor}
-          accessibilityRole="button"
-          onPress={() => router.push('/rutina/nueva')}
-          style={({ pressed }) => [styles.add, pressed && { opacity: 0.7 }]}
-        >
-          <Ionicons name="add" size={20} color={colors.ink} />
-          <Text style={styles.addLabel}>Nueva rutina</Text>
-        </Pressable>
+        <Group title="Hoy" routines={todayList} />
+        <Group title={todayList.length > 0 ? 'Otros días' : 'Tus rutinas'} routines={other} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -135,36 +126,49 @@ export default function RutinasScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.xl, paddingBottom: 60, gap: spacing.lg },
-  subtitle: { fontSize: 13, color: colors.textSecondary },
+  content: { padding: spacing.lg, paddingBottom: 60, gap: spacing.md },
+  header: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
+  subtitle: { fontSize: 12, color: colors.textSecondary },
   title: { fontSize: 26, lineHeight: 31, fontFamily: fonts.heading, color: colors.ink },
-  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  time: {
-    backgroundColor: colors.primarySoft,
-    borderRadius: radius.md,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    alignItems: 'center',
-    minWidth: 72,
+  newBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.xs },
+  newText: { fontSize: 15, fontWeight: '700', color: colors.primary },
+  kicker: {
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    color: colors.textSecondary,
+    marginTop: spacing.xs,
   },
-  timeText: { fontSize: 18, fontWeight: '700', color: colors.primaryDark },
-  name: { fontSize: 17, fontWeight: '700', color: colors.ink },
-  small: { fontSize: 12, color: colors.textSecondary },
-  step: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 28 },
-  stepNum: { width: 18, fontSize: 13, fontWeight: '700', color: colors.primary },
-  stepTitle: { flex: 1, fontSize: 14, color: colors.ink },
-  foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  status: { fontSize: 13, fontWeight: '600', color: colors.textSecondary, flex: 1 },
-  add: {
-    height: 48,
-    borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.control,
+  list: { backgroundColor: colors.surface, borderRadius: radius.xl, overflow: 'hidden' },
+  row: {
+    minHeight: 60,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
+    paddingLeft: spacing.lg,
+    paddingRight: spacing.md,
   },
-  addLabel: { fontSize: 14, fontWeight: '600', color: colors.ink },
+  divider: { borderTopWidth: 1, borderTopColor: colors.divider },
+  rowMain: {
+    flex: 1,
+    minHeight: 60,
+    justifyContent: 'center',
+    gap: 2,
+    paddingVertical: spacing.sm,
+  },
+  name: { fontSize: 15, fontWeight: '600', color: colors.ink },
+  small: { fontSize: 12, color: colors.textSecondary },
+  track: { height: 3, borderRadius: 2, backgroundColor: colors.track, marginTop: 4 },
+  fill: { height: 3, borderRadius: 2, backgroundColor: colors.primary },
+  cta: {
+    minHeight: 40,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    backgroundColor: colors.primary,
+  },
+  ctaText: { fontSize: 14, fontWeight: '700', color: colors.onAccent },
 });
