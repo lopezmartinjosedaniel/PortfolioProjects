@@ -250,6 +250,8 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 **Densidad en el resto de la app (0.61.0).** Calendario: `Segmented` «Semana | Mes» y `ViewButton` con la persona (hoja «Ver las tareas de»: Todos, cada persona, Ambos), «Volver a hoy» como enlace bajo la fecha. Rutinas: grupos «Hoy» (activas hoy con algo pendiente o hecho; progreso y «Empezar»/«Seguir», `routineRow`) y «Otros días»; «+ Nueva» arriba; activar/desactivar pasa a la edición. Hogar: `ListGroup`/`ListRow`; personas con rol y carga en una línea y menú ⋯ (Hacer/Quitar admin solo quien creó el hogar; Nuevo móvil/Darle la app y Sacar según `canManageMember`), Invitar y Añadir persona sin móvil como filas; Tú y Organización en filas. Ficha de tarea: «Hecha» + Aplazar y Cronometrar como iconos; Calendario, Aviso diario (con menú si hay hora propia), «Hecha, con tiempo…» y compra en filas; «Editar» como texto arriba; «Más» queda para pedir y compartir.
 
+**Límites del servidor (0.62.0).** Ver `docs/seguridad.md`, segunda fase: textos ≤ 4000 caracteres y filas ≤ 16 KB en todas las tablas que sincronizan; máximo por hogar de 3000 tareas, 200 habitaciones, 200 rutinas, 20000 pasos y 20000 gastos; 60 avisos push cada 10 minutos por persona (`avisar` responde 429). Campos de texto de la app a 120 caracteres por defecto. Acciones de la CI fijadas por SHA.
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

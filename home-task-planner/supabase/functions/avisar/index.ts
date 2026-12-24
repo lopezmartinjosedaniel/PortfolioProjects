@@ -32,7 +32,8 @@ Deno.serve(async (req) => {
     p_household: household,
     p_user: who.user.id,
   });
-  if (error) return json({ error: error.message }, 403);
+  // 54000: demasiados avisos seguidos (límite del servidor, 0.62).
+  if (error) return json({ error: error.message }, error.code === '54000' ? 429 : 403);
 
   const result = await sendAll(JSON.parse(raw) as ServiceAccount, (tokens ?? []) as string[], household);
   if (result.dead.length > 0) await admin.rpc('drop_push_tokens', { p_tokens: result.dead });

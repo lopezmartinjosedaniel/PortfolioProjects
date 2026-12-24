@@ -554,6 +554,42 @@ select pg_temp.check(not exists (
   'todas las tablas con RLS y sin escritura directa');
 rollback;
 
+-- Límites (0.62): nadie llena el servidor ni manda avisos sin parar.
+begin;
+select pg_temp.as_user(:ana);
+do $$ begin
+  perform public.sync_push(jsonb_build_array(jsonb_build_object('table', 'rooms', 'row', jsonb_build_object(
+    'id', 'r-big', 'household_id', 'h1', 'name', repeat('x', 4001), 'type', 'otra', 'sort_order', 9,
+    'created_at', '2026-12-01T00:00:00.000Z', 'updated_at', '2026-12-01T00:00:00.000Z'))));
+  raise exception 'FALLA: aceptó un texto enorme';
+exception when program_limit_exceeded then raise notice 'ok · un texto de más de 4000 caracteres no entra';
+end $$;
+select public.sync_push((select jsonb_agg(jsonb_build_object('table', 'rooms', 'row', jsonb_build_object(
+  'id', 'r-cap' || i, 'household_id', 'h1', 'name', 'Hab ' || i, 'type', 'otra', 'sort_order', i,
+  'created_at', '2026-12-01T00:00:00.000Z', 'updated_at', '2026-12-01T00:00:00.000Z')))
+  from generate_series(1, 200 - (select count(*)::int from public.rooms where household_id = 'h1' and deleted_at is null)) i));
+do $$ begin
+  perform public.sync_push('[{"table":"rooms","row":{"id":"r-over","household_id":"h1","name":"Una más","type":"otra","sort_order":0,"created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"}}]');
+  raise exception 'FALLA: pasó del máximo de habitaciones';
+exception when program_limit_exceeded then raise notice 'ok · máximo de 200 habitaciones por hogar';
+end $$;
+-- Cambiar una que ya existe sigue funcionando en el máximo.
+select public.sync_push('[{"table":"rooms","row":{"id":"r1","household_id":"h1","name":"Cocina grande","type":"cocina","sort_order":0,"created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-20T00:00:00.000Z"}}]');
+reset role;
+select pg_temp.check((select name = 'Cocina grande' from public.rooms where id = 'r1'), 'en el máximo se puede cambiar lo que hay');
+select pg_temp.check((select count(*) = 0 from unnest(public.synced_tables()) t
+  where not exists (select 1 from pg_trigger where tgname = t || '_limits')), 'todas las tablas que sincronizan tienen límites');
+delete from public.push_log;
+do $$ begin
+  for i in 1..60 loop perform public.push_targets('h1', '00000000-0000-0000-0000-00000000000a'); end loop;
+end $$;
+do $$ begin
+  perform public.push_targets('h1', '00000000-0000-0000-0000-00000000000a');
+  raise exception 'FALLA: sin límite de avisos';
+exception when program_limit_exceeded then raise notice 'ok · máximo de 60 avisos cada 10 minutos';
+end $$;
+rollback;
+
 -- Sin sesión no se puede llamar a nada.
 reset role;
 select set_config('request.jwt.claim.sub', '', false);

@@ -243,18 +243,26 @@ export function FieldLabel({ children }: { children: ReactNode }) {
   return <Text style={styles.fieldLabel}>{children}</Text>;
 }
 
+/**
+ * Longitud máxima de un campo de texto (0.62): nombres y títulos caben de sobra y el servidor,
+ * que rechaza textos de más de 4000 caracteres, nunca ve uno de la app.
+ */
+export const MAX_FIELD_LENGTH = 120;
+
 export function TextField({
   label,
   value,
   onChangeText,
   placeholder,
   keyboardType,
+  maxLength = MAX_FIELD_LENGTH,
 }: {
   label: string;
   value: string;
   onChangeText: (v: string) => void;
   placeholder?: string;
   keyboardType?: 'default' | 'number-pad';
+  maxLength?: number;
 }) {
   return (
     <View style={{ gap: spacing.sm }}>
@@ -266,6 +274,7 @@ export function TextField({
         placeholder={placeholder}
         placeholderTextColor={colors.textSecondary}
         keyboardType={keyboardType}
+        maxLength={maxLength}
         style={styles.input}
       />
     </View>

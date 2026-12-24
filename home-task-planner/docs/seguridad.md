@@ -112,6 +112,23 @@ herramientas de compilación de Expo y por el lector de CSS de `react-native-svg
 usa con datos de fuera (sus SVG son propios). Arreglarlo exige bajar Expo de versión: se revisará
 al actualizar Expo.
 
+## Segunda fase (0.62.0)
+
+| #   | Hallazgo                                                                                    | Gravedad | Estado                                      |
+| --- | ------------------------------------------------------------------------------------------- | -------- | ------------------------------------------- |
+| 14  | Un cliente que no fuera la app podía subir textos o filas enormes y llenar la base de datos | Media    | Corregido: 4000 caracteres y 16 KB por fila |
+| 15  | Sin máximo de filas por hogar (tareas, habitaciones, rutinas, pasos, gastos)                | Media    | Corregido: 3000 / 200 / 200 / 20000 / 20000 |
+| 16  | `avisar` se podía llamar sin parar (avisos push a las demás personas)                       | Baja     | Corregido: 60 cada 10 minutos, responde 429 |
+| 17  | Las acciones de GitHub de la CI iban por etiqueta (`@v4`), que su dueño puede mover         | Baja     | Corregido: fijadas por commit (SHA)         |
+| 18  | Campos de texto de la app sin longitud máxima                                               | Baja     | Corregido: 120 caracteres por defecto       |
+
+`20261229000000_limites.sql` añade a todas las tablas que sincronizan un disparador
+(`guard_row`) que rechaza textos y filas demasiado grandes y, al crear filas nuevas, las que
+pasan del máximo del hogar (cambiar las que ya existen sigue funcionando). `push_targets`
+apunta cada aviso en `push_log` (sin acceso desde la app) y para a quien manda más de 60 en
+10 minutos. Las pruebas del servidor comprueban los tres límites y que ninguna tabla que
+sincroniza se queda sin ellos.
+
 ## Riesgos aceptados
 
 - **Usuarios anónimos**: cualquiera puede crear una sesión. Sin un hogar no ve ni cambia nada;

@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.62.0",
+    "cambios": [
+      "Más seguridad en el servidor: límites de tamaño y de cantidad para que nadie pueda llenarlo, y como mucho 60 avisos cada 10 minutos por persona. En la app no notarás nada."
+    ]
+  },
+  {
     "version": "0.61.0",
     "cambios": [
       "Calendario: «Semana | Mes» y la persona en «Ver», en una sola fila; «Volver a hoy» junto a la fecha.",
