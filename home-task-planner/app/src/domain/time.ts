@@ -1,4 +1,4 @@
-import { parseISODate, type ISODate } from './dates';
+import { dayNumber, parseISODate, type ISODate } from './dates';
 
 /** Hora del día en minutos desde las 00:00 (0–1439). */
 export type DayMinutes = number;
@@ -36,7 +36,8 @@ const DAY_NAMES = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] as const;
 
 /** Índice del día de la semana con el lunes como 0. */
 export function weekdayIndex(day: ISODate): number {
-  return (parseISODate(day).getDay() + 6) % 7;
+  // 1970-01-01 fue jueves (3 con el lunes como 0).
+  return (((dayNumber(day) + 3) % 7) + 7) % 7;
 }
 
 export function maskIncludes(mask: DaysMask, day: ISODate): boolean {

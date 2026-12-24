@@ -183,6 +183,7 @@ Todas son `security definer`, con `search_path` fijo, y comprueban `auth.uid()`.
 | `create_invite(h, member?)` / `accept_invite(token, member)`         | Miembro / cualquiera    | Invitación de 48 h y un uso (máx. 20 por hora); unirse o reingresar.                    |
 | `set_recovery(m, code)` / `recover(code)`                            | La propia persona       | Guarda el hash del código / vincula la persona al nuevo usuario (10 intentos por hora). |
 | `add_offline_member(...)`                                            | Admin                   | Persona sin móvil.                                                                      |
+| `restore_household(h, personas, yo, admins)`                         | Usuario anónimo         | Vuelve a crear desde una copia un hogar que el servidor ya no tiene (0.71).             |
 | `set_push_token(h, token)` / `push_targets(...)`                     | Miembro / servicio      | Registrar token / tokens de los demás (solo la Edge Function).                          |
 | `send_feedback(...)`                                                 | Miembro                 | Guarda una sugerencia (máx. 5 al día).                                                  |
 | `current_notice()`                                                   | Miembro                 | Aviso de incidente vigente.                                                             |

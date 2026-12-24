@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import {
+  useDoneDays,
   useHistory,
   useMembers,
   useOrganizeEvents,
@@ -33,6 +34,7 @@ import {
   organizeShares,
   percentChange,
   periodRange,
+  statsHistoryFrom,
   type HeatCell,
   type ShareMeasure,
   type StatsPeriod,
@@ -78,8 +80,6 @@ export default function Estadisticas() {
   );
   const memberIds = people.map((p) => p.id);
   const { views } = useTaskViews(today);
-  // Todo el historial: la puntualidad necesita la vez anterior de cada tarea.
-  const all = useHistory('0000-01-01', today);
   const organizeEvents = useOrganizeEvents();
   const [period, setPeriod] = useState<StatsPeriod>('week');
   const [measure, setMeasure] = useState<ShareMeasure>('minutes');
@@ -89,6 +89,10 @@ export default function Estadisticas() {
 
   const range = periodRange(period, today);
   const { from, prevFrom, prevTo } = range;
+  // Solo el tramo que hace falta (D8); las rachas usan solo los días, de todo el historial.
+  const maxFrequency = views.reduce((m, v) => Math.max(m, v.frequencyDays), 1);
+  const all = useHistory(statsHistoryFrom(range, today, maxFrequency), today);
+  const doneDays = useDoneDays();
   const current = useMemo(() => inRange(all, from, today), [all, from, today]);
   const previous = useMemo(() => inRange(all, prevFrom, prevTo), [all, prevFrom, prevTo]);
   const skipped = useSkips(from, today);
@@ -103,13 +107,25 @@ export default function Estadisticas() {
     startDate: v.startDate,
     frequencyDays: v.frequencyDays,
   }));
-  const onTime = onTimeRate(plans, all, from, today);
-  const prevOnTime = onTimeRate(plans, all, prevFrom, prevTo);
-  const doneDays = new Set(all.map((r) => r.doneOn));
-  const run = streak(doneDays, today);
-  const best = longestRun(doneDays);
-  const weeks = weeklyEvolution(all, memberIds, today, 8);
-  const heat = heatCells(all, from, today);
+  // Lo que recorre el historial se calcula solo al cambiar los datos o el periodo.
+  const { onTime, prevOnTime } = useMemo(
+    () => ({
+      onTime: onTimeRate(plans, all, from, today),
+      prevOnTime: onTimeRate(plans, all, prevFrom, prevTo),
+    }),
+    // plans sale de views.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [views, all, from, today, prevFrom, prevTo],
+  );
+  const run = useMemo(() => streak(doneDays, today), [doneDays, today]);
+  const best = useMemo(() => longestRun(doneDays), [doneDays]);
+  const weeks = useMemo(
+    () => weeklyEvolution(all, memberIds, today, 8),
+    // memberIds sale de people.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [all, people, today],
+  );
+  const heat = useMemo(() => heatCells(all, from, today), [all, from, today]);
   const lines = insights(current, previous, shared);
   const effort = effortShares(current, memberIds);
   const organize = organizeShares(organizeEvents, from, today, memberIds);

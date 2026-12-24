@@ -5,8 +5,10 @@ import { useSyncExternalStore } from 'react';
 import { db } from '@/db/client';
 import { MEMBER_COLORS, pendingOfflineIds, setPendingOfflineIds } from '@/db/offline';
 import { getLocal, setLocal } from '@/db/personalRepo';
+import { parseAdminIds } from '@/db/admin';
+import { exportSnapshot, mergeSnapshot, type Snapshot } from '@/db/backup';
 import { getHousehold, getMe } from '@/db/repo';
-import { members } from '@/db/schema';
+import { householdSettings, members } from '@/db/schema';
 import { expireRequests } from '@/db/requests';
 import { assignPending } from '@/db/sharing';
 import { toISODate } from '@/domain/dates';
@@ -37,6 +39,7 @@ import {
   ensureUserId,
   recover,
   registerHousehold,
+  restoreHouseholdOnServer,
   serverSchemaStatus,
   setRecovery,
   supabaseTransport,
@@ -111,6 +114,69 @@ function rawRow(table: 'households' | 'members', id: string) {
 }
 
 /**
+ * Copia restaurada de un hogar que estaba en el servidor, pero cuyo código ya no vale (D3):
+ * - 'pendiente': hay que volver a crear el hogar en el servidor (lo intenta cada sincronización);
+ * - 'existe': el hogar sigue en el servidor con otras personas; hace falta una invitación de
+ *   «Nuevo móvil», y al unirse se añade lo que solo tenía la copia.
+ */
+export const RELINK_KEY = 'copia.religar';
+
+const RELINK_EXISTS =
+  'El hogar de la copia sigue en el servidor, pero tu código ya no vale. Pide una invitación de «Nuevo móvil»: al unirte se añadirá lo que solo tenga la copia.';
+
+/** Vuelve a crear en el servidor el hogar restaurado de una copia. */
+async function relinkRestored(userId: string) {
+  const household = getHousehold(db);
+  const me = getMe(db);
+  if (!household || !me) return;
+  const people = db.all(sql`SELECT * FROM members`) as Record<string, unknown>[];
+  const settings = db.select().from(householdSettings).all()[0];
+  try {
+    await restoreHouseholdOnServer(
+      rawRow('households', household.id),
+      people.map(({ is_me: _isMe, user_id: _userId, ...rest }) => rest),
+      me.id,
+      parseAdminIds(settings?.adminMemberIds),
+    );
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    if (/este hogar ya existe/i.test(message)) {
+      setLocal(db, RELINK_KEY, 'existe');
+      throw new Error(RELINK_EXISTS);
+    }
+    throw e;
+  }
+  // Yo soy yo con esta sesión. Las demás personas bajan del servidor sin móvil (misma fecha de
+  // cambio: gana la fila del servidor) hasta que acepten una invitación de «Nuevo móvil».
+  if (me.userId !== userId) {
+    db.update(members)
+      .set({ userId, updatedAt: new Date().toISOString() })
+      .where(eq(members.id, me.id))
+      .run();
+  }
+  setLocal(db, RELINK_KEY, null);
+  enqueueAll(db);
+  log.info('sync', 'Copia restaurada: el hogar se ha vuelto a crear en el servidor');
+}
+
+/**
+ * Tras restaurar una copia de un hogar compartido cuyo código ya no reconoce el servidor:
+ * intenta volver a crearlo allí. 'relinked' si se ha conseguido; 'exists' si el hogar sigue en el
+ * servidor (hace falta una invitación); 'pending' si no se pudo (sin conexión): se reintentará.
+ */
+export async function relinkAfterRestore(): Promise<'relinked' | 'exists' | 'pending'> {
+  if (running) await running;
+  try {
+    await relinkRestored(await ensureUserId());
+    void syncNow();
+    return 'relinked';
+  } catch (e) {
+    log.warn('sync', 'Copia restaurada: no se pudo volver a conectar el hogar', e);
+    return getLocal(db, RELINK_KEY) === 'existe' ? 'exists' : 'pending';
+  }
+}
+
+/**
  * La primera vez que un hogar creado en este móvil se conecta: lo registra en el
  * servidor con su creador y pone en la cola todo lo que ya existía.
  */
@@ -156,6 +222,9 @@ async function runOnce() {
   try {
     const userId = await ensureUserId();
     await checkServerSchema();
+    const relink = getLocal(db, RELINK_KEY);
+    if (relink === 'existe') throw new Error(RELINK_EXISTS);
+    if (relink === 'pendiente') await relinkRestored(userId);
     await connectHousehold(userId);
     await registerOfflineMembers();
     const pushed = pendingChanges(db) > 0;
@@ -326,6 +395,7 @@ export async function tryRecoverHousehold(code: string): Promise<boolean> {
       return false;
     }
     resetLocalData(db);
+    setLocal(db, RELINK_KEY, null);
     await syncOnce(db, supabaseTransport, userId, { householdId: found.household_id });
     await setRecoveryCode(code, found.member_id);
     saveCodeCopy(code, found.member_id);
@@ -367,11 +437,24 @@ export async function joinHousehold(token: string, name: string): Promise<void> 
       created_at: now,
       updated_at: now,
     });
+    // Copia restaurada de este mismo hogar (D3): lo que solo tenía la copia se añade después.
+    const restored: Snapshot | null =
+      getLocal(db, RELINK_KEY) === 'existe' && getHousehold(db)?.id === householdId
+        ? exportSnapshot(db, new Date())
+        : null;
     resetLocalData(db);
+    setLocal(db, RELINK_KEY, null);
     // Persona nueva (o la misma en otro móvil): código nuevo, que se registra al sincronizar.
     await newRecoveryCode();
     await syncOnce(db, supabaseTransport, userId, { householdId });
     pickDistinctColor();
+    if (restored) {
+      const added = mergeSnapshot(db, restored, householdId);
+      log.info(
+        'sync',
+        `Copia restaurada: ${added} filas que solo tenía la copia se añaden al hogar`,
+      );
+    }
     await syncOnce(db, supabaseTransport, userId);
     await registerRecoveryCode();
     const saved = getSyncState(db);

@@ -72,10 +72,20 @@ export default function Recuperar() {
           'Recuperado del servidor',
           'Tu hogar seguía en el servidor con este código, así que se ha recuperado de allí, con los últimos cambios.',
         );
+      } else if (result === 'file-relinked') {
+        alertSheet(
+          'Copia restaurada y hogar conectado',
+          'El servidor ya no tenía tu hogar, así que se ha vuelto a crear con lo de la copia. Las demás personas aparecen sin móvil: mándales una invitación de «Nuevo móvil» desde Hogar › Personas para que vuelvan a ser ellas.',
+        );
       } else if (result === 'file-unlinked') {
         alertSheet(
-          'Copia restaurada sin compartir',
-          'El servidor ya no reconoce este código, así que este móvil no podrá sincronizar el hogar. Para volver a compartirlo, pide a la otra persona una invitación de «Nuevo móvil» desde Hogar › Personas.',
+          'Copia restaurada: falta una invitación',
+          'Tu hogar sigue en el servidor, pero este código ya no vale. Pide a alguien del hogar una invitación de «Nuevo móvil» (Hogar › Personas). Al unirte, lo que solo tenga la copia se añadirá al hogar.',
+        );
+      } else if (result === 'file-pending') {
+        alertSheet(
+          'Copia restaurada',
+          'No se ha podido hablar con el servidor. Cuando haya conexión, Hogarín volverá a conectar el hogar solo.',
         );
       }
     });

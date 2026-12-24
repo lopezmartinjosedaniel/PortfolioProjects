@@ -278,6 +278,21 @@ ajustes), Journeys (recorridos de 3 pasos y pantallas), Funnels (Bienvenida, Inv
 Activación) y Logs (errores agrupados por mensaje, versión y pantalla). Alta de operador: id de
 cuenta en Ajustes › Sincronización (0.70.1; también en el registro) y el workflow con la entrada «operador».
 
+**Mucho historial (0.71, D8).** Medido con tres años de un hogar de dos personas (unos 7.700
+registros, prueba `rendimiento.test.ts`): las cuentas con fechas van por número de día con caché,
+los registros se buscan por día con índice (`idx_completions_day`), Estadísticas lee solo el tramo
+que necesita (periodo anterior, 8 semanas y la frecuencia más larga; las rachas, solo los días),
+los logros se reutilizan mientras no cambie nada en la base de datos (`total_changes()`) y el
+reparto de la semana lee quién hizo cada tarea y las preferencias en una consulta.
+
+**Restaurar sin código válido (0.71, D3).** Si el servidor no reconoce el código de una copia de
+un hogar compartido: si el hogar ya no está, `restore_household` lo vuelve a crear con todas sus
+personas (quien restaura con su usuario; las demás, sin móvil; mismos admins y mismo dueño) y se
+sube lo de la copia; las demás vuelven con una invitación de «Nuevo móvil» (a quien creó el
+hogar, si no tiene móvil, la puede invitar un admin). Si el hogar sigue en el servidor, hace falta
+una invitación de «Nuevo móvil»: al unirse se añade lo que solo tenía la copia (lo que ya existe
+se queda como en el servidor). Sin conexión se reintenta al sincronizar.
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

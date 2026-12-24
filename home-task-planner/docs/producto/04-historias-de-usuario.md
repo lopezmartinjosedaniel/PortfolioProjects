@@ -17,7 +17,7 @@ Estado: ✅ hecho · ⏸ aplazado. «MVP» = versiones 0.1–0.18. Las historias
 
 | Épica                                  | Historias | Hechas |
 | -------------------------------------- | --------- | ------ |
-| E1 · Alta, invitación y recuperación   | 6         | 6      |
+| E1 · Alta, invitación y recuperación   | 7         | 7      |
 | E2 · Bienvenida y sugerencias          | 5         | 5      |
 | E3 · Habitaciones                      | 2         | 2      |
 | E4 · Tareas                            | 18        | 18     |
@@ -30,7 +30,7 @@ Estado: ✅ hecho · ⏸ aplazado. «MVP» = versiones 0.1–0.18. Las historias
 | E11 · Estadísticas, resúmenes y logros | 6         | 6      |
 | E12 · Calendario y planificación       | 5         | 5      |
 | E13 · Gastos (HU6.8 y HU6.9)           | 2         | 2      |
-| E14 · Experiencia y acompañamiento     | 17        | 16     |
+| E14 · Experiencia y acompañamiento     | 15        | 14     |
 | E15 · Privacidad y datos               | 5         | 5      |
 | E16 · Administración y diagnóstico     | 4         | 4      |
 | E17 · Análisis de uso                  | 5         | 5      |
@@ -83,9 +83,16 @@ Como miembro, quiero enterarme al momento de lo que pasa en casa.
 **HU1.6 ★ · Permisos dentro del hogar** — M · 0.58 · ✅
 Como persona que creó el hogar, quiero que nadie pueda sacarme ni cambiar lo de otros sin permiso.
 
-- Solo un admin ve y usa «Sacar», «Nuevo móvil» y «Darle la app», y nunca sobre quien creó el hogar.
+- Solo un admin ve y usa «Sacar», «Nuevo móvil» y «Darle la app», y nunca sobre quien creó el hogar (salvo «Nuevo móvil» si no tiene móvil, tras restaurar una copia: 0.71).
 - Cuando un móvil sube un cambio no permitido, entonces el servidor lo ignora y devuelve la fila buena.
 - Solo quien creó el hogar puede borrarlo. Máximo 20 invitaciones por hora.
+
+**HU1.7 ★ · Restaurar aunque el servidor no reconozca el código** — S · 0.71 · ✅
+Como miembro, quiero restaurar mi copia aunque el servidor ya no tenga mi hogar o mi código.
+
+- Si el hogar ya no está en el servidor, se vuelve a crear con lo de la copia; las demás personas vuelven con una invitación de «Nuevo móvil».
+- Si el hogar sigue, pido una invitación de «Nuevo móvil» y al unirme se añade lo que solo tenía la copia.
+- Sin conexión se reintenta solo al sincronizar.
 
 ## E2 · Bienvenida y sugerencias
 

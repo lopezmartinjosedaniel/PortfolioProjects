@@ -43,6 +43,34 @@ describe('logros con la base de datos', () => {
     expect(list.find((p) => p.family.id === 'aldia')).toMatchObject({ reached: 3, next: 7 });
   });
 
+  it('reutiliza el cálculo hasta que algo cambia en la base de datos (D8)', () => {
+    const db = createTestDb();
+    createHousehold(db, {
+      name: 'Casa',
+      myName: 'Ana',
+      roomTypes: ['cocina'],
+      today: '2026-12-01',
+      now: new Date('2026-12-01T10:00:00Z'),
+    });
+    const me = getMe(db)!;
+    const first = achievementsData(db, '2026-12-06');
+    expect(achievementsData(db, '2026-12-06')).toBe(first);
+    // Otro día, otro cálculo.
+    expect(achievementsData(db, '2026-12-07')).not.toBe(first);
+    const before = achievementsData(db, '2026-12-06');
+    completeTask(db, {
+      taskId: db.select().from(tasks).all()[0].id,
+      memberId: me.id,
+      today: '2026-12-05',
+      now: new Date('2026-12-05T10:00:00Z'),
+    });
+    const after = achievementsData(db, '2026-12-06');
+    expect(after).not.toBe(before);
+    expect(after.totals.completions).toBe(before.totals.completions + 1);
+    // Otra base de datos no ve la de antes.
+    expect(achievementsData(createTestDb(), '2026-12-06').totals.completions).toBe(0);
+  });
+
   it('sin historial no hay nada', () => {
     const { totals } = achievementsData(createTestDb(), '2026-12-06');
     expect(totals).toMatchObject({ completions: 0, minutes: 0, activityBest: 0 });

@@ -16,6 +16,11 @@ describe('errores comprensibles', () => {
     ['TypeError: Network request failed', 'Sin conexión con el servidor', 'retry'],
     ['No perteneces a este hogar', 'Este móvil ya no tiene acceso al hogar', 'recover'],
     ['Invalid API key', 'La app no está bien conectada al servidor', 'none'],
+    [
+      'El hogar de la copia sigue en el servidor, pero tu código ya no vale. Pide una invitación.',
+      'Falta una invitación para volver al hogar',
+      'none',
+    ],
   ])('«%s» → %s', (raw, title, action) => {
     const e = explainError(new Error(raw));
     expect(e.title).toBe(title);

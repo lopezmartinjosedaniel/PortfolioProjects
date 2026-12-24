@@ -303,6 +303,19 @@ Cómo usarla:
 6. Apaga el interruptor en Privacidad: lo pendiente se borra y no se envía más.
 7. En otro móvil (no operador) Ajustes no tiene la entrada y `/analisis` dice «Solo para operadores».
 
+### 5.87 · Restaurar una copia sin código válido (0.71)
+
+1. En un móvil de prueba con un hogar compartido, haz una copia (Ajustes › Copia de seguridad). Luego borra el hogar entero (Privacidad y tus datos › «Borrar el hogar»).
+2. Recuperar › «Desde una copia» con ese archivo y su código: sale «Copia restaurada y hogar conectado». Ajustes › Sincronización sincroniza sin error y la otra persona aparece sin móvil.
+3. Hogar › Personas › invita a la otra persona con «Nuevo móvil»: al aceptar en su móvil vuelve a ser ella, con su historial.
+4. Con un hogar que siga en el servidor y un código cambiado después de la copia: sale «Copia restaurada: falta una invitación». Al unirte con una invitación de «Nuevo móvil», lo que solo tenía la copia aparece en el hogar de los dos.
+5. En modo avión, restaura una copia de un hogar borrado: sale «No se ha podido hablar con el servidor». Quita el modo avión: se conecta solo.
+
+### 5.88 · Mucho historial (0.71)
+
+1. Con un hogar de varios meses, abre Estadísticas y cambia Semana / Mes / Año: responde al momento.
+2. Marca una tarea en Hoy: el widget y la racha se actualizan sin parón.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

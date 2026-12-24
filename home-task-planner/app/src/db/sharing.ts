@@ -1,4 +1,4 @@
-import { and, eq, gte, isNull } from 'drizzle-orm';
+import { and, eq, gte, isNull, max } from 'drizzle-orm';
 
 import { awayDays, isAway, type Absence } from '@/domain/absences';
 import { addDays, type ISODate } from '@/domain/dates';
@@ -91,10 +91,49 @@ export function currentLoads(db: Db, today: ISODate) {
 
 /** Preferencias (me gusta / prefiero evitar) de cada persona para una tarea. */
 export function preferencesFor(db: Db, title: string): Map<string, Preference> {
-  const out = new Map<string, Preference>();
-  for (const p of db.select().from(profiles).where(isNull(profiles.deletedAt)).all()) {
-    const pref = parsePreferences(p.preferences)[title];
-    if (pref) out.set(p.id, pref);
+  return preferencesLookup(db)(title);
+}
+
+/**
+ * Preferencias de todas las tareas leyendo los perfiles una sola vez (D8): el reparto de la
+ * semana y el reequilibrio las piden para cada tarea.
+ */
+export function preferencesLookup(db: Db): (title: string) => Map<string, Preference> {
+  const parsed = db
+    .select()
+    .from(profiles)
+    .where(isNull(profiles.deletedAt))
+    .all()
+    .map((p) => ({ id: p.id, prefs: parsePreferences(p.preferences) }));
+  return (title) => {
+    const out = new Map<string, Preference>();
+    for (const p of parsed) {
+      const pref = p.prefs[title];
+      if (pref) out.set(p.id, pref);
+    }
+    return out;
+  };
+}
+
+/** Último día en que cada persona hizo cada tarea, en una sola consulta (D8). */
+export function lastDoneByAll(db: Db): Map<string, Map<string, ISODate>> {
+  const rows = db
+    .select({
+      taskId: completions.taskId,
+      memberId: completionMembers.memberId,
+      doneOn: max(completions.doneOn),
+    })
+    .from(completions)
+    .innerJoin(completionMembers, eq(completionMembers.completionId, completions.id))
+    .where(isNull(completions.deletedAt))
+    .groupBy(completions.taskId, completionMembers.memberId)
+    .all();
+  const out = new Map<string, Map<string, ISODate>>();
+  for (const r of rows) {
+    if (!r.doneOn) continue;
+    const byMember = out.get(r.taskId) ?? new Map<string, ISODate>();
+    byMember.set(r.memberId, r.doneOn);
+    out.set(r.taskId, byMember);
   }
   return out;
 }

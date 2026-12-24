@@ -9,6 +9,7 @@ import { MASCOT_KEY } from '@/domain/mascot';
 
 import { db } from './client';
 import {
+  doneDaysQuery,
   doneOnQuery,
   historyQuery,
   lastDoneQuery,
@@ -155,6 +156,15 @@ export function useHistory(from: ISODate, to: ISODate) {
   return useMemo(
     () =>
       groupHistory((data ?? []) as unknown as ReturnType<ReturnType<typeof historyQuery>['all']>),
+    [data],
+  );
+}
+
+/** Días en que se hizo algo, de todo el historial (solo la fecha: pesa poco). */
+export function useDoneDays(): Set<ISODate> {
+  const { data } = useLiveQuery(live(doneDaysQuery(db)));
+  return useMemo(
+    () => new Set(((data ?? []) as unknown as { doneOn: ISODate }[]).map((r) => r.doneOn)),
     [data],
   );
 }

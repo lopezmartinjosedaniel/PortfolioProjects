@@ -14,7 +14,7 @@ import { getLocal, setLocal } from '@/db/personalRepo';
 import { decryptBackup, encryptBackup } from '@/domain/backupCrypto';
 import { toISODate } from '@/domain/dates';
 import { ensureRecoveryCode, setRecoveryCode } from '@/lib/secrets';
-import { tryRecoverHousehold } from '@/sync/manager';
+import { RELINK_KEY, relinkAfterRestore, tryRecoverHousehold } from '@/sync/manager';
 import { syncConfigured } from '@/sync/supabase';
 
 /**
@@ -111,8 +111,12 @@ export type RestoreResult =
   | 'server'
   /** Se han puesto los datos de la copia. */
   | 'file'
-  /** Datos de la copia, pero el servidor ya no reconoce el código: no se podrá sincronizar. */
-  | 'file-unlinked';
+  /** Datos de la copia; el servidor ya no tenía el hogar y se ha vuelto a crear allí (D3). */
+  | 'file-relinked'
+  /** Datos de la copia; el hogar sigue en el servidor y el código no vale: hace falta invitación. */
+  | 'file-unlinked'
+  /** Datos de la copia; no se pudo hablar con el servidor: se volverá a intentar al sincronizar. */
+  | 'file-pending';
 
 /**
  * Restaura con el código (espec. HU1.4). Si el hogar de la copia estaba compartido y
@@ -124,8 +128,16 @@ export async function restoreBackup(file: string, code: string): Promise<Restore
   const snapshot = parseSnapshot(decryptBackup(file, code));
   const synced = syncConfigured && snapshotWasSynced(snapshot);
   if (synced && (await tryRecoverHousehold(code))) return 'server';
+  // Antes de poner los datos: una sincronización a la vez ya sabe que hay que volver a conectar.
+  setLocal(db, RELINK_KEY, synced ? 'pendiente' : null);
   importSnapshot(db, snapshot);
   // Las copias se cifran con el código: se queda como código de este móvil.
   await setRecoveryCode(code, null);
-  return synced ? 'file-unlinked' : 'file';
+  if (!synced) return 'file';
+  const relinked = await relinkAfterRestore();
+  return relinked === 'relinked'
+    ? 'file-relinked'
+    : relinked === 'exists'
+      ? 'file-unlinked'
+      : 'file-pending';
 }

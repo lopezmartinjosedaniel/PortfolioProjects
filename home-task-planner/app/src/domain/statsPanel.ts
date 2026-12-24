@@ -20,6 +20,17 @@ export type PeriodRange = {
   label: string;
 };
 
+/**
+ * Primer día del historial que necesita Estadísticas (D8): el periodo anterior, las 8 semanas de
+ * la evolución y, antes, la frecuencia más larga. Con eso la puntualidad da lo mismo que con
+ * todo el historial: si la vez anterior de una tarea queda fuera, ya iba tarde de todas formas.
+ */
+export function statsHistoryFrom(range: PeriodRange, today: ISODate, maxFrequency: number) {
+  const weeks = addDays(today, -7 * 8 - 6);
+  const first = range.prevFrom < weeks ? range.prevFrom : weeks;
+  return addDays(first, -Math.min(Math.max(maxFrequency, 1), 400));
+}
+
 export function periodRange(period: StatsPeriod, today: ISODate): PeriodRange {
   if (period === 'week') {
     const from = addDays(today, -6);

@@ -12,16 +12,45 @@ export function parseISODate(value: ISODate): Date {
   return new Date(y, m - 1, d, 12);
 }
 
+// Las pantallas y el widget hacen decenas de miles de cuentas con fechas (D8): se pasa por un
+// número de día (días desde 1970-01-01, en UTC para no depender del horario de verano) y se
+// guardan los ya calculados. El resultado es el mismo que con Date en hora local.
+const CACHE_MAX = 20_000;
+const dayNumbers = new Map<ISODate, number>();
+const dayStrings = new Map<number, ISODate>();
+
+/** Días desde 1970-01-01 de una fecha ISO. */
+export function dayNumber(value: ISODate): number {
+  let n = dayNumbers.get(value);
+  if (n === undefined) {
+    const [y, m, d] = value.split('-').map(Number);
+    // new Date(y, …) trata 0–99 como 1900–1999; Date.UTC hace lo mismo.
+    n = Math.round(Date.UTC(y, m - 1, d) / 86_400_000);
+    if (dayNumbers.size >= CACHE_MAX) dayNumbers.clear();
+    dayNumbers.set(value, n);
+  }
+  return n;
+}
+
+/** Fecha ISO de un número de día. */
+export function fromDayNumber(n: number): ISODate {
+  let s = dayStrings.get(n);
+  if (s === undefined) {
+    const date = new Date(n * 86_400_000);
+    s = `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
+    if (dayStrings.size >= CACHE_MAX) dayStrings.clear();
+    dayStrings.set(n, s);
+  }
+  return s;
+}
+
 export function addDays(value: ISODate, days: number): ISODate {
-  const date = parseISODate(value);
-  date.setDate(date.getDate() + days);
-  return toISODate(date);
+  return fromDayNumber(dayNumber(value) + days);
 }
 
 /** Días entre dos fechas ISO (positivo si `to` es posterior). */
 export function diffDays(from: ISODate, to: ISODate): number {
-  const ms = parseISODate(to).getTime() - parseISODate(from).getTime();
-  return Math.round(ms / 86_400_000);
+  return dayNumber(to) - dayNumber(from);
 }
 
 const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];

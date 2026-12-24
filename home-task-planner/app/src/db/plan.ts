@@ -19,8 +19,8 @@ import { planOverrides } from './schema';
 import {
   activeMembers,
   currentLoads,
-  lastDoneBy,
-  preferencesFor,
+  lastDoneByAll,
+  preferencesLookup,
   reassignTask,
   setAssignee,
 } from './sharing';
@@ -77,14 +77,16 @@ export function weekPlanData(db: Db, today: ISODate): WeekPlanData {
     ]),
   );
   const titles = new Map(taskRows.map((t) => [t.id, t.title]));
+  const doneBy = lastDoneByAll(db);
+  const prefsOf = preferencesLookup(db);
   const plan = planWeek({
     occurrences,
     tasks: planTasks,
     memberIds,
     absences,
     loads: currentLoads(db, today),
-    lastDoneBy: new Map(views.map((v) => [v.id, lastDoneBy(db, v.id)])),
-    preferences: new Map(views.map((v) => [v.id, preferencesFor(db, titles.get(v.id) ?? '')])),
+    lastDoneBy: new Map(views.map((v) => [v.id, doneBy.get(v.id) ?? new Map()])),
+    preferences: new Map(views.map((v) => [v.id, prefsOf(titles.get(v.id) ?? '')])),
     overrides: activeOverrides(db),
   });
   return { ...plan, views: new Map(views.map((v) => [v.id, v])), from: today, to };

@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.71.0",
+    "cambios": [
+      "Más rápida con mucho historial: Estadísticas, el widget, los logros y el reparto de la semana leen solo lo que necesitan.",
+      "Restaurar una copia cuando el servidor ya no tiene el hogar lo vuelve a crear allí; si el hogar sigue, al unirte con una invitación se añade lo que solo tenía la copia."
+    ]
+  },
+  {
     "version": "0.70.2",
     "cambios": ["Análisis de uso: los funnels ya cargan (fallaban en el servidor)."]
   },

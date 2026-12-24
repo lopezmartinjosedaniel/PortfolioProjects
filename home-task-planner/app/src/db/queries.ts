@@ -70,6 +70,13 @@ export const routineTasksQuery = (db: Db) =>
     .where(and(isNull(routineTasks.deletedAt), isNull(tasks.deletedAt)))
     .orderBy(asc(routineTasks.routineId), asc(routineTasks.position));
 
+/** Días en que se hizo algo, de todo el historial (rachas de Estadísticas, D8). */
+export const doneDaysQuery = (db: Db) =>
+  db
+    .selectDistinct({ doneOn: completions.doneOn })
+    .from(completions)
+    .where(isNull(completions.deletedAt));
+
 /** Registros hechos entre dos días, con la tarea, la habitación y quién (una fila por persona). */
 export const historyQuery = (db: Db, from: ISODate, to: ISODate) =>
   db

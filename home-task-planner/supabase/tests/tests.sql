@@ -749,6 +749,64 @@ select public.purge_expired();
 select pg_temp.check(not exists (select 1 from public.usage_events), 'los eventos de más de 90 días se borran');
 rollback;
 
+-- Restaurar una copia de un hogar que el servidor ya no tiene (D3, 0.71). Raúl no lo creó.
+\set r1 '\'00000000-0000-0000-0000-0000000000f1\''
+\set r2 '\'00000000-0000-0000-0000-0000000000f2\''
+insert into auth.users values (:r1), (:r2);
+select pg_temp.as_user(:r2);
+select public.restore_household(
+  '{"id":"hr","name":"Casa R","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-05T00:00:00.000Z"}',
+  '[{"id":"m-r1","name":"Rosa","color":"#111111","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z","user_id":"basura"},
+    {"id":"m-r2","name":"Raúl","color":"#222222","created_at":"2026-12-02T00:00:00.000Z","updated_at":"2026-12-02T00:00:00.000Z"},
+    {"id":"m-r3","name":"Persona que se fue","color":"#333333","created_at":"2026-12-03T00:00:00.000Z","updated_at":"2026-12-04T00:00:00.000Z","deleted_at":"2026-12-04T00:00:00.000Z"}]',
+  'm-r2', '["m-r2", "m-otro"]');
+-- Repetirlo no hace nada.
+select public.restore_household('{"id":"hr","name":"Casa R"}', '[]', 'm-r2');
+select public.sync_push('[
+ {"table":"rooms","row":{"id":"rr1","household_id":"hr","name":"Cocina","type":"cocina","sort_order":0,"created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"}},
+ {"table":"household_settings","row":{"id":"hr","household_id":"hr","strictness":"demanding","admin_member_ids":"[]","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-05T00:00:00.000Z"}}]');
+reset role;
+select pg_temp.check((select user_id = :r2 from public.members where id = 'm-r2')
+  and (select user_id is null from public.members where id = 'm-r1'),
+  'restaurar: quien restaura vuelve a ser su persona y las demás quedan sin móvil');
+select pg_temp.check((select deleted_at is not null from public.members where id = 'm-r3'),
+  'restaurar: quien se fue sigue fuera (pero el historial la conoce)');
+select pg_temp.check(public.household_owner('hr') = 'm-r1', 'restaurar: el dueño sigue siendo quien creó el hogar');
+select pg_temp.check((select admin_member_ids = '["m-r2"]' and strictness = 'demanding'
+  from public.household_settings where id = 'hr'),
+  'restaurar: se quedan los admins de la copia (solo personas del hogar) y lo demás se sube');
+select pg_temp.check(exists (select 1 from public.rooms where id = 'rr1'), 'restaurar: después se sube lo de la copia');
+select pg_temp.as_user(:r2);
+select pg_temp.check(public.is_household_admin('hr'), 'restaurar: Raúl sigue siendo admin');
+select set_config('t.invr', public.create_invite('hr', 'm-r1'), false);
+select pg_temp.as_user(:r1);
+select public.accept_invite(current_setting('t.invr'), '{"id":"m-nueva","name":"x","color":"#000000"}');
+reset role;
+select pg_temp.check((select user_id = :r1 from public.members where id = 'm-r1'),
+  'restaurar: Rosa vuelve con una invitación de «Nuevo móvil»');
+select pg_temp.as_user(:r2);
+do $$ begin
+  perform public.create_invite('hr', 'm-r1');
+  raise exception 'FALLA: invitó a la dueña cuando ya tenía móvil';
+exception when insufficient_privilege then raise notice 'ok · con móvil, a quien creó el hogar solo se invita ella';
+end $$;
+reset role;
+-- Un hogar que ya está en el servidor no se puede restaurar desde fuera.
+select pg_temp.as_user(:eva);
+do $$ begin
+  perform public.restore_household('{"id":"hr","name":"Mío"}',
+    '[{"id":"m-e","name":"Eva","created_at":"2026-01-01T00:00:00.000Z","updated_at":"2026-01-01T00:00:00.000Z"}]', 'm-e');
+  raise exception 'FALLA: restauró encima de un hogar que ya existía';
+exception when insufficient_privilege then raise notice 'ok · no se restaura encima de un hogar que ya existe';
+end $$;
+do $$ begin
+  perform public.restore_household('{"id":"hx","name":"X"}',
+    '[{"id":"m-x","name":"X","deleted_at":"2026-01-01"}]', 'm-x');
+  raise exception 'FALLA: restauró sin que quien restaura esté en el hogar';
+exception when invalid_parameter_value then raise notice 'ok · quien restaura tiene que estar en la copia';
+end $$;
+reset role;
+
 -- Supabase carga pg-safeupdate en las peticiones de la API: un UPDATE o DELETE sin WHERE de
 -- primer nivel falla («UPDATE requires a WHERE clause»), también dentro de una función (0.70.2).
 create or replace function pg_temp.top_level(s text) returns text language plpgsql as $f$

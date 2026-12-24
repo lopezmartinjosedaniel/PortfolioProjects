@@ -1,4 +1,4 @@
-import { asc, isNull } from 'drizzle-orm';
+import { asc, isNull, sql } from 'drizzle-orm';
 
 import {
   activityBest,
@@ -63,7 +63,25 @@ export function loadHistory(db: Db) {
 }
 
 /** Logros del hogar con todo el historial del móvil (hasta ayer: hoy aún no ha acabado). */
+// Hoy, el vigilante de logros y el widget la piden a la vez tras cada cambio (D8): se guarda la
+// última y se reutiliza mientras no se haya escrito nada en la base de datos. total_changes()
+// cuenta todas las filas cambiadas por la conexión (la app solo abre una).
+let cached: { db: Db; key: string; value: AchievementsData } | null = null;
+
+function writeCount(db: Db): number {
+  const rows = db.all(sql`SELECT total_changes() AS n`) as { n: number }[];
+  return rows[0]?.n ?? -1;
+}
+
 export function achievementsData(db: Db, today: ISODate): AchievementsData {
+  const key = `${today}|${writeCount(db)}`;
+  if (cached && cached.db === db && cached.key === key) return cached.value;
+  const value = computeAchievements(db, today);
+  cached = { db, key, value };
+  return value;
+}
+
+function computeAchievements(db: Db, today: ISODate): AchievementsData {
   // Modo de prueba: no se lee ni se escribe nada del historial, solo se simulan los valores.
   const demo = parseDemo(getLocal(db, ACHIEVEMENTS_DEMO_KEY));
   if (demo) {

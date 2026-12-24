@@ -85,3 +85,60 @@ export function importSnapshot(db: Db, snapshot: Snapshot) {
   }
   enqueueAll(db);
 }
+
+/**
+ * Añade lo de una copia que no está en este móvil (D3): al volver a un hogar que sigue en el
+ * servidor con una invitación, lo que solo tenía la copia no se pierde. Lo que ya existe se deja
+ * como está (el servidor tiene lo último); las personas y el hogar son los del servidor. Lo
+ * añadido se pone en la cola para subirlo. Devuelve cuántas filas se han añadido.
+ */
+export function mergeSnapshot(db: Db, snapshot: Snapshot, householdId: string): number {
+  let added = 0;
+  const newCompletions = new Set<string>();
+  db.transaction((tx) => {
+    const t = tx as unknown as Db;
+    for (const table of SYNCED_TABLES) {
+      if (table.name === 'households' || table.name === 'members') continue;
+      const local = new Set(
+        (t.all(sql.raw(`PRAGMA table_info(${table.name})`)) as Raw[]).map((c) => String(c.name)),
+      );
+      for (const incoming of snapshot.tables[table.name] ?? []) {
+        if (table.name === 'completion_members') {
+          // Solo en registros nuevos: en uno del servidor cambiaría quién lo hizo.
+          if (!newCompletions.has(String(incoming.completion_id))) continue;
+        } else if (incoming.household_id !== householdId || incoming.deleted_at != null) {
+          continue;
+        }
+        const row: Raw = {};
+        for (const [k, v] of Object.entries(incoming)) if (local.has(k)) row[k] = v;
+        // Lo añadido es un cambio de este móvil: se sube y el servidor le pone su marca.
+        if (local.has('server_updated_at')) row.server_updated_at = null;
+        const cols = Object.keys(row);
+        try {
+          const before = changes(t);
+          t.run(
+            sql`INSERT OR IGNORE INTO ${sql.identifier(table.name)} (${sql.join(
+              cols.map((c) => sql.identifier(c)),
+              sql`, `,
+            )}) VALUES (${sql.join(
+              cols.map((c) => sql`${row[c] as string | number | null}`),
+              sql`, `,
+            )})`,
+          );
+          if (changes(t) > before) {
+            added++;
+            if (table.name === 'completions') newCompletions.add(String(row.id));
+          }
+        } catch {
+          // Apunta a algo que ya no existe (una persona que no está, una tarea borrada): se omite.
+        }
+      }
+    }
+  });
+  return added;
+}
+
+function changes(db: Db): number {
+  const rows = db.all(sql`SELECT total_changes() AS n`) as { n: number }[];
+  return rows[0]?.n ?? 0;
+}

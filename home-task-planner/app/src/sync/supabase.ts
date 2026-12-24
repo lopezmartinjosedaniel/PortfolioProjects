@@ -114,6 +114,24 @@ export function registerHousehold(household: object, member: object) {
   return rpc<null>('register_household', { p_household: household, p_member: member });
 }
 
+/**
+ * Vuelve a crear en el servidor un hogar que ya no tiene, desde una copia (D3): con todas sus
+ * personas (yo con mi usuario; las demás, sin móvil) y sus admins.
+ */
+export function restoreHouseholdOnServer(
+  household: object,
+  people: object[],
+  meId: string,
+  admins: string[],
+) {
+  return rpc<null>('restore_household', {
+    p_household: household,
+    p_members: people,
+    p_me: meId,
+    p_admins: admins,
+  });
+}
+
 /** Invitación nueva; con `memberId`, de reingreso para esa persona (cambio de móvil). */
 export function createInvite(householdId: string, memberId: string | null = null) {
   return rpc<string>('create_invite', { p_household: householdId, p_member: memberId });

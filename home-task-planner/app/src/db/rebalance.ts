@@ -8,7 +8,13 @@ import { loadAbsences } from './personalRepo';
 import { plannedOverride } from './planOverrides';
 import { doneOnQuery, lastDoneQuery, lastSkipQuery, roomsQuery, tasksQuery } from './queries';
 import { openRequestFor } from './requests';
-import { activeMembers, lastDoneBy, loadRecords, preferencesFor, setAssignee } from './sharing';
+import {
+  activeMembers,
+  lastDoneByAll,
+  loadRecords,
+  preferencesLookup,
+  setAssignee,
+} from './sharing';
 import type { Db } from './types';
 import { buildTaskViews } from './views';
 
@@ -65,14 +71,16 @@ export function weekRebalance(db: Db, today: ISODate): Rebalance {
   }
 
   const movable = tasks.filter((t) => t.movable);
+  const doneBy = lastDoneByAll(db);
+  const prefsOf = preferencesLookup(db);
   return rebalanceWeek({
     tasks,
     memberIds: activeMembers(db).map((m) => m.id),
     absences,
     today,
     done,
-    lastDoneBy: new Map(movable.map((t) => [t.id, lastDoneBy(db, t.id)])),
-    preferences: new Map(movable.map((t) => [t.id, preferencesFor(db, t.title)])),
+    lastDoneBy: new Map(movable.map((t) => [t.id, doneBy.get(t.id) ?? new Map()])),
+    preferences: new Map(movable.map((t) => [t.id, prefsOf(t.title)])),
   });
 }
 

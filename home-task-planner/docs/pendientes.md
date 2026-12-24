@@ -27,9 +27,9 @@ El widget «Hoy», las pantallas de la fase 5 (perfil, sugerencias, ausencias, r
 
 Las etiquetas para lectores de pantalla están puestas, pero nunca se ha probado con TalkBack ni con letra grande. Probar y corregir.
 
-## D3. Restaurar una copia cuando el servidor ya no reconoce el código
+## D3. Restaurar una copia cuando el servidor ya no reconoce el código · hecho en 0.71.0
 
-Hoy los datos de la copia se ponen, pero ese móvil no puede volver a sincronizar ese hogar (avisa y pide una invitación de «Nuevo móvil»). Mejor: que la restauración se pueda ligar al hogar del servidor sin perder lo de la copia.
+Si el hogar ya no está en el servidor, se vuelve a crear desde la copia (`restore_household`); si sigue, al unirse con una invitación de «Nuevo móvil» se añade lo que solo tenía la copia. Ver la nota «Restaurar sin código válido» en la especificación. Falta probarlo en un móvil real (D1, prueba 5.87).
 
 ## D4. Identidad del móvil tras reinstalar · hecho en 0.18.0
 
@@ -47,6 +47,6 @@ La app comprueba el servidor (`schema_status()`, 0.8.1) y, con el secreto `SUPAB
 
 Casa con ✓ sobre el verde de la app; el origen está en `design/icono`.
 
-## D8. Rendimiento con mucho historial
+## D8. Rendimiento con mucho historial · hecho en 0.71.0
 
-Estadísticas, calendario y carga se calculan en el móvil leyendo todos los registros del rango. Medir con un año de datos y, si hace falta, añadir índices o resúmenes.
+Medido con tres años de datos (`app/src/db/__tests__/rendimiento.test.ts`, que avisa si algo vuelve a recorrer todo el historial). Ver la nota «Mucho historial» en la especificación. Falta notarlo en un móvil real con datos de verdad (D1).

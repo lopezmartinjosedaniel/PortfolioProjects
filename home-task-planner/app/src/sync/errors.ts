@@ -73,6 +73,11 @@ const RULES: Rule[] = [
     raw: true,
   },
   {
+    test: /sigue en el servidor, pero tu código ya no vale/i,
+    title: 'Falta una invitación para volver al hogar',
+    help: 'Pide a alguien del hogar una invitación de «Nuevo móvil» (Hogar › Personas). Al unirte, lo que solo tenga la copia se añadirá al hogar.',
+  },
+  {
     test: /este hogar ya existe/i,
     title: 'Este hogar ya está en el servidor con otra persona',
     help: 'Si es tu hogar, recupéralo con tu código de recuperación. Si no, pide una invitación.',
