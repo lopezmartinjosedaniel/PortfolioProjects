@@ -14,6 +14,8 @@ export type HistoryRecord = {
   timed: boolean;
   isJoint: boolean;
   memberIds: string[];
+  /** Intensidad de la tarea (1 ligera, 2 normal, 3 pesada), para el reparto por esfuerzo. */
+  intensity?: number;
 };
 
 export function inRange(records: HistoryRecord[], from: ISODate, to: ISODate) {

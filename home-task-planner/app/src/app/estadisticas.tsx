@@ -3,9 +3,16 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
-import { useHistory, useMembers, useRequests, useSkips, useTaskViews } from '@/db/hooks';
+import {
+  useHistory,
+  useMembers,
+  useOrganizeEvents,
+  useRequests,
+  useSkips,
+  useTaskViews,
+} from '@/db/hooks';
 import { currentLoads } from '@/db/sharing';
-import { addDays, parseISODate } from '@/domain/dates';
+import { parseISODate } from '@/domain/dates';
 import {
   averagesBy,
   imbalance,
@@ -18,17 +25,45 @@ import {
   type WeekBucket,
 } from '@/domain/stats';
 import { requestStats } from '@/domain/requests';
+import {
+  changeLabel,
+  effortShares,
+  heatCells,
+  insights,
+  organizeShares,
+  percentChange,
+  periodRange,
+  type HeatCell,
+  type ShareMeasure,
+  type StatsPeriod,
+} from '@/domain/statsPanel';
+import { weekdayIndex } from '@/domain/time';
+import { longestRun } from '@/domain/yearReview';
 import { useToday } from '@/lib/useToday';
-import { Button, Card, Chip, FieldLabel, SectionTitle } from '@/ui/components';
+import { Button, Card, Disclosure, FieldLabel, SectionTitle } from '@/ui/components';
+import { InsightsCard } from '@/ui/InsightsCard';
+import { Segmented, type SegmentOption } from '@/ui/Segmented';
 import { SkipStats } from '@/ui/SkipStats';
 import { StackedBar } from '@/ui/StackedBar';
 import { colors, fonts, radius, spacing, heading, fitLines } from '@/ui/theme';
 
-const PERIODS = [
-  { days: 7, label: '7 días' },
-  { days: 30, label: '30 días' },
-] as const;
+const PERIODS: SegmentOption<StatsPeriod>[] = [
+  { value: 'week', label: 'Semana' },
+  { value: 'month', label: 'Mes' },
+  { value: 'year', label: 'Año' },
+];
 
+const MEASURES: SegmentOption<ShareMeasure>[] = [
+  { value: 'minutes', label: 'Minutos' },
+  { value: 'effort', label: 'Esfuerzo' },
+  { value: 'organize', label: 'Organiza' },
+];
+
+/**
+ * Estadísticas en una pantalla (0.68, aprobado en el lienzo): periodo Semana / Mes / Año
+ * comparado con el anterior, frases de Hogarín, calendario de calor y reparto por minutos,
+ * esfuerzo u organización. El detalle va plegado debajo.
+ */
 export default function Estadisticas() {
   const today = useToday();
   const people = useMembers();
@@ -45,99 +80,204 @@ export default function Estadisticas() {
   const { views } = useTaskViews(today);
   // Todo el historial: la puntualidad necesita la vez anterior de cada tarea.
   const all = useHistory('0000-01-01', today);
-  const [days, setDays] = useState<number>(7);
+  const organizeEvents = useOrganizeEvents();
+  const [period, setPeriod] = useState<StatsPeriod>('week');
+  const [measure, setMeasure] = useState<ShareMeasure>('minutes');
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const toggle = (key: string) => setOpen((o) => ({ ...o, [key]: !o[key] }));
   const [week, setWeek] = useState<number>(7);
 
-  const from = addDays(today, -(days - 1));
-  const period = useMemo(() => inRange(all, from, today), [all, from, today]);
+  const range = periodRange(period, today);
+  const { from, prevFrom, prevTo } = range;
+  const current = useMemo(() => inRange(all, from, today), [all, from, today]);
+  const previous = useMemo(() => inRange(all, prevFrom, prevTo), [all, prevFrom, prevTo]);
   const skipped = useSkips(from, today);
-  const split = splitMinutes(period, memberIds);
-  const joint = jointSummary(period);
-  const total = period.reduce((s, r) => s + r.minutes, 0);
-  const byRoom = averagesBy(period, (r) => r.roomName);
-  const byTask = averagesBy(period, (r) => r.title).slice(0, 5);
-  const onTime = onTimeRate(
-    views.map((v) => ({ taskId: v.id, startDate: v.startDate, frequencyDays: v.frequencyDays })),
-    all,
-    from,
-    today,
-  );
-  const run = streak(new Set(all.map((r) => r.doneOn)), today);
+  const split = splitMinutes(current, memberIds);
+  const joint = jointSummary(current);
+  const total = current.reduce((s, r) => s + r.minutes, 0);
+  const prevTotal = previous.reduce((s, r) => s + r.minutes, 0);
+  const byRoom = averagesBy(current, (r) => r.roomName);
+  const byTask = averagesBy(current, (r) => r.title).slice(0, 5);
+  const plans = views.map((v) => ({
+    taskId: v.id,
+    startDate: v.startDate,
+    frequencyDays: v.frequencyDays,
+  }));
+  const onTime = onTimeRate(plans, all, from, today);
+  const prevOnTime = onTimeRate(plans, all, prevFrom, prevTo);
+  const doneDays = new Set(all.map((r) => r.doneOn));
+  const run = streak(doneDays, today);
+  const best = longestRun(doneDays);
   const weeks = weeklyEvolution(all, memberIds, today, 8);
+  const heat = heatCells(all, from, today);
+  const lines = insights(current, previous, shared);
+  const effort = effortShares(current, memberIds);
+  const organize = organizeShares(organizeEvents, from, today, memberIds);
   // La carga de 14 días es la de la rotación (incluye el escalado por días presentes).
   const unbalanced = shared ? imbalance(currentLoads(db, today)) : null;
+  const onTimePoints =
+    onTime === null || prevOnTime === null ? null : Math.round((onTime - prevOnTime) * 100);
+
+  const shareSegments =
+    measure === 'minutes'
+      ? [
+          ...people.map((p) => ({
+            key: p.id,
+            value: split.individual.get(p.id) ?? 0,
+            color: p.color,
+          })),
+          { key: 'joint', value: split.joint, color: colors.both },
+        ]
+      : people.map((p) => ({
+          key: p.id,
+          value: (measure === 'effort' ? effort : organize.shares).get(p.id) ?? 0,
+          color: p.color,
+        }));
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <View style={styles.chips}>
-        {PERIODS.map((p) => (
-          <Chip
-            key={p.days}
-            label={`Últimos ${p.label}`}
-            selected={days === p.days}
-            onPress={() => setDays(p.days)}
-          />
-        ))}
-      </View>
-
-      <Button label="Logros del hogar" variant="secondary" onPress={() => router.push('/logros')} />
+      <Segmented label="Periodo" options={PERIODS} value={period} onChange={setPeriod} />
 
       <View style={styles.tiles}>
-        <Tile value={`${total}`} unit="min" label="dedicados" />
-        <Tile value={`${period.length}`} label="tareas hechas" />
-        <Tile value={onTime === null ? '—' : `${Math.round(onTime * 100)} %`} label="a tiempo" />
-        <Tile value={`${run}`} unit={run === 1 ? 'día' : 'días'} label="de racha" />
+        <Tile
+          value={formatNumber(period === 'year' ? Math.round(total / 60) : total)}
+          unit={period === 'year' ? 'h' : 'min'}
+          label="dedicados"
+          change={changeLabel(percentChange(total, prevTotal))}
+          better={total >= prevTotal}
+        />
+        <Tile
+          value={formatNumber(current.length)}
+          label="tareas hechas"
+          change={changeLabel(percentChange(current.length, previous.length))}
+          better={current.length >= previous.length}
+        />
+        <Tile
+          value={onTime === null ? '—' : `${Math.round(onTime * 100)} %`}
+          label="a tiempo"
+          change={
+            onTimePoints === null
+              ? null
+              : onTimePoints === 0
+                ? '= que antes'
+                : `${onTimePoints > 0 ? '▲' : '▼'} ${Math.abs(onTimePoints)} puntos`
+          }
+          better={(onTimePoints ?? 0) >= 0}
+        />
+        <Tile
+          value={`${run}`}
+          unit={run === 1 ? 'día' : 'días'}
+          label="de racha"
+          change={
+            best && best.days > run ? `récord: ${best.days} días` : run > 1 ? '¡récord!' : null
+          }
+          better
+          onPress={() => router.push('/logros')}
+          hint="Abre los logros del hogar"
+        />
       </View>
 
-      {shared && (
-        <>
-          <SectionTitle>Reparto</SectionTitle>
-          <Card style={{ gap: spacing.md }}>
-            <StackedBar
-              segments={[
-                ...people.map((p) => ({
-                  key: p.id,
-                  value: split.individual.get(p.id) ?? 0,
-                  color: p.color,
-                })),
-                { key: 'joint', value: split.joint, color: colors.both },
-              ]}
-            />
-            {people.map((p) => (
-              <LegendRow
-                key={p.id}
-                color={p.color}
-                label={p.name}
-                value={`${split.perMember.get(p.id) ?? 0} min · ${Math.round(
-                  (split.share.get(p.id) ?? 0) * 100,
-                )} %`}
-                hint={`${split.individual.get(p.id) ?? 0} min por su cuenta`}
-              />
-            ))}
-            <LegendRow color={colors.both} label="Ambos" value={`${split.joint} min`} />
-            <Text style={styles.help}>
-              Los minutos de cada persona incluyen las conjuntas enteras; la barra muestra cada
-              minuto una sola vez.
-            </Text>
-            {unbalanced !== null && (
-              <View style={styles.warning} accessibilityRole="alert">
-                <Text
-                  style={styles.warningTitle}
-                  accessibilityRole="header"
-                  accessibilityLabel="Aviso: reparto desequilibrado"
-                >
-                  ⚠ Reparto desequilibrado
-                </Text>
-                <Text style={styles.help}>
-                  En los últimos 14 días la carga difiere un {Math.round(unbalanced * 100)} %. La
-                  rotación irá dando más tareas a quien lleva menos.
-                </Text>
-              </View>
-            )}
-          </Card>
+      <InsightsCard lines={lines} />
 
-          <SectionTitle>Ambos</SectionTitle>
-          <Card style={{ gap: spacing.sm }}>
+      <HeatCalendar cells={heat} label={range.label} week={period === 'week'} />
+
+      {period === 'year' && (
+        <Button
+          label={`Tu año en casa · ${today.slice(0, 4)}`}
+          onPress={() => router.push({ pathname: '/tu-ano', params: { year: today.slice(0, 4) } })}
+        />
+      )}
+
+      {shared && (
+        <Card style={{ gap: spacing.md }}>
+          <SectionTitle>Reparto</SectionTitle>
+          <Segmented
+            label="Medida del reparto"
+            options={MEASURES}
+            value={measure}
+            onChange={setMeasure}
+          />
+          <StackedBar segments={shareSegments} />
+          {people.map((p) => (
+            <LegendRow
+              key={p.id}
+              color={p.color}
+              label={p.name}
+              value={
+                measure === 'minutes'
+                  ? `${split.perMember.get(p.id) ?? 0} min · ${pct(split.share.get(p.id))}`
+                  : measure === 'effort'
+                    ? pct(effort.get(p.id))
+                    : `${organize.counts.get(p.id) ?? 0} · ${pct(organize.shares.get(p.id))}`
+              }
+              hint={
+                measure === 'minutes'
+                  ? `${split.individual.get(p.id) ?? 0} min por su cuenta`
+                  : undefined
+              }
+            />
+          ))}
+          {measure === 'minutes' && (
+            <LegendRow color={colors.both} label="Ambos" value={`${split.joint} min`} />
+          )}
+          <Text style={styles.help}>{MEASURE_HELP[measure]}</Text>
+          {unbalanced !== null && (
+            <View style={styles.warning} accessibilityRole="alert">
+              <Text
+                style={styles.warningTitle}
+                accessibilityRole="header"
+                accessibilityLabel="Aviso: reparto desequilibrado"
+              >
+                ⚠ Reparto desequilibrado
+              </Text>
+              <Text style={styles.help}>
+                En los últimos 14 días la carga difiere un {Math.round(unbalanced * 100)} %. La
+                rotación irá dando más tareas a quien lleva menos.
+              </Text>
+            </View>
+          )}
+        </Card>
+      )}
+
+      <Card style={{ gap: spacing.xs }}>
+        <Disclosure
+          title="Por habitación"
+          summary={byRoom[0] ? `Más tiempo: ${byRoom[0].key}` : 'Nada en este periodo'}
+          open={!!open.room}
+          onToggle={() => toggle('room')}
+        >
+          {byRoom.map((r) => (
+            <AverageLine key={r.key} row={r} shared={shared} />
+          ))}
+        </Disclosure>
+        <Disclosure
+          title="Lo que más tiempo lleva"
+          summary={byTask[0] ? byTask[0].key : 'Nada en este periodo'}
+          open={!!open.task}
+          onToggle={() => toggle('task')}
+        >
+          {byTask.map((r) => (
+            <AverageLine key={r.key} row={r} shared={shared} />
+          ))}
+        </Disclosure>
+        <Disclosure
+          title="Evolución · 8 semanas"
+          summary="Minutos de cada semana"
+          open={!!open.weeks}
+          onToggle={() => toggle('weeks')}
+        >
+          <WeekBars weeks={weeks} people={people} selected={week} onSelect={setWeek} />
+          <WeekDetail bucket={weeks[week]} people={people} shared={shared} />
+        </Disclosure>
+        {shared && (
+          <Disclosure
+            title="Ambos"
+            summary={
+              joint.count === 0 ? 'Nada juntos en este periodo' : `${joint.minutes} min juntos`
+            }
+            open={!!open.joint}
+            onToggle={() => toggle('joint')}
+          >
             {joint.count === 0 ? (
               <Text style={styles.help}>
                 Aún no hay tareas hechas juntos en este periodo. Usa «La hicimos juntos» o el modo
@@ -158,10 +298,15 @@ export default function Estadisticas() {
                 ))}
               </>
             )}
-          </Card>
-
-          <SectionTitle>Peticiones</SectionTitle>
-          <Card style={{ gap: spacing.sm }}>
+          </Disclosure>
+        )}
+        {shared && (
+          <Disclosure
+            title="Peticiones"
+            summary={anyRequest ? 'Pedidas y aceptadas, desde el principio' : 'Ninguna aún'}
+            open={!!open.requests}
+            onToggle={() => toggle('requests')}
+          >
             {!anyRequest ? (
               <Text style={styles.help}>
                 Aún no se ha pedido ninguna tarea. Desde una tarea tuya puedes pedírsela a otra
@@ -183,59 +328,140 @@ export default function Estadisticas() {
                   );
                 })}
                 <Text style={styles.help}>
-                  Desde el principio. No cuentan las retiradas ni las que se hicieron antes de
-                  responder.
+                  No cuentan las retiradas ni las que se hicieron antes de responder.
                 </Text>
               </>
             )}
-          </Card>
-        </>
-      )}
-
-      <SectionTitle>Evolución · 8 semanas</SectionTitle>
-      <Card style={{ gap: spacing.md }}>
-        <WeekBars weeks={weeks} people={people} selected={week} onSelect={setWeek} />
-        <WeekDetail bucket={weeks[week]} people={people} shared={shared} />
+          </Disclosure>
+        )}
+        <Disclosure
+          title="Tareas eliminadas de Hoy"
+          summary={
+            skipped.length === 0 ? 'Ninguna en este periodo' : `${skipped.length} en este periodo`
+          }
+          open={!!open.skipped}
+          onToggle={() => toggle('skipped')}
+        >
+          <SkipStats
+            records={skipped}
+            onEdit={(id) => router.push({ pathname: '/tarea/editar', params: { id } })}
+            onReparto={shared ? () => router.push('/reparto') : undefined}
+          />
+        </Disclosure>
       </Card>
-
-      <SectionTitle>Por habitación</SectionTitle>
-      <Card style={{ gap: spacing.sm }}>
-        {byRoom.length === 0 && <Text style={styles.help}>Nada hecho en este periodo.</Text>}
-        {byRoom.map((r) => (
-          <AverageLine key={r.key} row={r} shared={shared} />
-        ))}
-      </Card>
-
-      <SectionTitle>Lo que más tiempo lleva</SectionTitle>
-      <Card style={{ gap: spacing.sm }}>
-        {byTask.length === 0 && <Text style={styles.help}>Nada hecho en este periodo.</Text>}
-        {byTask.map((r) => (
-          <AverageLine key={r.key} row={r} shared={shared} />
-        ))}
-      </Card>
-
-      <SectionTitle>Tareas eliminadas de Hoy</SectionTitle>
-      <SkipStats
-        records={skipped}
-        onEdit={(id) => router.push({ pathname: '/tarea/editar', params: { id } })}
-        onReparto={shared ? () => router.push('/reparto') : undefined}
-      />
 
       <Text style={styles.help}>
-        «A tiempo»: hecha antes o el mismo día que tocaba. Racha: días seguidos con algo hecho.
+        Las cifras se comparan con el mismo tramo del periodo anterior. «A tiempo»: hecha antes o el
+        mismo día que tocaba. Racha: días seguidos con algo hecho.
       </Text>
     </ScrollView>
   );
 }
 
-function Tile({ value, unit, label }: { value: string; unit?: string; label: string }) {
+const MEASURE_HELP: Record<ShareMeasure, string> = {
+  minutes:
+    'Los minutos de cada persona incluyen las conjuntas enteras; la barra muestra cada minuto una sola vez.',
+  effort: 'Minutos × intensidad de la tarea (1 ligera, 2 normal, 3 pesada): pesa más lo más duro.',
+  organize:
+    'Tareas creadas y peticiones enviadas en el periodo: el trabajo de pensar y organizar. Las tareas cuentan desde la 0.68.',
+};
+
+const pct = (share: number | undefined) => `${Math.round((share ?? 0) * 100)} %`;
+const formatNumber = (n: number) => n.toLocaleString('es-ES');
+
+const HEAT_DAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+/** Calendario de calor: columnas por semana (lunes arriba); la semana, en una fila con su día. */
+function HeatCalendar({ cells, label, week }: { cells: HeatCell[]; label: string; week: boolean }) {
+  const active = cells.filter((c) => c.minutes > 0).length;
+  const a11y = `${label}: ${active} de ${cells.length} días con algo hecho`;
+  const shade = (level: number) =>
+    level === 0
+      ? { backgroundColor: colors.track }
+      : { backgroundColor: colors.primary, opacity: 0.2 + level * 0.16 };
+  if (week) {
+    return (
+      <View accessible accessibilityLabel={a11y} style={{ gap: spacing.xs }}>
+        <Text style={styles.heatTitle}>{label.toUpperCase()}</Text>
+        <View style={styles.heatWeek}>
+          {cells.map((c) => (
+            <View key={c.day} style={{ flex: 1, gap: 4, alignItems: 'center' }}>
+              <View style={[styles.heatBig, shade(c.level)]} />
+              <Text style={styles.axis}>{HEAT_DAYS[weekdayIndex(c.day)]}</Text>
+            </View>
+          ))}
+        </View>
+      </View>
+    );
+  }
+  const padded: (HeatCell | null)[] = [...Array(weekdayIndex(cells[0].day)).fill(null), ...cells];
+  const columns: (HeatCell | null)[][] = [];
+  for (let i = 0; i < padded.length; i += 7) columns.push(padded.slice(i, i + 7));
+  const gap = columns.length > 20 ? 1 : 3;
   return (
-    <View style={styles.tile}>
-      <Text style={styles.tileValue}>
+    <View accessible accessibilityLabel={a11y} style={{ gap: spacing.xs }}>
+      <Text style={styles.heatTitle}>{label.toUpperCase()} · CADA CUADRO, UN DÍA</Text>
+      <View style={[styles.heatGrid, { gap }]}>
+        {columns.map((col, i) => (
+          <View key={i} style={{ flex: 1, gap, maxWidth: 28 }}>
+            {col.map((c, j) => (
+              <View
+                key={c?.day ?? `v${j}`}
+                style={[styles.heatCell, c ? shade(c.level) : { backgroundColor: 'transparent' }]}
+              />
+            ))}
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function Tile({
+  value,
+  unit,
+  label,
+  change,
+  better,
+  onPress,
+  hint,
+}: {
+  value: string;
+  unit?: string;
+  label: string;
+  change?: string | null;
+  better?: boolean;
+  onPress?: () => void;
+  hint?: string;
+}) {
+  const body = (
+    <>
+      <Text style={styles.tileValue} numberOfLines={fitLines(1)} adjustsFontSizeToFit>
         {value}
         {unit && <Text style={styles.tileUnit}> {unit}</Text>}
       </Text>
       <Text style={styles.help}>{label}</Text>
+      {change && (
+        <Text style={[styles.change, { color: better ? colors.primary : colors.warningText }]}>
+          {change}
+        </Text>
+      )}
+    </>
+  );
+  const a11y = [value, unit, label, change].filter(Boolean).join(' ');
+  return onPress ? (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={a11y}
+      accessibilityHint={hint}
+      onPress={onPress}
+      style={({ pressed }) => [styles.tile, pressed && { opacity: 0.8 }]}
+    >
+      {body}
+    </Pressable>
+  ) : (
+    <View style={styles.tile} accessible accessibilityLabel={a11y}>
+      {body}
     </View>
   );
 }
@@ -379,7 +605,12 @@ function WeekDetail({
 
 const styles = StyleSheet.create({
   content: { padding: spacing.xl, gap: spacing.lg, paddingBottom: 60 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  change: { fontSize: 12, fontWeight: '700' },
+  heatTitle: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, color: colors.textSecondary },
+  heatWeek: { flexDirection: 'row', gap: 6 },
+  heatBig: { width: '100%', aspectRatio: 1, borderRadius: 6 },
+  heatGrid: { flexDirection: 'row' },
+  heatCell: { aspectRatio: 1, borderRadius: 2 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tile: {
     flexGrow: 1,

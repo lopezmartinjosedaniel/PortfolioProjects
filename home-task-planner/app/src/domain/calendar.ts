@@ -4,7 +4,7 @@ import { weekdayIndex } from './time';
 /** Mes como 'YYYY-MM'. */
 export type ISOMonth = string;
 
-const MONTH_NAMES = [
+export const MONTH_NAMES = [
   'enero',
   'febrero',
   'marzo',

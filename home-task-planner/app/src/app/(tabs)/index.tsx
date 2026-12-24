@@ -107,6 +107,7 @@ import { WIDGET_NAME } from '@/widget/TodayWidget';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { UpdateCards } from '@/ui/UpdateCards';
 import { NoticeCard } from '@/ui/NoticeCard';
+import { YearReviewCard } from '@/ui/YearReviewCard';
 import { LostAccessCard } from '@/ui/LostAccessCard';
 import { colors, fonts, spacing, heading } from '@/ui/theme';
 
@@ -551,7 +552,14 @@ export default function HoyScreen() {
             )}
             <View style={{ flex: 1 }}>
               {/* El saludo es el título de la pantalla (0.57); «Hoy» va en la pestaña. */}
-              <Text accessibilityRole="header" style={styles.title} numberOfLines={2}>
+              {/* Siempre en una línea (0.68): si no cabe, la letra se reduce un poco. */}
+              <Text
+                accessibilityRole="header"
+                style={styles.title}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
+              >
                 {greeting(new Date().getHours(), me?.name)}
               </Text>
               <Text style={styles.date}>{formatLongDate(today)}</Text>
@@ -628,6 +636,7 @@ export default function HoyScreen() {
           ))}
           <NoticeCard />
           <UpdateCards />
+          {!touring && <YearReviewCard hasHistory={views.some((v) => v.lastDone !== null)} />}
           {!touring && dupPairs.length > 0 && (
             <TipCard
               mascot={mascot}
@@ -974,9 +983,10 @@ export default function HoyScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.xl, paddingBottom: 120, gap: spacing.lg },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   headerMascot: { width: 36, height: 36 },
-  bell: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  // 44 dp visibles y 48+ al tocar (hitSlop 8), para dejar sitio al saludo.
+  bell: { width: 44, height: 48, alignItems: 'center', justifyContent: 'center' },
   badge: {
     position: 'absolute',
     top: 4,

@@ -147,6 +147,8 @@ export const MIGRATIONS: string[][] = [
   [`ALTER TABLE tasks ADD COLUMN whole_house INTEGER DEFAULT 0`],
   // 19 · Nota de la tarea (0.63): «cómo se hace», «dónde está el producto».
   [`ALTER TABLE tasks ADD COLUMN note TEXT`],
+  // 20 · Quién creó la tarea (0.68): «Organiza» en el reparto de Estadísticas.
+  [`ALTER TABLE tasks ADD COLUMN created_by TEXT`],
 ];
 
 export type SqlRunner = {

@@ -2,6 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
 
+import { inRange } from '@/domain/stats';
+import { changeLabel, insights, percentChange } from '@/domain/statsPanel';
 import { useHistory, useHousehold, useMembers, usePurchases } from '@/db/hooks';
 import { formatEuros, monthLabel, monthOf, shiftMonth } from '@/domain/expenses';
 import {
@@ -13,6 +15,7 @@ import {
 } from '@/domain/monthly';
 import { useToday } from '@/lib/useToday';
 import { Button, Card, EmptyState, FieldLabel, SectionTitle } from '@/ui/components';
+import { InsightsCard } from '@/ui/InsightsCard';
 import { StackedBar } from '@/ui/StackedBar';
 import { colors, fonts, radius, spacing, heading } from '@/ui/theme';
 
@@ -40,6 +43,14 @@ export default function ResumenMes() {
   const money = monthlyMoney([...purchases, ...expenses], ids, shares);
   const hasMoney = money.total > 0 || money.transfers.length > 0;
   const diff = s.done.minutes - s.previous.minutes;
+  // Cifras comparadas y frases de Hogarín (0.68), como en Estadísticas.
+  const prevRange = monthRange(shiftMonth(month, -1));
+  const lines = insights(
+    inRange(history, monthRange(month).from, to),
+    inRange(history, prevRange.from, prevRange.to),
+    shared,
+  );
+  const minutesChange = changeLabel(percentChange(s.done.minutes, s.previous.minutes));
   const names = new Map(people.map((p) => [p.id, p.name]));
   const prevName = monthLabel(shiftMonth(month, -1)).replace(/ de \d+$/, '');
 
@@ -110,8 +121,19 @@ export default function ResumenMes() {
                     ? `igual que en ${prevName}`
                     : `${diff > 0 ? '+' : '−'}${formatDuration(Math.abs(diff))} que en ${prevName}`}
               </Text>
+              {minutesChange && (
+                <Text
+                  style={[
+                    styles.change,
+                    { color: diff >= 0 ? colors.primary : colors.warningText },
+                  ]}
+                >
+                  {minutesChange}
+                </Text>
+              )}
             </View>
           </View>
+          <InsightsCard lines={lines} />
 
           {shared && (
             <>
@@ -244,6 +266,7 @@ function Line({
 }
 
 const styles = StyleSheet.create({
+  change: { fontSize: 12, fontWeight: '700' },
   content: { padding: spacing.xl, gap: spacing.lg, paddingBottom: 60 },
   nav: { flexDirection: 'row', alignItems: 'center' },
   arrow: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },

@@ -79,6 +79,8 @@ export const tasks = sqliteTable('tasks', {
   wholeHouse: integer('whole_house', { mode: 'boolean' }).default(false),
   /** Nota (0.63): cómo se hace o dónde está lo necesario; null = sin nota. */
   note: text('note'),
+  /** Persona que la creó (0.68); null en las anteriores. Cuenta como «Organiza». */
+  createdBy: text('created_by'),
   /** A quién le toca la próxima vez (tareas rotativas o fijas). */
   assignedMemberId: text('assigned_member_id'),
   ...syncColumns,

@@ -1,3 +1,4 @@
+import { YEAR_CARD_COLORS } from '@/domain/yearReview';
 import { MEMBER_COLORS, memberColor } from '@/domain/memberColors';
 
 import { palettes } from '../theme';
@@ -97,5 +98,8 @@ describe('colores de las personas', () => {
     expect(memberColor('#D946A8')).toBe('#B8318A');
     expect(memberColor('#d946a8')).toBe('#B8318A');
     expect(memberColor('#3B5BA9')).toBe('#3B5BA9');
+  });
+  it('las tarjetas de «Tu año en casa» se leen (≥ 4,5)', () => {
+    for (const { bg, fg } of YEAR_CARD_COLORS) expect(contrast(bg, fg)).toBeGreaterThanOrEqual(4.5);
   });
 });

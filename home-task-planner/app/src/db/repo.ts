@@ -263,6 +263,7 @@ function insertTask(db: Db, input: TaskInput): string {
       afterDays: after?.days ?? null,
       dayPart: checkDayPart(input.dayPart ?? null),
       wholeHouse: input.wholeHouse === true,
+      createdBy: getMe(db)?.id ?? null,
       ...stamp(input.now),
     })
     .run();

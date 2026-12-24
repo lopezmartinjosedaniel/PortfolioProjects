@@ -6,10 +6,13 @@ import { formatWeek, startOfWeek } from '@/domain/calendar';
 import { addDays, type ISODate } from '@/domain/dates';
 import { monthOf } from '@/domain/expenses';
 import { forecastTasks } from '@/domain/forecast';
+import { inRange } from '@/domain/stats';
+import { changeLabel, insights, percentChange } from '@/domain/statsPanel';
 import { weeklySummary } from '@/domain/weekly';
 import { useToday } from '@/lib/useToday';
 import { toForecastTask } from '@/ui/calendar/model';
 import { Button, Card, EmptyState, FieldLabel, SectionTitle } from '@/ui/components';
+import { InsightsCard } from '@/ui/InsightsCard';
 import { StackedBar } from '@/ui/StackedBar';
 import { colors, fonts, radius, spacing, heading } from '@/ui/theme';
 
@@ -40,6 +43,13 @@ export default function Resumen() {
   const s = weeklySummary(history, memberIds, week, next);
   const overdue = views.filter((v) => v.status === 'overdue' && !v.doneTodayId).length;
   const diff = s.done.minutes - s.previousMinutes;
+  // Cifras comparadas y frases de Hogarín (0.68), como en Estadísticas.
+  const lines = insights(
+    inRange(history, week, addDays(week, 6)),
+    inRange(history, addDays(week, -7), addDays(week, -1)),
+    shared,
+  );
+  const minutesChange = changeLabel(percentChange(s.done.minutes, s.previousMinutes));
 
   const go = (w: ISODate) => router.setParams({ week: w });
 
@@ -104,8 +114,19 @@ export default function Resumen() {
                     ? 'igual que la anterior'
                     : `${diff > 0 ? '+' : '−'}${Math.abs(diff)} min que la anterior`}
               </Text>
+              {minutesChange && (
+                <Text
+                  style={[
+                    styles.change,
+                    { color: diff >= 0 ? colors.primary : colors.warningText },
+                  ]}
+                >
+                  {minutesChange}
+                </Text>
+              )}
             </View>
           </View>
+          <InsightsCard lines={lines} />
 
           {shared && (
             <>
@@ -230,6 +251,7 @@ function Line({
 }
 
 const styles = StyleSheet.create({
+  change: { fontSize: 12, fontWeight: '700' },
   content: { padding: spacing.xl, gap: spacing.lg, paddingBottom: 60 },
   nav: { flexDirection: 'row', alignItems: 'center' },
   arrow: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },

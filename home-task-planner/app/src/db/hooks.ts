@@ -34,7 +34,9 @@ import {
   localSettings,
   members,
   profiles,
+  taskRequests,
   taskSteps,
+  tasks,
 } from './schema';
 import { subscribeTimer, timerVersion } from './timerStore';
 import {
@@ -285,4 +287,33 @@ export { MASCOT_KEY };
 /** Si se muestra la mascota (por defecto, sí). */
 export function useMascotOn() {
   return useLocalSetting(MASCOT_KEY) !== 'off';
+}
+
+/**
+ * «Organiza» (0.68): tareas creadas (desde 0.68 se guarda quién) y peticiones enviadas, con su
+ * fecha, para el reparto de Estadísticas.
+ */
+export function useOrganizeEvents() {
+  const { data: created } = useLiveQuery(
+    live(db.select({ memberId: tasks.createdBy, at: tasks.createdAt }).from(tasks)),
+  );
+  const { data: asked } = useLiveQuery(
+    live(
+      db
+        .select({ memberId: taskRequests.fromMemberId, at: taskRequests.createdAt })
+        .from(taskRequests)
+        .where(isNull(taskRequests.deletedAt)),
+    ),
+  );
+  return useMemo(
+    () =>
+      [
+        ...((created ?? []) as { memberId: string | null; at: string }[]),
+        ...((asked ?? []) as { memberId: string | null; at: string }[]),
+      ].map((e) => ({
+        memberId: e.memberId,
+        on: e.at.slice(0, 10),
+      })),
+    [created, asked],
+  );
 }

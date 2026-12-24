@@ -83,6 +83,7 @@ export default function RootLayout() {
         <Stack.Screen name="habitacion/urgente" options={{ title: 'Lo urgente' }} />
         <Stack.Screen name="planificar" options={{ title: 'Planificar', presentation: 'modal' }} />
         <Stack.Screen name="estadisticas" options={{ title: 'Estadísticas' }} />
+        <Stack.Screen name="tu-ano" options={{ headerShown: false, title: 'Tu año en casa' }} />
         <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
         <Stack.Screen name="ayuda" options={{ title: 'Pregúntale a Hogarín' }} />
         <Stack.Screen name="duplicados" options={{ title: 'Tareas repetidas' }} />

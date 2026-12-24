@@ -78,6 +78,7 @@ export const historyQuery = (db: Db, from: ISODate, to: ISODate) =>
       taskId: completions.taskId,
       title: tasks.title,
       roomName: rooms.name,
+      intensity: tasks.intensity,
       doneOn: completions.doneOn,
       completedAt: completions.completedAt,
       minutes: completions.minutes,

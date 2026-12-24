@@ -262,6 +262,8 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 **Modo oscuro y accesibilidad (0.67.0, aprobado en el lienzo).** Paleta oscura con tres niveles (`background`, `surface`, `raised`) y tarjeta del día con colores `hero*`; tema «Negro puro» (`ThemePreference` `black`, `resolveLook`). Widgets con `widget/theme.ts` según el tema. Letra grande: `heading()` limita los títulos a 1,5× y `fitLines()` deja bajar de línea lo que se cortaba; cambiar el tamaño recarga la app. Forma además de color: «!» en las vencidas (fila y widget) y «✓» en las hechas del widget. Botón desactivado con `disabledBg`/`disabledText`. `ui/motion.ts` respeta «Quitar animaciones». `Snackbar` se anuncia en TalkBack. Test de objetivos táctiles de 48 dp.
 
+> **0.68 · Estadísticas y resumen.** Estadísticas en una pantalla con periodo Semana (últimos 7 días), Mes (del 1 a hoy) o Año (del 1 de enero a hoy), cada cifra comparada con el mismo tramo del periodo anterior; frases de Hogarín (día más fuerte, habitación que más tiempo lleva, cambio o tarea estrella); calendario de calor; reparto por minutos, esfuerzo (minutos × intensidad) u organización (tareas creadas, con su autor desde la 0.68, y peticiones enviadas); el resto, plegado. «Tu año en casa»: tarjetas del año (tiempo, tarea estrella, mejor racha, reparto, habitación, logros) que se comparten como imagen; aviso en Hoy del 20/12 al 6/1. Columna `tasks.created_by` (local y servidor).
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

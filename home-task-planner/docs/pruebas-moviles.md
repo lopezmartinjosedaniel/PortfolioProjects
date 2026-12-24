@@ -272,6 +272,17 @@ Cómo usarla:
 5. Accesibilidad › Quitar animaciones: marcar una tarea, abrir una hoja y conseguir un trofeo no se mueven.
 6. Con TalkBack: al marcar una tarea se lee «… hecha. Deshacer disponible»; en una fila, el menú de acciones tiene Marcar, Aplazar y Cronometrar.
 
+### 5.84 · Estadísticas y «Tu año en casa» (0.68)
+
+1. Hogar › Estadísticas: cambia entre Semana, Mes y Año. Las cifras muestran ▲ o ▼ frente al periodo anterior, salen hasta tres frases de Hogarín y el calendario de calor tiene un cuadro por día.
+2. Con dos personas, cambia el reparto entre Minutos, Esfuerzo y Organiza: los porcentajes cambian y el texto de ayuda explica cada medida.
+3. Crea una tarea nueva: en Organiza suma una a quien la creó.
+4. Abre y cierra «Por habitación», «Evolución · 8 semanas» y el resto: con TalkBack se anuncia si están abiertas.
+5. En Hoy (del 20/12 al 6/1) sale «Tu 2026 en casa está listo». «Ahora no» la quita; «Verlo» abre las tarjetas.
+6. Pasa las tarjetas tocando la mitad derecha o «Siguiente», vuelve con la izquierda o «‹». En la última, «Compartir la imagen» abre el menú de compartir con una imagen de la tarjeta.
+7. Resumen semanal y mensual: bajo los minutos sale el cambio en % y debajo las frases de Hogarín.
+8. Con nombre y letra grandes, el saludo de Hoy cabe en una línea (la letra se reduce un poco).
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».
