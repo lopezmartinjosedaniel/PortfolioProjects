@@ -25,10 +25,13 @@ import { onVacation } from '@/domain/absences';
 import { startOfWeek } from '@/domain/calendar';
 import { addDays, toISODate, type ISODate } from '@/domain/dates';
 import { forecastTasks } from '@/domain/forecast';
-import { planReminders, type PlannedReminder } from '@/domain/reminders';
+import { parseReminderMode, planReminders, type PlannedReminder } from '@/domain/reminders';
 import { isShoppingTask } from '@/domain/shopping';
+import { pendingToday, tileText } from '@/domain/tile';
+import { setTileText } from '@/lib/androidExtras';
 import { weeklyNoticeAt, weeklyNoticeText, weeklySummary } from '@/domain/weekly';
 import { useToday } from '@/lib/useToday';
+import { DIGEST_TIME_KEY, parseDigestMinutes, REMINDER_MODE_KEY } from '@/lib/reminderMode';
 import { WEEKLY_NOTICE_KEY } from '@/lib/weeklyNotice';
 import { toForecastTask } from '@/ui/calendar/model';
 
@@ -55,6 +58,8 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
   const profile = useProfileRow(me?.id ?? null);
   const lastSignature = useRef<string | null>(null);
   const weeklyOff = useLocalSetting(WEEKLY_NOTICE_KEY) === 'off';
+  const mode = parseReminderMode(useLocalSetting(REMINDER_MODE_KEY));
+  const digestMinutes = parseDigestMinutes(useLocalSetting(DIGEST_TIME_KEY));
   // El resumen del domingo se escribe con lo apuntado hasta que la app lo programa
   // (al abrirla o al cambiar algo); lo hecho después en otro móvil se ve al tocarlo.
   // Se recalcula al cambiar de día; si ya pasó el domingo a las 19:00, al programar se descarta.
@@ -89,6 +94,8 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
       memberId: me.id,
       absences,
       routine: profile && !profile.deletedAt ? profile : null,
+      mode,
+      digestMinutes,
       // En un hogar compartido solo avisan las mías, las conjuntas y las aún sin nadie.
       // Las encadenadas que esperan a otra no avisan hasta que esa se hace.
       tasks: splitByAssignee(
@@ -100,6 +107,7 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
         roomName: v.roomName,
         due: v.due,
         timeMinutes: own.get(v.id) ?? null,
+        minutes: v.estMinutes,
         pinnedMinutes: v.pinnedDate === v.due ? v.pinnedMinutes : null,
       })),
       routines: routines
@@ -114,7 +122,19 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
         })),
     });
     return weekly ? [...planned, weekly] : planned;
-  }, [me, reminders, routines, views, today, shared, absences, profile, weekly]);
+  }, [
+    me,
+    reminders,
+    routines,
+    views,
+    today,
+    shared,
+    absences,
+    profile,
+    weekly,
+    mode,
+    digestMinutes,
+  ]);
 
   useEffect(() => {
     if (!plan) return;
@@ -126,6 +146,20 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
     }, 800);
     return () => clearTimeout(handle);
   }, [plan]);
+}
+
+/** Texto de la ficha de Ajustes rápidos (0.73): cuántas me quedan hoy. */
+function useTileText(today: ISODate, views: TaskView[]) {
+  const me = useMe();
+  const people = useMembers();
+  const text = useMemo(() => {
+    if (!me) return null;
+    const mine = splitByAssignee(views, people.length > 1 ? me.id : null).mine;
+    return tileText(pendingToday(mine, today).length);
+  }, [me, people.length, views, today]);
+  useEffect(() => {
+    if (text) setTileText(text);
+  }, [text]);
 }
 
 /** Muestra, actualiza u oculta la notificación fija del temporizador. */
@@ -159,6 +193,10 @@ function handleResponse(response: Notifications.NotificationResponse) {
   if (!data) return;
   if (data.kind === 'weekly') {
     router.navigate({ pathname: '/resumen', params: { week: data.week } });
+    return;
+  }
+  if (data.kind === 'today') {
+    router.navigate('/');
     return;
   }
   if (data.kind === 'requests') {
@@ -224,6 +262,7 @@ export function NotificationBridge() {
   const today = useToday();
   const { views } = useTaskViews(today);
   useReminderSync(today, views);
+  useTileText(today, views);
   useTimerNotification();
   useNotificationResponses();
   return null;

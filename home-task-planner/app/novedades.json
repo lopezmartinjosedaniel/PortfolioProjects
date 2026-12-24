@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.73.0",
+    "cambios": [
+      "Cómo te aviso (Ajustes › Avisos): un resumen por la mañana con lo de hoy, cada tarea a su hora o las dos cosas. Si varias tareas avisan a la vez, llegan en un solo aviso.",
+      "Colores del móvil (Ajustes › Aspecto, Android 12 o posterior): la app toma los colores de tu fondo de pantalla.",
+      "Ficha «Hogarín» en los Ajustes rápidos de Android: dice cuántas te quedan hoy y deja apuntar algo hecho o añadir una tarea sin abrir la app."
+    ]
+  },
+  {
     "version": "0.72.0",
     "cambios": [
       "El código de recuperación no sale en capturas ni en la vista de apps recientes, y se vuelve a tapar al minuto o al salir de la app.",

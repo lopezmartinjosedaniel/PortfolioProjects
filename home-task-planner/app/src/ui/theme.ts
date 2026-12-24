@@ -1,5 +1,9 @@
 import { Appearance, PixelRatio } from 'react-native';
 
+import { systemColors } from '@/lib/androidExtras';
+
+import { dynamicPalette, readColorSource } from './dynamicColor';
+
 /**
  * Paletas de Hogarín (claro y oscuro). La app elige una al arrancar: la del ajuste de Hogar
  * (Automático, Claro u Oscuro) y, en Automático, la del sistema. Los estilos se calculan una
@@ -181,7 +185,11 @@ export const scheme = resolveScheme(readThemePreference(), Appearance.getColorSc
 export const look = resolveLook(readThemePreference(), Appearance.getColorScheme());
 export const isDark = scheme === 'dark';
 
-export const colors: Palette = look === 'black' ? black : isDark ? dark : light;
+const basePalette: Palette = look === 'black' ? black : isDark ? dark : light;
+/** «Verde de Hogarín» o «Colores del móvil» (0.73): se elige al arrancar, como el tema. */
+export const colorSource = readColorSource();
+export const colors: Palette =
+  colorSource === 'movil' ? dynamicPalette(basePalette, systemColors(), look) : basePalette;
 export const palettes = { light, dark, black };
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;

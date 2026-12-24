@@ -55,6 +55,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="bienvenida" options={{ headerShown: false }} />
         <Stack.Screen name="widget" options={{ headerShown: false, animation: 'none' }} />
+        <Stack.Screen name="ficha" options={{ title: 'Hogarín', presentation: 'modal' }} />
         <Stack.Screen
           name="tarea/nueva"
           options={{ title: 'Nueva tarea', presentation: 'modal' }}

@@ -321,6 +321,21 @@ export default function HoyScreen() {
     announce(completionId, [by]);
   };
 
+  // «Ya lo hice» desde la ficha de Ajustes rápidos (0.73) llega como ?hecha=<id>: se marca
+  // igual que al tocar el círculo. Solo tareas que existen y aún no están hechas hoy.
+  const { hecha: doneParam } = useLocalSearchParams<{ hecha?: string }>();
+  const handledDone = useRef<string | null>(null);
+  useEffect(() => {
+    if (!doneParam || handledDone.current === doneParam || !me) return;
+    const task = views.find((v) => v.id === doneParam);
+    if (!task) return;
+    handledDone.current = doneParam;
+    router.setParams({ hecha: undefined });
+    if (!task.doneTodayId) toggle(task);
+    // toggle cambia en cada pintado; basta con reaccionar al parámetro y a la lista.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doneParam, views, me]);
+
   const postpone = (until: ISODate) => {
     if (!postponing) return;
     const task = postponing;

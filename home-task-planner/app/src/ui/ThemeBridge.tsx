@@ -2,7 +2,9 @@ import * as Updates from 'expo-updates';
 import { useEffect } from 'react';
 import { Appearance, AppState, Dimensions } from 'react-native';
 
+import { COLOR_KEY, type ColorSource } from './dynamicColor';
 import {
+  colorSource,
   fontScale,
   look,
   readThemePreference,
@@ -32,6 +34,13 @@ export function setThemePreference(preference: ThemePreference) {
   globalThis.localStorage?.setItem(THEME_KEY, preference);
   applyNative(preference);
   if (resolveLook(preference, Appearance.getColorScheme()) !== look) void reload();
+}
+
+/** Verde de Hogarín o colores del móvil (0.73); recarga para pintarlo. */
+export function setColorSource(source: ColorSource) {
+  if (source === 'movil') globalThis.localStorage?.setItem(COLOR_KEY, 'movil');
+  else globalThis.localStorage?.removeItem(COLOR_KEY);
+  if (source !== colorSource) void reload();
 }
 
 /** Sigue al sistema en «Automático»: si cambia a claro u oscuro, recarga la app. */

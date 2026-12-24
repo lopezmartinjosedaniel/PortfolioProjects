@@ -36,7 +36,9 @@ export type NotificationData =
   | { kind: 'routine'; routineId: string }
   | { kind: 'timer'; stamp?: string }
   | { kind: 'requests' }
-  | { kind: 'weekly'; week: string };
+  | { kind: 'weekly'; week: string }
+  /** Varias tareas a la vez o el resumen del día (0.73): abre Hoy. */
+  | { kind: 'today'; day: string };
 
 let ready: Promise<void> | null = null;
 

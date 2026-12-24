@@ -37,7 +37,9 @@ export async function replaceScheduledReminders(plan: PlannedReminder[]): Promis
         ? { kind: 'task', taskId: r.targetId }
         : r.kind === 'weekly'
           ? { kind: 'weekly', week: r.targetId }
-          : { kind: 'routine', routineId: r.targetId };
+          : r.kind === 'group' || r.kind === 'digest'
+            ? { kind: 'today', day: r.targetId }
+            : { kind: 'routine', routineId: r.targetId };
     await Notifications.scheduleNotificationAsync({
       identifier: r.id,
       content: {

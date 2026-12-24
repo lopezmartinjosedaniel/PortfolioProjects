@@ -13,6 +13,7 @@ home-task-planner/
 ├── app/                        # App Android (Expo)
 │   ├── index.ts                # arranque: registro, tareas en segundo plano, widget
 │   ├── app.json · app.config.js · plugins/   # configuración nativa (backup, accesos directos…)
+│   ├── modules/hogarin-android/              # módulo nativo propio: colores del móvil y ficha de Ajustes rápidos
 │   ├── novedades.json · privacidad.json      # textos compartidos con la página de descarga
 │   └── src/
 │       ├── app/                # 48 pantallas (Expo Router); (tabs)/ = Hoy, Calendario, Rutinas, Casa, Hogar

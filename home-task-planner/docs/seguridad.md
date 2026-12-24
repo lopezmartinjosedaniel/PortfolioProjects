@@ -182,6 +182,14 @@ validado y pasado por variable), los textos de error que van al análisis (pasan
 `cleanError`), `restore_household` (no se puede restaurar sobre un hogar que existe sin ser de
 él) y la auditoría de dependencias (las mismas dos altas aceptadas, ninguna crítica).
 
+### Revisado en la 0.73
+
+La ficha de Ajustes rápidos (`HogarinTileService`) se exporta, como exige Android, pero solo la
+puede enlazar el sistema (`BIND_QUICK_SETTINGS_TILE`) y solo abre `hogarin://ficha`, que enseña
+una hoja sin hacer nada. «Ya lo hice» pasa a Hoy como `?hecha=<id>`: igual que los enlaces del
+widget, cualquier app puede abrirlo, pero solo actúa sobre tareas que existen y sus ids son UUID
+aleatorios. Los colores del móvil se leen del sistema y no salen del móvil.
+
 ## Riesgos aceptados
 
 - **Usuarios anónimos**: cualquiera puede crear una sesión. Sin un hogar no ve ni cambia nada;

@@ -322,6 +322,24 @@ Cómo usarla:
 2. Con el código a la vista, abre «Recientes»: la miniatura de Hogarín sale en negro. Al volver, el código está tapado.
 3. Toca «Mostrar» y espera un minuto: se tapa solo.
 
+### 5.90 · Cómo te aviso (0.73)
+
+1. Ajustes › Avisos › «Resumen por la mañana» y elige una hora dentro de dos minutos: llega un solo aviso con lo de hoy y, al tocarlo, se abre Hoy.
+2. Vuelve a «Una a una» con dos tareas sin hora propia: a la hora por defecto llega un solo aviso «2 tareas para las…».
+
+### 5.91 · Colores del móvil (0.73, Android 12+)
+
+1. Ajustes › Aspecto › Color › «Colores del móvil»: la app se recarga con los colores del fondo de pantalla.
+2. Cambia el fondo del móvil y vuelve a abrir Hogarín: los colores cambian; los de las personas, no.
+
+### 5.92 · Ficha de Ajustes rápidos (0.73)
+
+1. Ajustes › Aspecto › «Añadir la ficha» (Android 13+) o desde el lápiz del panel: aparece «Hogarín · Quedan N hoy».
+2. Tócala › «Ya lo hice» › una tarea: se abre Hoy con la tarea hecha y «Deshacer».
+3. Tócala › «Añadir tarea» › escribe «Limpiar el horno el sábado»: se añade.
+
+## 6. Corregir días pasados
+
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».
   - **Debe pasar:** queda registrado en ese día, y en el otro móvil también.
 - [ ] **6.2** Toca ese registro y cambia quién lo hizo.

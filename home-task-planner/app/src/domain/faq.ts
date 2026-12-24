@@ -232,9 +232,23 @@ export const FAQ: Faq[] = [
     action: { label: 'Abrir Ajustes', route: '/ajustes' },
   },
   {
+    id: 'ficha',
+    q: '¿Puedo apuntar algo sin abrir la app?',
+    a: 'Sí, con la ficha «Hogarín» de los Ajustes rápidos (desliza dos veces desde arriba). Dice cuántas te quedan hoy y, al tocarla, eliges «Ya lo hice» o «Añadir tarea». Se pone desde Ajustes › Aspecto › «Añadir la ficha» o tocando el lápiz del panel.',
+    keys: ['ficha', 'ajustes rapidos', 'panel', 'sin abrir', 'apuntar', 'tile', 'deslizar'],
+    action: { label: 'Abrir Ajustes', route: '/ajustes' },
+  },
+  {
+    id: 'aviso-dia',
+    q: '¿Puede avisarme una sola vez al día?',
+    a: 'Sí: Ajustes › Avisos › «Cómo te aviso». «Resumen por la mañana» manda un solo aviso con lo de hoy; «Una a una» avisa de cada tarea a su hora y junta las que coinciden. Las tareas con hora propia y las rutinas avisan siempre a su hora.',
+    keys: ['un aviso', 'resumen', 'muchos avisos', 'demasiados', 'agrupar', 'mañana', 'una vez'],
+    action: { label: 'Abrir Ajustes', route: '/ajustes' },
+  },
+  {
     id: 'oscuro',
     q: '¿Hay tema oscuro?',
-    a: 'Sí: Ajustes › Aspecto › Automático, Claro, Oscuro o Negro puro (fondo negro, para pantallas OLED). Los widgets siguen el mismo tema. Ahí también puedes ocultarme si prefieres no verme. Con la letra grande del móvil, los textos crecen y bajan de línea; los títulos, hasta 1,5 veces.',
+    a: 'Sí: Ajustes › Aspecto › Automático, Claro, Oscuro o Negro puro (fondo negro, para pantallas OLED). Los widgets siguen el mismo tema. En Android 12 o posterior, «Colores del móvil» toma los colores de tu fondo de pantalla. Ahí también puedes ocultarme si prefieres no verme. Con la letra grande del móvil, los textos crecen y bajan de línea; los títulos, hasta 1,5 veces.',
     keys: [
       'oscuro',
       'tema',

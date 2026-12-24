@@ -1,6 +1,7 @@
 import { YEAR_CARD_COLORS } from '@/domain/yearReview';
 import { MEMBER_COLORS, memberColor } from '@/domain/memberColors';
 
+import { dynamicPalette, validTones, type Tones } from '../dynamicColor';
 import { palettes } from '../theme';
 
 /** Contraste WCAG 2.1 entre dos colores «#RRGGBB». */
@@ -67,8 +68,75 @@ const UI: Key[] = [
   'vacation',
 ];
 
-describe.each(['light', 'dark', 'black'] as const)('contraste del tema %s', (name) => {
-  const p = palettes[name] as unknown as Record<Key, string> & { badges: string[] };
+/** Tonos de Material You de ejemplo (como los da Android): matiz fijo y luminosidad por tono. */
+function tones(hue: number, sat: number): Tones {
+  const L: Record<number, number> = {
+    50: 95,
+    100: 90,
+    200: 80,
+    300: 70,
+    400: 60,
+    500: 50,
+    600: 40,
+    700: 30,
+    800: 20,
+    900: 10,
+  };
+  const out: Tones = {};
+  for (const [n, l] of Object.entries(L)) {
+    const a = (sat / 100) * Math.min(l / 100, 1 - l / 100);
+    const f = (k: number) => {
+      const kk = (k + hue / 30) % 12;
+      const v = l / 100 - a * Math.max(-1, Math.min(kk - 3, 9 - kk, 1));
+      return Math.round(v * 255)
+        .toString(16)
+        .padStart(2, '0');
+    };
+    out[`a1_${n}`] = `#${f(0)}${f(8)}${f(4)}`.toUpperCase();
+  }
+  return out;
+}
+const WALLPAPERS: [string, Tones][] = [
+  ['azul', tones(220, 45)],
+  ['atardecer', tones(18, 70)],
+  ['lavanda', tones(265, 40)],
+  ['amarillo', tones(55, 95)],
+  ['gris', tones(0, 0)],
+];
+
+const LOOKS = (['light', 'dark', 'black'] as const).flatMap((name) => [
+  [name, palettes[name] as unknown as Record<Key, string> & { badges: string[] }] as const,
+  ...WALLPAPERS.map(
+    ([w, t]) =>
+      [
+        `${name} con fondo ${w}`,
+        dynamicPalette(palettes[name], t, name) as unknown as Record<Key, string> & {
+          badges: string[];
+        },
+      ] as const,
+  ),
+]);
+
+describe('colores del móvil (0.73)', () => {
+  it('los tonos de ejemplo son válidos y cambian el principal', () => {
+    for (const [, t] of WALLPAPERS) expect(validTones(t)).toBe(true);
+    expect(dynamicPalette(palettes.light, WALLPAPERS[0][1], 'light').primary).not.toBe(
+      palettes.light.primary,
+    );
+  });
+  it('sin tonos (Android 11 o anterior) la paleta es la de siempre', () => {
+    expect(dynamicPalette(palettes.light, null, 'light')).toBe(palettes.light);
+    expect(dynamicPalette(palettes.dark, { a1_50: 'rojo' }, 'dark')).toBe(palettes.dark);
+  });
+  it('no cambian las personas, las urgencias ni los neutros', () => {
+    const d = dynamicPalette(palettes.light, WALLPAPERS[1][1], 'light');
+    for (const k of ['ana', 'luis', 'both', 'urgencyOverdue', 'background', 'ink'] as const)
+      expect(d[k]).toBe(palettes.light[k]);
+  });
+});
+
+describe.each(LOOKS)('contraste del tema %s', (label, p) => {
+  const name = label.split(' ')[0] as 'light' | 'dark' | 'black';
 
   it.each(TEXT)('texto %s sobre %s ≥ 4,5', (fg, bg) => {
     expect(contrast(p[fg], p[bg])).toBeGreaterThanOrEqual(4.5);

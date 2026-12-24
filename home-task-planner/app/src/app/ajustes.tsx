@@ -8,6 +8,14 @@ import { setDefaultReminder } from '@/db/habitsRepo';
 import { useHousehold, useLocalSetting, useMe, MASCOT_KEY, useMascotOn } from '@/db/hooks';
 import { formatTime } from '@/domain/time';
 import { setWeeklyNotice, WEEKLY_NOTICE_KEY } from '@/lib/weeklyNotice';
+import {
+  DIGEST_TIME_KEY,
+  parseDigestMinutes,
+  REMINDER_MODE_KEY,
+  setDigestMinutes,
+  setReminderMode,
+} from '@/lib/reminderMode';
+import { parseReminderMode, type ReminderMode } from '@/domain/reminders';
 import { BRING_SHORTCUT_KEY } from '@/lib/bring';
 import { setLocal } from '@/db/personalRepo';
 import { CONFETTI_KEY } from '@/ui/celebrations';
@@ -29,8 +37,10 @@ import {
 import { syncNow, useSyncStatus, type SyncStatus } from '@/sync/manager';
 import { Button, Card, Chip, FieldLabel, SectionTitle } from '@/ui/components';
 import { VersionCard } from '@/ui/VersionCard';
-import { setThemePreference } from '@/ui/ThemeBridge';
-import { fonts, readThemePreference, type ThemePreference, heading } from '@/ui/theme';
+import { setColorSource, setThemePreference } from '@/ui/ThemeBridge';
+import { validTones } from '@/ui/dynamicColor';
+import { requestAddTile, systemColors, type TileRequest } from '@/lib/androidExtras';
+import { colorSource, fonts, readThemePreference, type ThemePreference, heading } from '@/ui/theme';
 import { pickTime } from '@/ui/pickTime';
 import { ErrorCard } from '@/ui/ErrorCard';
 import { RecoveryCard } from '@/ui/RecoveryCard';
@@ -77,6 +87,22 @@ function syncText(s: SyncStatus): string {
   return `${last}${pending}`;
 }
 
+// Colores de Material You: solo en Android 12 o posterior.
+const dynamicAvailable = validTones(systemColors());
+
+const MODES: { value: ReminderMode; label: string }[] = [
+  { value: 'each', label: 'Una a una' },
+  { value: 'digest', label: 'Resumen por la mañana' },
+  { value: 'both', label: 'Las dos cosas' },
+];
+
+const MODE_HELP: Record<ReminderMode, string> = {
+  each: 'Cada tarea a su hora. Si varias coinciden, llegan en un solo aviso.',
+  digest:
+    'Un aviso al día con lo de hoy: cuántas, cuánto tiempo y por cuál empezar. Las tareas con hora propia y las rutinas siguen avisando a su hora.',
+  both: 'El resumen por la mañana y, además, cada tarea a su hora.',
+};
+
 const THEMES: { value: ThemePreference; label: string }[] = [
   { value: 'auto', label: 'Automático' },
   { value: 'light', label: 'Claro' },
@@ -93,6 +119,8 @@ export default function AjustesScreen() {
   // Id de la cuenta anónima de este móvil: para darse de alta como operador.
   const [account, setAccount] = useState<string | null>(null);
   const weeklyOn = useLocalSetting(WEEKLY_NOTICE_KEY) !== 'off';
+  const mode = parseReminderMode(useLocalSetting(REMINDER_MODE_KEY));
+  const digestSaved = parseDigestMinutes(useLocalSetting(DIGEST_TIME_KEY));
   const bringOn = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
   const mascotOn = useMascotOn();
   const festiveOn = useLocalSetting(FESTIVE_KEY) !== 'off';
@@ -113,9 +141,11 @@ export default function AjustesScreen() {
   const { status, refresh } = useNotificationStatus();
   const [testSent, setTestSent] = useState(false);
   const [tipsReset, setTipsReset] = useState(false);
+  const [tile, setTile] = useState<TileRequest | null>(null);
   if (!household || !me) return null;
 
   const defaultTime = me.defaultReminderMinutes;
+  const digestTime = digestSaved ?? defaultTime ?? 9 * 60;
   const setDefault = (minutes: number | null) => {
     setDefaultReminder(db, me.id, minutes, new Date());
     if (minutes !== null)
@@ -164,6 +194,35 @@ export default function AjustesScreen() {
             Una tarea vencida vuelve a avisar cada día (una vez). Puedes fijar otra hora en cada
             tarea, y las tareas de una rutina usan el aviso de la rutina.
           </Text>
+          <View style={{ gap: spacing.sm }}>
+            <FieldLabel>Cómo te aviso</FieldLabel>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+              {MODES.map((m) => (
+                <Chip
+                  key={m.value}
+                  label={m.label}
+                  selected={mode === m.value}
+                  onPress={() => setReminderMode(m.value)}
+                />
+              ))}
+            </View>
+            <Text style={styles.help}>{MODE_HELP[mode]}</Text>
+          </View>
+          {mode !== 'each' && (
+            <View style={styles.row}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <FieldLabel>Hora del resumen</FieldLabel>
+                <Text style={styles.help}>
+                  Si no hay nada para hoy, no avisa. Se aparta de tus horas de dormir.
+                </Text>
+              </View>
+              <Button
+                label={formatTime(digestTime)}
+                variant="secondary"
+                onPress={() => pickTime(digestTime, setDigestMinutes)}
+              />
+            </View>
+          )}
           <View style={styles.row}>
             <View style={{ flex: 1, gap: 2 }}>
               <FieldLabel>Resumen semanal</FieldLabel>
@@ -252,6 +311,28 @@ export default function AjustesScreen() {
             «Automático» sigue al móvil (también si cambia solo por la noche). «Negro puro» es el
             oscuro con fondo negro, para pantallas OLED. Al cambiar, la app se recarga un momento.
           </Text>
+          {dynamicAvailable && (
+            <View style={{ gap: spacing.sm }}>
+              <FieldLabel>Color</FieldLabel>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+                <Chip
+                  label="Verde de Hogarín"
+                  selected={colorSource === 'hogarin'}
+                  onPress={() => setColorSource('hogarin')}
+                />
+                <Chip
+                  label="Colores del móvil"
+                  selected={colorSource === 'movil'}
+                  onPress={() => setColorSource('movil')}
+                />
+              </View>
+              <Text style={styles.help}>
+                Con «Colores del móvil», los botones, el anillo y las pestañas toman los colores de
+                tu fondo de pantalla. Hogarín, los colores de cada persona y los de las vencidas no
+                cambian.
+              </Text>
+            </View>
+          )}
           <View style={styles.row}>
             {mascotOn && <Mascot expression="wink" size={44} />}
             <View style={{ flex: 1, gap: 2 }}>
@@ -301,6 +382,23 @@ export default function AjustesScreen() {
                 />
               ))}
             </View>
+          </View>
+          <View style={{ gap: spacing.sm }}>
+            <FieldLabel>Ficha de Ajustes rápidos</FieldLabel>
+            <Text style={styles.help}>
+              {tile === 'unsupported'
+                ? 'Desliza dos veces desde arriba, toca el lápiz y arrastra «Hogarín» a tus fichas.'
+                : tile === 'added' || tile === 'already'
+                  ? 'Ya la tienes: desliza dos veces desde arriba y toca «Hogarín».'
+                  : 'En el panel de Android, «Hogarín» dice cuántas te quedan hoy y te deja apuntar algo hecho o añadir una tarea sin abrir la app.'}
+            </Text>
+            {tile !== 'unsupported' && tile !== 'added' && tile !== 'already' && (
+              <Button
+                label="Añadir la ficha"
+                variant="secondary"
+                onPress={() => void requestAddTile().then(setTile)}
+              />
+            )}
           </View>
           <View style={styles.row}>
             <View style={{ flex: 1, gap: 2 }}>

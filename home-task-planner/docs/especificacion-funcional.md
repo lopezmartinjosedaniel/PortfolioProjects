@@ -299,6 +299,26 @@ capturas ni sale en «Recientes». El código se vuelve a tapar al minuto o al s
 cuenta crea como mucho 5 hogares al día (también al restaurar una copia); el sexto da «Hoy ya se
 han creado muchos hogares desde este móvil».
 
+**Cómo te aviso (0.73, lienzo 11.2).** Ajuste de este móvil en Ajustes › Avisos: «Una a una»
+(cada tarea a su hora; las que avisan a la misma hora van en un solo aviso, «3 tareas para las
+9:00», que abre Hoy), «Resumen por la mañana» (un aviso al día, a la hora elegida o la de por
+defecto, apartada de las horas de dormir: «Hoy tienes 4 tareas · unos 45 min. Empieza por…»;
+sin tareas no avisa) o «Las dos cosas». Las tareas con hora propia o fijada y las rutinas avisan
+siempre a su hora. Android no deja poner «Hecha» por tarea dentro de un aviso agrupado: se marca
+en Hoy.
+
+**Colores del móvil (0.73, lienzo 11.4).** Ajustes › Aspecto › Color, solo en Android 12 o
+posterior: «Verde de Hogarín» (por defecto) o «Colores del móvil» (Material You). Cambia la
+familia del verde (botones, anillo, pestañas, tonos del calendario); no cambian la mascota, los
+colores de cada persona, los de urgencia ni los neutros. Cada color se ajusta hasta el contraste
+WCAG AA. Al cambiar, la app se recarga.
+
+**Ficha de Ajustes rápidos (0.73, lienzo 11.3).** La ficha «Hogarín» del panel de Android dice
+cuántas me quedan hoy y abre la hoja `hogarin://ficha` con «Ya lo hice» (lo de hoy primero y un
+buscador; se marca en Hoy como al tocar el círculo) y «Añadir tarea» (el «Añadir tarea…» de Hoy).
+Se añade desde Ajustes › Aspecto (Android 13+ lo ofrece con un aviso del sistema; antes, desde
+el lápiz del panel). Con el móvil bloqueado, Android pide desbloquear.
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.
