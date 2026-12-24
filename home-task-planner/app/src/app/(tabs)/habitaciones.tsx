@@ -18,7 +18,7 @@ import { rowBadge } from '@/ui/MemberBadge';
 import { ROOMS_VIEW_KEY, RoomTaskList } from '@/ui/RoomTaskList';
 import { Segmented } from '@/ui/Segmented';
 import { useTourAnchor } from '@/ui/tourTargets';
-import { colors, fonts, radius, spacing } from '@/ui/theme';
+import { colors, fonts, radius, spacing, heading, fitLines } from '@/ui/theme';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const tone = (v: number) =>
@@ -128,7 +128,7 @@ export default function HabitacionesScreen() {
           )}
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.summaryTitle}>Toda la casa · {pct(house)}</Text>
-            <Text style={styles.summaryText} numberOfLines={1}>
+            <Text style={styles.summaryText} numberOfLines={fitLines(1)}>
               {houseLine({ done: houseDone, due: houseDue, worst })}
             </Text>
           </View>
@@ -214,12 +214,12 @@ export default function HabitacionesScreen() {
                       />
                     )}
                     <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={styles.rowName} numberOfLines={1}>
+                      <Text style={styles.rowName} numberOfLines={fitLines(1)}>
                         {r.name}
                       </Text>
                       <Text
                         style={[styles.rowLine, { color: LINE_COLOR[line.tone] }]}
-                        numberOfLines={1}
+                        numberOfLines={fitLines(1)}
                       >
                         {line.text}
                       </Text>
@@ -286,7 +286,12 @@ const styles = StyleSheet.create({
   selectLabel: { fontSize: 15, fontWeight: '600', color: colors.primary },
   summaryHint: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   link: { color: colors.primary, fontWeight: '700' },
-  title: { fontSize: 26, lineHeight: 31, fontFamily: fonts.heading, color: colors.ink },
+  title: {
+    fontSize: heading(26),
+    lineHeight: heading(31),
+    fontFamily: fonts.heading,
+    color: colors.ink,
+  },
   summary: {
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
@@ -297,7 +302,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   summaryMascot: { width: 34, height: 34 },
-  summaryTitle: { fontSize: 15, fontFamily: fonts.heading, color: colors.ink },
+  summaryTitle: { fontSize: heading(15), fontFamily: fonts.heading, color: colors.ink },
   summaryText: { fontSize: 12, color: colors.textSecondary },
   summaryBtn: {
     backgroundColor: colors.primary,

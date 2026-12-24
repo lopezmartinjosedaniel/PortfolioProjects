@@ -10,7 +10,7 @@ import { useToday } from '@/lib/useToday';
 import { EmptyState } from '@/ui/components';
 import { routineRow } from '@/domain/routineRow';
 import { useTourAnchor } from '@/ui/tourTargets';
-import { colors, fonts, radius, spacing } from '@/ui/theme';
+import { colors, fonts, radius, spacing, heading, fitLines } from '@/ui/theme';
 
 function RoutineRow({ routine, first }: { routine: RoutineView; first: boolean }) {
   const row = routineRow({
@@ -33,11 +33,11 @@ function RoutineRow({ routine, first }: { routine: RoutineView; first: boolean }
       >
         <Text
           style={[styles.name, !routine.enabled && { color: colors.textSecondary }]}
-          numberOfLines={1}
+          numberOfLines={fitLines(1)}
         >
           {routine.name}
         </Text>
-        <Text style={styles.small} numberOfLines={1}>
+        <Text style={styles.small} numberOfLines={fitLines(1)}>
           {row.meta}
         </Text>
         {row.today && (
@@ -129,7 +129,12 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, paddingBottom: 60, gap: spacing.md },
   header: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
   subtitle: { fontSize: 12, color: colors.textSecondary },
-  title: { fontSize: 26, lineHeight: 31, fontFamily: fonts.heading, color: colors.ink },
+  title: {
+    fontSize: heading(26),
+    lineHeight: heading(31),
+    fontFamily: fonts.heading,
+    color: colors.ink,
+  },
   newBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.xs },
   newText: { fontSize: 15, fontWeight: '700', color: colors.primary },
   kicker: {

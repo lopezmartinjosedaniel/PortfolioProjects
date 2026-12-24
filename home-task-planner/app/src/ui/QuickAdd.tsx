@@ -65,9 +65,16 @@ export function QuickAdd({
           disabled={!ready}
           onPress={add}
           hitSlop={6}
-          style={[styles.add, !ready && { opacity: 0.4 }]}
+          style={[
+            styles.add,
+            !ready && {
+              backgroundColor: colors.disabledBg,
+              borderWidth: 1,
+              borderColor: colors.border,
+            },
+          ]}
         >
-          <Ionicons name="add" size={24} color={colors.surface} />
+          <Ionicons name="add" size={24} color={ready ? colors.surface : colors.disabledText} />
         </Pressable>
       </View>
       {text.trim().length > 0 && (

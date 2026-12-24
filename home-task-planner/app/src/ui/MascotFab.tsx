@@ -15,7 +15,7 @@ import type { FabAction, FabItem } from '@/domain/fabMenu';
 import type { Expression } from '@/domain/mascot';
 
 import { Mascot } from './Mascot';
-import { colors, fonts, radius, spacing } from './theme';
+import { colors, fonts, radius, spacing, heading } from './theme';
 
 const ICONS: Record<FabAction, keyof typeof Ionicons.glyphMap> = {
   new: 'add',
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  fabLabel: { fontFamily: fonts.heading, fontSize: 17, color: colors.surface },
+  fabLabel: { fontFamily: fonts.heading, fontSize: heading(17), color: colors.surface },
   fabMascot: {
     backgroundColor: colors.surface,
     borderWidth: 2,

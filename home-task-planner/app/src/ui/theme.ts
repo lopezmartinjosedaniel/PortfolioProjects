@@ -1,4 +1,4 @@
-import { Appearance } from 'react-native';
+import { Appearance, PixelRatio } from 'react-native';
 
 /**
  * Paletas de Hogarín (claro y oscuro). La app elige una al arrancar: la del ajuste de Hogar
@@ -59,6 +59,19 @@ const light = {
   /** Vacaciones y ausencias en el calendario: neutro, no se confunde con las personas. */
   vacation: '#7A8796',
   vacationSoft: '#E9EDF1',
+  /** Tercer nivel de superficie (0.67): hojas inferiores y controles sobre tarjetas. */
+  raised: '#FFFFFF',
+  /** Botón desactivado (0.67): fondo neutro y texto legible, en lugar de transparencia. */
+  disabledBg: '#ECE7DC',
+  disabledText: '#5B6661',
+  /** Tarjeta del día en Hoy: fondo, texto, texto suave, anillo y pista del anillo. */
+  heroBg: '#1F5A41',
+  heroText: '#FFFFFF',
+  heroSoft: '#D5ECE0',
+  heroRing: '#8FD8B4',
+  heroTrack: '#3FA37A59',
+  /** Marca de estado sobre su color (vencida «!», hecha «✓»). */
+  onStatus: '#FFFFFF',
 } as const;
 
 /** Misma forma que la paleta clara, con cualquier color «#…». */
@@ -66,17 +79,18 @@ export type Palette = {
   [K in keyof typeof light]: (typeof light)[K] extends readonly string[] ? readonly Hex[] : Hex;
 };
 
+// Oscuro (0.67, aprobado en el lienzo): tres niveles de superficie y la tarjeta del día suave.
 const dark: Palette = {
-  background: '#121614',
-  surface: '#1C2220',
+  background: '#101412',
+  surface: '#1A1F1D',
   ink: '#E8ECEA',
   inkMuted: '#C2CAC6',
-  textSecondary: '#A3ADA8',
+  textSecondary: '#AEB8B3',
   border: '#3A4440',
-  divider: '#2A322F',
-  track: '#2A322F',
-  control: '#6B7772',
-  primary: '#5BBE8F',
+  divider: '#29302D',
+  track: '#29302D',
+  control: '#7E8A85',
+  primary: '#6FCB9F',
   primaryDark: '#8FD8B4',
   primarySoft: '#1E3A2E',
   leaf: '#4FB386',
@@ -101,15 +115,41 @@ const dark: Palette = {
   urgencyLow: '#4FB386',
   urgencyMid: '#E3A33B',
   urgencyHigh: '#F28C38',
-  urgencyOverdue: '#FF5A4E',
+  urgencyOverdue: '#FF6B5E',
   statusOverdue: '#FF6B5E',
   statusPending: '#F3C66B',
   statusDone: '#5BBE8F',
   vacation: '#8E9BAA',
   vacationSoft: '#2A3038',
+  raised: '#232A27',
+  disabledBg: '#29302D',
+  disabledText: '#AEB8B3',
+  heroBg: '#1E3A2E',
+  heroText: '#E8ECEA',
+  heroSoft: '#B9CFC4',
+  heroRing: '#8FD8B4',
+  heroTrack: '#2C4D3E',
+  onStatus: '#101412',
 };
 
-export type ThemePreference = 'auto' | 'light' | 'dark';
+/** Negro puro (0.67): el oscuro con fondo negro, para pantallas OLED. */
+const black: Palette = {
+  ...dark,
+  background: '#000000',
+  surface: '#121614',
+  raised: '#1A1F1D',
+  border: '#33403B',
+  divider: '#202724',
+  track: '#202724',
+  primarySoft: '#14281F',
+  heroBg: '#10251C',
+  heroTrack: '#24463A',
+  vacationSoft: '#1E242B',
+};
+
+export type ThemePreference = 'auto' | 'light' | 'dark' | 'black';
+/** Lo que se pinta: claro, oscuro o negro puro. */
+export type Look = 'light' | 'dark' | 'black';
 
 /** Clave en localStorage (síncrono: se lee antes de pintar nada; lo instala index.ts). */
 export const THEME_KEY = 'hogarin.theme';
@@ -117,7 +157,7 @@ export const THEME_KEY = 'hogarin.theme';
 export function readThemePreference(): ThemePreference {
   try {
     const v = globalThis.localStorage?.getItem(THEME_KEY);
-    return v === 'light' || v === 'dark' ? v : 'auto';
+    return v === 'light' || v === 'dark' || v === 'black' ? v : 'auto';
   } catch {
     return 'auto';
   }
@@ -127,16 +167,22 @@ export function resolveScheme(
   preference: ThemePreference,
   system: string | null | undefined,
 ): 'light' | 'dark' {
+  if (preference === 'black') return 'dark';
   if (preference !== 'auto') return preference;
   return system === 'dark' ? 'dark' : 'light';
 }
 
+export function resolveLook(preference: ThemePreference, system: string | null | undefined): Look {
+  return preference === 'black' ? 'black' : resolveScheme(preference, system);
+}
+
 /** Tema con el que arrancó la app. */
 export const scheme = resolveScheme(readThemePreference(), Appearance.getColorScheme());
+export const look = resolveLook(readThemePreference(), Appearance.getColorScheme());
 export const isDark = scheme === 'dark';
 
-export const colors: Palette = isDark ? dark : light;
-export const palettes = { light, dark };
+export const colors: Palette = look === 'black' ? black : isDark ? dark : light;
+export const palettes = { light, dark, black };
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;
 
@@ -151,3 +197,32 @@ export const fonts = {
   heading: 'Nunito_800ExtraBold',
   display: 'Nunito_900Black',
 } as const;
+
+/**
+ * Letra grande (0.67, WCAG 1.4.4): el texto sigue el tamaño del móvil (Android llega a 2×), pero
+ * los títulos se quedan en 1,5× como mucho para que quepan las tareas. Se calcula al cargar;
+ * si el tamaño cambia, ThemeBridge recarga la app.
+ */
+export const MAX_HEADING_SCALE = 1.5;
+export const fontScale = (() => {
+  try {
+    return PixelRatio.getFontScale() || 1;
+  } catch {
+    return 1;
+  }
+})();
+
+/** Tamaño de un título: con letra grande, crece como mucho hasta 1,5×. */
+export function heading(size: number, scale = fontScale): number {
+  return scale > MAX_HEADING_SCALE
+    ? Math.round((size * MAX_HEADING_SCALE * 10) / scale) / 10
+    : size;
+}
+
+/**
+ * Líneas de un texto que hoy se corta con «…» (0.67): con letra grande, puede bajar de línea
+ * (dos más) en lugar de cortarse.
+ */
+export function fitLines(lines: number, scale = fontScale): number {
+  return scale > 1.15 ? lines + 2 : lines;
+}

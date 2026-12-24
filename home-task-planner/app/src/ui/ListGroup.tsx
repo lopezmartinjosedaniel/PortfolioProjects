@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Children, isValidElement, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, spacing } from './theme';
+import { colors, radius, spacing, fitLines } from './theme';
 
 /**
  * Lista agrupada estilo Ajustes (0.61, segunda ronda de UX): un título pequeño y filas de
@@ -52,12 +52,12 @@ export function ListRow({
       {icon && <Ionicons name={icon} size={20} color={accent ? colors.primary : colors.ink} />}
       <Text
         style={[styles.label, accent && styles.accent, danger && { color: colors.danger }]}
-        numberOfLines={1}
+        numberOfLines={fitLines(1)}
       >
         {label}
       </Text>
       {value !== undefined && (
-        <Text style={styles.value} numberOfLines={1}>
+        <Text style={styles.value} numberOfLines={fitLines(1)}>
           {value}
         </Text>
       )}

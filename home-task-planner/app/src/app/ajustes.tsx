@@ -28,7 +28,7 @@ import { syncNow, useSyncStatus, type SyncStatus } from '@/sync/manager';
 import { Button, Card, Chip, FieldLabel, SectionTitle } from '@/ui/components';
 import { VersionCard } from '@/ui/VersionCard';
 import { setThemePreference } from '@/ui/ThemeBridge';
-import { fonts, readThemePreference, type ThemePreference } from '@/ui/theme';
+import { fonts, readThemePreference, type ThemePreference, heading } from '@/ui/theme';
 import { pickTime } from '@/ui/pickTime';
 import { ErrorCard } from '@/ui/ErrorCard';
 import { RecoveryCard } from '@/ui/RecoveryCard';
@@ -79,6 +79,7 @@ const THEMES: { value: ThemePreference; label: string }[] = [
   { value: 'auto', label: 'Automático' },
   { value: 'light', label: 'Claro' },
   { value: 'dark', label: 'Oscuro' },
+  { value: 'black', label: 'Negro puro' },
 ];
 
 /** Ajustes de este móvil (0.32, HU14.8): avisos, aspecto, compra, seguridad, sincronización y ayuda. */
@@ -232,8 +233,8 @@ export default function AjustesScreen() {
             ))}
           </View>
           <Text style={styles.help}>
-            «Automático» sigue al móvil (también si cambia solo por la noche). Al cambiar, la app se
-            recarga un momento.
+            «Automático» sigue al móvil (también si cambia solo por la noche). «Negro puro» es el
+            oscuro con fondo negro, para pantallas OLED. Al cambiar, la app se recarga un momento.
           </Text>
           <View style={styles.row}>
             {mascotOn && <Mascot expression="wink" size={44} />}
@@ -395,7 +396,12 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.xl, paddingBottom: 60, gap: spacing.lg },
   subtitle: { fontSize: 13, color: colors.textSecondary },
-  title: { fontSize: 26, lineHeight: 31, fontFamily: fonts.heading, color: colors.ink },
+  title: {
+    fontSize: heading(26),
+    lineHeight: heading(31),
+    fontFamily: fonts.heading,
+    color: colors.ink,
+  },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   strong: { fontWeight: '700', color: colors.ink },

@@ -17,7 +17,7 @@ import { ListGroup, ListRow } from '@/ui/ListGroup';
 import { alertSheet } from '@/ui/confirm';
 import { MemberBadge } from '@/ui/MemberBadge';
 import { useTourAnchor } from '@/ui/tourTargets';
-import { colors, fonts, spacing } from '@/ui/theme';
+import { colors, fonts, spacing, heading, fitLines } from '@/ui/theme';
 
 /**
  * Hogar (0.32, HU14.8): tú, las personas y lo del hogar (reparto, gastos, resúmenes y logros).
@@ -113,11 +113,11 @@ export default function HogarScreen() {
                 <View key={p.id} style={styles.person}>
                   <MemberBadge who={{ name: p.name, color: p.color }} size={34} />
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={styles.strong} numberOfLines={1}>
+                    <Text style={styles.strong} numberOfLines={fitLines(1)}>
                       {p.name}
                       {p.id === me.id ? ' (tú)' : ''}
                     </Text>
-                    <Text style={styles.help} numberOfLines={1}>
+                    <Text style={styles.help} numberOfLines={fitLines(1)}>
                       {role ? `${role} · ${points}` : points}
                     </Text>
                   </View>
@@ -186,7 +186,12 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, paddingBottom: 60, gap: spacing.lg },
   subtitle: { fontSize: 12, color: colors.textSecondary },
-  title: { fontSize: 26, lineHeight: 31, fontFamily: fonts.heading, color: colors.ink },
+  title: {
+    fontSize: heading(26),
+    lineHeight: heading(31),
+    fontFamily: fonts.heading,
+    color: colors.ink,
+  },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   person: {
     minHeight: 58,

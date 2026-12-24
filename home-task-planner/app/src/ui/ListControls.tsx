@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { BottomSheet } from './BottomSheet';
 import { Button } from './components';
 import { Segmented } from './Segmented';
-import { colors, fonts, spacing } from './theme';
+import { colors, fonts, spacing, heading } from './theme';
 
 export type PersonOption = { value: string; label: string };
 
@@ -189,9 +189,10 @@ function ChipGroup({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  // Con letra grande, los botones bajan de línea (0.67).
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
   view: {
-    minHeight: 40,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -220,7 +221,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: colors.sunflower,
   },
-  title: { fontFamily: fonts.heading, fontSize: 20, color: colors.ink },
+  title: { fontFamily: fonts.heading, fontSize: heading(20), color: colors.ink },
   group: { gap: spacing.sm },
   kicker: {
     fontSize: 12,

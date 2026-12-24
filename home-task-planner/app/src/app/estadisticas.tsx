@@ -22,7 +22,7 @@ import { useToday } from '@/lib/useToday';
 import { Button, Card, Chip, FieldLabel, SectionTitle } from '@/ui/components';
 import { SkipStats } from '@/ui/SkipStats';
 import { StackedBar } from '@/ui/StackedBar';
-import { colors, fonts, radius, spacing } from '@/ui/theme';
+import { colors, fonts, radius, spacing, heading, fitLines } from '@/ui/theme';
 
 const PERIODS = [
   { days: 7, label: '7 días' },
@@ -333,7 +333,7 @@ function WeekBars({
               </View>
             </View>
             <Text
-              numberOfLines={1}
+              numberOfLines={fitLines(1)}
               adjustsFontSizeToFit
               minimumFontScale={0.8}
               style={[styles.axis, i === selected && { color: colors.ink, fontWeight: '700' }]}
@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: 2,
   },
-  tileValue: { fontSize: 26, fontFamily: fonts.heading, color: colors.ink },
+  tileValue: { fontSize: heading(26), fontFamily: fonts.heading, color: colors.ink },
   tileUnit: { fontSize: 14, fontWeight: '600', color: colors.textSecondary },
   help: { fontSize: 12, lineHeight: 17, color: colors.textSecondary },
   label: { fontSize: 14, fontWeight: '600', color: colors.ink },

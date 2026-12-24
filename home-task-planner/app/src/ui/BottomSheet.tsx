@@ -9,6 +9,8 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+
+import { spring, timing, useReduceMotion } from './motion';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import {
@@ -39,6 +41,7 @@ export function BottomSheet({
   children: ReactNode;
 }) {
   const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
+  const still = useReduceMotion();
   const [drag] = useState(() => new Animated.Value(0));
   // Lo último que el gesto necesita leer, sin recrearlo en cada render.
   const [latest] = useState(() => ({ height: 0, top: null as number | null, onClose }));
@@ -51,8 +54,7 @@ export function BottomSheet({
     if (visible) drag.setValue(0);
   }, [visible, drag]);
   const [pan] = useState(() => {
-    const back = () =>
-      Animated.spring(drag, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start();
+    const back = () => spring(drag, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start();
     const fromTop = (y: number, zone: number) => inSheetZone(y, latest.top, zone);
     return PanResponder.create({
       // El asa: el gesto es de la hoja desde el primer toque.
@@ -66,7 +68,7 @@ export function BottomSheet({
       onPanResponderMove: (_, g) => drag.setValue(sheetOffset(g.dy)),
       onPanResponderRelease: (_, g) => {
         if (sheetDismiss(g.dy, g.vy, latest.height)) {
-          Animated.timing(drag, {
+          timing(drag, {
             toValue: Math.max(latest.height, 300),
             duration: 160,
             useNativeDriver: true,
@@ -81,7 +83,7 @@ export function BottomSheet({
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType={still ? 'none' : 'slide'}
       statusBarTranslucent
       navigationBarTranslucent
       onRequestClose={onClose}
@@ -118,7 +120,7 @@ export function BottomSheet({
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(28, 35, 33, 0.45)' },
   sheet: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.raised,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: spacing.xl,

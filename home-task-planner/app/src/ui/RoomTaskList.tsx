@@ -7,7 +7,7 @@ import { formatRelativeDay, type ISODate } from '@/domain/dates';
 import { IconButton, urgencyColor } from './components';
 import { MemberBadge, type Assignee } from './MemberBadge';
 import { taskHow } from './TaskRow';
-import { colors, radius, spacing } from './theme';
+import { colors, radius, spacing, fitLines } from './theme';
 
 /** Ajuste local: «list» enseña Habitaciones como lista de tareas (0.45). */
 export const ROOMS_VIEW_KEY = 'ui.roomsView';
@@ -72,7 +72,7 @@ export function RoomTaskList({
         return (
           <View key={room.id} ref={i === 0 ? firstRef : undefined} style={styles.room}>
             <View style={styles.roomHead}>
-              <Text accessibilityRole="header" style={styles.roomName} numberOfLines={1}>
+              <Text accessibilityRole="header" style={styles.roomName} numberOfLines={fitLines(1)}>
                 {room.name}
               </Text>
               <Text style={styles.count}>
@@ -117,11 +117,11 @@ export function RoomTaskList({
                   >
                     <Text
                       style={[styles.title, t.doneTodayId ? styles.titleDone : null]}
-                      numberOfLines={2}
+                      numberOfLines={fitLines(2)}
                     >
                       {t.title}
                     </Text>
-                    <Text style={styles.meta} numberOfLines={2}>
+                    <Text style={styles.meta} numberOfLines={fitLines(2)}>
                       {when} · {how}
                     </Text>
                   </Pressable>

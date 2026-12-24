@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 
+import { spring } from './motion';
+
 import { formatDuration } from '@/domain/monthly';
 
 import { celebrateAllDone } from './celebrations';
 import { Button } from './components';
 import { Mascot } from './Mascot';
-import { colors, fonts, radius, spacing } from './theme';
+import { colors, fonts, radius, spacing, heading } from './theme';
 
 /**
  * «¡Todo hecho por hoy!» (0.29): sale en Hoy cuando ya no te queda nada y hoy se ha hecho algo.
@@ -29,7 +31,7 @@ export function DoneCelebration({
 }) {
   const [scale] = useState(() => new Animated.Value(0.85));
   useEffect(() => {
-    Animated.spring(scale, {
+    spring(scale, {
       toValue: 1,
       useNativeDriver: true,
       speed: 14,
@@ -70,7 +72,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   title: {
-    fontSize: 22,
+    fontSize: heading(22),
     fontFamily: fonts.heading,
     color: colors.primaryDark,
     textAlign: 'center',

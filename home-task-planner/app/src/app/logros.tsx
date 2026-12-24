@@ -10,7 +10,7 @@ import { PERIOD_LABEL, type Challenge, type Period } from '@/domain/challenges';
 import { TIER_COLOR, TIER_LABEL } from '@/ui/trophies';
 import { useToday } from '@/lib/useToday';
 import { Card, ProgressBar, SectionTitle } from '@/ui/components';
-import { colors, fonts, spacing } from '@/ui/theme';
+import { colors, fonts, spacing, heading } from '@/ui/theme';
 
 /** Logros del hogar (espec. HU11.5): rachas y metas del hogar entero, sin ranking. */
 export default function LogrosScreen() {
@@ -131,7 +131,7 @@ const levelsReached = (p: { value: number; family: { levels: number[] } }) =>
 const styles = StyleSheet.create({
   content: { padding: spacing.xl, paddingBottom: 60, gap: spacing.md },
   hero: { gap: spacing.xs, alignItems: 'center', paddingVertical: spacing.xl },
-  big: { fontSize: 44, fontFamily: fonts.heading, color: colors.primaryDark },
+  big: { fontSize: heading(44), fontFamily: fonts.heading, color: colors.primaryDark },
   unit: { fontSize: 20, fontWeight: '600' },
   heroLabel: { fontSize: 16, fontWeight: '600', color: colors.ink },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

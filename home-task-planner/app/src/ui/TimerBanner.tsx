@@ -7,7 +7,7 @@ import type { TaskView } from '@/db/views';
 import { elapsedMs, formatClock } from '@/domain/timer';
 import { useNow } from '@/lib/useNow';
 
-import { colors, radius, spacing } from './theme';
+import { colors, radius, spacing, fitLines } from './theme';
 
 /** Franja con el temporizador en marcha; abre la pantalla del temporizador. */
 export function TimerBanner({ views }: { views: TaskView[] }) {
@@ -27,7 +27,7 @@ export function TimerBanner({ views }: { views: TaskView[] }) {
       <Ionicons name={running ? 'stopwatch' : 'pause'} size={22} color={colors.surface} />
       <View style={{ flex: 1 }}>
         <Text style={styles.label}>{running ? 'Cronometrando' : 'En pausa'}</Text>
-        <Text style={styles.title} numberOfLines={1}>
+        <Text style={styles.title} numberOfLines={fitLines(1)}>
           {title}
         </Text>
       </View>

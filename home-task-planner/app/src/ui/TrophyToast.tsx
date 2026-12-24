@@ -2,10 +2,13 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useContext, useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { spring, timing } from './motion';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { celebrate } from './celebrations';
 import { shiftTrophy, TIER_COLOR, TIER_LABEL, useCurrentTrophy } from './trophies';
+import { fitLines } from './theme';
 
 const SHOW_MS = 4500;
 
@@ -22,12 +25,10 @@ export function TrophyToast() {
     if (!trophy) return;
     celebrate('trophy');
     y.setValue(-160);
-    const show = Animated.spring(y, { toValue: 0, useNativeDriver: true, bounciness: 6 });
+    const show = spring(y, { toValue: 0, useNativeDriver: true, bounciness: 6 });
     show.start();
     const hide = setTimeout(() => {
-      Animated.timing(y, { toValue: -160, duration: 250, useNativeDriver: true }).start(() =>
-        shiftTrophy(),
-      );
+      timing(y, { toValue: -160, duration: 250, useNativeDriver: true }).start(() => shiftTrophy());
     }, SHOW_MS);
     return () => clearTimeout(hide);
   }, [trophy, y]);
@@ -54,7 +55,7 @@ export function TrophyToast() {
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.kicker}>Has conseguido un trofeo de {TIER_LABEL[trophy.tier]}</Text>
-          <Text style={styles.title} numberOfLines={1}>
+          <Text style={styles.title} numberOfLines={fitLines(1)}>
             {trophy.title}
           </Text>
           <Text style={styles.body} numberOfLines={2}>

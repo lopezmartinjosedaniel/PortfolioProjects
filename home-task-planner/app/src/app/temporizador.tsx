@@ -14,7 +14,7 @@ import { Button, Card, EmptyState } from '@/ui/components';
 import { MinutesSheet } from '@/ui/MinutesSheet';
 import { StepsChecklist } from '@/ui/StepsChecklist';
 import { useCostPrompt } from '@/ui/useCostPrompt';
-import { colors, fonts, spacing } from '@/ui/theme';
+import { colors, fonts, spacing, heading } from '@/ui/theme';
 import { TipCard } from '@/ui/TipCard';
 import { useTip } from '@/ui/useTip';
 import { alertSheet } from '@/ui/confirm';
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.background },
   screenContent: { padding: spacing.xl, gap: spacing.xl, paddingBottom: 60 },
   kicker: { fontSize: 13, color: colors.textSecondary },
-  title: { fontSize: 26, fontFamily: fonts.heading, color: colors.ink },
+  title: { fontSize: heading(26), fontFamily: fonts.heading, color: colors.ink },
   clockCard: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxl },
   clock: {
     fontSize: 64,
@@ -212,6 +212,6 @@ const styles = StyleSheet.create({
   done: { gap: spacing.sm, backgroundColor: colors.primarySoft },
   together: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   togetherLabel: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  doneTitle: { fontSize: 24, fontFamily: fonts.heading, color: colors.primaryDark },
+  doneTitle: { fontSize: heading(24), fontFamily: fonts.heading, color: colors.primaryDark },
   doneBody: { fontSize: 14, color: colors.inkMuted },
 });

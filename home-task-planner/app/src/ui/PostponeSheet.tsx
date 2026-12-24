@@ -6,7 +6,7 @@ import { postponeBy } from '@/domain/schedule';
 
 import { Button } from './components';
 import { BottomSheet } from './BottomSheet';
-import { colors, fonts, spacing } from './theme';
+import { colors, fonts, spacing, heading } from './theme';
 
 type Props = {
   title: string | null;
@@ -50,5 +50,10 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: colors.primary,
   },
-  title: { fontSize: 22, fontFamily: fonts.heading, color: colors.ink, marginBottom: spacing.xs },
+  title: {
+    fontSize: heading(22),
+    fontFamily: fonts.heading,
+    color: colors.ink,
+    marginBottom: spacing.xs,
+  },
 });

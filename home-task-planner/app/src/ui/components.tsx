@@ -31,7 +31,9 @@ export function Button({ label, onPress, variant = 'primary', disabled, style }:
         variant === 'primary' && styles.buttonPrimary,
         variant === 'secondary' && styles.buttonSecondary,
         variant === 'danger' && styles.buttonDanger,
-        (pressed || disabled) && { opacity: disabled ? 0.45 : 0.8 },
+        pressed && !disabled && { opacity: 0.8 },
+        // Desactivado (0.67): fondo neutro y texto legible, no transparente.
+        disabled && styles.buttonDisabled,
         style,
       ]}
     >
@@ -40,6 +42,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, style }:
           styles.buttonLabel,
           variant === 'primary' && { color: colors.surface },
           variant === 'danger' && { color: colors.dangerText },
+          disabled && { color: colors.disabledText },
         ]}
       >
         {label}
@@ -92,6 +95,8 @@ export function Chip({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
+      // 40 dp visibles y 48 al tocar (0.67).
+      hitSlop={{ top: 4, bottom: 4 }}
       style={[styles.chip, selected ? styles.chipOn : styles.chipOff]}
     >
       <Text style={[styles.chipLabel, { color: selected ? colors.surface : colors.ink }]}>
@@ -395,6 +400,11 @@ const styles = StyleSheet.create({
   buttonPrimary: { backgroundColor: colors.primary },
   buttonSecondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   buttonDanger: { backgroundColor: colors.dangerSoft },
+  buttonDisabled: {
+    backgroundColor: colors.disabledBg,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   buttonLabel: { fontSize: 16, fontWeight: '700', color: colors.ink, textAlign: 'center' },
   iconButton: {
     width: 44,
@@ -427,7 +437,7 @@ const styles = StyleSheet.create({
   chipLabel: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg },
   collapsible: { gap: spacing.sm },
-  collapsibleHeader: { flexDirection: 'row', alignItems: 'center', minHeight: 32 },
+  collapsibleHeader: { flexDirection: 'row', alignItems: 'center', minHeight: 36 },
   section: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },
   fieldLabel: { fontSize: 13, fontWeight: '600', color: colors.inkMuted },
   input: {

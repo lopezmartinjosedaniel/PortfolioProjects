@@ -260,6 +260,8 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 **Privacidad y tus datos (0.66.0, aprobada en el lienzo).** Ajustes › «Privacidad y tus datos» (`app/privacidad.tsx`): qué se guarda y dónde (textos en `app/privacidad.json`, compartidos con la página de descarga), Exportar mis datos (`app/exportar.tsx`, CSV con «;» y BOM o JSON legible, sin fórmulas ni lo borrado), Borrar mis datos y salir (`forget_me()`, escribiendo BORRAR; sin hogar compartido, solo el móvil) y Borrar el hogar entero (solo quien lo creó, escribiendo su nombre; `delete_household()`). Tras borrar, el móvil queda como recién instalado (datos, ajustes, registro, avisos, código y sesión). Aviso de incidente: `app_notices` en el servidor, `current_notice()` al sincronizar y tarjeta en Hoy hasta «Entendido». Sugerencias: texto de uso y plazo.
 
+**Modo oscuro y accesibilidad (0.67.0, aprobado en el lienzo).** Paleta oscura con tres niveles (`background`, `surface`, `raised`) y tarjeta del día con colores `hero*`; tema «Negro puro» (`ThemePreference` `black`, `resolveLook`). Widgets con `widget/theme.ts` según el tema. Letra grande: `heading()` limita los títulos a 1,5× y `fitLines()` deja bajar de línea lo que se cortaba; cambiar el tamaño recarga la app. Forma además de color: «!» en las vencidas (fila y widget) y «✓» en las hechas del widget. Botón desactivado con `disabledBg`/`disabledText`. `ui/motion.ts` respeta «Quitar animaciones». `Snackbar` se anuncia en TalkBack. Test de objetivos táctiles de 48 dp.
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

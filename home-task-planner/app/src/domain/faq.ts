@@ -234,8 +234,20 @@ export const FAQ: Faq[] = [
   {
     id: 'oscuro',
     q: '¿Hay tema oscuro?',
-    a: 'Sí: Ajustes › Aspecto › Automático, Claro u Oscuro. Ahí también puedes ocultarme si prefieres no verme.',
-    keys: ['oscuro', 'tema', 'noche', 'aspecto', 'colores', 'mascota', 'ocultar'],
+    a: 'Sí: Ajustes › Aspecto › Automático, Claro, Oscuro o Negro puro (fondo negro, para pantallas OLED). Los widgets siguen el mismo tema. Ahí también puedes ocultarme si prefieres no verme. Con la letra grande del móvil, los textos crecen y bajan de línea; los títulos, hasta 1,5 veces.',
+    keys: [
+      'oscuro',
+      'tema',
+      'noche',
+      'aspecto',
+      'colores',
+      'mascota',
+      'ocultar',
+      'negro',
+      'letra',
+      'grande',
+      'accesibilidad',
+    ],
     action: { label: 'Abrir Ajustes', route: '/ajustes' },
   },
   {

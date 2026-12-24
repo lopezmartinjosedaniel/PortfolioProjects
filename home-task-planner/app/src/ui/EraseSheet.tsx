@@ -6,7 +6,7 @@ import { deleteWholeHousehold, forgetMe, householdOnServer } from '@/lib/privacy
 
 import { BottomSheet } from './BottomSheet';
 import { Button } from './components';
-import { colors, fonts, radius, spacing } from './theme';
+import { colors, fonts, radius, spacing, heading } from './theme';
 
 export type EraseMode = 'me' | 'household';
 
@@ -138,7 +138,12 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: colors.danger,
   },
-  title: { fontSize: 22, lineHeight: 27, fontFamily: fonts.heading, color: colors.ink },
+  title: {
+    fontSize: heading(22),
+    lineHeight: heading(27),
+    fontFamily: fonts.heading,
+    color: colors.ink,
+  },
   point: { fontSize: 14, lineHeight: 21, color: colors.ink },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   link: { fontWeight: '700', color: colors.primary },

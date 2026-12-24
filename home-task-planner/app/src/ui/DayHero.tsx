@@ -3,7 +3,7 @@ import Svg, { Circle, Text as SvgText } from 'react-native-svg';
 
 import { durationLabel } from '@/domain/weekPlan';
 
-import { colors, fonts, radius, spacing } from './theme';
+import { colors, fonts, radius, spacing, heading, fitLines } from './theme';
 
 // Compacta (0.58): una sola fila baja, para que las tareas se vean sin desplazar.
 const SIZE = 46;
@@ -113,16 +113,16 @@ export function DayHero({
           textAnchor="middle"
           fontSize={total >= 10 ? 11 : 13}
           fontFamily={fonts.display}
-          fill="#FFFFFF"
+          fill={colors.heroText}
         >
           {`${done}/${total}`}
         </SvgText>
       </Svg>
       <View style={styles.texts}>
-        <Text style={styles.title} numberOfLines={1}>
+        <Text style={styles.title} numberOfLines={fitLines(1)}>
           {text.title}
         </Text>
-        <Text style={styles.detail} numberOfLines={1}>
+        <Text style={styles.detail} numberOfLines={fitLines(1)}>
           {text.detail}
         </Text>
       </View>
@@ -135,14 +135,13 @@ export function DayHero({
   );
 }
 
-// Colores fijos sobre el bosque: se leen igual con el tema claro y el oscuro.
-const FOREST = '#1F5A41';
-const RING = '#8FD8B4';
-const RING_TRACK = 'rgba(63,163,122,0.35)';
+// Colores del tema (0.67): bosque en claro, verde suave en oscuro.
+const RING = colors.heroRing;
+const RING_TRACK = colors.heroTrack;
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: FOREST,
+    backgroundColor: colors.heroBg,
     borderRadius: radius.xl,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
@@ -151,8 +150,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   texts: { flex: 1, gap: 1 },
-  title: { fontFamily: fonts.heading, fontSize: 16, color: '#FFFFFF' },
-  detail: { fontSize: 12, color: '#D5ECE0' },
+  title: { fontFamily: fonts.heading, fontSize: heading(16), color: colors.heroText },
+  detail: { fontSize: 12, color: colors.heroSoft },
   pill: {
     backgroundColor: colors.sunflower,
     borderRadius: radius.pill,

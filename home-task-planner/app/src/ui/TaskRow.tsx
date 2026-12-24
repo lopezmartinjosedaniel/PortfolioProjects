@@ -2,6 +2,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { spring, timing } from './motion';
+
 import type { TaskView } from '@/db/views';
 import { DAY_PART_PHRASE } from '@/domain/dayPart';
 import { frequencyLabel } from '@/domain/schedule';
@@ -14,7 +16,7 @@ import { IconButton, ProgressBar, urgencyColor } from './components';
 import { MemberBadge, type Assignee } from './MemberBadge';
 import { BottomSheet } from './BottomSheet';
 import { noteTouch } from './celebrations';
-import { colors, radius, spacing } from './theme';
+import { colors, radius, spacing, fitLines } from './theme';
 
 type Props = {
   task: TaskView;
@@ -134,8 +136,8 @@ export function TaskRow({
     }
     pop.setValue(0.6);
     Animated.parallel([
-      Animated.spring(pop, { toValue: 1, useNativeDriver: true, speed: 30, bounciness: 14 }),
-      Animated.timing(fade, { toValue: 0.45, duration: 300, useNativeDriver: true }),
+      spring(pop, { toValue: 1, useNativeDriver: true, speed: 30, bounciness: 14 }),
+      timing(fade, { toValue: 0.45, duration: 300, useNativeDriver: true }),
     ]).start();
   }, [completing, pop, fade]);
 
@@ -148,8 +150,7 @@ export function TaskRow({
     Object.assign(latest, { width, can, onToggle, onPostpone });
   });
   const [pan] = useState(() => {
-    const back = () =>
-      Animated.spring(shift, { toValue: 0, useNativeDriver: true, bounciness: 6 }).start();
+    const back = () => spring(shift, { toValue: 0, useNativeDriver: true, bounciness: 6 }).start();
     return PanResponder.create({
       onMoveShouldSetPanResponder: (_, g) => isHorizontalSwipe(g.dx, g.dy),
       onPanResponderMove: (_, g) => shift.setValue(swipeOffset(g.dx, latest.can)),
@@ -245,7 +246,7 @@ export function TaskRow({
           onPress={onOpen}
           style={styles.body}
         >
-          <Text style={[styles.title, done && styles.titleDone]} numberOfLines={2}>
+          <Text style={[styles.title, done && styles.titleDone]} numberOfLines={fitLines(2)}>
             {!done && task.pinnedDate === task.due && (
               <Ionicons
                 name="pin"
@@ -255,6 +256,16 @@ export function TaskRow({
               />
             )}
             {!done && task.pinnedDate === task.due ? ' ' : ''}
+            {/* Forma además de color (0.67, WCAG 1.4.1): la vencida lleva «!». */}
+            {overdue && (
+              <Ionicons
+                name="alert-circle"
+                size={15}
+                color={colors.urgencyOverdue}
+                accessibilityLabel="Vencida"
+              />
+            )}
+            {overdue ? ' ' : ''}
             {task.title}
           </Text>
           <Text style={[styles.meta, overdue && { color: colors.danger }]}>
@@ -314,7 +325,7 @@ export function TaskRow({
       </Animated.View>
       {menu && (
         <BottomSheet visible onClose={() => setMenu(false)} style={styles.sheet}>
-          <Text style={styles.kicker} numberOfLines={1}>
+          <Text style={styles.kicker} numberOfLines={fitLines(1)}>
             {task.title}
           </Text>
           {menuItems.map((m) => (

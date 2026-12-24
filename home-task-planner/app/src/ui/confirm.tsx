@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from './components';
 import { BottomSheet } from './BottomSheet';
-import { colors, fonts, spacing } from './theme';
+import { colors, fonts, spacing, heading } from './theme';
 
 /** Un botón de la hoja. El último es el principal. */
 export type SheetAction = {
@@ -113,6 +113,6 @@ const styles = StyleSheet.create({
   sheet: {
     gap: spacing.sm,
   },
-  title: { fontSize: 20, fontFamily: fonts.heading, color: colors.ink },
+  title: { fontSize: heading(20), fontFamily: fonts.heading, color: colors.ink },
   message: { fontSize: 15, lineHeight: 22, color: colors.inkMuted },
 });

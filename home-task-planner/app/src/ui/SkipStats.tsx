@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SKIP_LABEL, skipStats, type SkipRecord, type SkipReason } from '@/domain/skips';
 
 import { Button, Card, ProgressBar } from './components';
-import { colors, spacing } from './theme';
+import { colors, spacing, fitLines } from './theme';
 
 const COLOR: Record<SkipReason, string> = {
   no_time: colors.urgencyMid,
@@ -63,7 +63,7 @@ export function SkipStats({
       <Text style={styles.sub}>Las que más se eliminan</Text>
       {s.top.slice(0, 5).map((t) => (
         <View key={t.taskId} style={styles.row}>
-          <Text style={[styles.label, { flex: 1 }]} numberOfLines={1}>
+          <Text style={[styles.label, { flex: 1 }]} numberOfLines={fitLines(1)}>
             {t.title}
           </Text>
           <Text style={styles.value}>

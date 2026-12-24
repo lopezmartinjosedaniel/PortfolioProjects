@@ -8,6 +8,10 @@ import { mascotSvg, type Expression } from '@/domain/mascot';
 import { calendarIcon, cartIcon, stopwatchIcon } from './icons';
 import { line, type WidgetSize } from './StatWidgets';
 import { WIDGET_HEADING } from './fonts';
+import { W } from './theme';
+
+/** Color de cada estado en la paleta del widget. */
+const STATUS_KEY = { overdue: 'overdue', pending: 'pending', done: 'done' } as const;
 
 export const WIDGET_NAME = 'Hoy';
 export const ACTION_DONE = 'DONE';
@@ -30,24 +34,31 @@ function lateText(days: number): string {
 }
 
 /**
- * Colores fijos (0.56), como «Racha» y «Tiempo»: el widget se ve igual con el tema claro u
- * oscuro y sobre cualquier fondo de pantalla. Crema cálido de la marca.
+ * Punto de estado con forma además de color (0.67, WCAG 1.4.1): «!» vencida, «✓» hecha y punto
+ * liso pendiente.
  */
-const BG = '#FFFDF7';
-const CARD = '#F4F1EA';
-const INK = '#1C2321';
-const SOFT = '#4A5551';
-const TITLE = '#1F5A41';
-const GREEN = '#2B7857';
-const TRACK = '#E3F1EA';
-const BUTTON = '#ECE7DC';
-const DANGER = '#B23A0B';
-
-const STATUS_COLOR = {
-  overdue: '#D93025',
-  pending: '#B87A00',
-  done: '#2E9E6A',
-} as const;
+function StatusDot({ status, size }: { status: keyof typeof STATUS_KEY; size: number }) {
+  const mark = status === 'overdue' ? '!' : status === 'done' ? '✓' : '';
+  return (
+    <FlexWidget
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: W[STATUS_KEY[status]],
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {mark ? (
+        <TextWidget
+          text={mark}
+          style={{ fontSize: Math.round(size * 0.7), fontWeight: '900', color: W.onStatus }}
+        />
+      ) : null}
+    </FlexWidget>
+  );
+}
 
 function ActionButton({ svg, uri, label }: { svg: string; uri: string; label: string }) {
   return (
@@ -59,7 +70,7 @@ function ActionButton({ svg, uri, label }: { svg: string; uri: string; label: st
         width: 36,
         height: 36,
         borderRadius: 10,
-        backgroundColor: BUTTON,
+        backgroundColor: W.button,
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -94,21 +105,14 @@ function Row({ item }: { item: WidgetItem }) {
         accessibilityLabel={`Marcar «${item.title}» como hecha`}
         style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}
       >
-        <FlexWidget
-          style={{
-            width: 16,
-            height: 16,
-            borderRadius: 8,
-            backgroundColor: STATUS_COLOR[item.status],
-          }}
-        />
+        <StatusDot status={item.status} size={16} />
       </FlexWidget>
       <FlexWidget clickAction="OPEN_APP" style={{ flex: 1, flexDirection: 'column' }}>
         <TextWidget
           text={item.title}
           maxLines={1}
           truncate="END"
-          style={{ fontSize: 15, fontWeight: '600', color: INK }}
+          style={{ fontSize: 15, fontWeight: '600', color: W.ink }}
         />
         <TextWidget
           text={subtitle(item)}
@@ -116,24 +120,24 @@ function Row({ item }: { item: WidgetItem }) {
           truncate="END"
           style={{
             fontSize: 12,
-            color: item.status === 'overdue' ? DANGER : SOFT,
+            color: item.status === 'overdue' ? W.danger : W.soft,
           }}
         />
       </FlexWidget>
       {item.shopping && (
         <ActionButton
-          svg={cartIcon(INK)}
+          svg={cartIcon(W.ink)}
           uri={widgetLink('bring', item.id)}
           label="Abrir la lista de la compra"
         />
       )}
       <ActionButton
-        svg={stopwatchIcon(INK)}
+        svg={stopwatchIcon(W.ink)}
         uri={widgetLink('timer', item.id)}
         label={`Cronometrar ${item.title}`}
       />
       <ActionButton
-        svg={calendarIcon(INK)}
+        svg={calendarIcon(W.ink)}
         uri={widgetLink('postpone', item.id)}
         label={`Aplazar ${item.title}`}
       />
@@ -174,7 +178,7 @@ function DoneButton({
       {...doneClick(item)}
       accessibilityLabel={`Marcar «${item.title}» como hecha`}
       style={{
-        backgroundColor: GREEN,
+        backgroundColor: W.green,
         borderRadius: height / 2,
         paddingHorizontal: 14,
         height,
@@ -184,7 +188,7 @@ function DoneButton({
     >
       <TextWidget
         text="Hecha"
-        style={{ fontSize: font, fontFamily: WIDGET_HEADING, color: '#FFFFFF' }}
+        style={{ fontSize: font, fontFamily: WIDGET_HEADING, color: W.onGreen }}
       />
     </FlexWidget>
   );
@@ -253,7 +257,7 @@ function Message({
         style={{
           fontSize: compact ? 17 : 16,
           fontFamily: WIDGET_HEADING,
-          color: TITLE,
+          color: W.title,
           textAlign: compact ? 'left' : 'center',
         }}
       />
@@ -261,7 +265,7 @@ function Message({
         text={body}
         maxLines={compact ? 1 : 2}
         truncate="END"
-        style={{ fontSize: 13, color: SOFT, textAlign: compact ? 'left' : 'center' }}
+        style={{ fontSize: 13, color: W.soft, textAlign: compact ? 'left' : 'center' }}
       />
     </FlexWidget>
   );
@@ -304,32 +308,25 @@ function Featured({ item, flat }: { item: WidgetItem; flat: boolean }) {
         flexDirection: 'row',
         alignItems: 'center',
         flexGap: 10,
-        backgroundColor: flat ? BG : CARD,
+        backgroundColor: flat ? W.bg : W.card,
         borderRadius: 16,
         padding: flat ? 0 : 8,
         paddingLeft: flat ? 0 : 12,
       }}
     >
-      <FlexWidget
-        style={{
-          width: 10,
-          height: 10,
-          borderRadius: 5,
-          backgroundColor: STATUS_COLOR[item.status],
-        }}
-      />
+      <StatusDot status={item.status} size={14} />
       <FlexWidget clickAction="OPEN_APP" style={{ flex: 1, flexDirection: 'column' }}>
         <TextWidget
           text={item.title}
           maxLines={1}
           truncate="END"
-          style={{ fontSize: 15, fontWeight: '600', color: INK }}
+          style={{ fontSize: 15, fontWeight: '600', color: W.ink }}
         />
         <TextWidget
           text={subtitle(item)}
           maxLines={1}
           truncate="END"
-          style={{ fontSize: 12, color: item.status === 'overdue' ? DANGER : SOFT }}
+          style={{ fontSize: 12, color: item.status === 'overdue' ? W.danger : W.soft }}
         />
       </FlexWidget>
       <DoneButton item={item} font={14} />
@@ -386,13 +383,13 @@ export function TodayWidget({
           text={first.title}
           maxLines={1}
           truncate="END"
-          style={{ fontSize: 15, fontWeight: '600', color: INK }}
+          style={{ fontSize: 15, fontWeight: '600', color: W.ink }}
         />
         <TextWidget
           text={`Siguiente · ${pending.length} ${pending.length === 1 ? 'pendiente' : 'pendientes'}`}
           maxLines={1}
           truncate="END"
-          style={{ fontSize: 12, color: first.status === 'overdue' ? DANGER : SOFT }}
+          style={{ fontSize: 12, color: first.status === 'overdue' ? W.danger : W.soft }}
         />
       </FlexWidget>
       <DoneButton item={first} font={14} height={button} />
@@ -425,24 +422,20 @@ export function TodayWidget({
             paddingRight: 4,
           }}
         >
-          <FlexWidget
-            style={{
-              width: 10,
-              height: 10,
-              borderRadius: 5,
-              backgroundColor: STATUS_COLOR[others[0].status],
-            }}
-          />
+          <StatusDot status={others[0].status} size={14} />
           <FlexWidget style={{ flex: 1 }}>
             <TextWidget
               text={others[0].title}
               maxLines={1}
               truncate="END"
-              style={{ fontSize: 14, fontWeight: '600', color: INK }}
+              style={{ fontSize: 14, fontWeight: '600', color: W.ink }}
             />
           </FlexWidget>
           {others.length > 1 && (
-            <TextWidget text={`+${others.length - 1} más`} style={{ fontSize: 13, color: SOFT }} />
+            <TextWidget
+              text={`+${others.length - 1} más`}
+              style={{ fontSize: 13, color: W.soft }}
+            />
           )}
         </FlexWidget>
       ) : null}
@@ -456,7 +449,7 @@ export function TodayWidget({
         width: 'match_parent',
         height: 'match_parent',
         flexDirection: 'column',
-        backgroundColor: BG,
+        backgroundColor: W.bg,
         borderRadius: 22,
         paddingHorizontal: 14,
         paddingVertical: padY,
@@ -476,14 +469,14 @@ export function TodayWidget({
             <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 8 }}>
               <TextWidget
                 text="Hoy"
-                style={{ fontSize: 17, fontFamily: WIDGET_HEADING, color: TITLE }}
+                style={{ fontSize: 17, fontFamily: WIDGET_HEADING, color: W.title }}
               />
               {header.text !== '' && (
                 <TextWidget
                   text={header.text}
                   maxLines={1}
                   truncate="END"
-                  style={{ fontSize: 13, color: SOFT }}
+                  style={{ fontSize: 13, color: W.soft }}
                 />
               )}
             </FlexWidget>
@@ -493,7 +486,7 @@ export function TodayWidget({
                   width: 'match_parent',
                   height: 6,
                   borderRadius: 3,
-                  backgroundColor: TRACK,
+                  backgroundColor: W.track,
                 }}
               >
                 <FlexWidget
@@ -509,7 +502,7 @@ export function TodayWidget({
                     ),
                     height: 6,
                     borderRadius: 3,
-                    backgroundColor: GREEN,
+                    backgroundColor: W.green,
                   }}
                 />
               </FlexWidget>
@@ -525,12 +518,12 @@ export function TodayWidget({
                 width: BUDGET_W,
                 height: 32,
                 borderRadius: 16,
-                backgroundColor: BUTTON,
+                backgroundColor: W.button,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <TextWidget text="15′" style={{ fontSize: 14, fontWeight: '700', color: INK }} />
+              <TextWidget text="15′" style={{ fontSize: 14, fontWeight: '700', color: W.ink }} />
             </FlexWidget>
           )}
         </FlexWidget>

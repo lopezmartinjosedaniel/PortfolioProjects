@@ -12,7 +12,7 @@ import { useToday } from '@/lib/useToday';
 import { Button, EmptyState } from '@/ui/components';
 import { MemberBadge, rowBadge } from '@/ui/MemberBadge';
 import { Segmented } from '@/ui/Segmented';
-import { colors, fonts, radius, spacing } from '@/ui/theme';
+import { colors, fonts, radius, spacing, heading, fitLines } from '@/ui/theme';
 
 /**
  * «Visitas en casa» (0.63): eliges el día y las zonas; Hogarín reparte en los días anteriores
@@ -115,10 +115,10 @@ export default function Visitas() {
                 return (
                   <View key={task.id} style={[styles.row, i > 0 && styles.divider]}>
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.rowTitle} numberOfLines={1}>
+                      <Text style={styles.rowTitle} numberOfLines={fitLines(1)}>
                         {task.title}
                       </Text>
-                      <Text style={styles.meta} numberOfLines={1}>
+                      <Text style={styles.meta} numberOfLines={fitLines(1)}>
                         {task.roomName} · {task.estMinutes} min
                       </Text>
                     </View>
@@ -167,7 +167,12 @@ export default function Visitas() {
 const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl * 2 },
   kicker: { fontSize: 13, color: colors.textSecondary },
-  title: { fontSize: 26, lineHeight: 31, fontFamily: fonts.heading, color: colors.ink },
+  title: {
+    fontSize: heading(26),
+    lineHeight: heading(31),
+    fontFamily: fonts.heading,
+    color: colors.ink,
+  },
   days: { gap: spacing.sm },
   day: {
     width: 76,

@@ -45,6 +45,11 @@ const TEXT: [Key, Key][] = [
   ['onAccent', 'both'],
   ['onInkMuted', 'ink'],
   ['onInkAccent', 'ink'],
+  ['ink', 'raised'],
+  ['textSecondary', 'raised'],
+  ['disabledText', 'disabledBg'],
+  ['heroText', 'heroBg'],
+  ['heroSoft', 'heroBg'],
 ];
 /** Controles y marcas que dan información (casillas, puntos de estado, urgencia): 3:1. */
 const UI: Key[] = [
@@ -61,7 +66,7 @@ const UI: Key[] = [
   'vacation',
 ];
 
-describe.each(['light', 'dark'] as const)('contraste del tema %s', (name) => {
+describe.each(['light', 'dark', 'black'] as const)('contraste del tema %s', (name) => {
   const p = palettes[name] as unknown as Record<Key, string> & { badges: string[] };
 
   it.each(TEXT)('texto %s sobre %s ≥ 4,5', (fg, bg) => {
@@ -70,6 +75,11 @@ describe.each(['light', 'dark'] as const)('contraste del tema %s', (name) => {
 
   it.each(UI)('%s sobre la tarjeta ≥ 3', (fg) => {
     expect(contrast(p[fg], p.surface)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('la marca de estado se lee sobre su color (≥ 3)', () => {
+    for (const c of [p.statusOverdue, p.statusDone, p.urgencyOverdue])
+      expect(contrast(p.onStatus, c)).toBeGreaterThanOrEqual(3);
   });
 
   it('el texto de las insignias se lee', () => {

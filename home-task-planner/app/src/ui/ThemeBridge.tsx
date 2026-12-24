@@ -1,11 +1,12 @@
 import * as Updates from 'expo-updates';
 import { useEffect } from 'react';
-import { Appearance, AppState } from 'react-native';
+import { Appearance, AppState, Dimensions } from 'react-native';
 
 import {
+  fontScale,
+  look,
   readThemePreference,
-  resolveScheme,
-  scheme,
+  resolveLook,
   THEME_KEY,
   type ThemePreference,
 } from './theme';
@@ -21,14 +22,16 @@ async function reload() {
 
 function applyNative(preference: ThemePreference) {
   // Diálogos y selectores nativos con el mismo tema que la app.
-  Appearance.setColorScheme(preference === 'auto' ? 'unspecified' : preference);
+  Appearance.setColorScheme(
+    preference === 'auto' ? 'unspecified' : preference === 'black' ? 'dark' : preference,
+  );
 }
 
 /** Guarda el tema elegido en Hogar y recarga si cambia lo que se ve. */
 export function setThemePreference(preference: ThemePreference) {
   globalThis.localStorage?.setItem(THEME_KEY, preference);
   applyNative(preference);
-  if (resolveScheme(preference, Appearance.getColorScheme()) !== scheme) void reload();
+  if (resolveLook(preference, Appearance.getColorScheme()) !== look) void reload();
 }
 
 /** Sigue al sistema en «Automático»: si cambia a claro u oscuro, recarga la app. */
@@ -36,14 +39,22 @@ export function ThemeBridge() {
   useEffect(() => {
     applyNative(readThemePreference());
     const check = () => {
-      if (resolveScheme(readThemePreference(), Appearance.getColorScheme()) !== scheme) {
+      if (resolveLook(readThemePreference(), Appearance.getColorScheme()) !== look) {
         void reload();
       }
     };
     const a = Appearance.addChangeListener(check);
+    // Tamaño de letra del móvil: los títulos se calculan al cargar (theme.heading).
+    const c = Dimensions.addEventListener(
+      'change',
+      ({ window }: { window: { fontScale: number } }) => {
+        if (Math.abs(window.fontScale - fontScale) > 0.01) void reload();
+      },
+    );
     const b = AppState.addEventListener('change', (s) => s === 'active' && check());
     return () => {
       a.remove();
+      c.remove();
       b.remove();
     };
   }, []);

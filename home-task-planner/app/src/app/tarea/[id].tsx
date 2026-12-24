@@ -49,7 +49,7 @@ import { ShareCard } from '@/ui/ShareCard';
 import { StepsChecklist } from '@/ui/StepsChecklist';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { afterLabel, taskMeta, waitLabel } from '@/ui/TaskRow';
-import { colors, fonts, radius, spacing } from '@/ui/theme';
+import { colors, fonts, radius, spacing, heading } from '@/ui/theme';
 
 /**
  * Ficha de una tarea (espec. HU14.6, 0.31): arriba lo que se hace con ella (hecha,
@@ -435,7 +435,7 @@ const styles = StyleSheet.create({
   },
   editBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.sm },
   editText: { fontSize: 15, fontWeight: '700', color: colors.primary },
-  title: { fontSize: 24, fontFamily: fonts.heading, color: colors.ink },
+  title: { fontSize: heading(24), fontFamily: fonts.heading, color: colors.ink },
   titleDone: { color: colors.textSecondary, textDecorationLine: 'line-through' },
   meta: { fontSize: 14, color: colors.textSecondary },
   status: { fontSize: 14, color: colors.inkMuted, lineHeight: 20 },

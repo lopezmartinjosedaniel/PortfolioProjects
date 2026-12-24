@@ -5,7 +5,7 @@ import { MAX_NOTE } from '@/db/repo';
 
 import { BottomSheet } from './BottomSheet';
 import { Button } from './components';
-import { colors, fonts, radius, spacing } from './theme';
+import { colors, fonts, radius, spacing, heading } from './theme';
 
 type Props = {
   visible: boolean;
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: colors.primary,
   },
-  title: { fontSize: 22, fontFamily: fonts.heading, color: colors.ink },
+  title: { fontSize: heading(22), fontFamily: fonts.heading, color: colors.ink },
   input: {
     minHeight: 96,
     maxHeight: 180,

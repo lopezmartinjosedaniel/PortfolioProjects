@@ -1,4 +1,4 @@
-import { palettes, resolveScheme } from '../theme';
+import { heading, palettes, resolveLook, resolveScheme } from '../theme';
 
 describe('tema', () => {
   it('«Automático» sigue al sistema; claro u oscuro lo fijan', () => {
@@ -7,10 +7,21 @@ describe('tema', () => {
     expect(resolveScheme('auto', null)).toBe('light');
     expect(resolveScheme('light', 'dark')).toBe('light');
     expect(resolveScheme('dark', 'light')).toBe('dark');
+    expect(resolveScheme('black', 'light')).toBe('dark');
+    expect(resolveLook('black', 'light')).toBe('black');
+    expect(resolveLook('auto', 'dark')).toBe('dark');
+  });
+
+  it('los títulos crecen como mucho hasta 1,5×', () => {
+    expect(heading(20, 1)).toBe(20);
+    expect(heading(20, 1.3)).toBe(20);
+    // Con letra 2×, 15 × 2 = 30 = 20 × 1,5.
+    expect(heading(20, 2)).toBe(15);
   });
 
   it('las dos paletas tienen los mismos colores', () => {
     expect(Object.keys(palettes.dark).sort()).toEqual(Object.keys(palettes.light).sort());
+    expect(Object.keys(palettes.black).sort()).toEqual(Object.keys(palettes.light).sort());
     expect(palettes.dark.shades).toHaveLength(palettes.light.shades.length);
   });
 
@@ -25,16 +36,19 @@ describe('tema', () => {
     return (x + 0.05) / (y + 0.05);
   };
 
-  it.each(['light', 'dark'] as const)('el texto se lee bien en el tema %s (≥ 4,5:1)', (name) => {
-    const p = palettes[name];
-    for (const bg of [p.background, p.surface]) {
-      for (const fg of [p.ink, p.inkMuted, p.textSecondary, p.primaryDark, p.danger]) {
-        expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  it.each(['light', 'dark', 'black'] as const)(
+    'el texto se lee bien en el tema %s (≥ 4,5:1)',
+    (name) => {
+      const p = palettes[name];
+      for (const bg of [p.background, p.surface]) {
+        for (const fg of [p.ink, p.inkMuted, p.textSecondary, p.primaryDark, p.danger]) {
+          expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+        }
       }
-    }
-    // Botón principal: texto `surface` sobre `primary`.
-    expect(contrast(p.surface, p.primary)).toBeGreaterThanOrEqual(4.5);
-    // Insignias de logros: el número sobre cada color.
-    for (const b of p.badges) expect(contrast(p.onBadge, b)).toBeGreaterThanOrEqual(4.5);
-  });
+      // Botón principal: texto `surface` sobre `primary`.
+      expect(contrast(p.surface, p.primary)).toBeGreaterThanOrEqual(4.5);
+      // Insignias de logros: el número sobre cada color.
+      for (const b of p.badges) expect(contrast(p.onBadge, b)).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 });

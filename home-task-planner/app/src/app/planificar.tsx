@@ -20,7 +20,7 @@ import { formatTime } from '@/domain/time';
 import { useToday } from '@/lib/useToday';
 import { Button, Card, Chip, FieldLabel } from '@/ui/components';
 import { pickTime } from '@/ui/pickTime';
-import { colors, fonts, radius, spacing } from '@/ui/theme';
+import { colors, fonts, radius, spacing, heading } from '@/ui/theme';
 
 /**
  * Planificar una tarea en un día, hora y responsable (espec. HU12.2).
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: colors.primary,
   },
-  title: { fontSize: 22, fontFamily: fonts.heading, color: colors.ink },
+  title: { fontSize: heading(22), fontFamily: fonts.heading, color: colors.ink },
   strong: { fontSize: 15, fontWeight: '600', color: colors.ink },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

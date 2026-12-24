@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.67.0",
+    "cambios": [
+      "Modo oscuro renovado: fondos con más profundidad y la tarjeta del día en verde suave. Nuevo tema «Negro puro» para pantallas OLED (Ajustes › Aspecto).",
+      "Los widgets siguen el tema de la app, también en oscuro.",
+      "Letra grande: los textos crecen con el tamaño del móvil y bajan de línea en vez de cortarse; los títulos, hasta 1,5 veces.",
+      "Accesibilidad: las vencidas llevan «!» además del color (también en el widget), los botones desactivados se leen bien, se respeta «Quitar animaciones» y TalkBack anuncia lo que acabas de hacer."
+    ]
+  },
+  {
     "version": "0.66.0",
     "cambios": [
       "Nuevo en Ajustes: «Privacidad y tus datos». Qué se guarda y dónde, en lenguaje claro; exportar tus datos en hoja de cálculo o JSON, y borrar tus datos o el hogar entero.",

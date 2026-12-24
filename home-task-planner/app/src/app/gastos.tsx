@@ -32,7 +32,7 @@ import { Button, Card, EmptyState, SectionTitle } from '@/ui/components';
 import { ExpenseSheet, type ExpenseDraft } from '@/ui/ExpenseSheet';
 import { MemberBadge } from '@/ui/MemberBadge';
 import { SharesSheet } from '@/ui/SharesSheet';
-import { colors, fonts, radius, spacing } from '@/ui/theme';
+import { colors, fonts, radius, spacing, heading } from '@/ui/theme';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { TipCard } from '@/ui/TipCard';
 import { useTip } from '@/ui/useTip';
@@ -370,12 +370,12 @@ const styles = StyleSheet.create({
   content: { padding: spacing.xl, gap: spacing.lg, paddingBottom: 80 },
   monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   month: {
-    fontSize: 20,
+    fontSize: heading(20),
     fontFamily: fonts.heading,
     color: colors.ink,
     textTransform: 'capitalize',
   },
-  total: { fontSize: 32, fontFamily: fonts.heading, color: colors.ink },
+  total: { fontSize: heading(32), fontFamily: fonts.heading, color: colors.ink },
   sharesRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   balanceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   balance: { fontSize: 17, fontWeight: '700' },

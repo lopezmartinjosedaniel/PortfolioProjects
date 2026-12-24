@@ -17,7 +17,7 @@ import { useToday } from '@/lib/useToday';
 import { Button, EmptyState, ProgressBar } from '@/ui/components';
 import { Recorrido } from '@/ui/Recorrido';
 import { Segmented } from '@/ui/Segmented';
-import { colors, fonts, radius, spacing } from '@/ui/theme';
+import { colors, fonts, radius, spacing, heading, fitLines } from '@/ui/theme';
 
 type Minutes = `${(typeof BUDGET_OPTIONS)[number]}`;
 
@@ -129,12 +129,15 @@ export default function Tanda() {
                     color={inRun ? colors.primary : colors.control}
                   />
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.rowTitle, !inRun && styles.off]} numberOfLines={1}>
+                    <Text
+                      style={[styles.rowTitle, !inRun && styles.off]}
+                      numberOfLines={fitLines(1)}
+                    >
                       {task.title}
                     </Text>
                     <Text
                       style={[styles.meta, task.status === 'overdue' && styles.overdue]}
-                      numberOfLines={1}
+                      numberOfLines={fitLines(1)}
                     >
                       {task.roomName} · {statusText(task.status, task.due)}
                       {extra}
@@ -165,7 +168,12 @@ export default function Tanda() {
 const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl * 2 },
   kicker: { fontSize: 13, color: colors.textSecondary },
-  title: { fontSize: 26, lineHeight: 31, fontFamily: fonts.heading, color: colors.ink },
+  title: {
+    fontSize: heading(26),
+    lineHeight: heading(31),
+    fontFamily: fonts.heading,
+    color: colors.ink,
+  },
   sumRow: { flexDirection: 'row', justifyContent: 'space-between' },
   sumText: { fontSize: 14, fontWeight: '700', color: colors.ink },
   muted: { fontSize: 13, color: colors.textSecondary },

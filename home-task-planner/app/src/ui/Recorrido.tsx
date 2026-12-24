@@ -18,7 +18,7 @@ import { useToday } from '@/lib/useToday';
 import { ensureNotificationPermission } from '@/notifications/setup';
 import { Button, Card, EmptyState, ProgressBar } from '@/ui/components';
 import { useCostPrompt } from '@/ui/useCostPrompt';
-import { colors, fonts, spacing } from '@/ui/theme';
+import { colors, fonts, spacing, heading } from '@/ui/theme';
 import { alertSheet } from '@/ui/confirm';
 import { celebrate } from '@/ui/celebrations';
 
@@ -288,13 +288,13 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   screen: { padding: spacing.xl, gap: spacing.xl, backgroundColor: colors.background, flexGrow: 1 },
-  title: { fontSize: 26, fontFamily: fonts.heading, color: colors.ink },
+  title: { fontSize: heading(26), fontFamily: fonts.heading, color: colors.ink },
   muted: { fontSize: 13, color: colors.textSecondary },
   clockCard: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxl },
   clock: { fontSize: 64, fontWeight: '700', color: colors.ink, fontVariant: ['tabular-nums'] },
   row: { flexDirection: 'row', gap: spacing.md },
   summary: { gap: spacing.md },
-  summaryTitle: { fontSize: 22, fontFamily: fonts.heading, color: colors.primaryDark },
+  summaryTitle: { fontSize: heading(22), fontFamily: fonts.heading, color: colors.primaryDark },
   resultRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   resultTitle: { flex: 1, fontSize: 15, color: colors.ink },
 });

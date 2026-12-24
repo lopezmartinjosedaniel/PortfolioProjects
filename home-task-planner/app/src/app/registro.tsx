@@ -12,7 +12,7 @@ import type { HistoryRecord } from '@/domain/stats';
 import { useToday } from '@/lib/useToday';
 import { Button, Card, Chip, FieldLabel, TextField } from '@/ui/components';
 import { ErrorCard } from '@/ui/ErrorCard';
-import { colors, fonts, radius, spacing } from '@/ui/theme';
+import { colors, fonts, radius, spacing, heading } from '@/ui/theme';
 import { alertSheet } from '@/ui/confirm';
 
 /**
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: colors.primary,
   },
-  title: { fontSize: 22, fontFamily: fonts.heading, color: colors.ink },
+  title: { fontSize: heading(22), fontFamily: fonts.heading, color: colors.ink },
   strong: { fontSize: 15, fontWeight: '600', color: colors.ink },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

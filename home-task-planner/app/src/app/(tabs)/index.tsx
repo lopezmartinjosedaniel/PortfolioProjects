@@ -108,7 +108,7 @@ import { useCostPrompt } from '@/ui/useCostPrompt';
 import { UpdateCards } from '@/ui/UpdateCards';
 import { NoticeCard } from '@/ui/NoticeCard';
 import { LostAccessCard } from '@/ui/LostAccessCard';
-import { colors, fonts, spacing } from '@/ui/theme';
+import { colors, fonts, spacing, heading } from '@/ui/theme';
 
 type Undo = { message: string; run: () => void; change?: () => void };
 
@@ -993,7 +993,12 @@ const styles = StyleSheet.create({
   },
   badgeText: { fontSize: 12, fontWeight: '700', color: colors.surface },
   date: { fontSize: 13, color: colors.textSecondary },
-  title: { fontSize: 19, lineHeight: 24, fontFamily: fonts.heading, color: colors.ink },
+  title: {
+    fontSize: heading(19),
+    lineHeight: heading(24),
+    fontFamily: fonts.heading,
+    color: colors.ink,
+  },
   strong: { fontSize: 14, fontWeight: '700', color: colors.ink },
   muted: { fontSize: 14, color: colors.textSecondary },
   away: {

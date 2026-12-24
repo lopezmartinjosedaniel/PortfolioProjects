@@ -57,7 +57,7 @@ export function VersionCard() {
 
   return (
     <Card style={{ gap: spacing.sm }}>
-      <Pressable onPress={tapVersion} accessible={false}>
+      <Pressable onPress={tapVersion} accessibilityLabel={`Tienes la versión ${installed}`}>
         <Text style={styles.text}>Tienes la versión {installed}.</Text>
       </Pressable>
       {notAdmin && (

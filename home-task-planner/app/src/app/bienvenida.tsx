@@ -10,7 +10,7 @@ import { toISODate } from '@/domain/dates';
 import { TOUR_KEY } from '@/domain/tour';
 import { ROOM_TEMPLATES, type RoomType } from '@/domain/templates';
 import { Button, Chip, FieldLabel, TextField } from '@/ui/components';
-import { colors, fonts, spacing } from '@/ui/theme';
+import { colors, fonts, spacing, heading } from '@/ui/theme';
 
 const DEFAULT_ROOMS: RoomType[] = ['cocina', 'bano', 'salon', 'dormitorio', 'lavadero'];
 
@@ -107,7 +107,12 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
-  title: { fontSize: 28, fontFamily: fonts.heading, color: colors.ink, marginTop: -spacing.md },
+  title: {
+    fontSize: heading(28),
+    fontFamily: fonts.heading,
+    color: colors.ink,
+    marginTop: -spacing.md,
+  },
   body: { fontSize: 15, color: colors.inkMuted, marginTop: -spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   hint: { fontSize: 13, color: colors.textSecondary },

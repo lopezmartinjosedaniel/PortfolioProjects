@@ -263,6 +263,15 @@ Cómo usarla:
 5. Hojas inferiores (Ver y ordenar, por ejemplo): arrastra hacia abajo desde el asa o el título, también empezando encima de un chip: se cierra. El botón de abajo queda por encima de los botones de Android.
 6. Aviso de incidente: en el SQL Editor, `insert into public.app_notices (id, title, body) values ('prueba', 'Aviso de prueba', 'Texto');`, sincroniza: sale en Hoy; «Entendido» lo cierra. Después: `delete from public.app_notices where id = 'prueba';`.
 
+### 5.83 Modo oscuro y accesibilidad (0.67.0)
+
+1. Ajustes › Aspecto › Oscuro: la tarjeta del día es verde suave; las hojas inferiores se distinguen del fondo; el «+» de añadir sin texto se ve (gris, no transparente).
+2. Negro puro: el fondo es negro y la app se recarga; los widgets también pasan a negro (al salir de la app).
+3. Ajustes de Android › Pantalla › Tamaño de fuente al máximo: al volver, la app se recarga; los títulos no crecen más de 1,5 veces y los nombres largos de tareas bajan de línea. Los botones de Hoy (Mías/Todas, ⧗, Ver) bajan de línea si no caben.
+4. Una tarea vencida lleva «!» antes del nombre; en el widget, el punto lleva «!» (vencida) o «✓» (hecha).
+5. Accesibilidad › Quitar animaciones: marcar una tarea, abrir una hoja y conseguir un trofeo no se mueven.
+6. Con TalkBack: al marcar una tarea se lee «… hecha. Deshacer disponible»; en una fila, el menú de acciones tiene Marcar, Aplazar y Cronometrar.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

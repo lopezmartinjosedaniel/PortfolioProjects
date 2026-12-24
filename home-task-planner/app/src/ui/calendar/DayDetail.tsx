@@ -10,7 +10,7 @@ import { formatTime } from '@/domain/time';
 
 import { Button, Card, CollapsibleSection } from '../components';
 import { MemberBadge, type Assignee } from '../MemberBadge';
-import { colors, fonts, radius, spacing } from '../theme';
+import { colors, fonts, radius, spacing, heading } from '../theme';
 import { sumMinutes, type Member } from './model';
 
 type Props = {
@@ -212,7 +212,7 @@ export function DaySummary({
 }
 
 const styles = StyleSheet.create({
-  dayTitle: { fontSize: 18, fontFamily: fonts.heading, color: colors.ink },
+  dayTitle: { fontSize: heading(18), fontFamily: fonts.heading, color: colors.ink },
   row: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,

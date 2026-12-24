@@ -46,7 +46,7 @@ import { ViewButton } from '@/ui/ListControls';
 import { OptionSheet } from '@/ui/OptionSheet';
 import { Segmented } from '@/ui/Segmented';
 import { useTourAnchor } from '@/ui/tourTargets';
-import { colors, fonts, spacing } from '@/ui/theme';
+import { colors, fonts, spacing, heading } from '@/ui/theme';
 import { TipCard } from '@/ui/TipCard';
 import { useTip } from '@/ui/useTip';
 
@@ -361,7 +361,12 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, paddingBottom: 60, gap: spacing.md },
   header: { flexDirection: 'row', alignItems: 'center' },
   subtitle: { fontSize: 13, color: colors.textSecondary },
-  title: { fontSize: 26, lineHeight: 31, fontFamily: fonts.heading, color: colors.ink },
+  title: {
+    fontSize: heading(26),
+    lineHeight: heading(31),
+    fontFamily: fonts.heading,
+    color: colors.ink,
+  },
   controls: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   backToday: { fontSize: 13, fontWeight: '700', color: colors.primary, paddingVertical: 2 },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, spacing } from './theme';
+import { colors, radius, spacing, fitLines } from './theme';
 
 /** Aviso inferior con acción (p. ej. «Deshacer»). */
 export function Snackbar({
@@ -15,9 +16,14 @@ export function Snackbar({
   /** Segunda acción, más discreta (p. ej. «Cambiar» quién la hizo). */
   secondary?: { label: string; onPress: () => void };
 }) {
+  // TalkBack (0.67, WCAG 4.1.3): un aviso recién aparecido no siempre se lee solo; se anuncia
+  // con su acción (««Fregar» hecha. Deshacer disponible»).
+  useEffect(() => {
+    AccessibilityInfo.announceForAccessibility(`${message}. ${action} disponible`);
+  }, [message, action]);
   return (
     <View style={styles.bar} accessibilityLiveRegion="polite">
-      <Text style={styles.text} numberOfLines={2}>
+      <Text style={styles.text} numberOfLines={fitLines(2)}>
         {message}
       </Text>
       {secondary && (

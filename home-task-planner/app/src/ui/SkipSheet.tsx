@@ -6,7 +6,7 @@ import { SKIP_NOTE_MAX, SKIP_REASONS, type SkipReason } from '@/domain/skips';
 
 import { BottomSheet } from './BottomSheet';
 import { Button, TextField } from './components';
-import { colors, fonts, radius, spacing } from './theme';
+import { colors, fonts, radius, spacing, heading } from './theme';
 
 /**
  * «Eliminar tarea» de Hoy (0.44): se elige el motivo (y, con «Otra», una línea opcional). La
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: colors.primary,
   },
-  title: { fontSize: 22, fontFamily: fonts.heading, color: colors.ink },
+  title: { fontSize: heading(22), fontFamily: fonts.heading, color: colors.ink },
   help: { fontSize: 14, lineHeight: 20, color: colors.inkMuted },
   option: {
     minHeight: 52,

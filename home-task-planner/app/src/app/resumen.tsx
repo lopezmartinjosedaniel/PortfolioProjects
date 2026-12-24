@@ -11,7 +11,7 @@ import { useToday } from '@/lib/useToday';
 import { toForecastTask } from '@/ui/calendar/model';
 import { Button, Card, EmptyState, FieldLabel, SectionTitle } from '@/ui/components';
 import { StackedBar } from '@/ui/StackedBar';
-import { colors, fonts, radius, spacing } from '@/ui/theme';
+import { colors, fonts, radius, spacing, heading } from '@/ui/theme';
 
 /** Resumen de una semana (pendientes F2): lo hecho, el reparto y lo que viene. */
 export default function Resumen() {
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
   nav: { flexDirection: 'row', alignItems: 'center' },
   arrow: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   arrowText: { fontSize: 30, color: colors.ink },
-  week: { fontSize: 20, fontFamily: fonts.heading, color: colors.ink },
+  week: { fontSize: heading(20), fontFamily: fonts.heading, color: colors.ink },
   tiles: { flexDirection: 'row', gap: spacing.sm },
   tile: {
     flex: 1,
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: 2,
   },
-  tileValue: { fontSize: 26, fontFamily: fonts.heading, color: colors.ink },
+  tileValue: { fontSize: heading(26), fontFamily: fonts.heading, color: colors.ink },
   tileUnit: { fontSize: 14, fontWeight: '600', color: colors.textSecondary },
   body: { fontSize: 15, color: colors.ink },
   help: { fontSize: 12, lineHeight: 17, color: colors.textSecondary },
