@@ -15,6 +15,26 @@ export type Faq = {
 
 export const FAQ: Faq[] = [
   {
+    id: 'tanda',
+    q: '¿Qué hago si solo tengo un rato?',
+    a: 'Toca el reloj de arena de Hoy (o «15′» en el widget) y elige 10, 15, 30 o 45 minutos: armo una tanda con lo más urgente que cabe, la ajustas tocando las tareas y «Empezar» la recorre con el temporizador.',
+    keys: ['rato', 'minutos', 'tiempo', 'tanda', 'tengo', 'rapido', 'poco'],
+    action: { label: 'Tengo 15 minutos', route: '/tanda' },
+  },
+  {
+    id: 'visitas',
+    q: '¿Cómo preparo la casa para unas visitas?',
+    a: 'En Casa, toca las chispas de arriba («Visitas en casa»): elige el día y si solo las zonas comunes o toda la casa. Reparto lo que toca en los días anteriores (lo largo antes, lo rápido el mismo día) y «Fijar en el calendario» lo deja en su día. Se puede deshacer.',
+    keys: ['visita', 'visitas', 'invitados', 'cena', 'preparar', 'fiesta', 'suegros'],
+    action: { label: 'Visitas en casa', route: '/visitas' },
+  },
+  {
+    id: 'nota',
+    q: '¿Puedo apuntar cómo se hace una tarea?',
+    a: 'Sí: en la ficha de la tarea, «Nota». Escribe el producto, dónde está o cualquier truco (hasta 300 caracteres). Sale en la ficha y en el temporizador, y la ve todo el hogar.',
+    keys: ['nota', 'apuntar', 'producto', 'como', 'instrucciones', 'truco', 'donde'],
+  },
+  {
     id: 'anadir',
     q: '¿Cómo añado una tarea rápido?',
     a: 'Escribe en «Añadir tarea…» (en Hoy o en una habitación) el nombre y, si quieres, cada cuánto y dónde: «Regar las plantas cada 3 días en la terraza», «Basura los martes y viernes», «Llamar al fontanero mañana». Debajo ves lo que he entendido; «Más opciones» abre el formulario completo.',

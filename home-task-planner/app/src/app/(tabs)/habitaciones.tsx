@@ -9,6 +9,7 @@ import { useHousehold, useLocalSetting, useMascotOn, useMembers, useTaskViews } 
 import { setLocal } from '@/db/personalRepo';
 import { houseProgress } from '@/db/views';
 import { houseLine, roomLine, type RoomTone } from '@/domain/roomLine';
+import { neediestRoom } from '@/domain/urgentRun';
 import { useToday } from '@/lib/useToday';
 import { Button } from '@/ui/components';
 import { Mascot } from '@/ui/Mascot';
@@ -41,9 +42,7 @@ export default function HabitacionesScreen() {
   const houseDone = roomViews.reduce((s, r) => s + r.doneToday, 0);
   const mascot = useMascotOn();
   // «Lo urgente» de toda la casa (0.57): empieza por la habitación que más lo necesita.
-  const neediest = [...roomViews]
-    .filter((r) => r.pending > 0)
-    .sort((a, b) => b.overdue - a.overdue || a.progress - b.progress)[0];
+  const neediest = neediestRoom(roomViews);
   const worst = [...roomViews]
     .filter((r) => r.pending > 0 && r.progress < 0.5)
     .sort((a, b) => b.overdue - a.overdue || a.progress - b.progress)
@@ -72,6 +71,17 @@ export default function HabitacionesScreen() {
               Habitaciones
             </Text>
           </View>
+          {!selecting && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Visitas en casa: preparar la casa para una fecha"
+              onPress={() => router.push('/visitas')}
+              hitSlop={8}
+              style={styles.search}
+            >
+              <Ionicons name="sparkles-outline" size={23} color={colors.ink} />
+            </Pressable>
+          )}
           {!selecting && (
             <Pressable
               accessibilityRole="button"

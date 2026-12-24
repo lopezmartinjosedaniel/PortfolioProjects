@@ -121,6 +121,7 @@ export default function TemporizadorScreen() {
           </Text>
         )}
         <Text style={styles.title}>{task?.title ?? 'Tarea'}</Text>
+        {task?.note ? <Text style={styles.note}>{task.note}</Text> : null}
       </View>
 
       <Card style={styles.clockCard}>
@@ -184,6 +185,15 @@ export default function TemporizadorScreen() {
 }
 
 const styles = StyleSheet.create({
+  note: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.warningText,
+    backgroundColor: colors.warningSoft,
+    borderRadius: 12,
+    padding: 10,
+    marginTop: 4,
+  },
   screen: { flex: 1, padding: spacing.xl, gap: spacing.xl, backgroundColor: colors.background },
   scroll: { flex: 1, backgroundColor: colors.background },
   screenContent: { padding: spacing.xl, gap: spacing.xl, paddingBottom: 60 },

@@ -20,6 +20,7 @@ export function ListControls({
   onPerson,
   active,
   onView,
+  onBudget,
 }: {
   shared: boolean;
   /** 'me', 'all' o el id de una persona. */
@@ -28,6 +29,8 @@ export function ListControls({
   /** Hay algo elegido en la hoja (otra persona, solo urgente u otro orden). */
   active: boolean;
   onView: () => void;
+  /** «Tengo X minutos» (0.63): abre la tanda. */
+  onBudget?: () => void;
 }) {
   return (
     <View style={styles.row}>
@@ -43,6 +46,17 @@ export function ListControls({
         />
       ) : (
         <View style={{ flex: 1 }} />
+      )}
+      {onBudget && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Tengo X minutos: hacer una tanda"
+          onPress={onBudget}
+          hitSlop={4}
+          style={({ pressed }) => [styles.budget, pressed && { opacity: 0.75 }]}
+        >
+          <Ionicons name="hourglass-outline" size={18} color={colors.ink} />
+        </Pressable>
       )}
       <ViewButton
         text="Ver"
@@ -188,6 +202,15 @@ const styles = StyleSheet.create({
     maxWidth: 160,
   },
   viewText: { fontSize: 14, fontWeight: '600', color: colors.ink },
+  budget: {
+    width: 44,
+    minHeight: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   dot: {
     position: 'absolute',
     top: 6,

@@ -326,6 +326,18 @@ export type TaskPatch = Partial<
   >
 >;
 
+/** Longitud máxima de la nota de una tarea (0.63). */
+export const MAX_NOTE = 300;
+
+/** Pone o quita (texto vacío o null) la nota de una tarea. */
+export function setTaskNote(db: Db, taskId: string, note: string | null, now: Date) {
+  const clean = note?.trim() ? note.trim().slice(0, MAX_NOTE) : null;
+  db.update(tasks)
+    .set({ note: clean, updatedAt: now.toISOString() })
+    .where(eq(tasks.id, taskId))
+    .run();
+}
+
 export function updateTask(db: Db, taskId: string, patch: TaskPatch, now: Date) {
   const values: Record<string, unknown> = { updatedAt: now.toISOString() };
   if (patch.title !== undefined) {

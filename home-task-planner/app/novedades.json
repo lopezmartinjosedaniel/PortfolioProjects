@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.63.0",
+    "cambios": [
+      "«Tengo X minutos»: el reloj de arena de Hoy (o «15′» en el widget) arma una tanda con lo más urgente que cabe en 10, 15, 30 o 45 minutos y la recorre con el temporizador.",
+      "«Visitas en casa» (las chispas de Casa): elige el día y las zonas, y Hogarín reparte lo que hay que dejar listo en los días anteriores. Se fija en el calendario de una vez y se puede deshacer.",
+      "Nota en cada tarea: el producto, dónde está o cómo se hace. Sale en la ficha y en el temporizador.",
+      "Accesos directos: mantén pulsado el icono para «Añadir tarea», «Tengo 15 minutos» o «Lo urgente»."
+    ]
+  },
+  {
     "version": "0.62.0",
     "cambios": [
       "Más seguridad en el servidor: límites de tamaño y de cantidad para que nadie pueda llenarlo, y como mucho 60 avisos cada 10 minutos por persona. En la app no notarás nada."

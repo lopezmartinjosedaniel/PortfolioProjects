@@ -234,6 +234,7 @@ export function Recorrido({ runId, title, pending, views, what, emptyBody }: Rec
       <View style={{ gap: spacing.xs }}>
         <Text style={styles.muted}>{current?.roomName}</Text>
         <Text style={styles.title}>{current?.title ?? 'Tarea'}</Text>
+        {current?.note ? <Text style={styles.note}>{current.note}</Text> : null}
       </View>
 
       <Card style={styles.clockCard}>
@@ -277,6 +278,15 @@ export function Recorrido({ runId, title, pending, views, what, emptyBody }: Rec
 }
 
 const styles = StyleSheet.create({
+  note: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.warningText,
+    backgroundColor: colors.warningSoft,
+    borderRadius: 12,
+    padding: 10,
+    marginTop: 4,
+  },
   screen: { padding: spacing.xl, gap: spacing.xl, backgroundColor: colors.background, flexGrow: 1 },
   title: { fontSize: 26, fontFamily: fonts.heading, color: colors.ink },
   muted: { fontSize: 13, color: colors.textSecondary },

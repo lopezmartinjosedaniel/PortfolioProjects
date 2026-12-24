@@ -145,6 +145,8 @@ export const MIGRATIONS: string[][] = [
   // 18 · Tareas de toda la casa (0.48): una sola tarea que cuenta en cada habitación; room_id
   // guarda una habitación cualquiera (la ven así las versiones anteriores).
   [`ALTER TABLE tasks ADD COLUMN whole_house INTEGER DEFAULT 0`],
+  // 19 · Nota de la tarea (0.63): «cómo se hace», «dónde está el producto».
+  [`ALTER TABLE tasks ADD COLUMN note TEXT`],
 ];
 
 export type SqlRunner = {

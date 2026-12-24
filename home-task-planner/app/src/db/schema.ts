@@ -77,6 +77,8 @@ export const tasks = sqliteTable('tasks', {
   dayPart: text('day_part'),
   /** Toda la casa (0.48): cuenta en cada habitación; los minutos son por habitación. */
   wholeHouse: integer('whole_house', { mode: 'boolean' }).default(false),
+  /** Nota (0.63): cómo se hace o dónde está lo necesario; null = sin nota. */
+  note: text('note'),
   /** A quién le toca la próxima vez (tareas rotativas o fijas). */
   assignedMemberId: text('assigned_member_id'),
   ...syncColumns,

@@ -1,6 +1,7 @@
 import { toISODate } from '@/domain/dates';
 import { elapsedMs, minutesFromMs, timerStamp } from '@/domain/timer';
 import { roomOfRun, urgentTasks } from '@/domain/urgentRun';
+import { tasksOfTimeRun } from '@/domain/timeBudget';
 
 import {
   clearTimer,
@@ -16,7 +17,8 @@ import { completeTask } from './repo';
 import type { Db } from './types';
 import { buildTaskViews } from './views';
 
-function viewsOn(db: Db, today: string) {
+/** Tareas con su estado para `today`, leídas al momento (sin esperar a las consultas vivas). */
+export function viewsOn(db: Db, today: string) {
   return buildTaskViews({
     tasks: tasksQuery(db).all(),
     rooms: roomsQuery(db).all(),
@@ -30,7 +32,8 @@ function viewsOn(db: Db, today: string) {
 
 /**
  * Siguiente tarea pendiente hoy del recorrido, después de `afterTaskId`.
- * En una rutina, por su orden; en «Hacer lo urgente», la más urgente que quede en la habitación.
+ * En una rutina, por su orden; en «Hacer lo urgente», la más urgente que quede en la habitación;
+ * en una tanda de «Tengo X minutos», la siguiente de la tanda sin hacer.
  */
 export function nextRoutineTask(
   db: Db,
@@ -41,6 +44,12 @@ export function nextRoutineTask(
   const views = viewsOn(db, today);
   const roomId = roomOfRun(routineId);
   if (roomId) return urgentTasks(views, roomId).find((v) => v.id !== afterTaskId)?.id ?? null;
+  // «Tengo X minutos»: la tanda va en el id del recorrido; las próximas también cuentan.
+  const batch = tasksOfTimeRun(routineId);
+  if (batch) {
+    const open = new Set(views.filter((v) => !v.doneTodayId).map((v) => v.id));
+    return batch.slice(batch.indexOf(afterTaskId) + 1).find((id) => open.has(id)) ?? null;
+  }
   const ids = routineTaskIds(db, routineId);
   const pending = new Set(views.filter((v) => !v.doneTodayId && v.due <= today).map((v) => v.id));
   return ids.slice(ids.indexOf(afterTaskId) + 1).find((id) => pending.has(id)) ?? null;

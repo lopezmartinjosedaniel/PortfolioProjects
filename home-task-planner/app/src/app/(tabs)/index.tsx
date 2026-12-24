@@ -726,6 +726,7 @@ export default function HoyScreen() {
               onPerson={pickPerson}
               active={urgentOnly || sort !== 'status' || typeof person === 'object'}
               onView={() => setSheet('sort')}
+              onBudget={() => router.push('/tanda')}
             />
           )}
 

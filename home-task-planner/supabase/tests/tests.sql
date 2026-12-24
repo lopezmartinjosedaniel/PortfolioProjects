@@ -590,6 +590,23 @@ exception when program_limit_exceeded then raise notice 'ok · máximo de 60 avi
 end $$;
 rollback;
 
+-- Nota de la tarea (0.63): se sube y se baja, con longitud máxima.
+begin;
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"tasks","row":{"id":"t1","household_id":"h1","room_id":"r1","title":"Fregar","frequency_days":1,"intensity":1,"mode":"rotating","est_minutes":10,"start_date":"2026-12-01","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-21T00:00:00.000Z","note":"Jabón bajo el fregadero"}}]');
+select pg_temp.check((select r -> 'row' ->> 'note' = 'Jabón bajo el fregadero' from public.sync_pull('h1', null) as p,
+  jsonb_array_elements(p -> 'rows') r where r ->> 'table' = 'tasks' and r -> 'row' ->> 'id' = 't1'), 'la nota de la tarea sincroniza');
+do $$ begin
+  perform public.sync_push(jsonb_build_array(jsonb_build_object('table', 'tasks', 'row', jsonb_build_object(
+    'id', 't1', 'household_id', 'h1', 'room_id', 'r1', 'title', 'Fregar', 'frequency_days', 1, 'intensity', 1,
+    'mode', 'rotating', 'est_minutes', 10, 'start_date', '2026-12-01', 'created_at', '2026-12-01T00:00:00.000Z',
+    'updated_at', '2026-12-22T00:00:00.000Z', 'note', repeat('x', 1001)))));
+  raise exception 'FALLA: aceptó una nota enorme';
+exception when check_violation then raise notice 'ok · una nota de más de 1000 caracteres no entra';
+end $$;
+reset role;
+rollback;
+
 -- Sin sesión no se puede llamar a nada.
 reset role;
 select set_config('request.jwt.claim.sub', '', false);

@@ -20,6 +20,7 @@ import {
   measuredMinutes,
   postponeTask,
   setPostponedUntil,
+  setTaskNote,
   undoCompletion,
 } from '@/db/repo';
 import { completions, tasks } from '@/db/schema';
@@ -37,6 +38,7 @@ import { alertSheet } from '@/ui/confirm';
 import { ListGroup, ListRow } from '@/ui/ListGroup';
 import { doneByLabel } from '@/domain/whoDid';
 import { MinutesSheet } from '@/ui/MinutesSheet';
+import { NoteSheet } from '@/ui/NoteSheet';
 import { celebrate } from '@/ui/celebrations';
 import { DoneEditor } from '@/ui/DoneEditor';
 import { saveDone } from '@/ui/useWhoDid';
@@ -67,6 +69,7 @@ export default function FichaTarea() {
   const [manual, setManual] = useState(false);
   const [postponing, setPostponing] = useState(false);
   const [more, setMore] = useState(false);
+  const [noting, setNoting] = useState(false);
   const cost = useCostPrompt();
   const view = views.find((v) => v.id === id);
   const next = chainedAfter(views, id);
@@ -190,6 +193,17 @@ export default function FichaTarea() {
           {row.title}
         </Text>
         {view && <Text style={styles.meta}>{taskMeta(view)}</Text>}
+        {row.note?.trim() ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Nota: ${row.note.trim()}. Toca para cambiarla`}
+            onPress={() => setNoting(true)}
+            style={styles.note}
+          >
+            <Ionicons name="document-text-outline" size={18} color={colors.warningText} />
+            <Text style={styles.noteText}>{row.note.trim()}</Text>
+          </Pressable>
+        ) : null}
         {status && <Text style={styles.status}>{status}</Text>}
         {who && <Text style={styles.status}>{who}</Text>}
         {postponed && (
@@ -303,6 +317,11 @@ export default function FichaTarea() {
             onPress={() => setManual(true)}
           />
         )}
+        <ListRow
+          label="Nota"
+          value={row.note?.trim() ? 'Cambiar' : 'Añadir'}
+          onPress={() => setNoting(true)}
+        />
         {isShoppingTask(row.title) && (
           <ListRow label="Lista de la compra" value="Bring!" onPress={() => void openBring()} />
         )}
@@ -337,6 +356,16 @@ export default function FichaTarea() {
         </View>
       </Disclosure>
 
+      <NoteSheet
+        visible={noting}
+        title={row.title}
+        initial={row.note?.trim() ? row.note : null}
+        onClose={() => setNoting(false)}
+        onSave={(note) => {
+          setTaskNote(db, row.id, note, new Date());
+          setNoting(false);
+        }}
+      />
       <MinutesSheet
         title={manual ? row.title : null}
         kicker="Marcar hecha · ¿cuánto ha llevado?"
@@ -383,6 +412,16 @@ function SquareAction({
 
 const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl * 2 },
+  note: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    alignItems: 'flex-start',
+    backgroundColor: colors.warningSoft,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginTop: spacing.xs,
+  },
+  noteText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.warningText },
   actions: { flexDirection: 'row', gap: spacing.sm, alignItems: 'stretch' },
   square: {
     width: 52,

@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 
 import { historyQuery, lastDoneQuery, roomsQuery, tasksQuery, doneOnQuery } from '../queries';
-import { planTask, unplanTask } from '../planning';
+import { pinPlan, planTask, restorePins, unplanTask } from '../planning';
 import { completeTask, createHousehold, getMe, undoCompletion } from '../repo';
 import { members, tasks } from '../schema';
 import { buildTaskViews, groupHistory } from '../views';
@@ -48,6 +48,33 @@ function setup() {
     }).find((v) => v.id === id)!;
   return { db, ana: getMe(db)!, task, view };
 }
+
+describe('visitas en casa', () => {
+  it('fija el plan de una vez y lo deshace tal como estaba', () => {
+    const { db, task, view } = setup();
+    const platos = task('Fregar los platos').id;
+    planTask(db, platos, { date: '2026-12-20', minutes: 600, today: TODAY, now: NOW });
+    const other = db
+      .select()
+      .from(tasks)
+      .all()
+      .find((t) => t.id !== platos)!.id;
+    const backup = pinPlan(
+      db,
+      [
+        { taskId: platos, date: '2026-12-09' },
+        { taskId: other, date: '2026-12-10' },
+      ],
+      TODAY,
+      NOW,
+    );
+    expect(view(platos)).toMatchObject({ pinnedDate: '2026-12-09', pinnedMinutes: null });
+    expect(view(other).pinnedDate).toBe('2026-12-10');
+    restorePins(db, backup, NOW);
+    expect(view(platos)).toMatchObject({ pinnedDate: '2026-12-20', pinnedMinutes: 600 });
+    expect(view(other).pinnedDate).toBeNull();
+  });
+});
 
 describe('planificar', () => {
   it('fija día, hora y responsable; manda sobre la frecuencia', () => {

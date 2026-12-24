@@ -47,3 +47,55 @@ export function unplanTask(db: Db, taskId: string, now: Date) {
     .where(eq(tasks.id, taskId))
     .run();
 }
+
+/** Cómo estaba una tarea antes de fijarla con «Visitas en casa», para deshacerlo. */
+export type PinBackup = {
+  taskId: string;
+  pinnedDate: ISODate | null;
+  pinnedMinutes: number | null;
+  postponedUntil: ISODate | null;
+};
+
+/**
+ * «Visitas en casa» (0.63): fija de una vez cada tarea del plan en su día, sin cambiar a quién
+ * le toca. Devuelve cómo estaban, para «Deshacer».
+ */
+export function pinPlan(
+  db: Db,
+  items: { taskId: string; date: ISODate }[],
+  today: ISODate,
+  now: Date,
+): PinBackup[] {
+  const backup: PinBackup[] = [];
+  db.transaction((tx) => {
+    for (const item of items) {
+      const row = tx.select().from(tasks).where(eq(tasks.id, item.taskId)).get();
+      if (!row) continue;
+      backup.push({
+        taskId: row.id,
+        pinnedDate: row.pinnedDate,
+        pinnedMinutes: row.pinnedMinutes,
+        postponedUntil: row.postponedUntil,
+      });
+      planTask(tx as unknown as Db, item.taskId, { date: item.date, minutes: null, today, now });
+    }
+  });
+  return backup;
+}
+
+/** Deshace `pinPlan`: cada tarea vuelve a como estaba. */
+export function restorePins(db: Db, backup: PinBackup[], now: Date) {
+  db.transaction((tx) => {
+    for (const b of backup) {
+      tx.update(tasks)
+        .set({
+          pinnedDate: b.pinnedDate,
+          pinnedMinutes: b.pinnedMinutes,
+          postponedUntil: b.postponedUntil,
+          updatedAt: now.toISOString(),
+        })
+        .where(eq(tasks.id, b.taskId))
+        .run();
+    }
+  });
+}

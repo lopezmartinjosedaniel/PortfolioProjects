@@ -19,6 +19,10 @@ export function widgetLink(action: 'timer' | 'postpone' | 'bring' | 'cost', task
   return `hogarin://widget?action=${action}&task=${encodeURIComponent(taskId)}`;
 }
 
+/** «Tengo 15 minutos» desde el widget (0.63). */
+export const BUDGET_LINK = 'hogarin://tanda?min=15';
+const BUDGET_W = 48;
+
 function lateText(days: number): string {
   if (days <= 0) return 'hoy';
   if (days === 1) return 'vencida ayer';
@@ -496,7 +500,12 @@ export function TodayWidget({
                   style={{
                     width: Math.max(
                       6,
-                      Math.round((inner - (data.mascot && !message ? 36 : 0)) * header.progress),
+                      Math.round(
+                        (inner -
+                          (data.mascot && !message ? 36 : 0) -
+                          (message ? 0 : BUDGET_W + 8)) *
+                          header.progress,
+                      ),
                     ),
                     height: 6,
                     borderRadius: 3,
@@ -506,6 +515,24 @@ export function TodayWidget({
               </FlexWidget>
             )}
           </FlexWidget>
+          {/* «Tengo 15 minutos» (0.63): abre la tanda con lo más urgente que cabe. */}
+          {!message && (
+            <FlexWidget
+              clickAction="OPEN_URI"
+              clickActionData={{ uri: BUDGET_LINK }}
+              accessibilityLabel="Tengo 15 minutos: hacer una tanda"
+              style={{
+                width: BUDGET_W,
+                height: 32,
+                borderRadius: 16,
+                backgroundColor: BUTTON,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <TextWidget text="15′" style={{ fontSize: 14, fontWeight: '700', color: INK }} />
+            </FlexWidget>
+          )}
         </FlexWidget>
       )}
       {body}

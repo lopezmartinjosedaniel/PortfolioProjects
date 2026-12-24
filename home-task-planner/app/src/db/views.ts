@@ -65,6 +65,8 @@ export type TaskView = {
   recurrence: string | null;
   /** Momento del día elegido (0.46); null = cuando sea. */
   dayPart: DayPart | null;
+  /** Nota de la tarea (0.63), si tiene. */
+  note?: string | null;
   /**
    * Toda la casa (0.48): una tarea que cuenta en cada habitación. `estMinutes` es el total
    * (minutos por habitación × habitaciones) y `perRoomMinutes`, lo de una habitación.
@@ -220,6 +222,7 @@ export function buildTaskViews({
           waiting,
           recurrence: pattern ? formatRecurrence(pattern) : null,
           dayPart: isDayPart(t.dayPart) ? t.dayPart : null,
+          note: t.note?.trim() ? t.note.trim() : null,
         };
       })
   );

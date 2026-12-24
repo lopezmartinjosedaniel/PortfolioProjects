@@ -250,6 +250,8 @@ Cómo usarla:
 
 - [ ] **5.79** Calendario: una fila con «Semana | Mes» y «Ver» (en hogar compartido); en otra semana sale «Volver a hoy» bajo la fecha. Rutinas: las de hoy arriba con barra y «Empezar»/«Seguir»; tocar una abre la edición, con «Desactivar rutina». Hogar: personas en filas; el ⋯ solo sale si puedes hacer algo con esa persona y ofrece solo lo permitido. Ficha de una tarea: «Hecha» con dos iconos al lado; tocar «Aviso diario» elige hora (o, si ya tiene, cambiarla o quitarla).
 
+- [ ] **5.80** Hoy: el reloj de arena abre «¿Cuánto tiempo tienes?»; cambiar de 15 a 30 min añade tareas; tocar una la saca y entra otra; «Empezar» recorre la tanda y «Hecha» en la notificación pasa a la siguiente. Widget Hoy: «15′» abre la tanda. Casa → chispas: cambiar el día y «Toda la casa» recoloca el plan; «Fijar» las pone en el calendario y «Deshacer» las devuelve. Ficha de una tarea → «Nota»: se ve en la ficha y al cronometrarla, y en el otro móvil tras sincronizar. Mantener pulsado el icono: los tres accesos abren su pantalla.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

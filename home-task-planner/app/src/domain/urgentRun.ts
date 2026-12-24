@@ -41,3 +41,12 @@ export function urgentSummary(tasks: { estMinutes: number }[]): string {
   const n = tasks.length;
   return `${n} ${n === 1 ? 'tarea' : 'tareas'} · ~${minutes} min`;
 }
+
+/** «Lo urgente» de toda la casa (0.57): la habitación que más lo necesita, o undefined. */
+export function neediestRoom<R extends { pending: number; overdue: number; progress: number }>(
+  rooms: R[],
+): R | undefined {
+  return [...rooms]
+    .filter((r) => r.pending > 0)
+    .sort((a, b) => b.overdue - a.overdue || a.progress - b.progress)[0];
+}
