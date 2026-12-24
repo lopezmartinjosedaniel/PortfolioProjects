@@ -78,6 +78,11 @@ const RULES: Rule[] = [
     help: 'Pide a alguien del hogar una invitación de «Nuevo móvil» (Hogar › Personas). Al unirte, lo que solo tenga la copia se añadirá al hogar.',
   },
   {
+    test: /demasiados hogares nuevos/i,
+    title: 'Hoy ya se han creado muchos hogares desde este móvil',
+    help: 'Por seguridad, cada móvil crea como mucho 5 hogares al día. Vuelve a intentarlo mañana o únete a uno con una invitación.',
+  },
+  {
     test: /este hogar ya existe/i,
     title: 'Este hogar ya está en el servidor con otra persona',
     help: 'Si es tu hogar, recupéralo con tu código de recuperación. Si no, pide una invitación.',

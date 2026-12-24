@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.72.0",
+    "cambios": [
+      "El código de recuperación no sale en capturas ni en la vista de apps recientes, y se vuelve a tapar al minuto o al salir de la app.",
+      "Más límites en el servidor: los datos de uso y los hogares nuevos tienen un máximo por cuenta y día."
+    ]
+  },
+  {
     "version": "0.71.0",
     "cambios": [
       "Más rápida con mucho historial: Estadísticas, el widget, los logros y el reparto de la semana leen solo lo que necesitan.",

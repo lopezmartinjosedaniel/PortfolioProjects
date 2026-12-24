@@ -831,6 +831,68 @@ select pg_temp.check(not exists (
       or (x.t ~* '(^|[^a-z_])delete\s+from\s' and x.t !~* '\mwhere\M'))),
   'ninguna función tiene UPDATE ni DELETE sin WHERE (pg-safeupdate)');
 
+-- Quinta fase de seguridad (0.72): límites por usuario.
+begin;
+insert into auth.users (id) values ('00000000-0000-0000-0000-0000000000a3');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a3');
+do $$
+declare
+  v_total integer := 0;
+  v_ins uuid;
+begin
+  for k in 1..16 loop
+    v_ins := gen_random_uuid();
+    v_total := v_total + public.record_usage((select jsonb_agg(jsonb_build_object(
+      'install_id', v_ins, 'session_id', v_ins, 'name', 'pantalla')) from generate_series(1, 200)));
+  end loop;
+  if v_total <> 3000 then
+    raise exception 'FALLA: % eventos cambiando el id de instalación', v_total;
+  end if;
+  raise notice 'ok · cambiar el id de instalación no salta el límite de 3000 eventos al día';
+end $$;
+do $$
+declare
+  v_t text := '2026-12-01T00:00:00.000Z';
+  hh jsonb;
+  mm jsonb;
+begin
+  for k in 1..5 loop
+    perform public.register_household(
+      jsonb_build_object('id', 'hl' || k, 'name', 'Límite', 'created_at', v_t, 'updated_at', v_t),
+      jsonb_build_object('id', 'ml' || k, 'name', 'Lía', 'color', '#111111', 'created_at', v_t, 'updated_at', v_t));
+  end loop;
+  -- Repetir el registro de uno que ya existe (reintento de la app) no cuenta ni falla.
+  perform public.register_household(
+    jsonb_build_object('id', 'hl1', 'name', 'Límite', 'created_at', v_t, 'updated_at', v_t),
+    jsonb_build_object('id', 'ml1', 'name', 'Lía', 'color', '#111111', 'created_at', v_t, 'updated_at', v_t));
+  hh := jsonb_build_object('id', 'hl6', 'name', 'Límite', 'created_at', v_t, 'updated_at', v_t);
+  mm := jsonb_build_object('id', 'ml6', 'name', 'Lía', 'color', '#111111', 'created_at', v_t, 'updated_at', v_t);
+  begin
+    perform public.register_household(hh, mm);
+    raise exception 'FALLA: creó un sexto hogar en un día';
+  exception when program_limit_exceeded then
+    raise notice 'ok · como mucho 5 hogares nuevos al día por usuario';
+  end;
+  begin
+    perform public.restore_household(hh, jsonb_build_array(mm), 'ml6');
+    raise exception 'FALLA: restauró un sexto hogar en un día';
+  exception when program_limit_exceeded then
+    raise notice 'ok · restaurar también cuenta como hogar nuevo';
+  end;
+end $$;
+do $$ begin
+  perform 1 from public.usage_quota;
+  raise exception 'FALLA: los contadores se pueden leer';
+exception when insufficient_privilege then raise notice 'ok · los contadores no se leen directamente';
+end $$;
+reset role;
+update public.usage_quota set day = current_date - 2 where true;
+update public.household_creations set at = now() - interval '2 days' where true;
+select public.purge_expired();
+select pg_temp.check(not exists (select 1 from public.usage_quota)
+  and not exists (select 1 from public.household_creations), 'los contadores se borran al día siguiente');
+rollback;
+
 -- Sin sesión no se puede llamar a nada.
 reset role;
 select set_config('request.jwt.claim.sub', '', false);

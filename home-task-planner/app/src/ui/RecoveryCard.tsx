@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Share, StyleSheet, Text, View } from 'react-native';
+import { AppState, Share, StyleSheet, Text, View } from 'react-native';
 
 import { formatRecoveryCode } from '@/domain/recovery';
 import { ensureRecoveryCode, newRecoveryCode } from '@/lib/secrets';
+import { useSecureScreen } from '@/lib/secureScreen';
 import { syncNow } from '@/sync/manager';
 
 import { Button, Card, FieldLabel } from './components';
@@ -27,6 +28,21 @@ export function RecoveryCard({ allowRegenerate = false }: { allowRegenerate?: bo
     };
   }, []);
 
+  // Mientras se ve: sin capturas, y se vuelve a tapar al minuto o al salir de la app (0.72).
+  const visible = shown && !!code;
+  useSecureScreen('codigo-recuperacion', visible);
+  useEffect(() => {
+    if (!visible) return;
+    const timer = setTimeout(() => setShown(false), HIDE_AFTER_MS);
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') setShown(false);
+    });
+    return () => {
+      clearTimeout(timer);
+      sub.remove();
+    };
+  }, [visible]);
+
   const regenerate = () =>
     alertSheet(
       'Cambiar el código',
@@ -50,7 +66,8 @@ export function RecoveryCard({ allowRegenerate = false }: { allowRegenerate?: bo
       <FieldLabel>Código de recuperación</FieldLabel>
       <Text style={styles.help}>
         Guárdalo fuera del móvil (en tu gestor de contraseñas o en papel). Sirve para recuperar el
-        hogar si cambias o pierdes el móvil y para abrir tus copias de seguridad.
+        hogar si cambias o pierdes el móvil y para abrir tus copias de seguridad. Mientras se ve, la
+        pantalla no admite capturas.
       </Text>
       {shown && code ? (
         <Text selectable style={styles.code} accessibilityLabel="Código de recuperación">
@@ -86,6 +103,8 @@ export function RecoveryCard({ allowRegenerate = false }: { allowRegenerate?: bo
     </Card>
   );
 }
+
+const HIDE_AFTER_MS = 60_000;
 
 const styles = StyleSheet.create({
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },

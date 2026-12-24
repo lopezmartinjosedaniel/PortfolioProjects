@@ -5,6 +5,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text } from 'react-native';
 import { useHousehold } from '@/db/hooks';
 import { formatRecoveryCode, isValidRecoveryCode } from '@/domain/recovery';
 import { pickBackupFile, restoreBackup } from '@/backup/service';
+import { useSecureScreen } from '@/lib/secureScreen';
 import { recoverHousehold } from '@/sync/manager';
 import { syncConfigured } from '@/sync/supabase';
 import { Button, SectionTitle, TextField } from '@/ui/components';
@@ -22,6 +23,7 @@ export default function Recuperar() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const valid = isValidRecoveryCode(code);
+  useSecureScreen('recuperar', code.length > 0);
 
   const finish = () => {
     if (router.canDismiss()) router.dismissAll();

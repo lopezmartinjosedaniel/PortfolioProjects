@@ -61,6 +61,8 @@ export default function Privacidad() {
           Pantallas que abres, acciones (como marcar una tarea), versión, tema y errores técnicos,
           con un identificador aleatorio que cambia cada 90 días. Nunca nombres, títulos, notas,
           gastos ni tu cuenta. Se borra a los 90 días. Al quitarlo, se borra lo pendiente de enviar.
+          Para frenar abusos, el servidor solo cuenta cuántos envía cada cuenta al día, sin saber
+          cuáles; ese contador se borra al día siguiente.
         </Text>
         <ListGroup title="Tus derechos">
           <ListRow label="Exportar mis datos" onPress={() => router.push('/exportar')} />

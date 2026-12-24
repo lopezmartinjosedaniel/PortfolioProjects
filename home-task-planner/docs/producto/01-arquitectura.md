@@ -188,9 +188,10 @@ flowchart LR
 - **Identidad**: un usuario anónimo por instalación. Ligado a una persona (`members.user_id`).
 - **Autorización**: lectura por RLS (solo filas de hogares donde soy miembro); escritura solo por
   funciones que fijan `user_id`, comprueban rol y aplican límites (tamaño de fila, filas por
-  hogar, intentos de recuperación, invitaciones por hora, avisos por persona).
-- **Secretos del móvil**: código de recuperación en `expo-secure-store`; copia de seguridad
-  cifrada con AES-256-GCM y clave scrypt derivada del código.
+  hogar, intentos de recuperación, invitaciones por hora, avisos por persona, hogares nuevos y
+  eventos de uso por cuenta y día).
+- **Secretos del móvil**: código de recuperación en `expo-secure-store`, sin capturas mientras
+  se ve; copia de seguridad cifrada con AES-256-GCM y clave scrypt derivada del código.
 - **Datos en tránsito**: HTTPS y WSS; push sin contenido.
 - Auditoría detallada y hallazgos: [`docs/seguridad.md`](../seguridad.md).
 

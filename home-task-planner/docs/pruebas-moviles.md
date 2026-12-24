@@ -316,7 +316,11 @@ Cómo usarla:
 1. Con un hogar de varios meses, abre Estadísticas y cambia Semana / Mes / Año: responde al momento.
 2. Marca una tarea en Hoy: el widget y la racha se actualizan sin parón.
 
-## 6. Corregir días pasados
+### 5.89 · Código de recuperación sin capturas (0.72)
+
+1. Ajustes › Código de recuperación › «Mostrar» y haz una captura de pantalla: Android dice que la app no la permite.
+2. Con el código a la vista, abre «Recientes»: la miniatura de Hogarín sale en negro. Al volver, el código está tapado.
+3. Toca «Mostrar» y espera un minuto: se tapa solo.
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».
   - **Debe pasar:** queda registrado en ese día, y en el otro móvil también.

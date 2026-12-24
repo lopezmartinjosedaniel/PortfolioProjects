@@ -112,7 +112,8 @@ el modo oscuro y la accesibilidad.
 Se usa como lista de control técnica (nivel L1):
 
 - **Almacenamiento:** sin secretos en el APK desde la 0.64, que rechaza la clave de servicio;
-  copia en la nube solo cifrada.
+  copia en la nube solo cifrada. Desde la 0.72, el código de recuperación no sale en capturas
+  ni en «Recientes».
 - **Red:** solo HTTPS desde la 0.64.
 - **Plataforma:** los enlaces profundos validan los ids desde la 0.64 y no se pide ningún
   permiso innecesario.

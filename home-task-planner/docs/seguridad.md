@@ -157,6 +157,31 @@ OWASP MASVS) y el plan de las fases siguientes están en [`cumplimiento.md`](cum
 | 30  | Sin lista de componentes ni auditoría de dependencias en la CI               | Baja     | Corregido: SBOM CycloneDX y auditoría en cada compilación; falla si hay algo crítico |
 | 31  | Sin política de divulgación de vulnerabilidades                              | Baja     | Corregido: `SECURITY.md`                                                             |
 
+## Quinta fase (0.72.0)
+
+Revisión de lo añadido desde la 0.65 (análisis de uso, panel de operador, restaurar un hogar) y
+de la app. Solo medidas automáticas, sin pasos manuales.
+
+| #   | Hallazgo                                                                                                         | Gravedad | Estado                                                               |
+| --- | ---------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------- |
+| 32  | `record_usage` limitaba por id de instalación, que elige el móvil: cambiándolo en cada envío se llenaba la tabla | Media    | Corregido: también 3000 eventos por cuenta y día                     |
+| 33  | Sin límite de hogares nuevos (`register_household`, `restore_household`)                                         | Baja     | Corregido: 5 al día por cuenta; repetir un registro no cuenta        |
+| 34  | El código de recuperación, mientras se ve, salía en capturas y en la miniatura de «Recientes»                    | Baja     | Corregido: sin capturas mientras se ve; se tapa al minuto o al salir |
+
+`20270107000000_limites_uso.sql` añade dos contadores sin acceso desde la app que se borran al
+día siguiente: `usage_quota` (cuenta, día y cuántos eventos; no dice cuáles ni de qué
+instalación, así que el análisis sigue sin estar unido a la cuenta) y `household_creations`
+(con un disparador en `households`). En la app, `lib/secureScreen.ts` activa `FLAG_SECURE`
+(`expo-screen-capture`) en la tarjeta del código mientras está a la vista y en «Recuperar mi
+hogar» mientras se escribe. Ese módulo trae permisos para detectar capturas que no se usan
+(`READ_MEDIA_IMAGES`, `DETECT_SCREEN_CAPTURE`): se quitan del manifiesto con
+`blockedPermissions`.
+
+Revisado sin cambios: el panel de operador (solo `app_operators`, alta por workflow con el id
+validado y pasado por variable), los textos de error que van al análisis (pasan por `redact` y
+`cleanError`), `restore_household` (no se puede restaurar sobre un hogar que existe sin ser de
+él) y la auditoría de dependencias (las mismas dos altas aceptadas, ninguna crítica).
+
 ## Riesgos aceptados
 
 - **Usuarios anónimos**: cualquiera puede crear una sesión. Sin un hogar no ve ni cambia nada;

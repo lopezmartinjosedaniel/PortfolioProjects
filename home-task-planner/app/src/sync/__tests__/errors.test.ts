@@ -17,6 +17,11 @@ describe('errores comprensibles', () => {
     ['No perteneces a este hogar', 'Este móvil ya no tiene acceso al hogar', 'recover'],
     ['Invalid API key', 'La app no está bien conectada al servidor', 'none'],
     [
+      'Demasiados hogares nuevos hoy',
+      'Hoy ya se han creado muchos hogares desde este móvil',
+      'none',
+    ],
+    [
       'El hogar de la copia sigue en el servidor, pero tu código ya no vale. Pide una invitación.',
       'Falta una invitación para volver al hogar',
       'none',

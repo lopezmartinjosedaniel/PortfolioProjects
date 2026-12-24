@@ -29,7 +29,7 @@
     {
       "label": "Datos de uso",
       "value": "solo si lo permites",
-      "detail": "Si aceptas «Ayudar a mejorar Hogarín», el móvil envía qué pantallas abres, acciones como marcar una tarea, la versión, el tema y los errores técnicos, con un identificador aleatorio que cambia cada 90 días. Nunca nombres, títulos de tareas, notas, gastos ni tu cuenta. Solo lo ve quien mantiene la app, en conjunto, y se borra a los 90 días. Se quita en Privacidad y tus datos."
+      "detail": "Si aceptas «Ayudar a mejorar Hogarín», el móvil envía qué pantallas abres, acciones como marcar una tarea, la versión, el tema y los errores técnicos, con un identificador aleatorio que cambia cada 90 días. Nunca nombres, títulos de tareas, notas, gastos ni tu cuenta. Solo lo ve quien mantiene la app, en conjunto, y se borra a los 90 días. Para frenar abusos, el servidor solo cuenta cuántos envía cada cuenta al día, sin saber cuáles, y ese contador se borra al día siguiente. Se quita en Privacidad y tus datos."
     }
   ]
 }

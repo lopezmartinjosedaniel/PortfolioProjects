@@ -293,6 +293,12 @@ hogar, si no tiene móvil, la puede invitar un admin). Si el hogar sigue en el s
 una invitación de «Nuevo móvil»: al unirse se añade lo que solo tenía la copia (lo que ya existe
 se queda como en el servidor). Sin conexión se reintenta al sincronizar.
 
+**Código de recuperación protegido (0.72).** Mientras el código se ve (Ajustes, Copia de
+seguridad, Sugerencias) y mientras se escribe en «Recuperar mi hogar», la pantalla no admite
+capturas ni sale en «Recientes». El código se vuelve a tapar al minuto o al salir de la app. Cada
+cuenta crea como mucho 5 hogares al día (también al restaurar una copia); el sexto da «Hoy ya se
+han creado muchos hogares desde este móvil».
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.
