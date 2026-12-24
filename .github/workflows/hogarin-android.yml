@@ -51,6 +51,18 @@ jobs:
         run: node --experimental-strip-types ../supabase/functions/sugerencia/email.test.mjs
       - name: Página de descarga (novedades al día con la versión)
         run: node ../descarga/generar.mjs "$RUNNER_TEMP/pagina" https://example.invalid/hogarin.apk
+      - name: Dependencias de producción (SBOM y auditoría)
+        # Ley de Ciberresiliencia (docs/cumplimiento.md): lista de componentes (CycloneDX) en cada
+        # compilación y auditoría. Falla si hay algo crítico; avisa de lo alto.
+        run: |
+          mkdir -p "$RUNNER_TEMP/deps"
+          npx -y @cyclonedx/cyclonedx-npm@7.0.1 --omit dev --output-file "$RUNNER_TEMP/deps/sbom.cdx.json"
+          npm audit --omit=dev --json > "$RUNNER_TEMP/deps/auditoria.json" || true
+          node ../scripts/auditoria.mjs "$RUNNER_TEMP/deps/auditoria.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: hogarin-dependencias
+          path: ${{ runner.temp }}/deps
 
   server:
     name: Pruebas del servidor (Postgres)
@@ -101,6 +113,9 @@ jobs:
           fi
           command -v psql >/dev/null || sudo apt-get install -y postgresql-client
           ./aplicar.sh
+          # Plazos de conservación (0.65, docs/cumplimiento.md): borra lo que ya no hace falta.
+          n="$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -At -c 'select public.purge_expired()')"
+          echo "Plazos de conservación aplicados: $n filas borradas"
 
   apk:
     name: Generar APK

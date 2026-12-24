@@ -624,6 +624,53 @@ end $$;
 reset role;
 rollback;
 
+-- Derechos sobre los datos y plazos (0.65).
+begin;
+\set f1 '\'00000000-0000-0000-0000-0000000000d1\''
+\set f2 '\'00000000-0000-0000-0000-0000000000d2\''
+\set f3 '\'00000000-0000-0000-0000-0000000000d3\''
+insert into auth.users values (:f1), (:f2), (:f3);
+select pg_temp.as_user(:f1);
+select public.register_household('{"id":"hd","name":"Casa D","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"}',
+  '{"id":"m-d1","name":"Dora","color":"#111111","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"}');
+select set_config('t.invd', public.create_invite('hd'), false);
+select pg_temp.as_user(:f2);
+select public.accept_invite(current_setting('t.invd'), '{"id":"m-d2","name":"Diego","color":"#222222","created_at":"2026-12-02T00:00:00.000Z","updated_at":"2026-12-02T00:00:00.000Z"}');
+select public.sync_push('[{"table":"absences","row":{"id":"ab-d2","household_id":"hd","member_id":"m-d2","start_date":"2026-12-10","end_date":"2026-12-12","created_at":"2026-12-02T00:00:00.000Z","updated_at":"2026-12-02T00:00:00.000Z"}}]');
+do $$ begin
+  perform public.delete_household('hd');
+  raise exception 'FALLA: borró el hogar sin haberlo creado';
+exception when insufficient_privilege then raise notice 'ok · solo quien creó el hogar lo borra';
+end $$;
+-- Diego se olvida: sale anonimizado, sin ausencias ni usuario; el hogar sigue.
+select public.forget_me();
+reset role;
+select pg_temp.check((select name = 'Persona que se fue' and user_id is null and deleted_at is not null
+  from public.members where id = 'm-d2'), 'olvidarme anonimiza mi persona y me saca del hogar');
+select pg_temp.check((select deleted_at is not null from public.absences where id = 'ab-d2'), 'olvidarme borra mis ausencias');
+select pg_temp.check(not exists (select 1 from auth.users where id = :f2), 'olvidarme borra mi usuario');
+select pg_temp.check(exists (select 1 from public.households where id = 'hd'), 'el hogar sigue para los demás');
+-- Plazos: lo borrado hace más de 90 días desaparece; lo reciente, no.
+update public.absences set deleted_at = '2026-01-01T00:00:00.000Z' where id = 'ab-d2';
+select public.purge_expired();
+select pg_temp.check(not exists (select 1 from public.absences where id = 'ab-d2'), 'lo borrado hace más de 90 días desaparece');
+-- Dora, la última con móvil, se olvida: el hogar entero se borra.
+select pg_temp.as_user(:f1);
+select public.forget_me();
+reset role;
+select pg_temp.check(not exists (select 1 from public.households where id = 'hd')
+  and not exists (select 1 from public.members where household_id = 'hd'), 'si no queda nadie con móvil, el hogar se borra');
+-- Quien lo creó puede borrar su hogar.
+select pg_temp.as_user(:f3);
+select public.register_household('{"id":"he","name":"Casa E","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"}',
+  '{"id":"m-e","name":"Eli","color":"#111111","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"}');
+select public.sync_push('[{"table":"rooms","row":{"id":"r-e","household_id":"he","name":"Cocina","type":"cocina","sort_order":0,"created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"}}]');
+select public.delete_household('he');
+reset role;
+select pg_temp.check(not exists (select 1 from public.rooms where household_id = 'he')
+  and not exists (select 1 from public.households where id = 'he'), 'quien creó el hogar lo borra del servidor');
+rollback;
+
 -- Sin sesión no se puede llamar a nada.
 reset role;
 select set_config('request.jwt.claim.sub', '', false);

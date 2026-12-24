@@ -17,3 +17,5 @@ $$;
 grant usage on schema auth, public to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated;
 create publication supabase_realtime;
+-- Usuarios de Supabase Auth (solo el id), para probar que forget_me() borra el suyo.
+create table if not exists auth.users (id uuid primary key);

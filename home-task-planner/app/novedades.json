@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.65.0",
+    "cambios": [
+      "Privacidad en el servidor: lo que borras desaparece del todo a los 90 días, y las sugerencias a los 12 meses. Pronto podrás borrar tus datos o el hogar entero desde la app."
+    ]
+  },
+  {
     "version": "0.64.0",
     "cambios": [
       "Más seguridad, sin cambios a la vista: solo conexiones cifradas, límites al tamaño de cada sincronización y enlaces del widget que solo actúan sobre tus tareas. La página de descarga muestra la huella SHA-256 del APK para comprobarlo."

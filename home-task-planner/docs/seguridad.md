@@ -147,6 +147,16 @@ Solo medidas automáticas, sin pasos manuales.
 La revisión de protección de datos y normativa (RGPD, LOPDGDD, ePrivacy, CRA, Google Play,
 OWASP MASVS) y el plan de las fases siguientes están en [`cumplimiento.md`](cumplimiento.md).
 
+## Cuarta fase (0.65.0): datos y Ley de Ciberresiliencia
+
+| #   | Hallazgo                                                                     | Gravedad | Estado                                                                               |
+| --- | ---------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------ |
+| 27  | Lo borrado se quedaba en el servidor para siempre (`deleted_at`)             | Media    | Corregido: `purge_expired()` a los 90 días (pg_cron diario o al desplegar)           |
+| 28  | No se podían borrar del servidor los datos de una persona ni el hogar entero | Media    | Servidor listo: `forget_me()` y `delete_household()`; pantallas en mockup            |
+| 29  | Sugerencias e invitaciones sin plazo                                         | Baja     | Corregido: 12 meses y 30 días                                                        |
+| 30  | Sin lista de componentes ni auditoría de dependencias en la CI               | Baja     | Corregido: SBOM CycloneDX y auditoría en cada compilación; falla si hay algo crítico |
+| 31  | Sin política de divulgación de vulnerabilidades                              | Baja     | Corregido: `SECURITY.md`                                                             |
+
 ## Riesgos aceptados
 
 - **Usuarios anónimos**: cualquiera puede crear una sesión. Sin un hogar no ve ni cambia nada;
@@ -157,3 +167,9 @@ OWASP MASVS) y el plan de las fases siguientes están en [`cumplimiento.md`](cum
   contenido (solo «sincroniza») y solo llegan a su propio hogar.
 - **Personas del mismo hogar**: se confía en ellas para las tareas y los registros (las pueden
   cambiar todas); los límites de arriba solo impiden quitar a otra persona su acceso.
+- **`domutils` / `css-select` (altas, vía `react-native-svg`).** Un documento SVG o CSS muy
+  anidado puede gastar mucha CPU. Hogarín solo dibuja sus propios SVG (mascota e iconos),
+  nunca contenido de fuera. La CI las da por aceptadas (`scripts/auditoria.mjs`) y avisa de
+  cualquier alta nueva.
+- **Móviles sin conexión más de 90 días.** Lo que se borró definitivamente en el servidor
+  mientras tanto se queda en ese móvil, ya marcado como borrado si llegó a sincronizarse antes.

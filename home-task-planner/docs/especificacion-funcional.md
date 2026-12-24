@@ -256,6 +256,8 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 **Seguridad, tercera fase (0.64.0).** Ver `docs/seguridad.md` (hallazgos 19–26) y la revisión normativa y el plan de fases en `docs/cumplimiento.md`.
 
+**Datos y plazos (0.65.0).** Servidor: `forget_me()` (salir de los hogares con la persona anonimizada o, si no queda nadie con móvil, borrar el hogar; borra tokens, sugerencias, invitaciones pendientes y el usuario anónimo), `delete_household(h)` (solo quien lo creó; borrado definitivo) y `purge_expired()` (90 días lo borrado, 12 meses las sugerencias, 30 días las invitaciones; pg_cron diario si existe y siempre al desplegar). CI: SBOM CycloneDX y auditoría de dependencias de producción (falla con críticas). Pantallas pendientes de aprobación. Ver `docs/cumplimiento.md`.
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.
