@@ -16,6 +16,8 @@ F4 (modo oscuro) está hecho desde la versión 0.12.0: ver HU12.5 en la especifi
 
 - ~~Lista de la compra compartida~~: usáis Bring!; desde la 0.11.0 Hogarín la abre (no tiene API pública para leer o escribir la lista).
 - ~~Logros suaves del hogar~~: hechos en la 0.15.0 (HU11.5 en la especificación).
+- **En reserva (ronda 5 del lienzo, sección 10, sin implementar):** «Gracias» entre personas del hogar (10.2), Mantenimiento por aparato con garantías (10.3) y plan de Limpieza a fondo (10.4). Orden propuesto si se retoman: Gracias, Limpieza a fondo, Mantenimiento.
+- **Aplazado:** Premios del hogar (lienzo 8.2).
 
 # Deuda técnica
 
