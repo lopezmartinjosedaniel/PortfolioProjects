@@ -671,6 +671,27 @@ select pg_temp.check(not exists (select 1 from public.rooms where household_id =
   and not exists (select 1 from public.households where id = 'he'), 'quien creó el hogar lo borra del servidor');
 rollback;
 
+-- Aviso de incidente (0.66).
+begin;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1');
+select pg_temp.check(public.current_notice() is null, 'sin aviso, no hay nada que enseñar');
+reset role;
+insert into public.app_notices (id, title, body) values ('inc-1', 'Aviso de seguridad', 'Texto');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1');
+select pg_temp.check(public.current_notice() ->> 'id' = 'inc-1', 'el aviso activo llega a la app');
+do $$ begin
+  perform 1 from public.app_notices;
+  raise exception 'FALLA: la tabla de avisos se puede leer directamente';
+exception when insufficient_privilege then raise notice 'ok · los avisos solo se leen con current_notice()';
+end $$;
+reset role;
+do $$ begin
+  insert into public.app_notices (id, title, body, url) values ('inc-2', 'T', 'B', 'http://x');
+  raise exception 'FALLA: aceptó un enlace sin https';
+exception when check_violation then raise notice 'ok · el enlace del aviso tiene que ser https';
+end $$;
+rollback;
+
 -- Sin sesión no se puede llamar a nada.
 reset role;
 select set_config('request.jwt.claim.sub', '', false);

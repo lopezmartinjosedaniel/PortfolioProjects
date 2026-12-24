@@ -254,6 +254,15 @@ Cómo usarla:
 
 - [ ] **5.81** Tras instalar la 0.64: el hogar sigue sincronizando (Ajustes › Sincronizar ahora). En la página de descarga sale «SHA-256 del APK» y coincide con `sha256sum` del archivo descargado. Los botones del widget siguen funcionando.
 
+### 5.82 Privacidad y tus datos (0.66.0)
+
+1. Ajustes › Privacidad y tus datos: toca cada fila de «Qué se guarda y dónde»: sale su explicación.
+2. Exportar mis datos › Hoja de cálculo › Exportar y compartir: guarda el archivo y ábrelo en una hoja de cálculo; las tildes se ven bien y hay secciones Personas, Tareas, Lo hecho, Rutinas, Ausencias y Gastos. Repite con JSON.
+3. En un móvil de prueba con hogar compartido: Borrar mis datos y salir. El botón no se activa hasta escribir BORRAR. Tras borrar, sale la bienvenida; en el otro móvil, tras sincronizar, la persona aparece como «Persona que se fue».
+4. Con el móvil que creó el hogar: Borrar el hogar entero pide escribir el nombre. En otro móvil, la fila dice «solo quien lo creó».
+5. Hojas inferiores (Ver y ordenar, por ejemplo): arrastra hacia abajo desde el asa o el título, también empezando encima de un chip: se cierra. El botón de abajo queda por encima de los botones de Android.
+6. Aviso de incidente: en el SQL Editor, `insert into public.app_notices (id, title, body) values ('prueba', 'Aviso de prueba', 'Texto');`, sincroniza: sale en Hoy; «Entendido» lo cierra. Después: `delete from public.app_notices where id = 'prueba';`.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

@@ -137,6 +137,11 @@ export default function Sugerencia() {
           </Text>
         )}
       </Card>
+      <Text style={styles.small}>
+        Tu sugerencia (y el contacto y los datos técnicos, si los pones) solo se usan para mejorar
+        Hogarín y se borran a los 12 meses. Para borrarla antes: Ajustes › Privacidad y tus datos ›
+        Borrar mis datos, o pídelo en otra sugerencia.
+      </Text>
       {error && <Text style={styles.error}>{error}</Text>}
       <Button
         label={busy ? 'Enviando…' : 'Enviar'}

@@ -44,6 +44,7 @@ import {
 } from './supabase';
 import { notifyOthers, registerPushToken } from './push';
 import { flushFeedback, hasQueuedFeedback } from '@/lib/feedback';
+import { refreshNotice } from '@/lib/privacy';
 import {
   appUpdateError,
   missingMigrations,
@@ -176,6 +177,8 @@ async function runOnce() {
       if (changed) void notifyOthers(household.id);
       // Sugerencias que no se pudieron enviar sin conexión.
       if (hasQueuedFeedback()) void flushFeedback();
+      // Aviso de incidente de seguridad, si lo hay (0.66).
+      void refreshNotice();
     }
     const saved = getSyncState(db);
     setStatus({ phase: 'idle', error: null, lastSyncAt: saved.lastSyncAt, pending: 0 });

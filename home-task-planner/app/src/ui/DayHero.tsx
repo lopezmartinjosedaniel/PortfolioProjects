@@ -28,7 +28,16 @@ export function dayHeroText({
   /** Pendientes de las demás personas (hogar compartido): no son tuyas, pero se ven abajo. */
   others?: number;
 }): { title: string; detail: string; label: string } {
-  const title = pending === 0 ? '¡Todo hecho!' : `Quedan ${durationLabel(pendingMinutes)}`;
+  // Sin nada tuyo, solo se celebra si de verdad se ha hecho algo (0.65.1: de vacaciones salía
+  // «¡Todo hecho!» con 0 de 5).
+  const title =
+    pending > 0
+      ? `Quedan ${durationLabel(pendingMinutes)}`
+      : done > 0
+        ? '¡Todo hecho!'
+        : others > 0
+          ? 'Nada tuyo pendiente'
+          : 'Hoy no toca nada';
   const parts = [
     others > 0
       ? `${pending} ${pending === 1 ? 'tuya' : 'tuyas'}`

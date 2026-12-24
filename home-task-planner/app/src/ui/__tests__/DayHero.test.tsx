@@ -19,6 +19,16 @@ describe('tarjeta del día en Hoy (0.57)', () => {
     ).toBe('1 tuya · 13 del resto');
   });
 
+  it('sin nada tuyo y nada hecho no lo celebra', () => {
+    expect(
+      dayHeroText({ done: 0, total: 5, pendingMinutes: 0, pending: 0, overdue: 0, others: 5 })
+        .title,
+    ).toBe('Nada tuyo pendiente');
+    expect(
+      dayHeroText({ done: 0, total: 0, pendingMinutes: 0, pending: 0, overdue: 0 }).title,
+    ).toBe('Hoy no toca nada');
+  });
+
   it('con todo hecho lo celebra', () => {
     expect(
       dayHeroText({ done: 4, total: 4, pendingMinutes: 0, pending: 0, overdue: 0 }),

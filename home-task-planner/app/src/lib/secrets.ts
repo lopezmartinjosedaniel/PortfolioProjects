@@ -43,3 +43,9 @@ export async function recoveryRegisteredFor(): Promise<string | null> {
 export async function markRecoveryRegistered(memberId: string) {
   await SecureStore.setItemAsync(REGISTERED, memberId);
 }
+
+/** Borra los secretos de este móvil (al borrar mis datos). */
+export async function clearSecrets() {
+  await SecureStore.deleteItemAsync(CODE);
+  await SecureStore.deleteItemAsync(REGISTERED);
+}

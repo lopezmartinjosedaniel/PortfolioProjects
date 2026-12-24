@@ -39,6 +39,16 @@ const fecha = new Date().toLocaleDateString("es-ES", {
   timeZone: "Europe/Madrid",
 });
 
+const privacidad = JSON.parse(
+  readFileSync(join(here, "../app/privacidad.json"), "utf8"),
+);
+// Privacidad (0.66): los mismos textos que la pantalla de la app.
+const privacidadHtml =
+  `<p>${esc(privacidad.intro)}</p><dl class="privacidad">` +
+  privacidad.items
+    .map((i) => `<dt>${esc(i.label)}</dt><dd>${esc(i.detail)}</dd>`)
+    .join("") +
+  '</dl><p class="note">Desde la app: Ajustes › Privacidad y tus datos, para exportar o borrar tus datos.</p>';
 const lista = novedades
   .slice(0, 6)
   .map(
@@ -81,7 +91,8 @@ const html = plantilla
   .replaceAll("{{COMMIT}}", esc(sha.slice(0, 7)))
   .replaceAll("{{NOVEDADES}}", lista)
   .replaceAll("{{CSP}}", esc(csp))
-  .replaceAll("{{HUELLA}}", huella);
+  .replaceAll("{{HUELLA}}", huella)
+  .replaceAll("{{PRIVACIDAD}}", privacidadHtml);
 
 mkdirSync(join(out, "hogarin"), { recursive: true });
 writeFileSync(join(out, "hogarin", "index.html"), html);

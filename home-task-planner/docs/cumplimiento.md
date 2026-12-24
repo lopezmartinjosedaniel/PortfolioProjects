@@ -112,8 +112,7 @@ Las tareas automáticas van primero. Las que necesitan algo de ti van al final, 
 ### Fase 4 de seguridad y datos (automática, con mockups de las pantallas nuevas)
 
 Hecho en la 0.65.0 (servidor y CI): los puntos 2 y 3 en el servidor (`forget_me()`,
-`delete_household()`, `purge_expired()`) y el punto 7 (SBOM, auditoría y `SECURITY.md`). Las
-pantallas de los puntos 1, 2, 4, 5 y 6 esperan tu aprobación en el lienzo.
+`delete_household()`, `purge_expired()`) y el punto 7 (SBOM, auditoría y `SECURITY.md`). En la 0.66.0, las pantallas de los puntos 1, 2, 4, 5 y 6 (aprobadas en el lienzo) y el aviso de incidente (`app_notices`).
 
 1. **Información de privacidad** en la app (Ajustes › Privacidad) y en la página de descarga:
    qué datos, para qué, quién los procesa, cuánto tiempo y cómo ejercer los derechos.

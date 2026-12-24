@@ -195,3 +195,28 @@ export function listenHousehold(householdId: string, onChange: () => void): () =
     supabase?.removeChannel(channel).catch(() => undefined);
   };
 }
+
+/** Borrar mis datos en el servidor (0.66): salgo de mis hogares y se borra mi usuario. */
+export function forgetMeOnServer() {
+  return rpc<null>('forget_me', {});
+}
+
+/** Borrar el hogar entero del servidor (solo quien lo creó). */
+export function deleteHouseholdOnServer(householdId: string) {
+  return rpc<null>('delete_household', { p_household: householdId });
+}
+
+/** Cierra la sesión anónima de este móvil (tras borrar sus datos). */
+export async function signOutHere(): Promise<void> {
+  if (!supabase) return;
+  await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+}
+
+export type ServerNotice = { id: string; title: string; body: string; url: string | null };
+
+/** Aviso de incidente activo (0.66); null si no hay o el servidor aún no lo tiene. */
+export async function fetchCurrentNotice(): Promise<ServerNotice | null> {
+  const { data, error } = await client().rpc('current_notice', {});
+  if (error) return null;
+  return (data as ServerNotice | null) ?? null;
+}

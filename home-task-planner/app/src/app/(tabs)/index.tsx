@@ -106,6 +106,7 @@ import { useTip } from '@/ui/useTip';
 import { WIDGET_NAME } from '@/widget/TodayWidget';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { UpdateCards } from '@/ui/UpdateCards';
+import { NoticeCard } from '@/ui/NoticeCard';
 import { LostAccessCard } from '@/ui/LostAccessCard';
 import { colors, fonts, spacing } from '@/ui/theme';
 
@@ -625,6 +626,7 @@ export default function HoyScreen() {
               </Text>
             </Pressable>
           ))}
+          <NoticeCard />
           <UpdateCards />
           {!touring && dupPairs.length > 0 && (
             <TipCard

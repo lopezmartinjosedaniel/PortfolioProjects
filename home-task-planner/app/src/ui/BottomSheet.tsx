@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useState, type ReactNode } from 'react';
 import {
   Animated,
   Modal,
@@ -9,14 +9,23 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
-import { isSheetDrag, sheetDismiss, sheetOffset } from '@/domain/swipe';
+import {
+  SHEET_HANDLE_ZONE,
+  SHEET_TOP_ZONE,
+  inSheetZone,
+  isSheetDrag,
+  sheetDismiss,
+  sheetOffset,
+} from '@/domain/swipe';
 
 import { colors, spacing } from './theme';
 
 /**
  * Hoja inferior común (0.36.2): sube desde abajo, se cierra tocando fuera, con atrás o
- * deslizándola hacia abajo (desde el asa o desde cualquier parte que no sea una lista).
+ * deslizándola hacia abajo. Desde arriba (asa y título) el arrastre gana siempre, aunque
+ * empiece sobre un botón o un chip (0.65.1); en el resto, si no es una lista.
  */
 export function BottomSheet({
   visible,
@@ -29,12 +38,14 @@ export function BottomSheet({
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }) {
+  const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const [drag] = useState(() => new Animated.Value(0));
   // Lo último que el gesto necesita leer, sin recrearlo en cada render.
+  const [latest] = useState(() => ({ height: 0, top: null as number | null, onClose }));
   const [height, setHeight] = useState(0);
-  const [latest] = useState(() => ({ height: 0, onClose }));
+  const [top, setTop] = useState<number | null>(null);
   useEffect(() => {
-    Object.assign(latest, { height, onClose });
+    Object.assign(latest, { height, top, onClose });
   });
   useEffect(() => {
     if (visible) drag.setValue(0);
@@ -42,8 +53,16 @@ export function BottomSheet({
   const [pan] = useState(() => {
     const back = () =>
       Animated.spring(drag, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start();
+    const fromTop = (y: number, zone: number) => inSheetZone(y, latest.top, zone);
     return PanResponder.create({
+      // El asa: el gesto es de la hoja desde el primer toque.
+      onStartShouldSetPanResponderCapture: (e) => fromTop(e.nativeEvent.pageY, SHEET_HANDLE_ZONE),
+      // Asa y título: se lo quita a botones y chips en cuanto se arrastra hacia abajo.
+      onMoveShouldSetPanResponderCapture: (_, g) =>
+        isSheetDrag(g.dx, g.dy) && fromTop(g.y0, SHEET_TOP_ZONE),
+      // Resto de la hoja: solo si nadie de dentro (una lista) se queda el gesto.
       onMoveShouldSetPanResponder: (_, g) => isSheetDrag(g.dx, g.dy),
+      onPanResponderTerminationRequest: () => false,
       onPanResponderMove: (_, g) => drag.setValue(sheetOffset(g.dy)),
       onPanResponderRelease: (_, g) => {
         if (sheetDismiss(g.dy, g.vy, latest.height)) {
@@ -59,9 +78,18 @@ export function BottomSheet({
   });
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={onClose}
+    >
       <Pressable
         style={styles.backdrop}
+        // La hoja empieza donde acaba el fondo: así se sabe dónde está su parte de arriba.
+        onLayout={(e) => setTop(e.nativeEvent.layout.height)}
         onPress={onClose}
         accessibilityRole="button"
         accessibilityLabel="Cerrar"
@@ -70,7 +98,13 @@ export function BottomSheet({
         {...pan.panHandlers}
         onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
         accessibilityViewIsModal
-        style={[styles.sheet, style, { transform: [{ translateY: drag }] }]}
+        style={[
+          styles.sheet,
+          style,
+          // Por encima de los botones de Android (la app va de borde a borde).
+          { paddingBottom: spacing.xl + bottomInset },
+          { transform: [{ translateY: drag }] },
+        ]}
       >
         <View style={styles.handleArea} accessibilityElementsHidden importantForAccessibility="no">
           <View style={styles.handle} />
@@ -88,10 +122,9 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: spacing.xl,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.xxl,
+    paddingTop: 0,
     gap: spacing.md,
   },
-  handleArea: { alignItems: 'center', paddingVertical: spacing.xs, marginBottom: -spacing.xs },
+  handleArea: { alignItems: 'center', paddingTop: spacing.md, paddingBottom: spacing.sm },
   handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border },
 });

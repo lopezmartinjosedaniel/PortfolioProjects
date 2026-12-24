@@ -1,5 +1,6 @@
 import {
   isHorizontalSwipe,
+  inSheetZone,
   isSheetDrag,
   sheetDismiss,
   sheetOffset,
@@ -56,5 +57,16 @@ describe('deslizar una hoja hacia abajo', () => {
     expect(sheetDismiss(70, 0.1, 150)).toBe(false);
     expect(sheetDismiss(40, 1.2, 400)).toBe(true);
     expect(sheetDismiss(10, 2, 400)).toBe(false);
+  });
+});
+
+describe('franja de arriba de la hoja', () => {
+  it('cuenta desde el borde de la hoja hasta la franja', () => {
+    expect(inSheetZone(510, 500, 32)).toBe(true);
+    expect(inSheetZone(540, 500, 32)).toBe(false);
+    expect(inSheetZone(490, 500, 72)).toBe(false);
+  });
+  it('sin medir la hoja, no hay franja', () => {
+    expect(inSheetZone(10, null, 72)).toBe(false);
   });
 });

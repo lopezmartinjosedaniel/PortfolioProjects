@@ -331,6 +331,11 @@ export default function AjustesScreen() {
           variant="secondary"
           onPress={() => router.push('/copia')}
         />
+        <Button
+          label="Privacidad y tus datos"
+          variant="secondary"
+          onPress={() => router.push('/privacidad')}
+        />
 
         <SectionTitle>Sincronización</SectionTitle>
         <Card style={{ gap: spacing.sm }}>

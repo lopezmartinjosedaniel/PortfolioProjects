@@ -30,6 +30,7 @@ export const REQUIRED_MIGRATIONS = [
   '20261230000000_nota.sql',
   '20261231000000_lote.sql',
   '20270101000000_datos.sql',
+  '20270102000000_avisos.sql',
 ] as const;
 
 /** Lo que responde schema_status(); null si el servidor aún no tiene esa función. */

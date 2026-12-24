@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.66.0",
+    "cambios": [
+      "Nuevo en Ajustes: «Privacidad y tus datos». Qué se guarda y dónde, en lenguaje claro; exportar tus datos en hoja de cálculo o JSON, y borrar tus datos o el hogar entero.",
+      "Si alguna vez hay un problema de seguridad, verás un aviso en Hoy.",
+      "Las hojas que suben desde abajo se cierran mejor arrastrando desde arriba, aunque empieces encima de un botón, y ya no quedan bajo los botones de Android.",
+      "La tarjeta del día ya no dice «¡Todo hecho!» cuando no te toca nada y aún no se ha hecho nada."
+    ]
+  },
+  {
     "version": "0.65.0",
     "cambios": [
       "Privacidad en el servidor: lo que borras desaparece del todo a los 90 días, y las sugerencias a los 12 meses. Pronto podrás borrar tus datos o el hogar entero desde la app."

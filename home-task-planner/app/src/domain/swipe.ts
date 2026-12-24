@@ -40,6 +40,18 @@ export function isSheetDrag(dx: number, dy: number): boolean {
   return dy > 8 && dy > Math.abs(dx) * 1.5;
 }
 
+/** Franja de arriba de la hoja (asa y título) desde la que el arrastre siempre la mueve. */
+export const SHEET_TOP_ZONE = 72;
+/** Franja del asa: tocarla ya empieza el arrastre (no hay nada que pulsar en ella). */
+export const SHEET_HANDLE_ZONE = 32;
+
+/** Si un toque que empieza en `y` (pantalla) cae en la franja `zone` de una hoja con el borde en `top`. */
+export function inSheetZone(y: number, top: number | null, zone: number): boolean {
+  if (top === null) return false;
+  const d = y - top;
+  return d >= 0 && d <= zone;
+}
+
 /** Cuánto baja la hoja al arrastrar: libre hacia abajo, con resistencia hacia arriba. */
 export function sheetOffset(dy: number): number {
   return dy >= 0 ? dy : dy / 6;

@@ -31,12 +31,15 @@ export function ListRow({
   value,
   onPress,
   accent,
+  danger,
   icon,
 }: {
   label: string;
   value?: string;
   onPress: () => void;
   accent?: boolean;
+  /** Acción que borra algo (0.66): en el color de peligro. */
+  danger?: boolean;
   icon?: keyof typeof Ionicons.glyphMap;
 }) {
   return (
@@ -47,7 +50,10 @@ export function ListRow({
       style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
     >
       {icon && <Ionicons name={icon} size={20} color={accent ? colors.primary : colors.ink} />}
-      <Text style={[styles.label, accent && styles.accent]} numberOfLines={1}>
+      <Text
+        style={[styles.label, accent && styles.accent, danger && { color: colors.danger }]}
+        numberOfLines={1}
+      >
         {label}
       </Text>
       {value !== undefined && (

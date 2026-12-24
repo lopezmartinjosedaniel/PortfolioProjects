@@ -2,14 +2,14 @@
 
 _Diciembre 2026. Precios orientativos según tiendas de apps; varían por país._
 
-| App | Público | Enfoque y planificación | Reparto / colaboración | Motivación | Precio | Qué nos llevamos |
-|---|---|---|---|---|---|---|
-| **Tody** | Personas y familias | Limpieza según necesidad: indicador de color de urgencia, sin fechas fijas | Planes Duo, Family, Team | Visualiza la suciedad y el efecto de limpiar | Gratis + Premium (Solo ~9,99 $, Family ~39,99 $, EE. UU.) | Barra de urgencia por tarea |
-| **Sweepy** | Parejas y familias | Estado de limpieza por habitación, tareas preconfiguradas por estancia | Reparto de la carga entre miembros | Puntos, rachas, historial | Gratis + suscripción (~2,99 €/mes, 17,99 €/año) | Vista por habitación y plantillas |
-| **OurHome** | Familias con niños | Tareas, listas y responsabilidades en una app | Sincroniza en dispositivos ilimitados | Puntos según valor de la tarea, recompensas | Gratis | Puntos simples por esfuerzo |
-| **Flatastic** | Pisos compartidos | Tareas recurrentes por habitación con recordatorios | Compras, gastos y tablón compartidos | Puntos | Gratis + Premium | Rotación automática de turnos |
-| **Nipto** | Parejas, familias, compañeros | Reparto y seguimiento de quién hace qué | Cuentas infantiles gestionadas por padres | Puntos, bonus, metas | Gratis + Premium | Hacer visible el equilibrio |
-| **Homey** | Familias | Tareas ligadas a pagas para hijos | Miembros ilimitados en plan de pago | Dinero / ahorro conectado al banco | Gratis + plan de pago | Lo evitamos: sin dinero en el MVP |
+| App           | Público                       | Enfoque y planificación                                                    | Reparto / colaboración                    | Motivación                                   | Precio                                                    | Qué nos llevamos                  |
+| ------------- | ----------------------------- | -------------------------------------------------------------------------- | ----------------------------------------- | -------------------------------------------- | --------------------------------------------------------- | --------------------------------- |
+| **Tody**      | Personas y familias           | Limpieza según necesidad: indicador de color de urgencia, sin fechas fijas | Planes Duo, Family, Team                  | Visualiza la suciedad y el efecto de limpiar | Gratis + Premium (Solo ~9,99 $, Family ~39,99 $, EE. UU.) | Barra de urgencia por tarea       |
+| **Sweepy**    | Parejas y familias            | Estado de limpieza por habitación, tareas preconfiguradas por estancia     | Reparto de la carga entre miembros        | Puntos, rachas, historial                    | Gratis + suscripción (~2,99 €/mes, 17,99 €/año)           | Vista por habitación y plantillas |
+| **OurHome**   | Familias con niños            | Tareas, listas y responsabilidades en una app                              | Sincroniza en dispositivos ilimitados     | Puntos según valor de la tarea, recompensas  | Gratis                                                    | Puntos simples por esfuerzo       |
+| **Flatastic** | Pisos compartidos             | Tareas recurrentes por habitación con recordatorios                        | Compras, gastos y tablón compartidos      | Puntos                                       | Gratis + Premium                                          | Rotación automática de turnos     |
+| **Nipto**     | Parejas, familias, compañeros | Reparto y seguimiento de quién hace qué                                    | Cuentas infantiles gestionadas por padres | Puntos, bonus, metas                         | Gratis + Premium                                          | Hacer visible el equilibrio       |
+| **Homey**     | Familias                      | Tareas ligadas a pagas para hijos                                          | Miembros ilimitados en plan de pago       | Dinero / ahorro conectado al banco           | Gratis + plan de pago                                     | Lo evitamos: sin dinero en el MVP |
 
 ## Conclusiones
 
