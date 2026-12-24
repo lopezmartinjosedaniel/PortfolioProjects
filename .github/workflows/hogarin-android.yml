@@ -129,6 +129,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Añadir a app_operators
+        # Sin checkout: la carpeta por defecto (home-task-planner/app) no existe en este trabajo.
+        working-directory: ${{ runner.temp }}
         env:
           DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
           OPERADOR: ${{ inputs.operador }}
@@ -142,7 +144,7 @@ jobs:
             exit 1
           fi
           command -v psql >/dev/null || sudo apt-get install -y postgresql-client
-          n="$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -At -v op="$OPERADOR" <<'SQL'
+          n="$(psql "$DATABASE_URL" -q -v ON_ERROR_STOP=1 -At -v op="$OPERADOR" <<'SQL'
           insert into public.app_operators (user_id)
             select id from auth.users where id = :'op'::uuid
             on conflict do nothing
