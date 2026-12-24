@@ -433,7 +433,7 @@ sequenceDiagram
 sequenceDiagram
   autonumber
   actor Op as Operador
-  participant D as Diagnóstico
+  participant D as Ajustes › Sincronización
   participant GH as GitHub Actions
   participant PG as Postgres
   Op->>D: copia «Id de cuenta»

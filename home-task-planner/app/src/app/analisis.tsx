@@ -95,7 +95,7 @@ export default function Analisis() {
       <ScrollView contentContainerStyle={styles.content}>
         <EmptyState
           title="Solo para operadores"
-          body="Este panel es para quien mantiene Hogarín. Tu id de cuenta está en Ajustes › Diagnóstico."
+          body="Este panel es para quien mantiene Hogarín. Tu id de cuenta está en Ajustes › Sincronización."
         />
       </ScrollView>
     );
@@ -207,7 +207,7 @@ export default function Analisis() {
             </Pressable>
           ))}
           <Pressable accessibilityRole="link" onPress={() => router.push('/diagnostico')}>
-            <Text style={styles.link}>Registro completo de este móvil (Diagnóstico)</Text>
+            <Text style={styles.link}>Registro completo de este móvil</Text>
           </Pressable>
         </>
       )}

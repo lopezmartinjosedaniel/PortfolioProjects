@@ -527,8 +527,11 @@ Como admin, quiero un registro de errores y eventos para depurar, que pueda comp
 **HU16.1 ★ · Admins del hogar** — S · 0.17 · ✅
 Como quien creó el hogar, quiero elegir otros admins; el servidor solo acepta mis cambios a la lista.
 
-**HU16.2 ★ · Id de cuenta en Diagnóstico** — C · 0.70 · ✅
+**HU16.2 ★ · Id de cuenta en Ajustes** — C · 0.70.1 · ✅
 Como operador, quiero ver y compartir el id de cuenta de mi móvil para darme de alta.
+
+- Ajustes › Sincronización muestra «Id de cuenta: …» (seleccionable) y «Compartir el id».
+- En la 0.70.0 solo salía en el registro (modo de prueba), poco accesible.
 
 ## E17 · Análisis de uso
 

@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { requestPinWidget } from 'react-native-android-widget';
 import { useCallback, useEffect, useState } from 'react';
-import { AppState, Linking, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { AppState, Linking, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import { setDefaultReminder } from '@/db/habitsRepo';
@@ -12,7 +12,7 @@ import { BRING_SHORTCUT_KEY } from '@/lib/bring';
 import { setLocal } from '@/db/personalRepo';
 import { CONFETTI_KEY } from '@/ui/celebrations';
 import { FIRST_STEPS_KEY } from '@/ui/FirstStepsCard';
-import { isOperator } from '@/sync/supabase';
+import { currentAccountId, isOperator } from '@/sync/supabase';
 import { FESTIVE_KEY, festiveHelp } from '@/domain/festive';
 import { useToday } from '@/lib/useToday';
 import { STREAK_WIDGET, TIME_WIDGET } from '@/widget/StatWidgets';
@@ -90,11 +90,8 @@ export default function AjustesScreen() {
   const me = useMe();
   // Análisis de uso (0.70): la entrada solo sale si el servidor dice que eres operador.
   const [operator, setOperator] = useState(false);
-  useEffect(() => {
-    isOperator()
-      .then(setOperator)
-      .catch(() => setOperator(false));
-  }, []);
+  // Id de la cuenta anónima de este móvil: para darse de alta como operador.
+  const [account, setAccount] = useState<string | null>(null);
   const weeklyOn = useLocalSetting(WEEKLY_NOTICE_KEY) !== 'off';
   const bringOn = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
   const mascotOn = useMascotOn();
@@ -103,6 +100,16 @@ export default function AjustesScreen() {
   const confettiOn = useLocalSetting(CONFETTI_KEY) !== 'off';
   const [theme, setTheme] = useState<ThemePreference>(readThemePreference);
   const sync = useSyncStatus();
+  // Se vuelve a mirar tras cada sincronización: la cuenta se crea en la primera.
+  useEffect(() => {
+    if (sync.phase === 'syncing') return;
+    isOperator()
+      .then(setOperator)
+      .catch(() => setOperator(false));
+    currentAccountId()
+      .then(setAccount)
+      .catch(() => setAccount(null));
+  }, [sync.phase]);
   const { status, refresh } = useNotificationStatus();
   const [testSent, setTestSent] = useState(false);
   const [tipsReset, setTipsReset] = useState(false);
@@ -366,6 +373,18 @@ export default function AjustesScreen() {
                 disabled={sync.phase === 'syncing'}
                 onPress={() => void syncNow()}
               />
+              {account && (
+                <View style={styles.account}>
+                  <Text style={styles.accountText} selectable numberOfLines={1}>
+                    Id de cuenta: {account}
+                  </Text>
+                  <Button
+                    label="Compartir el id"
+                    variant="secondary"
+                    onPress={() => void Share.share({ message: account })}
+                  />
+                </View>
+              )}
             </>
           ) : (
             <Text style={styles.help}>
@@ -428,6 +447,8 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
+  account: { gap: spacing.xs },
+  accountText: { fontSize: 12, fontFamily: 'monospace', color: colors.inkMuted },
   strong: { fontWeight: '700', color: colors.ink },
   admin: { fontSize: 12, fontWeight: '700', color: colors.primary, marginTop: 2 },
   adminRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

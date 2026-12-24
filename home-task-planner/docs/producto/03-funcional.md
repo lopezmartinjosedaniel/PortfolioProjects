@@ -46,7 +46,7 @@ Desde la 0.70 se miden con el **análisis de uso** (solo con permiso).
 | Rol                 | Quién                                     | Puede además                                                                                                 |
 | ------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Miembro             | Cualquier persona del hogar con la app    | Todo lo de las tareas, su perfil, invitar, pedir tareas, sus datos.                                          |
-| Admin               | Quien creó el hogar y quien elija         | Sacar personas, «Nuevo móvil» de otros, personas sin móvil, reparto de gastos, modo de prueba y Diagnóstico. |
+| Admin               | Quien creó el hogar y quien elija         | Sacar personas, «Nuevo móvil» de otros, personas sin móvil, reparto de gastos, modo de prueba y su registro. |
 | Quien creó el hogar | La persona más antigua; siempre admin     | Hacer y quitar admins, borrar el hogar entero. Nadie puede sacarla ni cambiar su fila.                       |
 | Persona sin móvil   | Alguien que no usa la app                 | Nada: la gestiona un admin (entra en el reparto y las estadísticas).                                         |
 | Operador            | Quien mantiene la app (alta por workflow) | Panel de análisis de uso.                                                                                    |
@@ -137,7 +137,8 @@ flowchart LR
   casa --> habitacion[Habitación] & urgente[Lo urgente] & visitas[Visitas en casa]
   hogar --> reparto[Reparto] & stats[Estadísticas] & resumen[Resúmenes] & logros[Logros] & gastos[Gastos] & invitar[Invitar] & perfil[Mi rutina]
   hogar --> ajustes[Ajustes]
-  ajustes --> privacidad[Privacidad] & copia[Copia] & ayuda[Ayuda] & diagnostico[Diagnóstico] & analisis[Análisis de uso]
+  ajustes --> privacidad[Privacidad] & copia[Copia] & ayuda[Ayuda] & analisis[Análisis de uso]
+  ajustes --> pruebas[Modo de prueba · admins] --> registro[Registro]
 ```
 
 | Pantalla        | Propósito                                                                               |

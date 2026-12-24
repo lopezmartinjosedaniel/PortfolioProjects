@@ -276,7 +276,7 @@ tramo de personas. Se envía tras sincronizar y al salir de la app, en lotes de 
 `is_operator()`) tiene Resumen (activos, sesiones, tareas, retención D1/D7/D30, versiones y
 ajustes), Journeys (recorridos de 3 pasos y pantallas), Funnels (Bienvenida, Invitar, Avisos y
 Activación) y Logs (errores agrupados por mensaje, versión y pantalla). Alta de operador: id de
-cuenta en Diagnóstico y el workflow con la entrada «operador».
+cuenta en Ajustes › Sincronización (0.70.1; también en el registro) y el workflow con la entrada «operador».
 
 ### M5 · Planificación y vencidas
 

@@ -228,7 +228,7 @@ export async function recordUsage(events: unknown[]): Promise<number> {
   return rpc<number>('record_usage', { p_events: events });
 }
 
-/** Id de la cuenta anónima de este móvil (Diagnóstico), o null sin sesión. */
+/** Id de la cuenta anónima de este móvil (Ajustes › Sincronización), o null sin sesión. */
 export async function currentAccountId(): Promise<string | null> {
   if (!supabase) return null;
   const { data } = await supabase.auth.getSession();

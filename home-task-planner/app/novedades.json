@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.70.1",
+    "cambios": [
+      "Ajustes › Sincronización enseña el id de cuenta de este móvil, con «Compartir el id»."
+    ]
+  },
+  {
     "version": "0.70.0",
     "cambios": [
       "«Ayudar a mejorar Hogarín»: si quieres, la app envía datos de uso anónimos (pantallas, acciones y errores, sin nombres ni tareas). Se pregunta una vez en «Primeros pasos» y se quita en Privacidad y tus datos.",

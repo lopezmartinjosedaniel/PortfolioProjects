@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       operador:
-        description: 'Id de cuenta (Diagnóstico › «Id de cuenta») para ver el análisis de uso'
+        description: 'Id de cuenta (Ajustes › Sincronización › «Id de cuenta») para ver el análisis de uso'
         required: false
         default: ''
 
@@ -123,7 +123,7 @@ jobs:
   operador:
     name: Dar de alta un operador
     # Análisis de uso (0.70): solo los operadores ven el panel. Se lanza a mano con el id de
-    # cuenta que enseña la app en Diagnóstico; no hace falta ningún secreto más que el de la base.
+    # cuenta que enseña la app en Ajustes › Sincronización; no hace falta ningún secreto más que el de la base.
     needs: [migrar]
     if: github.event_name == 'workflow_dispatch' && inputs.operador != ''
     runs-on: ubuntu-latest
