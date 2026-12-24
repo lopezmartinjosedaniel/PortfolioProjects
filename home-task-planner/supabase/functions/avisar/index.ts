@@ -6,11 +6,31 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import { sendAll, type ServiceAccount } from './fcm.ts';
 
+/** Ids de la app: letras, números, guion y guion bajo (0.64). */
+const ID = /^[A-Za-z0-9_-]{1,64}$/;
+/** Tamaño máximo de la petición: solo lleva un id (0.64). */
+const MAX_BODY = 1024;
+
+/** Lee el cuerpo JSON como mucho hasta MAX_BODY (aunque no venga Content-Length). */
+async function readBody(req: Request): Promise<Record<string, unknown>> {
+  const text = await req.text().catch(() => '');
+  if (text.length > MAX_BODY) return {};
+  try {
+    const value: unknown = JSON.parse(text);
+    return value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+}
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Solo POST' }, 405);
+  if (Number(req.headers.get('Content-Length') ?? 0) > MAX_BODY) {
+    return json({ error: 'Petición demasiado grande' }, 413);
+  }
   const raw = Deno.env.get('FIREBASE_SERVICE_ACCOUNT');
   if (!raw) return json({ error: 'Falta el secreto FIREBASE_SERVICE_ACCOUNT' }, 501);
 
@@ -22,10 +42,12 @@ Deno.serve(async (req) => {
   const { data: who } = await asCaller.auth.getUser();
   if (!who.user) return json({ error: 'Hace falta iniciar sesión' }, 401);
 
-  const { household_id: household } = (await req.json().catch(() => ({}))) as {
+  const { household_id: household } = (await readBody(req)) as {
     household_id?: string;
   };
-  if (!household) return json({ error: 'Falta household_id' }, 400);
+  if (typeof household !== 'string' || !ID.test(household)) {
+    return json({ error: 'Falta household_id' }, 400);
+  }
 
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const { data: tokens, error } = await admin.rpc('push_targets', {

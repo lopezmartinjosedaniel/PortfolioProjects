@@ -254,6 +254,8 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 **Funciones de la ronda 3 (0.63.0, aprobadas en el lienzo).** «Tengo X minutos» (`/tanda`, `domain/timeBudget.ts`): candidatas mías (o de todos en un hogar de una persona) vencidas, de hoy y de los 3 días siguientes, sin hacer ni en espera; orden vencidas → hoy → próximas, luego fecha y urgencia; se llena con lo que cabe y las sacadas a mano dejan su hueco a la siguiente. El recorrido va en el temporizador como `tanda:<ids>`, así que «Hecha» en la notificación pasa a la siguiente de la tanda. Botón en Hoy (reloj de arena, junto a «Ver») y «15′» en la cabecera del widget Hoy (`hogarin://tanda?min=15`). «Visitas en casa» (`/visitas`, `domain/visitPlan.ts`): día de hoy a 6 días después y «Zonas comunes» (cocina, baño, salón, entrada, terraza) o «Toda la casa»; entra lo que toca hasta 3 días después de la visita; lo rápido (≤ 5 min o cada ≤ 2 días) va el mismo día, el resto se reparte en los días anteriores equilibrando minutos; «Fijar» usa `planTask` sin cambiar el responsable y «Deshacer» devuelve fecha fijada, hora y aplazamiento. Nota de la tarea (`tasks.note`, hasta 300 caracteres en la app y 1000 en el servidor): ficha (cuadro y fila «Nota»), temporizador y recorridos. Accesos directos estáticos de Android (`plugins/withShortcuts.js`): «Añadir tarea», «Tengo 15 minutos» y «Lo urgente» (`/urgente`, la habitación que más lo necesita). «Premios del hogar» queda para más adelante.
 
+**Seguridad, tercera fase (0.64.0).** Ver `docs/seguridad.md` (hallazgos 19–26) y la revisión normativa y el plan de fases en `docs/cumplimiento.md`.
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

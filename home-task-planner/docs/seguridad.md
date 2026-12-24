@@ -129,6 +129,24 @@ apunta cada aviso en `push_log` (sin acceso desde la app) y para a quien manda m
 10 minutos. Las pruebas del servidor comprueban los tres límites y que ninguna tabla que
 sincroniza se queda sin ellos.
 
+## Tercera fase (0.64.0)
+
+Solo medidas automáticas, sin pasos manuales.
+
+| #   | Hallazgo                                                                                                   | Gravedad | Estado                                                          |
+| --- | ---------------------------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------- |
+| 19  | Si por error se configurara la clave de servicio de Supabase como `SUPABASE_ANON_KEY`, iría dentro del APK | Alta     | Corregido: la CI no compila y la app no la usa (`isPublicKey`)  |
+| 20  | La URL de Supabase aceptaba `http://`                                                                      | Media    | Corregido: solo `https://`                                      |
+| 21  | Nada impedía subir un secreto al repositorio                                                               | Media    | Corregido: `scripts/buscar-secretos.mjs` en la CI               |
+| 22  | `sync_push` aceptaba envíos de cualquier tamaño                                                            | Media    | Corregido: 500 filas y 2 MB por envío                           |
+| 23  | Las funciones `avisar` y `sugerencia` leían cuerpos de cualquier tamaño e ids sin validar                  | Baja     | Corregido: 1 KB e ids `[A-Za-z0-9_-]{1,64}`                     |
+| 24  | `hogarin://widget` actuaba sobre cualquier id (cualquier app puede abrir el enlace)                        | Baja     | Corregido: solo tareas que existen                              |
+| 25  | La página de descarga no limitaba qué podía cargar ni publicaba la huella del APK                          | Baja     | Corregido: CSP con huellas y SHA-256 del APK (página y release) |
+| 26  | Los checkouts de la CI dejaban el token de GitHub en `.git/config`                                         | Baja     | Corregido: `persist-credentials: false`                         |
+
+La revisión de protección de datos y normativa (RGPD, LOPDGDD, ePrivacy, CRA, Google Play,
+OWASP MASVS) y el plan de las fases siguientes están en [`cumplimiento.md`](cumplimiento.md).
+
 ## Riesgos aceptados
 
 - **Usuarios anónimos**: cualquiera puede crear una sesión. Sin un hogar no ve ni cambia nada;

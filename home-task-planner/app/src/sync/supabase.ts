@@ -13,14 +13,37 @@ import type { SchemaStatus } from './serverSchema';
  * Sin ellas la app funciona igual, solo que sin compartir el hogar.
  */
 const url = projectUrl(process.env.EXPO_PUBLIC_SUPABASE_URL);
-const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim();
+const rawKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim();
+// Nunca la clave de servicio (0.64): daría acceso total a la base de datos a quien abra el APK.
+const anonKey = rawKey && isPublicKey(rawKey) ? rawKey : undefined;
+
+/**
+ * La clave es la pública de Supabase: un JWT con `role: anon` o una `sb_publishable_…`. Una
+ * de servicio (`role: service_role` o `sb_secret_…`) se rechaza y la app queda sin compartir.
+ */
+export function isPublicKey(key: string): boolean {
+  if (key.startsWith('sb_secret_')) return false;
+  if (key.startsWith('sb_publishable_')) return true;
+  const parts = key.split('.');
+  if (parts.length !== 3) return false;
+  try {
+    const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4))) as {
+      role?: string;
+    };
+    return payload.role === 'anon';
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Deja solo `https://<proyecto>.supabase.co`: si se copió la URL con una ruta
  * (`/rest/v1/`) o con barra final, Supabase responde «Invalid path specified».
  */
 export function projectUrl(raw: string | undefined): string | undefined {
-  const match = /^\s*(https?:\/\/[^/\s?#]+)/i.exec(raw ?? '');
+  // Solo https (0.64): la sesión y los datos del hogar nunca viajan sin cifrar.
+  const match = /^\s*(https:\/\/[^/\s?#]+)/i.exec(raw ?? '');
   return match ? match[1] : undefined;
 }
 

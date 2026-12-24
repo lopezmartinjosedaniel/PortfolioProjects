@@ -4,10 +4,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
+    <meta http-equiv="Content-Security-Policy" content="{{CSP}}" />
+    <meta name="referrer" content="no-referrer" />
     <title>Hogarín · Descargar para Android</title>
     <link rel="icon" href="icono.png" />
-    <meta name="theme-color" content="#F5F6F2" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121614" media="(prefers-color-scheme: dark)" />
+    <meta
+      name="theme-color"
+      content="#F5F6F2"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#121614"
+      media="(prefers-color-scheme: dark)"
+    />
     <style>
       :root {
         --bg: #f5f6f2;
@@ -32,18 +42,45 @@
           --soft: #1e3a2e;
         }
       }
-      * { box-sizing: border-box; }
+      * {
+        box-sizing: border-box;
+      }
       body {
         margin: 0;
         background: var(--bg);
         color: var(--ink);
-        font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font:
+          16px/1.5 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
       }
-      main { max-width: 34rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
-      header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.75rem; }
-      header img { width: 72px; height: 72px; border-radius: 18px; }
-      h1 { font-size: 1.9rem; margin: 0; line-height: 1.1; }
-      .lead { margin: 0.25rem 0 0; color: var(--muted); }
+      main {
+        max-width: 34rem;
+        margin: 0 auto;
+        padding: 2.5rem 1.25rem 3rem;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.75rem;
+      }
+      header img {
+        width: 72px;
+        height: 72px;
+        border-radius: 18px;
+      }
+      h1 {
+        font-size: 1.9rem;
+        margin: 0;
+        line-height: 1.1;
+      }
+      .lead {
+        margin: 0.25rem 0 0;
+        color: var(--muted);
+      }
       .download {
         display: block;
         text-align: center;
@@ -55,8 +92,19 @@
         padding: 1rem;
         border-radius: 14px;
       }
-      .download:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-      .meta { text-align: center; color: var(--muted); font-size: 0.9rem; margin: 0.6rem 0 2rem; }
+      .download:focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 3px;
+      }
+      .huella {
+        word-break: break-all;
+      }
+      .meta {
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin: 0.6rem 0 2rem;
+      }
       section {
         background: var(--surface);
         border: 1px solid var(--border);
@@ -64,12 +112,30 @@
         padding: 1.1rem 1.25rem;
         margin-bottom: 1rem;
       }
-      h2 { font-size: 1.05rem; margin: 0 0 0.6rem; }
-      ol, ul { margin: 0; padding-left: 1.25rem; }
-      li + li { margin-top: 0.35rem; }
-      details + details { margin-top: 0.5rem; border-top: 1px solid var(--border); padding-top: 0.5rem; }
-      summary { cursor: pointer; font-weight: 600; }
-      details ul { margin-top: 0.4rem; }
+      h2 {
+        font-size: 1.05rem;
+        margin: 0 0 0.6rem;
+      }
+      ol,
+      ul {
+        margin: 0;
+        padding-left: 1.25rem;
+      }
+      li + li {
+        margin-top: 0.35rem;
+      }
+      details + details {
+        margin-top: 0.5rem;
+        border-top: 1px solid var(--border);
+        padding-top: 0.5rem;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      details ul {
+        margin-top: 0.4rem;
+      }
       .tag {
         background: var(--soft);
         color: var(--primary);
@@ -79,17 +145,35 @@
         border-radius: 99px;
         margin-left: 0.35rem;
       }
-      .note { color: var(--muted); font-size: 0.9rem; }
-      .invite { border: 2px solid var(--primary); background: var(--soft); }
-      .invite[hidden] { display: none; }
-      .invite ol { margin-top: 0.5rem; }
+      .note {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .invite {
+        border: 2px solid var(--primary);
+        background: var(--soft);
+      }
+      .invite[hidden] {
+        display: none;
+      }
+      .invite ol {
+        margin-top: 0.5rem;
+      }
       .code {
-        font: 700 1.15rem/1.4 ui-monospace, 'Roboto Mono', monospace;
+        font:
+          700 1.15rem/1.4 ui-monospace,
+          "Roboto Mono",
+          monospace;
         letter-spacing: 0.04em;
         word-spacing: 0.3em;
         user-select: all;
       }
-      .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 0.8rem;
+      }
       .actions a,
       .actions button {
         flex: 1 1 12rem;
@@ -98,12 +182,22 @@
         align-items: center;
         justify-content: center;
         border-radius: 12px;
-        font: 700 1rem system-ui, sans-serif;
+        font:
+          700 1rem system-ui,
+          sans-serif;
         text-decoration: none;
         cursor: pointer;
       }
-      .open { background: var(--primary); color: var(--on-primary); border: 0; }
-      .copy { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+      .open {
+        background: var(--primary);
+        color: var(--on-primary);
+        border: 0;
+      }
+      .copy {
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--border);
+      }
     </style>
   </head>
   <body>
@@ -119,33 +213,58 @@
       <section class="invite" id="invitacion" hidden>
         <h2>Te han invitado a un hogar</h2>
         <ol>
-          <li>Si aún no tienes Hogarín, descárgala con el botón de abajo e instálala.</li>
           <li>
-            Vuelve a esta página y toca <strong>Abrir en Hogarín</strong>: entrarás con la
-            invitación. Si no se abre, en la bienvenida de la app toca
-            <strong>Me han invitado a un hogar</strong> y pega el código.
+            Si aún no tienes Hogarín, descárgala con el botón de abajo e
+            instálala.
+          </li>
+          <li>
+            Vuelve a esta página y toca <strong>Abrir en Hogarín</strong>:
+            entrarás con la invitación. Si no se abre, en la bienvenida de la
+            app toca <strong>Me han invitado a un hogar</strong> y pega el
+            código.
           </li>
         </ol>
         <p>Código: <span class="code" id="codigo"></span></p>
         <div class="actions">
           <a class="open" id="abrir" href="#">Abrir en Hogarín</a>
-          <button class="copy" id="copiar" type="button">Copiar el código</button>
+          <button class="copy" id="copiar" type="button">
+            Copiar el código
+          </button>
         </div>
-        <p class="note">Sirve una sola vez y caduca a las 48 horas de crearla.</p>
+        <p class="note">
+          Sirve una sola vez y caduca a las 48 horas de crearla.
+        </p>
       </section>
 
-      <a class="download" id="descargar" href="{{APK_URL}}" download>Descargar para Android</a>
+      <a class="download" id="descargar" href="{{APK_URL}}" download
+        >Descargar para Android</a
+      >
       <p class="meta">Versión {{VERSION}}{{TAMANO}} · {{FECHA}}</p>
 
       <section>
         <h2>Cómo instalarla</h2>
         <ol>
-          <li>Abre esta página en el móvil y toca <strong>Descargar para Android</strong>.</li>
-          <li>Abre el archivo <strong>hogarin.apk</strong> desde la notificación o desde Descargas.</li>
-          <li>Si Android lo pide, permite <strong>instalar apps de este origen</strong> (solo la primera vez).</li>
-          <li>Si aparece Play Protect, toca <strong>Más detalles › Instalar de todas formas</strong>: la app no está en Google Play.</li>
+          <li>
+            Abre esta página en el móvil y toca
+            <strong>Descargar para Android</strong>.
+          </li>
+          <li>
+            Abre el archivo <strong>hogarin.apk</strong> desde la notificación o
+            desde Descargas.
+          </li>
+          <li>
+            Si Android lo pide, permite
+            <strong>instalar apps de este origen</strong> (solo la primera vez).
+          </li>
+          <li>
+            Si aparece Play Protect, toca
+            <strong>Más detalles › Instalar de todas formas</strong>: la app no
+            está en Google Play.
+          </li>
         </ol>
-        <p class="note">Para actualizar, descarga e instala encima: no se pierde nada.</p>
+        <p class="note">
+          Para actualizar, descarga e instala encima: no se pierde nada.
+        </p>
       </section>
 
       <section>
@@ -153,32 +272,43 @@
         {{NOVEDADES}}
       </section>
 
-      <p class="note">Uso propio. Para móviles Android de 64 bits. Compilación {{COMMIT}}.</p>
+      <p class="note">
+        Uso propio. Para móviles Android de 64 bits. Compilación {{COMMIT}}.
+      </p>
+      {{HUELLA}}
     </main>
     <script>
       // Invitación (…/hogarin/?t=<token>): la enseña arriba con el código y un botón que abre la app.
       (function () {
-        var t = new URLSearchParams(location.search).get('t') || '';
+        var t = new URLSearchParams(location.search).get("t") || "";
         if (!/^[0-9a-f]{32}$/i.test(t)) return;
         t = t.toLowerCase();
-        var box = document.getElementById('invitacion');
-        var grouped = t.match(/.{1,4}/g).join(' ');
-        document.getElementById('codigo').textContent = grouped;
+        var box = document.getElementById("invitacion");
+        var grouped = t.match(/.{1,4}/g).join(" ");
+        document.getElementById("codigo").textContent = grouped;
         var page = location.origin + location.pathname;
-        document.getElementById('abrir').href =
-          'intent://unirse?t=' + t + '#Intent;scheme=hogarin;package=app.hogarin;' +
-          'S.browser_fallback_url=' + encodeURIComponent(page + '?t=' + t + '#instalar') + ';end';
-        var copy = document.getElementById('copiar');
-        copy.addEventListener('click', function () {
-          var done = function () { copy.textContent = 'Copiado'; };
-          if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () {});
+        document.getElementById("abrir").href =
+          "intent://unirse?t=" +
+          t +
+          "#Intent;scheme=hogarin;package=app.hogarin;" +
+          "S.browser_fallback_url=" +
+          encodeURIComponent(page + "?t=" + t + "#instalar") +
+          ";end";
+        var copy = document.getElementById("copiar");
+        copy.addEventListener("click", function () {
+          var done = function () {
+            copy.textContent = "Copiado";
+          };
+          if (navigator.clipboard)
+            navigator.clipboard.writeText(t).then(done, function () {});
         });
         box.hidden = false;
-        if (location.hash === '#instalar') {
-          var hint = document.createElement('p');
-          hint.className = 'note';
-          hint.textContent = 'Parece que Hogarín aún no está instalada: descárgala abajo y vuelve aquí.';
-          box.insertBefore(hint, box.querySelector('ol'));
+        if (location.hash === "#instalar") {
+          var hint = document.createElement("p");
+          hint.className = "note";
+          hint.textContent =
+            "Parece que Hogarín aún no está instalada: descárgala abajo y vuelve aquí.";
+          box.insertBefore(hint, box.querySelector("ol"));
         }
       })();
     </script>

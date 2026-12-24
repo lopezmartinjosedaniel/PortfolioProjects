@@ -607,6 +607,23 @@ end $$;
 reset role;
 rollback;
 
+-- Tamaño de cada envío (0.64).
+begin;
+select pg_temp.as_user(:ana);
+do $$ begin
+  perform public.sync_push((select jsonb_agg(jsonb_build_object('table', 'rooms', 'row', jsonb_build_object('id', 'x' || i)))
+    from generate_series(1, 501) i));
+  raise exception 'FALLA: aceptó más de 500 filas';
+exception when program_limit_exceeded then raise notice 'ok · como mucho 500 filas por envío';
+end $$;
+do $$ begin
+  perform public.sync_push('{"table":"rooms"}');
+  raise exception 'FALLA: aceptó un envío que no es una lista';
+exception when invalid_parameter_value then raise notice 'ok · el envío tiene que ser una lista';
+end $$;
+reset role;
+rollback;
+
 -- Sin sesión no se puede llamar a nada.
 reset role;
 select set_config('request.jwt.claim.sub', '', false);

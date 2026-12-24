@@ -252,6 +252,8 @@ Cómo usarla:
 
 - [ ] **5.80** Hoy: el reloj de arena abre «¿Cuánto tiempo tienes?»; cambiar de 15 a 30 min añade tareas; tocar una la saca y entra otra; «Empezar» recorre la tanda y «Hecha» en la notificación pasa a la siguiente. Widget Hoy: «15′» abre la tanda. Casa → chispas: cambiar el día y «Toda la casa» recoloca el plan; «Fijar» las pone en el calendario y «Deshacer» las devuelve. Ficha de una tarea → «Nota»: se ve en la ficha y al cronometrarla, y en el otro móvil tras sincronizar. Mantener pulsado el icono: los tres accesos abren su pantalla.
 
+- [ ] **5.81** Tras instalar la 0.64: el hogar sigue sincronizando (Ajustes › Sincronizar ahora). En la página de descarga sale «SHA-256 del APK» y coincide con `sha256sum` del archivo descargado. Los botones del widget siguen funcionando.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».
