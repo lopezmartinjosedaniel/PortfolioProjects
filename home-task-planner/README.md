@@ -2,7 +2,9 @@
 
 Punto de partida del proyecto: investigación de mercado, benchmarking y mock design.
 
-- **Mock design (lienzo interactivo):** https://claude.ai/artifact/VzacEtJSFp5pD5XSC8QKuZ
+- **Documentación del producto (arquitectura, técnico, funcional, historias de usuario y diseño UX):** [docs/producto](docs/producto/README.md)
+- **Definición UX (lienzo interactivo):** https://claude.ai/artifact/9vFTPMRhUR5PdZ8ccNtVHi
+- **Mock design inicial:** https://claude.ai/artifact/VzacEtJSFp5pD5XSC8QKuZ
 - **Benchmarking completo:** [docs/benchmarking.md](docs/benchmarking.md)
 - **Especificación funcional:** [docs/especificacion-funcional.md](docs/especificacion-funcional.md)
 - **Pendientes:** [docs/pendientes.md](docs/pendientes.md)
@@ -11,16 +13,16 @@ Punto de partida del proyecto: investigación de mercado, benchmarking y mock de
 
 ## Alcance del MVP
 
-| Pantalla | Qué resuelve |
-|---|---|
-| **Bienvenida** | Formulario inicial de rutina diaria y preferencias → sugerencias de tareas, reparto y horas de aviso. |
-| **Hoy** | Vencidas + de hoy; marcar en un toque; tareas conjuntas; temporizador; rutina del momento. |
-| **Temporizador** | Cronómetro por tarea; alimenta estadísticas y la rotación por carga. |
-| **Calendario** | Quién hizo qué cada día (semana / mes) y planificación de tareas y rutinas por día, hora y persona. |
-| **Rutinas** | Tareas agrupadas por franja horaria con un único aviso y modo «recorrer rutina». |
-| **Habitaciones** | Estado (%) de cada estancia según la urgencia de sus tareas; plantillas. |
-| **Nueva tarea** | Habitación, frecuencia, intensidad, modo (rotativa · fija · conjunta), hora de aviso por persona. |
-| **Hogar** | Carga por persona en minutos, reparto, ausencias y vacaciones, invitación y aspecto (claro, oscuro o automático). |
+| Pantalla         | Qué resuelve                                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Bienvenida**   | Formulario inicial de rutina diaria y preferencias → sugerencias de tareas, reparto y horas de aviso.             |
+| **Hoy**          | Vencidas + de hoy; marcar en un toque; tareas conjuntas; temporizador; rutina del momento.                        |
+| **Temporizador** | Cronómetro por tarea; alimenta estadísticas y la rotación por carga.                                              |
+| **Calendario**   | Quién hizo qué cada día (semana / mes) y planificación de tareas y rutinas por día, hora y persona.               |
+| **Rutinas**      | Tareas agrupadas por franja horaria con un único aviso y modo «recorrer rutina».                                  |
+| **Habitaciones** | Estado (%) de cada estancia según la urgencia de sus tareas; plantillas.                                          |
+| **Nueva tarea**  | Habitación, frecuencia, intensidad, modo (rotativa · fija · conjunta), hora de aviso por persona.                 |
+| **Hogar**        | Carga por persona en minutos, reparto, ausencias y vacaciones, invitación y aspecto (claro, oscuro o automático). |
 
 Público: **parejas** (se pueden añadir más personas). Sin cuenta (copia de seguridad opcional), gratis. **Fuera del MVP:** compras, gastos, dinero, chat.
 
