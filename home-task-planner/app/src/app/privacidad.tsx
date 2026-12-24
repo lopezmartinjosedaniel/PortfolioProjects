@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { isOwner } from '@/db/admin';
 import { db } from '@/db/client';
-import { useHousehold, useMe } from '@/db/hooks';
+import { useHousehold, useLocalSetting, useMe } from '@/db/hooks';
 import { PRIVACY_INFO, PRIVACY_INTRO } from '@/domain/privacyInfo';
 import { householdOnServer } from '@/lib/privacy';
+import { setUsageConsent, USAGE_CONSENT_KEY } from '@/lib/usage';
 import { showSheet } from '@/ui/confirm';
 import { EraseSheet, type EraseMode } from '@/ui/EraseSheet';
 import { ListGroup, ListRow } from '@/ui/ListGroup';
@@ -20,6 +21,7 @@ export default function Privacidad() {
   const { household } = useHousehold();
   const me = useMe();
   const [erase, setErase] = useState<EraseMode | null>(null);
+  const usageOn = useLocalSetting(USAGE_CONSENT_KEY) === 'si';
   if (!household || !me) return null;
   const owner = isOwner(db);
   const shared = householdOnServer();
@@ -44,6 +46,22 @@ export default function Privacidad() {
             />
           ))}
         </ListGroup>
+        <ListGroup title="Ayudar a mejorar Hogarín">
+          <View style={styles.switchRow}>
+            <Text style={styles.switchLabel}>Enviar datos de uso anónimos</Text>
+            <Switch
+              accessibilityLabel="Enviar datos de uso anónimos"
+              value={usageOn}
+              onValueChange={(on) => setUsageConsent(db, on)}
+              trackColor={{ true: colors.primary, false: colors.control }}
+            />
+          </View>
+        </ListGroup>
+        <Text style={styles.help}>
+          Pantallas que abres, acciones (como marcar una tarea), versión, tema y errores técnicos,
+          con un identificador aleatorio que cambia cada 90 días. Nunca nombres, títulos, notas,
+          gastos ni tu cuenta. Se borra a los 90 días. Al quitarlo, se borra lo pendiente de enviar.
+        </Text>
         <ListGroup title="Tus derechos">
           <ListRow label="Exportar mis datos" onPress={() => router.push('/exportar')} />
           <ListRow
@@ -89,4 +107,14 @@ const styles = StyleSheet.create({
   intro: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg },
   introText: { fontSize: 14, lineHeight: 21, color: colors.ink },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
+  switchRow: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
+  },
+  switchLabel: { flex: 1, fontSize: 15, color: colors.ink },
 });

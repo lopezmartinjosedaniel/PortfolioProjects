@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.70.0",
+    "cambios": [
+      "«Ayudar a mejorar Hogarín»: si quieres, la app envía datos de uso anónimos (pantallas, acciones y errores, sin nombres ni tareas). Se pregunta una vez en «Primeros pasos» y se quita en Privacidad y tus datos.",
+      "Panel de análisis de uso para quien mantiene la app: actividad, retención, recorridos, funnels y errores agrupados.",
+      "Diagnóstico enseña el id de cuenta de este móvil."
+    ]
+  },
+  {
     "version": "0.69.0",
     "cambios": [
       "Bienvenida en 4 pasos: quién vive en casa, habitaciones con número (Baño 1, Baño 2), mascotas, plantas y coche, y la exigencia, con tu plan antes de crear («34 tareas · ~40 min al día»). «Crear ya con lo sugerido» se salta lo que quede.",

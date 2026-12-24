@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FlatList, Share, StyleSheet, Text, View } from 'react-native';
 
 import { isAdmin } from '@/db/admin';
 import { db } from '@/db/client';
 import { installedVersion } from '@/lib/appUpdate';
 import { clearLog, formatLog, readLog, type LogEntry, type LogLevel } from '@/lib/log';
+import { currentAccountId } from '@/sync/supabase';
 import { Button, Chip, EmptyState } from '@/ui/components';
 import { colors, spacing } from '@/ui/theme';
 
@@ -19,6 +20,13 @@ const FILTERS: { value: LogLevel | 'all'; label: string }[] = [
 export default function DiagnosticoScreen() {
   const [filter, setFilter] = useState<LogLevel | 'all'>('all');
   const [entries, setEntries] = useState<LogEntry[]>(() => readLog(db));
+  // Id de la cuenta de este móvil: para darse de alta como operador (análisis de uso, 0.70).
+  const [account, setAccount] = useState<string | null>(null);
+  useEffect(() => {
+    currentAccountId()
+      .then(setAccount)
+      .catch(() => setAccount(null));
+  }, []);
   if (!isAdmin(db)) {
     return (
       <EmptyState
@@ -32,6 +40,18 @@ export default function DiagnosticoScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.toolbar}>
+        {account && (
+          <View style={styles.account}>
+            <Text style={styles.accountText} selectable numberOfLines={1}>
+              Id de cuenta: {account}
+            </Text>
+            <Button
+              label="Compartir el id"
+              variant="secondary"
+              onPress={() => void Share.share({ message: account })}
+            />
+          </View>
+        )}
         <View style={styles.chips}>
           {FILTERS.map((f) => (
             <Chip
@@ -112,6 +132,8 @@ function Row({ entry }: { entry: LogEntry }) {
 }
 
 const styles = StyleSheet.create({
+  account: { gap: spacing.xs },
+  accountText: { fontSize: 12, fontFamily: 'monospace', color: colors.textSecondary },
   screen: { flex: 1, backgroundColor: colors.background },
   toolbar: {
     padding: spacing.lg,

@@ -30,7 +30,25 @@ function text(value: unknown): string {
   }
 }
 
+type Listener = (level: LogLevel, message: string) => void;
+const listeners: Listener[] = [];
+
+/** Avisa de cada entrada (0.70: los errores van al análisis de uso si hay permiso). */
+export function onLogEntry(fn: Listener) {
+  listeners.push(fn);
+}
+
 function write(level: LogLevel, source: string, message: string, detail?: unknown) {
+  if (level === 'error' && listeners.length > 0) {
+    const full = redact(`${message}${detail === undefined ? '' : `\n${text(detail)}`}`);
+    for (const fn of listeners) {
+      try {
+        fn(level, full);
+      } catch {
+        // Nada.
+      }
+    }
+  }
   // Sin base de datos (tests) o si escribir falla, el registro no hace nada: nunca rompe la app.
   if (!sink || writing) return;
   writing = true;

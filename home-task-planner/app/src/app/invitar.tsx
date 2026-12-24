@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
+import { track } from '@/lib/usage';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
@@ -16,6 +17,7 @@ type State =
 
 /** Crea una invitación de un solo uso y la muestra como QR, enlace y código. */
 export default function Invitar() {
+  useEffect(() => track('invitar.abierto'), []);
   const { member } = useLocalSearchParams<{ member?: string }>();
   const memberId = member ?? null;
   const person = useMembers().find((m) => m.id === memberId);
@@ -79,12 +81,13 @@ export default function Invitar() {
           </Card>
           <Button
             label="Enviar el enlace"
-            onPress={() =>
+            onPress={() => {
+              track('invitar.compartido');
               void Share.share({
                 // El enlace solo en su línea, para que las apps de mensajes lo dejen tocar.
                 message: `Únete a «${household?.name ?? 'nuestro hogar'}» en Hogarín. Toca el enlace para instalar la app y entrar:\n\n${inviteLink(state.token)}\n\nSi ya la tienes, en la bienvenida toca «Me han invitado a un hogar» y escribe el código: ${formatInviteCode(state.token)}`,
-              })
-            }
+              });
+            }}
           />
           <Button label="Crear otra invitación" variant="secondary" onPress={retry} />
         </>

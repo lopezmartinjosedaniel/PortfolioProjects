@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { requestPinWidget } from 'react-native-android-widget';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AppState, Linking, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
@@ -12,6 +12,7 @@ import { BRING_SHORTCUT_KEY } from '@/lib/bring';
 import { setLocal } from '@/db/personalRepo';
 import { CONFETTI_KEY } from '@/ui/celebrations';
 import { FIRST_STEPS_KEY } from '@/ui/FirstStepsCard';
+import { isOperator } from '@/sync/supabase';
 import { FESTIVE_KEY, festiveHelp } from '@/domain/festive';
 import { useToday } from '@/lib/useToday';
 import { STREAK_WIDGET, TIME_WIDGET } from '@/widget/StatWidgets';
@@ -87,6 +88,13 @@ const THEMES: { value: ThemePreference; label: string }[] = [
 export default function AjustesScreen() {
   const { household } = useHousehold();
   const me = useMe();
+  // Análisis de uso (0.70): la entrada solo sale si el servidor dice que eres operador.
+  const [operator, setOperator] = useState(false);
+  useEffect(() => {
+    isOperator()
+      .then(setOperator)
+      .catch(() => setOperator(false));
+  }, []);
   const weeklyOn = useLocalSetting(WEEKLY_NOTICE_KEY) !== 'off';
   const bringOn = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
   const mascotOn = useMascotOn();
@@ -338,6 +346,13 @@ export default function AjustesScreen() {
           variant="secondary"
           onPress={() => router.push('/privacidad')}
         />
+        {operator && (
+          <Button
+            label="Análisis de uso (operador)"
+            variant="secondary"
+            onPress={() => router.push('/analisis')}
+          />
+        )}
 
         <SectionTitle>Sincronización</SectionTitle>
         <Card style={{ gap: spacing.sm }}>

@@ -9,6 +9,7 @@ import { SyncBridge } from '@/sync/SyncBridge';
 import { WidgetBridge } from '@/widget/WidgetBridge';
 import { ThemeBridge } from '@/ui/ThemeBridge';
 import { UpdateBridge } from '@/lib/UpdateBridge';
+import { UsageBridge } from '@/lib/UsageBridge';
 import { AchievementWatcher } from '@/ui/AchievementWatcher';
 import { SheetHost } from '@/ui/confirm';
 import { TrophyToast } from '@/ui/TrophyToast';
@@ -34,6 +35,7 @@ export default function RootLayout() {
     <ThemeProvider value={navTheme}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <ThemeBridge />
+      <UsageBridge />
       <NotificationBridge />
       <RequestsBridge />
       <SyncBridge />
@@ -83,6 +85,7 @@ export default function RootLayout() {
         <Stack.Screen name="habitacion/urgente" options={{ title: 'Lo urgente' }} />
         <Stack.Screen name="planificar" options={{ title: 'Planificar', presentation: 'modal' }} />
         <Stack.Screen name="estadisticas" options={{ title: 'Estadísticas' }} />
+        <Stack.Screen name="analisis" options={{ title: 'Análisis de uso' }} />
         <Stack.Screen name="tu-ano" options={{ headerShown: false, title: 'Tu año en casa' }} />
         <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
         <Stack.Screen name="ayuda" options={{ title: 'Pregúntale a Hogarín' }} />

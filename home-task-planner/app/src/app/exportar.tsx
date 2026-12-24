@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { track } from '@/lib/usage';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -24,6 +25,7 @@ export default function Exportar() {
     setError(null);
     try {
       await shareExport(format);
+      track('datos.exportados');
     } catch {
       setError('No se ha podido crear el archivo. Vuelve a probar.');
     } finally {

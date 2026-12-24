@@ -220,3 +220,62 @@ export async function fetchCurrentNotice(): Promise<ServerNotice | null> {
   if (error) return null;
   return (data as ServerNotice | null) ?? null;
 }
+
+// --- Análisis de uso (0.70) ---
+
+/** Envía un lote de eventos anónimos (solo con permiso; ver lib/usage.ts). */
+export async function recordUsage(events: unknown[]): Promise<number> {
+  return rpc<number>('record_usage', { p_events: events });
+}
+
+/** Id de la cuenta anónima de este móvil (Diagnóstico), o null sin sesión. */
+export async function currentAccountId(): Promise<string | null> {
+  if (!supabase) return null;
+  const { data } = await supabase.auth.getSession();
+  return data.session?.user.id ?? null;
+}
+
+export async function isOperator(): Promise<boolean> {
+  if (!supabase) return false;
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) return false;
+  return rpc<boolean>('is_operator', {});
+}
+
+export type UsageSummary = {
+  active: number;
+  active_prev: number;
+  sessions: number;
+  events: number;
+  tasks_done: number;
+  tasks_done_prev: number;
+  retention: { d1?: number | null; d7?: number | null; d30?: number | null };
+  versions: { v: string; n: number }[];
+  dark: number;
+  big_font: number;
+  shared: number;
+  installs: number;
+};
+export type UsageJourneys = {
+  sessions: number;
+  paths: { path: string; n: number }[];
+  screens: { screen: string; n: number }[];
+};
+export type UsageErrorGroup = {
+  message: string;
+  version: string;
+  screen: string;
+  level: string;
+  n: number;
+  installs: number;
+  last: string;
+  sample: string | null;
+};
+
+export const usageSummary = (days: number) => rpc<UsageSummary>('usage_summary', { p_days: days });
+export const usageJourneys = (days: number) =>
+  rpc<UsageJourneys>('usage_journeys', { p_days: days });
+export const usageFunnel = (steps: string[], days: number) =>
+  rpc<{ step: string; n: number }[]>('usage_funnel', { p_steps: steps, p_days: days });
+export const usageErrors = (days: number) =>
+  rpc<UsageErrorGroup[]>('usage_errors', { p_days: days });

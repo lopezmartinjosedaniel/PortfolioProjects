@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { track } from '@/lib/usage';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { requestPinWidget, getWidgetInfo } from 'react-native-android-widget';
@@ -424,6 +425,7 @@ export default function HoyScreen() {
           : undefined,
       onFinish: () => {
         setLocal(db, TOUR_KEY, 'done');
+        track('tutorial.fin');
         // El tutorial ya enseña los gestos.
         if (tourLatest.firstRowId) {
           tourLatest.swipeTip.dismiss();
@@ -440,10 +442,12 @@ export default function HoyScreen() {
     if (tourRun) updateTour(tourLatest.steps);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepsKey, !!tourRun]);
-  const pinWidget = () =>
-    requestPinWidget({ widgetName: WIDGET_NAME })
+  const pinWidget = () => {
+    track('widget.anadir');
+    return requestPinWidget({ widgetName: WIDGET_NAME })
       .then((ok) => ok && widgetTip.dismiss())
       .catch(() => undefined);
+  };
 
   // Hogarín anima (0.33): un mensaje, si no hay ya un consejo en pantalla.
   const routineViews = useRoutineViews(today, views);

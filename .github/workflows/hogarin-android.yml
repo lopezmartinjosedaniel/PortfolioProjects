@@ -14,6 +14,11 @@ on:
       - 'home-task-planner/descarga/**'
       - '.github/workflows/hogarin-android.yml'
   workflow_dispatch:
+    inputs:
+      operador:
+        description: 'Id de cuenta (Diagnóstico › «Id de cuenta») para ver el análisis de uso'
+        required: false
+        default: ''
 
 # Lo mínimo por defecto (0.58): cada trabajo pide aparte lo que necesita (publicar la release,
 # la página).
@@ -114,6 +119,41 @@ jobs:
           # Plazos de conservación (0.65, docs/cumplimiento.md): borra lo que ya no hace falta.
           n="$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -At -c 'select public.purge_expired()')"
           echo "Plazos de conservación aplicados: $n filas borradas"
+
+  operador:
+    name: Dar de alta un operador
+    # Análisis de uso (0.70): solo los operadores ven el panel. Se lanza a mano con el id de
+    # cuenta que enseña la app en Diagnóstico; no hace falta ningún secreto más que el de la base.
+    needs: [migrar]
+    if: github.event_name == 'workflow_dispatch' && inputs.operador != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Añadir a app_operators
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+          OPERADOR: ${{ inputs.operador }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Falta el secreto SUPABASE_DB_URL"
+            exit 1
+          fi
+          if ! printf '%s' "$OPERADOR" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'; then
+            echo "::error::El id no tiene el formato esperado"
+            exit 1
+          fi
+          command -v psql >/dev/null || sudo apt-get install -y postgresql-client
+          n="$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -At -v op="$OPERADOR" <<'SQL'
+          insert into public.app_operators (user_id)
+            select id from auth.users where id = :'op'::uuid
+            on conflict do nothing
+            returning user_id;
+          SQL
+          )"
+          if [ -z "$n" ]; then
+            echo "No se ha añadido: la cuenta no existe o ya era operadora."
+          else
+            echo "Operador añadido."
+          fi
 
   apk:
     name: Generar APK

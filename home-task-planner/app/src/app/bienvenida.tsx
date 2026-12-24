@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { track } from '@/lib/usage';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -85,7 +86,8 @@ export default function Bienvenida() {
   const toggleExtra = (e: Extra) =>
     setExtras((x) => (x.includes(e) ? x.filter((v) => v !== e) : [...x, e]));
 
-  const create = () => {
+  const create = (quick = false) => {
+    if (quick) track('bienvenida.rapido');
     const now = new Date();
     createHousehold(db, {
       name: home,
@@ -96,12 +98,17 @@ export default function Bienvenida() {
       now,
     });
     if (strictness !== 'normal') setStrictness(db, strictness, now);
+    track('hogar.creado');
     // Tutorial corto y «Primeros pasos» en Hoy (0.69).
     setLocal(db, TOUR_KEY, null);
     setLocal(db, FIRST_STEPS_KEY, 'nuevo');
     router.replace({ pathname: '/', params: { tour: 'nuevo' } });
   };
 
+  // Análisis de uso (0.70): cada paso, para el funnel de la bienvenida.
+  useEffect(() => {
+    track(`bienvenida.paso${step + 1}` as 'bienvenida.paso1');
+  }, [step]);
   const last = step === STEPS.length - 1;
   const next = () => (last ? create() : setStep(step + 1));
 
@@ -320,7 +327,7 @@ export default function Bienvenida() {
             <Button
               label="Crear ya con lo sugerido"
               variant="secondary"
-              onPress={create}
+              onPress={() => create(true)}
               disabled={!canCreate}
             />
           )

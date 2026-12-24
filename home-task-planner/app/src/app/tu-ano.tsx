@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
+import { track } from '@/lib/usage';
 import * as Sharing from 'expo-sharing';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -61,6 +62,7 @@ export default function TuAno() {
   async function share() {
     if (!shot.current) return;
     const uri = await captureRef(shot, { format: 'png', quality: 1 });
+    track('anual.compartido');
     await Sharing.shareAsync(uri, {
       mimeType: 'image/png',
       dialogTitle: 'Compartir tu año en casa',

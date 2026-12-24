@@ -266,6 +266,18 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 > **0.69 · Primera vez.** Bienvenida en 4 pasos (hogar, tu nombre y quién vive; habitaciones con contador 0–6 y nombres numerados; mascotas, plantas y coche que añaden sus tareas; exigencia) con vista previa de tareas y minutos al día (minutos típicos ÷ frecuencia), en total y por persona. Con 3 o más personas, cocina y baño van a 0,75 de la frecuencia. Tras crear o unirse, tutorial corto (hola, hecha, nueva, listo) y tarjeta «Primeros pasos» en Hoy (primera tarea, avisos con explicación previa, invitar o mirar el reparto, rutina, widget), que se tachan solos, se ocultan y vuelven desde Ajustes. Títulos de pantalla y de sección en una línea (la letra se reduce hasta un 75 %).
 
+**Análisis de uso (0.70).** Con permiso (pregunta única en «Primeros pasos», interruptor en
+Privacidad y tus datos; sin responder no se envía nada), la app guarda en una cola local (máx. 300) eventos de una lista cerrada: pantallas (`/hoy`, `/tarea/[id]`), `tarea.hecha`,
+`tarea.aplazada`, `tarea.creada`, pasos de la bienvenida, invitar, avisos, widget, resumen anual,
+exportar y errores (sin texto entre comillas). Cada evento lleva un id de instalación que cambia
+cada 90 días, una sesión (nueva tras 30 min sin uso), versión, Android, tema, letra grande y
+tramo de personas. Se envía tras sincronizar y al salir de la app, en lotes de 200
+(`record_usage`, máx. 3000 por instalación y día). El panel «Análisis de uso» (Ajustes, solo si
+`is_operator()`) tiene Resumen (activos, sesiones, tareas, retención D1/D7/D30, versiones y
+ajustes), Journeys (recorridos de 3 pasos y pantallas), Funnels (Bienvenida, Invitar, Avisos y
+Activación) y Logs (errores agrupados por mensaje, versión y pantalla). Alta de operador: id de
+cuenta en Diagnóstico y el workflow con la entrada «operador».
+
 ### M5 · Planificación y vencidas
 
 - «Hoy» muestra vencidas primero y después las de hoy, con barra de urgencia y responsable.

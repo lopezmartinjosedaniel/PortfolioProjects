@@ -10,6 +10,7 @@ import { roomTemplate, type Intensity, type RoomType } from '@/domain/templates'
 import type { ISODate } from '@/domain/dates';
 import type { PlannedRoom } from '@/domain/onboarding';
 import { newId } from '@/lib/id';
+import { track } from '@/lib/usage';
 
 import { completionMembers, completions, households, members, rooms, tasks } from './schema';
 import { closeRequestsForTask } from './requests';
@@ -316,6 +317,7 @@ export function createTask(db: Db, input: TaskInput): string {
     );
   }
   reassignTask(db, id, input.today, input.now);
+  track('tarea.creada');
   return id;
 }
 
@@ -507,6 +509,7 @@ export function postponeTask(db: Db, taskId: string, until: ISODate, now: Date) 
     })
     .where(eq(tasks.id, taskId))
     .run();
+  track('tarea.aplazada');
 }
 
 type CompleteInput = {
@@ -573,6 +576,7 @@ export function completeTask(db: Db, input: CompleteInput): string {
   closeRequestsForTask(db, task.id, input.now);
   // La próxima vez le toca a quien corresponda por carga (espec. M6).
   reassignTask(db, task.id, input.today, input.now);
+  track('tarea.hecha');
   return id;
 }
 

@@ -25,6 +25,11 @@
       "label": "Lo borrado",
       "value": "se va a los 90 días",
       "detail": "Lo que borras se marca como borrado para que desaparezca de todos los móviles, y a los 90 días se borra del servidor del todo. Las invitaciones caducadas, a los 30 días."
+    },
+    {
+      "label": "Datos de uso",
+      "value": "solo si lo permites",
+      "detail": "Si aceptas «Ayudar a mejorar Hogarín», el móvil envía qué pantallas abres, acciones como marcar una tarea, la versión, el tema y los errores técnicos, con un identificador aleatorio que cambia cada 90 días. Nunca nombres, títulos de tareas, notas, gastos ni tu cuenta. Solo lo ve quien mantiene la app, en conjunto, y se borra a los 90 días. Se quita en Privacidad y tus datos."
     }
   ]
 }

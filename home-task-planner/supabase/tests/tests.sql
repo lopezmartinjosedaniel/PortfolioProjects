@@ -692,6 +692,63 @@ exception when check_violation then raise notice 'ok · el enlace del aviso tien
 end $$;
 rollback;
 
+-- Análisis de uso (0.70).
+begin;
+insert into auth.users (id) values ('00000000-0000-0000-0000-0000000000a1'), ('00000000-0000-0000-0000-0000000000a2');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select pg_temp.check(public.record_usage('[
+  {"install_id":"11111111-1111-1111-1111-111111111111","session_id":"21111111-1111-1111-1111-111111111111","name":"bienvenida.paso1","app_version":"0.70.0","os":34,"theme":"dark","big_font":false,"people":"2"},
+  {"install_id":"11111111-1111-1111-1111-111111111111","session_id":"21111111-1111-1111-1111-111111111111","name":"pantalla","screen":"/hoy","at":"2099-01-01T00:00:00Z"},
+  {"install_id":"11111111-1111-1111-1111-111111111111","session_id":"21111111-1111-1111-1111-111111111111","name":"hogar.creado"},
+  {"install_id":"11111111-1111-1111-1111-111111111111","session_id":"21111111-1111-1111-1111-111111111111","name":"tarea.hecha"},
+  {"install_id":"11111111-1111-1111-1111-111111111111","session_id":"21111111-1111-1111-1111-111111111111","name":"error","screen":"/estadisticas","detail":"TypeError: x\nat y"}
+]'::jsonb) = 5, 'la app envía sus eventos de uso');
+do $$ begin
+  perform public.record_usage('[{"install_id":"11111111-1111-1111-1111-111111111111","session_id":"21111111-1111-1111-1111-111111111111","name":"Hola Ana"}]');
+  raise exception 'FALLA: aceptó un nombre de evento con texto libre';
+exception when check_violation then raise notice 'ok · los nombres de evento no admiten texto libre';
+end $$;
+do $$ begin
+  perform public.record_usage('[{"install_id":"11111111-1111-1111-1111-111111111111","session_id":"21111111-1111-1111-1111-111111111111","name":"a"},{"install_id":"31111111-1111-1111-1111-111111111111","session_id":"21111111-1111-1111-1111-111111111111","name":"b"}]');
+  raise exception 'FALLA: mezcló instalaciones en un lote';
+exception when invalid_parameter_value then raise notice 'ok · un lote es de una sola instalación';
+end $$;
+do $$ begin
+  perform 1 from public.usage_events;
+  raise exception 'FALLA: los eventos se pueden leer directamente';
+exception when insufficient_privilege then raise notice 'ok · los eventos no se leen directamente';
+end $$;
+select pg_temp.check(not public.is_operator(), 'quien no es operador no lo es');
+do $$ begin
+  perform public.usage_summary(7);
+  raise exception 'FALLA: el panel se abre sin ser operador';
+exception when insufficient_privilege then raise notice 'ok · el panel es solo para operadores';
+end $$;
+reset role;
+select pg_temp.check((select max(at) <= now() from public.usage_events), 'una hora del futuro se guarda como ahora');
+update public.usage_events set at = now() - case name
+  when 'bienvenida.paso1' then interval '4 hours' when 'pantalla' then interval '3 hours'
+  when 'hogar.creado' then interval '2 hours' when 'tarea.hecha' then interval '1 hour' else interval '0' end;
+insert into public.app_operators (user_id) values ('00000000-0000-0000-0000-0000000000a2');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
+select pg_temp.check(public.is_operator(), 'el operador lo es');
+select pg_temp.check((public.usage_summary(7) ->> 'active')::int = 1
+  and (public.usage_summary(7) ->> 'tasks_done')::int = 1
+  and (public.usage_summary(7) ->> 'dark')::int = 1, 'el resumen cuenta activos, tareas y ajustes');
+select pg_temp.check(jsonb_array_length(public.usage_journeys(7) -> 'paths') >= 1, 'salen los recorridos');
+select pg_temp.check((select array_agg((x ->> 'n')::int order by ord) = '{1,1,1}'
+  from jsonb_array_elements(public.usage_funnel('{bienvenida.paso1,hogar.creado,tarea.hecha}', 7)) with ordinality as t(x, ord)),
+  'el funnel sigue a la instalación paso a paso');
+select pg_temp.check((select array_agg((x ->> 'n')::int order by ord) = '{1,0}'
+  from jsonb_array_elements(public.usage_funnel('{tarea.hecha,bienvenida.paso1}', 7)) with ordinality as t(x, ord)),
+  'el funnel respeta el orden');
+select pg_temp.check((public.usage_errors(7) -> 0 ->> 'message') = 'TypeError: x', 'los errores se agrupan por su primera línea');
+reset role;
+update public.usage_events set at = now() - interval '91 days';
+select public.purge_expired();
+select pg_temp.check(not exists (select 1 from public.usage_events), 'los eventos de más de 90 días se borran');
+rollback;
+
 -- Sin sesión no se puede llamar a nada.
 reset role;
 select set_config('request.jwt.claim.sub', '', false);

@@ -1,4 +1,5 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { track } from '@/lib/usage';
 import { FIRST_STEPS_KEY } from '@/ui/FirstStepsCard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -58,6 +59,7 @@ export default function Unirse() {
       setLocal(db, TOUR_KEY, null);
       if (router.canDismiss()) router.dismissAll();
       setLocal(db, FIRST_STEPS_KEY, 'unido');
+      track('hogar.unido');
       router.replace({ pathname: '/', params: { tour: 'unido' } });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));

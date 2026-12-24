@@ -293,6 +293,16 @@ Cómo usarla:
 6. ✕ oculta la tarjeta; Ajustes › «Ver «Primeros pasos» en Hoy» la trae de vuelta.
 7. Con letra grande: «Habitaciones» y los títulos de sección caben en una línea.
 
+### 5.86 · Análisis de uso (0.70)
+
+1. Instala limpia y crea el hogar. En «Primeros pasos» sale «¿Ayudas a mejorar Hogarín?». Toca «No, gracias»: desaparece y Privacidad tiene el interruptor apagado.
+2. Enciéndelo en Privacidad. Marca una tarea, abre Habitaciones y sal de la app.
+3. Ajustes › Diagnóstico: copia el «Id de cuenta». En GitHub, Actions › «Hogarín · Android» › Run workflow con ese id en «operador».
+4. Vuelve a abrir Ajustes: sale «Análisis de uso (operador)». En Resumen hay 1 instalación activa y 1 tarea marcada.
+5. Journeys enseña `/hoy` y `/habitaciones`; Funnels › Bienvenida tiene los pasos con cifras; Logs, «Sin errores» o los agrupados.
+6. Apaga el interruptor en Privacidad: lo pendiente se borra y no se envía más.
+7. En otro móvil (no operador) Ajustes no tiene la entrada y `/analisis` dice «Solo para operadores».
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

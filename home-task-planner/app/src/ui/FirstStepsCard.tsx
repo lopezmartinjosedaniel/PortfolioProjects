@@ -5,6 +5,7 @@ import { AppState, Linking, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { db } from '@/db/client';
 import { useLocalSetting } from '@/db/hooks';
+import { setUsageConsent, track, USAGE_CONSENT_KEY } from '@/lib/usage';
 import { setLocal } from '@/db/personalRepo';
 import { firstSteps, type FirstStepKey } from '@/domain/firstSteps';
 import { useToday } from '@/lib/useToday';
@@ -42,6 +43,7 @@ export function FirstStepsCard({
   const today = useToday();
   const state = useLocalSetting(FIRST_STEPS_KEY);
   const splitSeen = useLocalSetting(FIRST_STEPS_SPLIT_KEY) === '1';
+  const consent = useLocalSetting(USAGE_CONSENT_KEY);
   const [notify, setNotify] = useState(false);
   const [asking, setAsking] = useState(false);
 
@@ -89,7 +91,10 @@ export function FirstStepsCard({
 
   const go = async (key: FirstStepKey) => {
     if (key === 'task') return;
-    if (key === 'notify') return setAsking(true);
+    if (key === 'notify') {
+      track('avisos.explicacion');
+      return setAsking(true);
+    }
     if (key === 'people') {
       if (joined) {
         setLocal(db, FIRST_STEPS_SPLIT_KEY, '1');
@@ -103,7 +108,9 @@ export function FirstStepsCard({
 
   const allow = async () => {
     setAsking(false);
+    track('avisos.activar');
     const ok = await ensureNotificationPermission().catch(() => false);
+    track(ok ? 'avisos.permitidos' : 'avisos.denegados');
     if (ok) setNotify(true);
     else await Linking.openSettings();
   };
@@ -129,7 +136,10 @@ export function FirstStepsCard({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Ocultar primeros pasos"
-          onPress={() => setLocal(db, FIRST_STEPS_KEY, 'oculto')}
+          onPress={() => {
+            track('primeros.oculto');
+            setLocal(db, FIRST_STEPS_KEY, 'oculto');
+          }}
           hitSlop={8}
           style={styles.close}
         >
@@ -167,6 +177,27 @@ export function FirstStepsCard({
           )}
         </Pressable>
       ))}
+      {consent === null && (
+        <View style={styles.consent}>
+          <Text style={styles.label}>¿Ayudas a mejorar Hogarín?</Text>
+          <Text style={styles.help}>
+            Datos de uso anónimos: pantallas, acciones y errores, sin nombres ni tareas. Se borran a
+            los 90 días y lo puedes quitar en Privacidad.
+          </Text>
+          <View style={styles.consentActions}>
+            <View style={{ flex: 1 }}>
+              <Button label="Sí, vale" onPress={() => setUsageConsent(db, true)} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button
+                label="No, gracias"
+                variant="secondary"
+                onPress={() => setUsageConsent(db, false)}
+              />
+            </View>
+          </View>
+        </View>
+      )}
       <BottomSheet visible={asking} onClose={() => setAsking(false)}>
         <View style={{ gap: spacing.md }}>
           <Mascot size={56} expression="happy" />
@@ -228,6 +259,14 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   doneText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.heroText },
+  consent: {
+    gap: 4,
+    borderTopWidth: 1,
+    borderTopColor: colors.divider,
+    paddingTop: spacing.sm,
+    marginTop: 4,
+  },
+  consentActions: { flexDirection: 'row', gap: spacing.sm, marginTop: 4 },
   sheetTitle: { fontSize: heading(22), fontFamily: fonts.heading, color: colors.ink },
   sheetBody: { fontSize: 15, lineHeight: 22, color: colors.inkMuted },
 });

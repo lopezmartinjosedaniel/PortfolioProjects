@@ -16,9 +16,21 @@ diseñar la app de modo que cumplir sea fácil el día que haga falta.
 | Token de avisos push (Firebase)                                       | Supabase y Google          | Nadie más             | Contrato; ePrivacy: estrictamente necesario |
 | Sugerencias: texto, contacto opcional y datos técnicos (si se marcan) | Supabase y correo (Resend) | Quien mantiene la app | Consentimiento (art. 6.1.a)                 |
 | Registro de avisos enviados (`push_log`, 1 día)                       | Supabase                   | Nadie                 | Interés legítimo (seguridad, art. 6.1.f)    |
+| Datos de uso anónimos (`usage_events`, 90 días; desde la 0.70)        | Supabase                   | Quien mantiene la app | Consentimiento (art. 6.1.a; ePrivacy 5.3)   |
 
-Hogarín no usa publicidad, analítica, ubicación, contactos, cámara ni micrófono. Tampoco
-trata categorías especiales de datos (art. 9).
+Hogarín no usa publicidad, ubicación, contactos, cámara ni micrófono, ni analítica de terceros.
+Tampoco trata categorías especiales de datos (art. 9).
+
+**Análisis de uso (0.70).** Propio, en el mismo Supabase, y solo con permiso (desactivado hasta
+que se responde; se pregunta una vez en «Primeros pasos» y se quita en Privacidad). Envía
+nombres de eventos de una lista cerrada (el servidor rechaza texto libre), la pantalla (sin
+ids), versión, Android, tema, letra grande, tramo de personas (1, 2, 3+) y errores sin lo que va
+entre comillas. Nunca nombres, títulos, notas, gastos ni el id de la cuenta: un id aleatorio
+de instalación que cambia cada 90 días, y los eventos se borran a los 90 días
+(`purge_expired`). Nadie puede leer la tabla directamente: solo funciones de resumen, y solo los
+operadores (`app_operators`, alta con el workflow). Antes de responder, los pasos de la
+bienvenida esperan en el móvil y se borran si la respuesta es que no. Al quitar el permiso se
+borra lo pendiente de enviar.
 
 ## Normas revisadas
 
@@ -58,8 +70,10 @@ trata categorías especiales de datos (art. 9).
 
 ### ePrivacy y LSSI (art. 22.2)
 
-Hogarín no usa cookies ni rastreo. Lo que guarda en el móvil (sesión, ajustes, token push) es
-estrictamente necesario para el servicio que se pide, así que no necesita consentimiento. La
+Hogarín no usa cookies ni rastreo de terceros. Lo que guarda en el móvil (sesión, ajustes, token
+push) es estrictamente necesario para el servicio que se pide, así que no necesita
+consentimiento. El análisis de uso (0.70) no lo es: por eso va con consentimiento previo,
+desactivado por defecto y tan fácil de quitar como de dar. La
 página de descarga no tiene cookies ni recursos de terceros: desde la 0.64, su política de
 contenido (CSP) lo impide.
 
