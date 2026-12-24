@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.70.2",
+    "cambios": ["Análisis de uso: los funnels ya cargan (fallaban en el servidor)."]
+  },
+  {
     "version": "0.70.1",
     "cambios": [
       "Ajustes › Sincronización enseña el id de cuenta de este móvil, con «Compartir el id»."

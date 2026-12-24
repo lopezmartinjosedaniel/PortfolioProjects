@@ -749,6 +749,30 @@ select public.purge_expired();
 select pg_temp.check(not exists (select 1 from public.usage_events), 'los eventos de más de 90 días se borran');
 rollback;
 
+-- Supabase carga pg-safeupdate en las peticiones de la API: un UPDATE o DELETE sin WHERE de
+-- primer nivel falla («UPDATE requires a WHERE clause»), también dentro de una función (0.70.2).
+create or replace function pg_temp.top_level(s text) returns text language plpgsql as $f$
+declare prev text;
+begin
+  loop
+    prev := s;
+    s := regexp_replace(s, '\([^()]*\)', ' ', 'g');
+    exit when s = prev;
+  end loop;
+  return s;
+end $f$;
+reset role;
+select pg_temp.check(not exists (
+  select 1
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace,
+  lateral regexp_split_to_table(regexp_replace(pg_get_functiondef(p.oid), '--[^\n]*', '', 'g'), ';') as s(stmt),
+  lateral (select pg_temp.top_level(s.stmt) as t) x
+  where n.nspname = 'public' and p.prokind = 'f'
+    and ((x.t ~* '(^|[^a-z_])update\s+[a-z_."]+(\s+[a-z_]+)?\s+set\s' and x.t !~* 'do\s+update\s+set'
+          and x.t !~* '\mwhere\M')
+      or (x.t ~* '(^|[^a-z_])delete\s+from\s' and x.t !~* '\mwhere\M'))),
+  'ninguna función tiene UPDATE ni DELETE sin WHERE (pg-safeupdate)');
+
 -- Sin sesión no se puede llamar a nada.
 reset role;
 select set_config('request.jwt.claim.sub', '', false);
