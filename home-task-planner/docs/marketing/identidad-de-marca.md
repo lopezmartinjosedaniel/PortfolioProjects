@@ -90,3 +90,39 @@ rastreo. Sin dramas.»; **2** «Que la casa no te quite la cabeza.» + «Hogarí
 
 Antes de usar el nombre fuera de la app: comprobar que «Hogarín» está libre en la OEPM y en la
 EUIPO (M9).
+
+## 8. Mascota: benchmark y propuestas
+
+Benchmark de doce mascotas de apps por su papel (lienzo «Hogarín · Marketing», sección 5):
+
+- **Guía que empuja:** Duolingo (Duo, avisos con humor; usa culpa y presión) y Clippy (el
+  ejemplo de mascota que interrumpe).
+- **Compañero que cuidas:** Finch (crece contigo y nunca castiga), Tamagotchi y Pou (la culpa como
+  motor) y Forest (el árbol se marchita si fallas).
+- **Avatar y progreso:** Habitica (juego de rol; castiga los fallos).
+- **Personajes emocionales:** Headspace (formas simples y calma).
+- **Emblemas de marca:** Octocat, Snoo, Wumpus, el robot de Android, el gopher de Go y Freddie de
+  Mailchimp (variantes de temporada, pegatinas, fan art, celebraciones pequeñas).
+
+Patrones: forma simple que se reconoce pequeña; aparecer en el momento justo (celebrar, vacíos,
+errores), no en medio de la tarea; premiar sin castigar; vivir también fuera de la app.
+
+Hogarín hoy: la casa del icono con cara y el ✓ como boca, siete expresiones, parpadeo y seis
+disfraces de temporada; se puede ocultar.
+
+Propuestas: **P1** poses con objetos de casa (escoba, regadera, cesta, olla); **P2** elegir el color
+de Hogarín y, más adelante, accesorios ganados con logros (candidato para «Plus»); **P3**
+reacciones al día sin cara triste («¿Lo repartimos?»); **P4** pegatinas para WhatsApp y Telegram;
+**P5** microanimaciones cortas que respetan «Quitar animaciones»; **P6** fijar cómo se nombra.
+
+| #   | Decisión          | Recomendación                                                      |
+| --- | ----------------- | ------------------------------------------------------------------ |
+| MA1 | Papel             | Compañera que celebra; humor suave solo en redes                   |
+| MA2 | Poses con acción  | Sí, empezando por 4 objetos                                        |
+| MA3 | Color de Hogarín  | Elegir entre 4 colores; accesorios en «Plus» más adelante          |
+| MA4 | Reacciones al día | Sí, sin cara triste                                                |
+| MA5 | Pegatinas         | WhatsApp y Telegram al publicar                                    |
+| MA6 | Microanimaciones  | Las cuatro, cortas y respetando «Quitar animaciones»               |
+| MA7 | Cómo se nombra    | Sin género en textos nuevos y traducciones; mantener la voz actual |
+
+Lo que se apruebe se diseña como demo en el lienzo de UX antes de tocar la app.

@@ -27,6 +27,7 @@ F4 (modo oscuro) está hecho desde la versión 0.12.0: ver HU12.5 en la especifi
   secretos de GitHub (ver «3 · Firma del APK» en [seguridad](seguridad.md)).
 - Avisos al momento (Firebase) y correo de sugerencias (Resend), opcionales.
 - Fase 5 de [cumplimiento](cumplimiento.md), solo si se publica en Play.
+- **Traducciones (fase posterior)**: inventario y plan en [i18n/plan-traducciones.md](i18n/plan-traducciones.md); decisiones T1–T8 pendientes.
 
 ## D1. Probar en un móvil real lo que solo tiene tests
 
