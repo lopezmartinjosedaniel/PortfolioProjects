@@ -21,6 +21,13 @@ F4 (modo oscuro) está hecho desde la versión 0.12.0: ver HU12.5 en la especifi
 
 # Deuda técnica
 
+## Configuración manual aplazada
+
+- **Clave de firma propia**: preparados el móvil y las cuentas; faltan crear la clave y los
+  secretos de GitHub (ver «3 · Firma del APK» en [seguridad](seguridad.md)).
+- Avisos al momento (Firebase) y correo de sugerencias (Resend), opcionales.
+- Fase 5 de [cumplimiento](cumplimiento.md), solo si se publica en Play.
+
 ## D1. Probar en un móvil real lo que solo tiene tests
 
 El widget «Hoy», las pantallas de la fase 5 (perfil, sugerencias, ausencias, recuperar, copia) y corregir días pasados solo se han comprobado con tests y compilando el APK. Hay que recorrerlos en el móvil, también con la app cerrada (widget y avisos) y en un Xiaomi con ahorro de batería.

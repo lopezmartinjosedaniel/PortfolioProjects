@@ -190,6 +190,16 @@ una hoja sin hacer nada. «Ya lo hice» pasa a Hoy como `?hecha=<id>`: igual que
 widget, cualquier app puede abrirlo, pero solo actúa sobre tareas que existen y sus ids son UUID
 aleatorios. Los colores del móvil se leen del sistema y no salen del móvil.
 
+### Cuentas y repositorio (diciembre de 2026)
+
+Hecho a mano: verificación en dos pasos en GitHub, Supabase y Google; en el repositorio
+(público), escaneo de secretos, bloqueo de secretos al subir (push protection), alertas y
+actualizaciones de seguridad de Dependabot. Antes de cambiar la clave de firma, cada móvil guardó
+su código de recuperación y una copia cifrada.
+
+**Aplazado:** clave de firma propia (pasos 4 a 8 del apartado 3: crear la clave, los tres
+secretos, guardarla en dos sitios, comprobar la firma en la CI y reinstalar en cada móvil).
+
 ## Riesgos aceptados
 
 - **Usuarios anónimos**: cualquiera puede crear una sesión. Sin un hogar no ve ni cambia nada;
