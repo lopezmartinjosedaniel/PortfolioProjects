@@ -5,7 +5,7 @@ algo. **No es asesoramiento fiscal ni legal**: los puntos de Hacienda y consumo 
 con un asesor antes de cobrar el primer euro. Los precios de la competencia son los de sus fichas
 de tienda (en dólares, sin confirmar en euros) y pueden cambiar.
 
-Las decisiones están al final (apartado 7): cada una tiene opciones y una recomendación.
+Las decisiones están al final (apartado 7). **Decidido (diciembre de 2026): M2 = apoyo voluntario (B) al publicar y, más adelante, freemium (D) solo con funciones extra.** La identidad de marca está en [identidad-de-marca.md](identidad-de-marca.md). Bocetos en el lienzo «Hogarín · Marketing».
 
 ## 1. Mercado
 
@@ -24,7 +24,7 @@ Las decisiones están al final (apartado 7): cada una tiene opciones y una recom
 
 | App                   | Modelo                | Precio publicado (USD)                                   | Qué cobra                                                    |
 | --------------------- | --------------------- | -------------------------------------------------------- | ------------------------------------------------------------ |
-| **Tody**              | Freemium, anual       | 9,99/año solo; ediciones Duo/Familia más caras            | Sincronizar, varias casas, herramientas de foco              |
+| **Tody**              | Freemium, anual       | 9,99/año solo; ediciones Duo/Familia más caras           | Sincronizar, varias casas, herramientas de foco              |
 | **Sweepy**            | Freemium, suscripción | 3,99/mes o 19,99/año; prueba de 3 días                   | Más habitaciones, reparto, estadísticas                      |
 | **Flatastic**         | Freemium, suscripción | 1,99/mes uno; **6,49/mes o 34,99/año para todo el piso** | Historial, sin anuncios; el plan «para todos» es clave       |
 | **Nipto**             | Freemium              | 1,99/mes; 12,99/año; «una compra cubre a toda la tribu»  | Funciones de reparto y estadísticas                          |
@@ -144,17 +144,17 @@ Firebase y Resend tienen planes gratuitos suficientes para un proyecto así.
 
 ## 7. Decisiones (las tomas tú)
 
-| #      | Decisión                    | Opciones                                                                                      | Recomendación                                                                                         |
-| ------ | --------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| **M1** | Objetivo                    | a) uso propio y portfolio · b) publicar gratis · c) cubrir costes · d) negocio                | **b o c**: publicar gratis y ver si alguien la usa antes de montar cobros                             |
-| **M2** | Modelo de ingresos          | A gratis · B apoyo voluntario · C pago único por hogar · D suscripción por hogar · E anuncios | **A al publicar, B más adelante**; C si se quiere ingresar algo sin cuotas. Descartar E y F           |
-| **M3** | Qué sería «Plus» (si C o D) | temas extra, historial completo, varias casas, exportar, estadísticas ampliadas…              | Solo extras; nada de lo que ya es gratis                                                              |
-| **M4** | Precio (si C o D)           | C: 4,99–9,99 € una vez · D: 1,99 €/mes o 14,99 €/año por hogar                                | En la media baja del mercado y siempre **por hogar**                                                  |
-| **M5** | Forma legal                 | publicar como particular no comerciante · alta en Hacienda (y RETA si procede) · empresa      | **No comerciante mientras sea gratis**; asesor antes de cobrar                                        |
-| **M6** | Cuenta de Play              | personal (12 probadores, 14 días) · organización (D-U-N-S)                                    | **Personal**                                                                                          |
-| **M7** | Ámbito                      | España · España + hispanohablantes · también inglés                                           | **España primero**; el resto, más adelante                                                            |
-| **M8** | Marketing de salida         | ASO · prensa · comunidades · creadores · ayuntamientos · anuncios                             | **ASO + comunidades** (para los probadores) **+ prensa** con la historia de app española sin anuncios |
-| **M9** | Marca                       | registrar «Hogarín» · no registrar de momento                                                 | Comprobar que está libre ahora; registrar solo si se publica                                          |
+| #      | Decisión                    | Opciones                                                                                      | Recomendación                                                                                                |
+| ------ | --------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **M1** | Objetivo                    | a) uso propio y portfolio · b) publicar gratis · c) cubrir costes · d) negocio                | **b o c**: publicar gratis y ver si alguien la usa antes de montar cobros                                    |
+| **M2** | Modelo de ingresos          | A gratis · B apoyo voluntario · C pago único por hogar · D suscripción por hogar · E anuncios | **Decidido:** B (apoyo voluntario) al publicar; más adelante D (freemium solo con extras). Descartados E y F |
+| **M3** | Qué sería «Plus» (si C o D) | temas extra, historial completo, varias casas, exportar, estadísticas ampliadas…              | Solo extras; nada de lo que ya es gratis                                                                     |
+| **M4** | Precio (si C o D)           | C: 4,99–9,99 € una vez · D: 1,99 €/mes o 14,99 €/año por hogar                                | En la media baja del mercado y siempre **por hogar**                                                         |
+| **M5** | Forma legal                 | publicar como particular no comerciante · alta en Hacienda (y RETA si procede) · empresa      | **No comerciante mientras sea gratis**; asesor antes de cobrar                                               |
+| **M6** | Cuenta de Play              | personal (12 probadores, 14 días) · organización (D-U-N-S)                                    | **Personal**                                                                                                 |
+| **M7** | Ámbito                      | España · España + hispanohablantes · también inglés                                           | **España primero**; el resto, más adelante                                                                   |
+| **M8** | Marketing de salida         | ASO · prensa · comunidades · creadores · ayuntamientos · anuncios                             | **ASO + comunidades** (para los probadores) **+ prensa** con la historia de app española sin anuncios        |
+| **M9** | Marca                       | registrar «Hogarín» · no registrar de momento                                                 | Comprobar que está libre ahora; registrar solo si se publica                                                 |
 
 **Ruta propuesta si eliges las recomendaciones**
 
