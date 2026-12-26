@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 
-import { spring } from './motion';
+import { spring, timing } from './motion';
 
 import { formatDuration } from '@/domain/monthly';
 
@@ -12,7 +12,8 @@ import { colors, fonts, radius, spacing, heading } from './theme';
 
 /**
  * «¡Todo hecho por hoy!» (0.29): sale en Hoy cuando ya no te queda nada y hoy se ha hecho algo.
- * Entra con un pequeño salto.
+ * Entra con un pequeño salto y, desde la 0.75 (lienzo 13.2), Hogarín salta dentro (se aplasta,
+ * se estira y vuelve a caer) mientras salen los cañones de confeti.
  */
 export function DoneCelebration({
   count,
@@ -32,21 +33,42 @@ export function DoneCelebration({
   prop?: MascotProp | null;
   onAchievements: () => void;
 }) {
-  const [scale] = useState(() => new Animated.Value(0.85));
+  const [scale] = useState(() => new Animated.Value(0.75));
+  const [jump] = useState(() => new Animated.Value(0));
   useEffect(() => {
     spring(scale, {
       toValue: 1,
       useNativeDriver: true,
       speed: 14,
-      bounciness: 12,
+      bounciness: 14,
     }).start();
-    // Si acabas de marcar lo último, llueve confeti (0.41).
+    timing(jump, {
+      toValue: 1,
+      duration: 900,
+      delay: 150,
+      easing: Easing.linear,
+      useNativeDriver: true,
+    }).start();
+    // Si acabas de marcar lo último, sale la fiesta de confeti (0.41).
     celebrateAllDone();
-  }, [scale]);
+  }, [scale, jump]);
+  const at = [0, 0.15, 0.45, 0.7, 0.85, 1];
+  const hop = {
+    transformOrigin: '50% 100%',
+    transform: [
+      { translateY: jump.interpolate({ inputRange: at, outputRange: [0, 4, -26, 0, -6, 0] }) },
+      { scaleX: jump.interpolate({ inputRange: at, outputRange: [1, 1.08, 0.95, 1.06, 1, 1] }) },
+      { scaleY: jump.interpolate({ inputRange: at, outputRange: [1, 0.9, 1.06, 0.94, 1, 1] }) },
+    ],
+  };
 
   return (
     <Animated.View style={[styles.card, { transform: [{ scale }] }]}>
-      {mascot && <Mascot expression="celebrate" size={112} prop={prop} />}
+      {mascot && (
+        <Animated.View style={hop}>
+          <Mascot expression="celebrate" size={112} prop={prop} />
+        </Animated.View>
+      )}
       <Text accessibilityRole="header" style={styles.title}>
         ¡Todo hecho por hoy!
       </Text>
@@ -69,6 +91,9 @@ export function DoneCelebration({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.primarySoft,
+    // Con contorno, como Hogarín (0.75).
+    borderWidth: 3,
+    borderColor: colors.primaryDark,
     borderRadius: radius.lg,
     padding: spacing.xl,
     alignItems: 'center',

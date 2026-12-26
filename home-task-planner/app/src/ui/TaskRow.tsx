@@ -1,8 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
-import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
-import { spring, timing } from './motion';
+import { spring, timing, reduceMotion } from './motion';
 
 import type { TaskView } from '@/db/views';
 import { DAY_PART_PHRASE } from '@/domain/dayPart';
@@ -125,25 +126,61 @@ export function TaskRow({
 }: Props) {
   const done = task.doneTodayId !== null;
   const checked = done || completing;
-  const [pop] = useState(() => new Animated.Value(1));
+  const [squash] = useState(() => new Animated.Value(1));
+  const [draw] = useState(() => new Animated.Value(1));
   const [fade] = useState(() => new Animated.Value(1));
   const [shift] = useState(() => new Animated.Value(0));
+  const [leave] = useState(() => new Animated.Value(0));
   const [menu, setMenu] = useState(false);
+  const [width, setWidth] = useState(0);
+  // Al marcarla (0.75, lienzo 13.3): el círculo se aplasta y rebota como Hogarín, el ✓ se
+  // dibuja y, a los 0,4 s, la fila sale hacia la derecha camino de «Hechas hoy».
   useEffect(() => {
     if (!completing) {
       fade.setValue(1);
+      leave.setValue(0);
       return;
     }
-    pop.setValue(0.6);
-    Animated.parallel([
-      spring(pop, { toValue: 1, useNativeDriver: true, speed: 30, bounciness: 14 }),
-      timing(fade, { toValue: 0.45, duration: 300, useNativeDriver: true }),
-    ]).start();
-  }, [completing, pop, fade]);
+    squash.setValue(0);
+    draw.setValue(reduceMotion() ? 1 : 0);
+    const run = Animated.parallel([
+      timing(squash, {
+        toValue: 1,
+        duration: 450,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+      timing(draw, { toValue: 1, duration: 300, delay: 120, useNativeDriver: false }),
+      Animated.sequence([
+        timing(fade, { toValue: 0.55, duration: 300, useNativeDriver: true }),
+        Animated.parallel([
+          timing(leave, {
+            toValue: Math.max(width, 360),
+            duration: 260,
+            delay: 120,
+            easing: Easing.in(Easing.cubic),
+            useNativeDriver: true,
+          }),
+          timing(fade, { toValue: 0, duration: 260, delay: 120, useNativeDriver: true }),
+        ]),
+      ]),
+    ]);
+    run.start();
+    return () => run.stop();
+    // El ancho se lee al empezar; no reinicia la animación.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [completing, squash, draw, fade, leave]);
+  const scaleX = squash.interpolate({
+    inputRange: [0, 0.3, 0.6, 1],
+    outputRange: [1, 1.25, 0.9, 1],
+  });
+  const scaleY = squash.interpolate({
+    inputRange: [0, 0.3, 0.6, 1],
+    outputRange: [1, 0.75, 1.12, 1],
+  });
 
   // Deslizar (0.31): a la derecha, hecha (o deshacer); a la izquierda, aplazar.
   const can = { done: !completing, postpone: !done && !completing && !!onPostpone };
-  const [width, setWidth] = useState(0);
   // Lo último que ha pintado la fila, para el gesto (que se crea una sola vez).
   const [latest] = useState(() => ({ width, can, onToggle, onPostpone }));
   useEffect(() => {
@@ -227,7 +264,10 @@ export function TaskRow({
         </View>
       </View>
       <Animated.View
-        style={[styles.row, { opacity: fade, transform: [{ translateX: shift }] }]}
+        style={[
+          styles.row,
+          { opacity: fade, transform: [{ translateX: Animated.add(shift, leave) }] },
+        ]}
         {...pan.panHandlers}
       >
         <Pressable
@@ -316,10 +356,10 @@ export function TaskRow({
             style={[
               styles.check,
               checked ? styles.checkOn : styles.checkOff,
-              { transform: [{ scale: pop }] },
+              { transform: [{ scaleX }, { scaleY }] },
             ]}
           >
-            {checked && <Ionicons name="checkmark" size={20} color={colors.surface} />}
+            {checked && <Tick progress={draw} />}
           </Animated.View>
         </Pressable>
       </Animated.View>
@@ -349,6 +389,29 @@ export function TaskRow({
         </BottomSheet>
       )}
     </View>
+  );
+}
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+const TICK = 'M5 11.5 L9 15.5 L17 6.5';
+const TICK_LENGTH = 18;
+
+/** El ✓ blanco del círculo, que se dibuja de un trazo al marcar (0.75). */
+function Tick({ progress }: { progress: Animated.Value }) {
+  const offset = progress.interpolate({ inputRange: [0, 1], outputRange: [TICK_LENGTH, 0] });
+  return (
+    <Svg width={22} height={22} viewBox="0 0 22 22">
+      <AnimatedPath
+        d={TICK}
+        stroke={colors.surface}
+        strokeWidth={3}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+        strokeDasharray={TICK_LENGTH}
+        strokeDashoffset={offset}
+      />
+    </Svg>
   );
 }
 
@@ -401,7 +464,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 2.5,
   },
-  checkOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  // Hecha: con contorno, como Hogarín (0.75).
+  checkOn: { backgroundColor: colors.primary, borderColor: colors.primaryDark, borderWidth: 3 },
   checkOff: { backgroundColor: colors.surface, borderColor: colors.primary },
   body: { flex: 1, gap: 4, minHeight: 44, justifyContent: 'center' },
   title: { fontSize: 15, fontWeight: '600', color: colors.ink },

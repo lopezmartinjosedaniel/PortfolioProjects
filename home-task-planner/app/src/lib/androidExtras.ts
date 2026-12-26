@@ -8,6 +8,7 @@ type Native = {
   systemColors(): Record<string, string> | null;
   setTileText(text: string): void;
   requestAddTile(): Promise<TileRequest>;
+  powerSaveMode?(): boolean;
 };
 export type TileRequest = 'added' | 'already' | 'dismissed' | 'unsupported';
 
@@ -47,5 +48,14 @@ export async function requestAddTile(): Promise<TileRequest> {
     return (await native()?.requestAddTile()) ?? 'unsupported';
   } catch {
     return 'unsupported';
+  }
+}
+
+/** ¿Está activo el ahorro de batería? (0.75). Sin el módulo, no. */
+export function powerSaveMode(): boolean {
+  try {
+    return native()?.powerSaveMode?.() ?? false;
+  } catch {
+    return false;
   }
 }

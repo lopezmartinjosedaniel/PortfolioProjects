@@ -46,7 +46,7 @@ export function parseMascotColor(value: string | null | undefined): MascotColor 
 }
 
 /** Cuerpo, tejado y brazos, brillo (sin usar) y contorno. */
-const PALETTE: Record<MascotColor, { body: string; roof: string; deep: string }> = {
+export const PALETTE: Record<MascotColor, { body: string; roof: string; deep: string }> = {
   verde: { body: '#3BAE7C', roof: '#24845A', deep: '#1E5E42' },
   menta: { body: '#5FCFB0', roof: '#2FA386', deep: '#1F7A63' },
   salvia: { body: '#8DB59A', roof: '#5E8C6E', deep: '#46705A' },

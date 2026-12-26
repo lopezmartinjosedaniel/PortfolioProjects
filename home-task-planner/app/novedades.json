@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.75.0",
+    "cambios": [
+      "Confeti nuevo, con el mismo dibujo que Hogarín: tiras, puntos, ✓ y estrellas con contorno, que dan vueltas y caen frenadas por el aire. Lleva el color que hayas elegido para Hogarín.",
+      "Al terminar lo de hoy, dos cañones de confeti y Hogarín da un salto. Los logros llevan un brillo y, si la racha sube, la llama suelta chispas.",
+      "Marcar una tarea es más vivo: el círculo rebota, el ✓ se dibuja y la fila sale de lado; el anillo del día avanza y Hogarín guiña y salta. Las listas, las hojas y las pestañas entran con suavidad. Con «Quitar animaciones» del móvil, nada se mueve."
+    ]
+  },
+  {
     "version": "0.74.1",
     "cambios": [
       "El ✓ de la í de «Hogarín» queda centrado sobre la letra y con más aire, en la bienvenida, en Ajustes › Versión y en la pantalla de arranque."

@@ -5,6 +5,7 @@ import { View } from 'react-native';
 
 import { useHousehold } from '@/db/hooks';
 import { useInbox } from '@/lib/useInbox';
+import { useReduceMotion } from '@/ui/motion';
 import { colors } from '@/ui/theme';
 import { TourHost } from '@/ui/TourHost';
 
@@ -22,6 +23,7 @@ const tabs: { name: string; title: string; icon: IconName; active: IconName }[] 
 export default function TabsLayout() {
   const { household, loaded } = useHousehold();
   const { unseen } = useInbox();
+  const still = useReduceMotion();
   if (!loaded) return null;
   if (!household) return <Redirect href="/bienvenida" />;
 
@@ -30,6 +32,8 @@ export default function TabsLayout() {
       <Tabs
         screenOptions={{
           headerShown: false,
+          // Al cambiar de pestaña, el contenido entra un poco de lado (0.75).
+          animation: still ? 'none' : 'shift',
           tabBarActiveTintColor: colors.primaryDark,
           tabBarInactiveTintColor: colors.textSecondary,
           tabBarStyle: {

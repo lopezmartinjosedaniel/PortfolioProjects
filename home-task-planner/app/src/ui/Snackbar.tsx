@@ -1,9 +1,11 @@
-import { useEffect } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, Animated, Pressable, StyleSheet, Text } from 'react-native';
+
+import { spring } from './motion';
 
 import { colors, radius, spacing, fitLines } from './theme';
 
-/** Aviso inferior con acción (p. ej. «Deshacer»). */
+/** Aviso inferior con acción (p. ej. «Deshacer»). Sube con un pequeño rebote (0.75). */
 export function Snackbar({
   message,
   action,
@@ -21,8 +23,15 @@ export function Snackbar({
   useEffect(() => {
     AccessibilityInfo.announceForAccessibility(`${message}. ${action} disponible`);
   }, [message, action]);
+  const [rise] = useState(() => new Animated.Value(90));
+  useEffect(() => {
+    spring(rise, { toValue: 0, useNativeDriver: true, speed: 16, bounciness: 9 }).start();
+  }, [rise]);
   return (
-    <View style={styles.bar} accessibilityLiveRegion="polite">
+    <Animated.View
+      style={[styles.bar, { transform: [{ translateY: rise }] }]}
+      accessibilityLiveRegion="polite"
+    >
       <Text style={styles.text} numberOfLines={fitLines(2)}>
         {message}
       </Text>
@@ -39,7 +48,7 @@ export function Snackbar({
       <Pressable accessibilityRole="button" onPress={onAction} hitSlop={8} style={styles.action}>
         <Text style={styles.actionLabel}>{action}</Text>
       </Pressable>
-    </View>
+    </Animated.View>
   );
 }
 

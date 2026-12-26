@@ -72,11 +72,12 @@ import { CollapsibleSection, EmptyState } from '@/ui/components';
 import { DayHero } from '@/ui/DayHero';
 import { DoneCelebration } from '@/ui/DoneCelebration';
 import { celebrationProp } from '@/domain/celebrationProp';
-import { Mascot } from '@/ui/Mascot';
 import { greeting } from '@/domain/greeting';
 import { ListControls, ViewSheet } from '@/ui/ListControls';
 import { OptionSheet } from '@/ui/OptionSheet';
 import { MascotFab } from '@/ui/MascotFab';
+import { HeaderMascot } from '@/ui/HeaderMascot';
+import { Enter, useScreenStart } from '@/ui/Enter';
 import { fabItems, type FabAction } from '@/domain/fabMenu';
 import { urgentSummary, urgentTasks } from '@/domain/urgentRun';
 import { useCompleting } from '@/ui/useCompleting';
@@ -231,6 +232,7 @@ export default function HoyScreen() {
   const tourSeen = useLocalSetting(TOUR_KEY) === 'done';
   const touring = !!tourParam && !!me && !(tourSeen && tourParam !== 'otra');
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const enterSince = useScreenStart();
   // «Añadir» con texto arriba del todo; al bajar se recoge en el círculo (0.59).
   const [fabExtended, setFabExtended] = useState(true);
   // Lo que el tutorial resalta en Hoy (0.43); la lista se sube para que se vea.
@@ -533,7 +535,14 @@ export default function HoyScreen() {
   };
 
   const open = (t: TaskView) => router.push({ pathname: '/tarea/[id]', params: { id: t.id } });
-  const row = (t: TaskView) => {
+  // Orden de las filas en pantalla, para la entrada escalonada (0.75).
+  const order = new Map(groups.flatMap((g) => g.items).map((t, i) => [t.id, i]));
+  const row = (t: TaskView) => (
+    <Enter key={t.id} index={order.get(t.id) ?? 0} since={enterSince}>
+      {rowItem(t)}
+    </Enter>
+  );
+  const rowItem = (t: TaskView) => {
     const item = (
       <TaskRow
         key={t.id}
@@ -577,7 +586,7 @@ export default function HoyScreen() {
           <View style={styles.header}>
             {mascot && (
               <View style={styles.headerMascot}>
-                <Mascot size={36} expression={vacation ? 'sleepy' : 'happy'} />
+                <HeaderMascot size={36} expression={vacation ? 'sleepy' : 'happy'} />
               </View>
             )}
             <View style={{ flex: 1 }}>

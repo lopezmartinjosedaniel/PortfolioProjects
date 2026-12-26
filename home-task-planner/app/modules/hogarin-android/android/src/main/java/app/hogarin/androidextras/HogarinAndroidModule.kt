@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.graphics.drawable.Icon
 import android.os.Build
+import android.os.PowerManager
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
@@ -14,7 +15,8 @@ import expo.modules.kotlin.modules.ModuleDefinition
  * Módulo propio de Hogarín (0.73, lienzo 11.3 y 11.4):
  * - systemColors(): tonos de Material You del móvil (Android 12+), o null;
  * - setTileText(texto): lo que dice la ficha de Ajustes rápidos («Quedan 3 hoy»);
- * - requestAddTile(): pide a Android 13+ que ofrezca añadir la ficha.
+ * - requestAddTile(): pide a Android 13+ que ofrezca añadir la ficha;
+ * - powerSaveMode(): si el ahorro de batería está activo (0.75: Hogarín deja de «respirar»).
  */
 class HogarinAndroidModule : Module() {
   private val context: Context
@@ -28,6 +30,11 @@ class HogarinAndroidModule : Module() {
         return@Function null
       }
       SystemColors.read(context)
+    }
+
+    Function("powerSaveMode") {
+      val manager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+      manager?.isPowerSaveMode ?: false
     }
 
     Function("setTileText") { text: String ->

@@ -50,9 +50,16 @@ export function BottomSheet({
   useEffect(() => {
     Object.assign(latest, { height, top, onClose });
   });
+  // Entra desde abajo con un pequeño rebote (0.75, lienzo 13.3); el fondo aparece fundido.
   useEffect(() => {
-    if (visible) drag.setValue(0);
-  }, [visible, drag]);
+    if (!visible) return;
+    if (still) {
+      drag.setValue(0);
+      return;
+    }
+    drag.setValue(ENTER_FROM);
+    spring(drag, { toValue: 0, useNativeDriver: true, speed: 14, bounciness: 7 }).start();
+  }, [visible, drag, still]);
   const [pan] = useState(() => {
     const back = () => spring(drag, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start();
     const fromTop = (y: number, zone: number) => inSheetZone(y, latest.top, zone);
@@ -83,7 +90,7 @@ export function BottomSheet({
     <Modal
       visible={visible}
       transparent
-      animationType={still ? 'none' : 'slide'}
+      animationType={still ? 'none' : 'fade'}
       statusBarTranslucent
       navigationBarTranslucent
       onRequestClose={onClose}
@@ -116,6 +123,9 @@ export function BottomSheet({
     </Modal>
   );
 }
+
+/** Desde dónde sube la hoja al abrirse. */
+const ENTER_FROM = 420;
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(28, 35, 33, 0.45)' },

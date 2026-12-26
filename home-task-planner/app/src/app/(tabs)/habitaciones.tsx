@@ -18,6 +18,7 @@ import { rowBadge } from '@/ui/MemberBadge';
 import { ROOMS_VIEW_KEY, RoomTaskList } from '@/ui/RoomTaskList';
 import { Segmented } from '@/ui/Segmented';
 import { useTourAnchor } from '@/ui/tourTargets';
+import { Enter, useScreenStart } from '@/ui/Enter';
 import { colors, fonts, radius, spacing, heading, fitLines } from '@/ui/theme';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -30,6 +31,7 @@ const LINE_COLOR: Record<RoomTone, string> = {
 };
 
 export default function HabitacionesScreen() {
+  const enterSince = useScreenStart();
   const roomAnchor = useTourAnchor('habitaciones.room');
   const today = useToday();
   const { household } = useHousehold();
@@ -186,68 +188,75 @@ export default function HabitacionesScreen() {
               const line = roomLine(r, today);
               const urgent = !selecting && r.pending > 0;
               return (
-                <View
-                  key={r.id}
-                  style={[styles.row, i > 0 && styles.rowDivider, isSelected && styles.rowSelected]}
-                >
-                  <Pressable
-                    ref={i === 0 ? roomAnchor : undefined}
-                    accessibilityRole={selecting ? 'checkbox' : 'button'}
-                    accessibilityState={selecting ? { checked: isSelected } : undefined}
-                    accessibilityLabel={`${r.name}, ${pct(r.progress)}, ${line.text}`}
-                    accessibilityHint={selecting ? undefined : 'Mantén pulsado para elegir varias'}
-                    onPress={() =>
-                      selecting
-                        ? toggle(r.id)
-                        : router.push({ pathname: '/habitacion/[id]', params: { id: r.id } })
-                    }
-                    onLongPress={() => toggle(r.id)}
-                    style={({ pressed }) => [styles.rowMain, pressed && { opacity: 0.7 }]}
+                <Enter key={r.id} index={i} since={enterSince}>
+                  <View
+                    style={[
+                      styles.row,
+                      i > 0 && styles.rowDivider,
+                      isSelected && styles.rowSelected,
+                    ]}
                   >
-                    {selecting ? (
-                      <Ionicons
-                        name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
-                        size={30}
-                        color={isSelected ? colors.primary : colors.textSecondary}
-                        style={{ width: 38, textAlign: 'center' }}
-                      />
-                    ) : (
-                      <ProgressRing
-                        value={r.progress}
-                        color={tone(r.progress)}
-                        size={38}
-                        stroke={5}
-                      />
-                    )}
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={styles.rowName} numberOfLines={fitLines(1)}>
-                        {r.name}
-                      </Text>
-                      <Text
-                        style={[styles.rowLine, { color: LINE_COLOR[line.tone] }]}
-                        numberOfLines={fitLines(1)}
-                      >
-                        {line.text}
-                      </Text>
-                    </View>
-                    {!urgent && !selecting && (
-                      <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
-                    )}
-                  </Pressable>
-                  {urgent && (
                     <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`Hacer lo urgente en ${r.name}`}
-                      hitSlop={4}
-                      onPress={() =>
-                        router.push({ pathname: '/habitacion/urgente', params: { id: r.id } })
+                      ref={i === 0 ? roomAnchor : undefined}
+                      accessibilityRole={selecting ? 'checkbox' : 'button'}
+                      accessibilityState={selecting ? { checked: isSelected } : undefined}
+                      accessibilityLabel={`${r.name}, ${pct(r.progress)}, ${line.text}`}
+                      accessibilityHint={
+                        selecting ? undefined : 'Mantén pulsado para elegir varias'
                       }
-                      style={({ pressed }) => [styles.play, pressed && { opacity: 0.7 }]}
+                      onPress={() =>
+                        selecting
+                          ? toggle(r.id)
+                          : router.push({ pathname: '/habitacion/[id]', params: { id: r.id } })
+                      }
+                      onLongPress={() => toggle(r.id)}
+                      style={({ pressed }) => [styles.rowMain, pressed && { opacity: 0.7 }]}
                     >
-                      <Ionicons name="play" size={15} color={colors.primaryDark} />
+                      {selecting ? (
+                        <Ionicons
+                          name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
+                          size={30}
+                          color={isSelected ? colors.primary : colors.textSecondary}
+                          style={{ width: 38, textAlign: 'center' }}
+                        />
+                      ) : (
+                        <ProgressRing
+                          value={r.progress}
+                          color={tone(r.progress)}
+                          size={38}
+                          stroke={5}
+                        />
+                      )}
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text style={styles.rowName} numberOfLines={fitLines(1)}>
+                          {r.name}
+                        </Text>
+                        <Text
+                          style={[styles.rowLine, { color: LINE_COLOR[line.tone] }]}
+                          numberOfLines={fitLines(1)}
+                        >
+                          {line.text}
+                        </Text>
+                      </View>
+                      {!urgent && !selecting && (
+                        <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+                      )}
                     </Pressable>
-                  )}
-                </View>
+                    {urgent && (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`Hacer lo urgente en ${r.name}`}
+                        hitSlop={4}
+                        onPress={() =>
+                          router.push({ pathname: '/habitacion/urgente', params: { id: r.id } })
+                        }
+                        style={({ pressed }) => [styles.play, pressed && { opacity: 0.7 }]}
+                      >
+                        <Ionicons name="play" size={15} color={colors.primaryDark} />
+                      </Pressable>
+                    )}
+                  </View>
+                </Enter>
               );
             })}
           </View>

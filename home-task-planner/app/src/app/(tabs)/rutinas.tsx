@@ -9,6 +9,7 @@ import { daysLabel, formatTime } from '@/domain/time';
 import { useToday } from '@/lib/useToday';
 import { EmptyState } from '@/ui/components';
 import { routineRow } from '@/domain/routineRow';
+import { Enter, useScreenStart } from '@/ui/Enter';
 import { useTourAnchor } from '@/ui/tourTargets';
 import { colors, fonts, radius, spacing, heading, fitLines } from '@/ui/theme';
 
@@ -63,7 +64,18 @@ function RoutineRow({ routine, first }: { routine: RoutineView; first: boolean }
   );
 }
 
-function Group({ title, routines }: { title: string; routines: RoutineView[] }) {
+function Group({
+  title,
+  routines,
+  since,
+  offset = 0,
+}: {
+  title: string;
+  routines: RoutineView[];
+  since: number;
+  /** Filas que van antes (para la entrada escalonada). */
+  offset?: number;
+}) {
   if (routines.length === 0) return null;
   return (
     <>
@@ -72,7 +84,9 @@ function Group({ title, routines }: { title: string; routines: RoutineView[] }) 
       </Text>
       <View style={styles.list}>
         {routines.map((r, i) => (
-          <RoutineRow key={r.id} routine={r} first={i === 0} />
+          <Enter key={r.id} index={offset + i} since={since}>
+            <RoutineRow routine={r} first={i === 0} />
+          </Enter>
         ))}
       </View>
     </>
@@ -89,6 +103,7 @@ export default function RutinasScreen() {
     r.enabled && r.activeToday && r.pending.length + r.doneToday.length > 0;
   const todayList = routines.filter(isToday);
   const other = routines.filter((r) => !isToday(r));
+  const since = useScreenStart();
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -125,8 +140,13 @@ export default function RutinasScreen() {
             body="Agrupa tareas que haces seguidas, como «Rutina de noche»: un solo aviso y las recorres con el temporizador."
           />
         )}
-        <Group title="Hoy" routines={todayList} />
-        <Group title={todayList.length > 0 ? 'Otros días' : 'Tus rutinas'} routines={other} />
+        <Group title="Hoy" routines={todayList} since={since} />
+        <Group
+          title={todayList.length > 0 ? 'Otros días' : 'Tus rutinas'}
+          routines={other}
+          since={since}
+          offset={todayList.length}
+        />
       </ScrollView>
     </SafeAreaView>
   );

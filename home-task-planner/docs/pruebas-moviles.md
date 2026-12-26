@@ -346,6 +346,16 @@ Cómo usarla:
 4. Marca como hecha «Regar las plantas» como última tarea del día: la celebración sale con la regadera.
 5. Ajustes › Aspecto › Color de Hogarín › Coral: cambia en la app y, en unos segundos, en los widgets; el logo y el icono siguen verdes.
 
+### 5.94 · Animaciones al estilo de Hogarín (0.75)
+
+1. Marca una tarea con el ✓: el círculo se aplasta y rebota, el ✓ se dibuja, sale un anillo y confeti con contorno (tiras, puntos, ✓ y estrellas) y, a los 0,4 s, la fila sale hacia la derecha. El anillo del día avanza y Hogarín, arriba, guiña y salta.
+2. Haz lo último de hoy: dos cañones de confeti desde las esquinas de abajo, luego lluvia, y Hogarín salta en «¡Todo hecho por hoy!». Si la racha sube, la llama 🔥 salta y suelta chispas.
+3. Consigue un logro: el aviso baja con un rebote, lo recorre un brillo y después cae confeti dorado.
+4. Ajustes › Aspecto › Color de Hogarín › Coral: parte del confeti sale coral.
+5. Abre una hoja (Ordenar por, Más opciones): sube con un pequeño rebote. Cambia de pestaña: el contenido entra un poco de lado. Abre Rutinas y Casa: las filas entran una tras otra.
+6. Activa el ahorro de batería y vuelve a la app: Hogarín de la cabecera deja de «respirar».
+7. Activa «Quitar animaciones» en la accesibilidad del móvil: no sale confeti, nada se mueve y todo funciona igual.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

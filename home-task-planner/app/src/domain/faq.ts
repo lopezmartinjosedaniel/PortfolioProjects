@@ -130,7 +130,7 @@ export const FAQ: Faq[] = [
   {
     id: 'confeti',
     q: '¿Cómo quito el confeti?',
-    a: 'En Ajustes, apaga «Confeti al terminar». Tampoco sale si tienes «Quitar animaciones» en la accesibilidad del móvil. Al marcar una tarea seguirá vibrando y saliendo el ✓.',
+    a: 'En Ajustes, apaga «Confeti al terminar». Si tienes «Quitar animaciones» en la accesibilidad del móvil, no sale confeti y nada se mueve en la app. Al marcar una tarea seguirá vibrando y saliendo el ✓.',
     keys: ['confeti', 'animacion', 'animaciones', 'quitar', 'celebracion', 'fiesta'],
     action: { label: 'Abrir Ajustes', route: '/ajustes' },
   },

@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useContext, useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { spring, timing } from './motion';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -14,24 +15,37 @@ const SHOW_MS = 4500;
 
 /**
  * Aviso emergente al conseguir un logro o un reto: baja desde arriba, se queda unos segundos
- * y se va. Tocarlo abre los logros. Si hay varios, salen de uno en uno.
+ * y se va. Tocarlo abre los logros. Si hay varios, salen de uno en uno. Desde la 0.75 (lienzo
+ * 13.2) baja con un rebote, lleva el contorno del color del trofeo y un brillo lo recorre.
  */
 export function TrophyToast() {
   const trophy = useCurrentTrophy();
   const top = useContext(SafeAreaInsetsContext)?.top ?? 0;
   const [y] = useState(() => new Animated.Value(-160));
+  const [shine] = useState(() => new Animated.Value(0));
+  const [width, setWidth] = useState(0);
 
   useEffect(() => {
     if (!trophy) return;
     celebrate('trophy');
     y.setValue(-160);
-    const show = spring(y, { toValue: 0, useNativeDriver: true, bounciness: 6 });
+    shine.setValue(0);
+    const show = Animated.parallel([
+      spring(y, { toValue: 0, useNativeDriver: true, bounciness: 10 }),
+      timing(shine, {
+        toValue: 1,
+        duration: 900,
+        delay: 450,
+        easing: Easing.inOut(Easing.quad),
+        useNativeDriver: true,
+      }),
+    ]);
     show.start();
     const hide = setTimeout(() => {
       timing(y, { toValue: -160, duration: 250, useNativeDriver: true }).start(() => shiftTrophy());
     }, SHOW_MS);
     return () => clearTimeout(hide);
-  }, [trophy, y]);
+  }, [trophy, y, shine]);
 
   if (!trophy) return null;
   const color = TIER_COLOR[trophy.tier];
@@ -48,8 +62,38 @@ export function TrophyToast() {
           shiftTrophy();
           router.push('/logros');
         }}
-        style={styles.toast}
+        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+        style={[styles.toast, { borderColor: color }]}
       >
+        {width > 0 && (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.shine,
+              {
+                transform: [
+                  {
+                    translateX: shine.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [-SHINE, width + SHINE],
+                    }),
+                  },
+                ],
+              },
+            ]}
+          >
+            <Svg width={SHINE} height="100%">
+              <Defs>
+                <LinearGradient id="brillo" x1="0" y1="0" x2="1" y2="0">
+                  <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0" />
+                  <Stop offset="0.5" stopColor="#FFFFFF" stopOpacity="0.35" />
+                  <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+                </LinearGradient>
+              </Defs>
+              <Rect width={SHINE} height="100%" fill="url(#brillo)" />
+            </Svg>
+          </Animated.View>
+        )}
         <View style={[styles.medal, { borderColor: color }]}>
           <Ionicons name="trophy" size={24} color={color} />
         </View>
@@ -67,7 +111,10 @@ export function TrophyToast() {
   );
 }
 
+const SHINE = 70;
+
 const styles = StyleSheet.create({
+  shine: { position: 'absolute', top: 0, bottom: 0, left: 0, width: SHINE },
   wrap: { position: 'absolute', left: 12, right: 12, zIndex: 1000, elevation: 12 },
   toast: {
     flexDirection: 'row',
@@ -75,6 +122,8 @@ const styles = StyleSheet.create({
     gap: 12,
     backgroundColor: '#1E2228',
     borderRadius: 14,
+    borderWidth: 2,
+    overflow: 'hidden',
     paddingVertical: 12,
     paddingHorizontal: 14,
     shadowColor: '#000',
