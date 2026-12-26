@@ -401,6 +401,16 @@ el lápiz del panel). Con el móvil bloqueado, Android pide desbloquear.
 - Mientras espera sigue siendo de quien la pidió, que puede retirarla. Una tarea solo tiene una petición abierta; si se completa antes, la petición se cierra.
 - Estadísticas: cuántas ha pedido cada persona y, de las que le pidieron, cuántas aceptó, rechazó o dejó caducar.
 
+**HU6.5.1** Como persona del hogar, quiero quitar de en medio los avisos que ya he visto o que no puedo atender ahora, sin perderlos (0.78.0, lienzo de UX 16).
+
+- En **Peticiones y avisos**, cada aviso se desliza: **a la derecha se archiva** y **a la izquierda se aplaza** (el mismo sentido que en las tareas). Al pasar el punto de no retorno vibra.
+- **Mantener pulsado** un aviso lo selecciona; la cabecera pasa a verde con ✕, el número de seleccionados y los símbolos de **seleccionar todo**, **archivar**, **aplazar** y **eliminar**. Tocar otros los añade o los quita; ✕ o «atrás» cancela.
+- **Aplazar hasta**: en 1 hora, esta tarde (18:00, si aún no son las 17), mañana (9:00) o el lunes (9:00). Lo aplazado desaparece y vuelve a su hora como nuevo, sumando en la campana. Una petición que te hacen nunca se aplaza más allá de una hora antes de que caduque.
+- **Archivados**: sección plegada al final con «Devolver». Lo archivado o eliminado se olvida a los 14 días.
+- **Según el tipo**: en Novedades valen las tres acciones. Lo que **te piden** no se archiva; eliminarlo pregunta «¿Responder No puedo?» y, si se confirma, responde. Eliminar lo que **has pedido** pregunta «¿Retirar la petición?». Las **pendientes del hogar** se pueden archivar o aplazar (solo salen de esta pantalla, siguen en Hoy) pero no eliminar.
+- Tras cada acción, aviso abajo con «Deshacer» durante 5 s (responder o retirar no se deshace: ya se ha preguntado). TalkBack ofrece Archivar, Aplazar, Eliminar y Seleccionar en las acciones de cada aviso.
+- Archivados, aplazados y eliminados se guardan solo en este móvil; las notificaciones del sistema no cambian. Responder o retirar sí se sincroniza, como antes.
+
 ### M7 · Temporizador
 
 **HU7.1** Como persona, quiero cronometrar una tarea para saber cuánto me lleva.

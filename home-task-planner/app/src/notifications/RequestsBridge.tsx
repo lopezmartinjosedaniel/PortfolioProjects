@@ -32,7 +32,7 @@ export function RequestsBridge() {
 
   // Firma estable: el efecto solo corre cuando cambia lo que hay que avisar, no en cada render
   // (escribir en local_settings vuelve a disparar las consultas en vivo).
-  const signature = [...inbox.incoming, ...inbox.updates].map(noticeKey).join(',');
+  const signature = [...inbox.all.incoming, ...inbox.all.updates].map(noticeKey).join(',');
   useEffect(() => {
     if (!inbox.meId) return;
     try {

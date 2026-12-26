@@ -338,6 +338,7 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - **Peticiones y avisos** (`app/peticiones.tsx`, `domain/inbox.ts`): lo que te piden, lo que has pedido, las respuestas de los últimos 14 días y los pendientes del hogar. La campana de Hoy y la pestaña Hoy cuentan lo que espera respuesta y las respuestas no vistas (`local_settings` guarda cuándo se miró).
 - **Notificaciones** (`notifications/RequestsBridge.tsx`, canal «Peticiones»): al llegar una petición o una respuesta con la sincronización. Sin servidor de notificaciones push, llegan cuando la app sincroniza (abierta o al volver a ella), no con el móvil sin usar. Lo que ya estaba al instalar no suena.
 - Estadísticas: pedidas por persona y, de lo que le pidieron, aceptadas, rechazadas y caducadas (`requestStats`).
+- **Archivar, aplazar y eliminar avisos** (0.78, HU6.5.1; `domain/inboxActions.ts`, `ui/SwipeNotice.tsx`): marcas locales en `local_settings` (`inbox.actions`, JSON por clave de aviso: `r:<petición>:<estado>` o `h:<tarea>:<día>`), así un cambio de estado vuelve a mostrar el aviso. No se sincronizan. `useInbox` filtra lo marcado y suma a la campana lo aplazado que ha vuelto; los avisos del sistema usan la bandeja sin filtrar. Eliminar una petición que te hacen es `declineRequest` y una tuya, `cancelRequest`. Lo de más de 14 días se poda al guardar.
 
 ### Tareas puntuales (0.10.0)
 

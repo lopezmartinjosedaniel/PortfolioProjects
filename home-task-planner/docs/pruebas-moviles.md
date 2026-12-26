@@ -380,6 +380,17 @@ Cómo usarla:
 6. Con letra grande y TalkBack: la fila se lee entera (nombre, estado, habitación, minutos) y el círculo se acierta al primer toque.
 7. Baja por la lista de Hoy: el botón de Hogarín se aparta; sube un poco: vuelve.
 
+### 5.97 · Gestos en los avisos (0.78)
+
+Necesita un hogar compartido con alguna petición o novedad.
+
+1. Hoy › campana: desliza una novedad a la derecha. Vibra al pasar la mitad, desaparece y sale «Archivado · Deshacer». Toca «Deshacer»: vuelve.
+2. Desliza otra a la izquierda: sale «Aplazar hasta…» con En 1 hora, Esta tarde, Mañana y El lunes. Elige «En 1 hora»: desaparece y abajo pone «1 aviso aplazado». Pasada la hora, vuelve y la campana lo cuenta.
+3. Mantén pulsada una novedad: la cabecera se vuelve verde con ✕, «1» y cuatro símbolos. Toca otra: «2». Toca la papelera: desaparecen. Pulsa «atrás» con la selección en marcha: se cancela sin salir.
+4. Con una petición que te hacen: deslizar a la derecha no la archiva («Responde»). Selecciónala y toca la papelera: pregunta «¿Responder No puedo?»; al confirmar, la otra persona ve la respuesta.
+5. Archiva una y abre «Archivados» al final: toca «Devolver» y vuelve a su sección.
+6. Con TalkBack: en un aviso, las acciones ofrecen Archivar, Aplazar, Eliminar y Seleccionar.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

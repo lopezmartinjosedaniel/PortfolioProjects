@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.78.0",
+    "cambios": [
+      "En Peticiones y avisos (la campana de Hoy), desliza un aviso a la derecha para archivarlo o a la izquierda para aplazarlo: en 1 hora, esta tarde, mañana o el lunes. Lo aplazado vuelve a su hora y suena la campana; lo archivado queda abajo, en «Archivados», y se puede devolver.",
+      "Mantén pulsado un aviso para elegir varios: la cabecera cambia a ✕, el recuento y los símbolos de seleccionar todo, archivar, aplazar y eliminar. Todo se puede deshacer durante unos segundos.",
+      "Lo que te piden no se archiva (hay que responder) y eliminarlo pregunta antes si respondes «No puedo»; eliminar lo que pediste pregunta si lo retiras. Las pendientes del hogar solo se quitan de esta pantalla: siguen en Hoy."
+    ]
+  },
+  {
     "version": "0.77.0",
     "cambios": [
       "Caben muchas más tareas en la pantalla: cada una ocupa dos líneas, la urgencia es una franja de color a la izquierda y el estado («Mañana», «Se la has pedido a…») va en la línea de datos. Las aplazadas se agrupan por día («Mañana · 3», «5 ene · 1») y las secciones plegadas se juntan en una fila de chips.",
