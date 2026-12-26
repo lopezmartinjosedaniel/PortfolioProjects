@@ -139,7 +139,8 @@ Tras varias rondas en el lienzo «Hogarín · Marketing» (secciones 6 a 11) y e
 El logo firma (icono de la app, arranque, avisos, tienda y documentos) y la mascota habla
 (celebraciones, ayuda, estados vacíos, pegatinas y redes).
 
-Pendientes, de momento con la recomendación: LG2 con ojos, LG4 icono
+Resto de decisiones, con la recomendación: LG2 con ojos, LG4 icono
 verde con línea blanca, LG5 icono de avisos sin ojos y con trazo grueso, MS2 contorno medio (más
 grueso en pequeño), MS3 brazos siempre, MS4 verde por defecto y elegible, MS5 las cinco poses de
-tareas. Antes de llevarlo a la app se prepara una demo en el lienzo de UX para aprobarla.
+tareas. Las siete quedaron aprobadas con la demo del lienzo de UX (sección 12) y la identidad está
+en la app desde la 0.74.

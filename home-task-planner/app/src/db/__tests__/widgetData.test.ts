@@ -32,6 +32,7 @@ describe('datos del widget', () => {
       kind: 'no-home',
       mascot: 'thinking',
       costume: null,
+      color: 'verde',
     });
   });
 

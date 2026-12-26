@@ -3,7 +3,7 @@ import { FlexWidget, ListWidget, SvgWidget, TextWidget } from 'react-native-andr
 import type { WidgetData, WidgetItem } from '@/db/widgetData';
 import type { Costume } from '@/domain/festive';
 import { durationLabel } from '@/domain/weekPlan';
-import { mascotSvg, type Expression } from '@/domain/mascot';
+import { mascotSvg, outlineFor, type Expression, type MascotColor } from '@/domain/mascot';
 
 import { calendarIcon, cartIcon, stopwatchIcon } from './icons';
 import { line, type WidgetSize } from './StatWidgets';
@@ -150,14 +150,16 @@ function MascotWidget({
   expression,
   size,
   costume = null,
+  color = 'verde',
 }: {
   expression: Expression;
   size: number;
   costume?: Costume | null;
+  color?: MascotColor;
 }) {
   return (
     <SvgWidget
-      svg={mascotSvg(expression, false, false, costume)}
+      svg={mascotSvg(expression, false, false, costume, { color, outline: outlineFor(size) })}
       style={{ width: size, height: size }}
     />
   );
@@ -240,12 +242,14 @@ function Message({
   body,
   mascot,
   costume = null,
+  color,
   compact,
 }: {
   title: string;
   body: string;
   mascot: Expression | null;
   costume?: Costume | null;
+  color?: MascotColor;
   compact: boolean;
 }) {
   const texts = (
@@ -281,7 +285,14 @@ function Message({
         flexGap: compact ? 12 : 2,
       }}
     >
-      {mascot && <MascotWidget expression={mascot} size={compact ? 44 : 52} costume={costume} />}
+      {mascot && (
+        <MascotWidget
+          expression={mascot}
+          size={compact ? 44 : 52}
+          costume={costume}
+          color={color}
+        />
+      )}
       {texts}
     </FlexWidget>
   );
@@ -360,7 +371,13 @@ export function TodayWidget({
   const button = compact ? Math.min(36, size.height - padY * 2) : 36;
 
   const body = message ? (
-    <Message mascot={data.mascot} costume={data.costume} compact={compact} {...messageFor(data)} />
+    <Message
+      mascot={data.mascot}
+      costume={data.costume}
+      color={data.color}
+      compact={compact}
+      {...messageFor(data)}
+    />
   ) : compact ? (
     <FlexWidget
       style={{
@@ -376,6 +393,7 @@ export function TodayWidget({
           expression={data.mascot}
           size={Math.max(24, Math.min(44, size.height - padY * 2))}
           costume={data.costume}
+          color={data.color}
         />
       )}
       <FlexWidget clickAction="OPEN_APP" style={{ flex: 1, flexDirection: 'column' }}>
@@ -463,7 +481,12 @@ export function TodayWidget({
         >
           {/* Con mensaje, Hogarín sale grande en el centro; si no, junto a «Hoy». */}
           {data.mascot && !message && (
-            <MascotWidget expression={data.mascot} size={28} costume={data.costume} />
+            <MascotWidget
+              expression={data.mascot}
+              size={28}
+              costume={data.costume}
+              color={data.color}
+            />
           )}
           <FlexWidget style={{ flex: 1, flexDirection: 'column', flexGap: 4 }}>
             <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 8 }}>

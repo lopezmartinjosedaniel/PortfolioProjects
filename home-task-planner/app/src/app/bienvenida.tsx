@@ -26,6 +26,7 @@ import { TOUR_KEY } from '@/domain/tour';
 import { FIRST_STEPS_KEY } from '@/ui/FirstStepsCard';
 import { Button, Chip, FieldLabel, TextField } from '@/ui/components';
 import { Mascot } from '@/ui/Mascot';
+import { Logo } from '@/ui/Logo';
 import { colors, fonts, heading, radius, spacing } from '@/ui/theme';
 
 const STEPS = [
@@ -115,6 +116,7 @@ export default function Bienvenida() {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.top}>
+        {step === 0 && <Logo size={24} />}
         <View
           style={styles.dots}
           accessibilityLabel={`Paso ${step + 1} de ${STEPS.length}`}

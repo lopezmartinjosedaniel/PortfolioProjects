@@ -545,6 +545,8 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 
 - Hogarín: la casa del logo con ojos, cejas y el ✓ como boca. 7 expresiones: contenta, celebrando, guiño, preocupada, pensativa, sorprendida y dormida. Parpadea de vez en cuando.
 - Sale en las listas vacías, en la celebración del día, en las novedades de cada versión y en Ajustes › Aspecto, donde se puede ocultar (ajuste de este móvil).
+- **Nueva identidad (0.74, lienzo de UX 12):** estilo «híbrido» (cuerpo plano con tejado, chimenea, brazos y patitas; ojos blancos y contorno oscuro del mismo color; el ✓ de la boca, más pequeño, no toca los ojos). Cada expresión tiene su pose de brazos. Al celebrar el día sujeta el objeto de la última tarea hecha que lo indique por su nombre (escoba, regadera, gorro de cocina, guantes o cesta de la colada). Color elegible en Ajustes › Aspecto (verde por defecto, menta, salvia, cielo, coral o violeta; ajuste de este móvil, también en los widgets). Los seis disfraces de fiesta están redibujados.
+- **Logo (0.74):** la casa y el ✓ en una sola línea con esquinas redondeadas («L3») y el nombre con el ✓ como tilde de la í. Icono de la app: línea blanca sobre verde; avisos y ficha de Ajustes rápidos: el mismo trazo sin ojos y más grueso; arranque en verde con el logo y el nombre. Sale en la bienvenida y en Ajustes › Versión.
 
 ![Hogarín y sus expresiones](img/mascota.png)
 

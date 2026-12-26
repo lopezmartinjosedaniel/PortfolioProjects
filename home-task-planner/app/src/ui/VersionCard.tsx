@@ -17,6 +17,7 @@ import {
 import { setTestMode, TEST_MODE_KEY } from '@/lib/testMode';
 
 import { Button, Card } from './components';
+import { Logo } from './Logo';
 import { colors, spacing } from './theme';
 
 type State = 'idle' | 'checking' | 'latest' | 'newer' | 'failed';
@@ -57,6 +58,7 @@ export function VersionCard() {
 
   return (
     <Card style={{ gap: spacing.sm }}>
+      <Logo size={26} />
       <Pressable onPress={tapVersion} accessibilityLabel={`Tienes la versión ${installed}`}>
         <Text style={styles.text}>Tienes la versión {installed}.</Text>
       </Pressable>

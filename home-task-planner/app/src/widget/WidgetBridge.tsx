@@ -3,9 +3,10 @@ import { AppState } from 'react-native';
 import { requestWidgetUpdate } from 'react-native-android-widget';
 
 import { db } from '@/db/client';
-import { useMascotOn, useTaskViews } from '@/db/hooks';
+import { useLocalSetting, useMascotOn, useTaskViews } from '@/db/hooks';
 import { widgetData } from '@/db/widgetData';
 import type { ISODate } from '@/domain/dates';
+import { MASCOT_COLOR_KEY } from '@/domain/mascot';
 import { useToday } from '@/lib/useToday';
 
 import { renderFor, WIDGET_NAMES } from './render';
@@ -27,11 +28,12 @@ export function WidgetBridge() {
   const { views } = useTaskViews(today);
   // Mostrar u ocultar a Hogarín en Ajustes también redibuja el widget (0.38).
   const mascot = useMascotOn();
+  const mascotColor = useLocalSetting(MASCOT_COLOR_KEY);
 
   useEffect(() => {
     const handle = setTimeout(() => refreshWidget(today), 500);
     return () => clearTimeout(handle);
-  }, [views, today, mascot]);
+  }, [views, today, mascot, mascotColor]);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (s) => {

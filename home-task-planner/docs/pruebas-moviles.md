@@ -338,6 +338,14 @@ Cómo usarla:
 2. Tócala › «Ya lo hice» › una tarea: se abre Hoy con la tarea hecha y «Deshacer».
 3. Tócala › «Añadir tarea» › escribe «Limpiar el horno el sábado»: se añade.
 
+### 5.93 · Nueva identidad (0.74)
+
+1. Instala la 0.74: el icono es la casa de una línea blanca sobre verde (también en un launcher con iconos redondos) y el arranque, verde con el logo y «Hogarín».
+2. Un aviso de prueba (Ajustes › Avisos) y la ficha de Ajustes rápidos: el icono pequeño es la casa de una línea sin ojos y se distingue bien.
+3. Hogarín en Hoy, en una habitación vacía y en vacaciones: con brazos y contorno; el ✓ de la boca no toca los ojos.
+4. Marca como hecha «Regar las plantas» como última tarea del día: la celebración sale con la regadera.
+5. Ajustes › Aspecto › Color de Hogarín › Coral: cambia en la app y, en unos segundos, en los widgets; el logo y el icono siguen verdes.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

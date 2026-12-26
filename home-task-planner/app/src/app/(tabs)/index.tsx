@@ -71,6 +71,7 @@ import { useToday } from '@/lib/useToday';
 import { CollapsibleSection, EmptyState } from '@/ui/components';
 import { DayHero } from '@/ui/DayHero';
 import { DoneCelebration } from '@/ui/DoneCelebration';
+import { celebrationProp } from '@/domain/celebrationProp';
 import { Mascot } from '@/ui/Mascot';
 import { greeting } from '@/domain/greeting';
 import { ListControls, ViewSheet } from '@/ui/ListControls';
@@ -810,6 +811,7 @@ export default function HoyScreen() {
               minutes={todayMinutes}
               streak={streak}
               mascot={mascot}
+              prop={celebrationProp(lists.done)}
               onAchievements={() => router.push('/logros')}
             />
           )}

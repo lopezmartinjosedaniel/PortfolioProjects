@@ -1,11 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Casa sencilla de un solo color: Android la tiñe según el estado de la ficha. -->
+<!--
+  Logo L3 (0.74) sin ojos y con trazo grueso, de un solo color: Android lo tiñe según el estado
+  de la ficha. Es el trazo de app/src/domain/logo.ts, centrado en el lienzo de 200.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
   android:width="24dp"
   android:height="24dp"
-  android:viewportWidth="24"
-  android:viewportHeight="24">
-  <path
-    android:fillColor="#FFFFFFFF"
-    android:pathData="M12,3L2,11.5h3V20h5.5v-5.5h3V20H19v-8.5h3L12,3z" />
+  android:viewportWidth="200"
+  android:viewportHeight="200">
+  <group android:translateX="-1" android:translateY="-6">
+    <path
+      android:strokeColor="#FFFFFFFF"
+      android:strokeWidth="18"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:fillColor="#00000000"
+      android:pathData="M60 182 L42 182 Q30 182 30 170 L30 98 Q30 92 35 88 L95 35 Q100 30 105 35 L146 70 L146 48 Q146 42 152 42 L156 42 Q162 42 162 48 L162 84 L167 89 Q172 94 172 100 L172 170 Q172 182 160 182 L124 182 C 104 182 74 168 84 150 L97 162 L124 134" />
+  </group>
 </vector>

@@ -1,7 +1,17 @@
 import { router, useFocusEffect } from 'expo-router';
 import { requestPinWidget } from 'react-native-android-widget';
 import { useCallback, useEffect, useState } from 'react';
-import { AppState, Linking, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import {
+  AppState,
+  Linking,
+  Pressable,
+  ScrollView,
+  Share,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
 
 import { db } from '@/db/client';
 import { setDefaultReminder } from '@/db/habitsRepo';
@@ -22,6 +32,7 @@ import { CONFETTI_KEY } from '@/ui/celebrations';
 import { FIRST_STEPS_KEY } from '@/ui/FirstStepsCard';
 import { currentAccountId, isOperator } from '@/sync/supabase';
 import { FESTIVE_KEY, festiveHelp } from '@/domain/festive';
+import { MASCOT_COLOR_KEY, MASCOT_COLORS, parseMascotColor } from '@/domain/mascot';
 import { useToday } from '@/lib/useToday';
 import { STREAK_WIDGET, TIME_WIDGET } from '@/widget/StatWidgets';
 import { WIDGET_NAME } from '@/widget/TodayWidget';
@@ -124,6 +135,7 @@ export default function AjustesScreen() {
   const bringOn = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
   const mascotOn = useMascotOn();
   const festiveOn = useLocalSetting(FESTIVE_KEY) !== 'off';
+  const mascotColor = parseMascotColor(useLocalSetting(MASCOT_COLOR_KEY));
   const today = useToday();
   const confettiOn = useLocalSetting(CONFETTI_KEY) !== 'off';
   const [theme, setTheme] = useState<ThemePreference>(readThemePreference);
@@ -364,6 +376,39 @@ export default function AjustesScreen() {
               />
             </View>
           )}
+          {mascotOn && (
+            <View style={{ gap: spacing.sm, paddingLeft: spacing.lg }}>
+              <FieldLabel>Color de Hogarín</FieldLabel>
+              <Text style={styles.help}>
+                Solo cambia la mascota, también en el widget. El logo y el icono de la app siguen en
+                verde.
+              </Text>
+              <View style={styles.swatches}>
+                {MASCOT_COLORS.map((c) => {
+                  const on = c.key === mascotColor;
+                  return (
+                    <Pressable
+                      key={c.key}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: on }}
+                      accessibilityLabel={`Hogarín de color ${c.label.toLowerCase()}`}
+                      onPress={() =>
+                        setLocal(db, MASCOT_COLOR_KEY, c.key === 'verde' ? null : c.key)
+                      }
+                      hitSlop={4}
+                      style={[
+                        styles.swatch,
+                        {
+                          backgroundColor: c.swatch,
+                          borderColor: on ? colors.ink : colors.surface,
+                        },
+                      ]}
+                    />
+                  );
+                })}
+              </View>
+            </View>
+          )}
           <View style={{ gap: spacing.sm }}>
             <FieldLabel>Widgets en la pantalla de inicio</FieldLabel>
             <Text style={styles.help}>
@@ -550,4 +595,6 @@ const styles = StyleSheet.create({
   strong: { fontWeight: '700', color: colors.ink },
   admin: { fontSize: 12, fontWeight: '700', color: colors.primary, marginTop: 2 },
   adminRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  swatch: { width: 44, height: 44, borderRadius: 22, borderWidth: 4 },
 });

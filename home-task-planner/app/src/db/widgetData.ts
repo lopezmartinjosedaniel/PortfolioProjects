@@ -3,7 +3,13 @@ import { isNull } from 'drizzle-orm';
 import { onVacation } from '@/domain/absences';
 import type { ISODate } from '@/domain/dates';
 import { FESTIVE_KEY, festiveCostume, type Costume } from '@/domain/festive';
-import { MASCOT_KEY, type Expression } from '@/domain/mascot';
+import {
+  MASCOT_COLOR_KEY,
+  MASCOT_KEY,
+  parseMascotColor,
+  type Expression,
+  type MascotColor,
+} from '@/domain/mascot';
 
 import { BRING_SHORTCUT_KEY, isShoppingTask } from '@/domain/shopping';
 
@@ -30,11 +36,18 @@ export type WidgetItem = {
 };
 
 export type WidgetData =
-  | { kind: 'no-home'; mascot: Expression | null; costume?: Costume | null }
+  | {
+      kind: 'no-home';
+      mascot: Expression | null;
+      costume?: Costume | null;
+      color?: MascotColor;
+    }
   | {
       kind: 'ready';
       /** Disfraz de fiesta de Hogarín (0.47), si toca y está activado. */
       costume?: Costume | null;
+      /** Color de Hogarín elegido en Ajustes (0.74). */
+      color?: MascotColor;
       /** Cara de Hogarín según cómo va el día (0.38); null si está oculta en Ajustes. */
       mascot: Expression | null;
       /** Pendientes mías (y conjuntas o sin nadie), las vencidas primero. */
@@ -85,7 +98,8 @@ export function widgetData(db: Db, today: ISODate): WidgetData {
   const me = getMe(db);
   const showMascot = getLocal(db, MASCOT_KEY) !== 'off';
   const costume = showMascot && getLocal(db, FESTIVE_KEY) !== 'off' ? festiveCostume(today) : null;
-  if (!me) return { kind: 'no-home', mascot: showMascot ? 'thinking' : null, costume };
+  const color = parseMascotColor(getLocal(db, MASCOT_COLOR_KEY));
+  if (!me) return { kind: 'no-home', mascot: showMascot ? 'thinking' : null, costume, color };
   const absences = loadAbsences(db);
   const views = buildTaskViews({
     tasks: tasksQuery(db).all(),
@@ -126,6 +140,7 @@ export function widgetData(db: Db, today: ISODate): WidgetData {
     kind: 'ready',
     mascot: showMascot ? widgetExpression(pending, done.length, vacation) : null,
     costume,
+    color,
     pending,
     done,
     vacation,

@@ -2,13 +2,13 @@
   "expo": {
     "name": "Hogarín",
     "slug": "hogarin",
-    "version": "0.73.0",
+    "version": "0.74.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#F4F1EA",
+        "backgroundColor": "#2E7D5B",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -111,9 +111,9 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 180,
+          "imageWidth": 220,
           "resizeMode": "contain",
-          "backgroundColor": "#F4F1EA",
+          "backgroundColor": "#2E7D5B",
           "dark": {
             "image": "./assets/splash-icon-dark.png",
             "backgroundColor": "#121614"

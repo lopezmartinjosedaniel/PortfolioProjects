@@ -248,7 +248,7 @@ export const FAQ: Faq[] = [
   {
     id: 'oscuro',
     q: '¿Hay tema oscuro?',
-    a: 'Sí: Ajustes › Aspecto › Automático, Claro, Oscuro o Negro puro (fondo negro, para pantallas OLED). Los widgets siguen el mismo tema. En Android 12 o posterior, «Colores del móvil» toma los colores de tu fondo de pantalla. Ahí también puedes ocultarme si prefieres no verme. Con la letra grande del móvil, los textos crecen y bajan de línea; los títulos, hasta 1,5 veces.',
+    a: 'Sí: Ajustes › Aspecto › Automático, Claro, Oscuro o Negro puro (fondo negro, para pantallas OLED). Los widgets siguen el mismo tema. En Android 12 o posterior, «Colores del móvil» toma los colores de tu fondo de pantalla. Ahí también puedes elegir mi color u ocultarme si prefieres no verme. Con la letra grande del móvil, los textos crecen y bajan de línea; los títulos, hasta 1,5 veces.',
     keys: [
       'oscuro',
       'tema',

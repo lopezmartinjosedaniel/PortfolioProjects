@@ -1,10 +1,11 @@
 # Icono de Hogarín
 
-Desde la 0.55 el icono es la propia mascota (propuesta «L2»): Hogarín contenta sobre crema
-(`#F4F1EA`). `generar.js` toma el dibujo de `app/src/domain/mascot.ts`, lo centra en su centro
-visual (el de la silueta, no el de la caja) y saca todos los PNG de `app/assets` (icono, icono
-adaptable de Android, monocromo para los iconos temáticos y las notificaciones, pantalla de
-arranque y favicon) con Playwright:
+Desde la 0.74 el icono es el logo «L3»: la casa con chimenea y el ✓ dibujados con una sola línea
+blanca sobre verde (`#2E7D5B`). `generar.js` toma el trazo de `app/src/domain/logo.ts` y saca todos
+los PNG de `app/assets`: icono, icono adaptable de Android (dentro de su zona segura), monocromo sin
+ojos y con trazo grueso para los iconos temáticos y las notificaciones, pantalla de arranque (verde,
+y oscura con el logo verde claro) con el nombre en Nunito Black y el ✓ en la í, y favicon. La ficha
+de Ajustes rápidos usa el mismo trazo como vector (`modules/hogarin-android/.../hogarin_tile.xml`).
 
 ```sh
 cd design/icono && NODE_PATH=$(npm root -g) node generar.js   # deja los PNG en out/

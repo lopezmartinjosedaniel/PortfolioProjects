@@ -3,99 +3,133 @@ import {
   framedViewBox,
   HOUSE_CENTER,
   HOUSE_RADIUS,
+  MASCOT_COLORS,
+  mascotPeekSvg,
   mascotSvg,
+  MOUTH_CHECK,
+  outlineFor,
+  parseMascotColor,
   plainViewBox,
+  type MascotProp,
 } from '../mascot';
 
-// Vértices de la silueta de la casa (sin los redondeos), en el lienzo de 100 × 100.
-const HOUSE_POINTS = [
-  [50, 10],
-  [43.8, 12.5],
-  [12.5, 38.5],
-  [9, 46.2],
-  [9, 84],
-  [16, 91],
-  [84, 91],
-  [91, 84],
-  [91, 46.2],
-  [87.5, 38.5],
-  [75, 28.2],
-  [75, 16],
-  [72.5, 13.5],
-  [66.5, 13.5],
-  [64, 16],
-  [64, 19.1],
-  [56.2, 12.5],
-  // Patitas (0.55).
-  [27, 98],
-  [73, 98],
+/*
+ * Puntos más alejados del dibujo (0.74), ya en el lienzo de 100 (el de 200 a la mitad) y con el
+ * grosor de su trazo: tejado, chimenea, patitas y puntas de los brazos en todas las poses.
+ */
+const EXTREMES = [
+  [50, 3], // pico del tejado con su contorno
+  [6, 44], // aleros
+  [94, 44],
+  [77, 9], // chimenea
+  [25, 100], // patitas
+  [75, 100],
+  [-2, 35], // brazos arriba
+  [102, 35],
+  [102, 80], // brazos abajo
+  [-2, 80],
 ];
-/** El cuerpo lleva un trazo de 7 para redondear las esquinas: crece 3,5 por cada lado. */
-const STROKE = 3.5;
 
-describe('Hogarín enmarcada en un círculo (0.39.3)', () => {
+const box = (vb: string) => vb.split(' ').map(Number);
+
+describe('Hogarín enmarcada en un círculo', () => {
   it('el lienzo se centra en el centro visual de la casa', () => {
-    const [x, y, w, h] = framedViewBox().split(' ').map(Number);
+    const [x, y, w, h] = box(framedViewBox());
     expect(w).toBe(h);
     expect(x + w / 2).toBeCloseTo(HOUSE_CENTER.x, 0);
     expect(y + h / 2).toBeCloseTo(HOUSE_CENTER.y, 0);
   });
 
-  it('ningún punto de la casa toca el borde del círculo', () => {
-    const [, , w] = framedViewBox().split(' ').map(Number);
-    const radius = w / 2;
-    for (const [px, py] of HOUSE_POINTS) {
-      const d = Math.hypot(px - HOUSE_CENTER.x, py - HOUSE_CENTER.y) + STROKE;
-      expect(d).toBeLessThanOrEqual(HOUSE_RADIUS + 0.5);
-      // Margen: al menos un 10 % del radio libre.
-      expect(d).toBeLessThan(radius * 0.9);
+  it('ningún punto toca el borde del círculo', () => {
+    const [, , w] = box(framedViewBox());
+    for (const [px, py] of EXTREMES) {
+      const d = Math.hypot(px - HOUSE_CENTER.x, py - HOUSE_CENTER.y);
+      expect(d).toBeLessThanOrEqual(HOUSE_RADIUS);
+      expect(d).toBeLessThan((w / 2) * 0.95);
     }
   });
 
-  it('dormida y enmarcada, sin las «z» que se saldrían', () => {
-    expect(mascotSvg('sleepy')).toContain('M90 4');
-    expect(mascotSvg('sleepy', false, true)).not.toContain('M90 4');
+  it('enmarcada, sin lo que sale por fuera (confeti, «z», burbujas)', () => {
+    expect(mascotSvg('sleepy')).toContain('M164 22');
+    expect(mascotSvg('sleepy', false, true)).not.toContain('M164 22');
+    expect(mascotSvg('celebrate', false, true)).not.toContain('#F2B632');
     expect(mascotSvg('happy', false, true)).toContain(`viewBox="${framedViewBox()}"`);
   });
 });
 
-describe('Hogarín modernizada (0.55)', () => {
-  it('sin marco también se centra en su centro visual y cabe entera', () => {
-    const [x, y, w, h] = plainViewBox().split(' ').map(Number);
+describe('Hogarín híbrida (0.74)', () => {
+  it('sin marco se centra en su centro visual y cabe entera', () => {
+    const [x, y, w, h] = box(plainViewBox());
     expect(w).toBe(h);
     expect(x + w / 2).toBeCloseTo(HOUSE_CENTER.x, 0);
     expect(y + h / 2).toBeCloseTo(HOUSE_CENTER.y, 0);
-    for (const [px, py] of HOUSE_POINTS) {
-      expect(px - STROKE).toBeGreaterThan(x);
-      expect(px + STROKE).toBeLessThan(x + w);
-      expect(py - STROKE).toBeGreaterThan(y);
-      expect(py + STROKE).toBeLessThan(y + h);
-    }
-    expect(mascotSvg('happy')).toContain(`viewBox="${plainViewBox()}"`);
-  });
-
-  it('el ✓ de la boca no toca los ojos', () => {
-    for (const expression of EXPRESSIONS) {
-      const svg = mascotSvg(expression);
-      const check = svg.match(
-        /<path d="M42 71\.5 L48\.5 77\.5 L59 66\.5" stroke="#FFFFFF" stroke-width="([\d.]+)"/,
-      );
-      if (!check) continue;
-      const mouthTop = 66.5 - Number(check[1]) / 2;
-      const eyes = [
-        ...svg.matchAll(
-          /<ellipse cx="([\d.]+)" cy="([\d.]+)" rx="([\d.]+)" ry="([\d.]+)" fill="#FFFFFF"\/>/g,
-        ),
-      ];
-      expect(eyes.length).toBeGreaterThan(0); // al guiñar, uno es una curva (más arriba)
-      for (const [, , cy, , ry] of eyes) {
-        expect(Number(cy) + Number(ry)).toBeLessThan(mouthTop - 2);
-      }
+    for (const [px, py] of EXTREMES) {
+      expect(px).toBeGreaterThan(x);
+      expect(px).toBeLessThan(x + w);
+      expect(py).toBeGreaterThan(y);
+      expect(py).toBeLessThan(y + h);
     }
   });
 
-  it('las mismas ids de degradado en todas: el dibujo es idéntico en la app y el widget', () => {
-    expect(mascotSvg('happy')).toContain('url(#hgBody)');
-    expect(mascotSvg('happy')).toContain('url(#hgShine)');
+  it('todas las caras salen al mismo tamaño (el mismo lienzo)', () => {
+    for (const expression of EXPRESSIONS)
+      expect(mascotSvg(expression)).toContain(`viewBox="${plainViewBox()}"`);
+  });
+
+  it('el ✓ de la boca, más pequeño, no toca los ojos', () => {
+    // Ojos: centro y 106, radio 22 más medio contorno (2). El ✓ sube hasta y 136 con trazo 8.
+    const top = Math.min(...MOUTH_CHECK.match(/\d+ (\d+)/g)!.map((p) => Number(p.split(' ')[1])));
+    expect(top - 4).toBeGreaterThan(106 + 22 + 2);
+    expect(mascotSvg('happy')).toContain(MOUTH_CHECK);
+  });
+
+  it('se dibuja en el lienzo de 200 reducido a la mitad, igual en la app y el widget', () => {
+    expect(mascotSvg('happy')).toContain('<g transform="scale(0.5)">');
+    expect(mascotPeekSvg('happy')).toContain('<g transform="scale(0.5)">');
+  });
+
+  it('parpadea cerrando los ojos abiertos', () => {
+    const open = mascotSvg('happy');
+    const shut = mascotSvg('happy', true);
+    expect(open).toContain('r="22"');
+    expect(shut).not.toContain('r="22"');
+  });
+});
+
+describe('Contorno (0.74, MS2)', () => {
+  it('más grueso en tamaños pequeños', () => {
+    expect(outlineFor(24)).toBeGreaterThan(outlineFor(96));
+    const thin = mascotSvg('happy');
+    const thick = mascotSvg('happy', false, false, null, { outline: outlineFor(24) });
+    expect(thick).not.toBe(thin);
+  });
+});
+
+describe('Colores y poses (0.74)', () => {
+  it('seis colores; verde por defecto y ante valores raros', () => {
+    expect(MASCOT_COLORS.map((c) => c.key)).toEqual([
+      'verde',
+      'menta',
+      'salvia',
+      'cielo',
+      'coral',
+      'violeta',
+    ]);
+    expect(parseMascotColor(null)).toBe('verde');
+    expect(parseMascotColor('morado')).toBe('verde');
+    expect(parseMascotColor('coral')).toBe('coral');
+    expect(mascotSvg('happy')).toContain('#3BAE7C');
+    expect(mascotSvg('happy', false, false, null, { color: 'coral' })).toContain('#F27E6B');
+    expect(mascotSvg('happy', false, false, null, { color: 'coral' })).not.toContain('#3BAE7C');
+  });
+
+  it('cada objeto se dibuja y agranda el lienzo para que quepa', () => {
+    const props: MascotProp[] = ['broom', 'wateringCan', 'chefHat', 'gloves', 'basket'];
+    const plain = mascotSvg('celebrate');
+    for (const prop of props) {
+      const svg = mascotSvg('celebrate', false, false, null, { prop });
+      expect(svg).not.toBe(plain);
+      expect(svg).not.toContain(`viewBox="${plainViewBox()}"`);
+    }
   });
 });

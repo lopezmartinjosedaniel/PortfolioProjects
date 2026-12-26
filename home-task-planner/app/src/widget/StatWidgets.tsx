@@ -116,7 +116,7 @@ export function StreakWidget({
           }}
         >
           <SvgWidget
-            svg={mascotPeekSvg(data.mascot, data.costume ?? null)}
+            svg={mascotPeekSvg(data.mascot, data.costume ?? null, { color: data.color })}
             style={{ width: l.mascotWidth, height: l.mascotHeight }}
           />
         </FlexWidget>
@@ -194,7 +194,7 @@ export function TimeWidget({ data, size = DEFAULT_SIZE }: { data: WidgetData; si
         <FlexWidget style={{ flex: 1 }} />
         {data.mascot && (
           <SvgWidget
-            svg={mascotSvg(data.mascot, false, false, data.costume ?? null)}
+            svg={mascotSvg(data.mascot, false, false, data.costume ?? null, { color: data.color })}
             style={{ width: l.icon, height: l.icon }}
           />
         )}

@@ -7,7 +7,7 @@ import { formatDuration } from '@/domain/monthly';
 
 import { celebrateAllDone } from './celebrations';
 import { Button } from './components';
-import { Mascot } from './Mascot';
+import { Mascot, type MascotProp } from './Mascot';
 import { colors, fonts, radius, spacing, heading } from './theme';
 
 /**
@@ -19,6 +19,7 @@ export function DoneCelebration({
   minutes,
   streak,
   mascot,
+  prop = null,
   onAchievements,
 }: {
   /** Tareas hechas hoy en el hogar. */
@@ -27,6 +28,8 @@ export function DoneCelebration({
   /** Días seguidos al día, contando hoy. */
   streak: number;
   mascot: boolean;
+  /** Objeto de la última tarea hecha (0.74): escoba, regadera… */
+  prop?: MascotProp | null;
   onAchievements: () => void;
 }) {
   const [scale] = useState(() => new Animated.Value(0.85));
@@ -43,7 +46,7 @@ export function DoneCelebration({
 
   return (
     <Animated.View style={[styles.card, { transform: [{ scale }] }]}>
-      {mascot && <Mascot expression="celebrate" size={96} />}
+      {mascot && <Mascot expression="celebrate" size={112} prop={prop} />}
       <Text accessibilityRole="header" style={styles.title}>
         ¡Todo hecho por hoy!
       </Text>

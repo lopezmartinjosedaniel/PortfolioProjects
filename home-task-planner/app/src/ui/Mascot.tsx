@@ -2,22 +2,24 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
-import { mascotSvg, type Expression } from '@/domain/mascot';
+import { mascotSvg, outlineFor, type Expression, type MascotProp } from '@/domain/mascot';
 
-import { useCostume } from './costume';
+import { useCostume, useMascotColor } from './costume';
 
-export { EXPRESSIONS, type Expression } from '@/domain/mascot';
+export { EXPRESSIONS, type Expression, type MascotProp } from '@/domain/mascot';
 
 /**
- * Hogarín, la mascota (HU14.2): la casa del logo con ojos, cejas y el ✓ como boca. Parpadea de
- * vez en cuando. Es decorativa: el texto de al lado dice lo importante. El dibujo es el mismo
- * SVG que usa el widget (`domain/mascot`).
+ * Hogarín, la mascota (HU14.2; desde la 0.74, estilo «híbrido» con brazos): una casa con ojos y
+ * el ✓ como boca. Parpadea de vez en cuando. Es decorativa: el texto de al lado dice lo
+ * importante. El dibujo es el mismo SVG que usa el widget (`domain/mascot`). Con `prop`, sujeta
+ * el objeto de la última tarea (al celebrar).
  */
 export function Mascot({
   expression = 'happy',
   size = 72,
   blinks = true,
   framed = false,
+  prop = null,
 }: {
   expression?: Expression;
   size?: number;
@@ -25,9 +27,11 @@ export function Mascot({
   framed?: boolean;
   /** Parpadeo (desactivar en pruebas o cuando hay muchas en pantalla). */
   blinks?: boolean;
+  prop?: MascotProp | null;
 }) {
   const [blink, setBlink] = useState(false);
   const costume = useCostume();
+  const color = useMascotColor();
   useEffect(() => {
     if (!blinks) return;
     let close: ReturnType<typeof setTimeout> | null = null;
@@ -50,7 +54,15 @@ export function Mascot({
       importantForAccessibility="no-hide-descendants"
       style={{ width: size, height: size }}
     >
-      <SvgXml xml={mascotSvg(expression, blink, framed, costume)} width={size} height={size} />
+      <SvgXml
+        xml={mascotSvg(expression, blink, framed, costume, {
+          color,
+          prop,
+          outline: outlineFor(size),
+        })}
+        width={size}
+        height={size}
+      />
     </View>
   );
 }

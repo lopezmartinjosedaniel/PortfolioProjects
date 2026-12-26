@@ -36,7 +36,7 @@ describe('Hogarín en fiestas (0.47)', () => {
     expect(hat).toContain('#D7263D');
     // El antifaz va debajo de la cara: los ojos se ven.
     const mask = mascotSvg('happy', false, false, 'carnival');
-    expect(mask.indexOf('#8E44AD')).toBeLessThan(mask.indexOf('<ellipse'));
+    expect(mask.indexOf('#8E44AD')).toBeLessThan(mask.indexOf('fill="#FFFFFF" stroke='));
   });
 
   it('el ajuste dice qué lleva hoy', () => {
