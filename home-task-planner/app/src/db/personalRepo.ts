@@ -2,6 +2,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 
 import type { Absence } from '@/domain/absences';
 import type { ISODate } from '@/domain/dates';
+import { parseGroupLink } from '@/domain/groupChat';
 import { parsePreferences, type DailyRoutine, type Preferences } from '@/domain/profile';
 import type { Strictness } from '@/domain/suggestions';
 import { newId } from '@/lib/id';
@@ -133,6 +134,28 @@ export function setStrictness(db: Db, strictness: Strictness, now: Date) {
       updatedAt: iso,
     })
     .onConflictDoUpdate({ target: householdSettings.id, set: { strictness, updatedAt: iso } })
+    .run();
+}
+
+/**
+ * Guarda (o quita, con null) el enlace del grupo del hogar (0.79). Solo enlaces que reconoce
+ * `parseGroupLink`; el servidor exige lo mismo.
+ */
+export function setGroupLink(db: Db, link: string | null, now: Date) {
+  const household = getHousehold(db);
+  if (!household) throw new Error('No hay hogar');
+  const groupLink = link === null ? null : (parseGroupLink(link)?.url ?? null);
+  if (link !== null && !groupLink) throw new Error('Enlace de grupo no válido');
+  const iso = now.toISOString();
+  db.insert(householdSettings)
+    .values({
+      id: household.id,
+      householdId: household.id,
+      groupLink,
+      createdAt: iso,
+      updatedAt: iso,
+    })
+    .onConflictDoUpdate({ target: householdSettings.id, set: { groupLink, updatedAt: iso } })
     .run();
 }
 

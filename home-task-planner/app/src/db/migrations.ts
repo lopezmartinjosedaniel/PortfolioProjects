@@ -152,6 +152,8 @@ export const MIGRATIONS: string[][] = [
   // 21 · Rendimiento con mucho historial (D8, 0.71): Hoy, el widget, el calendario y las
   // estadísticas buscan registros por día; sin índice recorrían la tabla entera.
   [`CREATE INDEX idx_completions_day ON completions(done_on)`],
+  // 22 · Grupo del hogar (0.79): enlace al grupo de WhatsApp, Telegram o Signal; sin mensajes.
+  [`ALTER TABLE household_settings ADD COLUMN group_link TEXT`],
 ];
 
 export type SqlRunner = {

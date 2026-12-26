@@ -30,6 +30,8 @@ type Props = {
   onSkip?: () => void;
   /** «Quitar aplazamiento» (0.51): en las aplazadas, vuelve a tocar cuando le correspondía. */
   onUnpostpone?: () => void;
+  /** «Enviar al grupo…» (0.79): comparte la tarea con el grupo del hogar. */
+  onShare?: () => void;
   /** Quién la tiene (solo se muestra si el hogar es compartido). */
   assignee?: Assignee | null;
   /** Línea extra (p. ej. «Se la has pedido a Luis»). */
@@ -132,6 +134,7 @@ export function TaskRow({
   onOpen,
   onSkip,
   onUnpostpone,
+  onShare,
   assignee,
   note,
   onShop,
@@ -217,7 +220,7 @@ export function TaskRow({
   });
 
   const overdue = !done && task.status === 'overdue';
-  const extra = !done && (onTimer || onPostpone || onSkip || onUnpostpone);
+  const extra = !done && (onTimer || onPostpone || onSkip || onUnpostpone || onShare);
   const menuItems = [
     onTimer && { label: 'Cronometrar', icon: 'stopwatch-outline' as const, run: onTimer },
     onUnpostpone && {
@@ -230,6 +233,7 @@ export function TaskRow({
       icon: 'calendar-outline' as const,
       run: onPostpone,
     },
+    onShare && { label: 'Enviar al grupo…', icon: 'paper-plane-outline' as const, run: onShare },
     onOpen && { label: 'Ver la tarea', icon: 'open-outline' as const, run: onOpen },
     onSkip && { label: 'Eliminar tarea', icon: 'trash-outline' as const, run: onSkip },
   ].filter((x) => !!x);
@@ -240,6 +244,7 @@ export function TaskRow({
       ? [{ name: 'postpone', label: onUnpostpone ? 'Cambiar el día' : 'Aplazar' }]
       : []),
     ...(!done && onTimer ? [{ name: 'timer', label: 'Cronometrar' }] : []),
+    ...(!done && onShare ? [{ name: 'share', label: 'Enviar al grupo' }] : []),
     ...(!done && onSkip ? [{ name: 'skip', label: 'Eliminar tarea' }] : []),
   ];
 
@@ -303,6 +308,7 @@ export function TaskRow({
             else if (name === 'timer') onTimer?.();
             else if (name === 'skip') onSkip?.();
             else if (name === 'unpostpone') onUnpostpone?.();
+            else if (name === 'share') onShare?.();
           }}
           onPress={onOpen}
           // Sin «…» en compacta y mínima (0.77): el menú, con una pulsación larga.

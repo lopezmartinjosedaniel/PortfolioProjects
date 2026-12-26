@@ -411,6 +411,14 @@ el lápiz del panel). Con el móvil bloqueado, Android pide desbloquear.
 - Tras cada acción, aviso abajo con «Deshacer» durante 5 s (responder o retirar no se deshace: ya se ha preguntado). TalkBack ofrece Archivar, Aplazar, Eliminar y Seleccionar en las acciones de cada aviso.
 - Archivados, aplazados y eliminados se guardan solo en este móvil; las notificaciones del sistema no cambian. Responder o retirar sí se sincroniza, como antes.
 
+**HU6.5.2** Como persona del hogar, quiero hablar con los demás en el grupo de mensajería que ya usamos, sin salir a buscarlo (0.79.0, lienzo de UX 17).
+
+- Hogarín **no tiene chat propio**: abre el grupo de **WhatsApp, Telegram o Signal** del hogar. No lee ni guarda mensajes; solo guarda el enlace de invitación del grupo.
+- **Conectar el grupo**: cualquiera del hogar pega el enlace de invitación (la app reconoce `chat.whatsapp.com`, `t.me/+…` o `t.me/joinchat/…` y `signal.group/#…`, aunque venga dentro de una frase). Se sincroniza y solo lo ve el hogar; se avisa de que quien tenga el enlace puede pedir entrar en el grupo. El servidor solo acepta esos enlaces.
+- **Hoy**: en un hogar compartido, un bocadillo en la cabecera junto a la campana. Con grupo, lo abre; mantenerlo pulsado permite cambiarlo o quitarlo. Sin grupo, abre «Conectar el grupo», y en Hoy sale una tarjeta «¿Tenéis un grupo del hogar?» que se puede cerrar.
+- **Enviar al grupo…** en el menú de cada tarea (Hoy y habitación), también en TalkBack: tres textos listos («¿Alguien puede?», «Ya está», «Voy ahora») que se envían con el «Compartir» de Android. Funciona sin grupo conectado.
+- **Ajustes › Grupo del hogar**: conectar, cambiar o quitar (quitar pregunta antes y vale para todo el hogar).
+- Más adelante: comentarios en las tareas, cuando estén activos los avisos al momento (Firebase).
 ### M7 · Temporizador
 
 **HU7.1** Como persona, quiero cronometrar una tarea para saber cuánto me lleva.

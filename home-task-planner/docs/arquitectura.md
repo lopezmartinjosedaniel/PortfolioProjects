@@ -339,6 +339,7 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - **Notificaciones** (`notifications/RequestsBridge.tsx`, canal «Peticiones»): al llegar una petición o una respuesta con la sincronización. Sin servidor de notificaciones push, llegan cuando la app sincroniza (abierta o al volver a ella), no con el móvil sin usar. Lo que ya estaba al instalar no suena.
 - Estadísticas: pedidas por persona y, de lo que le pidieron, aceptadas, rechazadas y caducadas (`requestStats`).
 - **Archivar, aplazar y eliminar avisos** (0.78, HU6.5.1; `domain/inboxActions.ts`, `ui/SwipeNotice.tsx`): marcas locales en `local_settings` (`inbox.actions`, JSON por clave de aviso: `r:<petición>:<estado>` o `h:<tarea>:<día>`), así un cambio de estado vuelve a mostrar el aviso. No se sincronizan. `useInbox` filtra lo marcado y suma a la campana lo aplazado que ha vuelto; los avisos del sistema usan la bandeja sin filtrar. Eliminar una petición que te hacen es `declineRequest` y una tuya, `cancelRequest`. Lo de más de 14 días se poda al guardar.
+- **Grupo del hogar** (0.79, HU6.5.2; `domain/groupChat.ts`, `ui/GroupChat.tsx`): sin chat propio. `household_settings.group_link` guarda el enlace de invitación del grupo de WhatsApp, Telegram o Signal y se sincroniza como el resto de ajustes del hogar; el servidor solo acepta esos tres dominios por https (restricción `household_settings_group_link`, migración `20270108000000_grupo.sql`). «Enviar al grupo…» usa `Share.share`; no hay mensajes en el servidor.
 
 ### Tareas puntuales (0.10.0)
 

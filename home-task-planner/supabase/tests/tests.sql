@@ -607,6 +607,21 @@ end $$;
 reset role;
 rollback;
 
+-- Grupo del hogar (0.79): el enlace sincroniza y solo se aceptan los de WhatsApp, Telegram o Signal.
+begin;
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2027-01-08T00:00:00.000Z","group_link":"https://chat.whatsapp.com/AbCdEf1234567890XyZ"}}]');
+select pg_temp.check((select r -> 'row' ->> 'group_link' = 'https://chat.whatsapp.com/AbCdEf1234567890XyZ'
+  from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
+  where r ->> 'table' = 'household_settings'), 'el enlace del grupo sincroniza');
+do $$ begin
+  perform public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2027-01-08T01:00:00.000Z","group_link":"https://example.com/phishing"}}]');
+  raise exception 'FALLA: aceptó un enlace cualquiera';
+exception when check_violation then raise notice 'ok · solo enlaces de grupo de WhatsApp, Telegram o Signal';
+end $$;
+reset role;
+rollback;
+
 -- Tamaño de cada envío (0.64).
 begin;
 select pg_temp.as_user(:ana);

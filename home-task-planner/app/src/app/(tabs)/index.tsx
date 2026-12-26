@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
 import {
+  useGroupLink,
   useAbsences,
   useLocalSetting,
   useMe,
@@ -48,6 +49,7 @@ import {
   toggleCollapsed,
 } from '@/db/todaySort';
 import { DENSITY_KEY, groupByDay, parseDensity } from '@/domain/density';
+import { GROUP_APP_NAME, GROUP_CARD_DISMISSED_KEY } from '@/domain/groupChat';
 import { covers, onVacation } from '@/domain/absences';
 import { creditedMember, type PurchaseRow } from '@/db/expenses';
 import {
@@ -91,6 +93,7 @@ import { nextDueOf, skipTask, undoSkip } from '@/db/skips';
 import type { SkipReason } from '@/domain/skips';
 import { Snackbar } from '@/ui/Snackbar';
 import { SectionChips } from '@/ui/SectionChips';
+import { GroupCard, GroupLinkSheet, GroupShareSheet, openGroup } from '@/ui/GroupChat';
 import { TaskRow } from '@/ui/TaskRow';
 import { TimerBanner } from '@/ui/TimerBanner';
 import { TipCard } from '@/ui/TipCard';
@@ -189,6 +192,11 @@ export default function HoyScreen() {
     clock.getHours() * 60 + clock.getMinutes(),
   );
   const { unseen } = useInbox();
+  // Grupo del hogar (0.79, lienzo de UX 17): botón en la cabecera y «Enviar al grupo…».
+  const group = useGroupLink();
+  const groupCardClosed = useLocalSetting(GROUP_CARD_DISMISSED_KEY) === '1';
+  const [groupSheet, setGroupSheet] = useState(false);
+  const [sharing, setSharing] = useState<string | null>(null);
   const bringShortcut = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
   const shop = () => void openBring();
   const openRequests = useRequests().filter((r) => r.status === 'open');
@@ -566,6 +574,7 @@ export default function HoyScreen() {
         }
         onTimer={me ? () => beginTimer(t.id, me.id) : undefined}
         onOpen={() => open(t)}
+        onShare={shared ? () => setSharing(t.title) : undefined}
         assignee={assigneeOf(t)}
         note={noteOf(t)}
         onShop={bringShortcut && isShoppingTask(t.title) ? shop : undefined}
@@ -663,6 +672,27 @@ export default function HoyScreen() {
                 )}
               </Pressable>
             )}
+            {shared && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  group
+                    ? `Abrir el grupo del hogar en ${GROUP_APP_NAME[group.app]}`
+                    : 'Conectar el grupo del hogar'
+                }
+                accessibilityHint={group ? 'Mantén pulsado para cambiarlo o quitarlo' : undefined}
+                onPress={() => (group ? void openGroup(group) : setGroupSheet(true))}
+                onLongPress={() => setGroupSheet(true)}
+                style={styles.bell}
+                hitSlop={8}
+              >
+                <Ionicons
+                  name={group ? 'chatbubbles' : 'chatbubbles-outline'}
+                  size={25}
+                  color={group ? colors.primaryDark : colors.ink}
+                />
+              </Pressable>
+            )}
           </View>
 
           {coach && (
@@ -692,6 +722,12 @@ export default function HoyScreen() {
             </Pressable>
           ))}
           <NoticeCard />
+          {shared && !group && !groupCardClosed && (
+            <GroupCard
+              onConnect={() => setGroupSheet(true)}
+              onClose={() => setLocal(db, GROUP_CARD_DISMISSED_KEY, '1')}
+            />
+          )}
           <UpdateCards />
           {!touring && (
             <FirstStepsCard
@@ -959,6 +995,9 @@ export default function HoyScreen() {
           onPick={pickFab}
         />
       </View>
+
+      <GroupLinkSheet visible={groupSheet} onClose={() => setGroupSheet(false)} current={group} />
+      <GroupShareSheet title={sharing} link={group} onClose={() => setSharing(null)} />
 
       {undo && (
         <Snackbar

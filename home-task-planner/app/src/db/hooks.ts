@@ -3,6 +3,7 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo, useSyncExternalStore } from 'react';
 
 import type { ISODate } from '@/domain/dates';
+import { parseGroupLink, type GroupLink } from '@/domain/groupChat';
 import { memberColor } from '@/domain/memberColors';
 import { asSkipRecords, skipsBetweenQuery } from './skips';
 import { MASCOT_KEY } from '@/domain/mascot';
@@ -195,6 +196,13 @@ export function useStrictness() {
   const { data } = useLiveQuery(live(db.select().from(householdSettings)));
   const rows = data as unknown as (typeof householdSettings.$inferSelect)[];
   return (rows?.[0]?.strictness ?? 'normal') as 'relaxed' | 'normal' | 'demanding';
+}
+
+/** Grupo de mensajería del hogar (0.79), o null si no hay uno conectado. */
+export function useGroupLink(): GroupLink | null {
+  const { data } = useLiveQuery(live(db.select().from(householdSettings)));
+  const rows = data as unknown as (typeof householdSettings.$inferSelect)[];
+  return parseGroupLink(rows?.[0]?.groupLink);
 }
 
 /** Admins elegidos por quien creó el hogar (sin contar a esa persona). */

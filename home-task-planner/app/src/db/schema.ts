@@ -245,6 +245,8 @@ export const householdSettings = sqliteTable('household_settings', {
   adminMemberIds: text('admin_member_ids').default('[]'),
   /** Reparto del gasto: JSON {id de persona: porcentaje}; null = a partes iguales (HU6.9). */
   expenseShares: text('expense_shares'),
+  /** Enlace de invitación del grupo de WhatsApp, Telegram o Signal del hogar (0.79). */
+  groupLink: text('group_link'),
   ...syncColumns,
 });
 

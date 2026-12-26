@@ -391,6 +391,16 @@ Necesita un hogar compartido con alguna petición o novedad.
 5. Archiva una y abre «Archivados» al final: toca «Devolver» y vuelve a su sección.
 6. Con TalkBack: en un aviso, las acciones ofrecen Archivar, Aplazar, Eliminar y Seleccionar.
 
+### 5.98 · Grupo del hogar (0.79)
+
+Necesita un hogar compartido y un grupo de WhatsApp, Telegram o Signal.
+
+1. Abre Hoy: sale «¿Tenéis un grupo del hogar?» y un bocadillo en la cabecera. Cierra la tarjeta con ✕: no vuelve.
+2. Toca el bocadillo › en la app de mensajería copia el enlace del grupo › pégalo. Escribe algo que no sea un enlace: avisa en rojo. Con el enlace: «✓ Grupo de WhatsApp» y «Guardar».
+3. Toca el bocadillo: se abre el grupo. En el otro móvil, tras sincronizar, el bocadillo también lo abre.
+4. Mantén pulsada una tarea › «Enviar al grupo…» › «Ya está» › «Compartir…»: sale «Compartir» de Android con el texto.
+5. Mantén pulsado el bocadillo (o Ajustes › Grupo del hogar) › «Quitar el enlace»: pregunta y lo quita en los dos móviles.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

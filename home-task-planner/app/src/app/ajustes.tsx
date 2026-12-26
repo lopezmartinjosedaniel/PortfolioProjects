@@ -14,7 +14,17 @@ import {
 
 import { db } from '@/db/client';
 import { setDefaultReminder } from '@/db/habitsRepo';
-import { useHousehold, useLocalSetting, useMe, MASCOT_KEY, useMascotOn } from '@/db/hooks';
+import {
+  useGroupLink,
+  useHousehold,
+  useLocalSetting,
+  useMe,
+  useMembers,
+  MASCOT_KEY,
+  useMascotOn,
+} from '@/db/hooks';
+import { GROUP_APP_NAME } from '@/domain/groupChat';
+import { GroupLinkSheet } from '@/ui/GroupChat';
 import { formatTime } from '@/domain/time';
 import { setWeeklyNotice, WEEKLY_NOTICE_KEY } from '@/lib/weeklyNotice';
 import {
@@ -133,6 +143,10 @@ export default function AjustesScreen() {
   const mode = parseReminderMode(useLocalSetting(REMINDER_MODE_KEY));
   const digestSaved = parseDigestMinutes(useLocalSetting(DIGEST_TIME_KEY));
   const bringOn = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
+  // Grupo del hogar (0.79): cambiar o quitar el enlace, solo en un hogar compartido.
+  const shared = useMembers().length > 1;
+  const group = useGroupLink();
+  const [groupSheet, setGroupSheet] = useState(false);
   const mascotOn = useMascotOn();
   const festiveOn = useLocalSetting(FESTIVE_KEY) !== 'off';
   const mascotColor = parseMascotColor(useLocalSetting(MASCOT_COLOR_KEY));
@@ -471,6 +485,29 @@ export default function AjustesScreen() {
             />
           </View>
         </Card>
+
+        {shared && (
+          <>
+            <SectionTitle>Grupo del hogar</SectionTitle>
+            <Card style={{ gap: spacing.md }}>
+              <Text style={styles.help}>
+                {group
+                  ? `Conectado a un grupo de ${GROUP_APP_NAME[group.app]}. El bocadillo de Hoy lo abre y «Enviar al grupo…» comparte tareas. Hogarín no lee ni guarda los mensajes.`
+                  : 'Conecta vuestro grupo de WhatsApp, Telegram o Signal para abrirlo desde Hoy. Hogarín no lee ni guarda los mensajes.'}
+              </Text>
+              <Button
+                label={group ? 'Cambiar o quitar el grupo' : 'Conectar el grupo'}
+                variant="secondary"
+                onPress={() => setGroupSheet(true)}
+              />
+            </Card>
+            <GroupLinkSheet
+              visible={groupSheet}
+              onClose={() => setGroupSheet(false)}
+              current={group}
+            />
+          </>
+        )}
 
         <SectionTitle>Seguridad</SectionTitle>
         <RecoveryCard allowRegenerate />

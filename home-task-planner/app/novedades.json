@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.79.0",
+    "cambios": [
+      "Grupo del hogar: conecta vuestro grupo de WhatsApp, Telegram o Signal y ábrelo con el bocadillo de la cabecera de Hoy. Se conecta una vez para todo el hogar, pegando el enlace de invitación del grupo. Hogarín no lee ni guarda los mensajes.",
+      "En el menú de cada tarea (mantén pulsada la fila), «Enviar al grupo…» con tres textos listos: «¿Alguien puede?», «Ya está» y «Voy ahora». Se abre «Compartir» y eliges el grupo; funciona aunque no hayáis conectado ninguno.",
+      "Para cambiar o quitar el grupo: mantén pulsado el bocadillo o ve a Ajustes › Grupo del hogar."
+    ]
+  },
+  {
     "version": "0.78.0",
     "cambios": [
       "En Peticiones y avisos (la campana de Hoy), desliza un aviso a la derecha para archivarlo o a la izquierda para aplazarlo: en 1 hora, esta tarde, mañana o el lunes. Lo aplazado vuelve a su hora y suena la campana; lo archivado queda abajo, en «Archivados», y se puede devolver.",

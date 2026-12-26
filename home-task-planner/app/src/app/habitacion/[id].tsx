@@ -4,9 +4,11 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import {
+  useGroupLink,
   useLocalSetting,
   useMascotOn,
   useMe,
+  useMembers,
   useRooms,
   useStepProgress,
   useTaskViews,
@@ -20,6 +22,7 @@ import { formatRelativeDay } from '@/domain/dates';
 import { urgentSummary, urgentTasks } from '@/domain/urgentRun';
 import { useToday } from '@/lib/useToday';
 import { Button, Card, EmptyState, ProgressBar, SectionTitle, TextField } from '@/ui/components';
+import { GroupShareSheet } from '@/ui/GroupChat';
 import { TaskRow } from '@/ui/TaskRow';
 import { duplicateLookup } from '@/domain/duplicates';
 import { QuickAdd } from '@/ui/QuickAdd';
@@ -45,6 +48,10 @@ export default function HabitacionDetalle() {
   const [name, setName] = useState('');
   const rooms = useRooms();
   const quick = useQuickAdd(rooms);
+  // «Enviar al grupo…» (0.79), solo en un hogar compartido.
+  const shared = useMembers().length > 1;
+  const group = useGroupLink();
+  const [sharing, setSharing] = useState<string | null>(null);
   if (!room) return null;
 
   const own = views
@@ -136,6 +143,7 @@ export default function HabitacionDetalle() {
                     );
                 }}
                 onOpen={() => router.push({ pathname: '/tarea/[id]', params: { id: t.id } })}
+                onShare={shared ? () => setSharing(t.title) : undefined}
                 steps={progress.get(t.id)}
                 completing={completing.completingId === t.id}
                 density={density}
@@ -184,6 +192,7 @@ export default function HabitacionDetalle() {
       </ScrollView>
       {quick.snackbar}
       {cost.sheet}
+      <GroupShareSheet title={sharing} link={group} onClose={() => setSharing(null)} />
     </>
   );
 }
