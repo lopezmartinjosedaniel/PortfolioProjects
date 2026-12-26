@@ -1,8 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { backupSettings, disableAutoBackup, enableAutoBackup, shareBackup } from '@/backup/service';
+import { Toggle } from '@/ui/Toggle';
+import { ChimneyLoader } from '@/ui/ChimneyLoader';
 import { Button, Card, FieldLabel } from '@/ui/components';
 import { ErrorCard } from '@/ui/ErrorCard';
 import { RecoveryCard } from '@/ui/RecoveryCard';
@@ -52,7 +54,7 @@ export default function Copia() {
                 : 'Elige una carpeta del móvil (o de una nube que aparezca en el selector).'}
             </Text>
           </View>
-          <Switch
+          <Toggle
             accessibilityLabel="Copia diaria automática"
             value={settings.enabled}
             disabled={busy}
@@ -61,8 +63,6 @@ export default function Copia() {
                 ? void run(enableAutoBackup, 'Copia diaria activada y hecha.')
                 : (disableAutoBackup(), setSettings(backupSettings()))
             }
-            trackColor={{ true: colors.primary, false: colors.border }}
-            thumbColor={colors.surface}
           />
         </View>
         {settings.enabled && (
@@ -85,7 +85,7 @@ export default function Copia() {
         </Text>
       </Card>
 
-      {busy && <ActivityIndicator color={colors.primary} />}
+      {(busy || message) && <ChimneyLoader label="Preparando la copia" done={!busy && !!message} />}
       {message && <Text style={styles.body}>{message}</Text>}
       {error !== null && <ErrorCard error={error} />}
 

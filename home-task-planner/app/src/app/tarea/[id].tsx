@@ -260,7 +260,7 @@ export default function FichaTarea() {
         )}
       </View>
 
-      <StepsChecklist taskId={row.id} />
+      <StepsChecklist taskId={row.id} onFinish={done ? undefined : () => complete()} />
       {next.length > 0 && (
         <Text style={styles.status}>
           Al hacerla: {next.map((n) => `«${n.title}» ${waitLabel(n.afterDays)}`).join(', ')}.

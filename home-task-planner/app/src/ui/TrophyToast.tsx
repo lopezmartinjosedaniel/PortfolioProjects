@@ -16,13 +16,15 @@ const SHOW_MS = 4500;
 /**
  * Aviso emergente al conseguir un logro o un reto: baja desde arriba, se queda unos segundos
  * y se va. Tocarlo abre los logros. Si hay varios, salen de uno en uno. Desde la 0.75 (lienzo
- * 13.2) baja con un rebote, lleva el contorno del color del trofeo y un brillo lo recorre.
+ * 13.2) baja con un rebote, lleva el contorno del color del trofeo y un brillo lo recorre; desde
+ * la 0.76 (lienzo 14.3), la medalla da una vuelta.
  */
 export function TrophyToast() {
   const trophy = useCurrentTrophy();
   const top = useContext(SafeAreaInsetsContext)?.top ?? 0;
   const [y] = useState(() => new Animated.Value(-160));
   const [shine] = useState(() => new Animated.Value(0));
+  const [flip] = useState(() => new Animated.Value(0));
   const [width, setWidth] = useState(0);
 
   useEffect(() => {
@@ -30,8 +32,16 @@ export function TrophyToast() {
     celebrate('trophy');
     y.setValue(-160);
     shine.setValue(0);
+    flip.setValue(0);
     const show = Animated.parallel([
       spring(y, { toValue: 0, useNativeDriver: true, bounciness: 10 }),
+      timing(flip, {
+        toValue: 1,
+        duration: 700,
+        delay: 200,
+        easing: Easing.out(Easing.back(1.4)),
+        useNativeDriver: true,
+      }),
       timing(shine, {
         toValue: 1,
         duration: 900,
@@ -45,7 +55,7 @@ export function TrophyToast() {
       timing(y, { toValue: -160, duration: 250, useNativeDriver: true }).start(() => shiftTrophy());
     }, SHOW_MS);
     return () => clearTimeout(hide);
-  }, [trophy, y, shine]);
+  }, [trophy, y, shine, flip]);
 
   if (!trophy) return null;
   const color = TIER_COLOR[trophy.tier];
@@ -94,9 +104,31 @@ export function TrophyToast() {
             </Svg>
           </Animated.View>
         )}
-        <View style={[styles.medal, { borderColor: color }]}>
+        <Animated.View
+          style={[
+            styles.medal,
+            {
+              borderColor: color,
+              transform: [
+                { perspective: 400 },
+                {
+                  rotateY: flip.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: ['0deg', '360deg'],
+                  }),
+                },
+                {
+                  scale: flip.interpolate({
+                    inputRange: [0, 0.5, 1],
+                    outputRange: [1, 1.18, 1],
+                  }),
+                },
+              ],
+            },
+          ]}
+        >
           <Ionicons name="trophy" size={24} color={color} />
-        </View>
+        </Animated.View>
         <View style={{ flex: 1 }}>
           <Text style={styles.kicker}>Has conseguido un trofeo de {TIER_LABEL[trophy.tier]}</Text>
           <Text style={styles.title} numberOfLines={fitLines(1)}>

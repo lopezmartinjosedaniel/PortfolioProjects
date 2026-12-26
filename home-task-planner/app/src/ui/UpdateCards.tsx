@@ -15,8 +15,8 @@ import {
 } from '@/lib/appUpdate';
 import { feedbackAvailable } from '@/lib/feedback';
 
+import { DropInMascot } from './DropInMascot';
 import { Button, Card } from './components';
-import { Mascot } from './Mascot';
 import { colors, spacing } from './theme';
 
 /** En Hoy: «Hay una versión nueva» y, tras actualizar, las novedades una vez. */
@@ -53,7 +53,7 @@ export function UpdateCards() {
       {news.length > 0 && (
         <Card style={styles.card}>
           <View style={styles.newsHead}>
-            {mascot && <Mascot expression="surprised" size={48} />}
+            {mascot && <DropInMascot expression="surprised" size={48} />}
             <Text accessibilityRole="header" style={[styles.title, { flex: 1 }]}>
               Novedades de la {installed}
             </Text>

@@ -29,6 +29,7 @@ import { addDays, type ISODate } from '@/domain/dates';
 import { forecastMinutes, forecastTasks, routinesOn } from '@/domain/forecast';
 import { splitMinutes } from '@/domain/stats';
 import { useToday } from '@/lib/useToday';
+import { usePullRefresh } from '@/ui/PullRefresh';
 import { DayDetail, DaySummary } from '@/ui/calendar/DayDetail';
 import {
   byDay,
@@ -56,6 +57,7 @@ type Mode = 'week' | 'month';
 const WEEK_COLLAPSED_KEY = 'calendario.collapsed';
 
 export default function CalendarioScreen() {
+  const pull = usePullRefresh();
   const weekAnchor = useTourAnchor('calendario.week');
   const today = useToday();
   const people = useMembers();
@@ -168,7 +170,7 @@ export default function CalendarioScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} refreshControl={pull.refreshControl}>
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
             <Text style={styles.subtitle}>Quién hizo qué y qué toca</Text>
@@ -350,6 +352,7 @@ export default function CalendarioScreen() {
           </>
         )}
       </ScrollView>
+      {pull.peek}
       <OptionSheet
         visible={picking}
         title="Ver las tareas de"

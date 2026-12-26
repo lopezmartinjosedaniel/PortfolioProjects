@@ -1,13 +1,14 @@
 import { useLocalSearchParams } from 'expo-router';
 import { track } from '@/lib/usage';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { useHousehold, useMembers } from '@/db/hooks';
 import { inviteToHousehold } from '@/sync/manager';
 import { formatInviteCode, inviteLink } from '@/sync/invite';
 import { syncConfigured } from '@/sync/supabase';
+import { ChimneyLoader } from '@/ui/ChimneyLoader';
 import { Button, Card, FieldLabel } from '@/ui/components';
 import { ErrorCard } from '@/ui/ErrorCard';
 import { colors, spacing } from '@/ui/theme';
@@ -66,7 +67,7 @@ export default function Invitar() {
             ? `Para que ${person.name} vuelva a entrar en un móvil nuevo, conservando su historial. En ese móvil, en la bienvenida, toca «Me han invitado a un hogar». Su móvil anterior deja de tener acceso. Sirve una sola vez y caduca en 48 horas.`
             : 'La otra persona escanea el QR con la cámara (o toca el enlace que le envíes): se abre la página para instalar Hogarín y entrar con la invitación. Sirve una sola vez y caduca en 48 horas.'}
       </Text>
-      {state.kind === 'loading' && <ActivityIndicator color={colors.primary} />}
+      {state.kind === 'loading' && <ChimneyLoader label="Preparando la invitación" showLabel />}
       {state.kind === 'error' && <ErrorCard error={state.message} onRetry={retry} />}
       {state.kind === 'ready' && (
         <>

@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Toggle } from './Toggle';
 import { BottomSheet } from './BottomSheet';
 import { Button } from './components';
 import { Segmented } from './Segmented';
@@ -143,13 +144,7 @@ export function ViewSheet({
           <Text style={styles.switchLabel}>Solo lo urgente</Text>
           <Text style={styles.switchHint}>Solo las vencidas</Text>
         </View>
-        <Switch
-          accessibilityLabel="Solo lo urgente"
-          value={urgent}
-          onValueChange={onUrgent}
-          trackColor={{ true: colors.primary, false: colors.border }}
-          thumbColor={colors.surface}
-        />
+        <Toggle accessibilityLabel="Solo lo urgente" value={urgent} onValueChange={onUrgent} />
       </View>
       <View style={styles.group}>
         <Text style={styles.kicker} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>

@@ -10,6 +10,7 @@ import { PERIOD_LABEL, type Challenge, type Period } from '@/domain/challenges';
 import { TIER_COLOR, TIER_LABEL } from '@/ui/trophies';
 import { useToday } from '@/lib/useToday';
 import { Card, ProgressBar, SectionTitle } from '@/ui/components';
+import { useCountUp, useFirstVisit } from '@/ui/reveal';
 import { colors, fonts, spacing, heading } from '@/ui/theme';
 
 /** Logros del hogar (espec. HU11.5): rachas y metas del hogar entero, sin ranking. */
@@ -31,6 +32,9 @@ export default function LogrosScreen() {
     [today, views, todayClear],
   );
   const { current, best, total } = totals.runs;
+  // La primera vez que se abre (0.76): la racha cuenta hacia arriba y las barras se llenan.
+  const reveal = useFirstVisit('logros');
+  const shown = useCountUp(current, reveal);
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
@@ -40,8 +44,11 @@ export default function LogrosScreen() {
         </Text>
       )}
       <Card style={styles.hero}>
-        <Text style={styles.big}>
-          {current}
+        <Text
+          style={styles.big}
+          accessibilityLabel={`${current} ${current === 1 ? 'día' : 'días'}`}
+        >
+          {shown}
           <Text style={styles.unit}> {current === 1 ? 'día' : 'días'}</Text>
         </Text>
         <Text style={styles.heroLabel}>al día seguidos</Text>
@@ -71,7 +78,7 @@ export default function LogrosScreen() {
       })}
 
       <SectionTitle>Logros</SectionTitle>
-      {list.map((p) => (
+      {list.map((p, i) => (
         <Card key={p.family.id} style={{ gap: spacing.sm }}>
           <View style={styles.row}>
             <Text style={styles.title}>{p.family.title}</Text>
@@ -85,7 +92,7 @@ export default function LogrosScreen() {
           <Text style={styles.body}>{p.reached ? p.family.label(p.reached) : 'Aún ninguno'}</Text>
           {p.next ? (
             <>
-              <ProgressBar value={Math.min(1, p.value / p.next)} />
+              <ProgressBar value={Math.min(1, p.value / p.next)} grow={reveal} index={i} />
               <Text style={styles.help}>
                 Siguiente: {p.family.label(p.next)} ({p.value} de {p.next})
               </Text>

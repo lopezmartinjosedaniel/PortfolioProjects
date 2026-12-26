@@ -8,7 +8,6 @@ import {
   ScrollView,
   Share,
   StyleSheet,
-  Switch,
   Text,
   View,
 } from 'react-native';
@@ -28,6 +27,7 @@ import {
 import { parseReminderMode, type ReminderMode } from '@/domain/reminders';
 import { BRING_SHORTCUT_KEY } from '@/lib/bring';
 import { setLocal } from '@/db/personalRepo';
+import { Toggle } from '@/ui/Toggle';
 import { CONFETTI_KEY } from '@/ui/celebrations';
 import { FIRST_STEPS_KEY } from '@/ui/FirstStepsCard';
 import { currentAccountId, isOperator } from '@/sync/supabase';
@@ -194,12 +194,10 @@ export default function AjustesScreen() {
                 onPress={() => pickTime(defaultTime, setDefault)}
               />
             )}
-            <Switch
+            <Toggle
               accessibilityLabel="Aviso por defecto"
               value={defaultTime !== null}
               onValueChange={(on) => setDefault(on ? 9 * 60 : null)}
-              trackColor={{ true: colors.primary, false: colors.border }}
-              thumbColor={colors.surface}
             />
           </View>
           <Text style={styles.help}>
@@ -242,12 +240,10 @@ export default function AjustesScreen() {
                 El domingo a las 19:00, lo hecho en la semana y lo que viene.
               </Text>
             </View>
-            <Switch
+            <Toggle
               accessibilityLabel="Aviso del resumen semanal"
               value={weeklyOn}
               onValueChange={setWeeklyNotice}
-              trackColor={{ true: colors.primary, false: colors.border }}
-              thumbColor={colors.surface}
             />
           </View>
         </Card>
@@ -353,12 +349,10 @@ export default function AjustesScreen() {
                 Te acompaña en las listas vacías, las novedades y cuando terminas lo de hoy.
               </Text>
             </View>
-            <Switch
+            <Toggle
               accessibilityLabel="Mostrar a Hogarín, la mascota"
               value={mascotOn}
               onValueChange={(on) => setLocal(db, MASCOT_KEY, on ? null : 'off')}
-              trackColor={{ true: colors.primary, false: colors.border }}
-              thumbColor={colors.surface}
             />
           </View>
           {mascotOn && (
@@ -367,12 +361,10 @@ export default function AjustesScreen() {
                 <FieldLabel>Disfraces en fiestas</FieldLabel>
                 <Text style={styles.help}>{festiveHelp(today)}</Text>
               </View>
-              <Switch
+              <Toggle
                 accessibilityLabel="Disfraces de Hogarín en fiestas"
                 value={festiveOn}
                 onValueChange={(on) => setLocal(db, FESTIVE_KEY, on ? null : 'off')}
-                trackColor={{ true: colors.primary, false: colors.border }}
-                thumbColor={colors.surface}
               />
             </View>
           )}
@@ -454,12 +446,10 @@ export default function AjustesScreen() {
                 sale.
               </Text>
             </View>
-            <Switch
+            <Toggle
               accessibilityLabel="Confeti al terminar"
               value={confettiOn}
               onValueChange={(on) => setLocal(db, CONFETTI_KEY, on ? null : 'off')}
-              trackColor={{ true: colors.primary, false: colors.border }}
-              thumbColor={colors.surface}
             />
           </View>
         </Card>
@@ -474,12 +464,10 @@ export default function AjustesScreen() {
                 Bring!. Si no está instalada, abren su ficha en Google Play.
               </Text>
             </View>
-            <Switch
+            <Toggle
               accessibilityLabel="Accesos a Bring!"
               value={bringOn}
               onValueChange={(on) => setLocal(db, BRING_SHORTCUT_KEY, on ? null : 'off')}
-              trackColor={{ true: colors.primary, false: colors.border }}
-              thumbColor={colors.surface}
             />
           </View>
         </Card>

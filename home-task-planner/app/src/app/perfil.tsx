@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { db } from '@/db/client';
@@ -10,6 +10,7 @@ import type { Preferences } from '@/domain/profile';
 import { STRICTNESS_LABEL, type Strictness } from '@/domain/suggestions';
 import { formatTime, WEEKDAYS_MASK, type DayMinutes } from '@/domain/time';
 import { useToday } from '@/lib/useToday';
+import { Toggle } from '@/ui/Toggle';
 import { Button, Footer, Card, Chip, FieldLabel, SectionTitle } from '@/ui/components';
 import { DaysPicker } from '@/ui/DaysPicker';
 import { pickTime } from '@/ui/pickTime';
@@ -111,7 +112,7 @@ function PerfilForm({ memberId }: { memberId: string }) {
             <Text style={[styles.body, { flex: 1 }]}>
               Paso horas fuera de casa (trabajo, clase)
             </Text>
-            <Switch
+            <Toggle
               accessibilityLabel="Horas fuera de casa"
               value={away}
               onValueChange={(on) => {
@@ -125,8 +126,6 @@ function PerfilForm({ memberId }: { memberId: string }) {
                   }));
                 }
               }}
-              trackColor={{ true: colors.primary, false: colors.border }}
-              thumbColor={colors.surface}
             />
           </View>
           {away && (

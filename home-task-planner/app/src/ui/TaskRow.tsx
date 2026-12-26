@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { squashScale, Tick } from './check';
 
 import { spring, timing, reduceMotion } from './motion';
 
@@ -170,14 +170,7 @@ export function TaskRow({
     // El ancho se lee al empezar; no reinicia la animación.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [completing, squash, draw, fade, leave]);
-  const scaleX = squash.interpolate({
-    inputRange: [0, 0.3, 0.6, 1],
-    outputRange: [1, 1.25, 0.9, 1],
-  });
-  const scaleY = squash.interpolate({
-    inputRange: [0, 0.3, 0.6, 1],
-    outputRange: [1, 0.75, 1.12, 1],
-  });
+  const { scaleX, scaleY } = squashScale(squash);
 
   // Deslizar (0.31): a la derecha, hecha (o deshacer); a la izquierda, aplazar.
   const can = { done: !completing, postpone: !done && !completing && !!onPostpone };
@@ -392,29 +385,7 @@ export function TaskRow({
   );
 }
 
-const AnimatedPath = Animated.createAnimatedComponent(Path);
-const TICK = 'M5 11.5 L9 15.5 L17 6.5';
-const TICK_LENGTH = 18;
-
 /** El ✓ blanco del círculo, que se dibuja de un trazo al marcar (0.75). */
-function Tick({ progress }: { progress: Animated.Value }) {
-  const offset = progress.interpolate({ inputRange: [0, 1], outputRange: [TICK_LENGTH, 0] });
-  return (
-    <Svg width={22} height={22} viewBox="0 0 22 22">
-      <AnimatedPath
-        d={TICK}
-        stroke={colors.surface}
-        strokeWidth={3}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-        strokeDasharray={TICK_LENGTH}
-        strokeDashoffset={offset}
-      />
-    </Svg>
-  );
-}
-
 const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: spacing.sm },
   wrap: { borderRadius: radius.xl, overflow: 'hidden' },

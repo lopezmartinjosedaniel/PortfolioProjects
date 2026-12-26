@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import { useMembers, useTaskViews } from '@/db/hooks';
@@ -18,6 +18,7 @@ import {
 } from '@/domain/dates';
 import { formatTime } from '@/domain/time';
 import { useToday } from '@/lib/useToday';
+import { Toggle } from '@/ui/Toggle';
 import { Button, Card, Chip, FieldLabel } from '@/ui/components';
 import { pickTime } from '@/ui/pickTime';
 import { colors, fonts, radius, spacing, heading } from '@/ui/theme';
@@ -174,12 +175,10 @@ function PlanForm({
               onPress={() => pickTime(minutes, setMinutes)}
             />
           )}
-          <Switch
+          <Toggle
             accessibilityLabel="A una hora"
             value={minutes !== null}
             onValueChange={(on) => (on ? pickTime(18 * 60, setMinutes) : setMinutes(null))}
-            trackColor={{ true: colors.primary, false: colors.border }}
-            thumbColor={colors.surface}
           />
         </View>
       </Card>

@@ -15,3 +15,5 @@ export const hapticTick = (on: boolean) =>
   play(on ? AndroidHaptics.Toggle_On : AndroidHaptics.Toggle_Off);
 /** Deshacer. */
 export const hapticUndo = () => play(AndroidHaptics.Toggle_Off);
+/** Algo ha fallado (0.76): el efecto «rechazo» de Android, junto al temblor del error. */
+export const hapticError = () => play(AndroidHaptics.Reject);

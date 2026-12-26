@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { useHousehold } from '@/db/hooks';
 import { formatRecoveryCode, isValidRecoveryCode } from '@/domain/recovery';
@@ -8,6 +8,7 @@ import { pickBackupFile, restoreBackup } from '@/backup/service';
 import { useSecureScreen } from '@/lib/secureScreen';
 import { recoverHousehold } from '@/sync/manager';
 import { syncConfigured } from '@/sync/supabase';
+import { ChimneyLoader } from '@/ui/ChimneyLoader';
 import { Button, SectionTitle, TextField } from '@/ui/components';
 import { ErrorCard } from '@/ui/ErrorCard';
 import { colors, spacing } from '@/ui/theme';
@@ -114,7 +115,7 @@ export default function Recuperar() {
       {error && <ErrorCard error={error} />}
 
       {busy ? (
-        <ActivityIndicator color={colors.primary} />
+        <ChimneyLoader label="Recuperando tus datos" showLabel />
       ) : (
         <>
           {syncConfigured && (

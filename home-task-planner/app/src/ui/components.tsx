@@ -1,11 +1,22 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useContext, type ComponentProps, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
+import { useContext, useState, type ComponentProps, type ReactNode } from 'react';
+import {
+  Animated,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type ViewStyle,
+} from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { urgencyLevel } from '@/domain/urgency';
 
-import { Mascot, type Expression } from './Mascot';
+import { AliveMascot } from './AliveMascot';
+import { spring, timing, useReduceMotion } from './motion';
+import { Grow } from './reveal';
+import { type Expression } from './Mascot';
 
 import { colors, radius, spacing } from './theme';
 
@@ -19,35 +30,109 @@ type ButtonProps = {
   style?: ViewStyle;
 };
 
+/** Lo que se hunde un botón principal al pulsarlo (su canto de abajo). */
+export const PUSH_EDGE = 4;
+
+/**
+ * El pulsar de un botón (0.76, lienzo 14.3): baja rápido al apoyar el dedo y vuelve con rebote al
+ * soltarlo. Con «Quitar animaciones», sin movimiento.
+ */
+export function usePress() {
+  const [v] = useState(() => new Animated.Value(0));
+  return {
+    value: v,
+    onPressIn: () => timing(v, { toValue: 1, duration: 70, useNativeDriver: true }).start(),
+    onPressOut: () =>
+      spring(v, { toValue: 0, useNativeDriver: true, speed: 16, bounciness: 14 }).start(),
+  };
+}
+
+/** Lo que encoge al pulsar lo que se aplasta (botones secundarios, chips e iconos). */
+export function squashOf(press: Animated.Value, to = 0.95) {
+  return press.interpolate({ inputRange: [0, 1], outputRange: [1, to] });
+}
+
+/**
+ * Botón. Desde la 0.76 (AN18, lienzo 14.3): el principal tiene canto y se hunde al pulsarlo, como
+ * una tecla; el resto se aplasta un poco y rebota. Desactivado, quieto.
+ */
+/** Lo del `style` de un botón que va en su cara (lo demás, como `flex`, en su caja). */
+const FACE_KEYS = [
+  'borderWidth',
+  'borderColor',
+  'backgroundColor',
+  'minHeight',
+  'paddingHorizontal',
+  'paddingVertical',
+  'borderRadius',
+] as const;
+
+export function splitButtonStyle(style: ViewStyle | undefined): {
+  box: ViewStyle;
+  face: ViewStyle;
+} {
+  const box: Record<string, unknown> = { ...style };
+  const face: Record<string, unknown> = {};
+  for (const k of FACE_KEYS)
+    if (k in box) {
+      face[k] = box[k];
+      delete box[k];
+    }
+  return { box: box as ViewStyle, face: face as ViewStyle };
+}
+
 export function Button({ label, onPress, variant = 'primary', disabled, style }: ButtonProps) {
+  const press = usePress();
+  const { box, face } = splitButtonStyle(style);
+  const still = useReduceMotion();
+  const push = variant === 'primary' && !disabled;
+  const move = disabled
+    ? []
+    : push
+      ? [
+          {
+            translateY: press.value.interpolate({
+              inputRange: [0, 1],
+              outputRange: [0, PUSH_EDGE],
+            }),
+          },
+        ]
+      : [{ scale: squashOf(press.value) }];
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        variant === 'primary' && styles.buttonPrimary,
-        variant === 'secondary' && styles.buttonSecondary,
-        variant === 'danger' && styles.buttonDanger,
-        pressed && !disabled && { opacity: 0.8 },
-        // Desactivado (0.67): fondo neutro y texto legible, no transparente.
-        disabled && styles.buttonDisabled,
-        style,
-      ]}
-    >
-      <Text
-        style={[
-          styles.buttonLabel,
-          variant === 'primary' && { color: colors.surface },
-          variant === 'danger' && { color: colors.dangerText },
-          disabled && { color: colors.disabledText },
-        ]}
-      >
-        {label}
-      </Text>
-    </Pressable>
+    <View style={[push && styles.pushWrap, box]}>
+      {push && <View style={styles.pushEdge} />}
+      <Animated.View style={{ transform: move }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled }}
+          disabled={disabled}
+          onPress={onPress}
+          onPressIn={press.onPressIn}
+          onPressOut={press.onPressOut}
+          style={({ pressed }) => [
+            styles.button,
+            variant === 'primary' && styles.buttonPrimary,
+            variant === 'secondary' && styles.buttonSecondary,
+            variant === 'danger' && styles.buttonDanger,
+            pressed && !disabled && still && { opacity: 0.8 },
+            // Desactivado (0.67): fondo neutro y texto legible, no transparente.
+            disabled && styles.buttonDisabled,
+            face,
+          ]}
+        >
+          <Text
+            style={[
+              styles.buttonLabel,
+              variant === 'primary' && { color: colors.surface },
+              variant === 'danger' && { color: colors.dangerText },
+              disabled && { color: colors.disabledText },
+            ]}
+          >
+            {label}
+          </Text>
+        </Pressable>
+      </Animated.View>
+    </View>
   );
 }
 
@@ -64,20 +149,21 @@ export function IconButton({
   color?: string;
   background?: string;
 }) {
+  const press = usePress();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      hitSlop={4}
-      style={({ pressed }) => [
-        styles.iconButton,
-        { backgroundColor: background },
-        pressed && { opacity: 0.7 },
-      ]}
-    >
-      <Ionicons name={icon} size={20} color={color} />
-    </Pressable>
+    <Animated.View style={{ transform: [{ scale: squashOf(press.value, 0.88) }] }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={onPress}
+        onPressIn={press.onPressIn}
+        onPressOut={press.onPressOut}
+        hitSlop={4}
+        style={[styles.iconButton, { backgroundColor: background }]}
+      >
+        <Ionicons name={icon} size={20} color={color} />
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -90,19 +176,24 @@ export function Chip({
   selected: boolean;
   onPress: () => void;
 }) {
+  const press = usePress();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      // 40 dp visibles y 48 al tocar (0.67).
-      hitSlop={{ top: 4, bottom: 4 }}
-      style={[styles.chip, selected ? styles.chipOn : styles.chipOff]}
-    >
-      <Text style={[styles.chipLabel, { color: selected ? colors.surface : colors.ink }]}>
-        {label}
-      </Text>
-    </Pressable>
+    <Animated.View style={{ transform: [{ scale: squashOf(press.value) }] }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ selected }}
+        onPress={onPress}
+        onPressIn={press.onPressIn}
+        onPressOut={press.onPressOut}
+        // 40 dp visibles y 48 al tocar (0.67).
+        hitSlop={{ top: 4, bottom: 4 }}
+        style={[styles.chip, selected ? styles.chipOn : styles.chipOff]}
+      >
+        <Text style={[styles.chipLabel, { color: selected ? colors.surface : colors.ink }]}>
+          {label}
+        </Text>
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -320,11 +411,16 @@ export function ProgressBar({
   color = colors.primary,
   height = 8,
   width,
+  grow = false,
+  index = 0,
 }: {
   value: number;
   color?: string;
   height?: number;
   width?: number;
+  /** Se llena con un rebote al aparecer (0.76: logros, la primera vez). */
+  grow?: boolean;
+  index?: number;
 }) {
   const pct = `${Math.round(Math.min(Math.max(value, 0), 1) * 100)}%` as const;
   return (
@@ -343,7 +439,9 @@ export function ProgressBar({
         overflow: 'hidden',
       }}
     >
-      <View style={{ height, width: pct, backgroundColor: color, borderRadius: height / 2 }} />
+      <Grow on={grow} index={index} axis="x" style={{ height, width: pct }}>
+        <View style={{ height, backgroundColor: color, borderRadius: height / 2 }} />
+      </Grow>
     </View>
   );
 }
@@ -372,7 +470,7 @@ export function EmptyState({
   return (
     <Card style={{ alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxl }}>
       {mascot ? (
-        <Mascot expression={mascot} size={84} />
+        <AliveMascot expression={mascot} size={84} />
       ) : (
         <Ionicons name="checkmark-circle-outline" size={40} color={colors.primary} />
       )}
@@ -416,6 +514,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   buttonPrimary: { backgroundColor: colors.primary },
+  pushWrap: { paddingBottom: PUSH_EDGE },
+  pushEdge: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: PUSH_EDGE,
+    bottom: 0,
+    borderRadius: radius.md,
+    backgroundColor: colors.primaryDark,
+  },
   buttonSecondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   buttonDanger: { backgroundColor: colors.dangerSoft },
   buttonDisabled: {

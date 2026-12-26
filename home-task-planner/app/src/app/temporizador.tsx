@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import { clearTimer, pauseTimer, resumeTimer } from '@/db/habitsRepo';
@@ -10,9 +10,13 @@ import { formatRelativeDay, toISODate } from '@/domain/dates';
 import { elapsedMs, formatClock, minutesFromMs } from '@/domain/timer';
 import { useNow } from '@/lib/useNow';
 import { useToday } from '@/lib/useToday';
+import { Toggle } from '@/ui/Toggle';
+import { AliveMascot } from '@/ui/AliveMascot';
+import { celebrate } from '@/ui/celebrations';
 import { Button, Card, EmptyState } from '@/ui/components';
 import { MinutesSheet } from '@/ui/MinutesSheet';
 import { StepsChecklist } from '@/ui/StepsChecklist';
+import { TimerRing } from '@/ui/TimerRing';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { colors, fonts, spacing, heading } from '@/ui/theme';
 import { TipCard } from '@/ui/TipCard';
@@ -42,6 +46,11 @@ export default function TemporizadorScreen() {
     return (
       <View style={styles.screen}>
         <Card style={styles.done}>
+          {mascot && (
+            <View style={{ alignItems: 'center' }}>
+              <AliveMascot expression="celebrate" size={96} />
+            </View>
+          )}
           <Text style={styles.doneTitle}>¡Hecha en {finished.minutes} min!</Text>
           <Text style={styles.doneBody}>«{finished.title}» queda registrada.</Text>
           {view && (
@@ -87,6 +96,7 @@ export default function TemporizadorScreen() {
         cost: paid,
       });
       clearTimer(db);
+      celebrate('done');
       setFinished({ title: task?.title ?? 'La tarea', minutes, taskId });
     });
   };
@@ -125,29 +135,27 @@ export default function TemporizadorScreen() {
       </View>
 
       <Card style={styles.clockCard}>
-        <Text
-          accessibilityRole="timer"
-          accessibilityLabel={`Tiempo: ${formatClock(ms)}`}
-          style={[styles.clock, !running && { color: colors.textSecondary }]}
-        >
-          {formatClock(ms)}
-        </Text>
-        <Text style={styles.ref}>
-          {running ? 'En marcha' : 'En pausa'}
-          {task ? ` · estimado ~${task.estMinutes} min` : ''}
-        </Text>
+        <TimerRing elapsedMs={ms} estMinutes={task?.estMinutes ?? 0}>
+          <Text
+            accessibilityRole="timer"
+            accessibilityLabel={`Tiempo: ${formatClock(ms)}`}
+            style={[styles.clock, !running && { color: colors.textSecondary }]}
+          >
+            {formatClock(ms)}
+          </Text>
+          <Text style={styles.ref}>{running ? 'En marcha' : 'En pausa'}</Text>
+        </TimerRing>
+        {task && <Text style={styles.ref}>Estimado ~{task.estMinutes} min</Text>}
         <Text style={styles.hint}>Sigue contando aunque cierres la app.</Text>
       </Card>
 
       {shared && task?.mode !== 'joint' && (
         <View style={styles.together}>
           <Text style={styles.togetherLabel}>La hacemos juntos</Text>
-          <Switch
+          <Toggle
             accessibilityLabel="La hacemos juntos"
             value={together}
             onValueChange={setTogether}
-            trackColor={{ true: colors.primary, false: colors.border }}
-            thumbColor={colors.surface}
           />
         </View>
       )}
@@ -201,7 +209,7 @@ const styles = StyleSheet.create({
   title: { fontSize: heading(26), fontFamily: fonts.heading, color: colors.ink },
   clockCard: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxl },
   clock: {
-    fontSize: 64,
+    fontSize: 52,
     fontWeight: '700',
     color: colors.ink,
     fontVariant: ['tabular-nums'],

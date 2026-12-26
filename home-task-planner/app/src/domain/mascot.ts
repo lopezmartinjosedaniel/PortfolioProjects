@@ -317,11 +317,28 @@ export function plainViewBox(margin = 0.08, extra = false): string {
   return square(extra ? HOUSE_CENTER.y + 16 : HALF_EXTENT * (1 + margin));
 }
 
+/**
+ * Dónde cae un punto del dibujo (en su espacio de 200 × 200) dentro del lienzo normal, de 0 a 1
+ * (0.76): para poner encima lo que se anima aparte, como las zetas o el humo de la chimenea.
+ */
+export function mascotPoint(x: number, y: number, extra = false): { x: number; y: number } {
+  const [x0, y0, size] = plainViewBox(undefined, extra).split(' ').map(Number);
+  return { x: (x / 2 - x0) / size, y: (y / 2 - y0) / size };
+}
+
+/** Lo alto de la chimenea, de donde sale el humo (espacio de 200 × 200). */
+export const CHIMNEY_TOP = { x: 143, y: 22 };
+
 export type MascotOptions = {
   color?: MascotColor;
   prop?: MascotProp | null;
   /** Grosor del contorno: ver {@link outlineFor}. */
   outline?: number;
+  /**
+   * Con `false`, sin lo que sale por fuera (zetas, burbujas, confeti): la app los dibuja aparte
+   * para animarlos (0.76). El lienzo no cambia.
+   */
+  extras?: boolean;
 };
 
 function drawing(
@@ -329,7 +346,7 @@ function drawing(
   blink: boolean,
   framed: boolean,
   costume: Costume | null,
-  { color = 'verde', prop = null, outline = OUTLINE }: MascotOptions,
+  { color = 'verde', prop = null, outline = OUTLINE, extras = true }: MascotOptions,
 ): string {
   const layer = costume ? COSTUME_LAYERS[costume] : {};
   const arms = prop ? PROP_ARMS[prop] : POSE[expression];
@@ -338,7 +355,7 @@ function drawing(
     body(color, arms, outline) +
     (layer.under ?? '') +
     face(expression, blink, PALETTE[color].deep) +
-    (framed ? '' : (EXTRAS[expression] ?? '')) +
+    (framed || !extras ? '' : (EXTRAS[expression] ?? '')) +
     (prop ? PROPS[prop] : '') +
     (layer.over ?? '') +
     '</g>'

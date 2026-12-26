@@ -4,6 +4,7 @@ import {
   AccessibilityInfo,
   Animated,
   BackHandler,
+  Easing,
   Pressable,
   StyleSheet,
   Text,
@@ -31,7 +32,8 @@ const ICONS: Record<FabAction, keyof typeof Ionicons.glyphMap> = {
  * recoge en el círculo al desplazar la lista para tapar menos. Al tocarla, los atajos se
  * despliegan hacia arriba con una animación corta (ninguna con «reducir movimiento»). Se
  * cierra tocando fuera, con atrás o eligiendo. Con la mascota oculta (`expression` null)
- * vuelve el + de siempre, con el mismo menú.
+ * vuelve el + de siempre, con el mismo menú. Desde la 0.76 (lienzo 14.3) las opciones salen
+ * del botón en abanico, una tras otra y con rebote, y el + gira hasta ser una ×.
  */
 export function MascotFab({
   expression,
@@ -79,7 +81,12 @@ export function MascotFab({
     if (!next) return progress.setValue(0);
     if (reduceMotion) return progress.setValue(1);
     progress.setValue(0);
-    Animated.timing(progress, { toValue: 1, duration: 180, useNativeDriver: true }).start();
+    Animated.timing(progress, {
+      toValue: 1,
+      duration: FAN_MS,
+      easing: Easing.out(Easing.back(1.6)),
+      useNativeDriver: true,
+    }).start();
   };
   const pick = (key: FabAction) => {
     setOpen(false);
@@ -100,20 +107,7 @@ export function MascotFab({
       {open && (
         <View style={styles.menu} accessibilityRole="menu">
           {items.map((item, i) => (
-            <Animated.View
-              key={item.key}
-              style={{
-                opacity: progress,
-                transform: [
-                  {
-                    translateY: progress.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [12 + i * 8, 0],
-                    }),
-                  },
-                ],
-              }}
-            >
+            <Animated.View key={item.key} style={fanStyle(progress, i)}>
               <Pressable
                 accessibilityRole="menuitem"
                 accessibilityLabel={item.hint ? `${item.label}, ${item.hint}` : item.label}
@@ -176,11 +170,54 @@ export function MascotFab({
             )}
           </>
         ) : (
-          <Ionicons name={open ? 'close' : 'add'} size={30} color={colors.surface} />
+          <Animated.View
+            style={{
+              transform: [
+                {
+                  rotate: progress.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: ['0deg', '135deg'],
+                  }),
+                },
+              ],
+            }}
+          >
+            <Ionicons name="add" size={30} color={colors.surface} />
+          </Animated.View>
         )}
       </Pressable>
     </>
   );
+}
+
+/** Lo que tarda el abanico entero. */
+const FAN_MS = 380;
+/** Alto de cada opción más su separación: lo que sube cada una desde el botón. */
+const ITEM_STEP = 56;
+
+/**
+ * Cada opción del abanico (0.76): sale del botón (desde abajo y pequeña) un poco después que la
+ * anterior; el rebote lo da la curva del tiempo.
+ */
+export function fanRange(index: number): [number, number] {
+  const start = Math.min(0.4, index * 0.1);
+  return [start, start + 0.6];
+}
+
+function fanStyle(progress: Animated.Value, index: number) {
+  const inputRange = fanRange(index);
+  return {
+    opacity: progress.interpolate({ inputRange, outputRange: [0, 1], extrapolate: 'clamp' }),
+    transform: [
+      {
+        translateY: progress.interpolate({
+          inputRange,
+          outputRange: [(index + 1) * ITEM_STEP, 0],
+        }),
+      },
+      { scale: progress.interpolate({ inputRange, outputRange: [0.4, 1] }) },
+    ],
+  } as const;
 }
 
 const styles = StyleSheet.create({

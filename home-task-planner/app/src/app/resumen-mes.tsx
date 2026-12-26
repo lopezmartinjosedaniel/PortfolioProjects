@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 
 import { inRange } from '@/domain/stats';
 import { changeLabel, insights, percentChange } from '@/domain/statsPanel';
@@ -14,6 +14,7 @@ import {
   monthRange,
 } from '@/domain/monthly';
 import { useToday } from '@/lib/useToday';
+import { Toggle } from '@/ui/Toggle';
 import { Button, Card, EmptyState, FieldLabel, SectionTitle } from '@/ui/components';
 import { InsightsCard } from '@/ui/InsightsCard';
 import { StackedBar } from '@/ui/StackedBar';
@@ -229,7 +230,7 @@ export default function ResumenMes() {
         {hasMoney && (
           <View style={styles.line}>
             <Text style={[styles.label, { flex: 1 }]}>Incluir los gastos</Text>
-            <Switch
+            <Toggle
               accessibilityLabel="Incluir los gastos"
               value={withMoney}
               onValueChange={setWithMoney}

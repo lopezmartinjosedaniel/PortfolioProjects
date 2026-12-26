@@ -6,7 +6,7 @@ import { useMascotOn } from '@/db/hooks';
 import { searchFaq } from '@/domain/faq';
 import { feedbackAvailable } from '@/lib/feedback';
 import { Button, Card, EmptyState } from '@/ui/components';
-import { Mascot } from '@/ui/Mascot';
+import { AliveMascot } from '@/ui/AliveMascot';
 import { colors, radius, spacing } from '@/ui/theme';
 
 /** «Pregúntale a Hogarín» (espec. HU14.11): dudas frecuentes, sin conexión. */
@@ -20,7 +20,7 @@ export default function Ayuda() {
   return (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <View style={styles.head}>
-        {mascot && <Mascot expression="thinking" size={64} />}
+        {mascot && <AliveMascot expression="thinking" size={64} />}
         <Text style={styles.intro}>
           Pregúntame lo que quieras de la app. Si no lo sé, te digo cómo contárselo a quien la hace.
         </Text>

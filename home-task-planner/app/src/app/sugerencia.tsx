@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useHousehold, useMascotOn } from '@/db/hooks';
 import { FEEDBACK_KINDS, MAX_FEEDBACK, type FeedbackKind } from '@/domain/feedback';
 import { currentTechInfo, feedbackAvailable, sendFeedback } from '@/lib/feedback';
+import { Toggle } from '@/ui/Toggle';
 import { Button, Card, Chip, EmptyState, FieldLabel, TextField } from '@/ui/components';
 import { colors, radius, spacing } from '@/ui/theme';
 
@@ -121,12 +122,10 @@ export default function Sugerencia() {
               Ayudan con los fallos. Sin nombres, tareas ni datos del hogar.
             </Text>
           </View>
-          <Switch
+          <Toggle
             accessibilityLabel="Adjuntar datos técnicos"
             value={withTech}
             onValueChange={setWithTech}
-            trackColor={{ true: colors.primary, false: colors.border }}
-            thumbColor={colors.surface}
           />
         </View>
         {withTech && tech && (

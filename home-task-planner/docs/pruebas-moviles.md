@@ -356,6 +356,20 @@ Cómo usarla:
 6. Activa el ahorro de batería y vuelve a la app: Hogarín de la cabecera deja de «respirar».
 7. Activa «Quitar animaciones» en la accesibilidad del móvil: no sale confeti, nada se mueve y todo funciona igual.
 
+### 5.95 · Más animaciones (0.76)
+
+1. Abre una lista vacía (p. ej., Gastos sin gastos o Duplicados sin ninguno): Hogarín se mueve según su cara (zetas, burbujas o respira). Ayuda: Hogarín piensa con burbujas.
+2. Ajustes › Copia de seguridad › hacer una copia: Hogarín echa humo por la chimenea y, al acabar, salta un ✓. Invitar y Unirse muestran lo mismo mientras esperan.
+3. Con el hogar sincronizado, en Hoy, Calendario y Casa desliza hacia abajo desde arriba: Hogarín asoma con humo, «Buscando cambios…», y luego «Al día». En modo avión dice «Sin conexión ahora».
+4. Provoca un error (p. ej., Unirse con un código caducado): la tarjeta se agita, el móvil vibra y Hogarín sale preocupado.
+5. Consigue un logro: la medalla del aviso da una vuelta. Abre Logros y Estadísticas: las barras crecen y las cifras cuentan; vuelve a entrar: ya no se repite.
+6. Abre una tarea con pasos y márcalos: cada cuadro rebota con el ✓ dibujado; al marcar el último, Hogarín guiña y propone «Marcar como hecha». Tócalo: la tarea queda hecha.
+7. Empieza el cronómetro de una tarea de 1 min: el anillo se llena y late al llegar al minuto; termina: confeti y Hogarín salta.
+8. Toca el botón de Hogarín en Hoy (o el + sin mascota): las opciones salen en abanico y el + gira hasta ser una ×.
+9. Pulsa y mantén un botón principal: se hunde sobre su canto. Un botón secundario, un chip o un icono se aplastan. Cambia un interruptor (Ajustes, Planificar): el botón cruza con rebote y TalkBack lo lee como interruptor.
+10. Tras actualizar, en Novedades Hogarín cae con un rebote y suelta estrellas; en la bienvenida, en cada paso.
+11. Con el ahorro de batería: sin zetas, burbujas ni humo en bucle. Con «Quitar animaciones»: nada se mueve y todo funciona igual.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

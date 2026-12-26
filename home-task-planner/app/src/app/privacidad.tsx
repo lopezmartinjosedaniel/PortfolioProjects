@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { isOwner } from '@/db/admin';
 import { db } from '@/db/client';
@@ -8,6 +8,7 @@ import { useHousehold, useLocalSetting, useMe } from '@/db/hooks';
 import { PRIVACY_INFO, PRIVACY_INTRO } from '@/domain/privacyInfo';
 import { householdOnServer } from '@/lib/privacy';
 import { setUsageConsent, USAGE_CONSENT_KEY } from '@/lib/usage';
+import { Toggle } from '@/ui/Toggle';
 import { showSheet } from '@/ui/confirm';
 import { EraseSheet, type EraseMode } from '@/ui/EraseSheet';
 import { ListGroup, ListRow } from '@/ui/ListGroup';
@@ -49,11 +50,10 @@ export default function Privacidad() {
         <ListGroup title="Ayudar a mejorar Hogarín">
           <View style={styles.switchRow}>
             <Text style={styles.switchLabel}>Enviar datos de uso anónimos</Text>
-            <Switch
+            <Toggle
               accessibilityLabel="Enviar datos de uso anónimos"
               value={usageOn}
               onValueChange={(on) => setUsageConsent(db, on)}
-              trackColor={{ true: colors.primary, false: colors.control }}
             />
           </View>
         </ListGroup>

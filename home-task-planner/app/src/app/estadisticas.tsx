@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { createContext, useContext, useMemo, useState } from 'react';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -42,6 +42,7 @@ import {
 import { weekdayIndex } from '@/domain/time';
 import { longestRun } from '@/domain/yearReview';
 import { useToday } from '@/lib/useToday';
+import { CountUpText, Grow, useFirstVisit } from '@/ui/reveal';
 import { Button, Card, Disclosure, FieldLabel, SectionTitle } from '@/ui/components';
 import { InsightsCard } from '@/ui/InsightsCard';
 import { Segmented, type SegmentOption } from '@/ui/Segmented';
@@ -66,8 +67,12 @@ const MEASURES: SegmentOption<ShareMeasure>[] = [
  * comparado con el anterior, frases de Hogarín, calendario de calor y reparto por minutos,
  * esfuerzo u organización. El detalle va plegado debajo.
  */
+/** La primera vez que se abre (0.76): las barras crecen y las cifras cuentan hacia arriba. */
+const RevealContext = createContext(false);
+
 export default function Estadisticas() {
   const today = useToday();
+  const reveal = useFirstVisit('estadisticas');
   const people = useMembers();
   const shared = people.length > 1;
   const requests = useRequests();
@@ -151,226 +156,230 @@ export default function Estadisticas() {
         }));
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <Segmented label="Periodo" options={PERIODS} value={period} onChange={setPeriod} />
+    <RevealContext.Provider value={reveal}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Segmented label="Periodo" options={PERIODS} value={period} onChange={setPeriod} />
 
-      <View style={styles.tiles}>
-        <Tile
-          value={formatNumber(period === 'year' ? Math.round(total / 60) : total)}
-          unit={period === 'year' ? 'h' : 'min'}
-          label="dedicados"
-          change={changeLabel(percentChange(total, prevTotal))}
-          better={total >= prevTotal}
-        />
-        <Tile
-          value={formatNumber(current.length)}
-          label="tareas hechas"
-          change={changeLabel(percentChange(current.length, previous.length))}
-          better={current.length >= previous.length}
-        />
-        <Tile
-          value={onTime === null ? '—' : `${Math.round(onTime * 100)} %`}
-          label="a tiempo"
-          change={
-            onTimePoints === null
-              ? null
-              : onTimePoints === 0
-                ? '= que antes'
-                : `${onTimePoints > 0 ? '▲' : '▼'} ${Math.abs(onTimePoints)} puntos`
-          }
-          better={(onTimePoints ?? 0) >= 0}
-        />
-        <Tile
-          value={`${run}`}
-          unit={run === 1 ? 'día' : 'días'}
-          label="de racha"
-          change={
-            best && best.days > run ? `récord: ${best.days} días` : run > 1 ? '¡récord!' : null
-          }
-          better
-          onPress={() => router.push('/logros')}
-          hint="Abre los logros del hogar"
-        />
-      </View>
-
-      <InsightsCard lines={lines} />
-
-      <HeatCalendar cells={heat} label={range.label} week={period === 'week'} />
-
-      {period === 'year' && (
-        <Button
-          label={`Tu año en casa · ${today.slice(0, 4)}`}
-          onPress={() => router.push({ pathname: '/tu-ano', params: { year: today.slice(0, 4) } })}
-        />
-      )}
-
-      {shared && (
-        <Card style={{ gap: spacing.md }}>
-          <SectionTitle>Reparto</SectionTitle>
-          <Segmented
-            label="Medida del reparto"
-            options={MEASURES}
-            value={measure}
-            onChange={setMeasure}
+        <View style={styles.tiles}>
+          <Tile
+            value={formatNumber(period === 'year' ? Math.round(total / 60) : total)}
+            unit={period === 'year' ? 'h' : 'min'}
+            label="dedicados"
+            change={changeLabel(percentChange(total, prevTotal))}
+            better={total >= prevTotal}
           />
-          <StackedBar segments={shareSegments} />
-          {people.map((p) => (
-            <LegendRow
-              key={p.id}
-              color={p.color}
-              label={p.name}
-              value={
-                measure === 'minutes'
-                  ? `${split.perMember.get(p.id) ?? 0} min · ${pct(split.share.get(p.id))}`
-                  : measure === 'effort'
-                    ? pct(effort.get(p.id))
-                    : `${organize.counts.get(p.id) ?? 0} · ${pct(organize.shares.get(p.id))}`
-              }
-              hint={
-                measure === 'minutes'
-                  ? `${split.individual.get(p.id) ?? 0} min por su cuenta`
-                  : undefined
-              }
-            />
-          ))}
-          {measure === 'minutes' && (
-            <LegendRow color={colors.both} label="Ambos" value={`${split.joint} min`} />
-          )}
-          <Text style={styles.help}>{MEASURE_HELP[measure]}</Text>
-          {unbalanced !== null && (
-            <View style={styles.warning} accessibilityRole="alert">
-              <Text
-                style={styles.warningTitle}
-                accessibilityRole="header"
-                accessibilityLabel="Aviso: reparto desequilibrado"
-              >
-                ⚠ Reparto desequilibrado
-              </Text>
-              <Text style={styles.help}>
-                En los últimos 14 días la carga difiere un {Math.round(unbalanced * 100)} %. La
-                rotación irá dando más tareas a quien lleva menos.
-              </Text>
-            </View>
-          )}
-        </Card>
-      )}
-
-      <Card style={{ gap: spacing.xs }}>
-        <Disclosure
-          title="Por habitación"
-          summary={byRoom[0] ? `Más tiempo: ${byRoom[0].key}` : 'Nada en este periodo'}
-          open={!!open.room}
-          onToggle={() => toggle('room')}
-        >
-          {byRoom.map((r) => (
-            <AverageLine key={r.key} row={r} shared={shared} />
-          ))}
-        </Disclosure>
-        <Disclosure
-          title="Lo que más tiempo lleva"
-          summary={byTask[0] ? byTask[0].key : 'Nada en este periodo'}
-          open={!!open.task}
-          onToggle={() => toggle('task')}
-        >
-          {byTask.map((r) => (
-            <AverageLine key={r.key} row={r} shared={shared} />
-          ))}
-        </Disclosure>
-        <Disclosure
-          title="Evolución · 8 semanas"
-          summary="Minutos de cada semana"
-          open={!!open.weeks}
-          onToggle={() => toggle('weeks')}
-        >
-          <WeekBars weeks={weeks} people={people} selected={week} onSelect={setWeek} />
-          <WeekDetail bucket={weeks[week]} people={people} shared={shared} />
-        </Disclosure>
-        {shared && (
-          <Disclosure
-            title="Ambos"
-            summary={
-              joint.count === 0 ? 'Nada juntos en este periodo' : `${joint.minutes} min juntos`
+          <Tile
+            value={formatNumber(current.length)}
+            label="tareas hechas"
+            change={changeLabel(percentChange(current.length, previous.length))}
+            better={current.length >= previous.length}
+          />
+          <Tile
+            value={onTime === null ? '—' : `${Math.round(onTime * 100)} %`}
+            label="a tiempo"
+            change={
+              onTimePoints === null
+                ? null
+                : onTimePoints === 0
+                  ? '= que antes'
+                  : `${onTimePoints > 0 ? '▲' : '▼'} ${Math.abs(onTimePoints)} puntos`
             }
-            open={!!open.joint}
-            onToggle={() => toggle('joint')}
-          >
-            {joint.count === 0 ? (
-              <Text style={styles.help}>
-                Aún no hay tareas hechas juntos en este periodo. Usa «La hicimos juntos» o el modo
-                «Juntos» de una tarea.
-              </Text>
-            ) : (
-              <>
-                <LegendRow
-                  color={colors.both}
-                  label="Minutos juntos"
-                  value={`${joint.minutes} min`}
-                />
-                <LegendRow label="Tareas conjuntas" value={`${joint.count}`} />
-                <LegendRow label="Tiempo medio" value={`${joint.avgMinutes} min`} />
-                <FieldLabel>Las que más hacéis juntos</FieldLabel>
-                {joint.top.map((t) => (
-                  <LegendRow key={t.title} label={t.title} value={`${t.count} ×`} />
-                ))}
-              </>
-            )}
-          </Disclosure>
-        )}
-        {shared && (
-          <Disclosure
-            title="Peticiones"
-            summary={anyRequest ? 'Pedidas y aceptadas, desde el principio' : 'Ninguna aún'}
-            open={!!open.requests}
-            onToggle={() => toggle('requests')}
-          >
-            {!anyRequest ? (
-              <Text style={styles.help}>
-                Aún no se ha pedido ninguna tarea. Desde una tarea tuya puedes pedírsela a otra
-                persona; si no puede, queda pendiente del hogar.
-              </Text>
-            ) : (
-              <>
-                {people.map((p) => {
-                  const r = asked.get(p.id)!;
-                  const answered = r.accepted + r.declined + r.expired;
-                  return (
-                    <LegendRow
-                      key={p.id}
-                      color={p.color}
-                      label={p.name}
-                      value={`${r.accepted} de ${answered}`}
-                      hint={`Ha pedido ${r.sent}. De lo que le pidieron: aceptó ${r.accepted}, no pudo ${r.declined}, sin responder ${r.expired}.`}
-                    />
-                  );
-                })}
-                <Text style={styles.help}>
-                  No cuentan las retiradas ni las que se hicieron antes de responder.
-                </Text>
-              </>
-            )}
-          </Disclosure>
-        )}
-        <Disclosure
-          title="Tareas eliminadas de Hoy"
-          summary={
-            skipped.length === 0 ? 'Ninguna en este periodo' : `${skipped.length} en este periodo`
-          }
-          open={!!open.skipped}
-          onToggle={() => toggle('skipped')}
-        >
-          <SkipStats
-            records={skipped}
-            onEdit={(id) => router.push({ pathname: '/tarea/editar', params: { id } })}
-            onReparto={shared ? () => router.push('/reparto') : undefined}
+            better={(onTimePoints ?? 0) >= 0}
           />
-        </Disclosure>
-      </Card>
+          <Tile
+            value={`${run}`}
+            unit={run === 1 ? 'día' : 'días'}
+            label="de racha"
+            change={
+              best && best.days > run ? `récord: ${best.days} días` : run > 1 ? '¡récord!' : null
+            }
+            better
+            onPress={() => router.push('/logros')}
+            hint="Abre los logros del hogar"
+          />
+        </View>
 
-      <Text style={styles.help}>
-        Las cifras se comparan con el mismo tramo del periodo anterior. «A tiempo»: hecha antes o el
-        mismo día que tocaba. Racha: días seguidos con algo hecho.
-      </Text>
-    </ScrollView>
+        <InsightsCard lines={lines} />
+
+        <HeatCalendar cells={heat} label={range.label} week={period === 'week'} />
+
+        {period === 'year' && (
+          <Button
+            label={`Tu año en casa · ${today.slice(0, 4)}`}
+            onPress={() =>
+              router.push({ pathname: '/tu-ano', params: { year: today.slice(0, 4) } })
+            }
+          />
+        )}
+
+        {shared && (
+          <Card style={{ gap: spacing.md }}>
+            <SectionTitle>Reparto</SectionTitle>
+            <Segmented
+              label="Medida del reparto"
+              options={MEASURES}
+              value={measure}
+              onChange={setMeasure}
+            />
+            <StackedBar segments={shareSegments} />
+            {people.map((p) => (
+              <LegendRow
+                key={p.id}
+                color={p.color}
+                label={p.name}
+                value={
+                  measure === 'minutes'
+                    ? `${split.perMember.get(p.id) ?? 0} min · ${pct(split.share.get(p.id))}`
+                    : measure === 'effort'
+                      ? pct(effort.get(p.id))
+                      : `${organize.counts.get(p.id) ?? 0} · ${pct(organize.shares.get(p.id))}`
+                }
+                hint={
+                  measure === 'minutes'
+                    ? `${split.individual.get(p.id) ?? 0} min por su cuenta`
+                    : undefined
+                }
+              />
+            ))}
+            {measure === 'minutes' && (
+              <LegendRow color={colors.both} label="Ambos" value={`${split.joint} min`} />
+            )}
+            <Text style={styles.help}>{MEASURE_HELP[measure]}</Text>
+            {unbalanced !== null && (
+              <View style={styles.warning} accessibilityRole="alert">
+                <Text
+                  style={styles.warningTitle}
+                  accessibilityRole="header"
+                  accessibilityLabel="Aviso: reparto desequilibrado"
+                >
+                  ⚠ Reparto desequilibrado
+                </Text>
+                <Text style={styles.help}>
+                  En los últimos 14 días la carga difiere un {Math.round(unbalanced * 100)} %. La
+                  rotación irá dando más tareas a quien lleva menos.
+                </Text>
+              </View>
+            )}
+          </Card>
+        )}
+
+        <Card style={{ gap: spacing.xs }}>
+          <Disclosure
+            title="Por habitación"
+            summary={byRoom[0] ? `Más tiempo: ${byRoom[0].key}` : 'Nada en este periodo'}
+            open={!!open.room}
+            onToggle={() => toggle('room')}
+          >
+            {byRoom.map((r) => (
+              <AverageLine key={r.key} row={r} shared={shared} />
+            ))}
+          </Disclosure>
+          <Disclosure
+            title="Lo que más tiempo lleva"
+            summary={byTask[0] ? byTask[0].key : 'Nada en este periodo'}
+            open={!!open.task}
+            onToggle={() => toggle('task')}
+          >
+            {byTask.map((r) => (
+              <AverageLine key={r.key} row={r} shared={shared} />
+            ))}
+          </Disclosure>
+          <Disclosure
+            title="Evolución · 8 semanas"
+            summary="Minutos de cada semana"
+            open={!!open.weeks}
+            onToggle={() => toggle('weeks')}
+          >
+            <WeekBars weeks={weeks} people={people} selected={week} onSelect={setWeek} />
+            <WeekDetail bucket={weeks[week]} people={people} shared={shared} />
+          </Disclosure>
+          {shared && (
+            <Disclosure
+              title="Ambos"
+              summary={
+                joint.count === 0 ? 'Nada juntos en este periodo' : `${joint.minutes} min juntos`
+              }
+              open={!!open.joint}
+              onToggle={() => toggle('joint')}
+            >
+              {joint.count === 0 ? (
+                <Text style={styles.help}>
+                  Aún no hay tareas hechas juntos en este periodo. Usa «La hicimos juntos» o el modo
+                  «Juntos» de una tarea.
+                </Text>
+              ) : (
+                <>
+                  <LegendRow
+                    color={colors.both}
+                    label="Minutos juntos"
+                    value={`${joint.minutes} min`}
+                  />
+                  <LegendRow label="Tareas conjuntas" value={`${joint.count}`} />
+                  <LegendRow label="Tiempo medio" value={`${joint.avgMinutes} min`} />
+                  <FieldLabel>Las que más hacéis juntos</FieldLabel>
+                  {joint.top.map((t) => (
+                    <LegendRow key={t.title} label={t.title} value={`${t.count} ×`} />
+                  ))}
+                </>
+              )}
+            </Disclosure>
+          )}
+          {shared && (
+            <Disclosure
+              title="Peticiones"
+              summary={anyRequest ? 'Pedidas y aceptadas, desde el principio' : 'Ninguna aún'}
+              open={!!open.requests}
+              onToggle={() => toggle('requests')}
+            >
+              {!anyRequest ? (
+                <Text style={styles.help}>
+                  Aún no se ha pedido ninguna tarea. Desde una tarea tuya puedes pedírsela a otra
+                  persona; si no puede, queda pendiente del hogar.
+                </Text>
+              ) : (
+                <>
+                  {people.map((p) => {
+                    const r = asked.get(p.id)!;
+                    const answered = r.accepted + r.declined + r.expired;
+                    return (
+                      <LegendRow
+                        key={p.id}
+                        color={p.color}
+                        label={p.name}
+                        value={`${r.accepted} de ${answered}`}
+                        hint={`Ha pedido ${r.sent}. De lo que le pidieron: aceptó ${r.accepted}, no pudo ${r.declined}, sin responder ${r.expired}.`}
+                      />
+                    );
+                  })}
+                  <Text style={styles.help}>
+                    No cuentan las retiradas ni las que se hicieron antes de responder.
+                  </Text>
+                </>
+              )}
+            </Disclosure>
+          )}
+          <Disclosure
+            title="Tareas eliminadas de Hoy"
+            summary={
+              skipped.length === 0 ? 'Ninguna en este periodo' : `${skipped.length} en este periodo`
+            }
+            open={!!open.skipped}
+            onToggle={() => toggle('skipped')}
+          >
+            <SkipStats
+              records={skipped}
+              onEdit={(id) => router.push({ pathname: '/tarea/editar', params: { id } })}
+              onReparto={shared ? () => router.push('/reparto') : undefined}
+            />
+          </Disclosure>
+        </Card>
+
+        <Text style={styles.help}>
+          Las cifras se comparan con el mismo tramo del periodo anterior. «A tiempo»: hecha antes o
+          el mismo día que tocaba. Racha: días seguidos con algo hecho.
+        </Text>
+      </ScrollView>
+    </RevealContext.Provider>
   );
 }
 
@@ -450,10 +459,11 @@ function Tile({
   onPress?: () => void;
   hint?: string;
 }) {
+  const reveal = useContext(RevealContext);
   const body = (
     <>
       <Text style={styles.tileValue} numberOfLines={fitLines(1)} adjustsFontSizeToFit>
-        {value}
+        <CountUpText value={value} on={reveal} />
         {unit && <Text style={styles.tileUnit}> {unit}</Text>}
       </Text>
       <Text style={styles.help}>{label}</Text>
@@ -539,6 +549,7 @@ function WeekBars({
   selected: number;
   onSelect: (i: number) => void;
 }) {
+  const reveal = useContext(RevealContext);
   const totals = weeks.map((w) => [...w.individual.values()].reduce((a, b) => a + b, 0) + w.joint);
   const max = Math.max(1, ...totals);
   return (
@@ -560,7 +571,11 @@ function WeekBars({
             hitSlop={4}
           >
             <View style={[styles.barArea, i === selected && styles.barSelected]}>
-              <View style={{ height: (totals[i] / max) * CHART_HEIGHT, gap: 2 }}>
+              <Grow
+                on={reveal}
+                index={i}
+                style={{ height: (totals[i] / max) * CHART_HEIGHT, gap: 2 }}
+              >
                 {[...segments].reverse().map((s, j) => (
                   <View
                     key={s.key}
@@ -572,7 +587,7 @@ function WeekBars({
                     }}
                   />
                 ))}
-              </View>
+              </Grow>
             </View>
             <Text
               numberOfLines={fitLines(1)}

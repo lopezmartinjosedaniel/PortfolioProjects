@@ -78,6 +78,7 @@ import { OptionSheet } from '@/ui/OptionSheet';
 import { MascotFab } from '@/ui/MascotFab';
 import { HeaderMascot } from '@/ui/HeaderMascot';
 import { Enter, useScreenStart } from '@/ui/Enter';
+import { usePullRefresh } from '@/ui/PullRefresh';
 import { fabItems, type FabAction } from '@/domain/fabMenu';
 import { urgentSummary, urgentTasks } from '@/domain/urgentRun';
 import { useCompleting } from '@/ui/useCompleting';
@@ -233,6 +234,7 @@ export default function HoyScreen() {
   const touring = !!tourParam && !!me && !(tourSeen && tourParam !== 'otra');
   const scrollRef = useRef<ScrollViewInstance>(null);
   const enterSince = useScreenStart();
+  const pull = usePullRefresh();
   // «Añadir» con texto arriba del todo; al bajar se recoge en el círculo (0.59).
   const [fabExtended, setFabExtended] = useState(true);
   // Lo que el tutorial resalta en Hoy (0.43); la lista se sube para que se vea.
@@ -576,6 +578,7 @@ export default function HoyScreen() {
       <View style={{ flex: 1 }}>
         <ScrollView
           ref={scrollRef}
+          refreshControl={pull.refreshControl}
           contentContainerStyle={styles.content}
           scrollEventThrottle={64}
           onScroll={(e) => {
@@ -894,6 +897,7 @@ export default function HoyScreen() {
             </CollapsibleSection>
           )}
         </ScrollView>
+        {pull.peek}
 
         <MascotFab
           anchorRef={fabAnchor}

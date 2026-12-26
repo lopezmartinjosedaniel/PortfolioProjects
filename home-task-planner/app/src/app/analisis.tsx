@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { EVENT_LABELS, FUNNELS, type UsageEventName } from '@/domain/usage';
 import { changeLabel, percentChange } from '@/domain/statsPanel';
@@ -14,6 +14,7 @@ import {
   type UsageJourneys,
   type UsageSummary,
 } from '@/sync/supabase';
+import { ChimneyLoader } from '@/ui/ChimneyLoader';
 import { Card, Chip, EmptyState, SectionTitle } from '@/ui/components';
 import { Segmented, type SegmentOption } from '@/ui/Segmented';
 import { colors, fonts, heading, radius, spacing } from '@/ui/theme';
@@ -86,7 +87,7 @@ export default function Analisis() {
   if (allowed === null) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={colors.primary} />
+        <ChimneyLoader label="Cargando el análisis" />
       </View>
     );
   }
@@ -109,7 +110,7 @@ export default function Analisis() {
           <Chip key={d} label={`${d} días`} selected={days === d} onPress={() => setDays(d)} />
         ))}
       </View>
-      {loading && <ActivityIndicator color={colors.primary} />}
+      {loading && <ChimneyLoader label="Cargando el análisis" />}
       {error && (
         <Card>
           <Text style={styles.warn}>No se pudo cargar: {error}</Text>

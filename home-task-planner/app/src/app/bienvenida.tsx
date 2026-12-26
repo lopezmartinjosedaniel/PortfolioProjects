@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { track } from '@/lib/usage';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
@@ -23,9 +23,10 @@ import {
 import { STRICTNESS_LABEL, type Strictness } from '@/domain/suggestions';
 import { roomTemplate } from '@/domain/templates';
 import { TOUR_KEY } from '@/domain/tour';
+import { DropInMascot } from '@/ui/DropInMascot';
+import { Toggle } from '@/ui/Toggle';
 import { FIRST_STEPS_KEY } from '@/ui/FirstStepsCard';
 import { Button, Chip, FieldLabel, TextField } from '@/ui/components';
-import { Mascot } from '@/ui/Mascot';
 import { Logo } from '@/ui/Logo';
 import { colors, fonts, heading, radius, spacing } from '@/ui/theme';
 
@@ -130,7 +131,7 @@ export default function Bienvenida() {
           ))}
         </View>
         <View style={styles.say}>
-          <Mascot size={40} expression="happy" />
+          <DropInMascot size={40} expression="happy" stars={4} replayKey={step} />
           <Text style={styles.sayText}>{STEPS[step].say}</Text>
         </View>
         <Text style={styles.kicker} numberOfLines={1}>
@@ -239,11 +240,10 @@ export default function Bienvenida() {
                   <Text style={styles.optionTitle}>{e.label}</Text>
                   <Text style={styles.hint}>{e.adds}</Text>
                 </View>
-                <Switch
+                <Toggle
                   value={on}
                   onValueChange={() => toggleExtra(e.value)}
                   importantForAccessibility="no"
-                  trackColor={{ true: colors.primary, false: colors.control }}
                 />
               </Pressable>
             );

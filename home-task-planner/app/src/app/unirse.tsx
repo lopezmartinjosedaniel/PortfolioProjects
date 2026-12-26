@@ -1,9 +1,10 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { track } from '@/lib/usage';
+import { ChimneyLoader } from '@/ui/ChimneyLoader';
 import { FIRST_STEPS_KEY } from '@/ui/FirstStepsCard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import { useHousehold } from '@/db/hooks';
@@ -131,7 +132,7 @@ export default function Unirse() {
 
       {error && <ErrorCard error={error} />}
       {busy ? (
-        <ActivityIndicator color={colors.primary} />
+        <ChimneyLoader label="Uniéndote al hogar" showLabel />
       ) : (
         <Button label="Unirme al hogar" onPress={confirm} disabled={!canJoin} />
       )}

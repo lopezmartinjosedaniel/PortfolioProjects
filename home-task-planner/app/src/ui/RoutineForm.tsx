@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { TaskView } from '@/db/views';
 import { DAY_SHORT, daysLabel, formatTime, toggleDay, type DaysMask } from '@/domain/time';
 
+import { Toggle } from './Toggle';
 import { Button, Footer, Chip, FieldLabel, IconButton, TextField } from './components';
 import { pickTime } from './pickTime';
 import { colors, radius, spacing } from './theme';
@@ -111,12 +112,10 @@ export function RoutineForm({ initial, tasks, meId, submitLabel, onSubmit, extra
               }
             />
           )}
-          <Switch
+          <Toggle
             accessibilityLabel="Avisar a una hora"
             value={timeMinutes !== null}
             onValueChange={(on) => setTimeMinutes(on ? lastTime : null)}
-            trackColor={{ true: colors.primary, false: colors.border }}
-            thumbColor={colors.surface}
           />
         </View>
 

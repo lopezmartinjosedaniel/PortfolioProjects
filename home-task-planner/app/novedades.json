@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.76.0",
+    "cambios": [
+      "Hogarín cobra vida: en las listas vacías duerme y le salen zetas o piensa con burbujas, y mientras esperas echa humo por la chimenea en vez de la rueda gris. Desliza hacia abajo en Hoy, Calendario o Casa para actualizar: Hogarín asoma por arriba y te dice «Al día».",
+      "Los errores se notan: la tarjeta se agita, el móvil vibra y Hogarín sale preocupado. Los logros giran la medalla; las estadísticas y los logros crecen y cuentan la primera vez que los abres; el cronómetro tiene anillo y late al llegar al tiempo estimado.",
+      "Los pasos se marcan como las tareas y, al terminar el último, Hogarín te propone marcar la tarea. El menú del botón de Hogarín sale en abanico; los botones principales se hunden al pulsarlos y los interruptores son de Hogarín, con rebote. Con «Quitar animaciones» o el ahorro de batería, nada se mueve de más."
+    ]
+  },
+  {
     "version": "0.75.0",
     "cambios": [
       "Confeti nuevo, con el mismo dibujo que Hogarín: tiras, puntos, ✓ y estrellas con contorno, que dan vueltas y caen frenadas por el aire. Lleva el color que hayas elegido para Hogarín.",

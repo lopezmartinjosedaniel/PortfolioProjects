@@ -20,6 +20,7 @@ export function Mascot({
   blinks = true,
   framed = false,
   prop = null,
+  extras = true,
 }: {
   expression?: Expression;
   size?: number;
@@ -28,6 +29,8 @@ export function Mascot({
   /** Parpadeo (desactivar en pruebas o cuando hay muchas en pantalla). */
   blinks?: boolean;
   prop?: MascotProp | null;
+  /** Sin zetas, burbujas ni confeti dibujados (los anima `AliveMascot`, 0.76). */
+  extras?: boolean;
 }) {
   const [blink, setBlink] = useState(false);
   const costume = useCostume();
@@ -59,6 +62,7 @@ export function Mascot({
           color,
           prop,
           outline: outlineFor(size),
+          extras,
         })}
         width={size}
         height={size}

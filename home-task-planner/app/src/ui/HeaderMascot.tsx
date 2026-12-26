@@ -1,31 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, AppState, Easing } from 'react-native';
-
-import { powerSaveMode } from '@/lib/androidExtras';
+import { Animated, Easing } from 'react-native';
 
 import { useDoneTick } from './celebrations';
 import { Mascot, type Expression } from './Mascot';
-import { timing, useReduceMotion } from './motion';
+import { loopsAllowed, timing, usePowerSave, useReduceMotion } from './motion';
 
 /** Lo que dura el guiño tras marcar una tarea. */
 export const WINK_MS = 1200;
 
 /** ¿Respira? Solo con animaciones y sin ahorro de batería. */
-export function breathes(reduce: boolean, powerSave: boolean): boolean {
-  return !reduce && !powerSave;
-}
-
-/** El ahorro de batería, revisado cada vez que se vuelve a la app. */
-function usePowerSave(): boolean {
-  const [on, setOn] = useState(powerSaveMode);
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active') setOn(powerSaveMode());
-    });
-    return () => sub.remove();
-  }, []);
-  return on;
-}
+export const breathes = loopsAllowed;
 
 /**
  * Hogarín en la cabecera de Hoy (0.75, lienzo 13.3): al marcar una tarea guiña y da un salto

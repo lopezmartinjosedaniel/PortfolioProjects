@@ -11,6 +11,7 @@ import { houseProgress } from '@/db/views';
 import { houseLine, roomLine, type RoomTone } from '@/domain/roomLine';
 import { neediestRoom } from '@/domain/urgentRun';
 import { useToday } from '@/lib/useToday';
+import { usePullRefresh } from '@/ui/PullRefresh';
 import { Button } from '@/ui/components';
 import { Mascot } from '@/ui/Mascot';
 import { ProgressRing } from '@/ui/ProgressRing';
@@ -32,6 +33,7 @@ const LINE_COLOR: Record<RoomTone, string> = {
 
 export default function HabitacionesScreen() {
   const enterSince = useScreenStart();
+  const pull = usePullRefresh();
   const roomAnchor = useTourAnchor('habitaciones.room');
   const today = useToday();
   const { household } = useHousehold();
@@ -65,7 +67,7 @@ export default function HabitacionesScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} refreshControl={pull.refreshControl}>
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
             <Text style={styles.subtitle}>{household?.name}</Text>
@@ -272,6 +274,7 @@ export default function HabitacionesScreen() {
           </Pressable>
         )}
       </ScrollView>
+      {pull.peek}
       {selecting && (
         <View style={styles.bar}>
           <Button
