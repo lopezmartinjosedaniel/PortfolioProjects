@@ -47,6 +47,7 @@ import {
   TODAY_SORTS,
   toggleCollapsed,
 } from '@/db/todaySort';
+import { DENSITY_KEY, groupByDay, parseDensity } from '@/domain/density';
 import { covers, onVacation } from '@/domain/absences';
 import { creditedMember, type PurchaseRow } from '@/db/expenses';
 import {
@@ -75,7 +76,7 @@ import { celebrationProp } from '@/domain/celebrationProp';
 import { greeting } from '@/domain/greeting';
 import { ListControls, ViewSheet } from '@/ui/ListControls';
 import { OptionSheet } from '@/ui/OptionSheet';
-import { MascotFab } from '@/ui/MascotFab';
+import { fabAway, MascotFab } from '@/ui/MascotFab';
 import { HeaderMascot } from '@/ui/HeaderMascot';
 import { Enter, useScreenStart } from '@/ui/Enter';
 import { usePullRefresh } from '@/ui/PullRefresh';
@@ -89,6 +90,7 @@ import { SkipSheet } from '@/ui/SkipSheet';
 import { nextDueOf, skipTask, undoSkip } from '@/db/skips';
 import type { SkipReason } from '@/domain/skips';
 import { Snackbar } from '@/ui/Snackbar';
+import { SectionChips } from '@/ui/SectionChips';
 import { TaskRow } from '@/ui/TaskRow';
 import { TimerBanner } from '@/ui/TimerBanner';
 import { TipCard } from '@/ui/TipCard';
@@ -168,6 +170,9 @@ export default function HoyScreen() {
   // En las hechas, el círculo es quien la hizo, no a quien le tocaba (0.38.0).
   const assigneeOf = (t: TaskView): Assignee | null => rowBadge(t, people);
   const sort = parseTodaySort(useLocalSetting(TODAY_SORT_KEY));
+  // Tamaño de las filas (0.77): en compacta y mínima, plegadas en chips y aplazadas por día.
+  const density = parseDensity(useLocalSetting(DENSITY_KEY));
+  const tight = density !== 'comoda';
   const collapsedSetting = useLocalSetting(TODAY_COLLAPSED_KEY);
   const collapsed = parseCollapsed(collapsedSetting);
   const toggleSection = (key: string) =>
@@ -199,6 +204,8 @@ export default function HoyScreen() {
         : null;
     }
     if (t.postponedUntil && t.postponedUntil > today) {
+      // Agrupadas por día (DE3), la fila no repite la fecha.
+      if (tight) return null;
       return `Aplazada hasta ${formatRelativeDay(t.postponedUntil, today)}`;
     }
     const r = openRequests.find((q) => q.taskId === t.id);
@@ -237,6 +244,8 @@ export default function HoyScreen() {
   const pull = usePullRefresh();
   // «Añadir» con texto arriba del todo; al bajar se recoge en el círculo (0.59).
   const [fabExtended, setFabExtended] = useState(true);
+  const [fabHidden, setFabHidden] = useState(false);
+  const lastY = useRef(0);
   // Lo que el tutorial resalta en Hoy (0.43); la lista se sube para que se vea.
   const toTop = () => scrollRef.current?.scrollTo({ y: 0, animated: false });
   const rowAnchor = useTourAnchor('hoy.row', toTop);
@@ -562,6 +571,7 @@ export default function HoyScreen() {
         onShop={bringShortcut && isShoppingTask(t.title) ? shop : undefined}
         steps={progress.get(t.id)}
         completing={completing.completingId === t.id}
+        density={density}
       />
     );
     return t.id === firstRowId ? (
@@ -582,8 +592,13 @@ export default function HoyScreen() {
           contentContainerStyle={styles.content}
           scrollEventThrottle={64}
           onScroll={(e) => {
-            const top = e.nativeEvent.contentOffset.y < 24;
+            const y = e.nativeEvent.contentOffset.y;
+            const top = y < 24;
             if (top !== fabExtended) setFabExtended(top);
+            // Hogarín se aparta al bajar y vuelve al subir un poco (0.77, DE6).
+            const hide = fabAway(lastY.current, y, fabHidden);
+            lastY.current = y;
+            if (hide !== fabHidden) setFabHidden(hide);
           }}
         >
           <View style={styles.header}>
@@ -805,9 +820,29 @@ export default function HoyScreen() {
             />
           )}
 
+          {tight && (
+            <SectionChips
+              sections={[
+                ...groups.map((g) => ({
+                  key: g.key,
+                  title: g.title,
+                  count: g.items.length,
+                  danger: g.danger,
+                })),
+                ...(postponed.length > 0
+                  ? [{ key: 'postponed', title: 'Aplazadas', count: postponed.length }]
+                  : []),
+                ...(lists.done.length > 0
+                  ? [{ key: 'done', title: 'Hechas hoy', count: lists.done.length }]
+                  : []),
+              ].filter((c) => collapsed.has(c.key))}
+              onOpen={toggleSection}
+            />
+          )}
           {groups.map((g) => (
             <CollapsibleSection
               key={g.key}
+              chip={tight}
               title={g.title}
               count={g.items.length}
               color={g.danger ? colors.danger : undefined}
@@ -882,8 +917,18 @@ export default function HoyScreen() {
               count={postponed.length}
               collapsed={collapsed.has('postponed')}
               onToggle={() => toggleSection('postponed')}
+              chip={tight}
             >
-              {postponed.map(row)}
+              {tight
+                ? groupByDay(postponed, today).map((d) => (
+                    <View key={d.day} style={{ gap: spacing.sm }}>
+                      <Text style={styles.dayGroup} accessibilityRole="header">
+                        {d.label} · {d.items.length}
+                      </Text>
+                      {d.items.map(row)}
+                    </View>
+                  ))
+                : postponed.map(row)}
             </CollapsibleSection>
           )}
           {lists.done.length > 0 && (
@@ -892,6 +937,7 @@ export default function HoyScreen() {
               count={lists.done.length}
               collapsed={collapsed.has('done')}
               onToggle={() => toggleSection('done')}
+              chip={tight}
             >
               {lists.done.map(row)}
             </CollapsibleSection>
@@ -902,6 +948,7 @@ export default function HoyScreen() {
         <MascotFab
           anchorRef={fabAnchor}
           extended={fabExtended}
+          hidden={fabHidden}
           expression={fabExpression}
           items={fabItems({
             urgentRooms: urgentRooms.length,
@@ -1005,6 +1052,8 @@ export default function HoyScreen() {
         sorts={TODAY_SORTS.map((o) => ({ value: o.value, label: o.label }))}
         sort={sort}
         onSort={(o) => setLocal(db, TODAY_SORT_KEY, o === 'status' ? null : o)}
+        density={density}
+        onDensity={(d) => setLocal(db, DENSITY_KEY, d)}
       />
       <CostSheet
         title={fromLink?.title ?? null}
@@ -1037,6 +1086,14 @@ export default function HoyScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, paddingBottom: 120, gap: spacing.md },
+  dayGroup: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    color: colors.primaryDark,
+    marginTop: spacing.xs,
+  },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   headerMascot: { width: 36, height: 36 },
   // 44 dp visibles y 48+ al tocar (hitSlop 8), para dejar sitio al saludo.

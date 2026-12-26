@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { RoutineView, TaskView } from '@/db/views';
+import type { Density } from '@/domain/density';
 import { formatLongDate, type ISODate } from '@/domain/dates';
 import type { Occurrence } from '@/domain/forecast';
 import type { HistoryRecord } from '@/domain/stats';
@@ -14,6 +15,8 @@ import { colors, fonts, radius, spacing, heading } from '../theme';
 import { sumMinutes, type Member } from './model';
 
 type Props = {
+  /** Tamaño de las filas, el de Hoy (0.77). */
+  density?: Density;
   day: ISODate;
   today: ISODate;
   done: HistoryRecord[];
@@ -42,7 +45,10 @@ export function DayDetail({
   people,
   collapsed,
   onToggle,
+  density = 'comoda',
 }: Props) {
+  // Compacta y mínima (0.77, DE7): cada registro en sus dos líneas, sin saltos.
+  const comfy = density === 'comoda';
   const shared = people.length > 1;
   const person = (id: string): Assignee | null => {
     const p = people.find((m) => m.id === id);
@@ -80,8 +86,10 @@ export function DayDetail({
               >
                 <Text style={styles.time}>{localTime(r.completedAt)}</Text>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.title}>{r.title}</Text>
-                  <Text style={styles.meta}>
+                  <Text style={styles.title} numberOfLines={comfy ? undefined : 1}>
+                    {r.title}
+                  </Text>
+                  <Text style={styles.meta} numberOfLines={comfy ? undefined : 1}>
                     {r.roomName} · {r.minutes} min{r.timed ? ' cronometrados' : ' (estimado)'}
                   </Text>
                 </View>
@@ -120,8 +128,10 @@ export function DayDetail({
               </Text>
               <Ionicons name="repeat" size={16} color={colors.primaryDark} />
               <View style={{ flex: 1 }}>
-                <Text style={styles.title}>{r.name}</Text>
-                <Text style={styles.meta}>
+                <Text style={styles.title} numberOfLines={comfy ? undefined : 1}>
+                  {r.name}
+                </Text>
+                <Text style={styles.meta} numberOfLines={comfy ? undefined : 1}>
                   Rutina · {r.tasks.length} {r.tasks.length === 1 ? 'tarea' : 'tareas'}
                 </Text>
               </View>
@@ -161,8 +171,13 @@ export function DayDetail({
                   />
                 )}
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.title}>{v.title}</Text>
-                  <Text style={[styles.meta, o.overdue && { color: colors.danger }]}>
+                  <Text style={styles.title} numberOfLines={comfy ? undefined : 1}>
+                    {v.title}
+                  </Text>
+                  <Text
+                    style={[styles.meta, o.overdue && { color: colors.danger }]}
+                    numberOfLines={comfy ? undefined : 1}
+                  >
                     {o.overdue ? 'Vencida · ' : ''}
                     {v.roomName} · ~{o.estMinutes} min
                     {shared && o.who.kind === 'rotation' ? ' · por rotación' : ''}

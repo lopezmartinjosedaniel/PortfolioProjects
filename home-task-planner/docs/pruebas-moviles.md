@@ -370,6 +370,16 @@ Cómo usarla:
 10. Tras actualizar, en Novedades Hogarín cae con un rebote y suelta estrellas; en la bienvenida, en cada paso.
 11. Con el ahorro de batería: sin zetas, burbujas ni humo en bucle. Con «Quitar animaciones»: nada se mueve y todo funciona igual.
 
+### 5.96 · Tareas compactas (0.77)
+
+1. Abre Hoy tras actualizar: las tareas ocupan dos líneas, con una franja de color a la izquierda según la urgencia, y caben bastantes más sin desplazar.
+2. Hoy › Ver › «Tamaño de las filas»: prueba Cómoda (como antes, con «…» y barra), Compacta y Mínima (una línea con los minutos). Sal y vuelve a entrar: se mantiene. Abre una habitación y el calendario › un día: usan el mismo tamaño.
+3. Aplazadas: salen agrupadas por día («Mañana · 3», «5 ene · 1») y las filas no repiten «Aplazada hasta…».
+4. Pliega Vencidas y Para hoy: se juntan en una fila de chips arriba; toca un chip y la sección se despliega.
+5. En compacta, mantén pulsada una tarea: sale su menú (Cronometrar, Aplazar…). Desliza a la derecha y a la izquierda: marca y aplaza como siempre.
+6. Con letra grande y TalkBack: la fila se lee entera (nombre, estado, habitación, minutos) y el círculo se acierta al primer toque.
+7. Baja por la lista de Hoy: el botón de Hogarín se aparta; sube un poco: vuelve.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

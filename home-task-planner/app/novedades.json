@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.77.0",
+    "cambios": [
+      "Caben muchas más tareas en la pantalla: cada una ocupa dos líneas, la urgencia es una franja de color a la izquierda y el estado («Mañana», «Se la has pedido a…») va en la línea de datos. Las aplazadas se agrupan por día («Mañana · 3», «5 ene · 1») y las secciones plegadas se juntan en una fila de chips.",
+      "Elige el tamaño en Hoy › Ver: Cómoda (la de antes), Compacta o Mínima (una línea con los minutos). Vale también en cada habitación y en el día del calendario. El menú de cada tarea sale con una pulsación larga; deslizar sigue marcando o aplazando.",
+      "El botón de Hogarín se aparta al bajar por la lista y vuelve al subir un poco, para no tapar la última tarea."
+    ]
+  },
+  {
     "version": "0.76.0",
     "cambios": [
       "Hogarín cobra vida: en las listas vacías duerme y le salen zetas o piensa con burbujas, y mientras esperas echa humo por la chimenea en vez de la rueda gris. Desliza hacia abajo en Hoy, Calendario o Casa para actualizar: Hogarín asoma por arriba y te dice «Al día».",

@@ -41,7 +41,10 @@ export function MascotFab({
   onPick,
   anchorRef,
   extended = false,
+  hidden = false,
 }: {
+  /** Apartado hacia abajo mientras se baja por la lista (0.77, DE6). */
+  hidden?: boolean;
   expression: Expression | null;
   /** Píldora con «Añadir» (arriba del todo); si no, solo el círculo. */
   extended?: boolean;
@@ -53,6 +56,17 @@ export function MascotFab({
   const [open, setOpen] = useState(false);
   const [progress] = useState(() => new Animated.Value(0));
   const [reduceMotion, setReduceMotion] = useState(false);
+  const [away] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const to = hidden && !open ? 1 : 0;
+    if (reduceMotion) return away.setValue(to);
+    Animated.timing(away, {
+      toValue: to,
+      duration: 220,
+      easing: Easing.out(Easing.quad),
+      useNativeDriver: true,
+    }).start();
+  }, [hidden, open, reduceMotion, away]);
 
   useEffect(() => {
     let alive = true;
@@ -130,64 +144,87 @@ export function MascotFab({
           ))}
         </View>
       )}
-      <Pressable
-        ref={anchorRef}
-        accessibilityRole="button"
-        accessibilityLabel={
-          extended
-            ? 'Añadir y más acciones, menú'
-            : expression
-              ? 'Hogarín: acciones, menú'
-              : 'Acciones, menú'
-        }
-        accessibilityState={{ expanded: open }}
-        onPress={toggle}
-        style={({ pressed }) => [
-          styles.fab,
-          extended ? styles.fabExtended : expression ? styles.fabMascot : styles.fabPlain,
-          pressed && { opacity: 0.85 },
+      <Animated.View
+        pointerEvents={hidden && !open ? 'none' : 'box-none'}
+        style={[
+          styles.fabSlot,
+          {
+            transform: [
+              { translateY: away.interpolate({ inputRange: [0, 1], outputRange: [0, 120] }) },
+            ],
+          },
         ]}
       >
-        {extended ? (
-          <>
-            {expression ? (
-              <View style={styles.face}>
-                <Mascot expression={expression} size={38} framed />
-              </View>
-            ) : (
-              <Ionicons name={open ? 'close' : 'add'} size={26} color={colors.surface} />
-            )}
-            <Text style={styles.fabLabel}>{open ? 'Cerrar' : 'Añadir'}</Text>
-          </>
-        ) : expression ? (
-          <>
-            {/* Ocupa el interior del círculo; el lienzo «framed» la centra y deja margen. */}
-            <Mascot expression={expression} size={56} framed />
-            {open && (
-              <View style={styles.closeBadge}>
-                <Ionicons name="close" size={14} color={colors.surface} />
-              </View>
-            )}
-          </>
-        ) : (
-          <Animated.View
-            style={{
-              transform: [
-                {
-                  rotate: progress.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: ['0deg', '135deg'],
-                  }),
-                },
-              ],
-            }}
-          >
-            <Ionicons name="add" size={30} color={colors.surface} />
-          </Animated.View>
-        )}
-      </Pressable>
+        <Pressable
+          ref={anchorRef}
+          accessibilityRole="button"
+          accessibilityLabel={
+            extended
+              ? 'Añadir y más acciones, menú'
+              : expression
+                ? 'Hogarín: acciones, menú'
+                : 'Acciones, menú'
+          }
+          accessibilityState={{ expanded: open }}
+          onPress={toggle}
+          style={({ pressed }) => [
+            styles.fab,
+            extended ? styles.fabExtended : expression ? styles.fabMascot : styles.fabPlain,
+            pressed && { opacity: 0.85 },
+          ]}
+        >
+          {extended ? (
+            <>
+              {expression ? (
+                <View style={styles.face}>
+                  <Mascot expression={expression} size={38} framed />
+                </View>
+              ) : (
+                <Ionicons name={open ? 'close' : 'add'} size={26} color={colors.surface} />
+              )}
+              <Text style={styles.fabLabel}>{open ? 'Cerrar' : 'Añadir'}</Text>
+            </>
+          ) : expression ? (
+            <>
+              {/* Ocupa el interior del círculo; el lienzo «framed» la centra y deja margen. */}
+              <Mascot expression={expression} size={56} framed />
+              {open && (
+                <View style={styles.closeBadge}>
+                  <Ionicons name="close" size={14} color={colors.surface} />
+                </View>
+              )}
+            </>
+          ) : (
+            <Animated.View
+              style={{
+                transform: [
+                  {
+                    rotate: progress.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: ['0deg', '135deg'],
+                    }),
+                  },
+                ],
+              }}
+            >
+              <Ionicons name="add" size={30} color={colors.surface} />
+            </Animated.View>
+          )}
+        </Pressable>
+      </Animated.View>
     </>
   );
+}
+
+/**
+ * ¿Se aparta Hogarín? (0.77): al bajar más de 8 dp pasada la cabecera, sí; al subir más de 8 dp
+ * o volver arriba del todo, vuelve. Entre medias, se queda como estaba.
+ */
+export function fabAway(prevY: number, y: number, hidden: boolean): boolean {
+  if (y < 80) return false;
+  if (y - prevY > 8) return true;
+  if (prevY - y > 8) return false;
+  return hidden;
 }
 
 /** Lo que tarda el abanico entero. */
@@ -256,10 +293,8 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   iconMain: { backgroundColor: colors.primary },
+  fabSlot: { position: 'absolute', right: spacing.xl, bottom: spacing.xl },
   fab: {
-    position: 'absolute',
-    right: spacing.xl,
-    bottom: spacing.xl,
     width: 60,
     height: 60,
     borderRadius: 30,

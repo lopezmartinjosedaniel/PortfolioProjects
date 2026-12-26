@@ -249,9 +249,12 @@ export function CollapsibleSection({
   collapsed,
   onToggle,
   children,
+  chip = false,
 }: {
   title: string;
   count: number;
+  /** Plegada, va en la fila de chips (`SectionChips`) y aquí no ocupa; abierta, cabecera baja (0.77). */
+  chip?: boolean;
   /** Texto tras el recuento (p. ej. «25 min») (0.51). */
   detail?: string;
   color?: string;
@@ -259,6 +262,7 @@ export function CollapsibleSection({
   onToggle: () => void;
   children: ReactNode;
 }) {
+  if (chip && collapsed) return null;
   return (
     <View style={styles.collapsible}>
       <Pressable
@@ -268,7 +272,7 @@ export function CollapsibleSection({
         accessibilityHint={collapsed ? 'Mostrar' : 'Ocultar'}
         onPress={onToggle}
         hitSlop={{ top: 8, bottom: 8 }}
-        style={styles.collapsibleHeader}
+        style={[styles.collapsibleHeader, chip && { minHeight: 30 }]}
       >
         <Text
           style={[styles.section, { color, flex: 1 }]}

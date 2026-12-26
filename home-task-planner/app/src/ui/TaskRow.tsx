@@ -7,6 +7,7 @@ import { spring, timing, reduceMotion } from './motion';
 
 import type { TaskView } from '@/db/views';
 import { DAY_PART_PHRASE } from '@/domain/dayPart';
+import type { Density } from '@/domain/density';
 import { frequencyLabel } from '@/domain/schedule';
 import { formatTime } from '@/domain/time';
 import { parseRecurrence, recurrenceLabel } from '@/domain/recurrence';
@@ -39,7 +40,20 @@ type Props = {
   steps?: StepProgress;
   /** Se está marcando como hecha: enseña el ✓ con una animación antes de moverse. */
   completing?: boolean;
+  /** Tamaño de la fila (0.77): cómoda (la de siempre), compacta (dos líneas) o mínima (una). */
+  density?: Density;
 };
+
+/** Tamaño del círculo de marcar según la densidad; la zona táctil sigue siendo de 48 dp. */
+export const CHECK_SIZE: Record<Density, number> = { comoda: 36, compacta: 30, minima: 26 };
+
+/**
+ * La línea de datos de una fila compacta (0.77): la misma que la cómoda, sin «~» y con
+ * «puntual» en lugar de «una vez, sin fecha», para que quepa en una línea.
+ */
+export function compactMeta(task: TaskView): string {
+  return taskMeta(task).replace('una vez, sin fecha', 'puntual').replace(/~/g, '');
+}
 
 /** «2 días después» · «el mismo día». */
 export function waitLabel(days: number): string {
@@ -123,7 +137,11 @@ export function TaskRow({
   onShop,
   steps,
   completing = false,
+  density = 'comoda',
 }: Props) {
+  const comfy = density === 'comoda';
+  const minimal = density === 'minima';
+  const checkSize = CHECK_SIZE[density];
   const done = task.doneTodayId !== null;
   const checked = done || completing;
   const [squash] = useState(() => new Animated.Value(1));
@@ -259,10 +277,20 @@ export function TaskRow({
       <Animated.View
         style={[
           styles.row,
+          !comfy && (minimal ? styles.rowMinimal : styles.rowCompact),
           { opacity: fade, transform: [{ translateX: Animated.add(shift, leave) }] },
         ]}
         {...pan.panHandlers}
       >
+        {/* La urgencia como franja a la izquierda en compacta y mínima (DE2). */}
+        {!comfy && !done && task.urgency > 0 && (
+          <View
+            style={[
+              styles.stripe,
+              { backgroundColor: urgencyColor(task.urgency, task.status === 'overdue') },
+            ]}
+          />
+        )}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={rowA11yLabel(task, note, steps)}
@@ -277,36 +305,63 @@ export function TaskRow({
             else if (name === 'unpostpone') onUnpostpone?.();
           }}
           onPress={onOpen}
-          style={styles.body}
+          // Sin «…» en compacta y mínima (0.77): el menú, con una pulsación larga.
+          onLongPress={extra ? () => setMenu(true) : undefined}
+          style={[styles.body, !comfy && styles.bodyTight]}
         >
-          <Text style={[styles.title, done && styles.titleDone]} numberOfLines={fitLines(2)}>
-            {!done && task.pinnedDate === task.due && (
-              <Ionicons
-                name="pin"
-                size={14}
-                color={colors.primaryDark}
-                accessibilityLabel="Planificada"
-              />
+          <View style={styles.titleLine}>
+            <Text
+              style={[styles.title, done && styles.titleDone, { flex: 1 }]}
+              numberOfLines={fitLines(comfy ? 2 : 1)}
+            >
+              {!done && task.pinnedDate === task.due && (
+                <Ionicons
+                  name="pin"
+                  size={14}
+                  color={colors.primaryDark}
+                  accessibilityLabel="Planificada"
+                />
+              )}
+              {!done && task.pinnedDate === task.due ? ' ' : ''}
+              {/* Forma además de color (0.67, WCAG 1.4.1): la vencida lleva «!». */}
+              {overdue && (
+                <Ionicons
+                  name="alert-circle"
+                  size={15}
+                  color={colors.urgencyOverdue}
+                  accessibilityLabel="Vencida"
+                />
+              )}
+              {overdue ? ' ' : ''}
+              {task.title}
+            </Text>
+            {minimal && !done && (
+              <Text style={styles.meta} numberOfLines={1}>
+                {task.estMinutes} min
+              </Text>
             )}
-            {!done && task.pinnedDate === task.due ? ' ' : ''}
-            {/* Forma además de color (0.67, WCAG 1.4.1): la vencida lleva «!». */}
-            {overdue && (
-              <Ionicons
-                name="alert-circle"
-                size={15}
-                color={colors.urgencyOverdue}
-                accessibilityLabel="Vencida"
-              />
-            )}
-            {overdue ? ' ' : ''}
-            {task.title}
-          </Text>
-          <Text style={[styles.meta, overdue && { color: colors.danger }]}>
-            {taskMeta(task)}
-            {!done && steps && steps.total > 0 ? ` · ${stepsLabel(steps)}` : ''}
-          </Text>
-          {note && <Text style={styles.note}>{note}</Text>}
-          {!done && (
+          </View>
+          {comfy && (
+            <Text style={[styles.meta, overdue && { color: colors.danger }]}>
+              {taskMeta(task)}
+              {!done && steps && steps.total > 0 ? ` · ${stepsLabel(steps)}` : ''}
+            </Text>
+          )}
+          {density === 'compacta' && (
+            <View style={styles.metaLine}>
+              {assignee && <MemberBadge who={assignee} size={18} />}
+              <Text
+                style={[styles.meta, { flex: 1 }, overdue && { color: colors.danger }]}
+                numberOfLines={1}
+              >
+                {note && <Text style={styles.note}>{note} · </Text>}
+                {compactMeta(task)}
+                {!done && steps && steps.total > 0 ? ` · ${stepsLabel(steps)}` : ''}
+              </Text>
+            </View>
+          )}
+          {comfy && note && <Text style={styles.note}>{note}</Text>}
+          {comfy && !done && (
             <ProgressBar
               value={task.urgency}
               color={urgencyColor(task.urgency, task.status === 'overdue')}
@@ -314,8 +369,10 @@ export function TaskRow({
             />
           )}
         </Pressable>
-        {assignee && <MemberBadge who={assignee} />}
-        {!done && (onShop || extra) && (
+        {assignee && density !== 'compacta' && (
+          <MemberBadge who={assignee} size={minimal ? 20 : undefined} />
+        )}
+        {!done && (onShop || (comfy && extra)) && (
           <View style={styles.actions}>
             {onShop && (
               <IconButton
@@ -324,7 +381,7 @@ export function TaskRow({
                 onPress={onShop}
               />
             )}
-            {extra && (
+            {comfy && extra && (
               <IconButton
                 icon="ellipsis-horizontal"
                 label={`Más opciones de ${task.title}`}
@@ -343,16 +400,17 @@ export function TaskRow({
             onToggle();
           }}
           disabled={completing}
-          hitSlop={8}
+          hitSlop={8 + (CHECK_SIZE.comoda - checkSize) / 2}
         >
           <Animated.View
             style={[
               styles.check,
+              { width: checkSize, height: checkSize, borderRadius: checkSize / 2 },
               checked ? styles.checkOn : styles.checkOff,
               { transform: [{ scaleX }, { scaleY }] },
             ]}
           >
-            {checked && <Tick progress={draw} />}
+            {checked && <Tick progress={draw} size={Math.round(checkSize * 0.6)} />}
           </Animated.View>
         </Pressable>
       </Animated.View>
@@ -439,6 +497,12 @@ const styles = StyleSheet.create({
   checkOn: { backgroundColor: colors.primary, borderColor: colors.primaryDark, borderWidth: 3 },
   checkOff: { backgroundColor: colors.surface, borderColor: colors.primary },
   body: { flex: 1, gap: 4, minHeight: 44, justifyContent: 'center' },
+  bodyTight: { gap: 2, minHeight: 0 },
+  titleLine: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  metaLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  rowCompact: { minHeight: 56, paddingVertical: 6, gap: spacing.sm },
+  rowMinimal: { minHeight: 44, paddingVertical: 4, gap: spacing.sm },
+  stripe: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5 },
   title: { fontSize: 15, fontWeight: '600', color: colors.ink },
   titleDone: { color: colors.textSecondary, textDecorationLine: 'line-through' },
   meta: { fontSize: 12, color: colors.textSecondary },

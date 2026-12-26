@@ -3,7 +3,15 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
-import { useMascotOn, useMe, useRooms, useStepProgress, useTaskViews } from '@/db/hooks';
+import {
+  useLocalSetting,
+  useMascotOn,
+  useMe,
+  useRooms,
+  useStepProgress,
+  useTaskViews,
+} from '@/db/hooks';
+import { DENSITY_KEY, parseDensity } from '@/domain/density';
 import { hapticUndo } from '@/lib/haptics';
 import { useCompleting } from '@/ui/useCompleting';
 import { completeTask, deleteRoom, renameRoom, undoCompletion } from '@/db/repo';
@@ -21,6 +29,9 @@ import { colors, fonts, spacing, heading } from '@/ui/theme';
 import { alertSheet } from '@/ui/confirm';
 
 export default function HabitacionDetalle() {
+  // Tamaño de las filas, el mismo que en Hoy (0.77, DE7).
+  const density = parseDensity(useLocalSetting(DENSITY_KEY));
+  const comfy = density === 'comoda';
   const { id } = useLocalSearchParams<{ id: string }>();
   const today = useToday();
   const me = useMe();
@@ -127,8 +138,14 @@ export default function HabitacionDetalle() {
                 onOpen={() => router.push({ pathname: '/tarea/[id]', params: { id: t.id } })}
                 steps={progress.get(t.id)}
                 completing={completing.completingId === t.id}
+                density={density}
+                note={
+                  !comfy && !t.doneTodayId && t.status === 'upcoming'
+                    ? `Toca ${formatRelativeDay(t.due, today)}`
+                    : null
+                }
               />
-              {!t.doneTodayId && t.status === 'upcoming' && (
+              {comfy && !t.doneTodayId && t.status === 'upcoming' && (
                 <Text style={styles.due}>Toca {formatRelativeDay(t.due, today)}</Text>
               )}
             </View>

@@ -15,6 +15,7 @@ import {
 } from '@/db/hooks';
 import { setLocal } from '@/db/personalRepo';
 import { parseCollapsed, toggleCollapsed } from '@/db/todaySort';
+import { DENSITY_KEY, parseDensity } from '@/domain/density';
 import { covers, onVacation } from '@/domain/absences';
 import {
   addMonths,
@@ -58,6 +59,7 @@ const WEEK_COLLAPSED_KEY = 'calendario.collapsed';
 
 export default function CalendarioScreen() {
   const pull = usePullRefresh();
+  const density = parseDensity(useLocalSetting(DENSITY_KEY));
   const weekAnchor = useTourAnchor('calendario.week');
   const today = useToday();
   const people = useMembers();
@@ -284,6 +286,7 @@ export default function CalendarioScreen() {
               people={people}
               collapsed={collapsed}
               onToggle={toggleSection}
+              density={density}
             />
           </>
         ) : (

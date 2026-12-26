@@ -1,6 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { DENSITY_OPTIONS, parseDensity, type Density } from '@/domain/density';
+
 import { Toggle } from './Toggle';
 import { BottomSheet } from './BottomSheet';
 import { Button } from './components';
@@ -110,7 +112,12 @@ export function ViewSheet({
   sorts,
   sort,
   onSort,
+  density,
+  onDensity,
 }: {
+  /** Tamaño de las filas (0.77). */
+  density?: Density;
+  onDensity?: (value: Density) => void;
   visible: boolean;
   onClose: () => void;
   /** Null en un hogar de una persona. */
@@ -152,6 +159,26 @@ export function ViewSheet({
         </Text>
         <ChipGroup options={sorts} value={sort} onPick={onSort} />
       </View>
+      {density && onDensity && (
+        <View style={styles.group}>
+          <Text
+            style={styles.kicker}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
+          >
+            Tamaño de las filas
+          </Text>
+          <ChipGroup
+            options={DENSITY_OPTIONS}
+            value={density}
+            onPick={(v) => onDensity(parseDensity(v))}
+          />
+          <Text style={styles.switchHint}>
+            Compacta y mínima caben más tareas; el menú de cada una sale con una pulsación larga.
+          </Text>
+        </View>
+      )}
       <Button label="Listo" onPress={onClose} />
     </BottomSheet>
   );
