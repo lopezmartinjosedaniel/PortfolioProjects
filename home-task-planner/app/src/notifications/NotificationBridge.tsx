@@ -17,12 +17,13 @@ import {
   useRoutineViews,
   useTaskViews,
 } from '@/db/hooks';
-import { doneOnQuery } from '@/db/queries';
+import { doneOnQuery, lastDoneQuery } from '@/db/queries';
 import { completeTask, getMe, postponeTask } from '@/db/repo';
 import { tasks } from '@/db/schema';
 import { splitByAssignee, type TaskView } from '@/db/views';
 import { onVacation } from '@/domain/absences';
 import { startOfWeek } from '@/domain/calendar';
+import { isChainWaiting } from '@/domain/chainWarning';
 import { addDays, toISODate, type ISODate } from '@/domain/dates';
 import { forecastTasks } from '@/domain/forecast';
 import { parseReminderMode, planReminders, type PlannedReminder } from '@/domain/reminders';
@@ -221,6 +222,18 @@ function handleResponse(response: Notifications.NotificationResponse) {
     if (!doneToday && task && isShoppingTask(task.title)) {
       router.navigate({ pathname: '/', params: { coste: data.taskId } });
       return;
+    }
+    // Encadenada cuya anterior no se ha hecho (0.80): en Hoy se pregunta antes de marcarla.
+    if (!doneToday && task?.afterTaskId) {
+      const last = new Map(
+        lastDoneQuery(db)
+          .all()
+          .map((r) => [r.taskId, r.lastDone]),
+      );
+      if (isChainWaiting(last.get(task.afterTaskId) ?? null, last.get(task.id) ?? null)) {
+        router.navigate({ pathname: '/', params: { encadenada: data.taskId } });
+        return;
+      }
     }
     if (!doneToday) completeTask(db, { taskId: data.taskId, memberId: me.id, today, now });
     router.navigate('/');

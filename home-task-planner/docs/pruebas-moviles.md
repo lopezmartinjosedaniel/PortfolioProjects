@@ -401,6 +401,13 @@ Necesita un hogar compartido y un grupo de WhatsApp, Telegram o Signal.
 4. Mantén pulsada una tarea › «Enviar al grupo…» › «Ya está» › «Compartir…»: sale «Compartir» de Android con el texto.
 5. Mantén pulsado el bocadillo (o Ajustes › Grupo del hogar) › «Quitar el enlace»: pregunta y lo quita en los dos móviles.
 
+### 5.99 · Fecha de la cabecera y encadenadas (0.80)
+
+1. Hoy con la letra del móvil normal: la fecha sale entera («Sábado, 26 de diciembre») si cabe. Sube la letra al máximo en Ajustes de Android: pasa a «Sáb, 26 dic» o «Sáb 26», siempre en una línea y sin encoger. Con TalkBack se lee completa.
+2. Crea «Tender la ropa» 1 día después de «Poner la lavadora» (sin hacer la lavadora). En la habitación, «Tender la ropa» lleva «Espera a «Poner la lavadora»» y no «Toca mañana»; si la lavadora toca hoy o está vencida, lleva «Bloquea «Tender la ropa»».
+3. Marca «Tender la ropa»: sale «Falta «Poner la lavadora»». Prueba «Marcar las dos» (quedan hechas las dos), «Marcar solo…» y «Cancelar». Lo mismo desde el detalle con «Hecha».
+4. En un hogar compartido con la lavadora asignada a otra persona: la pregunta dice «le toca a…» y ofrece «Pedírselo al grupo…» con el texto listo.
+
 ## 6. Corregir días pasados
 
 - [ ] **6.1** Calendario › un día de ayer › «+ Apuntar algo que se hizo».

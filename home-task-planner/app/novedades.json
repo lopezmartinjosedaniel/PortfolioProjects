@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.80.0",
+    "cambios": [
+      "La fecha de Hoy cabe siempre en una línea: «Sábado, 26 de diciembre» si hay sitio, «Sáb, 26 dic» o «Sáb 26» si no, sin hacer la letra más pequeña. TalkBack sigue leyendo la fecha completa.",
+      "Tareas encadenadas: si marcas una que va después de otra que aún no se ha hecho («Tender la ropa» después de «Poner la lavadora»), Hogarín pregunta antes: marcar las dos, solo esa o, si la anterior es de otra persona, pedírselo al grupo.",
+      "En las listas, la que espera lleva «Espera a «…»» y la anterior, cuando toca o está vencida, «Bloquea «…»»."
+    ]
+  },
+  {
     "version": "0.79.0",
     "cambios": [
       "Grupo del hogar: conecta vuestro grupo de WhatsApp, Telegram o Signal y ábrelo con el bocadillo de la cabecera de Hoy. Se conecta una vez para todo el hogar, pegando el enlace de invitación del grupo. Hogarín no lee ni guarda los mensajes.",

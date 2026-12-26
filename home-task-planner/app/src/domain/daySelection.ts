@@ -6,6 +6,7 @@
  * Al guardar, los días se juntan en tramos seguidos: cada tramo es una ausencia.
  */
 import { addDays, diffDays, type ISODate } from './dates';
+import { dateNames } from './dateNames';
 
 export type SelectMode = 'days' | 'range';
 
@@ -47,20 +48,7 @@ export function toRuns(days: ISODate[]): Run[] {
   return runs;
 }
 
-const MONTHS = [
-  'ene',
-  'feb',
-  'mar',
-  'abr',
-  'may',
-  'jun',
-  'jul',
-  'ago',
-  'sept',
-  'oct',
-  'nov',
-  'dic',
-];
+const MONTHS = dateNames().monthsShort;
 
 function short(day: ISODate): string {
   return `${Number(day.slice(8, 10))} ${MONTHS[Number(day.slice(5, 7)) - 1]}`;

@@ -5,6 +5,7 @@
  * Todo en céntimos, para no arrastrar errores de redondeo.
  */
 import type { ISODate } from './dates';
+import { dateNames } from './dateNames';
 
 /** Importe máximo de una compra: 10 000 €. */
 export const MAX_COST_CENTS = 1_000_000;
@@ -39,20 +40,7 @@ export function shiftMonth(month: string, delta: number): string {
   return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`;
 }
 
-const MONTHS = [
-  'enero',
-  'febrero',
-  'marzo',
-  'abril',
-  'mayo',
-  'junio',
-  'julio',
-  'agosto',
-  'septiembre',
-  'octubre',
-  'noviembre',
-  'diciembre',
-];
+const MONTHS = dateNames().months;
 
 /** '2026-12' → «diciembre de 2026». */
 export function monthLabel(month: string): string {

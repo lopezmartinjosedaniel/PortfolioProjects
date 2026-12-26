@@ -50,6 +50,7 @@ import { StepsChecklist } from '@/ui/StepsChecklist';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { afterLabel, taskMeta, waitLabel } from '@/ui/TaskRow';
 import { colors, fonts, radius, spacing, heading } from '@/ui/theme';
+import { useChainGuard } from '@/ui/ChainSheet';
 
 /**
  * Ficha de una tarea (espec. HU14.6, 0.31): arriba lo que se hace con ella (hecha,
@@ -71,6 +72,8 @@ export default function FichaTarea() {
   const [more, setMore] = useState(false);
   const [noting, setNoting] = useState(false);
   const cost = useCostPrompt();
+  // Encadenada cuya anterior no se ha hecho (0.80, EN1): pregunta antes de marcarla.
+  const chain = useChainGuard(views);
   const view = views.find((v) => v.id === id);
   const next = chainedAfter(views, id);
   const row = db.select().from(tasks).where(eq(tasks.id, id)).get();
@@ -138,6 +141,24 @@ export default function FichaTarea() {
           }Próxima: ${formatRelativeDay(view.due, today)}.`;
 
   const complete = (minutes?: number) => {
+    if (!me) return;
+    if (!view) return markDone(minutes);
+    chain.guard(
+      view,
+      () => markDone(minutes),
+      (previous) => {
+        const now = new Date();
+        completeTask(db, {
+          taskId: previous.id,
+          memberId: completedBy(db, previous.id, me.id),
+          today: toISODate(now),
+          now,
+        });
+        markDone(minutes);
+      },
+    );
+  };
+  const markDone = (minutes?: number) => {
     if (!me) return;
     const memberId = completedBy(db, row.id, me.id);
     hapticDone();
@@ -384,6 +405,7 @@ export default function FichaTarea() {
         onClose={() => setPostponing(false)}
       />
       {cost.sheet}
+      {chain.element}
     </ScrollView>
   );
 }

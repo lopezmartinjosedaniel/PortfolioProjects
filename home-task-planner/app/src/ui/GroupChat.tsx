@@ -145,13 +145,18 @@ export function GroupShareSheet({
   title,
   link,
   onClose,
+  text,
 }: {
   title: string | null;
   link: GroupLink | null;
   onClose: () => void;
+  /** Un texto ya decidido (p. ej. pedir la tarea anterior de una encadenada, 0.80). */
+  text?: string;
 }) {
   const [pick, setPick] = useState(0);
-  const templates = shareTemplates(title ?? '');
+  const templates = text
+    ? [{ key: 'ask' as const, label: 'Pedir', text }]
+    : shareTemplates(title ?? '');
   const chosen = templates[pick] ?? templates[0];
   return (
     <BottomSheet visible={title !== null} onClose={onClose}>
@@ -159,7 +164,7 @@ export function GroupShareSheet({
         <Text style={styles.title} accessibilityRole="header">
           Enviar al grupo
         </Text>
-        <View style={styles.chips}>
+        <View style={[styles.chips, text ? { display: 'none' } : null]}>
           {templates.map((t, i) => (
             <Chip key={t.key} label={t.label} selected={pick === i} onPress={() => setPick(i)} />
           ))}

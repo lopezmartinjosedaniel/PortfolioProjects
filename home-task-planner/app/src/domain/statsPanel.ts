@@ -2,6 +2,7 @@ import { addMonths, daysInMonth, MONTH_NAMES, monthOf } from './calendar';
 import { addDays, diffDays, type ISODate } from './dates';
 import { inRange, type HistoryRecord } from './stats';
 import { weekdayIndex } from './time';
+import { dateNames } from './dateNames';
 
 /**
  * Estadísticas en una pantalla (0.68, aprobado en el lienzo, tablero 18): periodo Semana, Mes o
@@ -101,7 +102,8 @@ export function heatCells(records: HistoryRecord[], from: ISODate, to: ISODate):
   return cells;
 }
 
-const WEEKDAY_NAMES = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+// Lunes primero.
+const WEEKDAY_NAMES = [...dateNames().weekdays.slice(1), dateNames().weekdays[0]];
 
 /**
  * Hasta tres frases de Hogarín sobre el periodo: el día de la semana más fuerte, la habitación

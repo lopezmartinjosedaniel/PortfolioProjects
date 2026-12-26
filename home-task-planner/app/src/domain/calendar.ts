@@ -1,23 +1,11 @@
 import { addDays, parseISODate, type ISODate } from './dates';
 import { weekdayIndex } from './time';
+import { dateNames } from './dateNames';
 
 /** Mes como 'YYYY-MM'. */
 export type ISOMonth = string;
 
-export const MONTH_NAMES = [
-  'enero',
-  'febrero',
-  'marzo',
-  'abril',
-  'mayo',
-  'junio',
-  'julio',
-  'agosto',
-  'septiembre',
-  'octubre',
-  'noviembre',
-  'diciembre',
-];
+export const MONTH_NAMES = dateNames().months;
 
 /** Lunes de la semana de `day`. */
 export function startOfWeek(day: ISODate): ISODate {

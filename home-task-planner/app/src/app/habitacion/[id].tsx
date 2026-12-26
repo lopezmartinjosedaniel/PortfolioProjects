@@ -23,6 +23,8 @@ import { urgentSummary, urgentTasks } from '@/domain/urgentRun';
 import { useToday } from '@/lib/useToday';
 import { Button, Card, EmptyState, ProgressBar, SectionTitle, TextField } from '@/ui/components';
 import { GroupShareSheet } from '@/ui/GroupChat';
+import { useChainGuard } from '@/ui/ChainSheet';
+import { chainTag } from '@/domain/chainWarning';
 import { TaskRow } from '@/ui/TaskRow';
 import { duplicateLookup } from '@/domain/duplicates';
 import { QuickAdd } from '@/ui/QuickAdd';
@@ -52,6 +54,7 @@ export default function HabitacionDetalle() {
   const shared = useMembers().length > 1;
   const group = useGroupLink();
   const [sharing, setSharing] = useState<string | null>(null);
+  const chain = useChainGuard(views);
   if (!room) return null;
 
   const own = views
@@ -129,31 +132,44 @@ export default function HabitacionDetalle() {
                   if (t.doneTodayId) {
                     hapticUndo();
                     undoCompletion(db, t.doneTodayId, new Date());
-                  } else if (me)
-                    completing.complete(t.id, () =>
-                      cost.confirm(t, me.id, (paid) =>
-                        completeTask(db, {
-                          taskId: t.id,
-                          memberId: me.id,
-                          today,
-                          now: new Date(),
-                          cost: paid,
-                        }),
-                      ),
-                    );
+                  } else if (me) {
+                    const run = () =>
+                      completing.complete(t.id, () =>
+                        cost.confirm(t, me.id, (paid) =>
+                          completeTask(db, {
+                            taskId: t.id,
+                            memberId: me.id,
+                            today,
+                            now: new Date(),
+                            cost: paid,
+                          }),
+                        ),
+                      );
+                    // Encadenada cuya anterior no se ha hecho (0.80): pregunta antes.
+                    chain.guard(t, run, (previous) => {
+                      completeTask(db, {
+                        taskId: previous.id,
+                        memberId: me.id,
+                        today,
+                        now: new Date(),
+                      });
+                      run();
+                    });
+                  }
                 }}
                 onOpen={() => router.push({ pathname: '/tarea/[id]', params: { id: t.id } })}
                 onShare={shared ? () => setSharing(t.title) : undefined}
+                chain={chainTag(t, views)}
                 steps={progress.get(t.id)}
                 completing={completing.completingId === t.id}
                 density={density}
                 note={
-                  !comfy && !t.doneTodayId && t.status === 'upcoming'
+                  !comfy && !t.doneTodayId && t.status === 'upcoming' && !t.waiting
                     ? `Toca ${formatRelativeDay(t.due, today)}`
                     : null
                 }
               />
-              {comfy && !t.doneTodayId && t.status === 'upcoming' && (
+              {comfy && !t.doneTodayId && t.status === 'upcoming' && !t.waiting && (
                 <Text style={styles.due}>Toca {formatRelativeDay(t.due, today)}</Text>
               )}
             </View>
@@ -193,6 +209,7 @@ export default function HabitacionDetalle() {
       {quick.snackbar}
       {cost.sheet}
       <GroupShareSheet title={sharing} link={group} onClose={() => setSharing(null)} />
+      {chain.element}
     </>
   );
 }

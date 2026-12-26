@@ -22,6 +22,7 @@ import { Toggle } from '@/ui/Toggle';
 import { Button, Card, Chip, FieldLabel } from '@/ui/components';
 import { pickTime } from '@/ui/pickTime';
 import { colors, fonts, radius, spacing, heading } from '@/ui/theme';
+import { dateNames } from '@/domain/dateNames';
 
 /**
  * Planificar una tarea en un día, hora y responsable (espec. HU12.2).
@@ -223,7 +224,7 @@ function PlanForm({
   );
 }
 
-const SHORT_DAYS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const SHORT_DAYS = dateNames().weekdaysShort;
 function formatShort(day: ISODate): string {
   const d = parseISODate(day);
   return `${SHORT_DAYS[d.getDay()]} ${d.getDate()}`;

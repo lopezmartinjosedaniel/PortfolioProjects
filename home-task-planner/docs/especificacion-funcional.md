@@ -126,6 +126,7 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Al hacer la anterior, la encadenada toca N días después (el aviso de «hecha» lo dice) y desde entonces es como cualquier otra: se reparte, avisa, puede vencer, aplazarse o planificarse. Al hacerla vuelve a esperar a la siguiente vez. Deshacer la anterior la devuelve a la espera.
 - Se pueden encadenar varias (lavadora → tendedero → doblar). No se permiten ciclos, ni ir detrás de una tarea de «Una vez».
 - Si se borra la anterior, la encadenada queda suelta y sigue con la frecuencia de la que dependía. Planificarla a mano en el calendario la saca de la espera.
+- **Aviso si falta la anterior (0.80.0, lienzo de UX 19).** Al marcar una encadenada que espera (en Hoy, una habitación, su detalle o «Hecha» desde un aviso), Hogarín pregunta «Falta «X»» con **Marcar las dos como hechas**, **Marcar solo esta** y **Cancelar**; si la anterior es de otra persona en un hogar compartido, también **Pedírselo al grupo…** (texto listo: «¿Alguien puede hacer «X»? «Y» va después.»). En las listas, la que espera lleva la etiqueta con cadena **«Espera a «X»»** (en lugar de «Toca mañana») y la anterior, cuando toca hoy o está vencida, **«Bloquea «Y»»** («Bloquea N tareas» si son varias). TalkBack lee la etiqueta con la fila.
 
 **HU4.5** Como hogar, queremos tareas que tocan días concretos y no «cada N días» (0.25.0): la basura los martes y viernes, el reciclaje el primer sábado de cada mes, pagar algo el día 1.
 
@@ -187,6 +188,11 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Aplazadas agrupadas por el día al que vuelven, con subtítulos «Mañana · 3», «5 ene · 1»…; la fila ya no repite «Aplazada hasta…».
 - Las secciones plegadas de Hoy (Vencidas, Para hoy, Aplazadas, Hechas hoy) se juntan en una fila de chips arriba; tocar uno la despliega. Las abiertas llevan una cabecera más baja.
 - El botón de Hogarín se aparta hacia abajo al bajar por la lista y vuelve al subir un poco o al llegar arriba (en todas las densidades).
+
+**HU4.14** Como persona del hogar, quiero leer la fecha de Hoy de un vistazo, en una línea, aunque use letra grande (0.80.0, lienzo de UX 18).
+
+- La fecha de la cabecera usa la forma más larga que cabe en una línea junto al saludo y los iconos: «Sábado, 26 de diciembre», «Sáb, 26 dic» o «Sáb 26». Nunca reduce la letra. TalkBack lee siempre la larga.
+- Los nombres de días y meses salen de un solo sitio (`domain/dateNames.ts`): en español, las tablas de siempre (no cambia ningún texto); en otros idiomas, Intl. Es el primer paso del plan de traducciones; los idiomas se añadirán después de publicar (decisión T8).
 
 **HU4.13** Como persona con baja visión o que usa TalkBack, quiero poder leer y manejar la app (0.42.0).
 

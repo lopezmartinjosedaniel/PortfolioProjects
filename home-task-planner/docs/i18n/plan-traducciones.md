@@ -60,7 +60,7 @@ primera versión traducida.
 - **Pruebas**: que cada clave exista en todos los idiomas, que los huecos coincidan y que las
   pantallas no se corten con textos largos (el alemán y el finés ocupan un 30 % más).
 
-## 4. Decisiones (las tomas tú)
+## 4. Decisiones (tomadas en el lienzo 18, 0.80: todas las recomendadas)
 
 | #   | Decisión                         | Opciones                                                                                     | Recomendación                                                                                 |
 | --- | -------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -80,3 +80,7 @@ primera versión traducida.
    fechas con `Intl`, plurales ICU, errores del servidor por código y la regla de lint.
 3. **Primeros idiomas** (T1), con pruebas de catálogos y capturas con textos largos.
 4. **Ficha de Play y página de descarga** en esos idiomas.
+
+## 6. Hecho
+
+- **0.80:** nombres de días y meses en un solo sitio (`domain/dateNames.ts`): español con sus tablas, otros idiomas con Intl. La fecha de la cabecera elige su longitud según el sitio. Siguiente paso, cuando toque (T8: después de publicar): Lingui y catálogos (T2), inglés y catalán (T1).

@@ -16,6 +16,8 @@ import { isHorizontalSwipe, swipeAction, swipeOffset } from '@/domain/swipe';
 
 import { IconButton, ProgressBar, urgencyColor } from './components';
 import { MemberBadge, type Assignee } from './MemberBadge';
+import type { ChainTag } from '@/domain/chainWarning';
+
 import { BottomSheet } from './BottomSheet';
 import { noteTouch } from './celebrations';
 import { colors, radius, spacing, fitLines } from './theme';
@@ -30,6 +32,8 @@ type Props = {
   onSkip?: () => void;
   /** «Quitar aplazamiento» (0.51): en las aplazadas, vuelve a tocar cuando le correspondía. */
   onUnpostpone?: () => void;
+  /** Encadenadas (0.80): «Espera a «X»» o «Bloquea «Y»». */
+  chain?: ChainTag | null;
   /** «Enviar al grupo…» (0.79): comparte la tarea con el grupo del hogar. */
   onShare?: () => void;
   /** Quién la tiene (solo se muestra si el hogar es compartido). */
@@ -71,7 +75,12 @@ export function afterLabel(days: number, title: string): string {
  * Lo que lee TalkBack en la fila (0.42): el nombre, si está planificada, la línea de detalles, los
  * pasos y la nota; antes solo decía «Ver …». «~» se lee «unos» y «·» hace de pausa.
  */
-export function rowA11yLabel(task: TaskView, note?: string | null, steps?: StepProgress): string {
+export function rowA11yLabel(
+  task: TaskView,
+  note?: string | null,
+  steps?: StepProgress,
+  chain?: ChainTag | null,
+): string {
   const done = !!task.doneTodayId;
   const parts = [
     task.title,
@@ -81,6 +90,7 @@ export function rowA11yLabel(task: TaskView, note?: string | null, steps?: StepP
       ? `${steps.done} de ${steps.total} ${steps.total === 1 ? 'paso' : 'pasos'}`
       : null,
     note ?? null,
+    !done && chain ? chain.text : null,
   ];
   return parts
     .filter((x): x is string => !!x)
@@ -135,6 +145,7 @@ export function TaskRow({
   onSkip,
   onUnpostpone,
   onShare,
+  chain,
   assignee,
   note,
   onShop,
@@ -298,7 +309,7 @@ export function TaskRow({
         )}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={rowA11yLabel(task, note, steps)}
+          accessibilityLabel={rowA11yLabel(task, note, steps, chain)}
           accessibilityHint="Toca dos veces para abrirla. Más acciones (marcar, aplazar) en el menú de acciones"
           accessibilityActions={a11yActions}
           onAccessibilityAction={(e) => {
@@ -367,6 +378,27 @@ export function TaskRow({
             </View>
           )}
           {comfy && note && <Text style={styles.note}>{note}</Text>}
+          {!done && chain && (
+            <View
+              style={[styles.chain, chain.kind === 'wait' ? styles.chainWait : styles.chainBlock]}
+              importantForAccessibility="no-hide-descendants"
+            >
+              <Ionicons
+                name="link"
+                size={13}
+                color={chain.kind === 'wait' ? colors.primaryDark : colors.warningText}
+              />
+              <Text
+                style={[
+                  styles.chainText,
+                  { color: chain.kind === 'wait' ? colors.primaryDark : colors.warningText },
+                ]}
+                numberOfLines={1}
+              >
+                {chain.text}
+              </Text>
+            </View>
+          )}
           {comfy && !done && (
             <ProgressBar
               value={task.urgency}
@@ -513,4 +545,18 @@ const styles = StyleSheet.create({
   titleDone: { color: colors.textSecondary, textDecorationLine: 'line-through' },
   meta: { fontSize: 12, color: colors.textSecondary },
   note: { fontSize: 12, fontWeight: '600', color: colors.primaryDark },
+  chain: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
+    borderRadius: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    marginTop: 2,
+  },
+  chainWait: { backgroundColor: colors.primarySoft },
+  chainBlock: { backgroundColor: colors.warningSoft },
+  chainText: { fontSize: 12, fontWeight: '600', flexShrink: 1 },
 });

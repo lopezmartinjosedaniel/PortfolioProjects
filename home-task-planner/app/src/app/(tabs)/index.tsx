@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { track } from '@/lib/usage';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { requestPinWidget, getWidgetInfo } from 'react-native-android-widget';
 import {
   Pressable,
@@ -93,6 +93,9 @@ import { nextDueOf, skipTask, undoSkip } from '@/db/skips';
 import type { SkipReason } from '@/domain/skips';
 import { Snackbar } from '@/ui/Snackbar';
 import { SectionChips } from '@/ui/SectionChips';
+import { HeaderDate } from '@/ui/HeaderDate';
+import { useChainGuard } from '@/ui/ChainSheet';
+import { chainTag } from '@/domain/chainWarning';
 import { GroupCard, GroupLinkSheet, GroupShareSheet, openGroup } from '@/ui/GroupChat';
 import { TaskRow } from '@/ui/TaskRow';
 import { TimerBanner } from '@/ui/TimerBanner';
@@ -197,6 +200,7 @@ export default function HoyScreen() {
   const groupCardClosed = useLocalSetting(GROUP_CARD_DISMISSED_KEY) === '1';
   const [groupSheet, setGroupSheet] = useState(false);
   const [sharing, setSharing] = useState<string | null>(null);
+  const chain = useChainGuard(views);
   const bringShortcut = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
   const shop = () => void openBring();
   const openRequests = useRequests().filter((r) => r.status === 'open');
@@ -277,9 +281,18 @@ export default function HoyScreen() {
     };
   }, []);
   // «Hecha» de una compra desde el widget o un aviso llega como ?coste=<id>: pide el coste.
-  const { coste: costParam } = useLocalSearchParams<{ coste?: string }>();
+  const { coste: costParam, encadenada: chainParam } = useLocalSearchParams<{
+    coste?: string;
+    encadenada?: string;
+  }>();
   const fromLink = costParam ? views.find((v) => v.id === costParam && !v.doneTodayId) : undefined;
   const closeLink = () => router.setParams({ coste: undefined });
+  // «Hecha» desde un aviso de una encadenada que espera (0.80): llega como ?encadenada=<id> y
+  // aquí se pregunta antes de marcarla.
+  const chainLink = chainParam
+    ? views.find((v) => v.id === chainParam && !v.doneTodayId)
+    : undefined;
+  const chainSeen = useRef<string | null>(null);
   // Compras marcadas sin coste (p. ej. desde el temporizador): se piden aquí.
   const { missing } = usePurchases(monthOf(today), today);
   const fixCost = (p: PurchaseRow) =>
@@ -312,7 +325,15 @@ export default function HoyScreen() {
     // Lo de una persona sin móvil, marcado por un admin, cuenta para ella.
     const by = completedBy(db, task.id, me.id);
     // Vibra y enseña el ✓ al momento; se completa al acabar la animación.
-    completing.complete(task.id, () => cost.confirm(task, by, (paid) => complete(task, by, paid)));
+    const run = () =>
+      completing.complete(task.id, () =>
+        cost.confirm(task, by, (paid) => complete(task, by, paid)),
+      );
+    // Encadenada cuya anterior no se ha hecho (0.80, EN1): pregunta antes.
+    chain.guard(task, run, (previous) => {
+      complete(previous, completedBy(db, previous.id, me.id), null);
+      run();
+    });
   };
 
   const complete = (task: { id: string; title: string }, by: string, paid: Cost | null) => {
@@ -342,6 +363,14 @@ export default function HoyScreen() {
       });
     announce(completionId, [by]);
   };
+
+  const onChainLink = useEffectEvent((task: TaskView) => toggle(task));
+  useEffect(() => {
+    if (!chainLink || chainSeen.current === chainLink.id) return;
+    chainSeen.current = chainLink.id;
+    router.setParams({ encadenada: undefined });
+    onChainLink(chainLink);
+  }, [chainLink]);
 
   // «Ya lo hice» desde la ficha de Ajustes rápidos (0.73) llega como ?hecha=<id>: se marca
   // igual que al tocar el círculo. Solo tareas que existen y aún no están hechas hoy.
@@ -575,6 +604,7 @@ export default function HoyScreen() {
         onTimer={me ? () => beginTimer(t.id, me.id) : undefined}
         onOpen={() => open(t)}
         onShare={shared ? () => setSharing(t.title) : undefined}
+        chain={chainTag(t, views)}
         assignee={assigneeOf(t)}
         note={noteOf(t)}
         onShop={bringShortcut && isShoppingTask(t.title) ? shop : undefined}
@@ -628,7 +658,7 @@ export default function HoyScreen() {
               >
                 {greeting(new Date().getHours(), me?.name)}
               </Text>
-              <Text style={styles.date}>{formatLongDate(today)}</Text>
+              <HeaderDate day={today} style={styles.date} />
             </View>
             <Pressable
               accessibilityRole="button"
@@ -998,6 +1028,7 @@ export default function HoyScreen() {
 
       <GroupLinkSheet visible={groupSheet} onClose={() => setGroupSheet(false)} current={group} />
       <GroupShareSheet title={sharing} link={group} onClose={() => setSharing(null)} />
+      {chain.element}
 
       {undo && (
         <Snackbar

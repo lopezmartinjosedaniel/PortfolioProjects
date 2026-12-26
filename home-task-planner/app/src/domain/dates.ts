@@ -1,3 +1,5 @@
+import { dateNames } from './dateNames';
+
 /** Fechas de calendario en hora local, guardadas como texto 'YYYY-MM-DD'. */
 export type ISODate = string;
 
@@ -53,39 +55,13 @@ export function diffDays(from: ISODate, to: ISODate): number {
   return dayNumber(to) - dayNumber(from);
 }
 
-const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-const MONTHS = [
-  'ene',
-  'feb',
-  'mar',
-  'abr',
-  'may',
-  'jun',
-  'jul',
-  'ago',
-  'sept',
-  'oct',
-  'nov',
-  'dic',
-];
+const WEEKDAYS = dateNames().weekdays;
+const MONTHS = dateNames().monthsShort;
 
 /** «Lunes, 7 de diciembre». */
 export function formatLongDate(value: ISODate): string {
   const date = parseISODate(value);
-  const months = [
-    'enero',
-    'febrero',
-    'marzo',
-    'abril',
-    'mayo',
-    'junio',
-    'julio',
-    'agosto',
-    'septiembre',
-    'octubre',
-    'noviembre',
-    'diciembre',
-  ];
+  const months = dateNames().months;
   const weekday = WEEKDAYS[date.getDay()];
   return `${weekday[0].toUpperCase()}${weekday.slice(1)}, ${date.getDate()} de ${months[date.getMonth()]}`;
 }
