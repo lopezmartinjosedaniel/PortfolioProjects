@@ -1,0 +1,6 @@
+{
+  "name": "hogarin-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Módulo nativo propio de Hogarín (0.73): colores de Material You y ficha de Ajustes rápidos."
+}

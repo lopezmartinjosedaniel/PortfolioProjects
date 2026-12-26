@@ -1,0 +1,130 @@
+{
+  "expo": {
+    "name": "Hogarín",
+    "slug": "hogarin",
+    "version": "0.80.2",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#2E7D5B",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "app.hogarin",
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.DETECT_SCREEN_CAPTURE"
+      ],
+      "allowBackup": true
+    },
+    "plugins": [
+      "expo-router",
+      "./plugins/withBringQuery",
+      "expo-status-bar",
+      "expo-sqlite",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-font",
+        {
+          "fonts": ["./assets/fonts/Nunito_800ExtraBold.ttf", "./assets/fonts/Nunito_900Black.ttf"]
+        }
+      ],
+      "expo-asset",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#2E7D5B"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Hogarín usa la cámara solo para leer el QR de una invitación.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": false
+        }
+      ],
+      "./plugins/withBackupRules",
+      "./plugins/withReleaseSigning",
+      "./plugins/withShortcuts",
+      "expo-sharing",
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "Hoy",
+              "label": "Hogarín · Hoy",
+              "description": "Tu siguiente tarea con «Hecha» y el progreso del día",
+              "minWidth": "250dp",
+              "minHeight": "50dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-preview.png",
+              "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "Racha",
+              "label": "Hogarín · Racha",
+              "description": "Hogarín con tu racha de días al día",
+              "minWidth": "110dp",
+              "minHeight": "40dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 1,
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-racha.png",
+              "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "Tiempo",
+              "label": "Hogarín · Tiempo de hoy",
+              "description": "Lo que te queda hoy, en minutos",
+              "minWidth": "180dp",
+              "minHeight": "40dp",
+              "targetCellWidth": 3,
+              "targetCellHeight": 1,
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-tiempo.png",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#2E7D5B",
+          "dark": {
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#121614"
+          }
+        }
+      ]
+    ],
+    "scheme": "hogarin",
+    "platforms": ["android"],
+    "updates": {
+      "enabled": false
+    }
+  }
+}

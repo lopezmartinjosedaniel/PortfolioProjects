@@ -1,0 +1,304 @@
+name: Hogarín · Android
+
+on:
+  push:
+    paths:
+      - 'home-task-planner/app/**'
+      - 'home-task-planner/supabase/**'
+      - 'home-task-planner/descarga/**'
+      - '.github/workflows/hogarin-android.yml'
+  pull_request:
+    paths:
+      - 'home-task-planner/app/**'
+      - 'home-task-planner/supabase/**'
+      - 'home-task-planner/descarga/**'
+      - '.github/workflows/hogarin-android.yml'
+  workflow_dispatch:
+    inputs:
+      operador:
+        description: 'Id de cuenta (Ajustes › Sincronización › «Id de cuenta») para ver el análisis de uso'
+        required: false
+        default: ''
+
+# Lo mínimo por defecto (0.58): cada trabajo pide aparte lo que necesita (publicar la release,
+# la página).
+permissions:
+  contents: read
+
+concurrency:
+  group: hogarin-android-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: home-task-planner/app
+
+jobs:
+  check:
+    name: Tipos, lint, formato y tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: home-task-planner/app/package-lock.json
+      - name: Sin secretos en el repositorio
+        run: node ../scripts/buscar-secretos.mjs
+      - run: npm ci
+      - run: npm run check
+      - name: Función «avisar» (Firebase, sin red)
+        run: node --experimental-strip-types ../supabase/functions/avisar/fcm.test.mjs
+      - name: Función «sugerencia» (correo, sin red)
+        run: node --experimental-strip-types ../supabase/functions/sugerencia/email.test.mjs
+      - name: Página de descarga (novedades al día con la versión)
+        run: node ../descarga/generar.mjs "$RUNNER_TEMP/pagina" https://example.invalid/hogarin.apk
+      - name: Dependencias de producción (SBOM y auditoría)
+        # Ley de Ciberresiliencia (docs/cumplimiento.md): lista de componentes (CycloneDX) en cada
+        # compilación y auditoría. Falla si hay algo crítico; avisa de lo alto.
+        run: |
+          mkdir -p "$RUNNER_TEMP/deps"
+          npx -y @cyclonedx/cyclonedx-npm@7.0.1 --omit dev --output-file "$RUNNER_TEMP/deps/sbom.cdx.json"
+          npm audit --omit=dev --json > "$RUNNER_TEMP/deps/auditoria.json" || true
+          node ../scripts/auditoria.mjs "$RUNNER_TEMP/deps/auditoria.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: hogarin-dependencias
+          path: ${{ runner.temp }}/deps
+
+  server:
+    name: Pruebas del servidor (Postgres)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Postgres del runner
+        # El Postgres que ya trae la imagen de GitHub: sin descargar contenedores (Docker Hub y
+        # ECR Public cortan las descargas sin sesión con «Data limit exceeded»).
+        run: |
+          command -v pg_ctlcluster >/dev/null || sudo apt-get install -y postgresql
+          sudo systemctl start postgresql.service
+          for i in $(seq 1 20); do pg_isready -h localhost && break; sleep 1; done
+          sudo -u postgres psql -q -c "alter user postgres password 'postgres'"
+          psql --version
+      - name: Migración y pruebas
+        working-directory: home-task-planner/supabase
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: |
+          tests/run.sh
+          tests/aplicar.test.sh
+
+  migrar:
+    name: Aplicar migraciones en Supabase
+    # Antes del APK: la app nueva no sale hasta que el servidor está preparado.
+    # Secreto del repositorio SUPABASE_DB_URL: la cadena «Session pooler» de Supabase con la
+    # contraseña de la base de datos. Sin él, se salta y hay que ejecutar el SQL a mano.
+    needs: [check, server]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Aplicar las que falten
+        working-directory: home-task-planner/supabase
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "Sin el secreto SUPABASE_DB_URL: las migraciones se aplican a mano."
+            exit 0
+          fi
+          command -v psql >/dev/null || sudo apt-get install -y postgresql-client
+          ./aplicar.sh
+          # Plazos de conservación (0.65, docs/cumplimiento.md): borra lo que ya no hace falta.
+          n="$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -At -c 'select public.purge_expired()')"
+          echo "Plazos de conservación aplicados: $n filas borradas"
+
+  operador:
+    name: Dar de alta un operador
+    # Análisis de uso (0.70): solo los operadores ven el panel. Se lanza a mano con el id de
+    # cuenta que enseña la app en Ajustes › Sincronización; no hace falta ningún secreto más que el de la base.
+    needs: [migrar]
+    if: github.event_name == 'workflow_dispatch' && inputs.operador != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Añadir a app_operators
+        # Sin checkout: la carpeta por defecto (home-task-planner/app) no existe en este trabajo.
+        working-directory: ${{ runner.temp }}
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+          OPERADOR: ${{ inputs.operador }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Falta el secreto SUPABASE_DB_URL"
+            exit 1
+          fi
+          if ! printf '%s' "$OPERADOR" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'; then
+            echo "::error::El id no tiene el formato esperado"
+            exit 1
+          fi
+          command -v psql >/dev/null || sudo apt-get install -y postgresql-client
+          n="$(psql "$DATABASE_URL" -q -v ON_ERROR_STOP=1 -At -v op="$OPERADOR" <<'SQL'
+          insert into public.app_operators (user_id)
+            select id from auth.users where id = :'op'::uuid
+            on conflict do nothing
+            returning user_id;
+          SQL
+          )"
+          if [ -z "$n" ]; then
+            echo "No se ha añadido: la cuenta no existe o ya era operadora."
+          else
+            echo "Operador añadido."
+          fi
+
+  apk:
+    name: Generar APK
+    needs: [check, server, migrar]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: home-task-planner/app/package-lock.json
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - run: npm ci
+      - name: Configuración de Firebase (avisos al momento)
+        # Variable del repositorio GOOGLE_SERVICES_JSON: el google-services.json de Firebase.
+        # No es secreto (va dentro del APK). Sin ella, la app funciona sin avisos push.
+        env:
+          GOOGLE_SERVICES_JSON: ${{ vars.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json
+            node -e "JSON.parse(require('fs').readFileSync('google-services.json','utf8'))"
+            echo "Firebase configurado"
+          else
+            echo "Sin GOOGLE_SERVICES_JSON: APK sin avisos push"
+          fi
+      - name: La clave de Supabase es la pública
+        # Una clave de servicio dentro del APK daría acceso total a la base de datos (0.64).
+        env:
+          KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          node -e "
+            const k = (process.env.KEY || '').trim();
+            if (!k) { console.log('Sin SUPABASE_ANON_KEY: APK sin compartir'); process.exit(0); }
+            if (k.startsWith('sb_publishable_')) process.exit(0);
+            let role = null;
+            try { role = JSON.parse(Buffer.from(k.split('.')[1], 'base64url')).role; } catch {}
+            if (k.startsWith('sb_secret_') || role !== 'anon') {
+              console.error('::error::SUPABASE_ANON_KEY no es la clave pública (anon): no se compila');
+              process.exit(1);
+            }"
+      - name: Generar proyecto Android (prebuild)
+        # La URL y la clave pública de Supabase son variables del repositorio (no secretos):
+        # la clave «anon» va dentro del APK y la protegen las reglas RLS del servidor.
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: npx expo prebuild --platform android --no-install
+      - name: Clave de firma propia
+        # Secretos del repositorio (0.58): ANDROID_KEYSTORE_BASE64 (el .jks en base64),
+        # ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS y, si es distinta, ANDROID_KEY_PASSWORD.
+        # Sin ellos el APK se firma con la clave de pruebas de la plantilla, como antes.
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/hogarin.jks"
+            echo "HOGARIN_KEYSTORE=$RUNNER_TEMP/hogarin.jks" >> "$GITHUB_ENV"
+            echo "Firma con la clave propia"
+          else
+            echo "::warning::Sin ANDROID_KEYSTORE_BASE64: el APK va firmado con la clave de pruebas pública"
+          fi
+      - name: Compilar APK
+        working-directory: home-task-planner/app/android
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          HOGARIN_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          HOGARIN_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          HOGARIN_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        # En esta rama la caché de Gradle es de solo lectura y cada compilación descarga los
+        # plugins; a veces el portal de plugins falla («Plugin … was not found»). Solo en ese
+        # caso (descarga de dependencias) se reintenta; un error de compilación falla a la primera.
+        run: |
+          set -o pipefail
+          for i in 1 2 3; do
+            if ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then
+              exit 0
+            fi
+            if ! grep -qE "was not found in any of the following sources|Could not resolve|Could not GET|Read timed out|Connection reset" "$RUNNER_TEMP/gradle.log"; then
+              exit 1
+            fi
+            echo "::warning::Fallo al descargar dependencias de Gradle (intento $i); reintentando"
+            sleep $((30 * i))
+          done
+          exit 1
+      - name: Renombrar APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk hogarin.apk
+      - name: Comprobar la firma
+        # La huella del certificado es pública (sirve para comprobar que el APK es el bueno). Con
+        # clave propia, falla si el APK salió con la de pruebas.
+        run: |
+          signer=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          certs=$("$signer" verify --print-certs hogarin.apk)
+          echo "$certs" | grep -E "SHA-256|DN:" | head -2
+          if [ -n "${HOGARIN_KEYSTORE:-}" ] && echo "$certs" | grep -q "CN=Android Debug"; then
+            echo "::error::Había clave propia pero el APK va firmado con la de pruebas"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: hogarin-apk
+          path: home-task-planner/app/hogarin.apk
+      - name: Publicar en la release «hogarin-latest»
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete hogarin-latest --yes --cleanup-tag || true
+          gh release create hogarin-latest hogarin.apk \
+            --target "${{ github.sha }}" \
+            --prerelease \
+            --title "Hogarín · último APK" \
+            --notes "APK de uso propio generado desde ${{ github.ref_name }} (${{ github.sha }}). Descárgalo en el móvil Android e instálalo. SHA-256: $(sha256sum hogarin.apk | cut -d' ' -f1)"
+      - name: Generar la página de descarga
+        run: |
+          node ../descarga/generar.mjs "$RUNNER_TEMP/pagina" \
+            "https://github.com/${{ github.repository }}/releases/download/hogarin-latest/hogarin.apk" \
+            "$(stat -c %s hogarin.apk)" "${{ github.sha }}" "$(sha256sum hogarin.apk | cut -d' ' -f1)"
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: ${{ runner.temp }}/pagina
+
+  pagina:
+    name: Publicar la página de descarga
+    # GitHub Pages (origen «GitHub Actions»): https://<usuario>.github.io/<repo>/hogarin/
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}hogarin/
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

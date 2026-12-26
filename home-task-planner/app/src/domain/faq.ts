@@ -1,0 +1,316 @@
+/**
+ * «Pregúntale a Hogarín» (espec. HU14.11): preguntas frecuentes con respuestas cortas y, si
+ * hace falta, un botón a la pantalla. Se buscan por palabras clave, sin conexión.
+ */
+import { fold } from './quickAdd';
+
+export type Faq = {
+  id: string;
+  q: string;
+  a: string;
+  /** Palabras que la encuentran (sin tildes). */
+  keys: string[];
+  action?: { label: string; route: string };
+};
+
+export const FAQ: Faq[] = [
+  {
+    id: 'tanda',
+    q: '¿Qué hago si solo tengo un rato?',
+    a: 'Toca el reloj de arena de Hoy (o «15′» en el widget) y elige 10, 15, 30 o 45 minutos: armo una tanda con lo más urgente que cabe, la ajustas tocando las tareas y «Empezar» la recorre con el temporizador.',
+    keys: ['rato', 'minutos', 'tiempo', 'tanda', 'tengo', 'rapido', 'poco'],
+    action: { label: 'Tengo 15 minutos', route: '/tanda' },
+  },
+  {
+    id: 'visitas',
+    q: '¿Cómo preparo la casa para unas visitas?',
+    a: 'En Casa, toca las chispas de arriba («Visitas en casa»): elige el día y si solo las zonas comunes o toda la casa. Reparto lo que toca en los días anteriores (lo largo antes, lo rápido el mismo día) y «Fijar en el calendario» lo deja en su día. Se puede deshacer.',
+    keys: ['visita', 'visitas', 'invitados', 'cena', 'preparar', 'fiesta', 'suegros'],
+    action: { label: 'Visitas en casa', route: '/visitas' },
+  },
+  {
+    id: 'nota',
+    q: '¿Puedo apuntar cómo se hace una tarea?',
+    a: 'Sí: en la ficha de la tarea, «Nota». Escribe el producto, dónde está o cualquier truco (hasta 300 caracteres). Sale en la ficha y en el temporizador, y la ve todo el hogar.',
+    keys: ['nota', 'apuntar', 'producto', 'como', 'instrucciones', 'truco', 'donde'],
+  },
+  {
+    id: 'anadir',
+    q: '¿Cómo añado una tarea rápido?',
+    a: 'Escribe en «Añadir tarea…» (en Hoy o en una habitación) el nombre y, si quieres, cada cuánto y dónde: «Regar las plantas cada 3 días en la terraza», «Basura los martes y viernes», «Llamar al fontanero mañana». Debajo ves lo que he entendido; «Más opciones» abre el formulario completo.',
+    keys: ['anadir', 'crear', 'nueva', 'rapido', 'escribir', 'tarea'],
+  },
+  {
+    id: 'barra',
+    q: '¿Qué significa la barra de color de cada tarea?',
+    a: 'Es cuánto le falta para tocar: se llena según pasan los días desde la última vez, sobre cada cuánto toca. Verde: va sobrada (menos de la mitad). Ámbar: ha pasado la mitad. Naranja: toca pronto o hoy. Rojo: vencida. Al hacerla vuelve a vaciarse.',
+    keys: [
+      'barra',
+      'raya',
+      'linea',
+      'color',
+      'colores',
+      'rojo',
+      'naranja',
+      'verde',
+      'amarillo',
+      'ambar',
+      'urgencia',
+    ],
+  },
+  {
+    id: 'eliminar',
+    q: '¿Cómo quito una tarea de hoy sin hacerla?',
+    a: 'En Hoy, «⋯» de la tarea › «Eliminar tarea» y elige por qué: no tienes tiempo, no hace falta u otra cosa. Vuelve en su siguiente vez y no cuenta como hecha. En Estadísticas ves qué motivo se repite más y qué cambiar.',
+    keys: ['eliminar', 'quitar', 'borrar', 'saltar', 'omitir', 'tiempo', 'necesario', 'motivo'],
+    action: { label: 'Ver estadísticas', route: '/estadisticas' },
+  },
+  {
+    id: 'dias',
+    q: '¿Cómo hago que una tarea toque los martes?',
+    a: 'Escríbelo al añadirla («… los martes y viernes») o, en una tarea que ya existe, Editar › Más opciones › Días concretos. También vale «el primer sábado de cada mes» o «el día 1».',
+    keys: [
+      'martes',
+      'dias',
+      'concretos',
+      'semana',
+      'lunes',
+      'viernes',
+      'sabado',
+      'domingo',
+      'mes',
+      'fijo',
+    ],
+  },
+  {
+    id: 'hecha',
+    q: '¿Cómo marco una tarea como hecha?',
+    a: 'Toca el círculo de la derecha o desliza la fila a la derecha. Si te equivocas, «Deshacer» en el aviso de abajo, o desliza otra vez en «Hechas hoy».',
+    keys: ['hecha', 'marcar', 'completar', 'terminar', 'deshacer', 'deslizar'],
+  },
+  {
+    id: 'aplazar',
+    q: '¿Y si hoy no puedo hacerla?',
+    a: 'Desliza la fila a la izquierda (o «⋯» › Aplazar) y elige mañana, en 3 días u otra fecha. Si vive alguien más contigo, en la ficha de la tarea puedes pedírsela.',
+    keys: ['aplazar', 'posponer', 'mañana', 'manana', 'no puedo', 'pedir', 'otro dia'],
+  },
+  {
+    id: 'reparto',
+    q: '¿Por qué me toca a mí?',
+    a: 'Las tareas que rotan van a quien menos carga lleva en los últimos 14 días (minutos × intensidad). Las conjuntas cuentan enteras para cada uno. En Reparto de la semana ves quién hará qué y puedes cambiarlo.',
+    keys: ['toca', 'reparto', 'turno', 'quien', 'carga', 'justo', 'rotar', 'asignar'],
+    action: { label: 'Ver el reparto', route: '/reparto' },
+  },
+  {
+    id: 'pasos',
+    q: '¿Puedo dividir una tarea en pasos?',
+    a: 'Sí: en la tarea, Editar › Más opciones › Pasos («Espejo», «Lavabo», «Váter»…). Los vas marcando en su ficha o con el cronómetro, y la fila de Hoy dice cuántos llevas.',
+    keys: ['pasos', 'subtareas', 'lista', 'dividir', 'checklist'],
+  },
+  {
+    id: 'encadenada',
+    q: '¿Puede una tarea ir después de otra?',
+    a: 'Sí: Editar › Más opciones › Después de otra tarea. Por ejemplo, «Recoger el tendedero» 2 días después de «Poner la lavadora»: espera hasta que alguien haga la primera.',
+    keys: ['despues', 'encadenada', 'otra tarea', 'lavadora', 'cadena'],
+  },
+  {
+    id: 'rutinas',
+    q: '¿Qué es una rutina?',
+    a: 'Un grupo de tareas que haces seguidas («Antes de dormir»), con un solo aviso a su hora. Con «Empezar» las recorres una tras otra con el cronómetro.',
+    keys: ['rutina', 'rutinas', 'grupo', 'seguidas', 'noche', 'manana'],
+    action: { label: 'Ver Rutinas', route: '/rutinas' },
+  },
+  {
+    id: 'buscar',
+    q: '¿Cómo encuentro una tarea?',
+    a: 'Toca la lupa arriba en Hoy o en Casa (Habitaciones) y escribe parte del nombre, la habitación o un paso: «nevera», «baño», «espejo». No importan las tildes. Toca un resultado para abrirla.',
+    keys: ['buscar', 'encontrar', 'donde esta', 'lupa', 'busqueda', 'tarea'],
+    action: { label: 'Buscar', route: '/buscar' },
+  },
+  {
+    id: 'confeti',
+    q: '¿Cómo quito el confeti?',
+    a: 'En Ajustes, apaga «Confeti al terminar». Si tienes «Quitar animaciones» en la accesibilidad del móvil, no sale confeti y nada se mueve en la app; con el ahorro de batería, Hogarín deja de moverse solo (zetas, humo o respirar). Al marcar una tarea seguirá vibrando y saliendo el ✓.',
+    keys: ['confeti', 'animacion', 'animaciones', 'quitar', 'celebracion', 'fiesta'],
+    action: { label: 'Abrir Ajustes', route: '/ajustes' },
+  },
+  {
+    id: 'atajos',
+    q: '¿Para qué sirve tocarme abajo a la derecha?',
+    a: 'En Hoy estoy donde antes estaba el +. Al tocarme salen mis atajos: «Nueva tarea», «Hacer lo urgente» y «Empezar una rutina» (si hay algo que hacer), «Cronometrar» y esta ayuda. Si me ocultas en Ajustes, vuelve el + con el mismo menú.',
+    keys: ['mas', 'boton', 'atajos', 'menu', 'nueva tarea', 'crear', 'hogarin', 'mascota'],
+  },
+  {
+    id: 'urgente',
+    q: '¿Cómo pongo al día una habitación?',
+    a: 'En la pestaña Casa, pulsa ▶ en la fila de la habitación (o «Lo urgente» arriba, para toda la casa). Te llevo por lo vencido y lo de hoy, de lo más urgente a lo menos, con el cronómetro: «Hecha · siguiente» pasa a la próxima y «Saltar» la deja para luego.',
+    keys: ['urgente', 'al dia', 'habitacion', 'vencidas', 'atrasadas', 'poner al dia', 'recorrer'],
+    action: { label: 'Ver las habitaciones', route: '/habitaciones' },
+  },
+  {
+    id: 'recalcular',
+    q: '¿Y si esta semana uno ha hecho mucho más que otro?',
+    a: 'En Hogar › Reparto de la semana, pulsa «Recalcular reparto». Cuento lo que cada uno ha hecho desde el lunes y vuelvo a repartir lo pendiente para que la semana quede pareja. Antes de cambiar nada te enseño cómo quedaría; las fijas, las conjuntas, lo elegido a mano y lo pedido no se mueven.',
+    keys: [
+      'recalcular',
+      'reparto',
+      'repartir',
+      'semana',
+      'injusto',
+      'desigual',
+      'equilibrar',
+      'mucho mas',
+    ],
+    action: { label: 'Ver el reparto', route: '/reparto' },
+  },
+  {
+    id: 'quien',
+    q: 'La hizo otra persona, ¿cómo lo digo?',
+    a: 'Al marcarla, pulsa «Cambiar» en el aviso de abajo y elige quién la hizo (o «Ambos»). Si ya pasó, abre la tarea y «Cambiar quién la hizo»; para otros días, Calendario › el día › «Corregir». La carga y los logros se van a quien la hizo.',
+    keys: ['quien', 'otra persona', 'hizo', 'cambiar', 'ambos', 'juntos', 'carga'],
+  },
+  {
+    id: 'repetida',
+    q: 'Tengo una tarea repetida',
+    a: 'Si dos tareas se parecen en la misma habitación, Hoy lo avisa con «Revisar»: eliges con cuál quedarte y el historial de la otra pasa a esa. También te aviso al escribir una que ya existe.',
+    keys: ['repetida', 'duplicada', 'dos veces', 'fusionar', 'doble', 'igual'],
+    action: { label: 'Revisar', route: '/duplicados' },
+  },
+  {
+    id: 'avisos',
+    q: 'No me llegan los avisos',
+    a: 'Mira Ajustes › Avisos: que haya permiso de notificaciones y prueba «Probar un aviso». Si con la app cerrada no llegan, quita Hogarín de la optimización de batería (en Xiaomi, activa también «Inicio automático»).',
+    keys: ['avisos', 'notificaciones', 'no llegan', 'recordatorio', 'bateria', 'alarma', 'hora'],
+    action: { label: 'Abrir Ajustes', route: '/ajustes' },
+  },
+  {
+    id: 'invitar',
+    q: '¿Cómo añado a alguien al hogar?',
+    a: 'Hogar › Invitar a alguien: le enseñas el QR o le mandas el enlace. Si no tiene móvil, «Añadir persona sin móvil» (solo admins).',
+    keys: ['invitar', 'anadir persona', 'pareja', 'compartir', 'familia', 'unirse', 'qr'],
+    action: { label: 'Invitar', route: '/invitar' },
+  },
+  {
+    id: 'vacaciones',
+    q: 'Me voy de viaje',
+    a: 'En Hogar › Ausencias y vacaciones: si te vas tú, no te toca nada nuevo; si os vais todos, no hay avisos y las tareas no se acumulan.',
+    keys: ['vacaciones', 'viaje', 'ausencia', 'fuera', 'ausente'],
+    action: { label: 'Ausencias y vacaciones', route: '/ausencias' },
+  },
+  {
+    id: 'pasado',
+    q: 'Se me olvidó marcar algo ayer',
+    a: 'En Calendario, toca ese día y apúntala como hecha (o corrige quién la hizo y cuánto tardó).',
+    keys: ['ayer', 'olvido', 'pasado', 'corregir', 'apuntar', 'calendario'],
+    action: { label: 'Abrir el Calendario', route: '/calendario' },
+  },
+  {
+    id: 'tiempo',
+    q: '¿Para qué sirve el cronómetro?',
+    a: 'Mide lo que tardas de verdad: la estimación de la tarea se ajusta con lo que midas. Está en «⋯» de cada fila y en la ficha de la tarea; sigue contando aunque salgas de la app.',
+    keys: ['cronometro', 'temporizador', 'tiempo', 'minutos', 'estimacion', 'tardo'],
+  },
+  {
+    id: 'gastos',
+    q: '¿Cómo llevamos los gastos?',
+    a: 'Al marcar una compra se apunta lo que costó y quién pagó. En Hogar › Gastos del hogar añades luz, agua… y ves el saldo: quién debe a quién.',
+    keys: ['gastos', 'dinero', 'compra', 'pagar', 'saldo', 'cuentas', 'euros'],
+    action: { label: 'Ver los gastos', route: '/gastos' },
+  },
+  {
+    id: 'movil',
+    q: 'Voy a cambiar de móvil',
+    a: 'Guarda tu código de recuperación (Ajustes › Seguridad). En el móvil nuevo, «Recuperar mi hogar» y escríbelo. Con él también se abren las copias de seguridad.',
+    keys: ['cambiar de movil', 'movil nuevo', 'recuperar', 'codigo', 'copia', 'perder'],
+    action: { label: 'Abrir Ajustes', route: '/ajustes' },
+  },
+  {
+    id: 'widget',
+    q: '¿Cómo pongo el widget?',
+    a: 'Hay tres: «Hoy» (lo vencido y lo pendiente, para marcarlo sin abrir la app), «Racha» (Hogarín con los días seguidos al día) y «Tiempo de hoy» (lo que te queda, en minutos). Ponlos desde Ajustes › Widgets o manteniendo pulsado un hueco de la pantalla de inicio › Widgets › Hogarín.',
+    keys: ['widget', 'widgets', 'pantalla de inicio', 'escritorio', 'racha', 'tiempo'],
+    action: { label: 'Abrir Ajustes', route: '/ajustes' },
+  },
+  {
+    id: 'ficha',
+    q: '¿Puedo apuntar algo sin abrir la app?',
+    a: 'Sí, con la ficha «Hogarín» de los Ajustes rápidos (desliza dos veces desde arriba). Dice cuántas te quedan hoy y, al tocarla, eliges «Ya lo hice» o «Añadir tarea». Se pone desde Ajustes › Aspecto › «Añadir la ficha» o tocando el lápiz del panel.',
+    keys: ['ficha', 'ajustes rapidos', 'panel', 'sin abrir', 'apuntar', 'tile', 'deslizar'],
+    action: { label: 'Abrir Ajustes', route: '/ajustes' },
+  },
+  {
+    id: 'aviso-dia',
+    q: '¿Puede avisarme una sola vez al día?',
+    a: 'Sí: Ajustes › Avisos › «Cómo te aviso». «Resumen por la mañana» manda un solo aviso con lo de hoy; «Una a una» avisa de cada tarea a su hora y junta las que coinciden. Las tareas con hora propia y las rutinas avisan siempre a su hora.',
+    keys: ['un aviso', 'resumen', 'muchos avisos', 'demasiados', 'agrupar', 'mañana', 'una vez'],
+    action: { label: 'Abrir Ajustes', route: '/ajustes' },
+  },
+  {
+    id: 'oscuro',
+    q: '¿Hay tema oscuro?',
+    a: 'Sí: Ajustes › Aspecto › Automático, Claro, Oscuro o Negro puro (fondo negro, para pantallas OLED). Los widgets siguen el mismo tema. En Android 12 o posterior, «Colores del móvil» toma los colores de tu fondo de pantalla. Ahí también puedes elegir mi color u ocultarme si prefieres no verme. Con la letra grande del móvil, los textos crecen y bajan de línea; los títulos, hasta 1,5 veces.',
+    keys: [
+      'oscuro',
+      'tema',
+      'noche',
+      'aspecto',
+      'colores',
+      'mascota',
+      'ocultar',
+      'negro',
+      'letra',
+      'grande',
+      'accesibilidad',
+    ],
+    action: { label: 'Abrir Ajustes', route: '/ajustes' },
+  },
+  {
+    id: 'sugerencia',
+    q: 'Echo algo en falta',
+    a: '¡Cuéntamelo! Le llega a quien hace la app.',
+    keys: ['falta', 'sugerencia', 'idea', 'fallo', 'error', 'problema', 'contacto'],
+    action: { label: 'Enviar una sugerencia', route: '/sugerencia' },
+  },
+];
+
+/** Las preguntas que mejor encajan con lo escrito (todas si no hay nada). */
+export function searchFaq(query: string, list: Faq[] = FAQ): Faq[] {
+  const words = fold(query)
+    .split(/[^a-zñ0-9]+/)
+    .filter((w) => w.length >= 3 && !STOP.has(w));
+  if (words.length === 0) return list;
+  const scored = list
+    .map((f) => {
+      const hay = fold(`${f.q} ${f.keys.join(' ')}`);
+      const keys = f.keys.map(fold);
+      const score = words.reduce(
+        (s, w) => s + (keys.some((k) => k === w || k.startsWith(w)) ? 3 : hay.includes(w) ? 1 : 0),
+        0,
+      );
+      return { f, score };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score);
+  return scored.map((x) => x.f);
+}
+
+const STOP = new Set([
+  'como',
+  'que',
+  'por',
+  'para',
+  'una',
+  'uno',
+  'los',
+  'las',
+  'del',
+  'con',
+  'puedo',
+  'hago',
+  'hacer',
+  'quiero',
+  'esta',
+  'este',
+  'mis',
+  'tus',
+]);

@@ -1,0 +1,35 @@
+{
+  "intro": "Hogarín guarda lo justo para organizar la casa: nombres que ponéis vosotros, tareas, tiempos, ausencias y gastos. Sin email, sin teléfono, sin publicidad ni analítica.",
+  "items": [
+    {
+      "label": "En este móvil",
+      "value": "todo",
+      "detail": "Todo lo del hogar se guarda en este móvil, en la base de datos de la app. Si desinstalas Hogarín, se borra. La copia de seguridad, si la activas, va cifrada con tu código de recuperación."
+    },
+    {
+      "label": "En el servidor (Supabase)",
+      "value": "si compartís",
+      "detail": "Si compartes el hogar, se sincroniza con un servidor de Supabase para que llegue a los demás móviles. Tu sesión es anónima: sin email, teléfono ni contraseña. Solo las personas del hogar ven sus datos."
+    },
+    {
+      "label": "Avisos (Google Firebase)",
+      "value": "sin contenido",
+      "detail": "Para avisar al momento a los demás móviles se usa Firebase. El aviso solo dice «hay cambios»: no lleva tareas ni nombres."
+    },
+    {
+      "label": "Sugerencias (correo)",
+      "value": "12 meses",
+      "detail": "Si envías una sugerencia, llega por correo a quien hace la app. El contacto y los datos técnicos solo van si los pones. Se borra a los 12 meses."
+    },
+    {
+      "label": "Lo borrado",
+      "value": "se va a los 90 días",
+      "detail": "Lo que borras se marca como borrado para que desaparezca de todos los móviles, y a los 90 días se borra del servidor del todo. Las invitaciones caducadas, a los 30 días."
+    },
+    {
+      "label": "Datos de uso",
+      "value": "solo si lo permites",
+      "detail": "Si aceptas «Ayudar a mejorar Hogarín», el móvil envía qué pantallas abres, acciones como marcar una tarea, la versión, el tema y los errores técnicos, con un identificador aleatorio que cambia cada 90 días. Nunca nombres, títulos de tareas, notas, gastos ni tu cuenta. Solo lo ve quien mantiene la app, en conjunto, y se borra a los 90 días. Para frenar abusos, el servidor solo cuenta cuántos envía cada cuenta al día, sin saber cuáles, y ese contador se borra al día siguiente. Se quita en Privacidad y tus datos."
+    }
+  ]
+}

@@ -1,0 +1,557 @@
+import { FlexWidget, ListWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
+
+import type { WidgetData, WidgetItem } from '@/db/widgetData';
+import type { Costume } from '@/domain/festive';
+import { durationLabel } from '@/domain/weekPlan';
+import { mascotSvg, outlineFor, type Expression, type MascotColor } from '@/domain/mascot';
+
+import { calendarIcon, cartIcon, stopwatchIcon } from './icons';
+import { line, type WidgetSize } from './StatWidgets';
+import { WIDGET_HEADING } from './fonts';
+import { W } from './theme';
+
+/** Color de cada estado en la paleta del widget. */
+const STATUS_KEY = { overdue: 'overdue', pending: 'pending', done: 'done' } as const;
+
+export const WIDGET_NAME = 'Hoy';
+export const ACTION_DONE = 'DONE';
+/** Lo usaban versiones anteriores para deshacer desde el widget; se sigue atendiendo. */
+export const ACTION_UNDO = 'UNDO';
+
+/** Enlace que abre la app para hacer algo con una tarea (ver `app/widget.tsx`). */
+export function widgetLink(action: 'timer' | 'postpone' | 'bring' | 'cost', taskId: string) {
+  return `hogarin://widget?action=${action}&task=${encodeURIComponent(taskId)}`;
+}
+
+/** «Tengo 15 minutos» desde el widget (0.63). */
+export const BUDGET_LINK = 'hogarin://tanda?min=15';
+const BUDGET_W = 48;
+
+function lateText(days: number): string {
+  if (days <= 0) return 'hoy';
+  if (days === 1) return 'vencida ayer';
+  return `vencida hace ${days} días`;
+}
+
+/**
+ * Punto de estado con forma además de color (0.67, WCAG 1.4.1): «!» vencida, «✓» hecha y punto
+ * liso pendiente.
+ */
+function StatusDot({ status, size }: { status: keyof typeof STATUS_KEY; size: number }) {
+  const mark = status === 'overdue' ? '!' : status === 'done' ? '✓' : '';
+  return (
+    <FlexWidget
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: W[STATUS_KEY[status]],
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {mark ? (
+        <TextWidget
+          text={mark}
+          style={{ fontSize: Math.round(size * 0.7), fontWeight: '900', color: W.onStatus }}
+        />
+      ) : null}
+    </FlexWidget>
+  );
+}
+
+function ActionButton({ svg, uri, label }: { svg: string; uri: string; label: string }) {
+  return (
+    <FlexWidget
+      clickAction="OPEN_URI"
+      clickActionData={{ uri }}
+      accessibilityLabel={label}
+      style={{
+        width: 36,
+        height: 36,
+        borderRadius: 10,
+        backgroundColor: W.button,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <SvgWidget svg={svg} style={{ width: 20, height: 20 }} />
+    </FlexWidget>
+  );
+}
+
+/** Marcar como hecha: una compra se marca en la app, que pide antes lo que costó. */
+function doneClick(item: WidgetItem) {
+  return item.purchase
+    ? ({ clickAction: 'OPEN_URI', clickActionData: { uri: widgetLink('cost', item.id) } } as const)
+    : ({ clickAction: ACTION_DONE, clickActionData: { taskId: item.id } } as const);
+}
+
+const subtitle = (item: WidgetItem) => `${item.roomName} · ${lateText(item.overdueDays)}`;
+
+function Row({ item }: { item: WidgetItem }) {
+  return (
+    <FlexWidget
+      style={{
+        width: 'match_parent',
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingVertical: 5,
+        flexGap: 8,
+      }}
+    >
+      <FlexWidget
+        {...doneClick(item)}
+        accessibilityLabel={`Marcar «${item.title}» como hecha`}
+        style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <StatusDot status={item.status} size={16} />
+      </FlexWidget>
+      <FlexWidget clickAction="OPEN_APP" style={{ flex: 1, flexDirection: 'column' }}>
+        <TextWidget
+          text={item.title}
+          maxLines={1}
+          truncate="END"
+          style={{ fontSize: 15, fontWeight: '600', color: W.ink }}
+        />
+        <TextWidget
+          text={subtitle(item)}
+          maxLines={1}
+          truncate="END"
+          style={{
+            fontSize: 12,
+            color: item.status === 'overdue' ? W.danger : W.soft,
+          }}
+        />
+      </FlexWidget>
+      {item.shopping && (
+        <ActionButton
+          svg={cartIcon(W.ink)}
+          uri={widgetLink('bring', item.id)}
+          label="Abrir la lista de la compra"
+        />
+      )}
+      <ActionButton
+        svg={stopwatchIcon(W.ink)}
+        uri={widgetLink('timer', item.id)}
+        label={`Cronometrar ${item.title}`}
+      />
+      <ActionButton
+        svg={calendarIcon(W.ink)}
+        uri={widgetLink('postpone', item.id)}
+        label={`Aplazar ${item.title}`}
+      />
+    </FlexWidget>
+  );
+}
+
+/** Hogarín (0.38): decorativa, el texto de al lado dice lo importante. */
+function MascotWidget({
+  expression,
+  size,
+  costume = null,
+  color = 'verde',
+}: {
+  expression: Expression;
+  size: number;
+  costume?: Costume | null;
+  color?: MascotColor;
+}) {
+  return (
+    <SvgWidget
+      svg={mascotSvg(expression, false, false, costume, { color, outline: outlineFor(size) })}
+      style={{ width: size, height: size }}
+    />
+  );
+}
+
+/** Botón «Hecha» en píldora (0.56). */
+function DoneButton({
+  item,
+  font,
+  height = 36,
+}: {
+  item: WidgetItem;
+  font: number;
+  height?: number;
+}) {
+  return (
+    <FlexWidget
+      {...doneClick(item)}
+      accessibilityLabel={`Marcar «${item.title}» como hecha`}
+      style={{
+        backgroundColor: W.green,
+        borderRadius: height / 2,
+        paddingHorizontal: 14,
+        height,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <TextWidget
+        text="Hecha"
+        style={{ fontSize: font, fontFamily: WIDGET_HEADING, color: W.onGreen }}
+      />
+    </FlexWidget>
+  );
+}
+
+/** Tamaño de cada parte del widget, para elegir qué cabe (0.56). */
+const PAD = 10;
+const HEADER = Math.max(28, line(16) + 4 + 6);
+const FEATURED = 8 * 2 + line(15) + line(12);
+const EXTRA = line(14) + 2;
+const GAP = 8;
+const DEFAULT_SIZE: WidgetSize = { width: 260, height: 180 };
+
+/**
+ * Qué enseña según el alto (0.56): en 4×1 solo la siguiente tarea con «Hecha»; con más sitio,
+ * la cabecera con la barra del día y la siguiente destacada; si cabe, una línea más con
+ * «+N más», y desde ~4×3, la lista con todas sus acciones.
+ */
+export function todayLayout(size: WidgetSize): {
+  mode: 'compact' | 'summary' | 'list';
+  extraLine: boolean;
+} {
+  const h = size.height;
+  const withHeader = PAD * 2 + HEADER + GAP + FEATURED;
+  if (h < withHeader + 4) return { mode: 'compact', extraLine: false };
+  const listRoom = h - withHeader - GAP;
+  // La lista necesita sitio para dos filas (46 dp cada una); si no, una línea de resumen.
+  if (listRoom >= 46 * 2) return { mode: 'list', extraLine: false };
+  return { mode: 'summary', extraLine: listRoom >= EXTRA + 4 };
+}
+
+/** Margen arriba y abajo en 4×1: de 2 a 10 dp, lo que deje libre el botón de 36. */
+export const compactPad = (height: number) =>
+  Math.max(2, Math.min(PAD, Math.floor((height - 36) / 2)));
+
+/** «3 de 8 · quedan 45 min». */
+export function todayHeader(data: WidgetData): { text: string; progress: number } {
+  if (data.kind !== 'ready') return { text: '', progress: 0 };
+  const total = data.pending.length + data.done.length;
+  const left = data.pendingMinutes > 0 ? ` · quedan ${durationLabel(data.pendingMinutes)}` : '';
+  return {
+    text: `${data.done.length} de ${total}${left}`,
+    progress: total > 0 ? data.done.length / total : 0,
+  };
+}
+
+function Message({
+  title,
+  body,
+  mascot,
+  costume = null,
+  color,
+  compact,
+}: {
+  title: string;
+  body: string;
+  mascot: Expression | null;
+  costume?: Costume | null;
+  color?: MascotColor;
+  compact: boolean;
+}) {
+  const texts = (
+    <FlexWidget style={{ flexDirection: 'column', flex: compact ? 1 : 0, flexGap: 2 }}>
+      <TextWidget
+        text={title}
+        maxLines={1}
+        truncate="END"
+        style={{
+          fontSize: compact ? 17 : 16,
+          fontFamily: WIDGET_HEADING,
+          color: W.title,
+          textAlign: compact ? 'left' : 'center',
+        }}
+      />
+      <TextWidget
+        text={body}
+        maxLines={compact ? 1 : 2}
+        truncate="END"
+        style={{ fontSize: 13, color: W.soft, textAlign: compact ? 'left' : 'center' }}
+      />
+    </FlexWidget>
+  );
+  return (
+    <FlexWidget
+      clickAction="OPEN_APP"
+      style={{
+        width: 'match_parent',
+        height: 'match_parent',
+        flexDirection: compact ? 'row' : 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexGap: compact ? 12 : 2,
+      }}
+    >
+      {mascot && (
+        <MascotWidget
+          expression={mascot}
+          size={compact ? 44 : 52}
+          costume={costume}
+          color={color}
+        />
+      )}
+      {texts}
+    </FlexWidget>
+  );
+}
+
+function messageFor(data: WidgetData): { title: string; body: string } {
+  if (data.kind === 'no-home') return { title: 'Sin hogar', body: 'Abre Hogarín para prepararlo.' };
+  if (data.vacation) return { title: 'De vacaciones', body: 'Las tareas esperan a que volváis.' };
+  const n = data.done.length;
+  if (n === 0) return { title: 'Todo al día', body: 'Nada pendiente para hoy.' };
+  const time = data.doneMinutes > 0 ? ` · ${durationLabel(data.doneMinutes)}` : '';
+  return {
+    title: '¡Todo al día!',
+    body: `Hoy ${n === 1 ? 'se ha hecho 1 tarea' : `se han hecho ${n} tareas`}${time}.`,
+  };
+}
+
+/** La siguiente tarea, destacada, con «Hecha» a mano (0.56). */
+function Featured({ item, flat }: { item: WidgetItem; flat: boolean }) {
+  return (
+    <FlexWidget
+      style={{
+        width: 'match_parent',
+        flexDirection: 'row',
+        alignItems: 'center',
+        flexGap: 10,
+        backgroundColor: flat ? W.bg : W.card,
+        borderRadius: 16,
+        padding: flat ? 0 : 8,
+        paddingLeft: flat ? 0 : 12,
+      }}
+    >
+      <StatusDot status={item.status} size={14} />
+      <FlexWidget clickAction="OPEN_APP" style={{ flex: 1, flexDirection: 'column' }}>
+        <TextWidget
+          text={item.title}
+          maxLines={1}
+          truncate="END"
+          style={{ fontSize: 15, fontWeight: '600', color: W.ink }}
+        />
+        <TextWidget
+          text={subtitle(item)}
+          maxLines={1}
+          truncate="END"
+          style={{ fontSize: 12, color: item.status === 'overdue' ? W.danger : W.soft }}
+        />
+      </FlexWidget>
+      <DoneButton item={item} font={14} />
+    </FlexWidget>
+  );
+}
+
+/**
+ * Widget de la pantalla de inicio (espec. HU5.1): solo lo vencido y lo pendiente de hoy. Desde la
+ * 0.56 se adapta al tamaño (ver {@link todayLayout}): la siguiente tarea va destacada con
+ * «Hecha»; la cabecera lleva el progreso del día; en grande, la lista con las mismas acciones
+ * que una fila de Hoy (hecha, temporizador, Bring! y aplazar). Lleva a Hogarín con la cara del
+ * día (0.38), salvo que esté oculta en Ajustes.
+ */
+export function TodayWidget({
+  data,
+  size = DEFAULT_SIZE,
+}: {
+  data: WidgetData;
+  size?: WidgetSize;
+}) {
+  const layout = todayLayout(size);
+  const compact = layout.mode === 'compact';
+  const pending = data.kind === 'ready' ? data.pending : [];
+  const message = pending.length === 0;
+  const header = todayHeader(data);
+  const [first, ...others] = pending;
+  const inner = Math.max(0, size.width - PAD * 2);
+  // En 4×1 muy bajo, menos margen para que «Hecha» quepa entero.
+  const padY = compact ? compactPad(size.height) : PAD;
+  const button = compact ? Math.min(36, size.height - padY * 2) : 36;
+
+  const body = message ? (
+    <Message
+      mascot={data.mascot}
+      costume={data.costume}
+      color={data.color}
+      compact={compact}
+      {...messageFor(data)}
+    />
+  ) : compact ? (
+    <FlexWidget
+      style={{
+        width: 'match_parent',
+        height: 'match_parent',
+        flexDirection: 'row',
+        alignItems: 'center',
+        flexGap: 10,
+      }}
+    >
+      {data.mascot && (
+        <MascotWidget
+          expression={data.mascot}
+          size={Math.max(24, Math.min(44, size.height - padY * 2))}
+          costume={data.costume}
+          color={data.color}
+        />
+      )}
+      <FlexWidget clickAction="OPEN_APP" style={{ flex: 1, flexDirection: 'column' }}>
+        <TextWidget
+          text={first.title}
+          maxLines={1}
+          truncate="END"
+          style={{ fontSize: 15, fontWeight: '600', color: W.ink }}
+        />
+        <TextWidget
+          text={`Siguiente · ${pending.length} ${pending.length === 1 ? 'pendiente' : 'pendientes'}`}
+          maxLines={1}
+          truncate="END"
+          style={{ fontSize: 12, color: first.status === 'overdue' ? W.danger : W.soft }}
+        />
+      </FlexWidget>
+      <DoneButton item={first} font={14} height={button} />
+    </FlexWidget>
+  ) : (
+    <FlexWidget
+      style={{
+        width: 'match_parent',
+        height: 'match_parent',
+        flexDirection: 'column',
+        flexGap: GAP,
+      }}
+    >
+      <Featured item={first} flat={false} />
+      {layout.mode === 'list' && others.length > 0 ? (
+        <ListWidget style={{ width: 'match_parent', height: 'match_parent' }}>
+          {others.map((item) => (
+            <Row key={item.id} item={item} />
+          ))}
+        </ListWidget>
+      ) : layout.extraLine && others.length > 0 ? (
+        <FlexWidget
+          clickAction="OPEN_APP"
+          style={{
+            width: 'match_parent',
+            flexDirection: 'row',
+            alignItems: 'center',
+            flexGap: 10,
+            paddingLeft: 12,
+            paddingRight: 4,
+          }}
+        >
+          <StatusDot status={others[0].status} size={14} />
+          <FlexWidget style={{ flex: 1 }}>
+            <TextWidget
+              text={others[0].title}
+              maxLines={1}
+              truncate="END"
+              style={{ fontSize: 14, fontWeight: '600', color: W.ink }}
+            />
+          </FlexWidget>
+          {others.length > 1 && (
+            <TextWidget
+              text={`+${others.length - 1} más`}
+              style={{ fontSize: 13, color: W.soft }}
+            />
+          )}
+        </FlexWidget>
+      ) : null}
+    </FlexWidget>
+  );
+
+  return (
+    <FlexWidget
+      accessibilityLabel="Hogarín, tareas de hoy"
+      style={{
+        width: 'match_parent',
+        height: 'match_parent',
+        flexDirection: 'column',
+        backgroundColor: W.bg,
+        borderRadius: 22,
+        paddingHorizontal: 14,
+        paddingVertical: padY,
+        flexGap: GAP,
+      }}
+    >
+      {!compact && (
+        <FlexWidget
+          clickAction="OPEN_APP"
+          style={{ width: 'match_parent', flexDirection: 'row', alignItems: 'center', flexGap: 8 }}
+        >
+          {/* Con mensaje, Hogarín sale grande en el centro; si no, junto a «Hoy». */}
+          {data.mascot && !message && (
+            <MascotWidget
+              expression={data.mascot}
+              size={28}
+              costume={data.costume}
+              color={data.color}
+            />
+          )}
+          <FlexWidget style={{ flex: 1, flexDirection: 'column', flexGap: 4 }}>
+            <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 8 }}>
+              <TextWidget
+                text="Hoy"
+                style={{ fontSize: 17, fontFamily: WIDGET_HEADING, color: W.title }}
+              />
+              {header.text !== '' && (
+                <TextWidget
+                  text={header.text}
+                  maxLines={1}
+                  truncate="END"
+                  style={{ fontSize: 13, color: W.soft }}
+                />
+              )}
+            </FlexWidget>
+            {data.kind === 'ready' && (
+              <FlexWidget
+                style={{
+                  width: 'match_parent',
+                  height: 6,
+                  borderRadius: 3,
+                  backgroundColor: W.track,
+                }}
+              >
+                <FlexWidget
+                  style={{
+                    width: Math.max(
+                      6,
+                      Math.round(
+                        (inner -
+                          (data.mascot && !message ? 36 : 0) -
+                          (message ? 0 : BUDGET_W + 8)) *
+                          header.progress,
+                      ),
+                    ),
+                    height: 6,
+                    borderRadius: 3,
+                    backgroundColor: W.green,
+                  }}
+                />
+              </FlexWidget>
+            )}
+          </FlexWidget>
+          {/* «Tengo 15 minutos» (0.63): abre la tanda con lo más urgente que cabe. */}
+          {!message && (
+            <FlexWidget
+              clickAction="OPEN_URI"
+              clickActionData={{ uri: BUDGET_LINK }}
+              accessibilityLabel="Tengo 15 minutos: hacer una tanda"
+              style={{
+                width: BUDGET_W,
+                height: 32,
+                borderRadius: 16,
+                backgroundColor: W.button,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <TextWidget text="15′" style={{ fontSize: 14, fontWeight: '700', color: W.ink }} />
+            </FlexWidget>
+          )}
+        </FlexWidget>
+      )}
+      {body}
+    </FlexWidget>
+  );
+}

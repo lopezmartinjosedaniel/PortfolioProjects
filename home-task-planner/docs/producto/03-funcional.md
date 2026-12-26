@@ -1,0 +1,206 @@
+# Documento funcional — Hogarín
+
+_Versión del producto: 0.70.0 · diciembre de 2026._
+
+Qué hace Hogarín, para quién, con qué reglas y en qué pantallas. Las historias de usuario con sus
+criterios de aceptación están en [04-historias-de-usuario.md](04-historias-de-usuario.md) y el
+diseño de cada pantalla en [05-diseno-ux](05-diseno-ux/README.md).
+
+## 1. Visión
+
+> Que en casa se sepa **qué toca hoy y a quién**, que el reparto sea **justo y visible** sin
+> discutirlo y que hacerlo cueste **un toque**.
+
+**Problema.** En los hogares compartidos una persona suele llevar la cuenta de todo (carga
+mental), las listas se olvidan, las tareas grandes nunca llegan y el reparto genera roces.
+
+**Propuesta.** Un planificador sin cuentas que:
+
+1. calcula **qué toca** con frecuencias y una barra de urgencia, no con fechas rígidas;
+2. **reparte solo** por turnos y por carga real (tiempo × esfuerzo) de los últimos 14 días;
+3. funciona **sin conexión** y se comparte con un enlace;
+4. acompaña sin culpabilizar (mascota Hogarín, celebraciones, aplazar siempre posible).
+
+**Objetivos y métricas**
+
+| Objetivo   | Métrica                                        |
+| ---------- | ---------------------------------------------- |
+| Norte      | % de tareas hechas a tiempo por hogar y semana |
+| Activación | Marca 1 tarea el primer día                    |
+| Compartir  | % de hogares con 2 o más personas activas      |
+| Retención  | Vuelve el día 7 y el día 30                    |
+| Equilibrio | Diferencia de carga entre personas ≤ 15 %      |
+
+Desde la 0.70 se miden con el **análisis de uso** (solo con permiso).
+
+## 2. Usuarios
+
+| Perfil             | Necesita                                       | Hogarín le da                                                            |
+| ------------------ | ---------------------------------------------- | ------------------------------------------------------------------------ |
+| Pareja que trabaja | Reparto justo; saber qué toca al llegar.       | Turnos por carga, peticiones, widget, aviso de la mañana.                |
+| Familia con niños  | Coordinar a 4; tareas fáciles para los peques. | Persona sin móvil, «Tengo X minutos», tareas pesadas espaciadas, logros. |
+| Piso compartido    | Turnos claros, gastos de la compra.            | Quién lo hizo visible, «Lo urgente», gastos, avisos sin culpa.           |
+
+### 2.1 Roles
+
+| Rol                 | Quién                                     | Puede además                                                                                                 |
+| ------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Miembro             | Cualquier persona del hogar con la app    | Todo lo de las tareas, su perfil, invitar, pedir tareas, sus datos.                                          |
+| Admin               | Quien creó el hogar y quien elija         | Sacar personas, «Nuevo móvil» de otros, personas sin móvil, reparto de gastos, modo de prueba y su registro. |
+| Quien creó el hogar | La persona más antigua; siempre admin     | Hacer y quitar admins, borrar el hogar entero. Nadie puede sacarla ni cambiar su fila.                       |
+| Persona sin móvil   | Alguien que no usa la app                 | Nada: la gestiona un admin (entra en el reparto y las estadísticas).                                         |
+| Operador            | Quien mantiene la app (alta por workflow) | Panel de análisis de uso.                                                                                    |
+
+## 3. Alcance
+
+### 3.1 Mapa de módulos
+
+| Módulo                               | Resumen                                                                                                                                        |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| M1 · Alta, invitación y recuperación | Crear hogar sin cuenta; invitar por QR, enlace o código; recuperar con código, copia o reingreso.                                              |
+| M2 · Bienvenida y sugerencias        | 4 pasos con plan previo; tutorial corto; «Primeros pasos»; rutina y preferencias de cada persona.                                              |
+| M3 · Habitaciones                    | Habitaciones con plantillas, progreso del día, «Lo urgente», «Toda la casa».                                                                   |
+| M4 · Tareas                          | Frecuencias (cada N días, días concretos, después de otra, una vez), pasos, nota, momento del día, duplicados, búsqueda, añadir con una frase. |
+| M5 · Hoy y vencidas                  | Vencidas y de hoy, marcar en un toque o gesto, aplazar, quitar de hoy, filtros y orden.                                                        |
+| M6 · Reparto                         | Rotación por carga, fijas y conjuntas, peticiones, reparto de la semana, recalcular, persona sin móvil, quién la hizo.                         |
+| M7 · Temporizador                    | Cronómetro opcional, encadenado en rutinas, «Lo urgente» y «Tengo X minutos».                                                                  |
+| M8 · Rutinas                         | Grupos de tareas con hora y días, un aviso, modo recorrido.                                                                                    |
+| M9 · Avisos y widgets                | Avisos por tarea y persona, rutinas, resumen del domingo, push; widgets Hoy, Racha y Tiempo de hoy.                                            |
+| M10 · Ausencias y vacaciones         | Por persona o de todo el hogar, por días en un calendario.                                                                                     |
+| M11 · Estadísticas y resúmenes       | Semana, mes y año; reparto por minutos, esfuerzo u organización; resúmenes; «Tu año en casa»; logros y retos.                                  |
+| M12 · Calendario y planificación     | Historial y previsión; planificar día, hora y persona; visitas en casa.                                                                        |
+| M13 · Gastos                         | Coste de la compra, gastos del hogar, reparto en %, saldar.                                                                                    |
+| M14 · Experiencia                    | Mascota, celebraciones, consejos, ayuda, sugerencias, temas, accesibilidad.                                                                    |
+| M15 · Privacidad y datos             | Qué se guarda, exportar, borrar mis datos o el hogar, aviso de incidente.                                                                      |
+| M16 · Administración y diagnóstico   | Admins, modo de prueba, registro, avisos de versión.                                                                                           |
+| M17 · Análisis de uso                | Consentimiento, eventos anónimos, panel del operador.                                                                                          |
+
+### 3.2 Fuera de alcance
+
+Lista de la compra propia (se usa Bring!), recompensas con dinero, chat, cuentas infantiles,
+varios hogares por persona, iOS, versión web. «Premios del hogar» está diseñado y aplazado.
+
+## 4. Conceptos
+
+| Concepto            | Definición                                                                                                                    |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Hogar               | Grupo de 1 a 6 personas que comparten tareas. Estado normal o de vacaciones.                                                  |
+| Persona (miembro)   | Nombre, color, rol; con o sin móvil; rutina diaria y preferencias.                                                            |
+| Habitación          | Nombre y tipo (para plantillas). «Toda la casa» es una pseudohabitación para tareas generales.                                |
+| Tarea               | Título, habitación, frecuencia, intensidad 1–3, modo (rota · fija · conjunta), duración, aviso, pasos, nota, momento del día. |
+| Registro            | Una vez hecha: quién (una o varias personas), día, minutos (medidos o estimados).                                             |
+| Rutina              | Lista ordenada de tareas con hora, días y dueño; un solo aviso.                                                               |
+| Petición            | Pedir a otra persona una tarea que me toca; caduca a las 24 h.                                                                |
+| Pendiente del hogar | Tarea sin responsable a propósito: la hace quien pueda.                                                                       |
+| Ausencia            | Días sin una persona (o vacaciones de todo el hogar).                                                                         |
+| Gasto               | Importe, quién pagó, día; también los pagos para quedar en paz.                                                               |
+
+## 5. Reglas de negocio
+
+| Regla                  | Definición                                                                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Urgencia               | `días desde la última vez ÷ frecuencia`. Verde < 50 %, ámbar 50–80 %, naranja 80–100 %, rojo vencida (> 100 % o fecha pasada). Congelada en vacaciones. |
+| Próxima fecha          | Fecha en que se hizo + frecuencia, salvo fecha fijada a mano. Días concretos: el siguiente día del patrón. Encadenada: N días después de la anterior.   |
+| Progreso de habitación | `hechas hoy ÷ (hechas hoy + vencidas + para hoy)`; sin nada para hoy, 100 %.                                                                            |
+| Duración estimada      | Mediana de las 5 últimas mediciones válidas (descarta > 3× la mediana); si no hay, tiempo típico por nombre o 10/25/45 min según intensidad.            |
+| Carga de un registro   | `minutos × factor de intensidad` (1,0 · 1,25 · 1,5). Las conjuntas cuentan enteras para cada participante.                                              |
+| Carga de una persona   | Suma de 14 días ÷ días presentes × 14.                                                                                                                  |
+| Rotación               | A quien menos carga lleve y esté disponible; con < 15 % de diferencia, preferencias («me gusta» / «prefiero evitar») y quién la hizo hace más tiempo.   |
+| Persona nueva          | Entra con la carga media del hogar.                                                                                                                     |
+| Reparto equilibrado    | Diferencia ≤ 20 % de la media (equilibrado), ≤ 50 % (algo desigual), más (desigual). Aviso si > 15 % en 14 días.                                        |
+| Petición               | Va a la otra persona o a la de menor carga restante; sin respuesta en 24 h → pendiente del hogar.                                                       |
+| Quitar de hoy          | Motivo obligatorio; vuelve en su siguiente vez desde hoy; no suma a nadie ni a las rachas.                                                              |
+| Gastos                 | Parte de cada persona = total × su %; saldo = pagado − parte.                                                                                           |
+| Racha «al día»         | Días seguidos sin nada vencido de días anteriores; las vacaciones ni cuentan ni rompen.                                                                 |
+| Retos                  | Objetivo = 80 % de lo que piden las tareas por su frecuencia (con un mínimo).                                                                           |
+| Bienvenida             | Minutos al día = Σ minutos típicos ÷ frecuencia; con 3+ personas, cocina y baño × 0,75 de la frecuencia.                                                |
+
+## 6. Navegación y pantallas
+
+```mermaid
+flowchart LR
+  inicio{¿Hay hogar?} -- no --> bienvenida[Bienvenida 4 pasos] --> hoy
+  inicio -- no --> unirse[Me han invitado] --> hoy
+  inicio -- no --> recuperar[Recuperar mi hogar] --> hoy
+  inicio -- sí --> hoy
+  subgraph Pestañas
+    hoy[Hoy]
+    cal[Calendario]
+    rut[Rutinas]
+    casa[Casa]
+    hogar[Hogar]
+  end
+  hoy --> tarea[Ficha de tarea] --> editar[Editar]
+  hoy --> buscar[Buscar] & peticiones[Peticiones] & tanda[Tengo X minutos] & temp[Temporizador]
+  cal --> planificar[Planificar] & ausencias[Ausencias]
+  rut --> rutina[Rutina]
+  casa --> habitacion[Habitación] & urgente[Lo urgente] & visitas[Visitas en casa]
+  hogar --> reparto[Reparto] & stats[Estadísticas] & resumen[Resúmenes] & logros[Logros] & gastos[Gastos] & invitar[Invitar] & perfil[Mi rutina]
+  hogar --> ajustes[Ajustes]
+  ajustes --> privacidad[Privacidad] & copia[Copia] & ayuda[Ayuda] & analisis[Análisis de uso]
+  ajustes --> pruebas[Modo de prueba · admins] --> registro[Registro]
+```
+
+| Pantalla        | Propósito                                                                               |
+| --------------- | --------------------------------------------------------------------------------------- |
+| Hoy             | Saludo, tarjeta del día, Primeros pasos, avisos, vencidas, para hoy, aplazadas, hechas. |
+| Calendario      | Semana y mes: lo hecho, lo previsto, ausencias; planificar.                             |
+| Rutinas         | Las de hoy con progreso; otros días; crear.                                             |
+| Casa            | Habitaciones con progreso o todas las tareas en lista; «Toda la casa».                  |
+| Hogar           | Tú, Personas, Organización (reparto, gastos, resúmenes, estadísticas, logros).          |
+| Ficha de tarea  | Estado, «Hecha», aplazar, cronometrar, quién la tiene, calendario, aviso, pasos, nota.  |
+| Ajustes         | Avisos, aspecto, compra, seguridad, privacidad, sincronización, ayuda, versión.         |
+| Análisis de uso | Solo operadores: Resumen, Journeys, Funnels, Logs.                                      |
+
+Entradas externas: widgets, avisos (con acciones), enlace de invitación, accesos directos de
+Android («Añadir tarea», «Tengo 15 minutos», «Lo urgente»).
+
+## 7. Avisos
+
+| Aviso                  | Cuándo                                                                        | Acciones                              |
+| ---------------------- | ----------------------------------------------------------------------------- | ------------------------------------- |
+| Tarea                  | A la hora de esa tarea y persona (o la por defecto); vencidas, una vez al día | Hecha, Aplazar a mañana, Temporizador |
+| Rutina                 | A su hora, con el número de tareas                                            | Empezar rutina                        |
+| Resumen semanal        | Domingo 19:00 (desactivable)                                                  | Abrir resumen                         |
+| Peticiones             | Al llegar o responder una petición                                            | Abrir                                 |
+| Temporizador           | Mientras corre                                                                | Pausar/Reanudar, Detener, Hecha       |
+| Versión nueva          | Tarjeta en Hoy                                                                | Descargar, Ahora no                   |
+| Incidente de seguridad | Tarjeta en Hoy hasta «Entendido»                                              | —                                     |
+
+Sin avisos en horas de sueño, fuera de casa ni en vacaciones (salvo hora fijada a mano).
+
+## 8. Ajustes de cada móvil (no se sincronizan)
+
+Tema (automático, claro, oscuro, negro puro), mascota y disfraces, confeti, avisos y hora por
+defecto, resumen del domingo, atajo de Bring!, filtros y orden de Hoy, secciones plegadas, vista
+de Casa, consejos vistos, copia de seguridad, permiso de análisis de uso.
+
+## 9. Privacidad y datos personales
+
+- Sin cuentas ni correo; un id anónimo por móvil.
+- Ajustes › **Privacidad y tus datos**: qué se guarda y dónde, exportar (CSV o JSON), borrar mis
+  datos y salir, borrar el hogar (solo quien lo creó), permiso de análisis de uso.
+- Plazos: lo borrado, 90 días; sugerencias, 12 meses; invitaciones, 30 días; uso, 90 días.
+- Análisis de uso **desactivado hasta que se responde**; se pregunta una vez y se quita igual de
+  fácil; nunca nombres, títulos, notas, gastos ni la cuenta.
+- Revisión normativa (RGPD, ePrivacy, CRA, EAA, Play): [`docs/cumplimiento.md`](../cumplimiento.md).
+
+## 10. Requisitos no funcionales
+
+| Requisito      | Criterio                                                                                                                |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Sin conexión   | Todas las funciones salvo invitar, unirse, recuperar y el panel de análisis.                                            |
+| Rendimiento    | Hoy visible al abrir sin esperar a la red; marcar una tarea responde al instante (solo SQLite).                         |
+| Sincronización | Cambios en los demás móviles en segundos con push o Realtime; si no, al abrir.                                          |
+| Accesibilidad  | WCAG 2.1 AA: contraste 4,5:1 (3:1 en marcas), 48 dp, TalkBack, letra hasta 1,5× en títulos, sin animaciones si se pide. |
+| Idioma         | Español.                                                                                                                |
+| Compatibilidad | Android 7.0 o superior (API 24); versiones distintas de la app conviven.                                                |
+| Límites        | Hasta 6 personas, 3000 tareas, 200 habitaciones, 200 rutinas por hogar.                                                 |
+| Seguridad      | Ver [`docs/seguridad.md`](../seguridad.md).                                                                             |
+
+## 11. Glosario
+
+**Vencida**: pasó el día en que tocaba. **Para hoy**: toca hoy. **Aplazada**: movida a un día
+posterior. **Conjunta / «Ambos» / «Juntos»**: la hacen varias personas a la vez. **Carga**:
+minutos × intensidad. **Tanda**: recorrido de «Tengo X minutos». **Lo urgente**: recorrido de
+lo vencido y de hoy de una habitación. **Operador**: quien mantiene la app.

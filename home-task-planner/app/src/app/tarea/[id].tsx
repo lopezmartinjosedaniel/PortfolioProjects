@@ -1,0 +1,467 @@
+import { eq } from 'drizzle-orm';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { db } from '@/db/client';
+import { setTaskReminder } from '@/db/habitsRepo';
+import {
+  useMascotOn,
+  useMe,
+  useMembers,
+  useReminders,
+  useRoutineViews,
+  useTaskViews,
+} from '@/db/hooks';
+import { completedBy } from '@/db/offline';
+import {
+  completeTask,
+  measuredMinutes,
+  postponeTask,
+  setPostponedUntil,
+  setTaskNote,
+  undoCompletion,
+} from '@/db/repo';
+import { completions, tasks } from '@/db/schema';
+import { chainedAfter } from '@/domain/chains';
+import { formatRelativeDay, toISODate, type ISODate } from '@/domain/dates';
+import { formatTime } from '@/domain/time';
+import { estimateLabel } from '@/domain/typicalMinutes';
+import { beginTimer } from '@/lib/timerActions';
+import { hapticDone, hapticUndo } from '@/lib/haptics';
+import { isShoppingTask, openBring } from '@/lib/bring';
+import { useToday } from '@/lib/useToday';
+import { ensureNotificationPermission } from '@/notifications/setup';
+import { Button, Card, Disclosure, EmptyState, FieldLabel } from '@/ui/components';
+import { alertSheet } from '@/ui/confirm';
+import { ListGroup, ListRow } from '@/ui/ListGroup';
+import { doneByLabel } from '@/domain/whoDid';
+import { MinutesSheet } from '@/ui/MinutesSheet';
+import { NoteSheet } from '@/ui/NoteSheet';
+import { celebrate } from '@/ui/celebrations';
+import { DoneEditor } from '@/ui/DoneEditor';
+import { saveDone } from '@/ui/useWhoDid';
+import { pickTime } from '@/ui/pickTime';
+import { PostponeSheet } from '@/ui/PostponeSheet';
+import { RequestCard } from '@/ui/RequestCard';
+import { ShareCard } from '@/ui/ShareCard';
+import { StepsChecklist } from '@/ui/StepsChecklist';
+import { useCostPrompt } from '@/ui/useCostPrompt';
+import { afterLabel, taskMeta, waitLabel } from '@/ui/TaskRow';
+import { colors, fonts, radius, spacing, heading } from '@/ui/theme';
+import { useChainGuard } from '@/ui/ChainSheet';
+
+/**
+ * Ficha de una tarea (espec. HU14.6, 0.31): arriba lo que se hace con ella (hecha,
+ * cronometrar, aplazar, planificar) y sus pasos; el aviso, las peticiones y compartir, en
+ * «Más». «Editar» abre el formulario (`tarea/editar`).
+ */
+export default function FichaTarea() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const today = useToday();
+  const { views } = useTaskViews(today);
+  const routines = useRoutineViews(today, views);
+  const reminders = useReminders();
+  const people = useMembers();
+  const me = useMe();
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const mascot = useMascotOn();
+  const [manual, setManual] = useState(false);
+  const [postponing, setPostponing] = useState(false);
+  const [more, setMore] = useState(false);
+  const [noting, setNoting] = useState(false);
+  const cost = useCostPrompt();
+  // Encadenada cuya anterior no se ha hecho (0.80, EN1): pregunta antes de marcarla.
+  const chain = useChainGuard(views);
+  const view = views.find((v) => v.id === id);
+  const next = chainedAfter(views, id);
+  const row = db.select().from(tasks).where(eq(tasks.id, id)).get();
+
+  if (row?.deletedAt) {
+    return (
+      <View style={styles.content}>
+        <EmptyState
+          mascot={mascot ? 'surprised' : null}
+          title="Tarea eliminada"
+          body="Su historial se conserva en el calendario y las estadísticas."
+          actions={[{ label: 'Volver', onPress: () => router.back() }]}
+        />
+      </View>
+    );
+  }
+  if (!row) return null;
+
+  const done = view?.doneTodayId != null;
+  const record = view?.doneTodayId
+    ? db.select().from(completions).where(eq(completions.id, view.doneTodayId)).get()
+    : undefined;
+  const postponed = !done && row.postponedUntil != null && row.postponedUntil > today;
+  const edit = () => router.push({ pathname: '/tarea/editar', params: { id: row.id } });
+  const own = me ? reminders.find((r) => r.taskId === row.id && r.memberId === me.id) : undefined;
+  const routine = routines.find(
+    (r) => r.enabled && r.timeMinutes !== null && r.tasks.some((t) => t.id === row.id),
+  );
+  let reminderText = 'Sin aviso. Elige una hora o define una hora por defecto en Ajustes.';
+  if (own) reminderText = `Cada día que toque, a las ${formatTime(own.timeMinutes)}.`;
+  else if (me?.defaultReminderMinutes != null) {
+    reminderText = `A tu hora por defecto: ${formatTime(me.defaultReminderMinutes)}.`;
+  }
+  if (routine) {
+    reminderText = `Los días de «${routine.name}» avisa la rutina a las ${formatTime(routine.timeMinutes!)}. ${own ? `Los demás días, a las ${formatTime(own.timeMinutes)}.` : ''}`;
+  }
+  const shared = people.length > 1;
+  const who =
+    view && shared
+      ? view.mode === 'joint'
+        ? 'La hacéis juntos.'
+        : view.openToAll
+          ? 'La hace quien pueda.'
+          : view.assignedMemberId
+            ? `Le toca a ${view.assignedMemberId === me?.id ? 'ti' : (people.find((p) => p.id === view.assignedMemberId)?.name ?? 'alguien')}.`
+            : null
+      : null;
+
+  const status = !view
+    ? null
+    : view.afterTitle
+      ? view.waiting
+        ? `Espera a que alguien haga «${view.afterTitle}»; después tocará ${waitLabel(view.afterDays)}.`
+        : `${done ? 'Hecha hoy. ' : ''}Toca ${formatRelativeDay(view.due, today)}: ${afterLabel(view.afterDays, view.afterTitle)}.`
+      : view.oneOff
+        ? done
+          ? 'Hecha hoy: mañana desaparece.'
+          : row.pinnedDate
+            ? `Una vez, ${formatRelativeDay(view.due, today)}. Al hacerla, desaparece.`
+            : 'Una vez, sin fecha: toca cada día hasta hacerla.'
+        : `${done ? 'Hecha hoy. ' : ''}${
+            view.lastDone
+              ? `Última vez: ${formatRelativeDay(view.lastDone, today)}. `
+              : 'Aún no se ha hecho. '
+          }Próxima: ${formatRelativeDay(view.due, today)}.`;
+
+  const complete = (minutes?: number) => {
+    if (!me) return;
+    if (!view) return markDone(minutes);
+    chain.guard(
+      view,
+      () => markDone(minutes),
+      (previous) => {
+        const now = new Date();
+        completeTask(db, {
+          taskId: previous.id,
+          memberId: completedBy(db, previous.id, me.id),
+          today: toISODate(now),
+          now,
+        });
+        markDone(minutes);
+      },
+    );
+  };
+  const markDone = (minutes?: number) => {
+    if (!me) return;
+    const memberId = completedBy(db, row.id, me.id);
+    hapticDone();
+    cost.confirm(row, memberId, (paid) => {
+      const now = new Date();
+      completeTask(db, {
+        taskId: row.id,
+        memberId,
+        today: toISODate(now),
+        now,
+        cost: paid,
+        ...(minutes !== undefined ? { minutes } : {}),
+      });
+      celebrate('done');
+    });
+  };
+  const undo = () => {
+    if (!view?.doneTodayId) return;
+    hapticUndo();
+    undoCompletion(db, view.doneTodayId, new Date());
+  };
+  const postpone = (until: ISODate) => {
+    postponeTask(db, row.id, until, new Date());
+    setPostponing(false);
+  };
+  const chooseTime = () => {
+    if (!me) return;
+    pickTime(own?.timeMinutes ?? me.defaultReminderMinutes ?? 9 * 60, (minutes) => {
+      setTaskReminder(db, { taskId: row.id, memberId: me.id, minutes, now: new Date() });
+      ensureNotificationPermission().catch(() => undefined);
+    });
+  };
+
+  return (
+    <ScrollView contentContainerStyle={styles.content}>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Editar la tarea"
+              onPress={edit}
+              hitSlop={8}
+              style={styles.editBtn}
+            >
+              <Text style={styles.editText}>Editar</Text>
+            </Pressable>
+          ),
+        }}
+      />
+      <View style={{ gap: spacing.xs }}>
+        <Text accessibilityRole="header" style={[styles.title, done && styles.titleDone]}>
+          {row.title}
+        </Text>
+        {view && <Text style={styles.meta}>{taskMeta(view)}</Text>}
+        {row.note?.trim() ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Nota: ${row.note.trim()}. Toca para cambiarla`}
+            onPress={() => setNoting(true)}
+            style={styles.note}
+          >
+            <Ionicons name="document-text-outline" size={18} color={colors.warningText} />
+            <Text style={styles.noteText}>{row.note.trim()}</Text>
+          </Pressable>
+        ) : null}
+        {status && <Text style={styles.status}>{status}</Text>}
+        {who && <Text style={styles.status}>{who}</Text>}
+        {postponed && (
+          <Text style={styles.status}>
+            Aplazada hasta {formatRelativeDay(row.postponedUntil!, today)}: hasta entonces no sale
+            en Hoy, sino en «Aplazadas».
+          </Text>
+        )}
+        {done && shared && view && view.doneTodayBy.length > 0 && (
+          <Text style={styles.status}>
+            Hecha hoy por {doneByLabel(view.doneTodayBy, people, me?.id ?? null)}.
+          </Text>
+        )}
+      </View>
+
+      <View style={{ gap: spacing.sm }}>
+        {done ? (
+          <>
+            <Button label="Deshacer «hecha»" variant="secondary" onPress={undo} />
+            {view?.doneTodayId && record && (
+              <Card style={{ gap: spacing.sm }}>
+                <FieldLabel>Lo apuntado hoy</FieldLabel>
+                <DoneEditor
+                  key={`${record.id}:${record.minutes}:${view.doneTodayBy.join(',')}`}
+                  people={people}
+                  meId={me?.id ?? null}
+                  saved={{ memberIds: view.doneTodayBy, minutes: record.minutes }}
+                  notice={savedNotice}
+                  onSave={(draft) => {
+                    if (saveDone(record.id, draft)) setSavedNotice('Cambios guardados.');
+                  }}
+                />
+              </Card>
+            )}
+          </>
+        ) : (
+          // «Hecha» grande; Aplazar y Cronometrar como iconos al lado (0.61).
+          <View style={styles.actions}>
+            <Button label="Hecha" onPress={() => complete()} style={{ flex: 1 }} />
+            <SquareAction icon="time-outline" label="Aplazar" onPress={() => setPostponing(true)} />
+            <SquareAction
+              icon="stopwatch-outline"
+              label="Cronometrar"
+              onPress={() => me && beginTimer(row.id, me.id)}
+            />
+          </View>
+        )}
+        {postponed && (
+          <Button
+            label="Quitar aplazamiento"
+            variant="secondary"
+            onPress={() => setPostponedUntil(db, row.id, null, new Date())}
+          />
+        )}
+      </View>
+
+      <StepsChecklist taskId={row.id} onFinish={done ? undefined : () => complete()} />
+      {next.length > 0 && (
+        <Text style={styles.status}>
+          Al hacerla: {next.map((n) => `«${n.title}» ${waitLabel(n.afterDays)}`).join(', ')}.
+        </Text>
+      )}
+
+      <ListGroup>
+        <ListRow
+          label="Calendario"
+          value={
+            row.pinnedDate
+              ? `${formatRelativeDay(row.pinnedDate, today)}${
+                  row.pinnedMinutes !== null ? `, ${formatTime(row.pinnedMinutes)}` : ''
+                }`
+              : 'Sin fijar'
+          }
+          onPress={() => router.push({ pathname: '/planificar', params: { task: row.id } })}
+        />
+        <ListRow
+          label="Aviso diario"
+          value={
+            routine
+              ? `Con «${routine.name}»`
+              : own
+                ? formatTime(own.timeMinutes)
+                : me?.defaultReminderMinutes != null
+                  ? `${formatTime(me.defaultReminderMinutes)} (por defecto)`
+                  : 'Sin aviso'
+          }
+          onPress={() =>
+            own && me
+              ? alertSheet('Aviso diario', reminderText, [
+                  { text: 'Cancelar', style: 'cancel' },
+                  {
+                    text: 'Quitar aviso',
+                    style: 'destructive',
+                    onPress: () =>
+                      setTaskReminder(db, {
+                        taskId: row.id,
+                        memberId: me.id,
+                        minutes: null,
+                        now: new Date(),
+                      }),
+                  },
+                  { text: 'Cambiar hora', onPress: chooseTime },
+                ])
+              : chooseTime()
+          }
+        />
+        {!done && (
+          <ListRow
+            label="Hecha, con tiempo…"
+            value={`~${row.estMinutes} min`}
+            onPress={() => setManual(true)}
+          />
+        )}
+        <ListRow
+          label="Nota"
+          value={row.note?.trim() ? 'Cambiar' : 'Añadir'}
+          onPress={() => setNoting(true)}
+        />
+        {isShoppingTask(row.title) && (
+          <ListRow label="Lista de la compra" value="Bring!" onPress={() => void openBring()} />
+        )}
+        {isShoppingTask(row.title) && (
+          <ListRow label="Gastos del hogar" onPress={() => router.push('/gastos')} />
+        )}
+      </ListGroup>
+      <Text style={styles.small}>
+        {estimateLabel(row.estMinutes, measuredMinutes(db, row.id).length)}
+        {routine ? ` ${reminderText}` : ''}
+      </Text>
+
+      <Disclosure
+        title="Más"
+        summary="Pedírsela a alguien y compartir"
+        open={more}
+        onToggle={() => setMore((m) => !m)}
+      >
+        <View style={{ gap: spacing.md }}>
+          {me && (
+            <RequestCard
+              task={row}
+              openToAll={row.openToAll === true}
+              doneToday={done}
+              meId={me.id}
+              today={today}
+            />
+          )}
+          {me && (
+            <ShareCard task={row} doneToday={done} meId={me.id} onDone={() => router.back()} />
+          )}
+        </View>
+      </Disclosure>
+
+      <NoteSheet
+        visible={noting}
+        title={row.title}
+        initial={row.note?.trim() ? row.note : null}
+        onClose={() => setNoting(false)}
+        onSave={(note) => {
+          setTaskNote(db, row.id, note, new Date());
+          setNoting(false);
+        }}
+      />
+      <MinutesSheet
+        title={manual ? row.title : null}
+        kicker="Marcar hecha · ¿cuánto ha llevado?"
+        initial={row.estMinutes}
+        saveLabel="Guardar y marcar hecha"
+        onSave={(minutes) => {
+          setManual(false);
+          complete(minutes);
+        }}
+        onClose={() => setManual(false)}
+      />
+      <PostponeSheet
+        title={postponing ? row.title : null}
+        today={today}
+        onPick={postpone}
+        onClose={() => setPostponing(false)}
+      />
+      {cost.sheet}
+      {chain.element}
+    </ScrollView>
+  );
+}
+
+/** Botón cuadrado con icono (Aplazar, Cronometrar), al lado de «Hecha». */
+function SquareAction({
+  icon,
+  label,
+  onPress,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [styles.square, pressed && { opacity: 0.7 }]}
+    >
+      <Ionicons name={icon} size={22} color={colors.ink} />
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl * 2 },
+  note: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    alignItems: 'flex-start',
+    backgroundColor: colors.warningSoft,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginTop: spacing.xs,
+  },
+  noteText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.warningText },
+  actions: { flexDirection: 'row', gap: spacing.sm, alignItems: 'stretch' },
+  square: {
+    width: 52,
+    minHeight: 52,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  editBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.sm },
+  editText: { fontSize: 15, fontWeight: '700', color: colors.primary },
+  title: { fontSize: heading(24), fontFamily: fonts.heading, color: colors.ink },
+  titleDone: { color: colors.textSecondary, textDecorationLine: 'line-through' },
+  meta: { fontSize: 14, color: colors.textSecondary },
+  status: { fontSize: 14, color: colors.inkMuted, lineHeight: 20 },
+  body: { fontSize: 14, color: colors.ink },
+  small: { fontSize: 13, color: colors.textSecondary },
+  pair: { flexDirection: 'row', gap: spacing.sm, borderRadius: radius.md },
+});
