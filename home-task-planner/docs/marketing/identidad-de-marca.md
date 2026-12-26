@@ -126,3 +126,19 @@ reacciones al día sin cara triste («¿Lo repartimos?»); **P4** pegatinas para
 | MA7 | Cómo se nombra    | Sin género en textos nuevos y traducciones; mantener la voz actual |
 
 Lo que se apruebe se diseña como demo en el lienzo de UX antes de tocar la app.
+
+## 9. Logo y mascota: decisiones (diciembre de 2026)
+
+Tras varias rondas en el lienzo «Hogarín · Marketing» (secciones 6 a 11) y el torneo de mascotas:
+
+- **Logo (LG1): L3**, la casa y el ✓ dibujados en una sola línea, con esquinas redondeadas.
+- **Mascota (MS1): M3 híbrida**: cuerpo plano con brazos, ojos blancos clásicos y contorno verde
+  oscuro; conserva el ✓ como boca y las siete expresiones de la app.
+
+El logo firma (icono de la app, arranque, avisos, tienda y documentos) y la mascota habla
+(celebraciones, ayuda, estados vacíos, pegatinas y redes).
+
+Pendientes, de momento con la recomendación: LG2 con ojos, LG3 «Hogarín» en Nunito Black, LG4 icono
+verde con línea blanca, LG5 icono de avisos sin ojos y con trazo grueso, MS2 contorno medio (más
+grueso en pequeño), MS3 brazos siempre, MS4 verde por defecto y elegible, MS5 las cinco poses de
+tareas. Antes de llevarlo a la app se prepara una demo en el lienzo de UX para aprobarla.
