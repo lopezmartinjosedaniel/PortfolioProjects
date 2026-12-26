@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.74.1",
+    "cambios": [
+      "El ✓ de la í de «Hogarín» queda centrado sobre la letra y con más aire, en la bienvenida, en Ajustes › Versión y en la pantalla de arranque."
+    ]
+  },
+  {
     "version": "0.74.0",
     "cambios": [
       "Nueva imagen: logo de una sola línea con el ✓ en la í, y el icono de la app y la pantalla de arranque en verde.",

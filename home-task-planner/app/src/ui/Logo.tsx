@@ -1,9 +1,10 @@
-import { Text, View } from 'react-native';
-import Svg, { Path, SvgXml } from 'react-native-svg';
+import { View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 
 import { logoStrokeFor, logoSvg } from '@/domain/logo';
+import { WORDMARK_HEIGHT_PER_EM, WORDMARK_RATIO, wordmarkSvg } from '@/domain/wordmark';
 
-import { colors, fonts } from './theme';
+import { colors } from './theme';
 
 /** El símbolo de una línea (0.74, logo L3). Decorativo: al lado va el nombre. */
 export function LogoMark({
@@ -27,46 +28,15 @@ export function LogoMark({
 }
 
 /**
- * El nombre con el ✓ como tilde de la í (0.74, LG3 «W4»): «Hogar» + una ı sin punto con el ✓
- * encima + «n». Se lee «Hogarín» con el lector de pantalla.
+ * El nombre con el ✓ como tilde de la í (0.74, LG3 «W4»). Desde la 0.74.1 es un dibujo
+ * (`domain/wordmark`): el ✓ queda centrado sobre la ı y separado de ella en cualquier móvil.
+ * `size` es el tamaño de letra equivalente. Se lee «Hogarín» con el lector de pantalla.
  */
 export function Wordmark({ size = 28, color = colors.ink }: { size?: number; color?: string }) {
-  const tick = size * 0.5;
+  const height = size * WORDMARK_HEIGHT_PER_EM;
   return (
-    <View
-      accessible
-      accessibilityRole="text"
-      accessibilityLabel="Hogarín"
-      style={{ flexDirection: 'row', alignItems: 'flex-end' }}
-    >
-      <Text style={{ fontFamily: fonts.display, fontSize: size, color, includeFontPadding: false }}>
-        Hogar
-      </Text>
-      <View>
-        <Text
-          style={{ fontFamily: fonts.display, fontSize: size, color, includeFontPadding: false }}
-        >
-          ı
-        </Text>
-        <Svg
-          width={tick}
-          height={tick * 0.6}
-          viewBox="0 0 20 12"
-          style={{ position: 'absolute', top: size * 0.02, left: '50%', marginLeft: -tick / 2 }}
-        >
-          <Path
-            d="M3 7 L8 11 L18 1"
-            stroke={color}
-            strokeWidth={3.6}
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </Svg>
-      </View>
-      <Text style={{ fontFamily: fonts.display, fontSize: size, color, includeFontPadding: false }}>
-        n
-      </Text>
+    <View accessible accessibilityRole="text" accessibilityLabel="Hogarín">
+      <SvgXml xml={wordmarkSvg(color)} width={height * WORDMARK_RATIO} height={height} />
     </View>
   );
 }
