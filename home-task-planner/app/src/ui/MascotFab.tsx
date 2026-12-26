@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useEffect, useState, type Ref } from 'react';
+import { useEffect, useMemo, useState, type Ref } from 'react';
 import {
   AccessibilityInfo,
   Animated,
@@ -100,8 +100,13 @@ export function MascotFab({
       duration: FAN_MS,
       easing: Easing.out(Easing.back(1.6)),
       useNativeDriver: true,
-    }).start();
+      // Si algo corta la animación a medias, las opciones no se quedan montadas unas sobre
+      // otras (0.80.1): acaban siempre en su sitio.
+    }).start(() => progress.setValue(1));
   };
+  // Las mismas interpolaciones en cada pintado (0.80.1): crearlas de nuevo mientras Hoy se
+  // repinta podía dejar el abanico congelado a medio abrir.
+  const fan = useMemo(() => items.map((_, i) => fanStyle(progress, i)), [items, progress]);
   const pick = (key: FabAction) => {
     setOpen(false);
     progress.setValue(0);
@@ -121,7 +126,7 @@ export function MascotFab({
       {open && (
         <View style={styles.menu} accessibilityRole="menu">
           {items.map((item, i) => (
-            <Animated.View key={item.key} style={fanStyle(progress, i)}>
+            <Animated.View key={item.key} style={fan[i]}>
               <Pressable
                 accessibilityRole="menuitem"
                 accessibilityLabel={item.hint ? `${item.label}, ${item.hint}` : item.label}
@@ -250,9 +255,17 @@ function fanStyle(progress: Animated.Value, index: number) {
         translateY: progress.interpolate({
           inputRange,
           outputRange: [(index + 1) * ITEM_STEP, 0],
+          // El rebote no lleva ninguna más arriba de su sitio, encima de la de arriba.
+          extrapolateRight: 'clamp',
         }),
       },
-      { scale: progress.interpolate({ inputRange, outputRange: [0.4, 1] }) },
+      {
+        scale: progress.interpolate({
+          inputRange,
+          outputRange: [0.4, 1],
+          extrapolateLeft: 'clamp',
+        }),
+      },
     ],
   } as const;
 }
