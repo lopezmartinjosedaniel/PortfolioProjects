@@ -31,9 +31,7 @@
   },
   {
     "version": "0.70.2",
-    "cambios": [
-      "Análisis de uso: los funnels ya cargan (fallaban en el servidor)."
-    ]
+    "cambios": ["Análisis de uso: los funnels ya cargan (fallaban en el servidor)."]
   },
   {
     "version": "0.70.1",
@@ -567,50 +565,34 @@
   },
   {
     "version": "0.12.2",
-    "cambios": [
-      "El botón de guardar de los formularios ya no queda bajo la barra de Android."
-    ]
+    "cambios": ["El botón de guardar de los formularios ya no queda bajo la barra de Android."]
   },
   {
     "version": "0.12.1",
-    "cambios": [
-      "Las tareas de compra muestran carrito, temporizador y aplazar."
-    ]
+    "cambios": ["Las tareas de compra muestran carrito, temporizador y aplazar."]
   },
   {
     "version": "0.12.0",
-    "cambios": [
-      "Modo oscuro: Hogar › Aspecto (automático, claro u oscuro)."
-    ]
+    "cambios": ["Modo oscuro: Hogar › Aspecto (automático, claro u oscuro)."]
   },
   {
     "version": "0.11.1",
-    "cambios": [
-      "Icono y pantalla de arranque propios."
-    ]
+    "cambios": ["Icono y pantalla de arranque propios."]
   },
   {
     "version": "0.11.0",
-    "cambios": [
-      "Acceso directo a la lista de la compra de Bring!."
-    ]
+    "cambios": ["Acceso directo a la lista de la compra de Bring!."]
   },
   {
     "version": "0.10.0",
-    "cambios": [
-      "Tareas puntuales: «una vez», con o sin fecha."
-    ]
+    "cambios": ["Tareas puntuales: «una vez», con o sin fecha."]
   },
   {
     "version": "0.9.0",
-    "cambios": [
-      "Resumen semanal, con aviso el domingo por la tarde."
-    ]
+    "cambios": ["Resumen semanal, con aviso el domingo por la tarde."]
   },
   {
     "version": "0.8.0",
-    "cambios": [
-      "Pedir a la otra persona que haga una tarea, y peticiones y avisos."
-    ]
+    "cambios": ["Pedir a la otra persona que haga una tarea, y peticiones y avisos."]
   }
 ]
