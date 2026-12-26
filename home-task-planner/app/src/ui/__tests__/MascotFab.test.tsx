@@ -43,3 +43,18 @@ describe('«Añadir» como en la propuesta (0.59)', () => {
     expect(onPick).toHaveBeenCalledWith('new');
   });
 });
+
+describe('abanico igualado (0.80.2)', () => {
+  it('al acabar, todas las opciones quedan a tamaño 1 y en su sitio', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { Animated } = require('react-native');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { fanStyle } = require('../MascotFab');
+    const p = new Animated.Value(1);
+    for (let i = 0; i < 5; i++) {
+      const [move, scale] = fanStyle(p, i).transform;
+      expect(scale.scale.__getValue()).toBeCloseTo(1);
+      expect(move.translateY.__getValue()).toBeCloseTo(0);
+    }
+  });
+});

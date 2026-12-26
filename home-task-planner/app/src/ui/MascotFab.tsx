@@ -98,7 +98,7 @@ export function MascotFab({
     Animated.timing(progress, {
       toValue: 1,
       duration: FAN_MS,
-      easing: Easing.out(Easing.back(1.6)),
+      easing: Easing.linear,
       useNativeDriver: true,
       // Si algo corta la animación a medias, las opciones no se quedan montadas unas sobre
       // otras (0.80.1): acaban siempre en su sitio.
@@ -246,29 +246,21 @@ export function fanRange(index: number): [number, number] {
   return [start, start + 0.6];
 }
 
-function fanStyle(progress: Animated.Value, index: number) {
-  const inputRange = fanRange(index);
+export function fanStyle(progress: Animated.Value, index: number) {
+  // Cada opción recorre solo su tramo y se queda en él (0.80.2): antes, al acabar, las primeras
+  // seguían creciendo más allá de su tamaño (la de abajo, 1,4 veces) y quedaban desiguales.
+  // El rebote va dentro del tramo, así que todas terminan en su sitio y a tamaño 1.
+  const range = { inputRange: fanRange(index), extrapolate: 'clamp' as const, easing: BOUNCE };
   return {
-    opacity: progress.interpolate({ inputRange, outputRange: [0, 1], extrapolate: 'clamp' }),
+    opacity: progress.interpolate({ ...range, outputRange: [0, 1], easing: undefined }),
     transform: [
-      {
-        translateY: progress.interpolate({
-          inputRange,
-          outputRange: [(index + 1) * ITEM_STEP, 0],
-          // El rebote no lleva ninguna más arriba de su sitio, encima de la de arriba.
-          extrapolateRight: 'clamp',
-        }),
-      },
-      {
-        scale: progress.interpolate({
-          inputRange,
-          outputRange: [0.4, 1],
-          extrapolateLeft: 'clamp',
-        }),
-      },
+      { translateY: progress.interpolate({ ...range, outputRange: [(index + 1) * ITEM_STEP, 0] }) },
+      { scale: progress.interpolate({ ...range, outputRange: [0.4, 1] }) },
     ],
   } as const;
 }
+
+const BOUNCE = Easing.out(Easing.back(1.6));
 
 const styles = StyleSheet.create({
   backdrop: {

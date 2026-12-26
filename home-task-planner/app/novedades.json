@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.80.2",
+    "cambios": [
+      "Las acciones del botón de Hogarín quedan todas del mismo tamaño y con los círculos alineados en una columna."
+    ]
+  },
+  {
     "version": "0.80.1",
     "cambios": [
       "Las acciones del botón de Hogarín ya no se quedan montadas unas sobre otras al abrir el menú: siempre terminan cada una en su sitio."
