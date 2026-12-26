@@ -18,6 +18,8 @@ F4 (modo oscuro) está hecho desde la versión 0.12.0: ver HU12.5 en la especifi
 - ~~Logros suaves del hogar~~: hechos en la 0.15.0 (HU11.5 en la especificación).
 - **En reserva (ronda 5 del lienzo, sección 10, sin implementar):** «Gracias» entre personas del hogar (10.2), Mantenimiento por aparato con garantías (10.3) y plan de Limpieza a fondo (10.4). Orden propuesto si se retoman: Gracias, Limpieza a fondo, Mantenimiento.
 - **Aplazado:** Premios del hogar (lienzo 8.2).
+- **Chat del hogar (fase posterior, por analizar):** chat dentro de la app o abrir una app de chat externa (WhatsApp, Telegram…) desde Hogarín. Hay que valorar privacidad (mensajes en nuestro servidor, cifrado, conservación y borrado), moderación, avisos y coste frente a la vía externa, que no guarda mensajes. Se hará con benchmark y demo en el lienzo antes de decidir.
+- **Nueva identidad (logo L3 y mascota M3):** demo en el lienzo de UX, sección 12, pendiente de aprobar; luego, versión 0.74.
 
 # Deuda técnica
 
