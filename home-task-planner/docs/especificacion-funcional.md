@@ -126,7 +126,7 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 - Al hacer la anterior, la encadenada toca N días después (el aviso de «hecha» lo dice) y desde entonces es como cualquier otra: se reparte, avisa, puede vencer, aplazarse o planificarse. Al hacerla vuelve a esperar a la siguiente vez. Deshacer la anterior la devuelve a la espera.
 - Se pueden encadenar varias (lavadora → tendedero → doblar). No se permiten ciclos, ni ir detrás de una tarea de «Una vez».
 - Si se borra la anterior, la encadenada queda suelta y sigue con la frecuencia de la que dependía. Planificarla a mano en el calendario la saca de la espera.
-- **Aviso si falta la anterior (0.80.0, lienzo de UX 19).** Al marcar una encadenada que espera (en Hoy, una habitación, su detalle o «Hecha» desde un aviso), Hogarín pregunta «Falta «X»» con **Marcar las dos como hechas**, **Marcar solo esta** y **Cancelar**; si la anterior es de otra persona en un hogar compartido, también **Pedírselo al grupo…** (texto listo: «¿Alguien puede hacer «X»? «Y» va después.»). En las listas, la que espera lleva la etiqueta con cadena **«Espera a «X»»** (en lugar de «Toca mañana») y la anterior, cuando toca hoy o está vencida, **«Bloquea «Y»»** («Bloquea N tareas» si son varias). TalkBack lee la etiqueta con la fila.
+- **Aviso si falta la anterior (0.80.0, lienzo de UX 19).** Al marcar una encadenada que espera (en Hoy, una habitación, su detalle o «Hecha» desde un aviso), Hogarín pregunta «Falta «X»» con **Marcar las dos como hechas**, **Marcar solo esta** y **Cancelar**; si la anterior es de otra persona en un hogar compartido, también **Pedírselo al grupo…** (texto listo: «¿Alguien puede hacer «X»? «Y» va después.»). En las listas, toda encadenada lleva una etiqueta con cadena: **«Después de «X»»** si la anterior ya está hecha (0.80.3) y **«Espera a «X»»** si falta (en lugar de «Toca mañana») y la anterior, cuando toca hoy o está vencida, **«Bloquea «Y»»** («Bloquea N tareas» si son varias). TalkBack lee la etiqueta con la fila.
 
 **HU4.5** Como hogar, queremos tareas que tocan días concretos y no «cada N días» (0.25.0): la basura los martes y viernes, el reciclaje el primer sábado de cada mes, pagar algo el día 1.
 
@@ -425,6 +425,7 @@ el lápiz del panel). Con el móvil bloqueado, Android pide desbloquear.
 - **Enviar al grupo…** en el menú de cada tarea (Hoy y habitación), también en TalkBack: tres textos listos («¿Alguien puede?», «Ya está», «Voy ahora») que se envían con el «Compartir» de Android. Funciona sin grupo conectado.
 - **Ajustes › Grupo del hogar**: conectar, cambiar o quitar (quitar pregunta antes y vale para todo el hogar).
 - Más adelante: comentarios en las tareas, cuando estén activos los avisos al momento (Firebase).
+
 ### M7 · Temporizador
 
 **HU7.1** Como persona, quiero cronometrar una tarea para saber cuánto me lleva.

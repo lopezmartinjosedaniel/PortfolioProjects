@@ -380,18 +380,18 @@ export function TaskRow({
           {comfy && note && <Text style={styles.note}>{note}</Text>}
           {!done && chain && (
             <View
-              style={[styles.chain, chain.kind === 'wait' ? styles.chainWait : styles.chainBlock]}
+              style={[styles.chain, chain.kind !== 'block' ? styles.chainWait : styles.chainBlock]}
               importantForAccessibility="no-hide-descendants"
             >
               <Ionicons
                 name="link"
                 size={13}
-                color={chain.kind === 'wait' ? colors.primaryDark : colors.warningText}
+                color={chain.kind !== 'block' ? colors.primaryDark : colors.warningText}
               />
               <Text
                 style={[
                   styles.chainText,
-                  { color: chain.kind === 'wait' ? colors.primaryDark : colors.warningText },
+                  { color: chain.kind !== 'block' ? colors.primaryDark : colors.warningText },
                 ]}
                 numberOfLines={1}
               >

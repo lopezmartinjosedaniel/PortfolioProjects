@@ -32,6 +32,12 @@ describe('aviso de encadenadas (0.80)', () => {
     expect(chainTag(lavadora, all)).toEqual({ kind: 'block', text: 'Bloquea «Tender la ropa»' });
     const otra = v({ id: 'pl', afterTaskId: 'lav', waiting: true });
     expect(chainTag(lavadora, [...all, otra])?.text).toBe('Bloquea 2 tareas');
+    // Con la anterior hecha, la que toca dice de cuál va después (0.80.3).
+    expect(chainTag({ ...tender, waiting: false }, all)).toEqual({
+      kind: 'after',
+      text: 'Después de «Poner la lavadora»',
+    });
+    expect(chainTag({ ...tender, waiting: false, doneTodayId: 'c' }, all)).toBeNull();
   });
 
   it('texto para el grupo', () => {

@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.80.3",
+    "cambios": [
+      "Toda tarea encadenada lo dice en la lista: «Después de «…»» cuando la anterior ya está hecha y «Espera a «…»» cuando aún falta."
+    ]
+  },
+  {
     "version": "0.80.2",
     "cambios": [
       "Las acciones del botón de Hogarín quedan todas del mismo tamaño y con los círculos alineados en una columna."
