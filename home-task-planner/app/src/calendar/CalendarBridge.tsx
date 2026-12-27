@@ -11,10 +11,10 @@ import {
   useTaskViews,
 } from '@/db/hooks';
 import { setLocal } from '@/db/personalRepo';
-import { CALENDAR_ENABLED_KEY } from '@/domain/calendarSync';
+import { CALENDAR_ENABLED_KEY, CALENDAR_ID_KEY, CALENDAR_MAP_KEY } from '@/domain/calendarSync';
 import { useToday } from '@/lib/useToday';
 
-import { hasCalendarPermission, syncCalendarEvents } from './device';
+import { hasCalendarPermission, recordCalendarResult, syncCalendarEvents } from './device';
 import { desiredCalendarEvents } from './plan';
 
 /**
@@ -42,26 +42,42 @@ function CalendarSync() {
     [me, reminders, views, today, absences, people],
   );
 
-  const signature = desired ? JSON.stringify(desired) : null;
+  // Al cambiar de calendario (o quitarlo todo) se vuelve a escribir aunque las tareas sigan
+  // igual (0.85.1): antes se quedaba vacío hasta el siguiente cambio.
+  const target = useLocalSetting(CALENDAR_ID_KEY) ?? 'propio';
+  const empty = !useLocalSetting(CALENDAR_MAP_KEY) && (desired?.length ?? 0) > 0;
+  const signature = desired ? `${target}|${empty ? 'vacío' : ''}|${JSON.stringify(desired)}` : null;
   const last = useRef<string | null>(null);
+  const latest = useRef<string | null>(null);
   const running = useRef(false);
+  useEffect(() => {
+    latest.current = signature;
+  });
 
   useEffect(() => {
     if (!desired || signature === last.current) return;
     const handle = setTimeout(() => {
-      if (running.current) return;
+      if (running.current) return; // al acabar la vuelta en curso, se repite (abajo)
       running.current = true;
       (async () => {
         if (!(await hasCalendarPermission())) {
           setLocal(db, CALENDAR_ENABLED_KEY, null);
           return;
         }
-        await syncCalendarEvents(desired);
+        const count = await syncCalendarEvents(desired);
         last.current = signature;
+        recordCalendarResult({ ok: true, count: desired.length });
+        return count;
       })()
-        .catch((e) => console.warn('[calendario] no se pudo sincronizar', String(e)))
+        .catch((e) => {
+          console.warn('[calendario] no se pudo sincronizar', String(e));
+          recordCalendarResult({ ok: false, error: String(e) });
+        })
         .finally(() => {
           running.current = false;
+          // Si algo cambió mientras se escribía, otra vuelta (antes se quedaba sin aplicar). Tras
+          // un fallo no se reintenta en bucle: al volver a la app o al cambiar algo.
+          if (last.current === signature && latest.current !== signature) setWake((w) => w + 1);
         });
     }, 1500);
     return () => clearTimeout(handle);

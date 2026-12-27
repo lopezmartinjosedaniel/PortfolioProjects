@@ -7,6 +7,7 @@ import {
   CALENDAR_ID_KEY,
   CALENDAR_MAP_KEY,
   CALENDAR_NAME,
+  CALENDAR_STATUS_KEY,
   diffEvents,
   eventSignature,
   eventTimes,
@@ -40,18 +41,38 @@ export async function writableCalendars(): Promise<WritableCalendar[]> {
       id: c.id,
       title: c.title,
       account: c.source?.name ?? '',
-      own: c.title === CALENDAR_NAME && !!c.source?.isLocalAccount,
+      own: isOwn(c),
     }));
+}
+
+const isOwn = (c: Calendar.Calendar) => c.title === CALENDAR_NAME && !!c.source?.isLocalAccount;
+
+/**
+ * Sin «visible» y «sincronizado», Android guarda el calendario pero las apps de calendario no
+ * lo enseñan (0.85.1): el propio se crea así y, si ya estaba creado oculto, se arregla.
+ */
+async function makeVisible(c: Calendar.Calendar) {
+  if (!isOwn(c) || (c.isVisible !== false && c.isSynced !== false)) return;
+  await Calendar.updateCalendarAsync(c.id, { isVisible: true, isSynced: true }).catch(
+    () => undefined,
+  );
 }
 
 async function ownCalendarId(): Promise<string> {
   const saved = getLocal(db, CALENDAR_ID_KEY);
   const all = await Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT);
-  if (saved && all.some((c) => c.id === saved)) return saved;
-  const existing = all.find((c) => c.title === CALENDAR_NAME && c.source?.isLocalAccount);
+  const savedCal = saved ? all.find((c) => c.id === saved) : undefined;
+  if (savedCal) {
+    await makeVisible(savedCal);
+    return savedCal.id;
+  }
+  const existing = all.find(isOwn);
+  if (existing) await makeVisible(existing);
   const id =
     existing?.id ??
     (await Calendar.createCalendarAsync({
+      isVisible: true,
+      isSynced: true,
       title: CALENDAR_NAME,
       name: 'hogarin',
       color: CALENDAR_COLOR,
@@ -80,7 +101,8 @@ function details(e: PlannedEvent): Partial<Calendar.Event> {
     allDay,
     // Sin recordatorio del calendario: ya avisa Hogarín (CA5).
     alarms: [],
-    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    // Android exige que los de todo el día vayan en UTC y a medianoche (0.85.1).
+    timeZone: allDay ? 'UTC' : Intl.DateTimeFormat().resolvedOptions().timeZone,
   };
 }
 
@@ -110,6 +132,13 @@ export async function syncCalendarEvents(desired: PlannedEvent[]): Promise<numbe
   }
   setLocal(db, CALENDAR_MAP_KEY, JSON.stringify(next));
   return create.length + update.length + remove.length;
+}
+
+/** Cómo fue la última vez (0.85.1), para verlo en Ajustes. */
+export function recordCalendarResult(
+  result: { ok: true; count: number } | { ok: false; error: string },
+) {
+  setLocal(db, CALENDAR_STATUS_KEY, JSON.stringify({ ...result, at: new Date().toISOString() }));
 }
 
 /** «Quitar del calendario» o desactivar: borra todo lo que puso Hogarín. */

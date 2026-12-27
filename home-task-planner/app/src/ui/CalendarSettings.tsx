@@ -11,7 +11,19 @@ import {
 import { db } from '@/db/client';
 import { useLocalSetting } from '@/db/hooks';
 import { setLocal } from '@/db/personalRepo';
-import { CALENDAR_DAYS, CALENDAR_ENABLED_KEY, CALENDAR_ID_KEY } from '@/domain/calendarSync';
+import {
+  CALENDAR_DAYS,
+  CALENDAR_ENABLED_KEY,
+  CALENDAR_ID_KEY,
+  CALENDAR_STATUS_KEY,
+  parseCalendarStatus,
+} from '@/domain/calendarSync';
+
+/** «14:05» en hora local. */
+const formatClock = (iso: string) => {
+  const d = new Date(iso);
+  return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
 
 import { BottomSheet } from './BottomSheet';
 import { Button, Card, FieldLabel } from './components';
@@ -25,6 +37,7 @@ import { Toggle } from './Toggle';
 export function CalendarSettings() {
   const on = useLocalSetting(CALENDAR_ENABLED_KEY) === '1';
   const chosen = useLocalSetting(CALENDAR_ID_KEY);
+  const status = parseCalendarStatus(useLocalSetting(CALENDAR_STATUS_KEY));
   const [denied, setDenied] = useState(false);
   const [list, setList] = useState<WritableCalendar[] | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -96,6 +109,16 @@ export function CalendarSettings() {
             </View>
             <Text style={styles.help}>›</Text>
           </Pressable>
+          {status && (
+            <Text
+              style={[styles.help, !status.ok && { color: colors.dangerText }]}
+              accessibilityLiveRegion="polite"
+            >
+              {status.ok
+                ? `Al día (${formatClock(status.at)}): ${status.count === 1 ? '1 tarea' : `${status.count} tareas`} en el calendario.`
+                : `No se pudo escribir en el calendario (${formatClock(status.at)}). Prueba a elegir otro calendario o a desactivarlo y activarlo.`}
+            </Text>
+          )}
           <Button label="Quitar del calendario" variant="secondary" onPress={() => toggle(false)} />
         </>
       )}

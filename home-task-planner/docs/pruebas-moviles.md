@@ -486,3 +486,10 @@ Anota aquí lo que haya fallado (número de prueba y qué pasó), o pásame las 
 1. Abre «Poner una lavadora»: bajo los datos sale «👕 Ropa». Tócalo: hoja «Tipo de tarea» con «Según el nombre (Ropa)» y los 8 tipos. Elige «Limpieza»: la ficha lo muestra al momento y en el otro móvil al sincronizar.
 2. En Hoy › Ver y ordenar › Tipo, elige «Cocina»: solo quedan las de cocina y el botón de la vista queda marcado. Si no hay ninguna, sale «Nada de este tipo» con «Ver todo». Al salir y volver a Hoy, vuelve a «Todos».
 3. En Buscar, sin escribir nada, toca «🧽 Limpieza»: lista todas las de limpieza por fecha. Escribe «baño»: solo las de limpieza que coinciden.
+
+### 5.107 · Calendario que no aparecía (0.85.1)
+
+1. Con el calendario ya activado en una versión anterior, instala la 0.85.1 y abre la app: en Google Calendar (u otra app) › Ajustes, aparece «Hogarín» y se ven tus tareas de los próximos 14 días.
+2. Una tarea sin hora sale como «todo el día» en su día (no el día antes).
+3. En Ajustes › Calendario sale «Al día (hh:mm): N tareas en el calendario».
+4. Elige otro calendario: las tareas aparecen en el nuevo sin tocar nada más, y desaparecen del anterior.

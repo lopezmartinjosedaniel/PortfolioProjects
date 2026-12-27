@@ -8,6 +8,21 @@ import type { Occurrence } from './forecast';
 export const CALENDAR_ENABLED_KEY = 'calendario.activo';
 export const CALENDAR_ID_KEY = 'calendario.id';
 export const CALENDAR_MAP_KEY = 'calendario.eventos';
+/** Resultado de la última sincronización (0.85.1). */
+export const CALENDAR_STATUS_KEY = 'calendario.estado';
+
+export type CalendarStatus =
+  { ok: true; count: number; at: string } | { ok: false; error: string; at: string };
+
+export function parseCalendarStatus(raw: string | null): CalendarStatus | null {
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw) as CalendarStatus;
+    return v && typeof v.ok === 'boolean' && typeof v.at === 'string' ? v : null;
+  } catch {
+    return null;
+  }
+}
 /** Cuántos días por delante (CA4). */
 export const CALENDAR_DAYS = 14;
 export const CALENDAR_NAME = 'Hogarín';
@@ -81,7 +96,8 @@ export function planCalendarEvents(input: {
 
 /** Huella de un evento: si cambia, hay que actualizarlo. */
 export function eventSignature(e: PlannedEvent): string {
-  return [e.title, e.notes, e.date, e.startMinutes ?? '', e.minutes].join('|');
+  // «v2» (0.85.1): los de todo el día pasan a UTC; así se rehacen los ya puestos.
+  return ['v2', e.title, e.notes, e.date, e.startMinutes ?? '', e.minutes].join('|');
 }
 
 export type StoredEvents = Record<string, { id: string; sig: string }>;
@@ -117,7 +133,12 @@ export function diffEvents(desired: PlannedEvent[], stored: StoredEvents) {
 export function eventTimes(e: PlannedEvent): { start: Date; end: Date; allDay: boolean } {
   const [y, m, d] = e.date.split('-').map(Number);
   if (e.startMinutes === null) {
-    return { start: new Date(y, m - 1, d), end: new Date(y, m - 1, d + 1), allDay: true };
+    // De todo el día: medianoche UTC (lo que pide Android); con la local, salía el día antes.
+    return {
+      start: new Date(Date.UTC(y, m - 1, d)),
+      end: new Date(Date.UTC(y, m - 1, d + 1)),
+      allDay: true,
+    };
   }
   const start = new Date(y, m - 1, d, Math.floor(e.startMinutes / 60), e.startMinutes % 60);
   return { start, end: new Date(start.getTime() + e.minutes * 60_000), allDay: false };

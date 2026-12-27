@@ -1,4 +1,4 @@
-import { hasCalendarPermission, syncCalendarEvents } from '@/calendar/device';
+import { hasCalendarPermission, recordCalendarResult, syncCalendarEvents } from '@/calendar/device';
 import { desiredCalendarEvents } from '@/calendar/plan';
 import { db } from '@/db/client';
 import { getLocal, setLocal } from '@/db/personalRepo';
@@ -39,7 +39,11 @@ export async function refreshInBackground(now = new Date()): Promise<boolean> {
 
   if (getLocal(db, CALENDAR_ENABLED_KEY) === '1') {
     if (await hasCalendarPermission()) {
-      await syncCalendarEvents(desiredCalendarEvents(inputs.calendar));
+      // Un fallo del calendario no deja sin avisos ni widget (0.85.1).
+      const events = desiredCalendarEvents(inputs.calendar);
+      await syncCalendarEvents(events)
+        .then(() => recordCalendarResult({ ok: true, count: events.length }))
+        .catch((e) => recordCalendarResult({ ok: false, error: String(e) }));
     } else {
       // Como con la app abierta: sin permiso, se desactiva.
       setLocal(db, CALENDAR_ENABLED_KEY, null);
