@@ -18,6 +18,8 @@ import {
 import type { HistoryRecord } from '@/domain/stats';
 import { maskIncludes } from '@/domain/time';
 
+import { guessCategory, isCategory, type TaskCategory } from '@/domain/categories';
+
 import type { rooms, routines, tasks } from './schema';
 
 type TaskRow = typeof tasks.$inferSelect;
@@ -72,6 +74,10 @@ export type TaskView = {
    * (minutos por habitación × habitaciones) y `perRoomMinutes`, lo de una habitación.
    */
   wholeHouse: boolean;
+  /** Tipo de tarea (0.84): el elegido o, si no, el que sale del título. */
+  category?: TaskCategory | null;
+  /** Persona elegida a mano (0.84): el ajuste automático no la mueve. */
+  byHand?: boolean;
   perRoomMinutes: number;
 };
 
@@ -192,6 +198,8 @@ export function buildTaskViews({
           intensity: t.intensity as 1 | 2 | 3,
           estMinutes: t.wholeHouse === true ? t.estMinutes * roomNames.size : t.estMinutes,
           wholeHouse: t.wholeHouse === true,
+          category: isCategory(t.category) ? t.category : guessCategory(t.title),
+          byHand: t.byHand === true,
           perRoomMinutes: t.estMinutes,
           lastDone: lastDoneOn,
           due,

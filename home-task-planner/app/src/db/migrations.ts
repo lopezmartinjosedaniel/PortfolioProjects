@@ -154,6 +154,12 @@ export const MIGRATIONS: string[][] = [
   [`CREATE INDEX idx_completions_day ON completions(done_on)`],
   // 22 · Grupo del hogar (0.79): enlace al grupo de WhatsApp, Telegram o Signal; sin mensajes.
   [`ALTER TABLE household_settings ADD COLUMN group_link TEXT`],
+  // 23 · Reparto automático (0.84): persona elegida a mano (el ajuste diario no la mueve) y
+  // tipo de tarea (RA5).
+  [
+    `ALTER TABLE tasks ADD COLUMN by_hand INTEGER DEFAULT 0`,
+    `ALTER TABLE tasks ADD COLUMN category TEXT CHECK (category IN ('limpieza', 'cocina', 'ropa', 'orden', 'compras', 'exterior', 'mascotas', 'mantenimiento'))`,
+  ],
 ];
 
 export type SqlRunner = {

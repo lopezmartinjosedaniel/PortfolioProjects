@@ -60,36 +60,102 @@ export function memberLoads(
 
 /**
  * A quién le toca una tarea rotativa: a quien menos carga lleve.
- * Si las cargas están a menos de un 15 %, se considera empate y gana quien la hizo
- * hace más tiempo (o nunca); después, el orden de la lista.
- * Dentro del empate, las preferencias del formulario (fase 5) mandan antes que eso:
- * primero quien marcó «me gusta» y por último quien marcó «prefiero evitar».
+ * Si las cargas están a menos de un 15 %, se considera empate y lo deciden, por orden
+ * (lienzo de UX 23, RA1–RA7, 0.84):
+ * 1. la rotación: quien la ha hecho las últimas 3 veces seguidas pasa al final (RA4);
+ * 2. quien ese día está en casa según su rutina, antes que quien está fuera (RA6);
+ * 3. quien ese día ya tiene una tarea encadenada con ella (se hacen seguidas);
+ * 4. quien ese día ya está en esa habitación (menos idas y venidas);
+ * 5. quien más tareas tiene en esa habitación y, después, de ese tipo (RA4, RA5);
+ * 6. en las intensas, quien menos minutos intensos lleva en la semana (RA3);
+ * 7. las preferencias del formulario: «me gusta» antes, «prefiero evitar» al final;
+ * 8. quien la hizo hace más tiempo (o nunca); después, la carga y el orden de la lista.
  */
 export type Preference = 'like' | 'avoid';
+
+/** Veces seguidas que una persona puede repetir una tarea si hay alguien más (RA4). */
+export const MAX_STREAK = 3;
+
+export type TieContext = {
+  /** Quién la hizo las últimas veces seguidas, y cuántas. */
+  streak?: { memberId: string; count: number } | null;
+  /** Quien ese día está fuera de casa (trabajo o estudio) según su rutina. */
+  awayFromHome?: Set<string>;
+  /** Afinidad ese día: tareas encadenadas con esta que ya tiene cada persona. */
+  chain?: Map<string, number>;
+  /** Afinidad ese día: tareas de la misma habitación que ya tiene cada persona. */
+  roomToday?: Map<string, number>;
+  /** Tareas que tiene cada persona en esa habitación. */
+  roomCounts?: Map<string, number>;
+  /** Tareas que tiene cada persona de ese tipo. */
+  categoryCounts?: Map<string, number>;
+  /** Solo en las intensas: minutos intensos de la semana de cada persona. */
+  heavyMinutes?: Map<string, number> | null;
+};
+
+export type TieInfo = {
+  loads: Map<string, number>;
+  lastDoneBy: Map<string, ISODate>;
+  preferences?: Map<string, Preference>;
+  context?: TieContext;
+};
+
+/** Cuántas claves del desempate son «fuertes»: justifican mover una tarea ya asignada. */
+export const STRONG_KEYS = 4;
+
+/** Claves del desempate de una persona (menor = mejor), en el orden de arriba. */
+export function tieKeys(id: string, info: TieInfo): number[] {
+  const c = info.context ?? {};
+  const pref = info.preferences?.get(id);
+  const last = info.lastDoneBy.get(id);
+  return [
+    c.streak && c.streak.memberId === id && c.streak.count >= MAX_STREAK ? 1 : 0,
+    c.awayFromHome?.has(id) ? 1 : 0,
+    -(c.chain?.get(id) ?? 0),
+    -(c.roomToday?.get(id) ?? 0),
+    -(c.roomCounts?.get(id) ?? 0),
+    -(c.categoryCounts?.get(id) ?? 0),
+    c.heavyMinutes ? (c.heavyMinutes.get(id) ?? 0) : 0,
+    pref === 'like' ? 0 : pref === 'avoid' ? 2 : 1,
+    last ? Date.parse(last) / 86_400_000 : -1,
+    info.loads.get(id) ?? 0,
+  ];
+}
+
+export function compareKeys(a: number[], b: number[], upTo = a.length): number {
+  for (let i = 0; i < upTo; i++) if (Math.abs(a[i] - b[i]) > 1e-9) return a[i] - b[i];
+  return 0;
+}
+
+/** Quienes empatan en carga (a menos de un 15 % de la menor). */
+export function tiedByLoad(candidates: string[], loads: Map<string, number>): string[] {
+  const load = (id: string) => loads.get(id) ?? 0;
+  const min = Math.min(...candidates.map(load));
+  const tied = candidates.filter((id) => load(id) <= min * (1 + LOAD_TIE_MARGIN) + 1e-9);
+  return tied.length > 0 ? tied : candidates;
+}
+
+/** Ordena a los empatados de mejor a peor según el desempate. */
+export function rankTied(tied: string[], info: TieInfo, order: string[] = tied): string[] {
+  const keys = new Map(tied.map((id) => [id, tieKeys(id, info)]));
+  return [...tied].sort(
+    (a, b) => compareKeys(keys.get(a)!, keys.get(b)!) || order.indexOf(a) - order.indexOf(b),
+  );
+}
 
 export function pickAssignee(
   candidates: string[],
   loads: Map<string, number>,
   lastDoneBy: Map<string, ISODate>,
   preferences: Map<string, Preference> = new Map(),
+  context?: TieContext,
 ): string | null {
   if (candidates.length === 0) return null;
-  const load = (id: string) => loads.get(id) ?? 0;
-  const min = Math.min(...candidates.map(load));
-  const tied = candidates.filter((id) => load(id) <= min * (1 + LOAD_TIE_MARGIN) + 1e-9);
-  const pool = tied.length > 0 ? tied : candidates;
-  const prefRank = (id: string) => {
-    const p = preferences.get(id);
-    return p === 'like' ? 0 : p === 'avoid' ? 2 : 1;
-  };
-  return [...pool].sort((a, b) => {
-    if (prefRank(a) !== prefRank(b)) return prefRank(a) - prefRank(b);
-    const la = lastDoneBy.get(a) ?? '';
-    const lb = lastDoneBy.get(b) ?? '';
-    if (la !== lb) return la < lb ? -1 : 1;
-    if (Math.abs(load(a) - load(b)) > 1e-9) return load(a) - load(b);
-    return candidates.indexOf(a) - candidates.indexOf(b);
-  })[0];
+  return rankTied(
+    tiedByLoad(candidates, loads),
+    { loads, lastDoneBy, preferences, context },
+    candidates,
+  )[0];
 }
 
 /** Puntos mostrados: round(carga / 10). */

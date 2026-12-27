@@ -1,6 +1,16 @@
 import { isAway, type Absence } from './absences';
 import type { ISODate } from './dates';
-import { LOAD_TIE_MARGIN, pickAssignee, recordLoad, type Preference } from './rotation';
+import {
+  compareKeys,
+  rankTied,
+  recordLoad,
+  STRONG_KEYS,
+  tieKeys,
+  tiedByLoad,
+  type Preference,
+  type TieContext,
+  type TieInfo,
+} from './rotation';
 
 /**
  * «Recalcular reparto» (0.39): vuelve a repartir lo pendiente de esta semana teniendo en
@@ -48,6 +58,10 @@ export type RebalanceInput = {
   done: Map<string, { minutes: number; load: number }>;
   lastDoneBy: Map<string, Map<string, ISODate>>;
   preferences: Map<string, Map<string, Preference>>;
+  /** Por tarea (0.84): racha, rutina, tareas en esa habitación y de ese tipo. */
+  context?: Map<string, TieContext>;
+  /** Minutos de tareas intensas hechos esta semana por cada persona (RA3). */
+  heavyDone?: Map<string, number>;
 };
 
 export type RebalanceChange = {
@@ -57,11 +71,42 @@ export type RebalanceChange = {
   to: string;
   /** Por qué va con esa persona, si no es solo por carga: se hace seguida de otra o en la misma habitación. */
   with?: { kind: 'chain' | 'room'; title: string };
+  /** Criterio que decide el cambio (0.84). */
+  reason?: ChangeReason;
 };
 
-/** Peso de cada afinidad: lo encadenado se hace seguido, así que pesa más que la habitación. */
-const CHAIN_WEIGHT = 2;
-const ROOM_WEIGHT = 1;
+/**
+ * Por qué cambia una tarea de persona (0.84, RA7): el primer criterio del desempate en que
+ * gana quien la recibe; 'load' si es solo por carga.
+ */
+export type ChangeReason =
+  'load' | 'rotation' | 'home' | 'chain' | 'room' | 'habit' | 'heavy' | 'preference';
+
+const REASON_BY_KEY: ChangeReason[] = [
+  'rotation',
+  'home',
+  'chain',
+  'room',
+  'habit',
+  'habit',
+  'heavy',
+  'preference',
+];
+
+export function changeReason(
+  from: string | null,
+  to: string,
+  tied: string[],
+  info: TieInfo,
+): ChangeReason {
+  if (!from || !tied.includes(from)) return 'load';
+  const a = tieKeys(to, info);
+  const b = tieKeys(from, info);
+  for (let i = 0; i < REASON_BY_KEY.length; i++) {
+    if (Math.abs(a[i] - b[i]) > 1e-9) return a[i] < b[i] ? REASON_BY_KEY[i] : 'load';
+  }
+  return 'load';
+}
 
 export type Rebalance = {
   changes: RebalanceChange[];
@@ -98,18 +143,22 @@ export function rebalanceWeek(input: RebalanceInput): Rebalance {
   };
   /** Afinidad de una persona con la tarea ese día, y la tarea que más la justifica. */
   const affinity = (t: RebalanceTask, memberId: string) => {
-    let score = 0;
+    let chain = 0;
+    let room = 0;
     let best: RebalanceChange['with'];
     for (const p of byDay.get(dayOf(t)) ?? []) {
       if (p.memberId !== memberId || p.task.id === t.id) continue;
       const kind = linked(t, p.task);
       if (!kind) continue;
-      score += kind === 'chain' ? CHAIN_WEIGHT : ROOM_WEIGHT;
+      if (kind === 'chain') chain++;
+      else room++;
       if (!best || (kind === 'chain' && best.kind === 'room')) best = { kind, title: p.task.title };
     }
-    return { score, best };
+    return { chain, room, best };
   };
 
+  // Minutos intensos de la semana (RA3): lo hecho, lo que no se mueve y lo que se va dando.
+  const heavy = new Map(input.heavyDone ?? []);
   // Lo que no se mueve pesa primero: así lo movible compensa.
   for (const t of input.tasks) {
     if (t.movable) {
@@ -117,6 +166,9 @@ export function rebalanceWeek(input: RebalanceInput): Rebalance {
       continue;
     }
     if (!t.joint && t.memberId) place(t, t.memberId);
+    if (!t.joint && t.memberId && t.intensity === 3) {
+      heavy.set(t.memberId, (heavy.get(t.memberId) ?? 0) + t.estMinutes);
+    }
     const load = loadOf(t);
     const who = t.joint ? presentOn(dayOf(t)) : t.memberId ? [t.memberId] : [];
     for (const id of who) {
@@ -136,39 +188,53 @@ export function rebalanceWeek(input: RebalanceInput): Rebalance {
   const changes: RebalanceChange[] = [];
   for (const t of movable) {
     const present = presentOn(dayOf(t));
-    const load = (id: string) => loads.get(id) ?? 0;
-    const min = Math.min(...present.map(load));
-    const tied = present.filter((id) => load(id) <= min * (1 + LOAD_TIE_MARGIN) + 1e-9);
-    // Entre los empatados, quien ya tiene algo seguido o al lado ese día.
-    const scored = tied.map((id) => ({ id, ...affinity(t, id) }));
-    const top = Math.max(0, ...scored.map((s) => s.score));
-    const near = top > 0 ? scored.filter((s) => s.score === top) : [];
-    // Si quien la tiene está en el empate (y no hay alguien mejor situado), se queda.
+    if (present.length === 0) continue;
+    const tied = tiedByLoad(present, loads);
+    // Afinidad de ese día con lo que ya tiene cada uno (encadenadas, misma habitación).
+    const chain = new Map<string, number>();
+    const roomToday = new Map<string, number>();
+    const bests = new Map<string, RebalanceChange['with']>();
+    for (const id of tied) {
+      const a = affinity(t, id);
+      chain.set(id, a.chain);
+      roomToday.set(id, a.room);
+      if (a.best) bests.set(id, a.best);
+    }
+    const heavyTask = t.intensity === 3;
+    const info: TieInfo = {
+      loads,
+      lastDoneBy: input.lastDoneBy.get(t.id) ?? new Map(),
+      preferences: input.preferences.get(t.id) ?? new Map(),
+      context: {
+        ...(input.context?.get(t.id) ?? {}),
+        chain,
+        roomToday,
+        heavyMinutes: heavyTask ? heavy : null,
+      },
+    };
+    const best = rankTied(tied, info, present)[0];
+    // Estabilidad: si quien la tiene está en el empate y nada importante pide moverla, se queda.
     const keep =
       t.memberId !== null &&
       tied.includes(t.memberId) &&
-      (near.length === 0 || near.some((s) => s.id === t.memberId));
-    const pool = near.length > 0 ? near.map((s) => s.id) : present;
-    const to = keep
-      ? t.memberId
-      : (pickAssignee(
-          pool,
-          loads,
-          input.lastDoneBy.get(t.id) ?? new Map(),
-          input.preferences.get(t.id) ?? new Map(),
-        ) ?? t.memberId);
+      compareKeys(tieKeys(t.memberId, info), tieKeys(best, info), STRONG_KEYS) === 0 &&
+      (!heavyTask || (heavy.get(t.memberId) ?? 0) - (heavy.get(best) ?? 0) <= t.estMinutes + 1e-9);
+    const to = keep ? t.memberId : best;
     if (!to) continue;
     add(loads, to, loadOf(t));
     add(after, to, t.estMinutes);
+    if (heavyTask) heavy.set(to, (heavy.get(to) ?? 0) + t.estMinutes);
     place(t, to);
     if (to !== t.memberId) {
-      const why = near.find((s) => s.id === to)?.best;
+      const why = bests.get(to);
+      const reason = changeReason(t.memberId, to, tied, info);
       changes.push({
         taskId: t.id,
         title: t.title,
         from: t.memberId,
         to,
-        ...(why ? { with: why } : {}),
+        ...(why && (reason === 'chain' || reason === 'room') ? { with: why } : {}),
+        reason,
       });
     }
   }
@@ -177,8 +243,23 @@ export function rebalanceWeek(input: RebalanceInput): Rebalance {
 
 /** « (seguida de «X»)» o « (con «X», misma habitación)» para la lista de cambios; vacío si es solo por carga. */
 export function changeWhy(c: RebalanceChange): string {
-  if (!c.with) return '';
-  return c.with.kind === 'chain'
-    ? ` (se hace seguida de «${c.with.title}»)`
-    : ` (con «${c.with.title}», misma habitación)`;
+  if (c.with) {
+    return c.with.kind === 'chain'
+      ? ` (se hace seguida de «${c.with.title}»)`
+      : ` (con «${c.with.title}», misma habitación)`;
+  }
+  switch (c.reason) {
+    case 'rotation':
+      return ' (para que no la haga siempre la misma persona)';
+    case 'home':
+      return ' (ese día está en casa)';
+    case 'habit':
+      return ' (suele encargarse de esa habitación o de ese tipo de tarea)';
+    case 'heavy':
+      return ' (lleva menos tareas intensas esta semana)';
+    case 'preference':
+      return ' (le gusta esa tarea)';
+    default:
+      return '';
+  }
 }

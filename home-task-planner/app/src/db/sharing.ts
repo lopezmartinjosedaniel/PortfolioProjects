@@ -14,6 +14,7 @@ import {
 
 import { plannedOverride } from './planOverrides';
 import { absences, completionMembers, completions, members, profiles, tasks } from './schema';
+import { buildAssignWorld, type AssignWorld } from './assignWorld';
 import type { Db } from './types';
 
 export type TaskMode = 'rotating' | 'fixed' | 'joint';
@@ -160,6 +161,7 @@ function computeAssignee(
   task: typeof tasks.$inferSelect,
   activeIds: string[],
   loads: Map<string, number>,
+  world?: AssignWorld,
 ): string | null {
   if (task.mode === 'joint') return null;
   // Elegida a mano en el reparto de la semana para esta vez (si esa persona está).
@@ -168,7 +170,22 @@ function computeAssignee(
   if (task.mode === 'fixed' && task.fixedMemberId && activeIds.includes(task.fixedMemberId)) {
     return task.fixedMemberId;
   }
-  return pickAssignee(activeIds, loads, lastDoneBy(db, task.id), preferencesFor(db, task.title));
+  return pickAssignee(
+    activeIds,
+    loads,
+    lastDoneBy(db, task.id),
+    preferencesFor(db, task.title),
+    world?.context(task),
+  );
+}
+
+/** Carga para decidir (RA2): la de 14 días más lo ya asignado para los próximos 7. */
+function decisionLoads(db: Db, today: ISODate, world: AssignWorld, exceptTaskId?: string) {
+  const loads = currentLoads(db, today);
+  for (const [id, extra] of world.forecast(exceptTaskId)) {
+    if (loads.has(id)) loads.set(id, loads.get(id)! + extra);
+  }
+  return loads;
 }
 
 /** Cambia el responsable; con uno nuevo, la tarea deja de estar pendiente del hogar. */
@@ -178,9 +195,10 @@ function setAssigned(
   memberId: string | null,
   now: Date,
   openToAll = false,
+  byHand = false,
 ) {
   db.update(tasks)
-    .set({ assignedMemberId: memberId, openToAll, updatedAt: now.toISOString() })
+    .set({ assignedMemberId: memberId, openToAll, byHand, updatedAt: now.toISOString() })
     .where(eq(tasks.id, taskId))
     .run();
 }
@@ -196,8 +214,11 @@ export function reassignTask(db: Db, taskId: string, today: ISODate, now: Date) 
   if (!task || task.deletedAt) return;
   const activeIds = availableMembers(db, today).map((m) => m.id);
   if (activeIds.length === 0) return;
-  const next = computeAssignee(db, task, activeIds, currentLoads(db, today));
-  if (next !== task.assignedMemberId || task.openToAll) setAssigned(db, taskId, next, now);
+  const world = buildAssignWorld(db, today);
+  const next = computeAssignee(db, task, activeIds, decisionLoads(db, today, world, taskId), world);
+  if (next !== task.assignedMemberId || task.openToAll || task.byHand) {
+    setAssigned(db, taskId, next, now);
+  }
 }
 
 /**
@@ -208,7 +229,15 @@ export function assignPending(db: Db, today: ISODate, now: Date): number {
   // Quien está ausente no recibe tareas; a la vuelta, sus fijas vuelven a él.
   const activeIds = availableMembers(db, today).map((m) => m.id);
   if (activeIds.length === 0) return 0;
-  const loads = currentLoads(db, today);
+  // El contexto (carga prevista, habitaciones, tipos) solo se calcula si hace falta decidir.
+  const lazy: { ctx: { world: AssignWorld; loads: Map<string, number> } | null } = { ctx: null };
+  const ensure = () => {
+    if (!lazy.ctx) {
+      const world = buildAssignWorld(db, today);
+      lazy.ctx = { world, loads: decisionLoads(db, today, world) };
+    }
+    return lazy.ctx;
+  };
   let changed = 0;
   const rows = db.select().from(tasks).where(isNull(tasks.deletedAt)).all();
   for (const task of rows) {
@@ -233,11 +262,14 @@ export function assignPending(db: Db, today: ISODate, now: Date): number {
         activeIds.includes(planned.memberId)
       ) {
         setAssigned(db, task.id, planned.memberId, now);
+        lazy.ctx?.world.assign(task.id, planned.memberId);
         changed++;
       }
       continue;
     }
-    const next = computeAssignee(db, task, activeIds, loads);
+    const ctx = ensure();
+    const next = computeAssignee(db, task, activeIds, ctx.loads, ctx.world);
+    ctx.world.assign(task.id, next);
     if (next !== task.assignedMemberId) {
       setAssigned(db, task.id, next, now);
       changed++;
@@ -245,9 +277,9 @@ export function assignPending(db: Db, today: ISODate, now: Date): number {
     // Lo que se le acaba de dar cuenta para la siguiente: si no, al repartir varias a la vez
     // (hogar nuevo, alguien que se une o vuelve) todas irían a la misma persona.
     if (next && task.mode !== 'joint') {
-      loads.set(
+      ctx.loads.set(
         next,
-        (loads.get(next) ?? 0) +
+        (ctx.loads.get(next) ?? 0) +
           recordLoad({ minutes: task.estMinutes, intensity: task.intensity as 1 | 2 | 3 }),
       );
     }
@@ -255,8 +287,16 @@ export function assignPending(db: Db, today: ISODate, now: Date): number {
   return changed;
 }
 
-/** Reasignar a mano una tarea (espec. M6): manda hasta que se complete. */
+/**
+ * Reasignar a mano una tarea (espec. M6): manda hasta que se complete. Queda marcada (0.84)
+ * para que el ajuste automático diario no la mueva.
+ */
 export function setAssignee(db: Db, taskId: string, memberId: string, now: Date) {
+  setAssigned(db, taskId, memberId, now, false, true);
+}
+
+/** El ajuste automático (0.84) cambia el responsable sin marcarlo como elegido a mano. */
+export function autoAssign(db: Db, taskId: string, memberId: string, now: Date) {
   setAssigned(db, taskId, memberId, now);
 }
 

@@ -471,3 +471,12 @@ Anota aquí lo que haya fallado (número de prueba y qué pasó), o pásame las 
 1. En un servidor de pruebas, pon la última conexión del hogar a hace 13 meses (`update household_activity set last_seen_at = now() - interval '13 months'`) y ejecuta `select purge_expired()`: el hogar desaparece del servidor.
 2. Abre la app en un móvil del hogar y sincroniza: no da error; Hoy enseña «Tu hogar vuelve a estar en el servidor» hasta tocar «Entendido». Los datos siguen en el móvil y vuelven a subir.
 3. Con un hogar que sí existe y del que un admin te sacó, sincronizar sigue diciendo «No perteneces a este hogar» (no se crea otro).
+
+### 5.105 · Reparto automático (0.84)
+
+1. Hogar con Ana y Luis. Al día siguiente de unirse Luis, abre Hogar › Reparto: la tarjeta «Se ajusta solo cada día» dice cuántos cambios ha hecho hoy y por qué; las tareas de hoy no han cambiado.
+2. Toca «Deshacer» en un cambio: la tarea vuelve a quien la tenía y al día siguiente no se mueve (queda elegida a mano hasta que se haga).
+3. Al lado de cada persona se ven sus minutos y cuántas intensas tiene en la semana.
+4. Abre una tarea rotativa: debajo de «Le toca a…» sale el motivo («Eres quien menos carga lleva…», «Ese día ya estás en esa habitación», «Por turno…»).
+5. Con «La hago yo» o reasignando a mano, la ficha dice «Elegida a mano: la próxima vez se reparte sola».
+6. En el perfil de Luis, marca hoy como día fuera de casa: al día siguiente, entre los dos, las tareas de ese día van antes a quien está en casa.

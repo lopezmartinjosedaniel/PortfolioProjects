@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { assignWhy, assignWhyText } from '@/db/assignWhy';
 import { db } from '@/db/client';
 import { setTaskReminder } from '@/db/habitsRepo';
 import {
@@ -121,6 +122,12 @@ export default function FichaTarea() {
             ? `Le toca a ${view.assignedMemberId === me?.id ? 'ti' : (people.find((p) => p.id === view.assignedMemberId)?.name ?? 'alguien')}.`
             : null
       : null;
+  // «Por qué le toca» (0.84, RA7).
+  const why =
+    who && view && !done && view.mode === 'rotating' && view.assignedMemberId
+      ? assignWhy(db, view.id, today)
+      : null;
+  const whyText = why ? assignWhyText(why, view?.assignedMemberId === me?.id) : null;
 
   const status = !view
     ? null
@@ -227,6 +234,7 @@ export default function FichaTarea() {
         ) : null}
         {status && <Text style={styles.status}>{status}</Text>}
         {who && <Text style={styles.status}>{who}</Text>}
+        {whyText && <Text style={styles.why}>{whyText}</Text>}
         {postponed && (
           <Text style={styles.status}>
             Aplazada hasta {formatRelativeDay(row.postponedUntil!, today)}: hasta entonces no sale
@@ -468,6 +476,7 @@ const styles = StyleSheet.create({
   titleDone: { color: colors.textSecondary, textDecorationLine: 'line-through' },
   meta: { fontSize: 14, color: colors.textSecondary },
   status: { fontSize: 14, color: colors.inkMuted, lineHeight: 20 },
+  why: { fontSize: 13, lineHeight: 19, color: colors.textSecondary },
   body: { fontSize: 14, color: colors.ink },
   small: { fontSize: 13, color: colors.textSecondary },
   pair: { flexDirection: 'row', gap: spacing.sm, borderRadius: radius.md },

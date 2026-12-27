@@ -2,11 +2,17 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
-import { useMembers, usePlanOverrides, useTaskViews } from '@/db/hooks';
+import { useLocalSetting, useMembers, usePlanOverrides, useTaskViews } from '@/db/hooks';
 import { clearPlanOverrides, setPlanAssignee, weekPlanData } from '@/db/plan';
-import { applyRebalance, weekRebalance } from '@/db/rebalance';
+import {
+  applyRebalance,
+  AUTO_REBALANCE_KEY,
+  parseAutoLog,
+  undoAutoChange,
+  weekRebalance,
+} from '@/db/rebalance';
 import { formatLongDate, formatRelativeDay, type ISODate } from '@/domain/dates';
-import { changeWhy } from '@/domain/rebalance';
+import { changeWhy, type RebalanceChange } from '@/domain/rebalance';
 import {
   durationLabel,
   imbalanceLabel,
@@ -16,6 +22,7 @@ import {
   type PlanSource,
 } from '@/domain/weekPlan';
 import { useToday } from '@/lib/useToday';
+import { syncSoon } from '@/sync/manager';
 import { Button, Card, Chip, EmptyState, SectionTitle } from '@/ui/components';
 import { MemberBadge } from '@/ui/MemberBadge';
 import { colors, radius, spacing } from '@/ui/theme';
@@ -36,8 +43,12 @@ export default function Reparto() {
   const today = useToday();
   const people = useMembers();
   // Suscribe la pantalla a los cambios de tareas, registros y reparto a mano.
-  useTaskViews(today);
+  const { views } = useTaskViews(today);
   usePlanOverrides();
+  // Ajuste automático de hoy (0.84, RA1 y RA7): se guarda en este móvil al sincronizar.
+  const autoLog = parseAutoLog(useLocalSetting(AUTO_REBALANCE_KEY));
+  const autoToday = autoLog?.day === today ? autoLog.changes : [];
+  const intensityOf = new Map(views.map((v) => [v.id, v.intensity]));
   const [open, setOpen] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -47,6 +58,18 @@ export default function Reparto() {
   const maxMinutes = Math.max(1, ...memberIds.map((id) => plan.minutes.get(id) ?? 0));
   const fairness = imbalanceLabel(planImbalance(plan.minutes, memberIds));
   const manualCount = plan.items.filter((i) => i.source === 'manual').length;
+  const heavyCount = (id: string) =>
+    plan.items.filter((i) => i.memberId === id && intensityOf.get(i.taskId) === 3).length;
+  const nameOf = (id: string | null) => (id ? (person.get(id)?.name ?? 'alguien') : 'nadie');
+  const undoAuto = (c: RebalanceChange) => {
+    if (!undoAutoChange(db, c, new Date())) {
+      alertSheet('Ya no se puede deshacer', 'Esa tarea ya ha cambiado de persona o se ha hecho.', [
+        { text: 'Vale' },
+      ]);
+      return;
+    }
+    syncSoon(300);
+  };
 
   const days = new Map<ISODate, PlanItem[]>();
   for (const item of plan.items) {
@@ -125,6 +148,33 @@ export default function Reparto() {
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
+      <Card style={{ gap: spacing.sm, backgroundColor: colors.primarySoft }}>
+        <Text style={styles.strong}>Se ajusta solo cada día</Text>
+        <Text style={styles.help}>
+          {autoToday.length === 0
+            ? 'Hoy no ha hecho falta cambiar nada.'
+            : `Hoy: ${autoToday.length === 1 ? '1 cambio' : `${autoToday.length} cambios`}.`}{' '}
+          Lo de hoy, lo elegido a mano y lo pedido no se mueven.
+        </Text>
+        {autoToday.map((c) => (
+          <View key={c.taskId} style={styles.autoRow}>
+            <Text style={[styles.help, { flex: 1 }]}>
+              «{c.title}»: {nameOf(c.from)} → {nameOf(c.to)}
+              {changeWhy(c)}
+            </Text>
+            {c.from && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Deshacer: «${c.title}» vuelve a ${nameOf(c.from)}`}
+                onPress={() => undoAuto(c)}
+                hitSlop={8}
+              >
+                <Text style={styles.autoUndo}>Deshacer</Text>
+              </Pressable>
+            )}
+          </View>
+        ))}
+      </Card>
       <Card style={{ gap: spacing.md }}>
         <Text style={styles.help}>
           Hoy y los 6 días siguientes, suponiendo que cada tarea se hace el día que toca. Lo nuevo
@@ -139,7 +189,12 @@ export default function Reparto() {
               <View style={{ flex: 1, gap: 4 }}>
                 <View style={styles.personHead}>
                   <Text style={styles.strong}>{p.name}</Text>
-                  <Text style={styles.help}>{durationLabel(minutes)}</Text>
+                  <Text style={styles.help}>
+                    {durationLabel(minutes)}
+                    {heavyCount(id) > 0
+                      ? ` · ${heavyCount(id)} ${heavyCount(id) === 1 ? 'intensa' : 'intensas'}`
+                      : ''}
+                  </Text>
                 </View>
                 <View style={styles.track}>
                   <View
@@ -252,6 +307,8 @@ export default function Reparto() {
 }
 
 const styles = StyleSheet.create({
+  autoRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  autoUndo: { fontSize: 14, fontWeight: '700', color: colors.primaryDark },
   content: { padding: spacing.lg, paddingBottom: 60, gap: spacing.md },
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   strong: { fontWeight: '700', color: colors.ink },

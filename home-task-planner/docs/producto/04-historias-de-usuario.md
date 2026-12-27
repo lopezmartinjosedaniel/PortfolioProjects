@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.83.0 · diciembre de 2026._
+_Versión del producto: 0.84.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -22,7 +22,7 @@ Estado: ✅ hecho · ⏸ aplazado. «MVP» = versiones 0.1–0.18. Las historias
 | E3 · Habitaciones                      | 2         | 2      |
 | E4 · Tareas                            | 20        | 20     |
 | E5 · Hoy y vencidas                    | 3         | 3      |
-| E6 · Reparto                           | 14        | 14     |
+| E6 · Reparto                           | 16        | 16     |
 | E7 · Temporizador                      | 2         | 2      |
 | E8 · Rutinas                           | 1         | 1      |
 | E9 · Avisos y widgets                  | 9         | 9      |
@@ -368,6 +368,20 @@ del servidor, para no guardar datos sin plazo (RGPD art. 5.1.e).
 - La limpieza diaria borra el hogar entero. Si un móvil vuelve, lo crea de nuevo con lo que guarda
   y Hoy lo cuenta; las demás personas se unen con una invitación nueva.
 
+**HU6.16 ★ · Reparto automático** — M · 0.84 · ✅
+Como miembro, quiero que el reparto se ajuste solo y con lógica, sin tener que recalcularlo.
+
+- Cada día reparte lo pendiente de mañana a 6 días; lo de hoy y lo elegido a mano no se mueven.
+- La carga cuenta lo hecho en 14 días y lo ya asignado para 7 días.
+- Entre quienes van parejos: rotación (máx. 3 seguidas), rutina, encadenadas, habitación, tipo,
+  intensas, preferencias y turno.
+
+**HU6.17 ★ · Por qué le toca** — S · 0.84 · ✅
+Como miembro, quiero saber por qué una tarea le toca a quien le toca.
+
+- En la ficha, una frase con el motivo; en Reparto, los cambios automáticos de hoy con su motivo
+  y «Deshacer» (la tarea vuelve y queda elegida a mano).
+
 ## E7 · Temporizador
 
 **HU7.1 · Cronometrar una tarea** — S · MVP · ✅
@@ -671,17 +685,18 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 
 ## Trazabilidad
 
-| Historia     | Pantallas / componentes                               | Pruebas                                        |
-| ------------ | ----------------------------------------------------- | ---------------------------------------------- |
-| HU1.2        | `app/invitar.tsx`, `app/unirse.tsx`, `sync/invite.ts` | `sync/__tests__`, `tests.sql` (invitaciones)   |
-| HU2.4, HU2.5 | `app/bienvenida.tsx`, `ui/FirstStepsCard.tsx`         | `domain/__tests__/onboarding.test.ts`          |
-| HU6.1        | `domain/rotation.ts`                                  | `domain/__tests__/rotation.test.ts`            |
-| HU11.7       | `app/estadisticas.tsx`, `domain/statsPanel.ts`        | `domain/__tests__/statsPanel.test.ts`          |
-| HU15.3       | `app/privacidad.tsx`, `forget_me()`                   | `tests.sql` (borrado)                          |
-| HU17.x       | `lib/usage.ts`, `app/analisis.tsx`, `record_usage`    | `lib/__tests__/usage.test.ts`, `tests.sql`     |
-| HU4.19–20    | `domain/chainWarning.ts`, `ui/ChainSheet.tsx`         | `chainWarning.test.ts`, `chain080.test.tsx`    |
-| HU12.9       | `domain/calendarSync.ts`, `calendar/`                 | `calendarSync.test.ts`, `calendar081.test.tsx` |
-| HU6.14       | `db/requests.ts` (`takeTask`), `ui/RequestCard.tsx`   | `laHagoYo083.test.ts`                          |
-| HU6.15       | `purge_expired()`, `sync/manager.ts`                  | `tests.sql` (hogares sin uso)                  |
+| Historia     | Pantallas / componentes                                                         | Pruebas                                         |
+| ------------ | ------------------------------------------------------------------------------- | ----------------------------------------------- |
+| HU1.2        | `app/invitar.tsx`, `app/unirse.tsx`, `sync/invite.ts`                           | `sync/__tests__`, `tests.sql` (invitaciones)    |
+| HU2.4, HU2.5 | `app/bienvenida.tsx`, `ui/FirstStepsCard.tsx`                                   | `domain/__tests__/onboarding.test.ts`           |
+| HU6.1        | `domain/rotation.ts`                                                            | `domain/__tests__/rotation.test.ts`             |
+| HU11.7       | `app/estadisticas.tsx`, `domain/statsPanel.ts`                                  | `domain/__tests__/statsPanel.test.ts`           |
+| HU15.3       | `app/privacidad.tsx`, `forget_me()`                                             | `tests.sql` (borrado)                           |
+| HU17.x       | `lib/usage.ts`, `app/analisis.tsx`, `record_usage`                              | `lib/__tests__/usage.test.ts`, `tests.sql`      |
+| HU4.19–20    | `domain/chainWarning.ts`, `ui/ChainSheet.tsx`                                   | `chainWarning.test.ts`, `chain080.test.tsx`     |
+| HU12.9       | `domain/calendarSync.ts`, `calendar/`                                           | `calendarSync.test.ts`, `calendar081.test.tsx`  |
+| HU6.14       | `db/requests.ts` (`takeTask`), `ui/RequestCard.tsx`                             | `laHagoYo083.test.ts`                           |
+| HU6.15       | `purge_expired()`, `sync/manager.ts`                                            | `tests.sql` (hogares sin uso)                   |
+| HU6.16–17    | `domain/rotation.ts`, `db/assignWorld.ts`, `db/rebalance.ts`, `db/assignWhy.ts` | `tiebreak084.test.ts`, `repartoAuto084.test.ts` |
 
 Pruebas manuales por versión: [`docs/pruebas-moviles.md`](../pruebas-moviles.md).

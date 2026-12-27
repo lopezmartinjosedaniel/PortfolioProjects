@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.84.0",
+    "cambios": [
+      "El reparto se ajusta solo cada día: reparte lo de los próximos días contando lo que cada uno ya tiene asignado, sin tocar lo de hoy ni lo que elegiste a mano. En Reparto ves qué ha cambiado y por qué, con «Deshacer».",
+      "Reparte con más lógica: junta las tareas de la misma habitación y del mismo tipo, reparte las intensas, tiene en cuenta los días que estás fuera de casa y nadie repite la misma tarea más de 3 veces seguidas.",
+      "En la ficha de cada tarea, «Por qué le toca» explica a quién y por qué."
+    ]
+  },
+  {
     "version": "0.83.0",
     "cambios": [
       "«La hago yo»: mantén pulsada una tarea de otra persona en Hoy (o ábrela) y cógela tú, solo esta vez. Le llega un aviso, cuenta para ti y puedes deshacerlo o devolvérsela. En los pendientes del hogar, «Me la quedo» ahora también se llama «La hago yo».",

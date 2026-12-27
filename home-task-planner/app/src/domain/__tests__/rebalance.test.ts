@@ -85,6 +85,7 @@ describe('logística del reparto (0.45)', () => {
         from: 'd',
         to: 'm',
         with: { kind: 'room', title: 'ducha' },
+        reason: 'room',
       },
     ]);
   });

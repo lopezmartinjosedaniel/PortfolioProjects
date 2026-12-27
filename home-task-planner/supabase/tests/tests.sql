@@ -935,6 +935,19 @@ insert into public.task_requests (id, household_id, task_id, from_member_id, to_
 select pg_temp.check(exists (select 1 from public.task_requests where id = 'rq-taken'), 'el estado taken se guarda');
 rollback;
 
+-- Reparto automático (0.84): tipo de tarea con valores fijos y marca «a mano».
+begin;
+reset role;
+update public.tasks set category = 'ropa', by_hand = 1 where id = 't1';
+select pg_temp.check((select category = 'ropa' and by_hand = 1 from public.tasks where id = 't1'),
+  'el tipo y la marca a mano se guardan');
+do $$ begin
+  update public.tasks set category = 'cualquiera' where id = 't1';
+  raise exception 'FALLA: aceptó un tipo desconocido';
+exception when check_violation then raise notice 'ok · solo se aceptan los tipos conocidos';
+end $$;
+rollback;
+
 -- Sin sesión no se puede llamar a nada.
 reset role;
 select set_config('request.jwt.claim.sub', '', false);

@@ -10,6 +10,7 @@ import { exportSnapshot, mergeSnapshot, type Snapshot } from '@/db/backup';
 import { getHousehold, getMe } from '@/db/repo';
 import { householdSettings, members } from '@/db/schema';
 import { expireRequests } from '@/db/requests';
+import { autoRebalance } from '@/db/rebalance';
 import { assignPending } from '@/db/sharing';
 import { toISODate } from '@/domain/dates';
 import { reconnectCode } from '@/domain/recovery';
@@ -269,7 +270,9 @@ async function runOnce() {
     // Peticiones sin respuesta en 24 h: la tarea queda pendiente del hogar.
     const expired = expireRequests(db, now);
     let changed = pushed;
-    if (assignPending(db, toISODate(now), now) + expired > 0) {
+    // Ajuste automático del reparto (0.84, RA1): una vez al día, con lo ya bajado.
+    const auto = autoRebalance(db, toISODate(now), now)?.length ?? 0;
+    if (assignPending(db, toISODate(now), now) + expired + auto > 0) {
       await syncOnce(db, supabaseTransport, userId);
       changed = true;
     }

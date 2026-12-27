@@ -1,5 +1,6 @@
 import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
+import type { TaskCategory } from '@/domain/categories';
 import type { RequestStatus } from '@/domain/requests';
 
 /** Columnas comunes para la sincronización (arquitectura §4). */
@@ -83,6 +84,10 @@ export const tasks = sqliteTable('tasks', {
   createdBy: text('created_by'),
   /** A quién le toca la próxima vez (tareas rotativas o fijas). */
   assignedMemberId: text('assigned_member_id'),
+  /** Elegida a mano (0.84): el ajuste automático no la mueve hasta que se haga. */
+  byHand: integer('by_hand', { mode: 'boolean' }).default(false),
+  /** Tipo de tarea (0.84, RA5); null = sin tipo. */
+  category: text('category').$type<TaskCategory>(),
   ...syncColumns,
 });
 
