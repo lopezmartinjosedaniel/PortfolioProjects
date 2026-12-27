@@ -21,6 +21,7 @@ F4 (modo oscuro) está hecho desde la versión 0.12.0: ver HU12.5 en la especifi
 - ~~**«La hago yo»**~~ y ~~**Hogares sin uso (F8)**~~: hechos en 0.83 (lienzo de UX, secciones 21 y 22).
 - ~~**Reparto automático**~~ (lienzo de UX, sección 23): hecho en 0.84 (RA1–RA4, RA6, RA7). El tipo de tarea (RA5) está en 0.85.
 - ~~**Tipo de tarea en la ficha**~~ (categorización filtrable): hecho en 0.85.
+- **Revisión de todo lo que afecta al reparto** (lienzo de UX, sección 24): ausencias el día que toca, rutinas con dueño, franja del día, horizonte único de carga, días muy cargados, «Nueva para ti» y un solo móvil ajusta. Decisiones RV1–RV7 pendientes de aprobar. Ya corregido: las preferencias pasan al nombre nuevo al renombrar una tarea.
 - **Calendario del móvil:** hecho en la 0.81 (lienzo 20). Más adelante, si se pide: enlace de suscripción para el ordenador (CA1 B) y leer el calendario para avisar de días llenos en Planificar (CA6 B).
 - **Marketing:** decisiones B1–B7 y M1–M9 tomadas (todas las recomendadas, 27-12-2026). Borradores de la [ficha de Play](marketing/ficha-play.md) y la [nota de prensa](marketing/nota-de-prensa.md); capturas y gráfico destacado hechos (`marketing/ficha/`); falta comprobar la marca en la OEPM y la EUIPO.
 - **Chat del hogar:** decidido en el lienzo 17 (0.79): sin chat propio; Hogarín abre el grupo de WhatsApp, Telegram o Signal del hogar y comparte tareas. **Pendiente:** replantear comentarios en las tareas cuando estén activos los avisos al momento (Firebase), con borrado a los 30 días y lo que pida Play.

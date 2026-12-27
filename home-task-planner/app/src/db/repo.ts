@@ -4,6 +4,7 @@ import type { TaskCategory } from '@/domain/categories';
 import { canChain, validAfterDays } from '@/domain/chains';
 import { MAX_COST_CENTS } from '@/domain/expenses';
 import { isDayPart, type DayPart } from '@/domain/dayPart';
+import { parsePreferences } from '@/domain/profile';
 import { approxFrequency, formatRecurrence, parseRecurrence } from '@/domain/recurrence';
 import { estimateMinutes } from '@/domain/timer';
 import { typicalMinutes } from '@/domain/typicalMinutes';
@@ -13,7 +14,15 @@ import type { PlannedRoom } from '@/domain/onboarding';
 import { newId } from '@/lib/id';
 import { track } from '@/lib/usage';
 
-import { completionMembers, completions, households, members, rooms, tasks } from './schema';
+import {
+  completionMembers,
+  completions,
+  households,
+  members,
+  profiles,
+  rooms,
+  tasks,
+} from './schema';
 import { closeRequestsForTask } from './requests';
 import { clearSteps, removeSteps, setTaskSteps } from './steps';
 import { assignPending, jointParticipants, reassignTask } from './sharing';
@@ -380,11 +389,39 @@ export function setTaskCategory(db: Db, taskId: string, category: TaskCategory |
     .run();
 }
 
+/**
+ * Las preferencias («me gusta», «prefiero evitar») van por el nombre de la tarea: al
+ * renombrarla, pasan al nombre nuevo (0.85). Si otra tarea sigue con el nombre viejo, lo
+ * conserva también.
+ */
+function carryPreferences(db: Db, taskId: string, from: string, to: string, now: Date) {
+  if (from === to) return;
+  const othersKeepOld = db
+    .select({ id: tasks.id })
+    .from(tasks)
+    .where(and(eq(tasks.title, from), isNull(tasks.deletedAt)))
+    .all()
+    .some((t) => t.id !== taskId);
+  for (const p of db.select().from(profiles).where(isNull(profiles.deletedAt)).all()) {
+    const prefs = parsePreferences(p.preferences);
+    const pref = prefs[from];
+    if (!pref || prefs[to]) continue;
+    const next = { ...prefs, [to]: pref };
+    if (!othersKeepOld) delete next[from];
+    db.update(profiles)
+      .set({ preferences: JSON.stringify(next), updatedAt: now.toISOString() })
+      .where(eq(profiles.id, p.id))
+      .run();
+  }
+}
+
 export function updateTask(db: Db, taskId: string, patch: TaskPatch, now: Date) {
   const values: Record<string, unknown> = { updatedAt: now.toISOString() };
   if (patch.title !== undefined) {
     if (!patch.title.trim()) throw new Error('La tarea necesita un nombre');
     values.title = patch.title.trim();
+    const before = db.select({ title: tasks.title }).from(tasks).where(eq(tasks.id, taskId)).get();
+    if (before) carryPreferences(db, taskId, before.title, patch.title.trim(), now);
   }
   if (patch.roomId !== undefined) values.roomId = patch.roomId;
   if (patch.frequencyDays !== undefined) {
