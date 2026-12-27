@@ -7,6 +7,7 @@ import {
   LOAD_WINDOW_DAYS,
   memberLoads,
   pickAssignee,
+  recordLoad,
   type LoadRecord,
   type Preference,
 } from '@/domain/rotation';
@@ -240,6 +241,15 @@ export function assignPending(db: Db, today: ISODate, now: Date): number {
     if (next !== task.assignedMemberId) {
       setAssigned(db, task.id, next, now);
       changed++;
+    }
+    // Lo que se le acaba de dar cuenta para la siguiente: si no, al repartir varias a la vez
+    // (hogar nuevo, alguien que se une o vuelve) todas irían a la misma persona.
+    if (next && task.mode !== 'joint') {
+      loads.set(
+        next,
+        (loads.get(next) ?? 0) +
+          recordLoad({ minutes: task.estMinutes, intensity: task.intensity as 1 | 2 | 3 }),
+      );
     }
   }
   return changed;
