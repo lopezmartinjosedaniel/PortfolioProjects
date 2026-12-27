@@ -1,6 +1,6 @@
 # Documentación del producto — Hogarín
 
-_Versión del producto: 0.70.0 · diciembre de 2026._
+_Versión del producto: 0.81.0 · diciembre de 2026._
 
 Documentación de referencia de Hogarín, la app Android para repartir y llevar las tareas de casa.
 Describe el producto tal como está hoy; el histórico versión a versión sigue en `docs/`.
@@ -11,7 +11,7 @@ Describe el producto tal como está hoy; el histórico versión a versión sigue
 | [02 · Técnico](02-tecnico.md)                           | Desarrollo                    | Estructura, componentes, modelo de datos, RPC y 13 diagramas de secuencia.           |
 | [03 · Funcional](03-funcional.md)                       | Producto, diseño, pruebas     | Visión, usuarios y roles, módulos, reglas de negocio, pantallas, avisos, privacidad. |
 | [04 · Historias de usuario](04-historias-de-usuario.md) | Producto, desarrollo, pruebas | Backlog por épicas con prioridad, versión y criterios de aceptación.                 |
-| [05 · Diseño UX](05-diseno-ux/README.md)                | Diseño, producto              | Personas, principios, journeys, sistema de diseño y los 30 tableros del lienzo.      |
+| [05 · Diseño UX](05-diseno-ux/README.md)                | Diseño, producto              | Personas, principios, journeys, sistema de diseño y los 45 tableros del lienzo.      |
 
 **Diseño interactivo**: [Hogarín · Definición UX](https://claude.ai/artifact/9vFTPMRhUR5PdZ8ccNtVHi)
 (lienzo con demos jugables; copia estática en `05-diseno-ux/tableros/`).

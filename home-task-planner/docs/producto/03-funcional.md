@@ -1,6 +1,6 @@
 # Documento funcional — Hogarín
 
-_Versión del producto: 0.70.0 · diciembre de 2026._
+_Versión del producto: 0.81.0 · diciembre de 2026._
 
 Qué hace Hogarín, para quién, con qué reglas y en qué pantallas. Las historias de usuario con sus
 criterios de aceptación están en [04-historias-de-usuario.md](04-historias-de-usuario.md) y el
@@ -166,20 +166,30 @@ Android («Añadir tarea», «Tengo 15 minutos», «Lo urgente»).
 | Temporizador           | Mientras corre                                                                | Pausar/Reanudar, Detener, Hecha       |
 | Versión nueva          | Tarjeta en Hoy                                                                | Descargar, Ahora no                   |
 | Incidente de seguridad | Tarjeta en Hoy hasta «Entendido»                                              | —                                     |
+| Resumen de la mañana   | A la hora elegida, si se activa en Ajustes › Avisos (0.73)                    | Abrir Hoy                             |
+
+Varias tareas a la misma hora llegan en un aviso agrupado (0.73). En Peticiones y avisos, deslizar
+archiva o aplaza (0.78).
 
 Sin avisos en horas de sueño, fuera de casa ni en vacaciones (salvo hora fijada a mano).
 
 ## 8. Ajustes de cada móvil (no se sincronizan)
 
-Tema (automático, claro, oscuro, negro puro), mascota y disfraces, confeti, avisos y hora por
-defecto, resumen del domingo, atajo de Bring!, filtros y orden de Hoy, secciones plegadas, vista
-de Casa, consejos vistos, copia de seguridad, permiso de análisis de uso.
+Tema (automático, claro, oscuro, negro puro, colores del móvil), color de Hogarín, mascota y
+disfraces, confeti, avisos (resumen de la mañana, cada tarea o las dos) y hora por defecto, resumen
+del domingo, atajo de Bring!, filtros, orden y densidad de Hoy (Cómoda, Compacta, Mínima),
+secciones plegadas, vista de Casa, consejos vistos, copia de seguridad, permiso de análisis de uso,
+calendario del móvil (activo, cuál y los eventos puestos).
+
+El grupo del hogar (0.79) sí se comparte: lo ve todo el hogar.
 
 ## 9. Privacidad y datos personales
 
 - Sin cuentas ni correo; un id anónimo por móvil.
 - Ajustes › **Privacidad y tus datos**: qué se guarda y dónde, exportar (CSV o JSON), borrar mis
   datos y salir, borrar el hogar (solo quien lo creó), permiso de análisis de uso.
+- Calendario del móvil (0.81): permiso de calendario solo si se activa; escribe eventos, no lee
+  los demás; nada sale del móvil.
 - Plazos: lo borrado, 90 días; sugerencias, 12 meses; invitaciones, 30 días; uso, 90 días.
 - Análisis de uso **desactivado hasta que se responde**; se pregunta una vez y se quita igual de
   fácil; nunca nombres, títulos, notas, gastos ni la cuenta.

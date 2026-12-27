@@ -19,11 +19,13 @@ F4 (modo oscuro) está hecho desde la versión 0.12.0: ver HU12.5 en la especifi
 - **En reserva (ronda 5 del lienzo, sección 10, sin implementar):** «Gracias» entre personas del hogar (10.2), Mantenimiento por aparato con garantías (10.3) y plan de Limpieza a fondo (10.4). Orden propuesto si se retoman: Gracias, Limpieza a fondo, Mantenimiento.
 - **Aplazado:** Premios del hogar (lienzo 8.2).
 - **Calendario del móvil:** hecho en la 0.81 (lienzo 20). Más adelante, si se pide: enlace de suscripción para el ordenador (CA1 B) y leer el calendario para avisar de días llenos en Planificar (CA6 B).
-- **Marketing:** decisiones B1–B7 y M1–M9 tomadas (todas las recomendadas, 27-12-2026). Borradores de la [ficha de Play](marketing/ficha-play.md) y la [nota de prensa](marketing/nota-de-prensa.md); faltan capturas y gráfico destacado (lienzo), y comprobar la marca en la OEPM y la EUIPO.
+- **Marketing:** decisiones B1–B7 y M1–M9 tomadas (todas las recomendadas, 27-12-2026). Borradores de la [ficha de Play](marketing/ficha-play.md) y la [nota de prensa](marketing/nota-de-prensa.md); capturas y gráfico destacado hechos (`marketing/ficha/`); falta comprobar la marca en la OEPM y la EUIPO.
 - **Chat del hogar:** decidido en el lienzo 17 (0.79): sin chat propio; Hogarín abre el grupo de WhatsApp, Telegram o Signal del hogar y comparte tareas. **Pendiente:** replantear comentarios en las tareas cuando estén activos los avisos al momento (Firebase), con borrado a los 30 días y lo que pida Play.
 - ~~Nueva identidad (logo L3 y mascota M3)~~: aprobada en el lienzo de UX (sección 12) y hecha en la 0.74.
 
 # Deuda técnica
+
+Revisión completa de huecos (0.81): [auditoria-gaps.md](auditoria-gaps.md).
 
 ## Configuración manual aplazada
 
@@ -31,7 +33,7 @@ F4 (modo oscuro) está hecho desde la versión 0.12.0: ver HU12.5 en la especifi
   secretos de GitHub (ver «3 · Firma del APK» en [seguridad](seguridad.md)).
 - Avisos al momento (Firebase) y correo de sugerencias (Resend), opcionales.
 - Fase 5 de [cumplimiento](cumplimiento.md), solo si se publica en Play.
-- **Traducciones (fase posterior)**: inventario y plan en [i18n/plan-traducciones.md](i18n/plan-traducciones.md); decisiones T1–T8 pendientes.
+- **Traducciones (fase posterior)**: inventario y plan en [i18n/plan-traducciones.md](i18n/plan-traducciones.md); decisiones T1–T8 tomadas en la 0.80: se traduce después de publicar.
 
 ## D1. Probar en un móvil real lo que solo tiene tests
 

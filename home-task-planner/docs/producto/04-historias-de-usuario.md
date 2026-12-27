@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.70.0 · diciembre de 2026._
+_Versión del producto: 0.81.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -20,17 +20,17 @@ Estado: ✅ hecho · ⏸ aplazado. «MVP» = versiones 0.1–0.18. Las historias
 | E1 · Alta, invitación y recuperación   | 7         | 7      |
 | E2 · Bienvenida y sugerencias          | 5         | 5      |
 | E3 · Habitaciones                      | 2         | 2      |
-| E4 · Tareas                            | 18        | 18     |
+| E4 · Tareas                            | 20        | 20     |
 | E5 · Hoy y vencidas                    | 3         | 3      |
-| E6 · Reparto                           | 10        | 10     |
+| E6 · Reparto                           | 12        | 12     |
 | E7 · Temporizador                      | 2         | 2      |
 | E8 · Rutinas                           | 1         | 1      |
-| E9 · Avisos y widgets                  | 5         | 5      |
+| E9 · Avisos y widgets                  | 8         | 8      |
 | E10 · Ausencias y vacaciones           | 2         | 2      |
 | E11 · Estadísticas, resúmenes y logros | 6         | 6      |
-| E12 · Calendario y planificación       | 5         | 5      |
+| E12 · Calendario y planificación       | 6         | 6      |
 | E13 · Gastos (HU6.8 y HU6.9)           | 2         | 2      |
-| E14 · Experiencia y acompañamiento     | 15        | 14     |
+| E14 · Experiencia y acompañamiento     | 20        | 19     |
 | E15 · Privacidad y datos               | 5         | 5      |
 | E16 · Administración y diagnóstico     | 4         | 4      |
 | E17 · Análisis de uso                  | 5         | 5      |
@@ -252,6 +252,18 @@ Como miembro, quiero dejar una nota en una tarea (dónde está el producto, cóm
 
 - Hasta 300 caracteres; se ve en la ficha, el temporizador y los recorridos; se sincroniza.
 
+**HU4.19 ★ · Aviso si falta la anterior** — S · 0.80 · ✅
+Como miembro, quiero que Hogarín me avise si marco una tarea encadenada sin haber hecho la anterior.
+
+- Dado que «Tender la ropa» va después de «Poner la lavadora» y esta no está hecha, cuando marco la
+  primera, entonces pregunta «Falta «Poner la lavadora»» con marcar las dos, solo esta, pedírselo al
+  grupo (si es de otra persona) o cancelar.
+- Vale en Hoy, una habitación, la ficha y «Hecha» desde un aviso.
+
+**HU4.20 ★ · Encadenadas a la vista** — C · 0.80.3 · ✅
+Como miembro, quiero ver en la fila que una tarea va después de otra: «Espera a «…»», «Bloquea «…»»
+o «Después de «…»».
+
 ## E5 · Hoy y vencidas
 
 **HU5.1 ★ · Saber qué toca hoy** — M · MVP (renovada 0.57–0.60) · ✅
@@ -330,6 +342,14 @@ Como hogar, queremos recalcular el reparto según lo hecho en la semana.
 - Reparte lo pendiente de 7 días según lo hecho desde el lunes; no mueve nada por menos del
   15 %; enseña el antes y el después antes de aplicar.
 
+**HU6.12 ★ · Rendimiento con mucho historial** — S · 0.71 · ✅
+Como hogar con años de datos, queremos que Estadísticas, el widget, los logros y el reparto sigan
+rápidos (leen solo lo necesario; medido con tres años).
+
+**HU6.13 ★ · Restaurar sin código válido** — S · 0.71 · ✅
+Como miembro, quiero restaurar mi copia aunque el servidor ya no tenga el hogar: se vuelve a crear;
+si sigue, al unirme con una invitación se añade lo que solo tenía la copia.
+
 ## E7 · Temporizador
 
 **HU7.1 · Cronometrar una tarea** — S · MVP · ✅
@@ -376,6 +396,22 @@ pulsado el icono.
 
 **HU9.5 ★ · Resumen del domingo** — C · 0.9 · ✅
 Como hogar, queremos un aviso el domingo a las 19:00 con el resumen de la semana (desactivable).
+
+**HU9.6 ★ · Cómo te aviso** — S · 0.73 · ✅
+Como miembro, quiero elegir entre un resumen por la mañana, cada tarea a su hora o las dos cosas.
+
+- Si varias tareas avisan a la vez, llegan agrupadas en un solo aviso.
+
+**HU9.7 ★ · Ficha en los Ajustes rápidos** — C · 0.73 · ✅
+Como miembro, quiero ver cuántas me quedan hoy y apuntar algo hecho desde los Ajustes rápidos de
+Android, sin abrir la app.
+
+**HU9.8 ★ · Gestos en Peticiones y avisos** — S · 0.78 · ✅
+Como miembro, quiero archivar o aplazar un aviso deslizando y elegir varios a la vez.
+
+- Derecha archiva, izquierda aplaza (1 hora, esta tarde, mañana, el lunes); mantener pulsado
+  selecciona varios.
+- Lo que me piden no se archiva; eliminarlo pregunta antes si respondo «No puedo».
 
 ## E10 · Ausencias y vacaciones
 
@@ -437,6 +473,14 @@ Como hogar que espera visita, queremos repartir lo que hay que hacer en los día
 - Elijo el día (hasta 6 días) y «Zonas comunes» o «Toda la casa»; lo rápido va ese día y lo
   demás se reparte antes; «Fijar» lo planifica y «Deshacer» lo devuelve.
 
+**HU12.9 ★ · Tareas en el calendario del móvil** — S · 0.81 · ✅
+Como miembro, quiero ver mis tareas en el calendario que uso a diario.
+
+- Ajustes › Calendario del móvil: mías y conjuntas de 14 días en un calendario «Hogarín» propio (o el
+  que elija); con hora de aviso en su hueco, sin hora de todo el día; sin recordatorios.
+- Al hacer una tarea su evento se quita; Hogarín no lee otros eventos; «Quitar del calendario» lo
+  borra todo.
+
 ## E13 · Gastos
 
 Ver HU6.8 y HU6.9 (los gastos nacieron dentro del reparto y conservan su número).
@@ -489,6 +533,28 @@ Como miembro, quiero tener a mano nueva tarea, lo urgente, rutina, cronómetro y
 **HU14.15 ★ · Premios del hogar** — W · — · ⏸
 Como hogar, queremos canjear lo conseguido por premios acordados. Diseñado en el lienzo (8.2) y
 aplazado.
+
+**HU14.16 ★ · Nueva identidad** — S · 0.74 · ✅
+Como miembro, quiero un logo y una mascota reconocibles y elegir el color de Hogarín.
+
+- Logo de una línea con el ✓ en la í; seis colores en Ajustes › Aspecto, también en el widget.
+
+**HU14.17 ★ · Hogarín con vida** — C · 0.75 / 0.76 · ✅
+Como miembro, quiero que marcar y terminar el día se note: confeti propio, el ✓ que se dibuja,
+Hogarín que reacciona y listas vacías animadas (sin animación con «reducir movimiento»).
+
+**HU14.18 ★ · Densidad de las listas** — S · 0.77 · ✅
+Como miembro, quiero que quepan más tareas: Cómoda, Compacta o Mínima en Hoy › Ver.
+
+- La urgencia es una franja de color; el botón de Hogarín se aparta al bajar.
+
+**HU14.19 ★ · Grupo del hogar** — S · 0.79 · ✅
+Como hogar, queremos abrir nuestro grupo de WhatsApp, Telegram o Signal desde Hoy y mandar una tarea
+con un texto listo («¿Alguien puede?», «Ya está», «Voy ahora»). Sin chat propio.
+
+**HU14.20 ★ · Fecha de la cabecera en una línea** — C · 0.80 · ✅
+Como miembro, quiero leer la fecha de Hoy entera sin que se corte ni se haga más pequeña:
+«Sábado, 26 de diciembre», «Sáb, 26 dic» o «Sáb 26» según el sitio.
 
 **Temas y letra grande (HU12.5 y ★HU12.8)** — S · 0.12 / 0.67 · ✅
 Como miembro, quiero modo automático, claro, oscuro o negro puro, y que la letra grande no corte
@@ -581,13 +647,15 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 
 ## Trazabilidad
 
-| Historia     | Pantallas / componentes                               | Pruebas                                      |
-| ------------ | ----------------------------------------------------- | -------------------------------------------- |
-| HU1.2        | `app/invitar.tsx`, `app/unirse.tsx`, `sync/invite.ts` | `sync/__tests__`, `tests.sql` (invitaciones) |
-| HU2.4, HU2.5 | `app/bienvenida.tsx`, `ui/FirstStepsCard.tsx`         | `domain/__tests__/onboarding.test.ts`        |
-| HU6.1        | `domain/rotation.ts`                                  | `domain/__tests__/rotation.test.ts`          |
-| HU11.7       | `app/estadisticas.tsx`, `domain/statsPanel.ts`        | `domain/__tests__/statsPanel.test.ts`        |
-| HU15.3       | `app/privacidad.tsx`, `forget_me()`                   | `tests.sql` (borrado)                        |
-| HU17.x       | `lib/usage.ts`, `app/analisis.tsx`, `record_usage`    | `lib/__tests__/usage.test.ts`, `tests.sql`   |
+| Historia     | Pantallas / componentes                               | Pruebas                                        |
+| ------------ | ----------------------------------------------------- | ---------------------------------------------- |
+| HU1.2        | `app/invitar.tsx`, `app/unirse.tsx`, `sync/invite.ts` | `sync/__tests__`, `tests.sql` (invitaciones)   |
+| HU2.4, HU2.5 | `app/bienvenida.tsx`, `ui/FirstStepsCard.tsx`         | `domain/__tests__/onboarding.test.ts`          |
+| HU6.1        | `domain/rotation.ts`                                  | `domain/__tests__/rotation.test.ts`            |
+| HU11.7       | `app/estadisticas.tsx`, `domain/statsPanel.ts`        | `domain/__tests__/statsPanel.test.ts`          |
+| HU15.3       | `app/privacidad.tsx`, `forget_me()`                   | `tests.sql` (borrado)                          |
+| HU17.x       | `lib/usage.ts`, `app/analisis.tsx`, `record_usage`    | `lib/__tests__/usage.test.ts`, `tests.sql`     |
+| HU4.19–20    | `domain/chainWarning.ts`, `ui/ChainSheet.tsx`         | `chainWarning.test.ts`, `chain080.test.tsx`    |
+| HU12.9       | `domain/calendarSync.ts`, `calendar/`                 | `calendarSync.test.ts`, `calendar081.test.tsx` |
 
 Pruebas manuales por versión: [`docs/pruebas-moviles.md`](../pruebas-moviles.md).

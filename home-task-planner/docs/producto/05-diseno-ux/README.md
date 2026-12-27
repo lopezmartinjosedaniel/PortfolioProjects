@@ -1,6 +1,6 @@
 # Diseño UX — Hogarín
 
-_Versión del producto: 0.70.0 · diciembre de 2026._
+_Versión del producto: 0.81.0 · diciembre de 2026._
 
 La definición UX vive en el **lienzo de diseño** (interactivo, con demos jugables):
 **[Hogarín · Definición UX](https://claude.ai/artifact/9vFTPMRhUR5PdZ8ccNtVHi)**. Esta carpeta
@@ -228,3 +228,45 @@ inicial; en el lienzo se pueden jugar.
 **9.2 · Demo: panel de análisis de uso (implementado · 0.70)**
 
 ![9.2 · Demo: panel de análisis de uso (implementado · 0.70)](tableros/9.2-demoanalisis.jpg)
+
+### 10 · Rondas 0.78–0.81 (secciones 16–20 del lienzo)
+
+**16 · Avisos con gestos (0.78)**
+
+![16.1 · Benchmark](tableros/16.1-benchmarkavisos.jpg)
+
+![16.2 · Demo](tableros/16.2-demoavisos.jpg)
+
+![16.3 · Decisiones (aprobadas)](tableros/16.3-decisionesavisos.jpg)
+
+**17 · Grupo del hogar (0.79)**
+
+![17.1 · Benchmark](tableros/17.1-benchmarkchat.jpg)
+
+![17.2 · Demo](tableros/17.2-demochat.jpg)
+
+![17.3 · Decisiones (aprobadas)](tableros/17.3-decisioneschat.jpg)
+
+**18 · Fecha de la cabecera (0.80)**
+
+![18.1 · Benchmark](tableros/18.1-benchmarkcabecera.jpg)
+
+![18.2 · Demo](tableros/18.2-democabecera.jpg)
+
+![18.3 · Decisiones (aprobadas)](tableros/18.3-decisionescabecera.jpg)
+
+**19 · Tareas encadenadas (0.80)**
+
+![19.1 · Benchmark](tableros/19.1-benchmarkencadenadas.jpg)
+
+![19.2 · Demo](tableros/19.2-demoencadenadas.jpg)
+
+![19.3 · Decisiones (aprobadas)](tableros/19.3-decisionesencadenadas.jpg)
+
+**20 · Calendario del móvil (0.81)**
+
+![20.1 · Benchmark](tableros/20.1-benchmarkcalendario.jpg)
+
+![20.2 · Demo](tableros/20.2-democalendario.jpg)
+
+![20.3 · Decisiones (aprobadas)](tableros/20.3-decisionescalendario.jpg)

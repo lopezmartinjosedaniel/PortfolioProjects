@@ -38,7 +38,7 @@ real), **Baja** (pulido o documentación).
 | T4  | Sin informe de fallos si no se da permiso al análisis de uso: un error en un móvil sin consentimiento no se ve                                                                     | Baja     | `cumplimiento.md` «Análisis de uso»            |
 | T5  | `useTaskViews` se calcula por separado en Hoy, avisos y calendario (31 sitios): coste repetido con mucho historial                                                                 | Baja     | `CalendarBridge.tsx`, `NotificationBridge.tsx` |
 
-## 4. Documentación desfasada
+## 4. Documentación desfasada (corregida el 27-12-2026)
 
 | #   | Hueco                                                                                                                                                     | Evidencia                          |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |

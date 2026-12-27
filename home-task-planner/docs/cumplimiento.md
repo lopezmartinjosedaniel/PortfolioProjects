@@ -48,14 +48,17 @@ borra lo pendiente de enviar.
   ofrece la app (el servidor, el correo de sugerencias) **no** está exento. Si fuera comercial,
   sería responsable del tratamiento.
 - **Principios (art. 5).** La minimización ya se cumple: sin email ni teléfono, sesión anónima
-  y nombres que pone cada hogar. Falta la **limitación del plazo**: las filas borradas se
-  quedan en el servidor con `deleted_at` para siempre, y las sugerencias también.
-- **Transparencia (arts. 12–14).** Falta una **información de privacidad** dentro de la app y en
-  la página de descarga.
+  y nombres que pone cada hogar. La **limitación del plazo** se cumple desde la 0.65:
+  `purge_expired()` borra lo borrado a los 90 días, las sugerencias a los 12 meses y las
+  invitaciones caducadas a los 30 días.
+- **Transparencia (arts. 12–14).** Hay **información de privacidad** en Ajustes › Privacidad y tus
+  datos y en la página de descarga (0.66). Falta publicarla en una URL propia para Play (fase 5).
 - **Derechos (arts. 15–22).**
   - El acceso y la portabilidad se cubren en parte con la copia de seguridad (JSON).
-  - Falta la **supresión**: no hay forma de borrar del servidor el hogar ni la sesión propia.
-  - Falta la **oposición o retirada** del consentimiento en las sugerencias.
+  - **Supresión** (0.65–0.66): «Borrar mis datos y salir» (`forget_me()`) y «Borrar el hogar»
+    (`delete_household()`, solo quien lo creó). Falta la página web de borrado que pide Play.
+  - **Oposición o retirada** (0.66): las sugerencias explican para qué es el contacto y cómo pedir
+    que se borre; el análisis de uso se quita con un interruptor (0.70).
 - **Personas sin móvil (art. 14).** Otra persona del hogar mete sus datos. La información de
   privacidad debe decir que la app sirve para organizar el hogar con su conocimiento.
 - **Menores (art. 8 RGPD y art. 7 LOPDGDD: 14 años en España).** Puede haber niños en el hogar
@@ -71,8 +74,8 @@ borra lo pendiente de enviar.
   «sincroniza ya» (ya es así), y eso reduce el riesgo.
 - **Registro de actividades (art. 30).** La tabla de arriba es el borrador.
 - **Seguridad (art. 32).** Ver `seguridad.md`, fases 1–3.
-- **Brechas (arts. 33–34).** Falta un procedimiento: cómo detectarla, cómo avisar en 72 h a la
-  AEPD y cómo avisar a los hogares (aviso en la app al sincronizar).
+- **Brechas (arts. 33–34).** El aviso a los hogares existe (`app_notices`, 0.66). Falta el
+  procedimiento escrito: cómo detectarla y cómo avisar en 72 h a la AEPD (fase 5).
 - **Evaluación de impacto (art. 35).** No hace falta: no hay tratamiento a gran escala, perfiles
   ni datos sensibles.
 

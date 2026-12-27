@@ -1,6 +1,6 @@
 # Documento de arquitectura — Hogarín
 
-_Versión del producto: 0.70.0 · diciembre de 2026 · Estado: vigente._
+_Versión del producto: 0.81.0 · diciembre de 2026 · Estado: vigente._
 
 Este documento explica **cómo está construido Hogarín y por qué**: el contexto del sistema, sus
 piezas, cómo se despliega, las decisiones de arquitectura y cómo cumple los requisitos de
@@ -158,6 +158,8 @@ en los secretos de las Edge Functions.
 | ADR-8  | **APK propio** y página de descarga.                                | Google Play.                                | Sin coste ni revisión. Avisos de versión propios (`version.json`). Play queda como fase 5.                                                                            |
 | ADR-9  | **Tema elegido al cargar el JS** y recarga al cambiar.              | Estilos dinámicos en cada render.           | `StyleSheet.create` una vez por módulo: más simple y rápido; cambiar tema o tamaño de letra recarga la app un instante.                                               |
 | ADR-10 | **Análisis de uso propio, con permiso** (0.70).                     | SDK de terceros (Firebase Analytics, etc.). | Sin terceros ni datos personales; lista cerrada de eventos validada en el servidor; 90 días; lectura solo por funciones de resumen y rol operador.                    |
+| ADR-11 | **Sin chat propio**: se abre el grupo del hogar (0.79).             | Chat dentro de la app.                      | Nada que moderar ni guardar en el servidor; el hogar ya tiene su grupo. Comentarios en tareas, cuando haya push.                                                      |
+| ADR-12 | **Calendario solo de escritura y en el móvil** (0.81).              | Leer el calendario; enlace de suscripción.  | Un único permiso, nada sale del móvil; el mapa tarea→evento en `local_settings` permite quitar todo. Se recalcula con la app abierta (sin segundo plano).             |
 
 ## 6. Requisitos de calidad y cómo se cumplen
 
@@ -219,6 +221,8 @@ despliegue.
 | Firma del APK con clave de depuración si no hay keystore    | Medio   | Secretos `ANDROID_KEYSTORE_*` preparados (paso manual pendiente).        |
 | Región del servidor y contratos (RGPD) si fuera comercial   | Alto    | Fase 5 de `docs/cumplimiento.md`.                                        |
 | Sin pruebas automáticas de extremo a extremo en dispositivo | Medio   | Guion manual `docs/pruebas-moviles.md`.                                  |
+| Avisos y calendario solo se recalculan con la app abierta   | Medio   | Ventana de 7 días (avisos) y 14 (calendario); tarea en segundo plano.    |
+| Sin copia central del servidor ni prueba de restauración    | Medio   | Copia cifrada en cada móvil; plan en `docs/auditoria-gaps.md` (T1).      |
 
 ## 10. Referencias
 
