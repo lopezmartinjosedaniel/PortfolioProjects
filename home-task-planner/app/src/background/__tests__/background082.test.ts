@@ -24,9 +24,11 @@ jest.mock('@/sync/manager', () => ({ syncNow: jest.fn(async () => undefined) }))
 jest.mock('@/notifications/schedule', () => ({
   replaceScheduledReminders: (p: unknown[]) => mockReplace(p),
 }));
+const mockRecord = jest.fn();
 jest.mock('@/calendar/device', () => ({
   hasCalendarPermission: () => mockPermission(),
   syncCalendarEvents: (e: unknown[]) => mockSyncCalendar(e),
+  recordCalendarResult: (r: unknown) => mockRecord(r),
 }));
 jest.mock('@/widget/WidgetBridge', () => ({ refreshWidget: (d: string) => mockWidget(d) }));
 
