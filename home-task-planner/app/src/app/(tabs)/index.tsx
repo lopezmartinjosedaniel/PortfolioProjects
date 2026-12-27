@@ -70,6 +70,7 @@ import { hapticUndo } from '@/lib/haptics';
 import { giveBackTask, takeTask } from '@/db/requests';
 import { openToHousehold } from '@/db/sharing';
 import { activeTaken } from '@/domain/inbox';
+import { CATEGORIES } from '@/domain/categories';
 import { beginTimer } from '@/lib/timerActions';
 import { BRING_SHORTCUT_KEY, isShoppingTask, openBring } from '@/lib/bring';
 import { useInbox } from '@/lib/useInbox';
@@ -169,12 +170,23 @@ export default function HoyScreen() {
   const meId = shared ? (me?.id ?? null) : null;
   // «Urgentes» (0.59): solo lo vencido, mientras dure la visita a Hoy.
   const [urgentOnly, setUrgentOnly] = useState(false);
+  // Tipo de tarea (0.84, RA5): mientras dure la visita a Hoy, como «Solo lo urgente».
+  const [category, setCategory] = useState<string>('all');
+  const byCategory = (list: TaskView[]) =>
+    category === 'all' ? list : list.filter((t) => t.category === category);
+  const categoryOptions = [
+    { value: 'all', label: 'Todos' },
+    ...CATEGORIES.filter((c) => views.some((v) => v.category === c.id)).map((c) => ({
+      value: c.id,
+      label: `${c.emoji} ${c.label}`,
+    })),
+  ];
   const shown = {
-    overdue: filterByPerson(all.overdue, person, meId),
-    today: urgentOnly ? [] : filterByPerson(all.today, person, meId),
+    overdue: byCategory(filterByPerson(all.overdue, person, meId)),
+    today: urgentOnly ? [] : byCategory(filterByPerson(all.today, person, meId)),
   };
   // Aplazadas (0.37.1): fuera de Hoy hasta su día, pero a la vista en su propia sección.
-  const postponed = filterByPerson(postponedTasks(views, today), person, meId);
+  const postponed = byCategory(filterByPerson(postponedTasks(views, today), person, meId));
   const mineView = person === 'me' || !shared;
   // En las hechas, el círculo es quien la hizo, no a quien le tocaba (0.38.0).
   const assigneeOf = (t: TaskView): Assignee | null => rowBadge(t, people);
@@ -904,7 +916,9 @@ export default function HoyScreen() {
               shared={shared}
               person={todayPersonValue(person) ?? 'me'}
               onPerson={pickPerson}
-              active={urgentOnly || sort !== 'status' || typeof person === 'object'}
+              active={
+                urgentOnly || category !== 'all' || sort !== 'status' || typeof person === 'object'
+              }
               onView={() => setSheet('sort')}
               onBudget={() => router.push('/tanda')}
             />
@@ -991,6 +1005,14 @@ export default function HoyScreen() {
               title="Lo tuyo está hecho"
               body={`Queda lo que le toca a ${otherNames}.`}
               actions={[{ label: 'Ver todas', onPress: () => setPerson('all') }]}
+            />
+          )}
+          {category !== 'all' && !urgentOnly && groups.length === 0 && (
+            <EmptyState
+              mascot={mascot ? 'happy' : null}
+              title="Nada de este tipo"
+              body="Hoy no hay tareas de este tipo por hacer."
+              actions={[{ label: 'Ver todo', onPress: () => setCategory('all') }]}
             />
           )}
           {urgentOnly && groups.length === 0 && (
@@ -1160,6 +1182,9 @@ export default function HoyScreen() {
         onSort={(o) => setLocal(db, TODAY_SORT_KEY, o === 'status' ? null : o)}
         density={density}
         onDensity={(d) => setLocal(db, DENSITY_KEY, d)}
+        categories={categoryOptions}
+        category={category}
+        onCategory={setCategory}
       />
       <CostSheet
         title={fromLink?.title ?? null}

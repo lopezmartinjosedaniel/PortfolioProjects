@@ -19,8 +19,8 @@ F4 (modo oscuro) está hecho desde la versión 0.12.0: ver HU12.5 en la especifi
 - **En reserva (ronda 5 del lienzo, sección 10, sin implementar):** «Gracias» entre personas del hogar (10.2), Mantenimiento por aparato con garantías (10.3) y plan de Limpieza a fondo (10.4). Orden propuesto si se retoman: Gracias, Limpieza a fondo, Mantenimiento.
 - **Aplazado:** Premios del hogar (lienzo 8.2).
 - ~~**«La hago yo»**~~ y ~~**Hogares sin uso (F8)**~~: hechos en 0.83 (lienzo de UX, secciones 21 y 22).
-- ~~**Reparto automático**~~ (lienzo de UX, sección 23): hecho en 0.84 (RA1–RA4, RA6, RA7). El tipo de tarea (RA5) ya se guarda y pesa en el reparto; falta su parte visible (abajo).
-- **Tipo de tarea en la ficha** (categorización filtrable): campo «Tipo» con 8 tipos (Limpieza, Cocina, Ropa, Orden, Compras, Exterior y plantas, Mascotas, Mantenimiento) que se pone solo por el título y se cambia en la ficha; filtro en Hoy y Tareas; lo usa el reparto (RA5). Ronda propia.
+- ~~**Reparto automático**~~ (lienzo de UX, sección 23): hecho en 0.84 (RA1–RA4, RA6, RA7). El tipo de tarea (RA5) está en 0.85.
+- ~~**Tipo de tarea en la ficha**~~ (categorización filtrable): hecho en 0.85.
 - **Calendario del móvil:** hecho en la 0.81 (lienzo 20). Más adelante, si se pide: enlace de suscripción para el ordenador (CA1 B) y leer el calendario para avisar de días llenos en Planificar (CA6 B).
 - **Marketing:** decisiones B1–B7 y M1–M9 tomadas (todas las recomendadas, 27-12-2026). Borradores de la [ficha de Play](marketing/ficha-play.md) y la [nota de prensa](marketing/nota-de-prensa.md); capturas y gráfico destacado hechos (`marketing/ficha/`); falta comprobar la marca en la OEPM y la EUIPO.
 - **Chat del hogar:** decidido en el lienzo 17 (0.79): sin chat propio; Hogarín abre el grupo de WhatsApp, Telegram o Signal del hogar y comparte tareas. **Pendiente:** replantear comentarios en las tareas cuando estén activos los avisos al momento (Firebase), con borrado a los 30 días y lo que pida Play.

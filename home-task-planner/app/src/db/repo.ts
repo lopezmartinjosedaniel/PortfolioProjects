@@ -1,5 +1,6 @@
 import { and, count, desc, eq, isNull, max, ne } from 'drizzle-orm';
 
+import type { TaskCategory } from '@/domain/categories';
 import { canChain, validAfterDays } from '@/domain/chains';
 import { MAX_COST_CENTS } from '@/domain/expenses';
 import { isDayPart, type DayPart } from '@/domain/dayPart';
@@ -365,6 +366,16 @@ export function setTaskNote(db: Db, taskId: string, note: string | null, now: Da
   const clean = note?.trim() ? note.trim().slice(0, MAX_NOTE) : null;
   db.update(tasks)
     .set({ note: clean, updatedAt: now.toISOString() })
+    .where(eq(tasks.id, taskId))
+    .run();
+}
+
+/**
+ * Tipo de tarea (0.84, RA5): uno de los tipos o null para que lo decida el título.
+ */
+export function setTaskCategory(db: Db, taskId: string, category: TaskCategory | null, now: Date) {
+  db.update(tasks)
+    .set({ category, updatedAt: now.toISOString() })
     .where(eq(tasks.id, taskId))
     .run();
 }

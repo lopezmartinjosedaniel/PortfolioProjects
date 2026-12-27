@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.84.0 · diciembre de 2026._
+_Versión del producto: 0.85.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -20,7 +20,7 @@ Estado: ✅ hecho · ⏸ aplazado. «MVP» = versiones 0.1–0.18. Las historias
 | E1 · Alta, invitación y recuperación   | 7         | 7      |
 | E2 · Bienvenida y sugerencias          | 5         | 5      |
 | E3 · Habitaciones                      | 2         | 2      |
-| E4 · Tareas                            | 20        | 20     |
+| E4 · Tareas                            | 21        | 21     |
 | E5 · Hoy y vencidas                    | 3         | 3      |
 | E6 · Reparto                           | 16        | 16     |
 | E7 · Temporizador                      | 2         | 2      |
@@ -381,6 +381,13 @@ Como miembro, quiero saber por qué una tarea le toca a quien le toca.
 
 - En la ficha, una frase con el motivo; en Reparto, los cambios automáticos de hoy con su motivo
   y «Deshacer» (la tarea vuelve y queda elegida a mano).
+
+**HU4.21 ★ · Tipo de tarea** — S · 0.85 · ✅
+Como persona, quiero ver y filtrar las tareas por tipo, para planificar por tandas.
+
+- 8 tipos; se pone solo por el nombre y se cambia en la ficha («Según el nombre» lo devuelve).
+- Filtro en Hoy (Ver y ordenar › Tipo, mientras dure la visita) y chips en Buscar.
+- El reparto lo usa como la habitación habitual (HU6.16).
 
 ## E7 · Temporizador
 

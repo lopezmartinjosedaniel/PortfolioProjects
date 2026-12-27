@@ -4,11 +4,12 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useMascotOn, useRooms, useStepTitles, useTaskViews } from '@/db/hooks';
+import { CATEGORIES, type TaskCategory } from '@/domain/categories';
 import { formatRelativeDay } from '@/domain/dates';
 import { fold } from '@/domain/quickAdd';
 import { searchTasks } from '@/domain/search';
 import { useToday } from '@/lib/useToday';
-import { Card, EmptyState } from '@/ui/components';
+import { Card, Chip, EmptyState } from '@/ui/components';
 import { colors, radius, spacing } from '@/ui/theme';
 
 /** Buscar tareas (0.40, propuesta 14): por nombre, habitación o pasos. */
@@ -19,10 +20,19 @@ export default function Buscar() {
   const steps = useStepTitles();
   const mascot = useMascotOn();
   const [query, setQuery] = useState('');
+  // Tipo de tarea (0.84, RA5): solo las de ese tipo; sin texto, todas las de ese tipo.
+  const [category, setCategory] = useState<TaskCategory | null>(null);
+  const present = CATEGORIES.filter((c) => views.some((v) => v.category === c.id));
 
-  const hits = searchTasks(
-    query,
-    views.map((v) => ({ ...v, steps: steps.get(v.id) ?? [] })),
+  const items = views
+    .filter((v) => !category || v.category === category)
+    .map((v) => ({ ...v, steps: steps.get(v.id) ?? [] }));
+  const hits = (
+    query.trim() === '' && category
+      ? [...items]
+          .sort((a, b) => a.due.localeCompare(b.due))
+          .map((item) => ({ item, field: 'title' as const, step: undefined }))
+      : searchTasks(query, items)
   ).slice(0, 50);
   const q = fold(query.trim());
   const roomHits = q ? rooms.filter((r) => fold(r.name).includes(q)) : [];
@@ -61,7 +71,20 @@ export default function Buscar() {
         )}
       </View>
 
-      {query.trim() === '' ? (
+      {present.length > 1 && (
+        <View style={styles.chips} accessibilityRole="radiogroup">
+          {present.map((c) => (
+            <Chip
+              key={c.id}
+              label={`${c.emoji} ${c.label}`}
+              selected={category === c.id}
+              onPress={() => setCategory(category === c.id ? null : c.id)}
+            />
+          ))}
+        </View>
+      )}
+
+      {query.trim() === '' && !category ? (
         <Text style={styles.hint}>
           Escribe parte del nombre («nevera»), una habitación («baño») o un paso («espejo»). No
           importan las tildes.
@@ -70,14 +93,22 @@ export default function Buscar() {
         <EmptyState
           mascot={mascot ? 'thinking' : null}
           title="No encuentro nada"
-          body={`Ninguna tarea tiene «${query.trim()}» en el nombre, la habitación o los pasos.`}
-          actions={[
-            {
-              label: `Crear «${query.trim()}»`,
-              onPress: () =>
-                router.push({ pathname: '/tarea/nueva', params: { title: query.trim() } }),
-            },
-          ]}
+          body={
+            category && !query.trim()
+              ? 'No hay tareas de este tipo.'
+              : `Ninguna tarea${category ? ' de este tipo' : ''} tiene «${query.trim()}» en el nombre, la habitación o los pasos.`
+          }
+          actions={
+            query.trim()
+              ? [
+                  {
+                    label: `Crear «${query.trim()}»`,
+                    onPress: () =>
+                      router.push({ pathname: '/tarea/nueva', params: { title: query.trim() } }),
+                  },
+                ]
+              : undefined
+          }
         />
       ) : (
         <>
@@ -150,6 +181,7 @@ const styles = StyleSheet.create({
   },
   input: { flex: 1, fontSize: 16, color: colors.ink, paddingVertical: spacing.md },
   hint: { fontSize: 14, lineHeight: 20, color: colors.textSecondary },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   count: { fontSize: 13, fontWeight: '600', color: colors.textSecondary },
   rooms: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   room: {

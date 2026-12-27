@@ -480,3 +480,9 @@ Anota aquí lo que haya fallado (número de prueba y qué pasó), o pásame las 
 4. Abre una tarea rotativa: debajo de «Le toca a…» sale el motivo («Eres quien menos carga lleva…», «Ese día ya estás en esa habitación», «Por turno…»).
 5. Con «La hago yo» o reasignando a mano, la ficha dice «Elegida a mano: la próxima vez se reparte sola».
 6. En el perfil de Luis, marca hoy como día fuera de casa: al día siguiente, entre los dos, las tareas de ese día van antes a quien está en casa.
+
+### 5.106 · Tipo de tarea (0.85)
+
+1. Abre «Poner una lavadora»: bajo los datos sale «👕 Ropa». Tócalo: hoja «Tipo de tarea» con «Según el nombre (Ropa)» y los 8 tipos. Elige «Limpieza»: la ficha lo muestra al momento y en el otro móvil al sincronizar.
+2. En Hoy › Ver y ordenar › Tipo, elige «Cocina»: solo quedan las de cocina y el botón de la vista queda marcado. Si no hay ninguna, sale «Nada de este tipo» con «Ver todo». Al salir y volver a Hoy, vuelve a «Todos».
+3. En Buscar, sin escribir nada, toca «🧽 Limpieza»: lista todas las de limpieza por fecha. Escribe «baño»: solo las de limpieza que coinciden.

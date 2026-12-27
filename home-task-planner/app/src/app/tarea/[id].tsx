@@ -5,6 +5,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { assignWhy, assignWhyText } from '@/db/assignWhy';
+import { CATEGORIES, categoryLabel, isCategory } from '@/domain/categories';
+import { CategorySheet } from '@/ui/CategorySheet';
 import { db } from '@/db/client';
 import { setTaskReminder } from '@/db/habitsRepo';
 import {
@@ -21,6 +23,7 @@ import {
   measuredMinutes,
   postponeTask,
   setPostponedUntil,
+  setTaskCategory,
   setTaskNote,
   undoCompletion,
 } from '@/db/repo';
@@ -71,6 +74,7 @@ export default function FichaTarea() {
   const [manual, setManual] = useState(false);
   const [postponing, setPostponing] = useState(false);
   const [more, setMore] = useState(false);
+  const [pickingCategory, setPickingCategory] = useState(false);
   const [noting, setNoting] = useState(false);
   const cost = useCostPrompt();
   // Encadenada cuya anterior no se ha hecho (0.80, EN1): pregunta antes de marcarla.
@@ -221,6 +225,21 @@ export default function FichaTarea() {
           {row.title}
         </Text>
         {view && <Text style={styles.meta}>{taskMeta(view)}</Text>}
+        {view && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Tipo de tarea: ${view.category ? categoryLabel(view.category) : 'sin tipo'}. Toca para cambiarlo`}
+            onPress={() => setPickingCategory(true)}
+            hitSlop={6}
+            style={styles.category}
+          >
+            <Text style={styles.categoryText}>
+              {view.category
+                ? `${CATEGORIES.find((c) => c.id === view.category)?.emoji ?? ''} ${categoryLabel(view.category)}`
+                : 'Sin tipo · elegir'}
+            </Text>
+          </Pressable>
+        )}
         {row.note?.trim() ? (
           <Pressable
             accessibilityRole="button"
@@ -392,6 +411,16 @@ export default function FichaTarea() {
         </View>
       </Disclosure>
 
+      <CategorySheet
+        visible={pickingCategory}
+        title={row.title}
+        chosen={isCategory(row.category) ? row.category : null}
+        onClose={() => setPickingCategory(false)}
+        onPick={(value) => {
+          setTaskCategory(db, row.id, value, new Date());
+          setPickingCategory(false);
+        }}
+      />
       <NoteSheet
         visible={noting}
         title={row.title}
@@ -477,6 +506,14 @@ const styles = StyleSheet.create({
   meta: { fontSize: 14, color: colors.textSecondary },
   status: { fontSize: 14, color: colors.inkMuted, lineHeight: 20 },
   why: { fontSize: 13, lineHeight: 19, color: colors.textSecondary },
+  category: {
+    alignSelf: 'flex-start',
+    borderRadius: 999,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    backgroundColor: colors.primarySoft,
+  },
+  categoryText: { fontSize: 13, fontWeight: '700', color: colors.primaryDark },
   body: { fontSize: 14, color: colors.ink },
   small: { fontSize: 13, color: colors.textSecondary },
   pair: { flexDirection: 'row', gap: spacing.sm, borderRadius: radius.md },

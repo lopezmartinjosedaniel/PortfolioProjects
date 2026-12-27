@@ -114,7 +114,14 @@ export function ViewSheet({
   onSort,
   density,
   onDensity,
+  categories,
+  category,
+  onCategory,
 }: {
+  /** Tipo de tarea (0.84, RA5): «Todos» y los tipos que hay. */
+  categories?: PersonOption[];
+  category?: string;
+  onCategory?: (value: string) => void;
   /** Tamaño de las filas (0.77). */
   density?: Density;
   onDensity?: (value: Density) => void;
@@ -153,6 +160,19 @@ export function ViewSheet({
         </View>
         <Toggle accessibilityLabel="Solo lo urgente" value={urgent} onValueChange={onUrgent} />
       </View>
+      {categories && categories.length > 2 && onCategory && (
+        <View style={styles.group}>
+          <Text
+            style={styles.kicker}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
+          >
+            Tipo
+          </Text>
+          <ChipGroup options={categories} value={category ?? 'all'} onPick={onCategory} />
+        </View>
+      )}
       <View style={styles.group}>
         <Text style={styles.kicker} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
           Orden

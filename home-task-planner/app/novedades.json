@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.85.0",
+    "cambios": [
+      "Tipo de tarea: cada tarea tiene un tipo (Limpieza, Cocina, Ropa, Orden, Compras, Exterior y plantas, Mascotas o Mantenimiento) que sale de su nombre y puedes cambiar en su ficha.",
+      "Filtra por tipo en Hoy (Ver y ordenar › Tipo) y en Buscar. El reparto junta las tareas del mismo tipo."
+    ]
+  },
+  {
     "version": "0.84.0",
     "cambios": [
       "El reparto se ajusta solo cada día: reparte lo de los próximos días contando lo que cada uno ya tiene asignado, sin tocar lo de hoy ni lo que elegiste a mano. En Reparto ves qué ha cambiado y por qué, con «Deshacer».",
