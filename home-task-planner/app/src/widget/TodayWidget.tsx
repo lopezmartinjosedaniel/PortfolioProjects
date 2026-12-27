@@ -19,7 +19,10 @@ export const ACTION_DONE = 'DONE';
 export const ACTION_UNDO = 'UNDO';
 
 /** Enlace que abre la app para hacer algo con una tarea (ver `app/widget.tsx`). */
-export function widgetLink(action: 'timer' | 'postpone' | 'bring' | 'cost', taskId: string) {
+export function widgetLink(
+  action: 'timer' | 'postpone' | 'bring' | 'cost' | 'chain',
+  taskId: string,
+) {
   return `hogarin://widget?action=${action}&task=${encodeURIComponent(taskId)}`;
 }
 
@@ -80,8 +83,16 @@ function ActionButton({ svg, uri, label }: { svg: string; uri: string; label: st
   );
 }
 
-/** Marcar como hecha: una compra se marca en la app, que pide antes lo que costó. */
+/**
+ * Marcar como hecha: una compra se marca en la app, que pide antes lo que costó; una encadenada
+ * que espera, también, para preguntar si falta la anterior (0.82).
+ */
 function doneClick(item: WidgetItem) {
+  if (item.waiting)
+    return {
+      clickAction: 'OPEN_URI',
+      clickActionData: { uri: widgetLink('chain', item.id) },
+    } as const;
   return item.purchase
     ? ({ clickAction: 'OPEN_URI', clickActionData: { uri: widgetLink('cost', item.id) } } as const)
     : ({ clickAction: ACTION_DONE, clickActionData: { taskId: item.id } } as const);

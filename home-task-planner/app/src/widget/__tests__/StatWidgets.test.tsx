@@ -22,6 +22,7 @@ const item = (over: Partial<WidgetItem> = {}): WidgetItem => ({
   completionId: null,
   shopping: false,
   purchase: false,
+  waiting: false,
   ...over,
 });
 

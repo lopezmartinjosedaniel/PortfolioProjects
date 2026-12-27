@@ -19,6 +19,7 @@ const item = (over: Partial<WidgetItem>): WidgetItem => ({
   completionId: null,
   shopping: false,
   purchase: false,
+  waiting: false,
   ...over,
 });
 
@@ -90,6 +91,14 @@ describe('widget Hoy', () => {
       expect(t).not.toContain(`"taskId":"c"`);
     }
     expect(tree([item({})])).not.toContain(widgetLink('cost', 't1'));
+  });
+
+  it('«Hecha» en una encadenada que espera abre la app para preguntar (0.82)', () => {
+    for (const size of [BIG, { width: 260, height: 180 }, { width: 260, height: 70 }]) {
+      const t = tree([item({ id: 'w', title: 'Tender la ropa', waiting: true })], [], null, size);
+      expect(t).toContain(widgetLink('chain', 'w'));
+      expect(t).not.toContain(`"taskId":"w"`);
+    }
   });
 
   it('lleva a Hogarín, con la cara del día, salvo que esté oculta (0.38)', () => {

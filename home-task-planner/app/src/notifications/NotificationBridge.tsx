@@ -21,21 +21,17 @@ import { doneOnQuery, lastDoneQuery } from '@/db/queries';
 import { completeTask, getMe, postponeTask } from '@/db/repo';
 import { tasks } from '@/db/schema';
 import { splitByAssignee, type TaskView } from '@/db/views';
-import { onVacation } from '@/domain/absences';
-import { startOfWeek } from '@/domain/calendar';
 import { isChainWaiting } from '@/domain/chainWarning';
 import { addDays, toISODate, type ISODate } from '@/domain/dates';
-import { forecastTasks } from '@/domain/forecast';
-import { parseReminderMode, planReminders, type PlannedReminder } from '@/domain/reminders';
+import { parseReminderMode } from '@/domain/reminders';
 import { isShoppingTask } from '@/domain/shopping';
 import { pendingToday, tileText } from '@/domain/tile';
 import { setTileText } from '@/lib/androidExtras';
-import { weeklyNoticeAt, weeklyNoticeText, weeklySummary } from '@/domain/weekly';
 import { useToday } from '@/lib/useToday';
 import { DIGEST_TIME_KEY, parseDigestMinutes, REMINDER_MODE_KEY } from '@/lib/reminderMode';
 import { WEEKLY_NOTICE_KEY } from '@/lib/weeklyNotice';
-import { toForecastTask } from '@/ui/calendar/model';
 
+import { buildReminderPlan, weeklyHistoryRange } from './reminderPlan';
 import { replaceScheduledReminders } from './schedule';
 import {
   ACTION_DONE,
@@ -54,7 +50,6 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
   const reminders = useReminders();
   const routines = useRoutineViews(today, views);
   const people = useMembers();
-  const shared = people.length > 1;
   const absences = useAbsences();
   const profile = useProfileRow(me?.id ?? null);
   const lastSignature = useRef<string | null>(null);
@@ -64,77 +59,39 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
   // El resumen del domingo se escribe con lo apuntado hasta que la app lo programa
   // (al abrirla o al cambiar algo); lo hecho después en otro móvil se ve al tocarlo.
   // Se recalcula al cambiar de día; si ya pasó el domingo a las 19:00, al programar se descarta.
-  const noticeAt = useMemo(() => weeklyNoticeAt(new Date(`${today}T00:00:00`)), [today]);
-  const noticeWeek = startOfWeek(toISODate(noticeAt));
-  const history = useHistory(addDays(noticeWeek, -7), addDays(noticeWeek, 6));
-
-  const weekly = useMemo((): PlannedReminder | null => {
-    if (weeklyOff || onVacation(absences, toISODate(noticeAt))) return null;
-    const ids = people.map((p) => p.id);
-    const nextStart = addDays(noticeWeek, 7);
-    const next = forecastTasks(views.map(toForecastTask), nextStart, addDays(nextStart, 6), today, {
-      absences,
-      memberIds: ids,
-    });
-    const text = weeklyNoticeText(
-      weeklySummary(history, ids, noticeWeek, next),
-      new Map(people.map((p) => [p.id, p.name])),
-    );
-    return { id: `w:${noticeWeek}`, kind: 'weekly', targetId: noticeWeek, at: noticeAt, ...text };
-  }, [weeklyOff, absences, noticeAt, noticeWeek, people, views, today, history]);
+  const range = useMemo(() => weeklyHistoryRange(today), [today]);
+  const history = useHistory(range.from, range.to);
 
   const plan = useMemo(() => {
     if (!me) return null;
-    const own = new Map(
-      reminders.filter((r) => r.memberId === me.id).map((r) => [r.taskId, r.timeMinutes]),
-    );
-    const planned = planReminders({
+    return buildReminderPlan({
       today,
       now: new Date(),
-      defaultMinutes: me.defaultReminderMinutes,
-      memberId: me.id,
+      views,
+      me,
+      people,
+      reminders,
+      routines,
       absences,
-      routine: profile && !profile.deletedAt ? profile : null,
+      profile: profile && !profile.deletedAt ? profile : null,
+      weeklyOff,
       mode,
       digestMinutes,
-      // En un hogar compartido solo avisan las mías, las conjuntas y las aún sin nadie.
-      // Las encadenadas que esperan a otra no avisan hasta que esa se hace.
-      tasks: splitByAssignee(
-        views.filter((v) => !v.waiting),
-        shared ? me.id : null,
-      ).mine.map((v) => ({
-        id: v.id,
-        title: v.title,
-        roomName: v.roomName,
-        due: v.due,
-        timeMinutes: own.get(v.id) ?? null,
-        minutes: v.estMinutes,
-        pinnedMinutes: v.pinnedDate === v.due ? v.pinnedMinutes : null,
-      })),
-      routines: routines
-        .filter((r) => r.ownerMemberId === null || r.ownerMemberId === me.id)
-        .map((r) => ({
-          id: r.id,
-          name: r.name,
-          timeMinutes: r.timeMinutes,
-          daysMask: r.daysMask,
-          enabled: r.enabled,
-          taskIds: r.tasks.map((t) => t.id),
-        })),
+      history,
     });
-    return weekly ? [...planned, weekly] : planned;
   }, [
     me,
     reminders,
     routines,
     views,
     today,
-    shared,
+    people,
     absences,
     profile,
-    weekly,
+    weeklyOff,
     mode,
     digestMinutes,
+    history,
   ]);
 
   useEffect(() => {

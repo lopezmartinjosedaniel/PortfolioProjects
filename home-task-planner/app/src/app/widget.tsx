@@ -36,6 +36,10 @@ export default function WidgetLink() {
       router.replace({ pathname: '/', params: { postpone: task } });
       return;
     }
+    if (action === 'chain' && task) {
+      router.replace({ pathname: '/', params: { encadenada: task } });
+      return;
+    }
     if (action === 'cost' && task) {
       router.replace({ pathname: '/', params: { coste: task } });
       return;

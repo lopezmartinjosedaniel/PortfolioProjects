@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.82.0",
+    "cambios": [
+      "Los avisos y el calendario se ponen al día solos cada pocas horas, aunque no abras la app: ya no se acaban si pasas días sin entrar, y lo que hace otra persona se quita de tu calendario.",
+      "El aviso de las tareas encadenadas sale también al terminar el temporizador, en «Hacer lo urgente» y «Tengo X minutos», con «La hicimos juntos» y al tocar «Hecha» en el widget (abre la app para preguntar)."
+    ]
+  },
+  {
     "version": "0.81.0",
     "cambios": [
       "Tus tareas en el calendario del móvil: en Ajustes › Calendario del móvil, Hogarín pone las tuyas y las conjuntas de los próximos 14 días en la app de calendario que uses, en un calendario propio «Hogarín» (o en el que elijas).",

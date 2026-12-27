@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.81.0 · diciembre de 2026._
+_Versión del producto: 0.82.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -25,7 +25,7 @@ Estado: ✅ hecho · ⏸ aplazado. «MVP» = versiones 0.1–0.18. Las historias
 | E6 · Reparto                           | 12        | 12     |
 | E7 · Temporizador                      | 2         | 2      |
 | E8 · Rutinas                           | 1         | 1      |
-| E9 · Avisos y widgets                  | 8         | 8      |
+| E9 · Avisos y widgets                  | 9         | 9      |
 | E10 · Ausencias y vacaciones           | 2         | 2      |
 | E11 · Estadísticas, resúmenes y logros | 6         | 6      |
 | E12 · Calendario y planificación       | 6         | 6      |
@@ -258,7 +258,8 @@ Como miembro, quiero que Hogarín me avise si marco una tarea encadenada sin hab
 - Dado que «Tender la ropa» va después de «Poner la lavadora» y esta no está hecha, cuando marco la
   primera, entonces pregunta «Falta «Poner la lavadora»» con marcar las dos, solo esta, pedírselo al
   grupo (si es de otra persona) o cancelar.
-- Vale en Hoy, una habitación, la ficha y «Hecha» desde un aviso.
+- Vale en Hoy, una habitación, la ficha y «Hecha» desde un aviso; desde la 0.82 también en el
+  temporizador, «Hacer lo urgente», «Tengo X minutos», «La hicimos juntos» y el widget.
 
 **HU4.20 ★ · Encadenadas a la vista** — C · 0.80.3 · ✅
 Como miembro, quiero ver en la fila que una tarea va después de otra: «Espera a «…»», «Bloquea «…»»
@@ -412,6 +413,12 @@ Como miembro, quiero archivar o aplazar un aviso deslizando y elegir varios a la
 - Derecha archiva, izquierda aplaza (1 hora, esta tarde, mañana, el lunes); mantener pulsado
   selecciona varios.
 - Lo que me piden no se archiva; eliminarlo pregunta antes si respondo «No puedo».
+
+**HU9.9 ★ · Al día sin abrir la app** — M · 0.82 · ✅
+Como miembro, quiero que los avisos y el calendario sigan al día aunque pase días sin abrir la app.
+
+- Cada ≥ 6 h (Android decide), baja cambios, reprograma avisos de 7 días, pone al día el
+  calendario y el widget; lo mismo que con la app abierta.
 
 ## E10 · Ausencias y vacaciones
 

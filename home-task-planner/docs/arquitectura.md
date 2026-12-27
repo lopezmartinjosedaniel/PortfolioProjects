@@ -16,19 +16,19 @@ _Versión 0.5 · diciembre 2026 · implementa la [especificación funcional](esp
 
 ## 2. Stack
 
-| Capa                    | Librería                                                                                                                                       |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Navegación              | Expo Router (pestañas Hoy · Calendario · Rutinas · Habitaciones · Hogar)                                                                       |
-| Base de datos local     | `expo-sqlite` + `drizzle-orm` (consultas reactivas con `useLiveQuery`) + migraciones de Drizzle                                                |
-| Servidor                | `@supabase/supabase-js` (auth anónima, RPC, Realtime)                                                                                          |
-| Avisos y temporizador   | `expo-notifications`: avisos locales programados y notificación fija del temporizador                                                          |
-| Tareas en segundo plano | `expo-task-manager` (botones de notificación con la app cerrada); `expo-background-task` más adelante (reprogramar avisos, copia de seguridad) |
-| Invitación              | `expo-linking` (enlace), `react-native-qrcode-svg` (mostrar QR), `expo-camera` (leer QR)                                                       |
-| Secretos en el móvil    | `expo-secure-store` (código de recuperación, claves)                                                                                           |
-| Copia de seguridad      | `expo-file-system` + selector de documentos de Android (Google Drive) y cifrado AES-GCM                                                        |
-| Gráficos                | `react-native-gifted-charts` o `victory-native`                                                                                                |
-| Calidad                 | ESLint, Prettier, `tsc --noEmit`, Jest + `jest-expo` + React Native Testing Library                                                            |
-| CI                      | GitHub Actions (`.github/workflows/hogarin-android.yml`): tipos, lint, formato y tests en cada push; después, APK                              |
+| Capa                    | Librería                                                                                                                                 |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Navegación              | Expo Router (pestañas Hoy · Calendario · Rutinas · Habitaciones · Hogar)                                                                 |
+| Base de datos local     | `expo-sqlite` + `drizzle-orm` (consultas reactivas con `useLiveQuery`) + migraciones de Drizzle                                          |
+| Servidor                | `@supabase/supabase-js` (auth anónima, RPC, Realtime)                                                                                    |
+| Avisos y temporizador   | `expo-notifications`: avisos locales programados y notificación fija del temporizador                                                    |
+| Tareas en segundo plano | `expo-task-manager` (botones de notificación con la app cerrada) y `expo-background-task` (0.82: avisos, calendario y widget cada ≥ 6 h) |
+| Invitación              | `expo-linking` (enlace), `react-native-qrcode-svg` (mostrar QR), `expo-camera` (leer QR)                                                 |
+| Secretos en el móvil    | `expo-secure-store` (código de recuperación, claves)                                                                                     |
+| Copia de seguridad      | `expo-file-system` + selector de documentos de Android (Google Drive) y cifrado AES-GCM                                                  |
+| Gráficos                | `react-native-gifted-charts` o `victory-native`                                                                                          |
+| Calidad                 | ESLint, Prettier, `tsc --noEmit`, Jest + `jest-expo` + React Native Testing Library                                                      |
+| CI                      | GitHub Actions (`.github/workflows/hogarin-android.yml`): tipos, lint, formato y tests en cada push; después, APK                        |
 
 ## 3. Arquitectura
 
@@ -342,6 +342,7 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 - **Grupo del hogar** (0.79, HU6.5.2; `domain/groupChat.ts`, `ui/GroupChat.tsx`): sin chat propio. `household_settings.group_link` guarda el enlace de invitación del grupo de WhatsApp, Telegram o Signal y se sincroniza como el resto de ajustes del hogar; el servidor solo acepta esos tres dominios por https (restricción `household_settings_group_link`, migración `20270108000000_grupo.sql`). «Enviar al grupo…» usa `Share.share`; no hay mensajes en el servidor.
 - **Encadenadas sin hacer la anterior** (0.80; `domain/chainWarning.ts`, `ui/ChainSheet.tsx`): `waitsFor`/`blocks`/`chainTag` usan `waiting` de la vista; `useChainGuard` envuelve el marcado en Hoy, habitación y detalle. «Hecha» desde un aviso usa `isChainWaiting` con las últimas fechas y, si espera, abre Hoy con `?encadenada=<id>` para preguntar.
 - **Calendario del móvil** (0.81; `domain/calendarSync.ts`, `calendar/device.ts`, `calendar/CalendarBridge.tsx`, `ui/CalendarSettings.tsx`): `planCalendarEvents` toma las fechas de `forecastTasks` (14 días) y deja las mías y conjuntas; `diffEvents` compara con lo guardado en `local_settings` (`calendario.eventos`: clave tarea:fecha → id del evento y huella) para crear, actualizar o borrar solo lo necesario con `expo-calendar/legacy`. Calendario propio local «Hogarín» (`calendario.id`). Todo es local del móvil: ni servidor ni sincronización.
+- **Puesta al día en segundo plano** (0.82; `background/task.ts`, `background/refresh.ts`, `background/snapshot.ts`): `expo-background-task` (WorkManager) ejecuta `hogarin-poner-al-dia` cada ≥ 6 h. `loadPlanInputs` lee de SQLite sin React lo mismo que los hooks; `buildReminderPlan` (`notifications/reminderPlan.ts`) y `desiredCalendarEvents` (`calendar/plan.ts`) son las mismas funciones que usan `NotificationBridge` y `CalendarBridge`, así que la app abierta y la tarea programan lo mismo. Espera la sincronización como mucho 20 s. Se registra al cargar el bundle (`index.ts`) si no lo estaba.
 
 ### Tareas puntuales (0.10.0)
 

@@ -14,6 +14,8 @@ type Props = {
   doneToday: boolean;
   meId: string;
   onDone: () => void;
+  /** Pregunta antes si es una encadenada que espera (0.82): `go` marca; `withPrevious`, las dos. */
+  guard?: (go: () => void) => void;
 };
 
 /**
@@ -21,12 +23,12 @@ type Props = {
  * confirma quién la hizo («La hicimos juntos»); el reparto se cambia en «Editar la tarea»
  * (`ShareEditor`). No se muestra con una sola persona.
  */
-export function ShareCard({ task, doneToday, meId, onDone }: Props) {
+export function ShareCard({ task, doneToday, meId, onDone, guard }: Props) {
   const people = useMembers();
   const cost = useCostPrompt();
   if (people.length < 2) return null;
 
-  const together = () =>
+  const mark = () =>
     cost.confirm(task, meId, (paid) => {
       const now = new Date();
       completeTask(db, {
@@ -39,6 +41,7 @@ export function ShareCard({ task, doneToday, meId, onDone }: Props) {
       });
       onDone();
     });
+  const together = () => (guard ? guard(mark) : mark());
 
   return (
     <Card style={{ gap: spacing.md }}>

@@ -442,3 +442,17 @@ Anota aquí lo que haya fallado (número de prueba y qué pasó), o pásame las 
 3. Marca una como hecha en Hogarín y vuelve al calendario: su evento ya no está y sale la siguiente fecha. Cambia la hora de aviso de una tarea: el evento se mueve.
 4. Borra a mano un evento en el calendario y vuelve a Hogarín: se crea de nuevo.
 5. Elige otro calendario en «Calendario»: los eventos pasan a ese. «Quitar del calendario»: se borran todos y el interruptor se apaga.
+
+### 5.101 · Avisos y calendario sin abrir la app (0.82)
+
+1. Activa el calendario del móvil y deja la app cerrada (deslízala fuera de «Recientes») un día entero con el móvil cargando por la noche: al día siguiente siguen llegando los avisos y el calendario muestra los 14 días a partir de hoy.
+2. Pide a otra persona del hogar que marque una de tus tareas conjuntas sin que abras Hogarín: en unas horas desaparece de tu calendario y no te avisa.
+3. En Ajustes › Registro, busca «segundo-plano: Avisos (…) y calendario al día» con una hora en la que no abriste la app.
+4. En un Xiaomi con ahorro de batería: anota si la puesta al día llega a ejecutarse (la guía de batería de Hogarín lo mejora).
+
+### 5.102 · Aviso de encadenadas en todas partes (0.82)
+
+1. Con «Tender la ropa» después de «Poner la lavadora» y la lavadora sin hacer, cronometra «Tender la ropa» y guarda: pregunta «Falta «Poner la lavadora»». «Marcar las dos» deja las dos hechas.
+2. Lo mismo desde «Hacer lo urgente» de su habitación y desde «Tengo 15 minutos» (botón «Hecha · siguiente»).
+3. En la ficha de «Tender la ropa», «La hicimos juntos»: pregunta antes.
+4. En el widget, «Hecha» en «Tender la ropa»: abre Hoy con la pregunta en lugar de marcarla.

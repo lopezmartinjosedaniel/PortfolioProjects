@@ -12,6 +12,7 @@ import { useNow } from '@/lib/useNow';
 import { useToday } from '@/lib/useToday';
 import { Toggle } from '@/ui/Toggle';
 import { AliveMascot } from '@/ui/AliveMascot';
+import { useChainGuard } from '@/ui/ChainSheet';
 import { celebrate } from '@/ui/celebrations';
 import { Button, Card, EmptyState } from '@/ui/components';
 import { MinutesSheet } from '@/ui/MinutesSheet';
@@ -38,6 +39,7 @@ export default function TemporizadorScreen() {
   const [together, setTogether] = useState(false);
   const shared = useMembers().length > 1;
   const cost = useCostPrompt();
+  const chain = useChainGuard(views);
   const mascot = useMascotOn();
   const tip = useTip('temporizador');
 
@@ -81,8 +83,27 @@ export default function TemporizadorScreen() {
   const ms = elapsedMs(timer, now);
 
   const save = (minutes: number) => {
-    const { taskId, memberId } = timer;
     setConfirming(null);
+    // Encadenada cuya anterior no se ha hecho (0.82): pregunta antes, como en Hoy.
+    if (!task) return record(minutes);
+    chain.guard(
+      task,
+      () => record(minutes),
+      (previous) => {
+        const at = new Date();
+        completeTask(db, {
+          taskId: previous.id,
+          memberId: timer.memberId,
+          today: toISODate(at),
+          now: at,
+        });
+        record(minutes);
+      },
+    );
+  };
+
+  const record = (minutes: number) => {
+    const { taskId, memberId } = timer;
     // Una compra pide antes lo que costó (HU6.8).
     cost.confirm({ title: task?.title ?? '' }, memberId, (paid) => {
       const at = new Date();
@@ -188,6 +209,7 @@ export default function TemporizadorScreen() {
         onClose={() => setConfirming(null)}
       />
       {cost.sheet}
+      {chain.element}
     </ScrollView>
   );
 }

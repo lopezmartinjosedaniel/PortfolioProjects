@@ -140,23 +140,23 @@ export default function FichaTarea() {
               : 'Aún no se ha hecho. '
           }Próxima: ${formatRelativeDay(view.due, today)}.`;
 
+  /** Marca con `go`, o pregunta antes si es una encadenada que espera (0.80; «juntos», 0.82). */
+  const guarded = (go: () => void) => {
+    if (!me || !view) return go();
+    chain.guard(view, go, (previous) => {
+      const now = new Date();
+      completeTask(db, {
+        taskId: previous.id,
+        memberId: completedBy(db, previous.id, me.id),
+        today: toISODate(now),
+        now,
+      });
+      go();
+    });
+  };
   const complete = (minutes?: number) => {
     if (!me) return;
-    if (!view) return markDone(minutes);
-    chain.guard(
-      view,
-      () => markDone(minutes),
-      (previous) => {
-        const now = new Date();
-        completeTask(db, {
-          taskId: previous.id,
-          memberId: completedBy(db, previous.id, me.id),
-          today: toISODate(now),
-          now,
-        });
-        markDone(minutes);
-      },
-    );
+    guarded(() => markDone(minutes));
   };
   const markDone = (minutes?: number) => {
     if (!me) return;
@@ -372,7 +372,13 @@ export default function FichaTarea() {
             />
           )}
           {me && (
-            <ShareCard task={row} doneToday={done} meId={me.id} onDone={() => router.back()} />
+            <ShareCard
+              task={row}
+              doneToday={done}
+              meId={me.id}
+              onDone={() => router.back()}
+              guard={guarded}
+            />
           )}
         </View>
       </Disclosure>

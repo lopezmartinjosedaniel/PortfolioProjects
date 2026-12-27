@@ -17,6 +17,7 @@ import { useNow } from '@/lib/useNow';
 import { useToday } from '@/lib/useToday';
 import { ensureNotificationPermission } from '@/notifications/setup';
 import { Button, Card, EmptyState, ProgressBar } from '@/ui/components';
+import { useChainGuard } from '@/ui/ChainSheet';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { colors, fonts, spacing, heading } from '@/ui/theme';
 import { alertSheet } from '@/ui/confirm';
@@ -62,6 +63,7 @@ export function Recorrido({ runId, title, pending, views, what, emptyBody }: Rec
   const running = timer !== null && timer.pausedAt === null;
   const now = useNow();
   const cost = useCostPrompt();
+  const chain = useChainGuard(views);
 
   // Lista fija al empezar: completar tareas no la reordena.
   const [queue, setQueue] = useState<string[] | null>(null);
@@ -142,17 +144,25 @@ export function Recorrido({ runId, title, pending, views, what, emptyBody }: Rec
     const at = new Date();
     const minutes = minutesFromMs(elapsedMs(timer, at.getTime()));
     const taskId = queue[pos];
-    cost.confirm({ title: byId.get(taskId)?.title ?? '' }, me.id, (paid) => {
-      completeTask(db, {
-        taskId,
-        memberId: me.id,
-        today: toISODate(at),
-        now: at,
-        minutes,
-        cost: paid,
+    const record = () =>
+      cost.confirm({ title: byId.get(taskId)?.title ?? '' }, me.id, (paid) => {
+        completeTask(db, {
+          taskId,
+          memberId: me.id,
+          today: toISODate(at),
+          now: at,
+          minutes,
+          cost: paid,
+        });
+        celebrate(pos + 1 >= total ? 'routine' : 'done');
+        startAt(pos + 1);
       });
-      celebrate(pos + 1 >= total ? 'routine' : 'done');
-      startAt(pos + 1);
+    // Encadenada cuya anterior no se ha hecho (0.82): pregunta antes, como en Hoy.
+    const view = byId.get(taskId);
+    if (!view) return record();
+    chain.guard(view, record, (previous) => {
+      completeTask(db, { taskId: previous.id, memberId: me.id, today: toISODate(at), now: at });
+      record();
     });
   };
 
@@ -273,6 +283,7 @@ export function Recorrido({ runId, title, pending, views, what, emptyBody }: Rec
 
       {nextTask && <Text style={styles.muted}>Después: {nextTask.title}</Text>}
       {cost.sheet}
+      {chain.element}
     </ScrollView>
   );
 }

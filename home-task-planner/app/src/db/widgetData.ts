@@ -33,6 +33,8 @@ export type WidgetItem = {
   shopping: boolean;
   /** Tarea de compra: «Hecha» abre la app para apuntar el coste (HU6.8). */
   purchase: boolean;
+  /** Encadenada cuya anterior no se ha hecho: «Hecha» abre la app para preguntar (0.82). */
+  waiting: boolean;
 };
 
 export type WidgetData =
@@ -125,6 +127,7 @@ export function widgetData(db: Db, today: ISODate): WidgetData {
     completionId: v.doneTodayId,
     shopping: bring && isShoppingTask(v.title),
     purchase: isShoppingTask(v.title),
+    waiting: !!v.afterTaskId && v.waiting && !v.doneTodayId,
   });
   const pendingViews = vacation ? [] : [...mine(lists.overdue), ...mine(lists.today)];
   const pending = pendingViews.map(item);

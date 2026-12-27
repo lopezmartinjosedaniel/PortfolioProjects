@@ -426,6 +426,10 @@ el lápiz del panel). Con el móvil bloqueado, Android pide desbloquear.
 - **Ajustes › Grupo del hogar**: conectar, cambiar o quitar (quitar pregunta antes y vale para todo el hogar).
 - Más adelante: comentarios en las tareas, cuando estén activos los avisos al momento (Firebase).
 
+**Puesta al día en segundo plano (0.82.0, revisión de huecos F1).** Cada 6 horas como mínimo (Android elige el momento, con batería y sin ahorro extremo), Hogarín baja los cambios del hogar si hay red, vuelve a programar los avisos de los próximos 7 días, pone al día el calendario del móvil si está activado (sin permiso, lo desactiva, como con la app abierta) y redibuja el widget. Calcula exactamente lo mismo que con la app abierta.
+
+**Aviso de encadenadas en todas partes (0.82.0).** El aviso «Falta «…»» (HU de la 0.80) sale también al guardar el temporizador, en «Hacer lo urgente» y «Tengo X minutos», con «La hicimos juntos» en la ficha y al tocar «Hecha» en el widget en una que espera (abre Hoy con la pregunta en lugar de marcarla sin preguntar).
+
 ### M7 · Temporizador
 
 **HU6.5.3** Como persona del hogar, quiero ver mis tareas en el calendario que ya uso en el móvil, junto a mis otros planes (0.81.0, lienzo de UX 20, CA1–CA6).

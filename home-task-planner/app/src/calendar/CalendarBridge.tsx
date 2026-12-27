@@ -11,18 +11,11 @@ import {
   useTaskViews,
 } from '@/db/hooks';
 import { setLocal } from '@/db/personalRepo';
-import {
-  CALENDAR_ENABLED_KEY,
-  calendarWindow,
-  planCalendarEvents,
-  type CalendarTaskInfo,
-} from '@/domain/calendarSync';
-import { chainedAfter } from '@/domain/chains';
-import { forecastTasks } from '@/domain/forecast';
+import { CALENDAR_ENABLED_KEY } from '@/domain/calendarSync';
 import { useToday } from '@/lib/useToday';
-import { toForecastTask } from '@/ui/calendar/model';
 
 import { hasCalendarPermission, syncCalendarEvents } from './device';
+import { desiredCalendarEvents } from './plan';
 
 /**
  * Mantiene al día las tareas en el calendario del móvil (0.81) mientras esté activado: al
@@ -43,33 +36,11 @@ function CalendarSync() {
   const absences = useAbsences();
   const [wake, setWake] = useState(0);
 
-  const desired = useMemo(() => {
-    if (!me) return null;
-    const own = new Map(
-      reminders.filter((r) => r.memberId === me.id).map((r) => [r.taskId, r.timeMinutes]),
-    );
-    const info = new Map<string, CalendarTaskInfo>(
-      views.map((v) => [
-        v.id,
-        {
-          title: v.title,
-          roomName: v.roomName,
-          timeMinutes: own.get(v.id) ?? null,
-          nextTitle: chainedAfter(views, v.id)[0]?.title ?? null,
-        },
-      ]),
-    );
-    const [from, to] = calendarWindow(today);
-    // Las que esperan a otra no tienen fecha hasta que la anterior se hace.
-    const occurrences = forecastTasks(
-      views.filter((v) => !v.waiting && !v.doneTodayId).map(toForecastTask),
-      from,
-      to,
-      today,
-      { absences, memberIds: people.map((p) => p.id) },
-    );
-    return planCalendarEvents({ occurrences, info, meId: me.id, shared: people.length > 1, today });
-  }, [me, reminders, views, today, absences, people]);
+  const desired = useMemo(
+    () =>
+      me ? desiredCalendarEvents({ today, views, meId: me.id, people, reminders, absences }) : null,
+    [me, reminders, views, today, absences, people],
+  );
 
   const signature = desired ? JSON.stringify(desired) : null;
   const last = useRef<string | null>(null);
