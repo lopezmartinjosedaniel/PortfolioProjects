@@ -434,3 +434,11 @@ Necesita un hogar compartido y un grupo de WhatsApp, Telegram o Signal.
 Anota aquí lo que haya fallado (número de prueba y qué pasó), o pásame las capturas:
 
 -
+
+### 5.100 · Tareas en el calendario del móvil (0.81)
+
+1. Ajustes › Calendario del móvil › activa «Ver mis tareas en el calendario»: pide el permiso de calendario. Niégalo: el interruptor sigue apagado y explica cómo darlo.
+2. Dalo: en la app de calendario del móvil aparece el calendario «Hogarín» con tus tareas y las conjuntas de los próximos 14 días (las de otra persona, no). Las que tienen hora de aviso, en su hueco; las demás, de todo el día. Sin recordatorio del calendario.
+3. Marca una como hecha en Hogarín y vuelve al calendario: su evento ya no está y sale la siguiente fecha. Cambia la hora de aviso de una tarea: el evento se mueve.
+4. Borra a mano un evento en el calendario y vuelve a Hogarín: se crea de nuevo.
+5. Elige otro calendario en «Calendario»: los eventos pasan a ese. «Quitar del calendario»: se borran todos y el interruptor se apaga.

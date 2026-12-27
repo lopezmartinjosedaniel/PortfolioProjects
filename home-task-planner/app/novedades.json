@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.81.0",
+    "cambios": [
+      "Tus tareas en el calendario del móvil: en Ajustes › Calendario del móvil, Hogarín pone las tuyas y las conjuntas de los próximos 14 días en la app de calendario que uses, en un calendario propio «Hogarín» (o en el que elijas).",
+      "Con hora de aviso van en su hueco y con los minutos que llevan; sin hora, de todo el día. Al hacer una tarea, su evento se quita. Hogarín no lee tus otros eventos y desactivarlo borra todo lo que puso."
+    ]
+  },
+  {
     "version": "0.80.3",
     "cambios": [
       "Toda tarea encadenada lo dice en la lista: «Después de «…»» cuando la anterior ya está hecha y «Espera a «…»» cuando aún falta."

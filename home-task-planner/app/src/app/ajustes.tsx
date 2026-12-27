@@ -38,6 +38,7 @@ import { parseReminderMode, type ReminderMode } from '@/domain/reminders';
 import { BRING_SHORTCUT_KEY } from '@/lib/bring';
 import { setLocal } from '@/db/personalRepo';
 import { Toggle } from '@/ui/Toggle';
+import { CalendarSettings } from '@/ui/CalendarSettings';
 import { CONFETTI_KEY } from '@/ui/celebrations';
 import { FIRST_STEPS_KEY } from '@/ui/FirstStepsCard';
 import { currentAccountId, isOperator } from '@/sync/supabase';
@@ -485,6 +486,9 @@ export default function AjustesScreen() {
             />
           </View>
         </Card>
+
+        <SectionTitle>Calendario del móvil</SectionTitle>
+        <CalendarSettings />
 
         {shared && (
           <>

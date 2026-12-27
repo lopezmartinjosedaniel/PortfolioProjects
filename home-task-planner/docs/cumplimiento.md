@@ -21,6 +21,14 @@ diseñar la app de modo que cumplir sea fácil el día que haga falta.
 Hogarín no usa publicidad, ubicación, contactos, cámara ni micrófono, ni analítica de terceros.
 Tampoco trata categorías especiales de datos (art. 9).
 
+**Calendario del móvil (0.81).** Solo si se activa en Ajustes, con el permiso de calendario de
+Android (lectura y escritura, que Android concede juntas). Hogarín escribe sus propios eventos (título
+de la tarea, habitación, minutos) en un calendario local «Hogarín» o en el que se elija, y solo
+lee los suyos para actualizarlos; no lee ni envía los demás eventos. Nada sale del móvil por Hogarín
+(si se elige un calendario de una cuenta, lo sincroniza esa cuenta). En la ficha de seguridad de
+datos de Play: no se recogen ni comparten datos del calendario (se tratan solo en el dispositivo);
+declarar el permiso y su uso en la descripción.
+
 **Análisis de uso (0.70).** Propio, en el mismo Supabase, y solo con permiso (desactivado hasta
 que se responde; se pregunta una vez en «Primeros pasos» y se quita en Privacidad). Envía
 nombres de eventos de una lista cerrada (el servidor rechaza texto libre), la pantalla (sin

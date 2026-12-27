@@ -428,6 +428,15 @@ el lápiz del panel). Con el móvil bloqueado, Android pide desbloquear.
 
 ### M7 · Temporizador
 
+**HU6.5.3** Como persona del hogar, quiero ver mis tareas en el calendario que ya uso en el móvil, junto a mis otros planes (0.81.0, lienzo de UX 20, CA1–CA6).
+
+- Ajustes › **Calendario del móvil** › «Ver mis tareas en el calendario». Al activarlo se pide el permiso de calendario de Android; si se niega, no se activa y se explica cómo darlo.
+- Hogarín escribe en un calendario propio **«Hogarín», solo en este móvil** (se oculta o se borra de una vez); se puede elegir otro calendario del móvil donde se pueda escribir. Al cambiarlo, lo puesto se quita del anterior.
+- Van **las mías y las conjuntas** (en un hogar de una persona, todas) de los **próximos 14 días**. Las encadenadas que esperan no salen hasta que se hace la anterior; las vencidas salen hoy.
+- Con hora de aviso propia (o fijada en el calendario) van en su hueco con los minutos estimados; sin hora, **de todo el día**. El evento lleva la habitación, los minutos, la siguiente de la cadena y un enlace para abrir la tarea en Hogarín.
+- **Sin recordatorios del calendario** (avisa Hogarín). Al hacer una tarea, su evento se quita y aparece la siguiente fecha. Se actualiza al cambiar las tareas y al volver a la app.
+- Hogarín **no lee** los demás eventos. Desactivarlo o «Quitar del calendario» borra todo lo que puso. Es un ajuste de este móvil: no se sincroniza.
+
 **HU7.1** Como persona, quiero cronometrar una tarea para saber cuánto me lleva.
 
 - El temporizador está disponible en **todas las tareas y siempre es opcional**: la app no lo propone ni lo exige.

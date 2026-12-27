@@ -2,7 +2,7 @@
   "expo": {
     "name": "Hogarín",
     "slug": "hogarin",
-    "version": "0.80.3",
+    "version": "0.81.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -28,6 +28,12 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Hogarín pone tus tareas en tu calendario si lo activas en Ajustes."
+        }
+      ],
       "./plugins/withBringQuery",
       "expo-status-bar",
       "expo-sqlite",
