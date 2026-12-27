@@ -142,7 +142,7 @@ Firebase y Resend tienen planes gratuitos suficientes para un proyecto así.
   están exentas, pero D2 (accesibilidad comprobada) ya va en esa línea.
 - Los ingresos no cambian el RGPD; la compra solo añade el token de Play, que se guarda lo mínimo.
 
-## 7. Decisiones (las tomas tú)
+## 7. Decisiones (tomadas el 27-12-2026: todas las recomendadas)
 
 | #      | Decisión                    | Opciones                                                                                      | Recomendación                                                                                                |
 | ------ | --------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -156,7 +156,7 @@ Firebase y Resend tienen planes gratuitos suficientes para un proyecto así.
 | **M8** | Marketing de salida         | ASO · prensa · comunidades · creadores · ayuntamientos · anuncios                             | **ASO + comunidades** (para los probadores) **+ prensa** con la historia de app española sin anuncios        |
 | **M9** | Marca                       | registrar «Hogarín» · no registrar de momento                                                 | Comprobar que está libre ahora; registrar solo si se publica                                                 |
 
-**Ruta propuesta si eliges las recomendaciones**
+**Ruta decidida**
 
 1. Terminar la clave de firma y la Fase 5 de cumplimiento.
 2. Ficha de Play (ASO), capturas y textos; prueba cerrada con 12 personas durante 14 días.

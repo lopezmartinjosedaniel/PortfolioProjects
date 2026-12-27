@@ -2,7 +2,7 @@
 
 Borrador de diciembre de 2026 para decidir. Parte de lo que ya existe en la app (la mascota, el
 verde, Nunito e Inter) y lo ordena para comunicar fuera de ella. Los bocetos están en el lienzo
-«Hogarín · Marketing» (secciones 1 a 3); las decisiones pendientes, al final (B1–B7).
+«Hogarín · Marketing» (secciones 1 a 3); las decisiones, al final (B1–B7, tomadas el 27-12-2026: todas las recomendadas).
 
 ## 1. Plataforma
 
@@ -76,9 +76,9 @@ rastreo. Sin dramas.»; **2** «Que la casa no te quite la cabeza.» + «Hogarí
   no» quita para siempre; un «gracias» e insignia opcional. El freemium posterior solo añadirá
   extras.
 
-## 7. Decisiones de marca (pendientes)
+## 7. Decisiones de marca (tomadas: todas las recomendadas, 27-12-2026)
 
-| #   | Decisión            | Recomendación                                                        |
+| #   | Decisión            | Decidido                                                             |
 | --- | ------------------- | -------------------------------------------------------------------- |
 | B1  | Lema principal      | «La casa, a medias y sin discutir.»                                  |
 | B2  | Lema secundario     | «Sin anuncios. Sin rastreo. Sin dramas.»                             |

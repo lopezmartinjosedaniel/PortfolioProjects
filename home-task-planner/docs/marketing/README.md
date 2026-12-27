@@ -8,3 +8,6 @@ Documentación de marca, mercado y monetización, separada de la de producto y U
   anunciar y decisiones B1–B7.
 
 Los bocetos están en el lienzo «Hogarín · Marketing» (separado del lienzo de UX).
+
+- [ficha-play.md](ficha-play.md): borrador de la ficha de Google Play (B5, M8).
+- [nota-de-prensa.md](nota-de-prensa.md): borrador de la nota de prensa (B5, M8).
