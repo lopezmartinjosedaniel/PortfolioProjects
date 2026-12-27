@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.87.0",
+    "cambios": [
+      "Más seguridad: un hogar que borra quien lo creó ya no vuelve desde otro móvil.",
+      "Al borrar tus datos o el hogar, también se quitan del calendario las tareas que puso Hogarín."
+    ]
+  },
+  {
     "version": "0.86.0",
     "cambios": [
       "El reparto mira quién estará en casa el día que toca cada tarea, y a qué hora si es de mañana, tarde o noche.",

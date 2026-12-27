@@ -684,6 +684,26 @@ select public.delete_household('he');
 reset role;
 select pg_temp.check(not exists (select 1 from public.rooms where household_id = 'he')
   and not exists (select 1 from public.households where id = 'he'), 'quien creó el hogar lo borra del servidor');
+-- Sexta fase: un hogar borrado a propósito no vuelve desde el móvil de otra persona.
+select pg_temp.check((select reason = 'deleted' and owner_member_id = 'm-e'
+  from public.household_tombstones where household_id = 'he'), 'borrar el hogar deja una marca sin datos');
+\set f4 '\'00000000-0000-0000-0000-0000000000d4\''
+insert into auth.users values (:f4);
+select pg_temp.as_user(:f4);
+do $$ begin
+  perform public.restore_household('{"id":"he","name":"Casa E"}',
+    '[{"id":"m-e","name":"Eli","color":"#111111","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"},
+      {"id":"m-f","name":"Fran","color":"#222222","created_at":"2026-12-02T00:00:00.000Z","updated_at":"2026-12-02T00:00:00.000Z"}]', 'm-f');
+  raise exception 'FALLA: otra persona volvió a crear un hogar que su dueña borró';
+exception when insufficient_privilege then raise notice 'ok · un hogar borrado por quien lo creó no vuelve desde otro móvil';
+end $$;
+select pg_temp.as_user(:f3);
+select public.restore_household('{"id":"he","name":"Casa E","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"}',
+  '[{"id":"m-e","name":"Eli","color":"#111111","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"}]', 'm-e');
+reset role;
+select pg_temp.check(exists (select 1 from public.households where id = 'he')
+  and not exists (select 1 from public.household_tombstones where household_id = 'he'),
+  'quien lo creó sí puede volver a subirlo con su copia');
 rollback;
 
 -- Aviso de incidente (0.66).
@@ -923,6 +943,29 @@ select pg_temp.check(not exists (select 1 from public.households where id = 'h1'
   and not exists (select 1 from public.tasks where household_id = 'h1')
   and not exists (select 1 from public.household_activity where household_id = 'h1'),
   'un hogar sin conexión en 12 meses se borra entero');
+select pg_temp.check((select reason = 'unused' from public.household_tombstones where household_id = 'h1'),
+  'un hogar sin uso queda marcado como «sin uso» (se puede volver a crear desde cualquier móvil)');
+do $$ begin
+  insert into public.household_tombstones (household_id, reason) values ('x', 'otro');
+  raise exception 'FALLA: aceptó un motivo desconocido';
+exception when check_violation then raise notice 'ok · las marcas solo tienen motivos conocidos';
+end $$;
+rollback;
+
+-- Sexta fase: las fechas del reparto tienen formato de fecha; las marcas no se leen desde la app.
+begin;
+reset role;
+do $$ begin
+  update public.tasks set auto_on = 'mañana' where id = 't1';
+  raise exception 'FALLA: aceptó una fecha sin formato';
+exception when check_violation then raise notice 'ok · auto_on solo acepta AAAA-MM-DD';
+end $$;
+select pg_temp.as_user(:ana);
+do $$ begin
+  perform 1 from public.household_tombstones;
+  raise exception 'FALLA: la app puede leer las marcas de hogares borrados';
+exception when insufficient_privilege then raise notice 'ok · las marcas no se leen desde la app';
+end $$;
 rollback;
 
 -- «La hago yo» (0.83): el estado 'taken' se acepta en las peticiones.

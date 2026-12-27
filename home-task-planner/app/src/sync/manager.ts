@@ -145,6 +145,9 @@ async function recreateOnServer() {
  * se conecta en 12 meses. Si este móvil vuelve, lo crea de nuevo desde lo que guarda y Hoy
  * lo cuenta. Si el hogar sigue en el servidor (p. ej. un admin sacó a esta persona), no hace nada.
  */
+export const DELETED_BY_OWNER =
+  'Quien creó el hogar lo ha borrado del servidor. Lo que hay en este móvil sigue aquí; para seguir, crea un hogar nuevo o únete a otro.';
+
 async function recreatePurged(userId: string): Promise<boolean> {
   const me = getMe(db);
   if (!me || me.userId !== userId) return false;
@@ -152,6 +155,9 @@ async function recreatePurged(userId: string): Promise<boolean> {
     await recreateOnServer();
   } catch (e) {
     log.warn('sync', 'El hogar no se ha podido volver a crear', e);
+    // Borrado a propósito por quien lo creó (sexta fase de seguridad): no vuelve desde aquí.
+    if (e instanceof Error && /lo borró del servidor/i.test(e.message))
+      throw new Error(DELETED_BY_OWNER);
     return false;
   }
   setLocal(db, RECREATED_KEY, new Date().toISOString());

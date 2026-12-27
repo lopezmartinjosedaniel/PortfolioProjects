@@ -503,3 +503,8 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 3. En el perfil de Luis: fuera de lunes a viernes de 9:00 a 18:00. Una tarea «por la tarde» de un martes tiende a ir a Ana; una «por la noche», a cualquiera.
 4. Al día siguiente, el móvil de Ana hace el ajuste; el de Luis no (en Reparto dice «desde otro móvil»). Si Luis recibe tareas, en Hoy sale «Nueva para ti» con su día; «Entendido» la quita.
 5. Si Ana no abre la app en dos días, el ajuste lo hace el móvil de Luis.
+
+### 5.109 · Seguridad, sexta fase (0.87)
+
+1. Con el calendario activado, Ajustes › Privacidad › «Borrar mis datos» (o «Borrar mis datos y salir»): en Google Calendar ya no está el calendario «Hogarín» ni sus eventos.
+2. Con dos móviles: quien creó el hogar lo borra (Ajustes › Privacidad › «Borrar el hogar entero»). Al sincronizar el otro móvil, sale el aviso «Quien creó el hogar lo ha borrado del servidor…» y el hogar no vuelve a aparecer en el servidor.

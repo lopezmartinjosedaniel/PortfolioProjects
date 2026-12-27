@@ -223,6 +223,8 @@ describe('revisión del reparto (0.86)', () => {
     expect(mayAutoRebalance(db, '2026-11-03', today)).toBe(false);
     expect(mayAutoRebalance(db, '2026-11-02', today)).toBe(true);
     expect(mayAutoRebalance(db, null, today)).toBe(true);
+    // Una fecha del futuro (mal puesta por otro móvil) no bloquea el ajuste.
+    expect(mayAutoRebalance(db, '2099-01-01', today)).toBe(true);
     db.update(householdSettings)
       .set({ autoRebalancedOn: '2026-11-04' })
       .where(eq(householdSettings.id, householdId))

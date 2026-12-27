@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { cacheDirectory, writeAsStringAsync } from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 
+import { eraseCalendar } from '@/calendar/device';
 import { exportSnapshot } from '@/db/backup';
 import { db } from '@/db/client';
 import { getLocal, setLocal } from '@/db/personalRepo';
@@ -52,6 +53,8 @@ export async function shareExport(format: ExportFormat): Promise<void> {
 
 /** Deja este móvil como recién instalado: datos, ajustes, registro, avisos, secretos y sesión. */
 async function eraseThisPhone() {
+  // Antes que los ajustes: ahí está la lista de eventos que Hogarín puso en el calendario.
+  await eraseCalendar();
   resetLocalData(db);
   db.run(sql`DELETE FROM local_settings WHERE 1 = 1`);
   db.run(sql`DELETE FROM app_log WHERE 1 = 1`);

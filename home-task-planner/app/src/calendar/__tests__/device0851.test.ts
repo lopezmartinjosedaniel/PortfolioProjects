@@ -14,6 +14,8 @@ const mockCal = {
   createEventAsync: jest.fn(async (_c: string, _d: Record<string, unknown>) => 'ev1'),
   updateEventAsync: jest.fn(async () => undefined),
   deleteEventAsync: jest.fn(async () => undefined),
+  deleteCalendarAsync: jest.fn(async () => undefined),
+  getCalendarPermissionsAsync: jest.fn(async () => ({ granted: true })),
 };
 jest.mock('expo-calendar/legacy', () => ({
   EntityTypes: { EVENT: 'event' },
@@ -24,13 +26,15 @@ jest.mock('expo-calendar/legacy', () => ({
   createEventAsync: (c: string, d: Record<string, unknown>) => mockCal.createEventAsync(c, d),
   updateEventAsync: (...a: unknown[]) => (mockCal.updateEventAsync as jest.Mock)(...a),
   deleteEventAsync: (...a: unknown[]) => (mockCal.deleteEventAsync as jest.Mock)(...a),
+  deleteCalendarAsync: (...a: unknown[]) => (mockCal.deleteCalendarAsync as jest.Mock)(...a),
+  getCalendarPermissionsAsync: () => mockCal.getCalendarPermissionsAsync(),
 }));
 
 // eslint-disable-next-line import/first
 import type { PlannedEvent } from '@/domain/calendarSync';
 
 // eslint-disable-next-line import/first
-import { syncCalendarEvents } from '../device';
+import { eraseCalendar, syncCalendarEvents } from '../device';
 
 const allDay: PlannedEvent = {
   key: 't1:2026-12-28',
@@ -98,5 +102,19 @@ describe('calendario del móvil (0.85.1)', () => {
     await syncCalendarEvents([allDay]);
     expect(mockCal.updateCalendarAsync).not.toHaveBeenCalled();
     expect(mockCal.createEventAsync.mock.calls[0][0]).toBe('g');
+  });
+});
+
+describe('borrar los datos de este móvil (seguridad, sexta fase)', () => {
+  it('quita los eventos y el calendario «Hogarín», pero no otros calendarios', async () => {
+    mockLocal['calendario.eventos'] = JSON.stringify({ k: { id: 'ev9', sig: 'x' } });
+    mockCalendars.list = [
+      { id: 'h', title: 'Hogarín', source: { isLocalAccount: true } },
+      { id: 'g', title: 'Casa', source: { isLocalAccount: false } },
+    ];
+    await eraseCalendar();
+    expect(mockCal.deleteEventAsync).toHaveBeenCalledWith('ev9');
+    expect(mockCal.deleteCalendarAsync).toHaveBeenCalledTimes(1);
+    expect(mockCal.deleteCalendarAsync).toHaveBeenCalledWith('h');
   });
 });

@@ -141,6 +141,20 @@ export function recordCalendarResult(
   setLocal(db, CALENDAR_STATUS_KEY, JSON.stringify({ ...result, at: new Date().toISOString() }));
 }
 
+/**
+ * Al borrar los datos de este móvil (sexta fase de seguridad): quita los eventos y el propio
+ * calendario «Hogarín», que si no se quedarían en el calendario del móvil sin que la app los
+ * pudiera encontrar. Sin permiso, no hace nada.
+ */
+export async function eraseCalendar() {
+  if (!(await hasCalendarPermission().catch(() => false))) return;
+  await clearCalendarEvents().catch(() => undefined);
+  const all = await Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT).catch(() => []);
+  for (const c of all.filter(isOwn)) {
+    await Calendar.deleteCalendarAsync(c.id).catch(() => undefined);
+  }
+}
+
 /** «Quitar del calendario» o desactivar: borra todo lo que puso Hogarín. */
 export async function clearCalendarEvents() {
   const stored = parseStoredEvents(getLocal(db, CALENDAR_MAP_KEY));

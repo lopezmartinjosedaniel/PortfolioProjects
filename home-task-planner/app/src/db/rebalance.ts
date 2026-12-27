@@ -205,7 +205,8 @@ export function mayAutoRebalance(db: Db, lastOn: ISODate | null, today: ISODate)
   const me = getMe(db)?.id;
   if (!me) return false;
   if (me === ownerMemberId(db)) return true;
-  if (!lastOn || lastOn < addDays(today, -2)) return true;
+  // Sin fecha, con una del futuro (mal puesta) o de hace más de dos días: cualquiera.
+  if (!lastOn || lastOn > today || lastOn < addDays(today, -2)) return true;
   return lastOn < addDays(today, -1) && adminIds(db).includes(me);
 }
 

@@ -200,6 +200,33 @@ su código de recuperación y una copia cifrada.
 **Aplazado:** clave de firma propia (pasos 4 a 8 del apartado 3: crear la clave, los tres
 secretos, guardarla en dos sitios, comprobar la firma en la CI y reinstalar en cada móvil).
 
+## Sexta fase (0.87.0)
+
+Revisión de lo añadido desde la 0.73 (grupo del hogar, calendario del móvil, segundo plano,
+«La hago yo», hogares sin uso y su recreación, reparto automático). Solo medidas automáticas,
+sin pasos manuales.
+
+| #   | Hallazgo                                                                                                                                      | Gravedad | Estado                                                                                    |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------- |
+| 35  | Un hogar que borró quien lo creó (o el último que se olvidó) volvía al servidor desde el móvil de otra persona, con ella como dueña (0.83)    | Alta     | Corregido: marca sin datos personales y `restore_household` la respeta                    |
+| 36  | «Borrar mis datos» y «Borrar el hogar entero» dejaban en el calendario del móvil los eventos de Hogarín (nombres de tareas y habitaciones)    | Media    | Corregido: se quitan los eventos y el calendario «Hogarín» antes de borrar                |
+| 37  | Las fechas nuevas del reparto (`auto_on`, `auto_rebalanced_on`) aceptaban cualquier texto; una fecha futura dejaba el ajuste en un solo móvil | Baja     | Corregido: formato AAAA-MM-DD en el servidor y una fecha futura cuenta como «sin ajustar» |
+
+`20270112000000_seguridad_6.sql` añade `household_tombstones` (sin acceso desde la app): al borrar
+un hogar, `purge_household` apunta su id, el motivo (`deleted` si lo borró quien lo creó, si se
+olvidó la última persona o si caducó tras borrarlo; `unused` si nadie lo abrió en 12 meses) y el
+id de persona de quien lo creó. `restore_household` no vuelve a crear un hogar `deleted` salvo
+que lo restaure esa misma persona con su copia. Las marcas se borran a los dos años. Si el
+móvil de otra persona lo intenta, la app dice que quien lo creó lo borró y que lo de ese móvil
+sigue ahí.
+
+Revisado sin cambios: el enlace del grupo (el servidor solo acepta enlaces de invitación de
+WhatsApp, Telegram y Signal), «La hago yo» (personas del mismo hogar, riesgo aceptado), el
+segundo plano (solo lee la base de datos local), los enlaces `hogarin://tarea/<id>` de los
+eventos del calendario (solo abren la ficha) y la auditoría de dependencias: ninguna alta nueva
+en lo que va dentro del APK. Las cinco altas nuevas (`jsdom`, `parse5` y relacionadas) vienen
+de `jest-expo` y solo se usan en las pruebas, nunca en la app.
+
 ## Riesgos aceptados
 
 - **Usuarios anónimos**: cualquiera puede crear una sesión. Sin un hogar no ve ni cambia nada;
