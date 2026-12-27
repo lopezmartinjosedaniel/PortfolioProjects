@@ -4,13 +4,13 @@ import type { ISODate } from '@/domain/dates';
 import { changeReason, type ChangeReason } from '@/domain/rebalance';
 import { rankTied, tiedByLoad, type TieInfo } from '@/domain/rotation';
 
-import { buildAssignWorld, FORECAST_DAYS } from './assignWorld';
+import { buildAssignWorld, FORECAST_DAYS, routineOwners } from './assignWorld';
 import { plannedOverride } from './planOverrides';
 import { tasks } from './schema';
-import { availableMembers, currentLoads, lastDoneBy, preferencesFor } from './sharing';
+import { availableMembers, decisionLoads, lastDoneBy, preferencesFor } from './sharing';
 import type { Db } from './types';
 
-export type AssignWhy = ChangeReason | 'byHand' | 'planned' | 'turn';
+export type AssignWhy = ChangeReason | 'byHand' | 'planned' | 'turn' | 'routine';
 
 /**
  * Por qué le toca una tarea a quien la tiene (0.84, lienzo de UX 23, RA7): elegida a mano,
@@ -23,14 +23,12 @@ export function assignWhy(db: Db, taskId: string, today: ISODate): AssignWhy | n
   if (task.openToAll) return null;
   if (task.byHand) return 'byHand';
   if (plannedOverride(db, task)) return 'planned';
+  if (routineOwners(db).get(task.id) === task.assignedMemberId) return 'routine';
   const active = availableMembers(db, today).map((m) => m.id);
   const me = task.assignedMemberId;
   if (active.length < 2 || !active.includes(me)) return null;
   const world = buildAssignWorld(db, today);
-  const loads = currentLoads(db, today);
-  for (const [id, extra] of world.forecast(task.id)) {
-    if (loads.has(id)) loads.set(id, loads.get(id)! + extra);
-  }
+  const loads = decisionLoads(db, today, world, task.id);
   const tied = tiedByLoad(active, loads);
   if (!tied.includes(me)) return null;
   if (tied.length === 1) return 'load';
@@ -55,12 +53,18 @@ export function assignWhyText(why: AssignWhy, mine: boolean): string {
       return 'Elegida en el reparto de la semana.';
     case 'load':
       return mine
-        ? `Eres quien menos carga lleva (lo hecho en 14 días y lo que tienes en los próximos ${FORECAST_DAYS}).`
-        : `Es quien menos carga lleva (lo hecho en 14 días y lo que tiene en los próximos ${FORECAST_DAYS}).`;
+        ? `Eres quien menos carga lleva (lo hecho en 7 días y lo que tienes en los próximos ${FORECAST_DAYS}).`
+        : `Es quien menos carga lleva (lo hecho en 7 días y lo que tiene en los próximos ${FORECAST_DAYS}).`;
     case 'rotation':
       return 'Por turno: la otra persona la ha hecho las últimas veces.';
     case 'home':
       return mine ? 'Ese día estás en casa.' : 'Ese día está en casa.';
+    case 'busyDay':
+      return mine
+        ? 'Ese día tienes menos tareas que la otra persona.'
+        : 'Ese día tiene menos tareas que la otra persona.';
+    case 'routine':
+      return mine ? 'Está en tu rutina.' : 'Está en su rutina.';
     case 'chain':
       return mine
         ? 'Ese día ya tienes una tarea encadenada con esta.'
@@ -73,8 +77,8 @@ export function assignWhyText(why: AssignWhy, mine: boolean): string {
         : 'Suele encargarse de esa habitación o de ese tipo de tarea.';
     case 'heavy':
       return mine
-        ? 'Llevas menos tareas intensas esta semana.'
-        : 'Lleva menos tareas intensas esta semana.';
+        ? 'Llevas menos tareas intensas estos días.'
+        : 'Lleva menos tareas intensas estos días.';
     case 'preference':
       return mine ? 'Te gusta esta tarea.' : 'Le gusta esta tarea.';
     default:

@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.85.1 · diciembre de 2026._
+_Versión del producto: 0.86.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -22,7 +22,7 @@ Estado: ✅ hecho · ⏸ aplazado. «MVP» = versiones 0.1–0.18. Las historias
 | E3 · Habitaciones                      | 2         | 2      |
 | E4 · Tareas                            | 21        | 21     |
 | E5 · Hoy y vencidas                    | 3         | 3      |
-| E6 · Reparto                           | 16        | 16     |
+| E6 · Reparto                           | 18        | 18     |
 | E7 · Temporizador                      | 2         | 2      |
 | E8 · Rutinas                           | 1         | 1      |
 | E9 · Avisos y widgets                  | 9         | 9      |
@@ -381,6 +381,18 @@ Como miembro, quiero saber por qué una tarea le toca a quien le toca.
 
 - En la ficha, una frase con el motivo; en Reparto, los cambios automáticos de hoy con su motivo
   y «Deshacer» (la tarea vuelve y queda elegida a mano).
+
+**HU6.18 ★ · Reparto que entiende la semana** — M · 0.86 · ✅
+Como miembro, quiero que el reparto tenga en cuenta cuándo estoy y qué es mío.
+
+- Decide con quien estará en casa el día que toca y, en las de mañana, tarde o noche, a esa hora.
+- Lo de mi rutina es mío; nadie pasa en un día del doble de la media por persona.
+- Misma carga en todo: 7 días hechos + 7 por delante.
+
+**HU6.19 ★ · Nueva para ti** — S · 0.86 · ✅
+Como miembro, quiero enterarme cuando el ajuste diario me da una tarea.
+
+- Tarjeta «Nueva para ti» en Hoy ese día (sin notificación); el ajuste lo hace un solo móvil.
 
 **HU4.21 ★ · Tipo de tarea** — S · 0.85 · ✅
 Como persona, quiero ver y filtrar las tareas por tipo, para planificar por tandas.

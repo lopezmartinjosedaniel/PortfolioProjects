@@ -493,3 +493,13 @@ Anota aquí lo que haya fallado (número de prueba y qué pasó), o pásame las 
 2. Una tarea sin hora sale como «todo el día» en su día (no el día antes).
 3. En Ajustes › Calendario sale «Al día (hh:mm): N tareas en el calendario».
 4. Elige otro calendario: las tareas aparecen en el nuevo sin tocar nada más, y desaparecen del anterior.
+
+### 5.108 · Revisión del reparto (0.86)
+
+Con dos móviles (Ana creó el hogar, Luis se unió):
+
+1. Luis se pone vacaciones de mañana a 5 días. Ana hace una tarea diaria: le vuelve a tocar a Ana (Luis no estará), aunque Luis vaya con menos carga.
+2. Luis crea una rutina suya con «Hacer la cama» (que era de Ana): al sincronizar, pasa a Luis y su ficha dice «Está en su rutina». Al quitarla de la rutina, a la siguiente vez vuelve a rotar.
+3. En el perfil de Luis: fuera de lunes a viernes de 9:00 a 18:00. Una tarea «por la tarde» de un martes tiende a ir a Ana; una «por la noche», a cualquiera.
+4. Al día siguiente, el móvil de Ana hace el ajuste; el de Luis no (en Reparto dice «desde otro móvil»). Si Luis recibe tareas, en Hoy sale «Nueva para ti» con su día; «Entendido» la quita.
+5. Si Ana no abre la app en dos días, el ajuste lo hace el móvil de Luis.

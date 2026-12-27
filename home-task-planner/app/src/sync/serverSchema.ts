@@ -39,6 +39,7 @@ export const REQUIRED_MIGRATIONS = [
   '20270108000000_grupo.sql',
   '20270109000000_la_hago_yo.sql',
   '20270110000000_reparto_auto.sql',
+  '20270111000000_revision_reparto.sql',
 ] as const;
 
 /** Lo que responde schema_status(); null si el servidor aún no tiene esa función. */

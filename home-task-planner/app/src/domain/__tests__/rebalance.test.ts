@@ -70,14 +70,15 @@ describe('logística del reparto (0.45)', () => {
     const r = rebalanceWeek(
       input(
         [
-          t('ducha', { memberId: 'm', movable: false, roomId: 'baño', estMinutes: 30 }),
+          t('ducha', { memberId: 'm', movable: false, roomId: 'baño', estMinutes: 20 }),
           t('cocina', { memberId: 'm', movable: false, roomId: 'cocina', estMinutes: 30 }),
           t('espejo', { memberId: 'd', roomId: 'baño', estMinutes: 10 }),
         ],
         { d: 55, m: 0 },
       ),
     );
-    // María lleva 60 de lo fijo y Dani 55 hechos: empatados. El espejo va al baño con María.
+    // María lleva 50 de lo fijo y Dani 55 hechos: empatados. El espejo va al baño con María
+    // (con él, María se queda en una hora ese día: no es un día cargado, 0.86).
     expect(r.changes).toEqual([
       {
         taskId: 'espejo',

@@ -48,6 +48,11 @@ export default function Reparto() {
   // Ajuste automático de hoy (0.84, RA1 y RA7): se guarda en este móvil al sincronizar.
   const autoLog = parseAutoLog(useLocalSetting(AUTO_REBALANCE_KEY));
   const autoToday = autoLog?.day === today ? autoLog.changes : [];
+  // Hecho en otro móvil (0.86, RV7): se ven las tareas que cambió, sin «Deshacer».
+  const elsewhere =
+    autoToday.length === 0
+      ? views.filter((v) => v.autoOn === today && v.assignedMemberId && !v.doneTodayId)
+      : [];
   const intensityOf = new Map(views.map((v) => [v.id, v.intensity]));
   const [open, setOpen] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -151,11 +156,18 @@ export default function Reparto() {
       <Card style={{ gap: spacing.sm, backgroundColor: colors.primarySoft }}>
         <Text style={styles.strong}>Se ajusta solo cada día</Text>
         <Text style={styles.help}>
-          {autoToday.length === 0
-            ? 'Hoy no ha hecho falta cambiar nada.'
-            : `Hoy: ${autoToday.length === 1 ? '1 cambio' : `${autoToday.length} cambios`}.`}{' '}
+          {elsewhere.length > 0
+            ? `Hoy: ${elsewhere.length === 1 ? '1 cambio' : `${elsewhere.length} cambios`} (desde otro móvil).`
+            : autoToday.length === 0
+              ? 'Hoy no ha hecho falta cambiar nada.'
+              : `Hoy: ${autoToday.length === 1 ? '1 cambio' : `${autoToday.length} cambios`}.`}{' '}
           Lo de hoy, lo elegido a mano y lo pedido no se mueven.
         </Text>
+        {elsewhere.map((v) => (
+          <Text key={v.id} style={styles.help}>
+            «{v.title}» → {nameOf(v.assignedMemberId)}
+          </Text>
+        ))}
         {autoToday.map((c) => (
           <View key={c.taskId} style={styles.autoRow}>
             <Text style={[styles.help, { flex: 1 }]}>

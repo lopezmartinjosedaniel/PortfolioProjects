@@ -70,6 +70,7 @@ import { hapticUndo } from '@/lib/haptics';
 import { giveBackTask, takeTask } from '@/db/requests';
 import { openToHousehold } from '@/db/sharing';
 import { activeTaken } from '@/domain/inbox';
+import { NewForYouCard } from '@/ui/NewForYouCard';
 import { CATEGORIES } from '@/domain/categories';
 import { beginTimer } from '@/lib/timerActions';
 import { BRING_SHORTCUT_KEY, isShoppingTask, openBring } from '@/lib/bring';
@@ -130,6 +131,8 @@ import { colors, fonts, spacing, heading } from '@/ui/theme';
 
 type Undo = { message: string; run: () => void; change?: () => void };
 
+/** Día en que se cerró la tarjeta «Nueva para ti» (0.86). */
+const NEW_FOR_YOU_KEY = 'hoy.nuevas.cerrada';
 export default function HoyScreen() {
   const today = useToday();
   const me = useMe();
@@ -170,6 +173,7 @@ export default function HoyScreen() {
   const meId = shared ? (me?.id ?? null) : null;
   // «Urgentes» (0.59): solo lo vencido, mientras dure la visita a Hoy.
   const [urgentOnly, setUrgentOnly] = useState(false);
+  const newDismissed = useLocalSetting(NEW_FOR_YOU_KEY);
   // Tipo de tarea (0.84, RA5): mientras dure la visita a Hoy, como «Solo lo urgente».
   const [category, setCategory] = useState<string>('all');
   const byCategory = (list: TaskView[]) =>
@@ -221,6 +225,12 @@ export default function HoyScreen() {
   const allRequests = useRequests();
   const openRequests = allRequests.filter((r) => r.status === 'open');
   const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? 'Alguien';
+  // «Nueva para ti» (0.86, RV6): lo que el ajuste automático de hoy me ha dado.
+  const newForMe = me
+    ? views
+        .filter((v) => v.autoOn === today && v.assignedMemberId === me.id && !v.doneTodayId)
+        .sort((a, b) => a.due.localeCompare(b.due))
+    : [];
   const noteOf = (t: TaskView): string | null => {
     // Hechas hoy (0.37): quién la hizo, que puede no ser a quien le tocaba.
     if (t.doneTodayId) {
@@ -243,6 +253,9 @@ export default function HoyScreen() {
       return `${nameOf(taken.toMemberId)} la hace por ${taken.fromMemberId === me.id ? 'ti' : nameOf(taken.fromMemberId)}`;
     }
     const r = openRequests.find((q) => q.taskId === t.id);
+    if (!r && shared && me && t.autoOn === today && t.assignedMemberId === me.id) {
+      return 'Nueva para ti';
+    }
     if (!r || !me) return t.openToAll ? 'Pendiente del hogar: la hace quien pueda' : null;
     if (r.fromMemberId === me.id) return `Se la has pedido a ${nameOf(r.toMemberId)}`;
     if (r.toMemberId === me.id) return `${nameOf(r.fromMemberId)} te la pide`;
@@ -800,6 +813,13 @@ export default function HoyScreen() {
           ))}
           <NoticeCard />
           <RecreatedCard />
+          {shared && newDismissed !== today && (
+            <NewForYouCard
+              tasks={newForMe}
+              today={today}
+              onDismiss={() => setLocal(db, NEW_FOR_YOU_KEY, today)}
+            />
+          )}
           {shared && !group && !groupCardClosed && (
             <GroupCard
               onConnect={() => setGroupSheet(true)}

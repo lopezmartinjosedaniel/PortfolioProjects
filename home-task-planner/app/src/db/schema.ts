@@ -88,6 +88,8 @@ export const tasks = sqliteTable('tasks', {
   byHand: integer('by_hand', { mode: 'boolean' }).default(false),
   /** Tipo de tarea (0.84, RA5); null = sin tipo. */
   category: text('category').$type<TaskCategory>(),
+  /** Día en que el ajuste automático le dio la tarea a quien la tiene (0.86, RV6). */
+  autoOn: text('auto_on'),
   ...syncColumns,
 });
 
@@ -252,6 +254,8 @@ export const householdSettings = sqliteTable('household_settings', {
   expenseShares: text('expense_shares'),
   /** Enlace de invitación del grupo de WhatsApp, Telegram o Signal del hogar (0.79). */
   groupLink: text('group_link'),
+  /** Último día del ajuste automático del reparto (0.86, RV7). */
+  autoRebalancedOn: text('auto_rebalanced_on'),
   ...syncColumns,
 });
 

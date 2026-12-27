@@ -14,7 +14,7 @@ import {
 
 import { plannedOverride } from './planOverrides';
 import { absences, completionMembers, completions, members, profiles, tasks } from './schema';
-import { buildAssignWorld, type AssignWorld } from './assignWorld';
+import { buildAssignWorld, routineOwners, type AssignWorld } from './assignWorld';
 import type { Db } from './types';
 
 export type TaskMode = 'rotating' | 'fixed' | 'joint';
@@ -70,13 +70,31 @@ export function availableMembers(db: Db, today: ISODate) {
 }
 
 /**
+ * Quién está cada día (0.86, lienzo de UX 24, RV1): se decide con quien estará en casa el
+ * día que toca la tarea, no solo hoy. Lee ausencias y personas una sola vez.
+ */
+export function presenceLookup(db: Db): (day: ISODate) => string[] {
+  const away = absenceList(db);
+  const people = activeMembers(db).map((m) => m.id);
+  const cache = new Map<ISODate, string[]>();
+  return (day) => {
+    let ids = cache.get(day);
+    if (!ids) {
+      ids = people.filter((id) => !isAway(away, id, day));
+      cache.set(day, ids);
+    }
+    return ids;
+  };
+}
+
+/**
  * Carga de 14 días de cada persona activa, normalizada por los días presentes
  * (sin contar ausencias ni vacaciones, espec. M10).
  */
-export function currentLoads(db: Db, today: ISODate) {
+export function currentLoads(db: Db, today: ISODate, windowDays: number = LOAD_WINDOW_DAYS) {
   const people = activeMembers(db);
   const away = absenceList(db);
-  const from = addDays(today, -(LOAD_WINDOW_DAYS - 1));
+  const from = addDays(today, -(windowDays - 1));
   return memberLoads(
     people.map((m) => {
       const joinedOn = m.createdAt.slice(0, 10);
@@ -88,8 +106,16 @@ export function currentLoads(db: Db, today: ISODate) {
     }),
     loadRecords(db, today),
     today,
+    windowDays,
   );
 }
+
+/**
+ * Días hechos que cuentan para decidir (0.86, lienzo de UX 24, RV4): los últimos 7, más lo
+ * asignado para los 7 siguientes, igual al hacer una tarea, en el ajuste diario y en
+ * «Recalcular reparto». Los puntos de carga que se enseñan siguen siendo de 14 días.
+ */
+export const DECISION_DONE_DAYS = 7;
 
 /** Preferencias (me gusta / prefiero evitar) de cada persona para una tarea. */
 export function preferencesFor(db: Db, title: string): Map<string, Preference> {
@@ -162,6 +188,7 @@ function computeAssignee(
   activeIds: string[],
   loads: Map<string, number>,
   world?: AssignWorld,
+  routineOwner: string | null = world?.routineOwner(task.id) ?? null,
 ): string | null {
   if (task.mode === 'joint') return null;
   // Elegida a mano en el reparto de la semana para esta vez (si esa persona está).
@@ -170,6 +197,8 @@ function computeAssignee(
   if (task.mode === 'fixed' && task.fixedMemberId && activeIds.includes(task.fixedMemberId)) {
     return task.fixedMemberId;
   }
+  // En la rutina de una persona (RV2): suya, si ese día está.
+  if (routineOwner && activeIds.includes(routineOwner)) return routineOwner;
   return pickAssignee(
     activeIds,
     loads,
@@ -179,9 +208,9 @@ function computeAssignee(
   );
 }
 
-/** Carga para decidir (RA2): la de 14 días más lo ya asignado para los próximos 7. */
-function decisionLoads(db: Db, today: ISODate, world: AssignWorld, exceptTaskId?: string) {
-  const loads = currentLoads(db, today);
+/** Carga para decidir (RA2, RV4): lo hecho en 7 días más lo ya asignado para los próximos 7. */
+export function decisionLoads(db: Db, today: ISODate, world: AssignWorld, exceptTaskId?: string) {
+  const loads = currentLoads(db, today, DECISION_DONE_DAYS);
   for (const [id, extra] of world.forecast(exceptTaskId)) {
     if (loads.has(id)) loads.set(id, loads.get(id)! + extra);
   }
@@ -196,9 +225,10 @@ function setAssigned(
   now: Date,
   openToAll = false,
   byHand = false,
+  autoOn: string | null = null,
 ) {
   db.update(tasks)
-    .set({ assignedMemberId: memberId, openToAll, byHand, updatedAt: now.toISOString() })
+    .set({ assignedMemberId: memberId, openToAll, byHand, autoOn, updatedAt: now.toISOString() })
     .where(eq(tasks.id, taskId))
     .run();
 }
@@ -212,9 +242,12 @@ export function openToHousehold(db: Db, taskId: string, now: Date) {
 export function reassignTask(db: Db, taskId: string, today: ISODate, now: Date) {
   const task = db.select().from(tasks).where(eq(tasks.id, taskId)).get();
   if (!task || task.deletedAt) return;
-  const activeIds = availableMembers(db, today).map((m) => m.id);
-  if (activeIds.length === 0) return;
+  const presentOn = presenceLookup(db);
   const world = buildAssignWorld(db, today);
+  // Quien estará el día que vuelve a tocar (RV1); si ese día no hay nadie, quien está hoy.
+  const onDay = presentOn(world.dayOf(taskId));
+  const activeIds = onDay.length > 0 ? onDay : presentOn(today);
+  if (activeIds.length === 0) return;
   const next = computeAssignee(db, task, activeIds, decisionLoads(db, today, world, taskId), world);
   if (next !== task.assignedMemberId || task.openToAll || task.byHand) {
     setAssigned(db, taskId, next, now);
@@ -227,8 +260,11 @@ export function reassignTask(db: Db, taskId: string, today: ISODate, now: Date) 
  */
 export function assignPending(db: Db, today: ISODate, now: Date): number {
   // Quien está ausente no recibe tareas; a la vuelta, sus fijas vuelven a él.
-  const activeIds = availableMembers(db, today).map((m) => m.id);
-  if (activeIds.length === 0) return 0;
+  const presentOn = presenceLookup(db);
+  const todayIds = presentOn(today);
+  if (todayIds.length === 0) return 0;
+  const owners = routineOwners(db);
+  const inHousehold = new Set(activeMembers(db).map((m) => m.id));
   // El contexto (carga prevista, habitaciones, tipos) solo se calcula si hace falta decidir.
   const lazy: { ctx: { world: AssignWorld; loads: Map<string, number> } | null } = { ctx: null };
   const ensure = () => {
@@ -243,6 +279,18 @@ export function assignPending(db: Db, today: ISODate, now: Date): number {
   for (const task of rows) {
     // Pendiente del hogar: se queda sin responsable hasta que alguien la haga o se la quede.
     if (task.openToAll && task.mode !== 'joint') continue;
+    // Quien está hoy; si quien la tiene está fuera hoy, quien estará el día que toca (RV1).
+    let activeIds = todayIds;
+    if (
+      task.mode !== 'joint' &&
+      task.assignedMemberId &&
+      !todayIds.includes(task.assignedMemberId) &&
+      inHousehold.has(task.assignedMemberId)
+    ) {
+      const onDay = presentOn(ensure().world.dayOf(task.id));
+      if (onDay.length > 0) activeIds = onDay;
+    }
+    const owner = task.mode === 'rotating' && !task.byHand ? (owners.get(task.id) ?? null) : null;
     const valid =
       task.mode === 'joint'
         ? task.assignedMemberId === null
@@ -251,7 +299,9 @@ export function assignPending(db: Db, today: ISODate, now: Date): number {
           (task.mode !== 'fixed' ||
             !task.fixedMemberId ||
             !activeIds.includes(task.fixedMemberId) ||
-            task.assignedMemberId === task.fixedMemberId);
+            task.assignedMemberId === task.fixedMemberId) &&
+          // En la rutina de una persona que está (RV2), es suya.
+          (!owner || !activeIds.includes(owner) || task.assignedMemberId === owner);
     if (valid) {
       // Un cambio a mano del reparto, hecho después de la última asignación, manda.
       const planned = task.mode === 'joint' ? null : plannedOverride(db, task);
@@ -268,7 +318,7 @@ export function assignPending(db: Db, today: ISODate, now: Date): number {
       continue;
     }
     const ctx = ensure();
-    const next = computeAssignee(db, task, activeIds, ctx.loads, ctx.world);
+    const next = computeAssignee(db, task, activeIds, ctx.loads, ctx.world, owner);
     ctx.world.assign(task.id, next);
     if (next !== task.assignedMemberId) {
       setAssigned(db, task.id, next, now);
@@ -295,9 +345,18 @@ export function setAssignee(db: Db, taskId: string, memberId: string, now: Date)
   setAssigned(db, taskId, memberId, now, false, true);
 }
 
-/** El ajuste automático (0.84) cambia el responsable sin marcarlo como elegido a mano. */
-export function autoAssign(db: Db, taskId: string, memberId: string, now: Date) {
-  setAssigned(db, taskId, memberId, now);
+/**
+ * El reparto (ajuste diario o «Recalcular reparto», 0.84) cambia el responsable sin marcarlo
+ * como elegido a mano. El ajuste diario apunta el día (0.86, RV6: «Nueva para ti»).
+ */
+export function autoAssign(
+  db: Db,
+  taskId: string,
+  memberId: string,
+  now: Date,
+  autoOn: ISODate | null = null,
+) {
+  setAssigned(db, taskId, memberId, now, false, false, autoOn);
 }
 
 /** Cambia el modo de reparto de una tarea y la reasigna. */

@@ -160,6 +160,12 @@ export const MIGRATIONS: string[][] = [
     `ALTER TABLE tasks ADD COLUMN by_hand INTEGER DEFAULT 0`,
     `ALTER TABLE tasks ADD COLUMN category TEXT CHECK (category IN ('limpieza', 'cocina', 'ropa', 'orden', 'compras', 'exterior', 'mascotas', 'mantenimiento'))`,
   ],
+  // 24 · Revisión del reparto (0.86): día del cambio automático («Nueva para ti») y último
+  // ajuste automático del hogar (un solo móvil al día).
+  [
+    `ALTER TABLE tasks ADD COLUMN auto_on TEXT`,
+    `ALTER TABLE household_settings ADD COLUMN auto_rebalanced_on TEXT`,
+  ],
 ];
 
 export type SqlRunner = {

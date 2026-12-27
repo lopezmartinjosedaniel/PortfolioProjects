@@ -948,6 +948,17 @@ exception when check_violation then raise notice 'ok · solo se aceptan los tipo
 end $$;
 rollback;
 
+-- Revisión del reparto (0.86): día del cambio automático y último ajuste del hogar.
+begin;
+reset role;
+update public.tasks set auto_on = '2026-11-05' where id = 't1';
+select pg_temp.check((select auto_on = '2026-11-05' from public.tasks where id = 't1'),
+  'el día del cambio automático se guarda');
+select pg_temp.check(exists (select 1 from information_schema.columns
+  where table_name = 'household_settings' and column_name = 'auto_rebalanced_on'),
+  'el hogar guarda el último ajuste automático');
+rollback;
+
 -- Sin sesión no se puede llamar a nada.
 reset role;
 select set_config('request.jwt.claim.sub', '', false);

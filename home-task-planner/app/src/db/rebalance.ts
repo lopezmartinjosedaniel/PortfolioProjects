@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 
 import { startOfWeek } from '@/domain/calendar';
-import type { ISODate } from '@/domain/dates';
+import { addDays, type ISODate } from '@/domain/dates';
 
 import {
   rebalanceWeek,
@@ -12,26 +12,31 @@ import {
 import { recordLoad, type TieContext } from '@/domain/rotation';
 import { planEnd } from '@/domain/weekPlan';
 
-import { buildAssignWorld } from './assignWorld';
+import { buildAssignWorld, FORECAST_DAYS, routineOwners } from './assignWorld';
 import { getLocal, loadAbsences, setLocal } from './personalRepo';
 import { plannedOverride } from './planOverrides';
 import { doneOnQuery, lastDoneQuery, lastSkipQuery, roomsQuery, tasksQuery } from './queries';
 import { openRequestFor } from './requests';
 import {
   activeMembers,
+  currentLoads,
+  DECISION_DONE_DAYS,
   lastDoneByAll,
   loadRecords,
   preferencesLookup,
   autoAssign,
   setAssignee,
 } from './sharing';
-import { tasks as taskTable } from './schema';
+import { householdSettings, tasks as taskTable } from './schema';
+import { adminIds, ownerMemberId } from './admin';
+import { getHousehold, getMe } from './repo';
 import type { Db } from './types';
 import { buildTaskViews } from './views';
 
 /**
  * Propuesta de «Recalcular reparto» (0.39): lo pendiente de hoy a dentro de 6 días (y lo
- * vencido) repartido según lo hecho desde el lunes. No cambia nada hasta `applyRebalance`.
+ * vencido) repartido con la carga de 14 días, como al hacer una tarea (0.86, RV4; antes, lo
+ * hecho desde el lunes). No cambia nada hasta `applyRebalance`.
  */
 export type RebalanceOptions = {
   /**
@@ -57,6 +62,7 @@ export function weekRebalance(db: Db, today: ISODate, options: RebalanceOptions 
     absences,
   });
   const end = planEnd(today);
+  const owners = routineOwners(db);
   const tasks: RebalanceTask[] = [];
   for (const v of views) {
     const row = rows.get(v.id);
@@ -79,6 +85,8 @@ export function weekRebalance(db: Db, today: ISODate, options: RebalanceOptions 
     }
     const movable =
       v.mode === 'rotating' &&
+      // En la rutina de una persona (RV2): es suya, no se mueve.
+      !owners.has(v.id) &&
       !plannedOverride(db, row) &&
       !openRequestFor(db, v.id) &&
       row.byHand !== true &&
@@ -105,12 +113,15 @@ export function weekRebalance(db: Db, today: ISODate, options: RebalanceOptions 
   for (const t of movable) {
     const row = rows.get(t.id);
     if (!row) continue;
+    // Sin `busyDay`: el ajuste lo calcula con lo que va repartiendo.
     const { streak, awayFromHome, roomCounts, categoryCounts } = world.context(row);
     context.set(t.id, { streak, awayFromHome, roomCounts, categoryCounts });
   }
+  // Horizonte único (RV4): minutos intensos de los últimos 7 días y carga de 14 días.
+  const heavyFrom = addDays(today, -(FORECAST_DAYS - 1));
   const heavyDone = new Map<string, number>();
   for (const r of loadRecords(db, today)) {
-    if (r.intensity !== 3 || r.doneOn < monday || r.doneOn > today) continue;
+    if (r.intensity !== 3 || r.doneOn < heavyFrom || r.doneOn > today) continue;
     for (const id of r.memberIds) heavyDone.set(id, (heavyDone.get(id) ?? 0) + r.minutes);
   }
   return rebalanceWeek({
@@ -123,6 +134,7 @@ export function weekRebalance(db: Db, today: ISODate, options: RebalanceOptions 
     preferences: new Map(movable.map((t) => [t.id, prefsOf(t.title)])),
     context,
     heavyDone,
+    baseLoads: currentLoads(db, today, DECISION_DONE_DAYS),
   });
 }
 
@@ -163,12 +175,15 @@ export function autoRebalance(db: Db, today: ISODate, now: Date): RebalanceChang
   const log = parseAutoLog(getLocal(db, AUTO_REBALANCE_KEY));
   const people = activeMembers(db).map((m) => m.id);
   const joined = people.some((id) => !(log?.members ?? []).includes(id));
-  if (log?.day === today && !joined) return null;
+  const lastOn = db.select().from(householdSettings).get()?.autoRebalancedOn ?? null;
+  if ((log?.day === today || lastOn === today) && !joined) return null;
+  if (!mayAutoRebalance(db, lastOn, today)) return null;
   const changes =
     people.length < 2
       ? []
       : weekRebalance(db, today, { auto: true, includeToday: joined && log !== null }).changes;
-  for (const c of changes) autoAssign(db, c.taskId, c.to, now);
+  for (const c of changes) autoAssign(db, c.taskId, c.to, now, today);
+  markAutoRebalanced(db, today, now);
   const kept =
     log?.day === today
       ? log.changes.filter((c) => !changes.some((x) => x.taskId === c.taskId))
@@ -179,6 +194,39 @@ export function autoRebalance(db: Db, today: ISODate, now: Date): RebalanceChang
     JSON.stringify({ day: today, changes: [...kept, ...changes], members: people }),
   );
   return changes;
+}
+
+/**
+ * Quién hace el ajuste diario (0.86, lienzo de UX 24, RV7): un solo móvil al día, para que dos
+ * no decidan distinto. El de quien creó el hogar; si ayer no se hizo, también un admin; si
+ * lleva dos días sin hacerse (o nunca se hizo), cualquiera.
+ */
+export function mayAutoRebalance(db: Db, lastOn: ISODate | null, today: ISODate): boolean {
+  const me = getMe(db)?.id;
+  if (!me) return false;
+  if (me === ownerMemberId(db)) return true;
+  if (!lastOn || lastOn < addDays(today, -2)) return true;
+  return lastOn < addDays(today, -1) && adminIds(db).includes(me);
+}
+
+/** Apunta en el hogar (se sincroniza) que hoy ya se hizo el ajuste. */
+function markAutoRebalanced(db: Db, today: ISODate, now: Date) {
+  const household = getHousehold(db);
+  if (!household) return;
+  const iso = now.toISOString();
+  db.insert(householdSettings)
+    .values({
+      id: household.id,
+      householdId: household.id,
+      autoRebalancedOn: today,
+      createdAt: iso,
+      updatedAt: iso,
+    })
+    .onConflictDoUpdate({
+      target: householdSettings.id,
+      set: { autoRebalancedOn: today, updatedAt: iso },
+    })
+    .run();
 }
 
 /**

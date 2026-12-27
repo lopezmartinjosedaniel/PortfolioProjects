@@ -1,6 +1,7 @@
 import { isAway, type Absence } from './absences';
 import type { ISODate } from './dates';
 import {
+  busyLimit,
   compareKeys,
   rankTied,
   recordLoad,
@@ -60,8 +61,13 @@ export type RebalanceInput = {
   preferences: Map<string, Map<string, Preference>>;
   /** Por tarea (0.84): racha, rutina, tareas en esa habitación y de ese tipo. */
   context?: Map<string, TieContext>;
-  /** Minutos de tareas intensas hechos esta semana por cada persona (RA3). */
+  /** Minutos de tareas intensas hechos en los últimos 7 días por cada persona (RA3). */
   heavyDone?: Map<string, number>;
+  /**
+   * Carga de partida (0.86, RV4): la de 14 días, como al hacer una tarea. Sin ella, la carga
+   * de lo hecho esta semana (`done`).
+   */
+  baseLoads?: Map<string, number>;
 };
 
 export type RebalanceChange = {
@@ -80,11 +86,12 @@ export type RebalanceChange = {
  * gana quien la recibe; 'load' si es solo por carga.
  */
 export type ChangeReason =
-  'load' | 'rotation' | 'home' | 'chain' | 'room' | 'habit' | 'heavy' | 'preference';
+  'load' | 'rotation' | 'home' | 'busyDay' | 'chain' | 'room' | 'habit' | 'heavy' | 'preference';
 
 const REASON_BY_KEY: ChangeReason[] = [
   'rotation',
   'home',
+  'busyDay',
   'chain',
   'room',
   'habit',
@@ -118,7 +125,12 @@ export type Rebalance = {
 export function rebalanceWeek(input: RebalanceInput): Rebalance {
   const { memberIds, absences, today } = input;
   const doneMinutes = (id: string) => input.done.get(id)?.minutes ?? 0;
-  const loads = new Map(memberIds.map((id) => [id, input.done.get(id)?.load ?? 0]));
+  const loads = new Map(
+    memberIds.map((id) => [
+      id,
+      input.baseLoads ? (input.baseLoads.get(id) ?? 0) : (input.done.get(id)?.load ?? 0),
+    ]),
+  );
   const before = new Map(memberIds.map((id) => [id, doneMinutes(id)]));
   const after = new Map(memberIds.map((id) => [id, doneMinutes(id)]));
   const add = (map: Map<string, number>, id: string | null, value: number) => {
@@ -178,6 +190,16 @@ export function rebalanceWeek(input: RebalanceInput): Rebalance {
     }
   }
 
+  // Días cargados (RV5): media diaria por persona del hogar con lo que hay en la semana.
+  let weekTotal = 0;
+  for (const t of input.tasks) if (!t.joint && t.memberId) weekTotal += t.estMinutes;
+  const dayLimit = busyLimit(weekTotal / Math.max(1, memberIds.length) / 7);
+  const limitOf = (_id: string) => dayLimit;
+  const minutesOn = (day: ISODate, id: string) =>
+    (byDay.get(day) ?? [])
+      .filter((p) => p.memberId === id)
+      .reduce((sum, p) => sum + p.task.estMinutes, 0);
+
   // Por día; dentro del día, las grandes primero (se reparten mejor).
   const movable = input.tasks
     .filter((t) => t.movable)
@@ -209,6 +231,7 @@ export function rebalanceWeek(input: RebalanceInput): Rebalance {
         ...(input.context?.get(t.id) ?? {}),
         chain,
         roomToday,
+        busyDay: new Set(tied.filter((id) => minutesOn(dayOf(t), id) + t.estMinutes > limitOf(id))),
         heavyMinutes: heavyTask ? heavy : null,
       },
     };
@@ -253,10 +276,12 @@ export function changeWhy(c: RebalanceChange): string {
       return ' (para que no la haga siempre la misma persona)';
     case 'home':
       return ' (ese día está en casa)';
+    case 'busyDay':
+      return ' (ese día tiene menos tareas)';
     case 'habit':
       return ' (suele encargarse de esa habitación o de ese tipo de tarea)';
     case 'heavy':
-      return ' (lleva menos tareas intensas esta semana)';
+      return ' (lleva menos tareas intensas estos días)';
     case 'preference':
       return ' (le gusta esa tarea)';
     default:

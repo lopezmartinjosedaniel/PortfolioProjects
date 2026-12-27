@@ -39,8 +39,9 @@ export function memberLoads(
   members: LoadMember[],
   records: LoadRecord[],
   today: ISODate,
+  windowDays: number = LOAD_WINDOW_DAYS,
 ): Map<string, number> {
-  const from = addDays(today, -(LOAD_WINDOW_DAYS - 1));
+  const from = addDays(today, -(windowDays - 1));
   const totals = new Map(members.map((m) => [m.id, 0]));
   for (const r of records) {
     if (r.doneOn < from || r.doneOn > today) continue;
@@ -51,9 +52,9 @@ export function memberLoads(
   }
   const out = new Map<string, number>();
   for (const m of members) {
-    const sinceJoin = Math.min(LOAD_WINDOW_DAYS, diffDays(m.joinedOn, today) + 1);
+    const sinceJoin = Math.min(windowDays, diffDays(m.joinedOn, today) + 1);
     const present = Math.max(1, sinceJoin - (m.awayDays ?? 0));
-    out.set(m.id, (totals.get(m.id)! / present) * LOAD_WINDOW_DAYS);
+    out.set(m.id, (totals.get(m.id)! / present) * windowDays);
   }
   return out;
 }
@@ -63,7 +64,9 @@ export function memberLoads(
  * Si las cargas están a menos de un 15 %, se considera empate y lo deciden, por orden
  * (lienzo de UX 23, RA1–RA7, 0.84):
  * 1. la rotación: quien la ha hecho las últimas 3 veces seguidas pasa al final (RA4);
- * 2. quien ese día está en casa según su rutina, antes que quien está fuera (RA6);
+ * 2. quien ese día está en casa según su rutina, antes que quien está fuera (RA6); en las de
+ *    mañana, tarde o noche, según su horario a esa hora (0.86, RV3);
+ * 2b. quien ese día no pasaría del doble de la media diaria por persona (0.86, RV5);
  * 3. quien ese día ya tiene una tarea encadenada con ella (se hacen seguidas);
  * 4. quien ese día ya está en esa habitación (menos idas y venidas);
  * 5. quien más tareas tiene en esa habitación y, después, de ese tipo (RA4, RA5);
@@ -73,6 +76,13 @@ export function memberLoads(
  */
 export type Preference = 'like' | 'avoid';
 
+/**
+ * Minutos de un día a partir de los cuales una persona está «cargada» (0.86, RV5): el doble de
+ * la media diaria por persona del hogar, y nunca menos de una hora. Es la del hogar y no la
+ * propia: con la propia, quien menos tiene se «cargaría» antes y seguiría recibiendo menos.
+ */
+export const busyLimit = (dailyAverage: number) => Math.max(60, 2 * dailyAverage);
+
 /** Veces seguidas que una persona puede repetir una tarea si hay alguien más (RA4). */
 export const MAX_STREAK = 3;
 
@@ -81,6 +91,8 @@ export type TieContext = {
   streak?: { memberId: string; count: number } | null;
   /** Quien ese día está fuera de casa (trabajo o estudio) según su rutina. */
   awayFromHome?: Set<string>;
+  /** Quien ese día, con esta tarea, pasaría del doble de su media diaria (RV5). */
+  busyDay?: Set<string>;
   /** Afinidad ese día: tareas encadenadas con esta que ya tiene cada persona. */
   chain?: Map<string, number>;
   /** Afinidad ese día: tareas de la misma habitación que ya tiene cada persona. */
@@ -101,7 +113,7 @@ export type TieInfo = {
 };
 
 /** Cuántas claves del desempate son «fuertes»: justifican mover una tarea ya asignada. */
-export const STRONG_KEYS = 4;
+export const STRONG_KEYS = 5;
 
 /** Claves del desempate de una persona (menor = mejor), en el orden de arriba. */
 export function tieKeys(id: string, info: TieInfo): number[] {
@@ -111,6 +123,7 @@ export function tieKeys(id: string, info: TieInfo): number[] {
   return [
     c.streak && c.streak.memberId === id && c.streak.count >= MAX_STREAK ? 1 : 0,
     c.awayFromHome?.has(id) ? 1 : 0,
+    c.busyDay?.has(id) ? 1 : 0,
     -(c.chain?.get(id) ?? 0),
     -(c.roomToday?.get(id) ?? 0),
     -(c.roomCounts?.get(id) ?? 0),

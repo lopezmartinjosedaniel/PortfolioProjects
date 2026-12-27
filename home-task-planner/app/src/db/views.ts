@@ -78,6 +78,8 @@ export type TaskView = {
   category?: TaskCategory | null;
   /** Persona elegida a mano (0.84): el ajuste automático no la mueve. */
   byHand?: boolean;
+  /** Día en que el ajuste automático se la dio a quien la tiene (0.86, RV6). */
+  autoOn?: string | null;
   perRoomMinutes: number;
 };
 
@@ -200,6 +202,7 @@ export function buildTaskViews({
           wholeHouse: t.wholeHouse === true,
           category: isCategory(t.category) ? t.category : guessCategory(t.title),
           byHand: t.byHand === true,
+          autoOn: t.autoOn ?? null,
           perRoomMinutes: t.estMinutes,
           lastDone: lastDoneOn,
           due,

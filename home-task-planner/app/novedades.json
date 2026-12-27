@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.86.0",
+    "cambios": [
+      "El reparto mira quién estará en casa el día que toca cada tarea, y a qué hora si es de mañana, tarde o noche.",
+      "Lo que está en tu rutina es tuyo. Y nadie acumula un día mucho más que el resto.",
+      "«Nueva para ti» en Hoy cuando el ajuste diario te da una tarea; el ajuste lo hace un solo móvil al día."
+    ]
+  },
+  {
     "version": "0.85.1",
     "cambios": [
       "Arreglado: las tareas no aparecían en tu app de calendario. El calendario «Hogarín» ya se ve, y las de todo el día salen en su día.",

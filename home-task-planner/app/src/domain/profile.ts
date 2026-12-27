@@ -1,4 +1,5 @@
 import type { ISODate } from './dates';
+import type { DayPart } from './dayPart';
 import { maskIncludes, type DayMinutes, type DaysMask } from './time';
 
 /** Rutina diaria de una persona (formulario inicial, espec. HU2.1). */
@@ -82,4 +83,33 @@ export function parsePreferences(json: string | null | undefined): Preferences {
   } catch {
     return {};
   }
+}
+
+/** Horas de cada momento del día (minutos desde medianoche), como en `dayPartAt`. */
+const PART_RANGE: Record<DayPart, [number, number]> = {
+  morning: [7 * 60, 14 * 60],
+  afternoon: [14 * 60, 20 * 60],
+  night: [20 * 60, 24 * 60],
+};
+
+/**
+ * Si esa persona está fuera de casa ese día y, en una tarea de mañana, tarde o noche, durante
+ * más de la mitad de ese momento (0.86, lienzo de UX 24, RV3). Sin horario guardado, fuera todo
+ * el día. El teletrabajo cuenta como en casa.
+ */
+export function awayDuring(
+  r: Pick<DailyRoutine, 'awayMask' | 'awayFrom' | 'awayTo' | 'teleworkMask'> & {
+    wakeMinutes?: DayMinutes | null;
+    sleepMinutes?: DayMinutes | null;
+  },
+  day: ISODate,
+  part: DayPart | null,
+): boolean {
+  if (!maskIncludes(r.awayMask, day) || maskIncludes(r.teleworkMask, day)) return false;
+  if (!part || r.awayFrom === null || r.awayTo === null || r.awayTo <= r.awayFrom) return true;
+  let [start, end] = PART_RANGE[part];
+  if (part === 'morning' && r.wakeMinutes != null && r.wakeMinutes < end) start = r.wakeMinutes;
+  if (part === 'night' && r.sleepMinutes != null && r.sleepMinutes > start) end = r.sleepMinutes;
+  const overlap = Math.min(end, r.awayTo) - Math.max(start, r.awayFrom);
+  return overlap * 2 > end - start;
 }

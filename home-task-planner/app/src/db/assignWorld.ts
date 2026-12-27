@@ -1,14 +1,14 @@
 import { and, desc, eq, isNull } from 'drizzle-orm';
 
-import { startOfWeek } from '@/domain/calendar';
 import { guessCategory, isCategory } from '@/domain/categories';
 import { addDays, type ISODate } from '@/domain/dates';
-import { maskIncludes } from '@/domain/time';
-import { MAX_STREAK, recordLoad, type TieContext } from '@/domain/rotation';
+import { isDayPart, type DayPart } from '@/domain/dayPart';
+import { awayDuring } from '@/domain/profile';
+import { busyLimit, MAX_STREAK, recordLoad, type TieContext } from '@/domain/rotation';
 
 import { loadAbsences } from './personalRepo';
 import { doneOnQuery, lastDoneQuery, lastSkipQuery, roomsQuery, tasksQuery } from './queries';
-import { completionMembers, completions, profiles, tasks } from './schema';
+import { completionMembers, completions, profiles, routines, routineTasks, tasks } from './schema';
 import type { Db } from './types';
 import { buildTaskViews, type TaskView } from './views';
 
@@ -30,6 +30,10 @@ export type AssignWorld = {
   /** Carga prevista de cada persona (minutos × intensidad de lo asignado por delante). */
   forecast(exceptTaskId?: string): Map<string, number>;
   context(task: TaskRow): TieContext;
+  /** El día en que se hace (las vencidas, hoy). */
+  dayOf(taskId: string): ISODate;
+  /** Dueño de la rutina en la que está la tarea, si es de una persona (0.86, RV2). */
+  routineOwner(taskId: string): string | null;
   /** Apunta que la tarea pasa a esa persona (para las siguientes decisiones). */
   assign(taskId: string, memberId: string | null): void;
 };
@@ -63,6 +67,31 @@ export function streakOf(db: Db, taskId: string): { memberId: string; count: num
   return { memberId: first[0], count };
 }
 
+/**
+ * Dueño de la rutina de cada tarea (0.86, lienzo de UX 24, RV2): lo que está en la rutina
+ * activa de una persona es suyo. Si está en rutinas de varias personas, no cuenta.
+ */
+export function routineOwners(db: Db): Map<string, string> {
+  const found = new Map<string, Set<string>>();
+  const rows = db
+    .select({ taskId: routineTasks.taskId, owner: routines.ownerMemberId })
+    .from(routineTasks)
+    .innerJoin(routines, eq(routines.id, routineTasks.routineId))
+    .where(
+      and(isNull(routineTasks.deletedAt), isNull(routines.deletedAt), eq(routines.enabled, true)),
+    )
+    .all();
+  for (const r of rows) {
+    if (!r.owner) continue;
+    const set = found.get(r.taskId) ?? new Set<string>();
+    set.add(r.owner);
+    found.set(r.taskId, set);
+  }
+  const out = new Map<string, string>();
+  for (const [taskId, set] of found) if (set.size === 1) out.set(taskId, [...set][0]);
+  return out;
+}
+
 export function buildAssignWorld(db: Db, today: ISODate): AssignWorld {
   const taskRows = tasksQuery(db).all();
   const viewList = buildTaskViews({
@@ -76,7 +105,6 @@ export function buildAssignWorld(db: Db, today: ISODate): AssignWorld {
   });
   const views = new Map(viewList.map((v) => [v.id, v]));
   const horizon = addDays(today, FORECAST_DAYS - 1);
-  const weekEnd = addDays(startOfWeek(today), 6);
   const dayOf = (v: TaskView) => (v.due < today ? today : v.due);
 
   const ahead = new Map<string, string>();
@@ -86,8 +114,8 @@ export function buildAssignWorld(db: Db, today: ISODate): AssignWorld {
     ahead.set(v.id, v.assignedMemberId);
   }
 
-  // Minutos intensos ya hechos esta semana (RA3).
-  const monday = startOfWeek(today);
+  // Minutos intensos hechos en los últimos 7 días (RA3; horizonte único, RV4).
+  const heavyFrom = addDays(today, -(FORECAST_DAYS - 1));
   const heavyDone = new Map<string, number>();
   const rows = db
     .select({
@@ -102,18 +130,17 @@ export function buildAssignWorld(db: Db, today: ISODate): AssignWorld {
     .where(isNull(completions.deletedAt))
     .all();
   for (const r of rows) {
-    if (r.intensity !== 3 || r.doneOn < monday || r.doneOn > today) continue;
+    if (r.intensity !== 3 || r.doneOn < heavyFrom || r.doneOn > today) continue;
     heavyDone.set(r.memberId, (heavyDone.get(r.memberId) ?? 0) + r.minutes);
   }
 
-  // Rutina de cada persona (RA6): días fuera de casa, sin contar el teletrabajo.
-  const routines = db.select().from(profiles).where(isNull(profiles.deletedAt)).all();
-  const awayOn = (day: ISODate) =>
-    new Set(
-      routines
-        .filter((p) => maskIncludes(p.awayMask, day) && !maskIncludes(p.teleworkMask, day))
-        .map((p) => p.id),
-    );
+  // Rutina de cada persona (RA6): fuera de casa ese día o, con momento del día, a esa hora
+  // (RV3). El teletrabajo cuenta como en casa.
+  const profileRows = db.select().from(profiles).where(isNull(profiles.deletedAt)).all();
+  const awayFor = (day: ISODate, part: DayPart | null) =>
+    new Set(profileRows.filter((p) => awayDuring(p, day, part)).map((p) => p.id));
+
+  const owners = routineOwners(db);
 
   // Responsable de cada tarea (no conjunta), también más allá de 7 días.
   const current = new Map<string, string>();
@@ -121,6 +148,8 @@ export function buildAssignWorld(db: Db, today: ISODate): AssignWorld {
     if (v.mode !== 'joint' && v.assignedMemberId) current.set(v.id, v.assignedMemberId);
   }
   const owner = (id: string) => current.get(id) ?? null;
+  // Quienes pueden recibir tareas: los que tienen algo asignado y los de la rutina.
+  const profileIds = () => [...new Set([...current.values(), ...profileRows.map((p) => p.id)])];
   const count = (keyOf: (v: TaskView) => string | null, key: string | null, except: string) => {
     const out = new Map<string, number>();
     if (!key) return out;
@@ -170,14 +199,29 @@ export function buildAssignWorld(db: Db, today: ISODate): AssignWorld {
         heavyMinutes = new Map(heavyDone);
         for (const [taskId, who] of ahead) {
           const x = views.get(taskId);
-          if (!x || taskId === task.id || x.intensity !== 3 || dayOf(x) > weekEnd) continue;
+          if (!x || taskId === task.id || x.intensity !== 3) continue;
           heavyMinutes.set(who, (heavyMinutes.get(who) ?? 0) + x.estMinutes);
         }
       }
+      // Días cargados (RV5): con esta tarea, ¿pasaría del doble de la media diaria por persona?
+      const dayMinutes = new Map<string, number>();
+      let weekTotal = 0;
+      for (const [taskId, who] of ahead) {
+        const x = views.get(taskId);
+        if (!x || taskId === task.id) continue;
+        weekTotal += x.estMinutes;
+        if (dayOf(x) === day) dayMinutes.set(who, (dayMinutes.get(who) ?? 0) + x.estMinutes);
+      }
+      const people = profileIds();
+      const limit = busyLimit(weekTotal / Math.max(1, people.length) / FORECAST_DAYS);
+      const busyDay = new Set(
+        people.filter((id) => (dayMinutes.get(id) ?? 0) + task.estMinutes > limit),
+      );
       const category = isCategory(task.category) ? task.category : guessCategory(task.title);
       return {
         streak: streakOf(db, task.id),
-        awayFromHome: awayOn(day),
+        awayFromHome: awayFor(day, isDayPart(task.dayPart) ? task.dayPart : null),
+        busyDay,
         chain,
         roomToday,
         roomCounts: task.wholeHouse
@@ -186,6 +230,13 @@ export function buildAssignWorld(db: Db, today: ISODate): AssignWorld {
         categoryCounts: count(effectiveCategory, category, task.id),
         heavyMinutes,
       };
+    },
+    dayOf(taskId) {
+      const v = views.get(taskId);
+      return v ? dayOf(v) : today;
+    },
+    routineOwner(taskId) {
+      return owners.get(taskId) ?? null;
     },
     assign(taskId, memberId) {
       const v = views.get(taskId);
