@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.87.1",
+    "cambios": [
+      "Más seguridad en el servidor: los datos de cada hogar quedan mejor separados de los demás."
+    ]
+  },
+  {
     "version": "0.87.0",
     "cambios": [
       "Más seguridad: un hogar que borra quien lo creó ya no vuelve desde otro móvil.",
