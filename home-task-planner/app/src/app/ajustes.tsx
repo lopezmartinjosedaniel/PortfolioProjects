@@ -34,7 +34,16 @@ import {
   setDigestMinutes,
   setReminderMode,
 } from '@/lib/reminderMode';
+import {
+  LOCK_LEVELS,
+  LOCK_SCREEN_KEY,
+  lockLevelLabel,
+  parseLockLevel,
+  type LockLevel,
+} from '@/domain/lockScreen';
 import { parseReminderMode, type ReminderMode } from '@/domain/reminders';
+import { refreshTimerNotification } from '@/notifications/timerNotification';
+import { OptionSheet } from '@/ui/OptionSheet';
 import { BRING_SHORTCUT_KEY } from '@/lib/bring';
 import { setLocal } from '@/db/personalRepo';
 import { Toggle } from '@/ui/Toggle';
@@ -143,6 +152,8 @@ export default function AjustesScreen() {
   const weeklyOn = useLocalSetting(WEEKLY_NOTICE_KEY) !== 'off';
   const mode = parseReminderMode(useLocalSetting(REMINDER_MODE_KEY));
   const digestSaved = parseDigestMinutes(useLocalSetting(DIGEST_TIME_KEY));
+  const lockLevel = parseLockLevel(useLocalSetting(LOCK_SCREEN_KEY));
+  const [lockSheet, setLockSheet] = useState(false);
   const bringOn = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
   // Grupo del hogar (0.79): cambiar o quitar el enlace, solo en un hogar compartido.
   const shared = useMembers().length > 1;
@@ -261,7 +272,33 @@ export default function AjustesScreen() {
               onValueChange={setWeeklyNotice}
             />
           </View>
+          <View style={styles.row}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <FieldLabel>En la pantalla bloqueada</FieldLabel>
+              <Text style={styles.help}>
+                {LOCK_LEVELS.find((l) => l.value === lockLevel)!.help}
+              </Text>
+            </View>
+            <Button
+              label={lockLevelLabel(lockLevel)}
+              variant="secondary"
+              onPress={() => setLockSheet(true)}
+            />
+          </View>
         </Card>
+        <OptionSheet<LockLevel>
+          visible={lockSheet}
+          title="En la pantalla bloqueada"
+          options={LOCK_LEVELS.map((l) => ({ value: l.value, label: l.label, hint: l.help }))}
+          value={lockLevel}
+          onPick={(level) => {
+            // Ajuste de este móvil (0.88, PB1–PB5): los avisos pendientes se vuelven a programar.
+            setLocal(db, LOCK_SCREEN_KEY, level === 'all' ? null : level);
+            setLockSheet(false);
+            refreshTimerNotification().catch(() => undefined);
+          }}
+          onClose={() => setLockSheet(false)}
+        />
 
         <Card style={{ gap: spacing.md }}>
           <FieldLabel>Permisos de Android</FieldLabel>

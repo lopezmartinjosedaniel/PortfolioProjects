@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 
+import { lockChannel, lockContent, type LockLevel } from '@/domain/lockScreen';
 import type { PlannedReminder } from '@/domain/reminders';
 import { formatClock } from '@/domain/timer';
 
@@ -20,7 +21,10 @@ import { log } from '@/lib/log';
  * Sustituye los avisos programados por los del plan.
  * Se llama al abrir la app y cada vez que cambian tareas, avisos o rutinas.
  */
-export async function replaceScheduledReminders(plan: PlannedReminder[]): Promise<void> {
+export async function replaceScheduledReminders(
+  plan: PlannedReminder[],
+  level: LockLevel = 'all',
+): Promise<void> {
   await setupNotifications();
   await Notifications.cancelAllScheduledNotificationsAsync();
   const now = Date.now();
@@ -43,16 +47,18 @@ export async function replaceScheduledReminders(plan: PlannedReminder[]): Promis
     await Notifications.scheduleNotificationAsync({
       identifier: r.id,
       content: {
-        title: r.title,
-        body: r.body,
+        ...lockContent(level, r.kind, {
+          title: r.title,
+          body: r.body,
+          categoryIdentifier:
+            r.kind === 'task' ? CATEGORY_TASK : r.kind === 'routine' ? CATEGORY_ROUTINE : undefined,
+        }),
         data,
-        categoryIdentifier:
-          r.kind === 'task' ? CATEGORY_TASK : r.kind === 'routine' ? CATEGORY_ROUTINE : undefined,
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: r.at,
-        channelId: CHANNEL_REMINDERS,
+        channelId: lockChannel(CHANNEL_REMINDERS, level),
       },
     });
   }
@@ -91,6 +97,8 @@ export type TimerNotice = {
   startedAt: Date;
   /** Estado del temporizador al mostrarla: un botón pulsado con otro estado se ignora. */
   stamp: string;
+  /** Avisos con la pantalla bloqueada (0.88). */
+  level?: LockLevel;
 };
 
 /** Notificación fija mientras hay un temporizador en marcha o en pausa. */
@@ -106,18 +114,23 @@ async function presentTimer(input: TimerNotice): Promise<void> {
   await setupNotifications();
   const since = input.startedAt.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
   const data: NotificationData = { kind: 'timer', stamp: input.stamp };
+  const level = input.level ?? 'all';
   await Notifications.scheduleNotificationAsync({
     identifier: TIMER_NOTIFICATION_ID,
     content: {
-      categoryIdentifier: input.paused ? CATEGORY_TIMER_PAUSED : CATEGORY_TIMER_RUNNING,
-      title: input.paused ? `En pausa · ${input.taskTitle}` : `Cronometrando · ${input.taskTitle}`,
-      body: input.paused
-        ? `Llevas ${formatClock(input.elapsedMs)}.`
-        : `Empezaste a las ${since}. Toca para ver el tiempo.`,
+      ...lockContent(level, input.paused ? 'timer-paused' : 'timer-running', {
+        categoryIdentifier: input.paused ? CATEGORY_TIMER_PAUSED : CATEGORY_TIMER_RUNNING,
+        title: input.paused
+          ? `En pausa · ${input.taskTitle}`
+          : `Cronometrando · ${input.taskTitle}`,
+        body: input.paused
+          ? `Llevas ${formatClock(input.elapsedMs)}.`
+          : `Empezaste a las ${since}. Toca para ver el tiempo.`,
+      }),
       data,
       sticky: true,
       autoDismiss: false,
     },
-    trigger: { channelId: CHANNEL_TIMER },
+    trigger: { channelId: lockChannel(CHANNEL_TIMER, level) },
   });
 }

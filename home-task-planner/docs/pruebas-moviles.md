@@ -508,3 +508,12 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 
 1. Con el calendario activado, Ajustes › Privacidad › «Borrar mis datos» (o «Borrar mis datos y salir»): en Google Calendar ya no está el calendario «Hogarín» ni sus eventos.
 2. Con dos móviles: quien creó el hogar lo borra (Ajustes › Privacidad › «Borrar el hogar entero»). Al sincronizar el otro móvil, sale el aviso «Quien creó el hogar lo ha borrado del servidor…» y el hogar no vuelve a aparecer en el servidor.
+
+### 5.110 · Avisos con la pantalla bloqueada y seguridad (0.88)
+
+1. Ajustes › Avisos › «En la pantalla bloqueada» › «Sin nombres». Programa una tarea para dentro de un par de minutos y bloquea el móvil: sale «Tienes una tarea ahora · Toca para verla», sin botones. Una petición de otra persona sale como «Tienes una petición nueva».
+2. Cambia a «No mostrar» y repite: con el móvil bloqueado no sale nada de Hogarín; al desbloquear, el aviso completo con sus botones.
+3. Con un temporizador en marcha, cambia el nivel: la notificación fija se actualiza al momento.
+4. Privacidad y tus datos › «En este móvil» › «Avisos con la pantalla bloqueada» lleva a Ajustes y enseña el nivel elegido.
+5. Invita a alguien: el enlace es `…/hogarin/#t=…` y al abrirlo en el navegador la página enseña la invitación. Un enlace antiguo con `?t=` sigue funcionando.
+6. Exporta tus datos dos veces: en la caché del móvil solo queda la última exportación.

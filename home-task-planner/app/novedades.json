@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.88.0",
+    "cambios": [
+      "Nuevo en Ajustes › Avisos: elige qué enseñan los avisos con el móvil bloqueado (todo, sin nombres o nada).",
+      "Más seguridad: los enlaces de invitación ya no dejan el código en el servidor de la página, y las exportaciones viejas se borran del móvil."
+    ]
+  },
+  {
     "version": "0.87.2",
     "cambios": ["Más seguridad en el servidor: la app solo puede usar las funciones que necesita."]
   },

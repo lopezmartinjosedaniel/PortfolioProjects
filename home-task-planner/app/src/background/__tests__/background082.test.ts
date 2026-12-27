@@ -22,7 +22,7 @@ jest.mock('@/db/client', () => ({
 }));
 jest.mock('@/sync/manager', () => ({ syncNow: jest.fn(async () => undefined) }));
 jest.mock('@/notifications/schedule', () => ({
-  replaceScheduledReminders: (p: unknown[]) => mockReplace(p),
+  replaceScheduledReminders: (p: unknown[], _level?: string) => mockReplace(p),
 }));
 const mockRecord = jest.fn();
 jest.mock('@/calendar/device', () => ({

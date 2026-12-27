@@ -290,9 +290,11 @@
       {{HUELLA}}
     </main>
     <script>
-      // Invitación (…/hogarin/?t=<token>): la enseña arriba con el código y un botón que abre la app.
+      // Invitación (…/hogarin/#t=<token>; antes de la 0.88, ?t=): la enseña arriba con el código
+      // y un botón que abre la app. Tras «#», el token no llega al servidor.
       (function () {
-        var t = new URLSearchParams(location.search).get("t") || "";
+        var hash = new URLSearchParams(location.hash.slice(1));
+        var t = hash.get("t") || new URLSearchParams(location.search).get("t") || "";
         if (!/^[0-9a-f]{32}$/i.test(t)) return;
         t = t.toLowerCase();
         var box = document.getElementById("invitacion");
@@ -304,7 +306,7 @@
           t +
           "#Intent;scheme=hogarin;package=app.hogarin;" +
           "S.browser_fallback_url=" +
-          encodeURIComponent(page + "?t=" + t + "#instalar") +
+          encodeURIComponent(page + "#t=" + t + "&instalar") +
           ";end";
         var copy = document.getElementById("copiar");
         copy.addEventListener("click", function () {
@@ -315,7 +317,7 @@
             navigator.clipboard.writeText(t).then(done, function () {});
         });
         box.hidden = false;
-        if (location.hash === "#instalar") {
+        if (hash.has("instalar") || location.hash === "#instalar") {
           var hint = document.createElement("p");
           hint.className = "note";
           hint.textContent =

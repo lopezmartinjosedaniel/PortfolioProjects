@@ -255,6 +255,35 @@ llamar a una lista cerrada de funciones. Al hacerlo salió un hallazgo:
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------- |
 | 39  | Supabase da a la app permiso de ejecutar toda función nueva, y las migraciones solo se lo quitaban a `public` y `anon`. La app podía llamar a cinco funciones internas; con `touch_household` y el id de cualquier hogar, sus móviles se ponían a sincronizar una y otra vez. Las demás solo decían quién creó un hogar o no hacían nada por sí solas | Media    | Corregido: sin permiso en esas cinco, y las funciones nuevas nacen sin él (cada una que use la app lo concede a propósito) |
 
+## Novena fase (0.88.0)
+
+Revisión exhaustiva de la app, el servidor, las funciones, la página de descarga, la CI y las
+dependencias. Todo automático, sin pasos manuales.
+
+| #   | Hallazgo                                                                                                                                                                      | Gravedad | Estado                                                                                                                                  |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 40  | El enlace de invitación llevaba el token en la consulta (`?t=`), que el navegador manda al servidor: quedaba en los registros de GitHub Pages durante sus 48 horas de validez | Media    | Corregido: va tras «#» (`#t=`), que no sale del navegador; los enlaces antiguos siguen valiendo y el registro de la app también lo tapa |
+| 41  | Al restaurar una copia, los parámetros de scrypt salían del propio archivo: uno manipulado con N enorme colgaba o cerraba la app                                              | Baja     | Corregido: solo se aceptan los de Hogarín (N entre 2¹⁰ y 2¹⁶, r = 8, p ≤ 2)                                                             |
+| 42  | Las exportaciones (CSV o JSON con todos los datos del hogar) se quedaban en la caché del móvil                                                                                | Baja     | Corregido: se borran antes de cada exportación y al borrar los datos del móvil                                                          |
+| 43  | Los avisos enseñaban con el móvil bloqueado la tarea, la habitación y quién pide qué                                                                                          | Baja     | Nuevo ajuste «En la pantalla bloqueada» (HU9.10): «Mostrar todo», «Sin nombres» o «No mostrar»                                          |
+| 44  | La CI ponía el nombre de la rama dentro de un script (`${{ github.ref_name }}`)                                                                                               | Baja     | Corregido: pasa por una variable de entorno y nunca se ejecuta                                                                          |
+| 45  | Una vulnerabilidad alta nueva en lo que va dentro del APK solo daba un aviso en la CI                                                                                         | Baja     | Corregido: ahora la para, como las críticas; las aceptadas siguen en la lista con su motivo                                             |
+
+Revisado sin cambios:
+
+- **Entradas de fuera**: enlaces `hogarin://` (solo tareas que existen; unirse pide confirmación),
+  QR y códigos pegados (solo 32 caracteres hexadecimales), aviso de incidente (solo `https://`),
+  enlace del grupo (solo WhatsApp, Telegram y Signal, en la app y en el servidor) y avisos push
+  (sin contenido: solo «sincroniza»).
+- **Exportación CSV**: sin fórmulas (una celda que empieza por `=`, `+`, `-` o `@` se escapa).
+- **Copia de seguridad**: AES-256-GCM con clave scrypt del código de recuperación (~97 bits).
+- **Página de descarga**: CSP con el hash de su único script, sin referrer, y la app se abre con
+  `intent://` dirigido a su paquete (otra app no puede quedarse la invitación).
+- **Servidor**: invitaciones de 128 bits que caducan a las 48 horas, 10 intentos de recuperación
+  por hora, límites de envío, de hogares nuevos, de sugerencias y de avisos, y la lista cerrada
+  de funciones que la app puede llamar (octava fase).
+- **Dependencias**: ninguna alta nueva en lo que va dentro del APK.
+
 ## Riesgos aceptados
 
 - **Usuarios anónimos**: cualquiera puede crear una sesión. Sin un hogar no ve ni cambia nada;
@@ -267,7 +296,11 @@ llamar a una lista cerrada de funciones. Al hacerlo salió un hallazgo:
   cambiar todas); los límites de arriba solo impiden quitar a otra persona su acceso.
 - **`domutils` / `css-select` (altas, vía `react-native-svg`).** Un documento SVG o CSS muy
   anidado puede gastar mucha CPU. Hogarín solo dibuja sus propios SVG (mascota e iconos),
-  nunca contenido de fuera. La CI las da por aceptadas (`scripts/auditoria.mjs`) y avisa de
+  nunca contenido de fuera. La CI las da por aceptadas (`scripts/auditoria.mjs`) y se para con
   cualquier alta nueva.
+- **Identificador de sesión de cada persona** (0.88): las demás personas del hogar lo ven en su
+  fila. No sirve para entrar como ella, y quitarlo cambiaría cómo se sincroniza.
+- **Capturas de pantalla**: la app no las bloquea (tampoco en el código de recuperación), porque
+  guardar una captura del código es una forma legítima de no perderlo.
 - **Móviles sin conexión más de 90 días.** Lo que se borró definitivamente en el servidor
   mientras tanto se queda en ese móvil, ya marcado como borrado si llegó a sincronizarse antes.

@@ -5,6 +5,8 @@ import { db } from '@/db/client';
 import { getActiveTimer } from '@/db/habitsRepo';
 import { tasks } from '@/db/schema';
 import { applyTimerCommand, type TimerCommand } from '@/db/timerCommands';
+import { getLocal } from '@/db/personalRepo';
+import { LOCK_SCREEN_KEY, lockChannel, lockContent, parseLockLevel } from '@/domain/lockScreen';
 import { elapsedMs, timerStamp } from '@/domain/timer';
 
 import { hideTimerNotification, showTimerNotification } from './schedule';
@@ -44,6 +46,7 @@ export async function refreshTimerNotification(): Promise<void> {
     elapsedMs: elapsedMs(timer, Date.now()),
     startedAt: new Date(timer.startedAt),
     stamp: timerStamp(timer),
+    level: parseLockLevel(getLocal(db, LOCK_SCREEN_KEY)),
   });
 }
 
@@ -67,13 +70,16 @@ export async function handleTimerAction(
   // Confirmación breve, salvo en una rutina: allí la notificación fija ya muestra la siguiente.
   if (result.applied && result.command === 'done' && timer && !result.nextTaskId) {
     await setupNotifications();
+    const level = parseLockLevel(getLocal(db, LOCK_SCREEN_KEY));
     await Notifications.scheduleNotificationAsync({
       content: {
-        title: `Hecha: ${title ?? 'tarea'}`,
-        body: `Guardados ${result.minutes} min.`,
+        ...lockContent(level, 'timer-done', {
+          title: `Hecha: ${title ?? 'tarea'}`,
+          body: `Guardados ${result.minutes} min.`,
+        }),
         data: { kind: 'task', taskId: timer.taskId } satisfies NotificationData,
       },
-      trigger: { channelId: CHANNEL_REMINDERS },
+      trigger: { channelId: lockChannel(CHANNEL_REMINDERS, level) },
     });
   }
 }

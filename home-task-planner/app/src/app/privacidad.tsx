@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { isOwner } from '@/db/admin';
 import { db } from '@/db/client';
 import { useHousehold, useLocalSetting, useMe } from '@/db/hooks';
+import { LOCK_SCREEN_KEY, lockLevelLabel, parseLockLevel } from '@/domain/lockScreen';
 import { PRIVACY_INFO, PRIVACY_INTRO } from '@/domain/privacyInfo';
 import { householdOnServer } from '@/lib/privacy';
 import { setUsageConsent, USAGE_CONSENT_KEY } from '@/lib/usage';
@@ -19,6 +20,7 @@ import { colors, radius, spacing } from '@/ui/theme';
  * claro, y los derechos: exportar, borrar mis datos y borrar el hogar (solo quien lo creó).
  */
 export default function Privacidad() {
+  const lockLevel = parseLockLevel(useLocalSetting(LOCK_SCREEN_KEY));
   const { household } = useHousehold();
   const me = useMe();
   const [erase, setErase] = useState<EraseMode | null>(null);
@@ -64,6 +66,13 @@ export default function Privacidad() {
           Para frenar abusos, el servidor solo cuenta cuántos envía cada cuenta al día, sin saber
           cuáles; ese contador se borra al día siguiente.
         </Text>
+        <ListGroup title="En este móvil">
+          <ListRow
+            label="Avisos con la pantalla bloqueada"
+            value={lockLevelLabel(lockLevel)}
+            onPress={() => router.push('/ajustes')}
+          />
+        </ListGroup>
         <ListGroup title="Tus derechos">
           <ListRow label="Exportar mis datos" onPress={() => router.push('/exportar')} />
           <ListRow

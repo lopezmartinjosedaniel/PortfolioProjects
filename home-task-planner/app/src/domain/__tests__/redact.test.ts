@@ -11,6 +11,7 @@ describe('el registro no guarda secretos (0.58)', () => {
   it('tapa invitaciones', () => {
     const token = '0123456789abcdef0123456789abcdef';
     expect(redact(`hogarin://unirse?t=${token}`)).toBe('hogarin://unirse?t=[oculto]');
+    expect(redact(`…/hogarin/#t=${token}`)).toBe('…/hogarin/#t=[oculto]');
     expect(redact(`token ${token} no vale`)).toBe('token [token] no vale');
   });
 

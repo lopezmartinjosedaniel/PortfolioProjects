@@ -23,6 +23,7 @@ import { tasks } from '@/db/schema';
 import { splitByAssignee, type TaskView } from '@/db/views';
 import { isChainWaiting } from '@/domain/chainWarning';
 import { addDays, toISODate, type ISODate } from '@/domain/dates';
+import { LOCK_SCREEN_KEY, parseLockLevel } from '@/domain/lockScreen';
 import { parseReminderMode } from '@/domain/reminders';
 import { isShoppingTask } from '@/domain/shopping';
 import { pendingToday, tileText } from '@/domain/tile';
@@ -56,6 +57,7 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
   const weeklyOff = useLocalSetting(WEEKLY_NOTICE_KEY) === 'off';
   const mode = parseReminderMode(useLocalSetting(REMINDER_MODE_KEY));
   const digestMinutes = parseDigestMinutes(useLocalSetting(DIGEST_TIME_KEY));
+  const lockLevel = parseLockLevel(useLocalSetting(LOCK_SCREEN_KEY));
   // El resumen del domingo se escribe con lo apuntado hasta que la app lo programa
   // (al abrirla o al cambiar algo); lo hecho después en otro móvil se ve al tocarlo.
   // Se recalcula al cambiar de día; si ya pasó el domingo a las 19:00, al programar se descarta.
@@ -96,14 +98,17 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
 
   useEffect(() => {
     if (!plan) return;
-    const signature = JSON.stringify(plan.map((p) => [p.id, p.at.getTime(), p.title, p.body]));
+    const signature = JSON.stringify([
+      lockLevel,
+      plan.map((p) => [p.id, p.at.getTime(), p.title, p.body]),
+    ]);
     if (signature === lastSignature.current) return;
     const handle = setTimeout(() => {
       lastSignature.current = signature;
-      replaceScheduledReminders(plan).catch(warn('no se pudieron programar'));
+      replaceScheduledReminders(plan, lockLevel).catch(warn('no se pudieron programar'));
     }, 800);
     return () => clearTimeout(handle);
-  }, [plan]);
+  }, [plan, lockLevel]);
 }
 
 /** Texto de la ficha de Ajustes rápidos (0.73): cuántas me quedan hoy. */

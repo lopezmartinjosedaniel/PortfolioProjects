@@ -1,6 +1,11 @@
 import { sql } from 'drizzle-orm';
 import * as Notifications from 'expo-notifications';
-import { cacheDirectory, writeAsStringAsync } from 'expo-file-system/legacy';
+import {
+  cacheDirectory,
+  deleteAsync,
+  readDirectoryAsync,
+  writeAsStringAsync,
+} from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 
 import { eraseCalendar } from '@/calendar/device';
@@ -35,11 +40,27 @@ export function exportTables(): ExportTables {
   return exportSnapshot(db, new Date()).tables as ExportTables;
 }
 
+const EXPORT_PREFIX = 'hogarin-datos-';
+
+/**
+ * Borra las exportaciones anteriores de la caché (0.88): llevan todos los datos del hogar y
+ * no deben quedarse en el móvil. Se hace antes de cada exportación y al borrar los datos (no
+ * justo después de compartir: la app de destino puede leer el archivo un rato después).
+ */
+export async function clearExports(): Promise<void> {
+  if (!cacheDirectory) return;
+  const names = await readDirectoryAsync(cacheDirectory).catch(() => [] as string[]);
+  for (const name of names.filter((n) => n.startsWith(EXPORT_PREFIX))) {
+    await deleteAsync(`${cacheDirectory}${name}`, { idempotent: true }).catch(() => undefined);
+  }
+}
+
 /** Crea el archivo legible y abre el menú de compartir. */
 export async function shareExport(format: ExportFormat): Promise<void> {
+  await clearExports();
   const now = new Date();
   const tables = exportTables();
-  const name = `hogarin-datos-${toISODate(now)}.${format}`;
+  const name = `${EXPORT_PREFIX}${toISODate(now)}.${format}`;
   const uri = `${cacheDirectory}${name}`;
   await writeAsStringAsync(
     uri,
@@ -55,6 +76,7 @@ export async function shareExport(format: ExportFormat): Promise<void> {
 async function eraseThisPhone() {
   // Antes que los ajustes: ahí está la lista de eventos que Hogarín puso en el calendario.
   await eraseCalendar();
+  await clearExports();
   resetLocalData(db);
   db.run(sql`DELETE FROM local_settings WHERE 1 = 1`);
   db.run(sql`DELETE FROM app_log WHERE 1 = 1`);

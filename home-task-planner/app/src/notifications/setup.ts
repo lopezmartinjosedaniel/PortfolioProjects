@@ -1,5 +1,7 @@
 import * as Notifications from 'expo-notifications';
-import { AndroidImportance } from 'expo-notifications';
+import { AndroidImportance, AndroidNotificationVisibility } from 'expo-notifications';
+
+import { lockChannel } from '@/domain/lockScreen';
 
 import { colors } from '@/ui/theme';
 
@@ -58,23 +60,37 @@ export function setupNotifications(): Promise<void> {
         };
       },
     });
-    await Notifications.setNotificationChannelAsync(CHANNEL_REMINDERS, {
-      name: 'Avisos de tareas y rutinas',
-      importance: AndroidImportance.HIGH,
-      lightColor: colors.primary,
-    });
-    await Notifications.setNotificationChannelAsync(CHANNEL_REQUESTS, {
-      name: 'Peticiones entre la casa',
-      importance: AndroidImportance.HIGH,
-      lightColor: colors.primary,
-    });
-    await Notifications.setNotificationChannelAsync(CHANNEL_TIMER, {
-      name: 'Temporizador en marcha',
-      importance: AndroidImportance.LOW,
-      sound: null,
-      vibrationPattern: null,
-      enableVibrate: false,
-    });
+    const channels = [
+      {
+        id: CHANNEL_REMINDERS,
+        name: 'Avisos de tareas y rutinas',
+        importance: AndroidImportance.HIGH,
+        lightColor: colors.primary,
+      },
+      {
+        id: CHANNEL_REQUESTS,
+        name: 'Peticiones entre la casa',
+        importance: AndroidImportance.HIGH,
+        lightColor: colors.primary,
+      },
+      {
+        id: CHANNEL_TIMER,
+        name: 'Temporizador en marcha',
+        importance: AndroidImportance.LOW,
+        sound: null,
+        vibrationPattern: null,
+        enableVibrate: false,
+      },
+    ];
+    for (const { id, ...channel } of channels) {
+      await Notifications.setNotificationChannelAsync(id, channel);
+      // «No mostrar» en la pantalla bloqueada (0.88): el mismo canal, oculto con el móvil bloqueado.
+      await Notifications.setNotificationChannelAsync(lockChannel(id, 'hidden'), {
+        ...channel,
+        name: `${channel.name} (oculto con el móvil bloqueado)`,
+        lockscreenVisibility: AndroidNotificationVisibility.SECRET,
+      });
+    }
     await Notifications.setNotificationCategoryAsync(CATEGORY_TASK, [
       { identifier: ACTION_DONE, buttonTitle: 'Hecha' },
       { identifier: ACTION_POSTPONE, buttonTitle: 'Aplazar a mañana' },

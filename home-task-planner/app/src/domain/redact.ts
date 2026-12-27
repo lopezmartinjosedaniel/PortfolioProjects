@@ -6,7 +6,7 @@
 const RULES: [RegExp, string][] = [
   [/eyJ[\w-]{5,}\.[\w-]{5,}\.[\w-]+/g, '[sesión]'],
   [/(Bearer\s+)[^\s"',]+/gi, '$1[sesión]'],
-  [/([?&](?:t|token|access_token|refresh_token)=)[^&\s"']+/gi, '$1[oculto]'],
+  [/([?&#](?:t|token|access_token|refresh_token)=)[^&\s"']+/gi, '$1[oculto]'],
   [/\b[0-9a-f]{32}\b/gi, '[token]'],
   [/\b[A-Z2-9]{4}(?:-[A-Z2-9]{4}){4}\b/g, '[código]'],
   [/\b[ABCDEFGHJKMNPQRSTWXYZ2-9]{20}\b/g, '[código]'],

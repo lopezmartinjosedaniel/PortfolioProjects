@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.87.2 · diciembre de 2026._
+_Versión del producto: 0.88.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -25,7 +25,7 @@ Estado: ✅ hecho · ⏸ aplazado. «MVP» = versiones 0.1–0.18. Las historias
 | E6 · Reparto                           | 18        | 18     |
 | E7 · Temporizador                      | 2         | 2      |
 | E8 · Rutinas                           | 1         | 1      |
-| E9 · Avisos y widgets                  | 9         | 9      |
+| E9 · Avisos y widgets                  | 10        | 10     |
 | E10 · Ausencias y vacaciones           | 2         | 2      |
 | E11 · Estadísticas, resúmenes y logros | 6         | 6      |
 | E12 · Calendario y planificación       | 6         | 6      |
@@ -469,6 +469,13 @@ Como miembro, quiero que los avisos y el calendario sigan al día aunque pase d�
 
 - Cada ≥ 6 h (Android decide), baja cambios, reprograma avisos de 7 días, pone al día el
   calendario y el widget; lo mismo que con la app abierta.
+
+**HU9.10 ★ · Avisos con la pantalla bloqueada** — S · 0.88 · ✅
+Como miembro, quiero que mis avisos no enseñen qué tareas tengo a quien vea mi móvil bloqueado.
+
+- Ajustes › Avisos › «En la pantalla bloqueada»: «Mostrar todo» (por defecto), «Sin nombres»
+  («Tienes una tarea ahora», sin botones) o «No mostrar» (nada con el móvil bloqueado; completos
+  al desbloquear). Vale para todos los avisos; también se llega desde Privacidad y tus datos.
 
 ## E10 · Ausencias y vacaciones
 

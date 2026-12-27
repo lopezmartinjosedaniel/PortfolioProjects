@@ -4,6 +4,7 @@ import { db } from '@/db/client';
 import { getLocal, setLocal } from '@/db/personalRepo';
 import { CALENDAR_ENABLED_KEY } from '@/domain/calendarSync';
 import { toISODate } from '@/domain/dates';
+import { LOCK_SCREEN_KEY, parseLockLevel } from '@/domain/lockScreen';
 import { log } from '@/lib/log';
 import { buildReminderPlan } from '@/notifications/reminderPlan';
 import { replaceScheduledReminders } from '@/notifications/schedule';
@@ -35,7 +36,7 @@ export async function refreshInBackground(now = new Date()): Promise<boolean> {
   if (!inputs) return false;
 
   const plan = buildReminderPlan(inputs.reminders);
-  await replaceScheduledReminders(plan);
+  await replaceScheduledReminders(plan, parseLockLevel(getLocal(db, LOCK_SCREEN_KEY)));
 
   if (getLocal(db, CALENDAR_ENABLED_KEY) === '1') {
     if (await hasCalendarPermission()) {

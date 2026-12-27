@@ -74,7 +74,13 @@ export function decryptBackup(file: string, code: string): string {
   if (parsed?.app !== 'hogarin' || parsed.v !== 1) {
     throw new Error('El archivo no es una copia de Hogarín');
   }
-  const { N, r, p, salt } = parsed.kdf;
+  const { N, r, p, salt } = parsed.kdf ?? ({} as EncryptedBackup['kdf']);
+  // Los parámetros vienen del archivo (0.88): uno manipulado con N enorme colgaría la app al
+  // derivar la clave. Solo valen los de Hogarín, con algo de margen hacia arriba.
+  const pow2 = Number.isInteger(N) && N >= 2 ** 10 && N <= 2 ** 16 && (N & (N - 1)) === 0;
+  if (!pow2 || r !== 8 || !Number.isInteger(p) || p < 1 || p > 2 || typeof salt !== 'string') {
+    throw new Error('El archivo no es una copia de Hogarín');
+  }
   try {
     const k = key(code, base64.decode(salt), { N, r, p });
     const plain = gcm(k, base64.decode(parsed.nonce)).decrypt(base64.decode(parsed.data));

@@ -43,6 +43,11 @@ describe('copia cifrada', () => {
     expect(() => decryptBackup(file, 'ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ')).toThrow('no es el de esta copia');
     expect(() => decryptBackup('{"hola":1}', code)).toThrow('no es una copia');
     expect(() => decryptBackup('no json', code)).toThrow('no es una copia');
+    // Un archivo manipulado no puede pedir una derivación de clave enorme (0.88).
+    const evil = { ...JSON.parse(file), kdf: { ...JSON.parse(file).kdf, N: 2 ** 30 } };
+    expect(() => decryptBackup(JSON.stringify(evil), code)).toThrow('no es una copia');
+    const odd = { ...JSON.parse(file), kdf: { ...JSON.parse(file).kdf, p: 1000 } };
+    expect(() => decryptBackup(JSON.stringify(odd), code)).toThrow('no es una copia');
   });
 });
 

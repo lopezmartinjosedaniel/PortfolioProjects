@@ -7,6 +7,7 @@ import { getMe } from '@/db/repo';
 import { requestsQuery } from '@/db/requests';
 import { members, tasks } from '@/db/schema';
 import { buildInbox, newNotices, noticeKey, type InboxRequest } from '@/domain/inbox';
+import { LOCK_SCREEN_KEY, lockChannel, lockContent, parseLockLevel } from '@/domain/lockScreen';
 
 import { CHANNEL_REQUESTS, type NotificationData } from './setup';
 
@@ -42,6 +43,7 @@ function notify(fresh: InboxRequest[], nameOf: (id: string) => string) {
       .map((t) => [t.id, t.title]),
   );
   const data: NotificationData = { kind: 'requests' };
+  const level = parseLockLevel(getLocal(db, LOCK_SCREEN_KEY));
   for (const r of fresh) {
     const task = `«${titles.get(r.taskId) ?? 'una tarea'}»`;
     const who = nameOf(r.toMemberId);
@@ -60,8 +62,14 @@ function notify(fresh: InboxRequest[], nameOf: (id: string) => string) {
               ];
     Notifications.scheduleNotificationAsync({
       identifier: `peticion-${noticeKey(r)}`,
-      content: { title, body, data },
-      trigger: { channelId: CHANNEL_REQUESTS },
+      content: {
+        ...lockContent(level, r.status === 'open' ? 'request-in' : 'request-update', {
+          title,
+          body,
+        }),
+        data,
+      },
+      trigger: { channelId: lockChannel(CHANNEL_REQUESTS, level) },
     }).catch(warn);
   }
 }
