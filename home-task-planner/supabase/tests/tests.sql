@@ -1012,5 +1012,39 @@ do $$ begin
 exception when insufficient_privilege then raise notice 'ok · sin sesión no hay acceso';
 end $$;
 reset role;
+
+-- Séptima fase: una fila no puede apuntar a tareas o personas de otro hogar. Si pudiera, quien
+-- conociera un id de otro hogar (por ejemplo, porque vivió allí) impediría borrarlo.
+begin;
+\set g1 '\'00000000-0000-0000-0000-0000000000a7\''
+insert into auth.users values (:g1);
+select pg_temp.as_user(:g1);
+select public.register_household('{"id":"hg","name":"Casa G","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"}',
+  '{"id":"m-g","name":"Gema","color":"#111111","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"}');
+do $$ begin
+  perform public.sync_push('[{"table":"task_steps","row":{"id":"st-x","household_id":"hg","task_id":"t1","title":"x","position":0,"created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"}}]');
+  raise exception 'FALLA: guardó un paso que apunta a una tarea de otro hogar';
+exception when insufficient_privilege then raise notice 'ok · no se apunta a tareas de otro hogar';
+end $$;
+do $$ begin
+  perform public.sync_push('[{"table":"expenses","row":{"id":"ex-x","household_id":"hg","paid_by":"m-ana","concept":"x","cost_cents":100,"spent_on":"2026-12-01","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"}}]');
+  raise exception 'FALLA: guardó un gasto que apunta a una persona de otro hogar';
+exception when insufficient_privilege then raise notice 'ok · no se apunta a personas de otro hogar';
+end $$;
+select public.sync_push('[{"table":"rooms","row":{"id":"r-g","household_id":"hg","name":"Baño","type":"bano","sort_order":0,"created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"}},
+  {"table":"tasks","row":{"id":"t-g","household_id":"hg","room_id":"r-g","title":"Limpiar","frequency_days":7,"intensity":1,"mode":"rotating","est_minutes":10,"start_date":"2026-12-01","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"}},
+  {"table":"task_steps","row":{"id":"st-g","household_id":"hg","task_id":"t-g","title":"Espejo","position":0,"created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z"}}]');
+reset role;
+select pg_temp.check(exists (select 1 from public.task_steps where id = 'st-g'), 'lo del propio hogar se sigue guardando');
+-- Aunque hubiera quedado alguna de antes, borrar el hogar no se atasca.
+alter table public.task_steps disable trigger user;
+insert into public.task_steps (id, household_id, task_id, title, position, created_at, updated_at)
+  values ('st-y', 'hg', 't1', 'y', 0, '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z');
+alter table public.task_steps enable trigger user;
+select public.purge_household('h1', 'unused');
+select pg_temp.check(not exists (select 1 from public.households where id = 'h1')
+  and not exists (select 1 from public.task_steps where id = 'st-y'),
+  'borrar un hogar quita también lo que otro hogar apuntaba a él');
+rollback;
 \o
 \echo 'Todas las pruebas del servidor han pasado'

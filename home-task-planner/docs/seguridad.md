@@ -227,6 +227,24 @@ eventos del calendario (solo abren la ficha) y la auditoría de dependencias: ni
 en lo que va dentro del APK. Las cinco altas nuevas (`jsdom`, `parse5` y relacionadas) vienen
 de `jest-expo` y solo se usan en las pruebas, nunca en la app.
 
+## Séptima fase (0.87.1)
+
+Segunda pasada sobre el servidor, también sin pasos manuales.
+
+| #   | Hallazgo                                                                                                                                                                                                                                                                                                                                      | Gravedad | Estado                                                                                                                                          |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 38  | Las claves ajenas a tareas y personas (pasos, peticiones, gastos, planes, saltos, avisos, recuperación) no miraban el hogar. Quien conociera un id de otro hogar (por ejemplo, porque vivió allí) podía guardar en el suyo una fila que apuntara a él, y con eso bloquear el borrado de ese hogar y el borrado diario de lo caducado de todos | Media    | Corregido: un disparador exige que lo apuntado sea del mismo hogar y `purge_household` quita antes lo que otros hogares apunten al que se borra |
+
+`20270113000000_seguridad_7.sql` crea los disparadores a partir de las claves ajenas que haya, así
+que una tabla nueva con una clave ajena a tareas o personas queda cubierta al volver a aplicarla.
+
+Revisado sin cambios: la sesión de Supabase se guarda en la base de datos de la app, que solo
+entra en la copia de Android si va cifrada de extremo a extremo; los permisos de Android que no
+se usan están bloqueados; las acciones de la CI van fijadas por su hash; los envíos al servidor
+tienen tamaño máximo por fila, por campo y por lote; las referencias sin clave ajena (persona
+asignada, habitación, tarea anterior…) a otro hogar no dan acceso a nada: la app no encuentra
+la fila y la trata como si no existiera.
+
 ## Riesgos aceptados
 
 - **Usuarios anónimos**: cualquiera puede crear una sesión. Sin un hogar no ve ni cambia nada;
