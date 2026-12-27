@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.87.2",
+    "cambios": ["Más seguridad en el servidor: la app solo puede usar las funciones que necesita."]
+  },
+  {
     "version": "0.87.1",
     "cambios": [
       "Más seguridad en el servidor: los datos de cada hogar quedan mejor separados de los demás."

@@ -245,6 +245,16 @@ tienen tamaño máximo por fila, por campo y por lote; las referencias sin clave
 asignada, habitación, tarea anterior…) a otro hogar no dan acceso a nada: la app no encuentra
 la fila y la trata como si no existiera.
 
+## Octava fase (0.87.2)
+
+Las pruebas del servidor ahora empiezan con los mismos permisos por defecto que Supabase (todo
+lo nuevo de `public` nace con todos los permisos para la app), y comprueban que la app solo pueda
+llamar a una lista cerrada de funciones. Al hacerlo salió un hallazgo:
+
+| #   | Hallazgo                                                                                                                                                                                                                                                                                                                                              | Gravedad | Estado                                                                                                                     |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 39  | Supabase da a la app permiso de ejecutar toda función nueva, y las migraciones solo se lo quitaban a `public` y `anon`. La app podía llamar a cinco funciones internas; con `touch_household` y el id de cualquier hogar, sus móviles se ponían a sincronizar una y otra vez. Las demás solo decían quién creó un hogar o no hacían nada por sí solas | Media    | Corregido: sin permiso en esas cinco, y las funciones nuevas nacen sin él (cada una que use la app lo concede a propósito) |
+
 ## Riesgos aceptados
 
 - **Usuarios anónimos**: cualquiera puede crear una sesión. Sin un hogar no ve ni cambia nada;

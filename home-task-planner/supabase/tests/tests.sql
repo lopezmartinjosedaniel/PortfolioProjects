@@ -1046,5 +1046,47 @@ select pg_temp.check(not exists (select 1 from public.households where id = 'h1'
   and not exists (select 1 from public.task_steps where id = 'st-y'),
   'borrar un hogar quita también lo que otro hogar apuntaba a él');
 rollback;
+-- Séptima fase: lo que la app puede tocar directamente. Escribir, nunca (solo con las funciones);
+-- leer, solo las tablas que se sincronizan (con RLS); y llamar, solo las funciones de esta lista.
+-- Una migración que abra algo más hace fallar esta prueba.
+select pg_temp.check(not exists (
+  select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace,
+    unnest(array['anon', 'authenticated']) r,
+    unnest(array['INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER']) pr
+  where n.nspname = 'public' and c.relkind in ('r', 'v', 'm', 'p') and has_table_privilege(r, c.oid, pr)),
+  'la app no escribe en ninguna tabla directamente');
+select pg_temp.check(not exists (
+  select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind in ('r', 'v', 'm', 'p')
+    and (has_table_privilege('anon', c.oid, 'SELECT')
+      or (has_table_privilege('authenticated', c.oid, 'SELECT')
+          and not (c.relname = any (public.synced_tables() || array['sync_events'])
+                   and c.relrowsecurity)))),
+  'la app solo lee las tablas del hogar, y siempre con RLS');
+select pg_temp.check(not exists (
+  select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity),
+  'todas las tablas tienen RLS');
+select pg_temp.check(not exists (
+  select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')),
+  'sin sesión no se puede llamar a ninguna función');
+select pg_temp.check(coalesce((
+  select array_agg(p.proname::text order by p.proname::text)
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute')
+    and not p.proname = any (array['accept_invite', 'add_offline_member', 'create_invite',
+      'current_notice', 'delete_household', 'forget_me', 'is_household_admin', 'is_member',
+      'is_operator', 'record_usage', 'recover', 'register_household', 'restore_household',
+      'schema_status', 'send_feedback', 'set_push_token', 'set_recovery', 'sync_pull', 'sync_push',
+      'usage_errors', 'usage_funnel', 'usage_journeys', 'usage_summary'])), '{}') = '{}',
+  'la app solo puede llamar a las funciones previstas');
+select pg_temp.as_user(:ana);
+do $$ begin
+  perform public.touch_household('h1');
+  raise exception 'FALLA: la app puede marcar cambios en cualquier hogar';
+exception when insufficient_privilege then raise notice 'ok · la app no marca cambios en hogares con touch_household';
+end $$;
+reset role;
 \o
 \echo 'Todas las pruebas del servidor han pasado'
