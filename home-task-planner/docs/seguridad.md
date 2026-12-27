@@ -284,6 +284,20 @@ Revisado sin cambios:
   de funciones que la app puede llamar (octava fase).
 - **Dependencias**: ninguna alta nueva en lo que va dentro del APK.
 
+## Décima fase (0.88.1)
+
+Cadena de suministro, CI y funciones del servidor.
+
+| #   | Hallazgo                                                                                                                                                                                            | Gravedad | Estado                                                                                                                                                                    |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 46  | `npm ci` ejecutaba los scripts de instalación de las dependencias, también en el trabajo que compila el APK con la clave de firma: una dependencia comprometida podía ejecutar código al instalarse | Media    | Corregido: `npm ci --ignore-scripts` en la CI. Ninguna dependencia instalada lo necesita (`@parcel/watcher` llega ya compilada); comprobado con las pruebas y el prebuild |
+| 47  | Las funciones `avisar` y `sugerencia` devolvían a la app el mensaje de error de la base de datos                                                                                                    | Baja     | Corregido: mensajes genéricos; el detalle, solo en el registro de la función. Se aplica al desplegarlas (las funciones no las despliega la CI)                            |
+
+Revisado sin cambios: los secretos de la CI solo llegan al paso que los usa y cada trabajo tiene
+los permisos mínimos; los eventos de uso tienen formato fijo en el servidor (nombre, pantalla,
+versión, tema…); el SQL local sin parámetros solo usa nombres de tabla de la propia app, nunca
+del servidor; y lo que llega del servidor solo rellena columnas que existen en el móvil.
+
 ## Riesgos aceptados
 
 - **Usuarios anónimos**: cualquiera puede crear una sesión. Sin un hogar no ve ni cambia nada;

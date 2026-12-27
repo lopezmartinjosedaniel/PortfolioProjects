@@ -54,7 +54,11 @@ Deno.serve(async (req) => {
     .eq('id', id)
     .eq('user_id', who.user.id)
     .maybeSingle();
-  if (error) return json({ error: error.message }, 500);
+  if (error) {
+    // Sin detalle para la app (0.88.1): el mensaje de la base de datos, solo al registro.
+    console.error('feedback', error);
+    return json({ error: 'No se pudo leer la sugerencia' }, 500);
+  }
   if (!row) return json({ error: 'No existe' }, 404);
   if (row.emailed_at) return json({ emailed: true });
 

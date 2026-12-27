@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.88.1",
+    "cambios": ["Más seguridad al compilar la app y en los mensajes de error del servidor."]
+  },
+  {
     "version": "0.88.0",
     "cambios": [
       "Nuevo en Ajustes › Avisos: elige qué enseñan los avisos con el móvil bloqueado (todo, sin nombres o nada).",

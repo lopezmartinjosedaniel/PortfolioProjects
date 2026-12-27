@@ -54,8 +54,14 @@ Deno.serve(async (req) => {
     p_household: household,
     p_user: who.user.id,
   });
-  // 54000: demasiados avisos seguidos (límite del servidor, 0.62).
-  if (error) return json({ error: error.message }, error.code === '54000' ? 429 : 403);
+  // 54000: demasiados avisos seguidos (límite del servidor, 0.62). Otros errores, sin detalle
+  // para la app (0.88.1): el mensaje de la base de datos solo va al registro de la función.
+  if (error) {
+    if (error.code === '54000') return json({ error: 'Demasiados avisos seguidos' }, 429);
+    if (error.code === '42501') return json({ error: 'No perteneces a este hogar' }, 403);
+    console.error('push_targets', error);
+    return json({ error: 'No se pudo avisar' }, 500);
+  }
 
   const result = await sendAll(JSON.parse(raw) as ServiceAccount, (tokens ?? []) as string[], household);
   if (result.dead.length > 0) await admin.rpc('drop_push_tokens', { p_tokens: result.dead });

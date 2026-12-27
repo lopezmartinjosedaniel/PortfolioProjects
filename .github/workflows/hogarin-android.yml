@@ -48,7 +48,9 @@ jobs:
           cache-dependency-path: home-task-planner/app/package-lock.json
       - name: Sin secretos en el repositorio
         run: node ../scripts/buscar-secretos.mjs
-      - run: npm ci
+      # Sin scripts de instalación (0.88.1): una dependencia comprometida no ejecuta nada al
+      # instalarse, y menos en el trabajo que tiene la clave de firma. Ninguna los necesita.
+      - run: npm ci --ignore-scripts
       - run: npm run check
       - name: Función «avisar» (Firebase, sin red)
         run: node --experimental-strip-types ../supabase/functions/avisar/fcm.test.mjs
@@ -179,7 +181,9 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
-      - run: npm ci
+      # Sin scripts de instalación (0.88.1): una dependencia comprometida no ejecuta nada al
+      # instalarse, y menos en el trabajo que tiene la clave de firma. Ninguna los necesita.
+      - run: npm ci --ignore-scripts
       - name: Configuración de Firebase (avisos al momento)
         # Variable del repositorio GOOGLE_SERVICES_JSON: el google-services.json de Firebase.
         # No es secreto (va dentro del APK). Sin ella, la app funciona sin avisos push.
