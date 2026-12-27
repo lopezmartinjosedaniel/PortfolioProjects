@@ -280,6 +280,9 @@ jobs:
             --title "Hogarín · último APK" \
             --notes "APK de uso propio generado desde ${{ github.ref_name }} (${{ github.sha }}). Descárgalo en el móvil Android e instálalo. SHA-256: $(sha256sum hogarin.apk | cut -d' ' -f1)"
       - name: Generar la página de descarga
+        env:
+          # Contacto de privacidad para las páginas legales (fase 5); sin él, «Enviar una sugerencia».
+          HOGARIN_CONTACTO: ${{ vars.HOGARIN_CONTACTO }}
         run: |
           node ../descarga/generar.mjs "$RUNNER_TEMP/pagina" \
             "https://github.com/${{ github.repository }}/releases/download/hogarin-latest/hogarin.apk" \

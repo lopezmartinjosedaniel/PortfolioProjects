@@ -7,14 +7,14 @@ real), **Baja** (pulido o documentación).
 
 ## 1. Bloquean la publicación
 
-| #   | Hueco                                                                                                                                     | Gravedad | Quién       | Evidencia                      |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------- | ------------------------------ |
-| P1  | El APK se firma con la clave de pruebas pública de la plantilla                                                                           | Alta     | Tú (manual) | `seguridad.md` riesgo 3        |
-| P2  | Fase 5 de cumplimiento: región UE de Supabase y DPA, URL pública de privacidad y de borrado, formulario de Play, procedimiento de brechas | Alta     | Tú + yo     | `cumplimiento.md` «Fase 5»     |
-| P3  | Nunca se ha recorrido en un móvil real lo que solo tiene tests (widget, avisos con la app cerrada, restaurar, reinstalar, Xiaomi)         | Alta     | Tú (móvil)  | `pendientes.md` D1, D3, D4, D8 |
-| P4  | Accesibilidad sin probar con TalkBack ni letra grande en el móvil                                                                         | Media    | Tú (móvil)  | `pendientes.md` D2             |
-| P5  | La prueba con usuarios está preparada pero sin hacer (hoja de resultados vacía)                                                           | Media    | Tú          | `prueba-con-usuarios.md` §8    |
-| P6  | Marca «Hogarín» sin comprobar en la OEPM y la EUIPO                                                                                       | Media    | Tú          | `ficha-play.md`                |
+| #   | Hueco                                                                                                                                                                                                                                           | Gravedad | Quién       | Evidencia                      |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------- | ------------------------------ |
+| P1  | El APK se firma con la clave de pruebas pública de la plantilla                                                                                                                                                                                 | Alta     | Tú (manual) | `seguridad.md` riesgo 3        |
+| P2  | **Preparado en 0.82 lo que no necesita cuentas** (páginas, formulario, brechas: `docs/publicacion/`). Fase 5 de cumplimiento: región UE de Supabase y DPA, URL pública de privacidad y de borrado, formulario de Play, procedimiento de brechas | Alta     | Tú + yo     | `cumplimiento.md` «Fase 5»     |
+| P3  | Nunca se ha recorrido en un móvil real lo que solo tiene tests (widget, avisos con la app cerrada, restaurar, reinstalar, Xiaomi)                                                                                                               | Alta     | Tú (móvil)  | `pendientes.md` D1, D3, D4, D8 |
+| P4  | Accesibilidad sin probar con TalkBack ni letra grande en el móvil                                                                                                                                                                               | Media    | Tú (móvil)  | `pendientes.md` D2             |
+| P5  | La prueba con usuarios está preparada pero sin hacer (hoja de resultados vacía)                                                                                                                                                                 | Media    | Tú          | `prueba-con-usuarios.md` §8    |
+| P6  | Marca «Hogarín» sin comprobar en la OEPM y la EUIPO                                                                                                                                                                                             | Media    | Tú          | `ficha-play.md`                |
 
 ## 2. Funcionales
 
@@ -27,6 +27,7 @@ real), **Baja** (pulido o documentación).
 | F5  | Sin comentarios en las tareas (a la espera de Firebase)                                                                                                                                                                                  | Baja     | `pendientes.md` Chat                                                           |
 | F6  | En reserva o aplazado: Gracias, Limpieza a fondo, Mantenimiento, Premios del hogar                                                                                                                                                       | Baja     | `pendientes.md` F5                                                             |
 | F7  | Sin acceso desde el ordenador ni iPhone (solo Android); el enlace de calendario (CA1 B) quedó para más adelante                                                                                                                          | Baja     | lienzo 20                                                                      |
+| F8  | Un hogar abandonado (se desinstala sin «Borrar») se queda en el servidor para siempre: `purge_expired()` no tiene plazo para hogares sin actividad. Afecta a la limitación del plazo (RGPD art. 5)                                       | Media    | `supabase/migrations/20270101000000_datos.sql`                                 |
 
 ## 3. Técnicos
 

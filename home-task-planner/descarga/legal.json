@@ -1,0 +1,108 @@
+{
+  "actualizado": "27 de diciembre de 2026",
+  "contactoPorDefecto": "desde la app, en Ajustes › Enviar una sugerencia (escribe «Privacidad» al principio)",
+  "paginas": [
+    {
+      "ruta": "privacidad",
+      "titulo": "Política de privacidad de Hogarín",
+      "secciones": [
+        {
+          "h": "Quién trata tus datos",
+          "p": [
+            "Hogarín es una app para repartir y llevar las tareas de casa. La responsable del tratamiento es la persona que la publica. Para cualquier cuestión de privacidad, escríbele {{CONTACTO}}."
+          ]
+        },
+        {
+          "h": "Qué datos y para qué",
+          "l": [
+            "**Datos del hogar** (nombres que ponéis vosotros, habitaciones, tareas, tiempos, ausencias, rutinas y gastos): para que la app funcione. Se guardan en tu móvil y, si compartís el hogar, en el servidor para que lleguen a los demás. Base: prestar el servicio que pides (art. 6.1.b RGPD).",
+            "**Sesión anónima**: un identificador aleatorio por móvil, sin email, teléfono ni contraseña. Base: prestar el servicio.",
+            "**Token de avisos** (si se activan los avisos al momento): para decir a los demás móviles «hay cambios». El aviso no lleva tareas ni nombres. Base: prestar el servicio.",
+            "**Sugerencias**: el texto que escribes y, solo si los pones, un contacto y datos técnicos del móvil. Base: tu consentimiento al enviarla.",
+            "**Datos de uso** (solo si aceptas «Ayudar a mejorar Hogarín»): pantallas, acciones, versión, tema y errores técnicos, con un identificador aleatorio que cambia cada 90 días; nunca nombres, títulos, notas ni gastos. Base: tu consentimiento, que retiras en Ajustes › Privacidad y tus datos.",
+            "**Calendario del móvil** (solo si lo activas): Hogarín escribe tus tareas en el calendario de tu móvil y no lee tus otros eventos. Nada de esto sale del móvil."
+          ]
+        },
+        {
+          "h": "Lo que no hacemos",
+          "p": [
+            "Sin publicidad, sin vender ni ceder datos, sin perfiles, sin cookies y sin rastreo de terceros. No pedimos edad, email ni teléfono."
+          ]
+        },
+        {
+          "h": "Quién más los procesa",
+          "l": [
+            "**Supabase** (base de datos y sesión anónima del hogar compartido).",
+            "**Google Firebase** (aviso «hay cambios», sin contenido), solo si está activado.",
+            "**Resend** (envío por correo de las sugerencias).",
+            "**GitHub** (descarga de la app y de esta página)."
+          ],
+          "p": [
+            "Actúan como encargados del tratamiento con sus contratos. Firebase y Resend pueden procesar datos en EE. UU. con el Marco de Privacidad de Datos UE-EE. UU. o cláusulas contractuales tipo."
+          ]
+        },
+        {
+          "h": "Cuánto tiempo",
+          "l": [
+            "Mientras uses la app y el hogar exista.",
+            "Lo que borras desaparece de todos los móviles y, a los 90 días, del servidor.",
+            "Sugerencias: 12 meses. Invitaciones caducadas: 30 días. Datos de uso: 90 días."
+          ]
+        },
+        {
+          "h": "Tus derechos",
+          "p": [
+            "Desde la app, en Ajustes › Privacidad y tus datos: ver qué se guarda, exportarlo (CSV o JSON), retirar el permiso de datos de uso, borrar tus datos y salir del hogar, o borrar el hogar entero (quien lo creó). Para el resto de derechos (acceso, rectificación, oposición, limitación), escribe {{CONTACTO}}. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).",
+            "Cómo borrar tus datos, paso a paso: [Borrar tus datos de Hogarín](../borrar-datos/)."
+          ]
+        },
+        {
+          "h": "Personas sin móvil y menores",
+          "p": [
+            "Quien usa la app puede añadir a otras personas del hogar sin móvil (por ejemplo, niños) con solo un nombre. Hazlo con su conocimiento o el de sus tutores. Hogarín no está dirigida a menores de 14 años como usuarios con cuenta."
+          ]
+        },
+        {
+          "h": "Seguridad",
+          "p": [
+            "Conexiones solo por HTTPS, permisos del servidor por hogar, copia de seguridad en la nube solo cifrada y registros sin datos personales. Si hubiera un incidente que te afecte, la app lo avisará al sincronizar."
+          ]
+        },
+        {
+          "h": "Cambios",
+          "p": [
+            "Si esta política cambia, se actualizará esta página y la fecha de abajo, y las novedades de la app lo dirán."
+          ]
+        }
+      ]
+    },
+    {
+      "ruta": "borrar-datos",
+      "titulo": "Borrar tus datos de Hogarín",
+      "secciones": [
+        {
+          "h": "Desde la app (lo más rápido)",
+          "l": [
+            "Abre Hogarín › Ajustes › **Privacidad y tus datos**.",
+            "**Borrar mis datos y salir**: escribe BORRAR para confirmar. Sale del hogar, borra del servidor tu persona (en lo ya hecho queda como «Persona que se fue»), tus avisos, tus sugerencias, tus invitaciones y tu cuenta anónima, y deja el móvil como recién instalado.",
+            "**Borrar el hogar entero** (solo quien lo creó): escribe el nombre del hogar para confirmar. Borra el hogar del servidor del todo y de una vez, para todas las personas."
+          ]
+        },
+        {
+          "h": "Si ya desinstalaste la app",
+          "l": [
+            "Al desinstalar se borra todo lo del móvil. Si el hogar llegó a sincronizarse, su copia sigue en el servidor hasta que se borre por una de estas vías.",
+            "Si quieres que se borre ya, o si el hogar se comparte: reinstala Hogarín, recupera el hogar con tu código de recuperación y usa «Borrar mis datos y salir».",
+            "Si no tienes el código, escribe {{CONTACTO}} con el **id de cuenta** si lo tienes (Ajustes › Sincronización) o el nombre del hogar, y se borrará en un plazo máximo de un mes."
+          ]
+        },
+        {
+          "h": "Qué se conserva",
+          "p": [
+            "Nada que te identifique. Las tareas hechas por ti en un hogar compartido siguen contando para el reparto de los demás, a nombre de «Persona que se fue». Las copias de seguridad cifradas que guardaste tú (en tu Drive o en el móvil) son tuyas: bórralas allí."
+          ]
+        }
+      ]
+    }
+  ]
+}

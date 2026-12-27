@@ -165,6 +165,10 @@ Hecho en la 0.65.0 (servidor y CI): los puntos 2 y 3 en el servidor (`forget_me(
 
 - Región UE de Supabase y aceptar los DPA de Supabase, Firebase y Resend.
 - Clave de firma propia (ya documentada).
-- URL pública de la política de privacidad y página web para pedir el borrado (Play).
-- Formulario de seguridad de los datos de Play.
-- Procedimiento de brechas: contacto y plantilla de notificación a la AEPD.
+- ~~URL pública de la política de privacidad y página web para pedir el borrado (Play)~~:
+  hechas en la 0.82 (`…/hogarin/privacidad/` y `…/hogarin/borrar-datos/`); falta poner el
+  contacto en la variable `HOGARIN_CONTACTO`.
+- ~~Formulario de seguridad de los datos de Play~~: respuestas en
+  [publicacion/seguridad-de-los-datos.md](publicacion/seguridad-de-los-datos.md).
+- ~~Procedimiento de brechas~~: [publicacion/brechas.md](publicacion/brechas.md).
+- Plazo para hogares abandonados en el servidor (revisión de huecos F8): pendiente de decidir.

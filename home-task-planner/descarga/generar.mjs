@@ -48,7 +48,7 @@ const privacidadHtml =
   privacidad.items
     .map((i) => `<dt>${esc(i.label)}</dt><dd>${esc(i.detail)}</dd>`)
     .join("") +
-  '</dl><p class="note">Desde la app: Ajustes › Privacidad y tus datos, para exportar o borrar tus datos.</p>';
+  '</dl><p class="note">Desde la app: Ajustes › Privacidad y tus datos, para exportar o borrar tus datos. <a href="privacidad/">Política de privacidad</a> · <a href="borrar-datos/">Borrar tus datos</a>.</p>';
 const lista = novedades
   .slice(0, 6)
   .map(
@@ -114,6 +114,51 @@ copyFileSync(
   join(here, "../app/assets/icon.png"),
   join(out, "hogarin", "icono.png"),
 );
+// Política de privacidad y página para borrar los datos (0.82, fase 5): las URL públicas que pide
+// Google Play. El contacto viene de la variable HOGARIN_CONTACTO (no del repositorio).
+const legal = JSON.parse(readFileSync(join(here, "legal.json"), "utf8"));
+const legalTpl = readFileSync(join(here, "legal.html"), "utf8");
+const contacto = process.env.HOGARIN_CONTACTO
+  ? `a ${esc(process.env.HOGARIN_CONTACTO)}`
+  : esc(legal.contactoPorDefecto);
+// Solo negrita (**…**) y enlaces relativos ([texto](ruta)); el resto se escapa.
+const inlineMd = (s) =>
+  esc(s)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\((\.\.\/[a-z-]+\/)\)/g, '<a href="$2">$1</a>')
+    .replaceAll("{{CONTACTO}}", contacto);
+const legalCsp = [
+  "default-src 'none'",
+  "img-src 'self'",
+  `style-src ${[...legalTpl.matchAll(/<style>([\s\S]*?)<\/style>/g)]
+    .map(
+      (m) => `'sha256-${createHash("sha256").update(m[1]).digest("base64")}'`,
+    )
+    .join(" ")}`,
+  "base-uri 'none'",
+  "form-action 'none'",
+].join("; ");
+for (const pagina of legal.paginas) {
+  const cuerpo = pagina.secciones
+    .map(
+      (s) =>
+        `<h2>${esc(s.h)}</h2>` +
+        (s.l
+          ? `<ul>${s.l.map((x) => `<li>${inlineMd(x)}</li>`).join("")}</ul>`
+          : "") +
+        (s.p ?? []).map((x) => `<p>${inlineMd(x)}</p>`).join(""),
+    )
+    .join("\n      ");
+  mkdirSync(join(out, "hogarin", pagina.ruta), { recursive: true });
+  writeFileSync(
+    join(out, "hogarin", pagina.ruta, "index.html"),
+    legalTpl
+      .replaceAll("{{TITULO}}", esc(pagina.titulo))
+      .replaceAll("{{CSP}}", esc(legalCsp))
+      .replaceAll("{{ACTUALIZADO}}", esc(legal.actualizado))
+      .replace("{{CUERPO}}", cuerpo),
+  );
+}
 // La raíz lleva a la página de Hogarín (el resto del portfolio no tiene página).
 writeFileSync(
   join(out, "index.html"),
