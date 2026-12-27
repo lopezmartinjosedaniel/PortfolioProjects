@@ -25,18 +25,12 @@ para no depender de que cada hogar la tenga.
 5. Cada móvil vuelve a entrar solo con la copia de su código de recuperación (0.18); si no puede,
    Hoy enseña «Recuperar mi hogar».
 
-## Pendiente de tu decisión: copia programada
+## Copia programada (opción A, decidida el 27-12-2026)
 
-Hacer la copia sola cada semana en GitHub Actions toca datos reales de los hogares en un
-repositorio **público**. Opciones:
+`.github/workflows/hogarin-copia.yml`: cada lunes a las 03:17 UTC (y a mano desde Actions) hace la
+copia cifrada, la restaura en un Postgres limpio con las migraciones, compara los recuentos con el
+servidor y la guarda 35 días como artefacto.
 
-- **A (recomendada).** Trabajo semanal que hace la copia cifrada, la restaura en un Postgres limpio
-  para comprobar que vale y la guarda 35 días como artefacto. Clave en un secreto nuevo
-  `HOGARIN_COPIA_CLAVE` (paso manual). Los artefactos de un repositorio público solo los descarga
-  quien tiene sesión en GitHub, pero van cifrados.
-- **B.** Lo mismo, cifrando con `SUPABASE_DB_URL` (sin paso manual). Si cambias la contraseña de la
-  base, las copias anteriores necesitan la cadena antigua.
-- **C.** Sin copia programada: la haces a mano con `copia.sh` cuando quieras.
-
-Si hay copia programada, la política de privacidad debe decir «copias del servidor cifradas,
-35 días».
+**Paso tuyo:** crea el secreto `HOGARIN_COPIA_CLAVE` (Settings › Secrets and variables › Actions)
+con una frase larga y guárdala también fuera de GitHub: sin ella las copias no se abren. Mientras
+no exista, la copia se cifra con `SUPABASE_DB_URL` y el trabajo lo avisa en amarillo.

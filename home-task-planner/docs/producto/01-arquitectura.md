@@ -222,7 +222,7 @@ despliegue.
 | Región del servidor y contratos (RGPD) si fuera comercial   | Alto    | Fase 5 de `docs/cumplimiento.md`.                                        |
 | Sin pruebas automáticas de extremo a extremo en dispositivo | Medio   | Guion manual `docs/pruebas-moviles.md`.                                  |
 | Avisos y calendario solo se recalculan con la app abierta   | Medio   | Ventana de 7 días (avisos) y 14 (calendario); tarea en segundo plano.    |
-| Sin copia central programada del servidor                   | Medio   | `supabase/copia.sh` y simulacro en CI; programarla, pendiente (T1).      |
+| Sin copia central programada del servidor                   | Medio   | Copia semanal cifrada con simulacro (`hogarin-copia.yml`).               |
 
 ## 10. Referencias
 
