@@ -36,6 +36,8 @@ type Props = {
   chain?: ChainTag | null;
   /** «Enviar al grupo…» (0.79): comparte la tarea con el grupo del hogar. */
   onShare?: () => void;
+  /** «La hago yo» (0.83): coger la tarea de otra persona, solo esta vez. */
+  onTake?: () => void;
   /** Quién la tiene (solo se muestra si el hogar es compartido). */
   assignee?: Assignee | null;
   /** Línea extra (p. ej. «Se la has pedido a Luis»). */
@@ -145,6 +147,7 @@ export function TaskRow({
   onSkip,
   onUnpostpone,
   onShare,
+  onTake,
   chain,
   assignee,
   note,
@@ -231,8 +234,10 @@ export function TaskRow({
   });
 
   const overdue = !done && task.status === 'overdue';
-  const extra = !done && (onTimer || onPostpone || onSkip || onUnpostpone || onShare);
+  const extra = !done && (onTake || onTimer || onPostpone || onSkip || onUnpostpone || onShare);
   const menuItems = [
+    // Lo primero en las tareas de otra persona (lienzo de UX 21, LH1).
+    onTake && { label: 'La hago yo', icon: 'hand-left-outline' as const, run: onTake },
     onTimer && { label: 'Cronometrar', icon: 'stopwatch-outline' as const, run: onTimer },
     onUnpostpone && {
       label: 'Quitar aplazamiento',
@@ -250,6 +255,7 @@ export function TaskRow({
   ].filter((x) => !!x);
   const a11yActions = [
     { name: 'toggle', label: done ? 'Deshacer' : 'Marcar como hecha' },
+    ...(!done && onTake ? [{ name: 'take', label: 'La hago yo' }] : []),
     ...(!done && onUnpostpone ? [{ name: 'unpostpone', label: 'Quitar aplazamiento' }] : []),
     ...(can.postpone
       ? [{ name: 'postpone', label: onUnpostpone ? 'Cambiar el día' : 'Aplazar' }]
@@ -320,6 +326,7 @@ export function TaskRow({
             else if (name === 'skip') onSkip?.();
             else if (name === 'unpostpone') onUnpostpone?.();
             else if (name === 'share') onShare?.();
+            else if (name === 'take') onTake?.();
           }}
           onPress={onOpen}
           // Sin «…» en compacta y mínima (0.77): el menú, con una pulsación larga.

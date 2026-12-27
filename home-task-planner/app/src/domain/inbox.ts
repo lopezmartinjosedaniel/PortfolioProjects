@@ -24,7 +24,8 @@ export type Inbox<R extends InboxRequest> = {
   unseen: number;
 };
 
-const RESPONSES: RequestStatus[] = ['accepted', 'declined', 'expired'];
+/** Respuestas a lo que pedí y, desde la 0.83, «La hago yo» de otra persona en una tarea mía. */
+const RESPONSES: RequestStatus[] = ['accepted', 'declined', 'expired', 'taken'];
 
 /** Bandeja de peticiones y avisos de una persona (espec. HU6.5). */
 export function buildInbox<R extends InboxRequest>(
@@ -62,4 +63,30 @@ export function newNotices<R extends InboxRequest>(
 ): R[] {
   if (!notified) return [];
   return [...inbox.incoming, ...inbox.updates].filter((r) => !notified.has(noticeKey(r)));
+}
+
+/**
+ * «La hago yo» vigente en una tarea (0.83): el aviso de quien la cogió, si sigue siendo suya y no
+ * se ha hecho desde entonces. Para «la haces por Luis» y «Devolver a Luis».
+ */
+export function activeTaken<R extends InboxRequest & { deletedAt?: string | null }>(
+  requests: R[],
+  task: {
+    id: string;
+    assignedMemberId: string | null;
+    doneTodayId: string | null;
+    lastDone: string | null;
+  },
+): R | null {
+  if (task.doneTodayId || !task.assignedMemberId) return null;
+  return (
+    requests.find(
+      (r) =>
+        r.status === 'taken' &&
+        !r.deletedAt &&
+        r.taskId === task.id &&
+        r.toMemberId === task.assignedMemberId &&
+        (!task.lastDone || r.createdAt.slice(0, 10) > task.lastDone),
+    ) ?? null
+  );
 }

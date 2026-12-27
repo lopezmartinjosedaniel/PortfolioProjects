@@ -3,7 +3,7 @@ import { Linking, StyleSheet, Text, View } from 'react-native';
 import { db } from '@/db/client';
 import { useLocalSetting } from '@/db/hooks';
 import { setLocal } from '@/db/personalRepo';
-import { NOTICE_KEY, NOTICE_SEEN_KEY } from '@/lib/privacy';
+import { NOTICE_KEY, NOTICE_SEEN_KEY, RECREATED_KEY } from '@/lib/privacy';
 import type { ServerNotice } from '@/sync/supabase';
 
 import { colors, radius, spacing } from './theme';
@@ -56,7 +56,36 @@ export function NoticeCard() {
   );
 }
 
+/**
+ * Hogares sin uso (0.83, lienzo de UX 22, HA3): el hogar se borró del servidor tras 12 meses sin
+ * que ningún móvil se conectara, y este móvil lo ha vuelto a crear con lo que guardaba.
+ */
+export function RecreatedCard() {
+  const at = useLocalSetting(RECREATED_KEY);
+  if (!at) return null;
+  return (
+    <View style={[styles.card, styles.info]} accessibilityRole="alert">
+      <Text style={[styles.title, styles.infoText]}>Tu hogar vuelve a estar en el servidor</Text>
+      <Text style={[styles.body, styles.infoText]}>
+        Nadie lo había abierto en un año y se borró del servidor. Lo hemos vuelto a crear con lo que
+        guardaba este móvil. Las demás personas tendrán que unirse con una invitación nueva.
+      </Text>
+      <View style={styles.actions}>
+        <Text
+          accessibilityRole="button"
+          style={[styles.action, styles.infoText]}
+          onPress={() => setLocal(db, RECREATED_KEY, null)}
+        >
+          Entendido
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  info: { backgroundColor: colors.primarySoft },
+  infoText: { color: colors.ink },
   card: {
     backgroundColor: colors.dangerSoft,
     borderRadius: radius.lg,

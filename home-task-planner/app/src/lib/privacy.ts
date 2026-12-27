@@ -86,3 +86,9 @@ export async function refreshNotice(): Promise<void> {
   const value = notice ? JSON.stringify(notice) : null;
   if (getLocal(db, NOTICE_KEY) !== value) setLocal(db, NOTICE_KEY, value);
 }
+
+/**
+ * Hogares sin uso (0.83, lienzo de UX 22): cuándo este móvil volvió a crear en el servidor un
+ * hogar que se había borrado tras 12 meses sin conexión. Hoy lo cuenta hasta «Entendido».
+ */
+export const RECREATED_KEY = 'hogar.recreado';

@@ -46,6 +46,7 @@
           "l": [
             "Mientras uses la app y el hogar exista.",
             "Lo que borras desaparece de todos los móviles y, a los 90 días, del servidor.",
+            "Un hogar al que ningún móvil se conecta en 12 meses se borra entero del servidor. Si un móvil vuelve, lo crea de nuevo con lo que guardaba.",
             "Sugerencias: 12 meses. Invitaciones caducadas: 30 días. Datos de uso: 90 días.",
             "Copias de seguridad del servidor, cifradas: 35 días."
           ]
@@ -92,7 +93,7 @@
         {
           "h": "Si ya desinstalaste la app",
           "l": [
-            "Al desinstalar se borra todo lo del móvil. Si el hogar llegó a sincronizarse, su copia sigue en el servidor hasta que se borre por una de estas vías.",
+            "Al desinstalar se borra todo lo del móvil. Si el hogar llegó a sincronizarse, su copia sigue en el servidor hasta que se borre por una de estas vías o, si ningún móvil se conecta en 12 meses, se borra sola.",
             "Si quieres que se borre ya, o si el hogar se comparte: reinstala Hogarín, recupera el hogar con tu código de recuperación y usa «Borrar mis datos y salir».",
             "Si no tienes el código, escribe {{CONTACTO}} con el **id de cuenta** si lo tienes (Ajustes › Sincronización) o el nombre del hogar, y se borrará en un plazo máximo de un mes."
           ]

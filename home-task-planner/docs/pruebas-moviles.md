@@ -456,3 +456,18 @@ Anota aquí lo que haya fallado (número de prueba y qué pasó), o pásame las 
 2. Lo mismo desde «Hacer lo urgente» de su habitación y desde «Tengo 15 minutos» (botón «Hecha · siguiente»).
 3. En la ficha de «Tender la ropa», «La hicimos juntos»: pregunta antes.
 4. En el widget, «Hecha» en «Tender la ropa»: abre Hoy con la pregunta en lugar de marcarla.
+
+### 5.103 · «La hago yo» (0.83)
+
+1. Hogar con Ana y Luis (dos móviles). En el móvil de Ana, en Hoy, mantén pulsada una tarea de Luis: la primera opción es «La hago yo». Tócala: la tarea pasa a «Lo mío», con «La haces por Luis», y sale «Deshacer» unos segundos.
+2. En el móvil de Luis, al sincronizar: aviso «Ana hace «…» por ti» y la novedad en Peticiones y avisos. La tarea sale como «Ana la hace por ti».
+3. «Deshacer» en el móvil de Ana: vuelve a Luis y su aviso desaparece de la bandeja.
+4. Ábrela desde la ficha: tarjeta «Es de Luis» con «La hago yo»; después, «La haces tú» con «Devolver a Luis».
+5. Hazla: cuenta para Ana en Estadísticas; la siguiente vez se reparte como siempre.
+6. En una pendiente del hogar, el botón dice «La hago yo» (antes «Me la quedo»). Las conjuntas no tienen la opción.
+
+### 5.104 · Hogar borrado por falta de uso (0.83)
+
+1. En un servidor de pruebas, pon la última conexión del hogar a hace 13 meses (`update household_activity set last_seen_at = now() - interval '13 months'`) y ejecuta `select purge_expired()`: el hogar desaparece del servidor.
+2. Abre la app en un móvil del hogar y sincroniza: no da error; Hoy enseña «Tu hogar vuelve a estar en el servidor» hasta tocar «Entendido». Los datos siguen en el móvil y vuelven a subir.
+3. Con un hogar que sí existe y del que un admin te sacó, sincronizar sigue diciendo «No perteneces a este hogar» (no se crea otro).

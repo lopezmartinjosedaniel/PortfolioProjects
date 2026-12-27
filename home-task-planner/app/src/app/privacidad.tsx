@@ -90,7 +90,8 @@ export default function Privacidad() {
         <Text style={styles.help}>
           También puedes corregir tus datos en cualquier momento (tu nombre, en Hogar) y pedir que
           no se usen para nada más. Lo que borras desaparece del servidor a los 90 días; las
-          sugerencias, a los 12 meses.
+          sugerencias, a los 12 meses. Un hogar al que ningún móvil se conecta en 12 meses se borra
+          entero del servidor; si vuelves, se crea de nuevo con lo que guarda tu móvil.
         </Text>
       </ScrollView>
       <EraseSheet

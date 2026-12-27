@@ -67,6 +67,9 @@ import { coachMessage, COACH_HIDDEN_KEY } from '@/domain/coach';
 import { tourSteps, TOUR_KEY } from '@/domain/tour';
 import { achievementsData } from '@/db/achievementsData';
 import { hapticUndo } from '@/lib/haptics';
+import { giveBackTask, takeTask } from '@/db/requests';
+import { openToHousehold } from '@/db/sharing';
+import { activeTaken } from '@/domain/inbox';
 import { beginTimer } from '@/lib/timerActions';
 import { BRING_SHORTCUT_KEY, isShoppingTask, openBring } from '@/lib/bring';
 import { useInbox } from '@/lib/useInbox';
@@ -118,7 +121,7 @@ import { useTip } from '@/ui/useTip';
 import { WIDGET_NAME } from '@/widget/TodayWidget';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { UpdateCards } from '@/ui/UpdateCards';
-import { NoticeCard } from '@/ui/NoticeCard';
+import { NoticeCard, RecreatedCard } from '@/ui/NoticeCard';
 import { YearReviewCard } from '@/ui/YearReviewCard';
 import { FIRST_STEPS_KEY, FirstStepsCard } from '@/ui/FirstStepsCard';
 import { LostAccessCard } from '@/ui/LostAccessCard';
@@ -203,7 +206,8 @@ export default function HoyScreen() {
   const chain = useChainGuard(views);
   const bringShortcut = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
   const shop = () => void openBring();
-  const openRequests = useRequests().filter((r) => r.status === 'open');
+  const allRequests = useRequests();
+  const openRequests = allRequests.filter((r) => r.status === 'open');
   const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? 'Alguien';
   const noteOf = (t: TaskView): string | null => {
     // Hechas hoy (0.37): quién la hizo, que puede no ser a quien le tocaba.
@@ -219,6 +223,12 @@ export default function HoyScreen() {
       // Agrupadas por día (DE3), la fila no repite la fecha.
       if (tight) return null;
       return `Aplazada hasta ${formatRelativeDay(t.postponedUntil, today)}`;
+    }
+    // «La hago yo» (0.83): «La haces por Luis» / «Ana la hace por ti».
+    const taken = me ? activeTaken(allRequests, t) : null;
+    if (taken && me) {
+      if (taken.toMemberId === me.id) return `La haces por ${nameOf(taken.fromMemberId)}`;
+      return `${nameOf(taken.toMemberId)} la hace por ${taken.fromMemberId === me.id ? 'ti' : nameOf(taken.fromMemberId)}`;
     }
     const r = openRequests.find((q) => q.taskId === t.id);
     if (!r || !me) return t.openToAll ? 'Pendiente del hogar: la hace quien pueda' : null;
@@ -431,6 +441,30 @@ export default function HoyScreen() {
     });
   };
 
+  // «La hago yo» (0.83, lienzo de UX 21): coger, solo esta vez, una tarea de otra persona o del
+  // hogar. Le queda un aviso a quien la tenía; «Deshacer» se la devuelve.
+  const canTake = (t: TaskView) =>
+    !!me &&
+    shared &&
+    !t.doneTodayId &&
+    t.mode !== 'joint' &&
+    (t.openToAll || (!!t.assignedMemberId && t.assignedMemberId !== me.id));
+  const take = (t: TaskView) => {
+    if (!me) return;
+    const previous = t.openToAll ? null : t.assignedMemberId;
+    const id = takeTask(db, t.id, me.id, new Date());
+    hapticUndo();
+    showUndo({
+      message: previous
+        ? `«${t.title}» pasa a ti. Avisamos a ${nameOf(previous)}.`
+        : `«${t.title}» pasa a ti`,
+      run: () => {
+        if (id) giveBackTask(db, id, new Date());
+        else openToHousehold(db, t.id, new Date());
+      },
+    });
+  };
+
   const total = lists.overdue.length + lists.today.length + others.length + lists.done.length;
   const pendingMinutes = [...lists.overdue, ...lists.today].reduce((s, t) => s + t.estMinutes, 0);
   const next = views
@@ -604,6 +638,7 @@ export default function HoyScreen() {
         onTimer={me ? () => beginTimer(t.id, me.id) : undefined}
         onOpen={() => open(t)}
         onShare={shared ? () => setSharing(t.title) : undefined}
+        onTake={canTake(t) ? () => take(t) : undefined}
         chain={chainTag(t, views)}
         assignee={assigneeOf(t)}
         note={noteOf(t)}
@@ -752,6 +787,7 @@ export default function HoyScreen() {
             </Pressable>
           ))}
           <NoticeCard />
+          <RecreatedCard />
           {shared && !group && !groupCardClosed && (
             <GroupCard
               onConnect={() => setGroupSheet(true)}

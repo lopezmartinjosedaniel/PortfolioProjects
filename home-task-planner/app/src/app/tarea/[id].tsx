@@ -367,6 +367,7 @@ export default function FichaTarea() {
               task={row}
               openToAll={row.openToAll === true}
               doneToday={done}
+              lastDone={view?.lastDone ?? null}
               meId={me.id}
               today={today}
             />

@@ -2,7 +2,9 @@
 
 export const REQUEST_TTL_HOURS = 24;
 
-export type RequestStatus = 'open' | 'accepted' | 'declined' | 'expired' | 'cancelled' | 'closed';
+/** 'taken' (0.83): alguien cogió la tarea con «La hago yo»; de quien la tenía a quien la coge. */
+export type RequestStatus =
+  'open' | 'accepted' | 'declined' | 'expired' | 'cancelled' | 'closed' | 'taken';
 
 export type RequestCandidate = {
   id: string;

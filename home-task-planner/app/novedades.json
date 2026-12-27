@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.83.0",
+    "cambios": [
+      "«La hago yo»: mantén pulsada una tarea de otra persona en Hoy (o ábrela) y cógela tú, solo esta vez. Le llega un aviso, cuenta para ti y puedes deshacerlo o devolvérsela. En los pendientes del hogar, «Me la quedo» ahora también se llama «La hago yo».",
+      "Si nadie abre un hogar en un año, se borra del servidor. Si vuelves, tu móvil lo crea de nuevo con lo que guarda y Hoy te lo cuenta."
+    ]
+  },
+  {
     "version": "0.82.0",
     "cambios": [
       "Los avisos y el calendario se ponen al día solos cada pocas horas, aunque no abras la app: ya no se acaban si pasas días sin entrar, y lo que hace otra persona se quita de tu calendario.",

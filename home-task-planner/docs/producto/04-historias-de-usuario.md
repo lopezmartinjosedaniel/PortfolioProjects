@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.82.0 · diciembre de 2026._
+_Versión del producto: 0.83.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -22,7 +22,7 @@ Estado: ✅ hecho · ⏸ aplazado. «MVP» = versiones 0.1–0.18. Las historias
 | E3 · Habitaciones                      | 2         | 2      |
 | E4 · Tareas                            | 20        | 20     |
 | E5 · Hoy y vencidas                    | 3         | 3      |
-| E6 · Reparto                           | 12        | 12     |
+| E6 · Reparto                           | 14        | 14     |
 | E7 · Temporizador                      | 2         | 2      |
 | E8 · Rutinas                           | 1         | 1      |
 | E9 · Avisos y widgets                  | 9         | 9      |
@@ -351,6 +351,23 @@ rápidos (leen solo lo necesario; medido con tres años).
 Como miembro, quiero restaurar mi copia aunque el servidor ya no tenga el hogar: se vuelve a crear;
 si sigue, al unirme con una invitación se añade lo que solo tenía la copia.
 
+**HU6.14 ★ · La hago yo** — S · 0.83 · ✅
+Como miembro, quiero coger una tarea de otra persona solo esta vez, sin pedir permiso, para
+ayudar cuando puedo.
+
+- Desde el menú de la fila en Hoy (primera opción) y desde la ficha; no en las conjuntas.
+- Quien la tenía recibe un aviso en Peticiones y avisos; la tarea cuenta para quien la hace.
+- «Deshacer» unos segundos y, en la ficha, «Devolver a …» mientras no se haya hecho.
+- En los pendientes del hogar, «Me la quedo» pasa a llamarse «La hago yo».
+
+**HU6.15 ★ · Hogares sin uso** — S · 0.83 · ✅
+Como responsable del tratamiento, quiero que un hogar al que nadie se conecta en 12 meses se borre
+del servidor, para no guardar datos sin plazo (RGPD art. 5.1.e).
+
+- Cada sincronización apunta la última conexión del hogar (como mucho una escritura al día).
+- La limpieza diaria borra el hogar entero. Si un móvil vuelve, lo crea de nuevo con lo que guarda
+  y Hoy lo cuenta; las demás personas se unen con una invitación nueva.
+
 ## E7 · Temporizador
 
 **HU7.1 · Cronometrar una tarea** — S · MVP · ✅
@@ -664,5 +681,7 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | HU17.x       | `lib/usage.ts`, `app/analisis.tsx`, `record_usage`    | `lib/__tests__/usage.test.ts`, `tests.sql`     |
 | HU4.19–20    | `domain/chainWarning.ts`, `ui/ChainSheet.tsx`         | `chainWarning.test.ts`, `chain080.test.tsx`    |
 | HU12.9       | `domain/calendarSync.ts`, `calendar/`                 | `calendarSync.test.ts`, `calendar081.test.tsx` |
+| HU6.14       | `db/requests.ts` (`takeTask`), `ui/RequestCard.tsx`   | `laHagoYo083.test.ts`                          |
+| HU6.15       | `purge_expired()`, `sync/manager.ts`                  | `tests.sql` (hogares sin uso)                  |
 
 Pruebas manuales por versión: [`docs/pruebas-moviles.md`](../pruebas-moviles.md).

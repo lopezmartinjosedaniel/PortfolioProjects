@@ -47,7 +47,7 @@ import {
 } from './supabase';
 import { notifyOthers, registerPushToken } from './push';
 import { flushFeedback, hasQueuedFeedback } from '@/lib/feedback';
-import { refreshNotice } from '@/lib/privacy';
+import { refreshNotice, RECREATED_KEY } from '@/lib/privacy';
 import { flushUsage } from '@/lib/usage';
 import {
   appUpdateError,
@@ -124,20 +124,48 @@ export const RELINK_KEY = 'copia.religar';
 const RELINK_EXISTS =
   'El hogar de la copia sigue en el servidor, pero tu código ya no vale. Pide una invitación de «Nuevo móvil»: al unirte se añadirá lo que solo tenga la copia.';
 
-/** Vuelve a crear en el servidor el hogar restaurado de una copia. */
-async function relinkRestored(userId: string) {
+/** Crea en el servidor el hogar que guarda este móvil, con sus personas (restore_household). */
+async function recreateOnServer() {
   const household = getHousehold(db);
   const me = getMe(db);
   if (!household || !me) return;
   const people = db.all(sql`SELECT * FROM members`) as Record<string, unknown>[];
   const settings = db.select().from(householdSettings).all()[0];
+  await restoreHouseholdOnServer(
+    rawRow('households', household.id),
+    people.map(({ is_me: _isMe, user_id: _userId, ...rest }) => rest),
+    me.id,
+    parseAdminIds(settings?.adminMemberIds),
+  );
+}
+
+/**
+ * Hogares sin uso (0.83, lienzo de UX 22, HA3): el servidor borra un hogar al que ningún móvil
+ * se conecta en 12 meses. Si este móvil vuelve, lo crea de nuevo desde lo que guarda y Hoy
+ * lo cuenta. Si el hogar sigue en el servidor (p. ej. un admin sacó a esta persona), no hace nada.
+ */
+async function recreatePurged(userId: string): Promise<boolean> {
+  const me = getMe(db);
+  if (!me || me.userId !== userId) return false;
   try {
-    await restoreHouseholdOnServer(
-      rawRow('households', household.id),
-      people.map(({ is_me: _isMe, user_id: _userId, ...rest }) => rest),
-      me.id,
-      parseAdminIds(settings?.adminMemberIds),
-    );
+    await recreateOnServer();
+  } catch (e) {
+    log.warn('sync', 'El hogar no se ha podido volver a crear', e);
+    return false;
+  }
+  setLocal(db, RECREATED_KEY, new Date().toISOString());
+  enqueueAll(db);
+  log.info('sync', 'Hogar borrado por falta de uso: se ha vuelto a crear desde este móvil');
+  return true;
+}
+
+/** Vuelve a crear en el servidor el hogar restaurado de una copia. */
+async function relinkRestored(userId: string) {
+  const household = getHousehold(db);
+  const me = getMe(db);
+  if (!household || !me) return;
+  try {
+    await recreateOnServer();
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     if (/este hogar ya existe/i.test(message)) {
@@ -228,7 +256,13 @@ async function runOnce() {
     await connectHousehold(userId);
     await registerOfflineMembers();
     const pushed = pendingChanges(db) > 0;
-    await syncOnce(db, supabaseTransport, userId);
+    try {
+      await syncOnce(db, supabaseTransport, userId);
+    } catch (e) {
+      const notMember = e instanceof Error && /No perteneces a este hogar/i.test(e.message);
+      if (!notMember || !(await recreatePurged(userId))) throw e;
+      await syncOnce(db, supabaseTransport, userId);
+    }
     await registerRecoveryCode();
     // Lo bajado puede traer tareas o personas nuevas: se asignan y se suben.
     const now = new Date();

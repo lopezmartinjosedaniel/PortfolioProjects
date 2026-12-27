@@ -908,6 +908,33 @@ select pg_temp.check(not exists (select 1 from public.usage_quota)
   and not exists (select 1 from public.household_creations), 'los contadores se borran al día siguiente');
 rollback;
 
+-- Hogares sin uso (0.83): sync_pull apunta la conexión; a los 12 meses sin conexión se borra.
+begin;
+select pg_temp.as_user(:ana);
+select public.sync_pull('h1', null);
+reset role;
+select pg_temp.check((select last_seen_at > now() - interval '1 minute' from public.household_activity
+  where household_id = 'h1'), 'sincronizar apunta la última conexión del hogar');
+select public.purge_expired();
+select pg_temp.check(exists (select 1 from public.households where id = 'h1'), 'un hogar en uso no se borra');
+update public.household_activity set last_seen_at = now() - interval '13 months' where household_id = 'h1';
+select public.purge_expired();
+select pg_temp.check(not exists (select 1 from public.households where id = 'h1')
+  and not exists (select 1 from public.tasks where household_id = 'h1')
+  and not exists (select 1 from public.household_activity where household_id = 'h1'),
+  'un hogar sin conexión en 12 meses se borra entero');
+rollback;
+
+-- «La hago yo» (0.83): el estado 'taken' se acepta en las peticiones.
+begin;
+reset role;
+insert into public.task_requests (id, household_id, task_id, from_member_id, to_member_id, status,
+  expires_at, created_at, updated_at)
+  values ('rq-taken', 'h1', 't1', 'm-ana', 'm-ana', 'taken', '2026-12-02T00:00:00.000Z',
+    '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z');
+select pg_temp.check(exists (select 1 from public.task_requests where id = 'rq-taken'), 'el estado taken se guarda');
+rollback;
+
 -- Sin sesión no se puede llamar a nada.
 reset role;
 select set_config('request.jwt.claim.sub', '', false);

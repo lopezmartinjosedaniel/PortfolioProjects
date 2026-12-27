@@ -8,8 +8,11 @@ import {
   claimTask,
   createRequest,
   declineRequest,
+  giveBackTask,
   requestTarget,
+  takeTask,
 } from '@/db/requests';
+import { activeTaken } from '@/domain/inbox';
 import type { ISODate } from '@/domain/dates';
 import { REQUEST_TTL_HOURS } from '@/domain/requests';
 import { syncSoon } from '@/sync/manager';
@@ -22,6 +25,8 @@ type Props = {
   task: { id: string; title: string; mode: string; assignedMemberId: string | null };
   openToAll: boolean;
   doneToday: boolean;
+  /** Última vez que se hizo, para saber si un «La hago yo» sigue vigente. */
+  lastDone?: string | null;
   meId: string;
   today: ISODate;
 };
@@ -30,9 +35,16 @@ const help = { fontSize: 13, lineHeight: 19, color: colors.textSecondary } as co
 const body = { fontSize: 14, color: colors.ink } as const;
 
 /** Pedir la tarea a otra persona, o responder si te la piden (espec. HU6.5). */
-export function RequestCard({ task, openToAll, doneToday, meId, today }: Props) {
+export function RequestCard({ task, openToAll, doneToday, lastDone, meId, today }: Props) {
   const people = useMembers();
-  const open = useRequests().find((r) => r.taskId === task.id && r.status === 'open');
+  const requests = useRequests();
+  const open = requests.find((r) => r.taskId === task.id && r.status === 'open');
+  const taken = activeTaken(requests, {
+    id: task.id,
+    assignedMemberId: task.assignedMemberId,
+    doneTodayId: doneToday ? 'hecha' : null,
+    lastDone: lastDone ?? null,
+  });
   if (people.length < 2 || task.mode === 'joint' || doneToday) return null;
 
   const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? 'alguien';
@@ -90,8 +102,43 @@ export function RequestCard({ task, openToAll, doneToday, meId, today }: Props) 
         <FieldLabel>Pendiente del hogar</FieldLabel>
         <Text style={help}>Nadie la tiene asignada: la hace quien pueda.</Text>
         <Button
-          label="Me la quedo"
+          label="La hago yo"
           onPress={() => run(() => claimTask(db, task.id, meId, new Date()))}
+        />
+      </Card>
+    );
+  }
+
+  // «La hago yo» (0.83, lienzo de UX 21): la cogí de otra persona; se puede devolver (LH5).
+  if (taken && taken.toMemberId === meId) {
+    const from = nameOf(taken.fromMemberId);
+    return (
+      <Card style={{ gap: spacing.sm }}>
+        <FieldLabel>La haces tú</FieldLabel>
+        <Text style={body}>La haces por {from}, solo esta vez. Le hemos avisado.</Text>
+        <Button
+          label={`Devolver a ${from}`}
+          variant="secondary"
+          onPress={() => run(() => void giveBackTask(db, taken.id, new Date()))}
+        />
+      </Card>
+    );
+  }
+
+  // Tarea de otra persona: cogerla voluntariamente (LH1), sin pedir permiso (LH3).
+  if (task.assignedMemberId && task.assignedMemberId !== meId && !open) {
+    const owner = nameOf(task.assignedMemberId);
+    return (
+      <Card style={{ gap: spacing.sm }}>
+        <FieldLabel>Es de {owner}</FieldLabel>
+        <Text style={help}>
+          Puedes hacerla tú esta vez. {owner} recibirá un aviso y la siguiente vuelve a repartirse
+          como siempre.
+        </Text>
+        <Button
+          label="La hago yo"
+          variant="secondary"
+          onPress={() => run(() => void takeTask(db, task.id, meId, new Date()))}
         />
       </Card>
     );

@@ -46,6 +46,7 @@ const STATUS_TEXT = {
   accepted: 'ha aceptado',
   declined: 'no puede hacer',
   expired: 'no respondió a tiempo:',
+  taken: 'hace por ti',
 } as const;
 
 function hoursLeft(expiresAt: string, now: number): string {
@@ -174,7 +175,7 @@ export default function Peticiones() {
           </Pressable>
           {meId && (
             <Button
-              label="Me la quedo"
+              label="La hago yo"
               variant="secondary"
               onPress={() => act(() => claimTask(db, t.id, meId, new Date()))}
             />
@@ -210,8 +211,18 @@ export default function Peticiones() {
   const updates: Notice[] = inbox.all.updates.map((r) => {
     const t = byId.get(r.taskId);
     const status = r.status as keyof typeof STATUS_TEXT;
-    const text = `${nameOf(r.toMemberId)} ${STATUS_TEXT[status]} «${t?.title ?? 'la tarea'}»`;
-    const after = status === 'accepted' ? 'Ahora es suya.' : 'Ha quedado pendiente del hogar.';
+    const title = `«${t?.title ?? 'la tarea'}»`;
+    // «La hago yo» (0.83): «Ana hace «Fregar» por ti».
+    const text =
+      status === 'taken'
+        ? `${nameOf(r.toMemberId)} hace ${title} por ti`
+        : `${nameOf(r.toMemberId)} ${STATUS_TEXT[status]} ${title}`;
+    const after =
+      status === 'taken'
+        ? 'Ya no está en tus tareas.'
+        : status === 'accepted'
+          ? 'Ahora es suya.'
+          : 'Ha quedado pendiente del hogar.';
     const when = r.respondedAt
       ? new Date(r.respondedAt).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })
       : '';
@@ -224,7 +235,10 @@ export default function Peticiones() {
           <View
             style={[
               styles.dot,
-              { backgroundColor: status === 'accepted' ? colors.primary : colors.vacation },
+              {
+                backgroundColor:
+                  status === 'accepted' || status === 'taken' ? colors.primary : colors.vacation,
+              },
             ]}
           />
           <View style={{ flex: 1 }}>

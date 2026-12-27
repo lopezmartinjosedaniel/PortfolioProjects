@@ -50,12 +50,14 @@ function notify(fresh: InboxRequest[], nameOf: (id: string) => string) {
         ? [`${nameOf(r.fromMemberId)} te pide ${task}`, 'Toca para aceptar o decir que no puedes.']
         : r.status === 'accepted'
           ? [`${who} se encarga de ${task}`, 'Ha aceptado tu petición.']
-          : [
-              `${task} queda pendiente del hogar`,
-              r.status === 'expired'
-                ? `${who} no respondió a tiempo. La hace quien pueda.`
-                : `${who} no puede. La hace quien pueda.`,
-            ];
+          : r.status === 'taken'
+            ? [`${who} hace ${task} por ti`, 'Ya no está en tus tareas.']
+            : [
+                `${task} queda pendiente del hogar`,
+                r.status === 'expired'
+                  ? `${who} no respondió a tiempo. La hace quien pueda.`
+                  : `${who} no puede. La hace quien pueda.`,
+              ];
     Notifications.scheduleNotificationAsync({
       identifier: `peticion-${noticeKey(r)}`,
       content: { title, body, data },

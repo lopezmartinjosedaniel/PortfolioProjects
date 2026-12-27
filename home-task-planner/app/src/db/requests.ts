@@ -173,7 +173,59 @@ export function householdPendingIds(db: Db): string[] {
     .map((r) => r.id);
 }
 
-/** «Me la quedo»: una tarea pendiente del hogar pasa a ser mía. */
+/** «La hago yo» (antes «Me la quedo»): una tarea pendiente del hogar pasa a ser mía. */
 export function claimTask(db: Db, taskId: string, memberId: string, now: Date) {
   setAssignee(db, taskId, memberId, now);
+}
+
+/**
+ * «La hago yo» (0.83, lienzo de UX 21): la tarea de otra persona pasa a ser mía solo esta vez
+ * (como una reasignación a mano: manda hasta que se haga, LH2) y le queda un aviso en su bandeja
+ * (LH3). Devuelve el id del aviso, para deshacer o devolverla; null si la tarea no tenía a nadie
+ * (pendiente del hogar, LH6) o no se puede coger.
+ */
+export function takeTask(db: Db, taskId: string, memberId: string, now: Date): string | null {
+  const task = db.select().from(tasks).where(eq(tasks.id, taskId)).get();
+  if (!task || task.deletedAt || task.mode === 'joint') return null;
+  const previous = task.openToAll ? null : task.assignedMemberId;
+  if (previous === memberId) return null;
+  const open = openRequestFor(db, taskId);
+  if (open) resolve(db, open.id, 'closed', now);
+  setAssignee(db, taskId, memberId, now);
+  if (!previous) return null;
+  const id = newId();
+  const iso = now.toISOString();
+  db.insert(taskRequests)
+    .values({
+      id,
+      householdId: task.householdId,
+      taskId,
+      fromMemberId: previous,
+      toMemberId: memberId,
+      status: 'taken',
+      expiresAt: iso,
+      respondedAt: iso,
+      createdAt: iso,
+      updatedAt: iso,
+    })
+    .run();
+  return id;
+}
+
+/**
+ * Deshacer «La hago yo» o «Devolver a …» (LH5): vuelve a quien la tenía y su aviso desaparece.
+ * Si ya se hizo, no hace nada.
+ */
+export function giveBackTask(db: Db, takenId: string, now: Date): boolean {
+  const r = db.select().from(taskRequests).where(eq(taskRequests.id, takenId)).get();
+  if (!r || r.deletedAt || r.status !== 'taken') return false;
+  const task = db.select().from(tasks).where(eq(tasks.id, r.taskId)).get();
+  if (!task || task.assignedMemberId !== r.toMemberId) return false;
+  const iso = now.toISOString();
+  db.update(taskRequests)
+    .set({ deletedAt: iso, updatedAt: iso })
+    .where(eq(taskRequests.id, takenId))
+    .run();
+  setAssignee(db, r.taskId, r.fromMemberId, now);
+  return true;
 }
