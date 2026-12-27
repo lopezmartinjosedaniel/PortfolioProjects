@@ -1,14 +1,14 @@
 # Ficha de Google Play — borrador
 
-Decisiones B1–B7 y M1–M9 (todas las recomendadas). Pendiente de aprobar: textos de aquí;
-capturas y gráfico destacado, en el lienzo antes de hacerlos.
+Decisiones B1–B7, M1–M9 y CP1–CP6 (todas las recomendadas; capturas en el lienzo «Hogarín ·
+Marketing», sección 13).
 
 ## Título (máx. 30 caracteres)
 
-**Hogarín: tareas a medias** (24)
+**Hogarín: reparte las tareas** (27; CP5)
 
-> El título propuesto antes, «Hogarín: tareas de casa a medias», tiene 32 caracteres y Play
-> admite 30. Alternativa: «Hogarín: tareas de casa» (23).
+> «Hogarín: tareas de casa a medias» tiene 32 caracteres y Play admite 30. «Las tareas a medias»
+> cabe, pero puede leerse como «sin acabar»; por eso se eligió «reparte las tareas».
 
 ## Descripción breve (máx. 80)
 
@@ -50,14 +50,21 @@ una, para que nadie tenga que llevar la cuenta en la cabeza.
 
 Accesible: letra grande, TalkBack, modo oscuro y «quitar animaciones».
 
-## Capturas (cuatro, un mensaje cada una) — en el lienzo
+## Capturas y gráfico destacado (hechos)
 
-1. Hoy con el reparto · «La casa, a medias y sin discutir.»
-2. Aviso del día · «Hogarín se acuerda por ti.»
-3. Estadísticas del reparto · «Cada uno su parte, sin llevar la cuenta.»
-4. Privacidad · «Sin anuncios. Sin rastreo. Sin dramas.»
+Estilo A (banda verde con el lema y la pantalla debajo), tema claro, nombres de ejemplo Ana y Luis
+(CP1, CP2, CP6). En [ficha/](ficha/), listos para subir:
 
-Gráfico destacado 1024 × 500: Hogarín con el icono actual y el lema en Nunito (B3, B7).
+1. `captura-1.png` · Hoy con el reparto · «La casa, a medias y sin discutir.»
+2. `captura-2.png` · Aviso en la pantalla de bloqueo · «Hogarín se acuerda por ti.»
+3. `captura-3.png` · Estadísticas del reparto · «Cada uno su parte, sin llevar la cuenta.»
+4. `captura-4.png` · Privacidad · «Sin anuncios. Sin rastreo. Sin dramas.»
+
+Capturas a 1080 × 1920 (9:16). `grafico-destacado.png`, 1024 × 500 (G1, verde; CP4).
+
+Las pantallas están recreadas con los colores, textos y datos de la app, no capturadas del móvil:
+antes de enviar, comprobar que coinciden con la versión publicada (o sustituir la pantalla por una
+captura real con los mismos datos de ejemplo).
 
 ## Comprobar antes de enviar
 
