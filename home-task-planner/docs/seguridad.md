@@ -298,6 +298,17 @@ los permisos mínimos; los eventos de uso tienen formato fijo en el servidor (no
 versión, tema…); el SQL local sin parámetros solo usa nombres de tabla de la propia app, nunca
 del servidor; y lo que llega del servidor solo rellena columnas que existen en el móvil.
 
+## Undécima fase (CI, sin cambios en la app)
+
+| #   | Hallazgo                                                                                                                                                      | Gravedad | Estado                                                                                                                                                                                            |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 48  | No había análisis estático de seguridad: los fallos de patrón conocido (inyecciones, datos sin validar, workflows peligrosos) dependían de la revisión a mano | Baja     | Añadido `hogarin-codeql.yml`: CodeQL con las reglas ampliadas sobre la app, las funciones del servidor y los workflows, en cada cambio y cada lunes. Los avisos salen en Security › Code scanning |
+
+Revisado sin cambios: el manifiesto de Android generado. Solo la actividad principal se puede
+abrir desde fuera (enlaces `hogarin://`, ya validados); los receptores de los widgets no; los
+permisos que no se usan (micrófono, superposición, almacenamiento, imágenes, capturas) están
+quitados, y las librerías no añaden permisos delicados (ubicación, contactos, teléfono).
+
 ## Riesgos aceptados
 
 - **Usuarios anónimos**: cualquiera puede crear una sesión. Sin un hogar no ve ni cambia nada;
