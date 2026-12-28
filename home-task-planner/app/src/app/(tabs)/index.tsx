@@ -827,13 +827,14 @@ export default function HoyScreen() {
               )}
               <View style={styles.headerText}>
                 {/* El saludo es el título de la pantalla (0.57); «Hoy» va en la pestaña. */}
-                {/* 0.98.1: si no cabe en una línea pasa a dos, en vez de encoger mucho la letra. */}
+                {/* Siempre en una línea (0.68, 0.98.1): con los iconos más juntos casi siempre cabe; si
+                    no, la letra se reduce un poco. */}
                 <Text
                   accessibilityRole="header"
                   style={styles.title}
-                  numberOfLines={2}
+                  numberOfLines={1}
                   adjustsFontSizeToFit
-                  minimumFontScale={0.85}
+                  minimumFontScale={0.8}
                 >
                   {greeting(new Date().getHours(), me?.name)}
                 </Text>

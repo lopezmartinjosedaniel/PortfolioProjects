@@ -1,7 +1,9 @@
 [
   {
     "version": "0.98.1",
-    "cambios": ["Cabecera de Hoy: iconos más juntos para que el saludo y la fecha se lean mejor."]
+    "cambios": [
+      "Cabecera de Hoy: iconos más juntos para que el saludo (en una línea) y la fecha se lean mejor."
+    ]
   },
   {
     "version": "0.98.0",
