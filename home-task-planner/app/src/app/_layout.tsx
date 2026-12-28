@@ -128,6 +128,9 @@ export default function RootLayout() {
         <Stack.Screen name="tu" options={{ title: 'Lo tuyo' }} />
         <Stack.Screen name="progreso" options={{ title: 'Progreso' }} />
         <Stack.Screen name="a-fondo" options={{ title: 'Limpieza a fondo' }} />
+        <Stack.Screen name="frecuencia" options={{ title: 'Otro ritmo' }} />
+        <Stack.Screen name="mantenimiento" options={{ title: 'Mantenimiento' }} />
+        <Stack.Screen name="aparato" options={{ title: 'Aparato' }} />
         <Stack.Screen name="ausencias" options={{ title: 'Ausencias y vacaciones' }} />
         <Stack.Screen name="recuperar" options={{ title: 'Recuperar mi hogar' }} />
         <Stack.Screen name="copia" options={{ title: 'Copia de seguridad' }} />

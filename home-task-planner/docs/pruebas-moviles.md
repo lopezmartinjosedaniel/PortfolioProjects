@@ -533,6 +533,14 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
+### 5.120 · Frecuencia real y mantenimiento (0.98)
+
+1. Con una tarea semanal hecha 4 veces o más cada unos 14 días: Hoy enseña «1 tarea se hace con otro ritmo». «Ahora no» la quita hasta el lunes.
+2. «Revisar»: sale «Lo hacéis cada 2 semanas · Semanal → cada 2 semanas». Con dos personas, «Cambiar y recalcular el reparto» enseña los minutos de cada una antes → después; «Deshacer» lo deja como estaba.
+3. La ficha de esa tarea pone «Semanal · lo hacéis cada 2 semanas». Reparto de la semana y Sugerencias tienen «1 tarea con otro ritmo · Revisar».
+4. Casa › ⋯ › Mantenimiento › «+ Añadir aparato» › Lavavajillas: sale en Cocina con sus 2 tareas (tipo Mantenimiento). Pon marca y garantía hasta dentro de 3 semanas: Hoy avisa «La garantía de «Lavavajillas» acaba pronto»; «Vale» lo quita.
+5. En otro móvil del hogar, el aparato y su ficha aparecen al sincronizar. «Quitar aparato › Dejar las tareas»: el aparato se va y las tareas siguen.
+
 ### 5.119 · Limpieza a fondo y días llenos (0.97)
 
 1. Casa › ⋯ › Limpieza a fondo: elige Cocina y Baño, 4 semanas. El plan sale por semanas con fechas. «Empezar el plan»: las tareas salen en Hoy el día que tocan, con tipo Limpieza.

@@ -88,6 +88,8 @@ import { BRING_SHORTCUT_KEY, isShoppingTask, openBring } from '@/lib/bring';
 import { useInbox } from '@/lib/useInbox';
 import { useToday } from '@/lib/useToday';
 import { DeepCleanCard } from '@/ui/DeepCleanCard';
+import { RealFrequencyCard } from '@/ui/RealFrequencyCard';
+import { WarrantyCard } from '@/ui/WarrantyCard';
 import { Button, CollapsibleSection, EmptyState } from '@/ui/components';
 import { DayHero } from '@/ui/DayHero';
 import { DoneCelebration } from '@/ui/DoneCelebration';
@@ -1138,6 +1140,8 @@ export default function HoyScreen() {
               </View>
             )}
             <DeepCleanCard today={today} version={views} />
+            <RealFrequencyCard today={today} version={views} />
+            <WarrantyCard today={today} />
             {sort === 'manual' && groups.length > 0 && (
               <Pressable
                 accessibilityRole="button"

@@ -3,7 +3,7 @@ import { MUTED_TASKS_KEY, parseMuted, toggleMuted } from '@/domain/mutedTasks';
 import { setLocal } from '@/db/personalRepo';
 import { seasonLabel, seasonReturn } from '@/domain/season';
 import { router, Stack } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -11,8 +11,12 @@ import { assignWhy, assignWhyText } from '@/db/assignWhy';
 import { CATEGORIES, categoryLabel, isCategory } from '@/domain/categories';
 import { CategorySheet } from '@/ui/CategorySheet';
 import { db } from '@/db/client';
+import { realIntervalOf } from '@/db/realFrequency';
+import { realLabel } from '@/domain/realFrequency';
+import { frequencyLabel } from '@/domain/schedule';
 import { setTaskReminder } from '@/db/habitsRepo';
 import {
+  useAppliances,
   useLocalSetting,
   useMascotOn,
   useMe,
@@ -102,6 +106,10 @@ export function TaskDetail({
   const next = chainedAfter(views, id);
   const mutedRaw = useLocalSetting(MUTED_TASKS_KEY);
   const row = db.select().from(tasks).where(eq(tasks.id, id)).get();
+  // Frecuencia real (0.98, FR): solo se enseña; el cambio se propone en Hoy.
+  const real = useMemo(() => realIntervalOf(db, id), [views, id]);
+  // Mantenimiento (0.98, MA): de qué aparato es.
+  const appliance = useAppliances().find((a) => row?.applianceId && a.id === row.applianceId);
 
   if (row?.deletedAt) {
     return (
@@ -400,6 +408,18 @@ export function TaskDetail({
               : chooseTime()
           }
         />
+        {real !== null && Math.abs(real - row.frequencyDays) / row.frequencyDays >= 0.3 && (
+          <Text style={styles.status}>
+            {frequencyLabel(row.frequencyDays)} · {realLabel(real).toLowerCase()}
+          </Text>
+        )}
+        {appliance && (
+          <ListRow
+            label="Aparato"
+            value={appliance.name}
+            onPress={() => router.push({ pathname: '/aparato', params: { id: appliance.id } })}
+          />
+        )}
         <ListRow
           label="Duración"
           value={`~${totalMinutes} min`}

@@ -82,3 +82,9 @@ export function formatShortDay(value: ISODate): string {
   const d = parseISODate(value);
   return `${dateNames().weekdaysShort[d.getDay()]} ${d.getDate()}`;
 }
+
+/** «3 de marzo de 2028» (0.98, garantías). */
+export function formatDateWithYear(value: ISODate): string {
+  const d = parseISODate(value);
+  return `${d.getDate()} de ${dateNames().months[d.getMonth()]} de ${d.getFullYear()}`;
+}

@@ -106,6 +106,8 @@ export const tasks = sqliteTable('tasks', {
   season: text('season'),
   /** En pausa (0.94, QC1) desde esta fecha: no toca ni cuenta hasta reactivarla. */
   pausedAt: text('paused_at'),
+  /** Aparato del que es la tarea (0.98, MA). */
+  applianceId: text('appliance_id'),
   deletedBy: text('deleted_by'),
   ...syncColumns,
 });
@@ -364,6 +366,27 @@ export const taskSkips = sqliteTable('task_skips', {
   ...syncColumns,
 });
 
+/**
+ * Aparatos de la casa (0.98, MA): su ficha opcional. Sus revisiones son tareas normales con
+ * `tasks.appliance_id`.
+ */
+export const appliances = sqliteTable('appliances', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  roomId: text('room_id'),
+  /** Del catálogo (`domain/appliances.ts`) u «otro». */
+  kind: text('kind').notNull(),
+  name: text('name').notNull(),
+  brand: text('brand'),
+  model: text('model'),
+  boughtOn: text('bought_on'),
+  warrantyUntil: text('warranty_until'),
+  note: text('note'),
+  ...syncColumns,
+});
+
 /** Ajustes solo de este móvil. */
 export const localSettings = sqliteTable('local_settings', {
   key: text('key').primaryKey(),
@@ -381,6 +404,7 @@ export const appLog = sqliteTable('app_log', {
 });
 
 export const schema = {
+  appliances,
   taskRequests,
   planOverrides,
   expenses,

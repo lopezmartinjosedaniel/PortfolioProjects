@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.98.0",
+    "cambios": [
+      "Otro ritmo: si una tarea se hace de verdad más o menos a menudo de lo puesto, Hoy te lo dice una vez por semana. Al cambiarla se recalcula el reparto y ves cómo queda cada uno.",
+      "Mantenimiento: apunta la caldera, la lavadora o la campana (Casa › ⋯) y Hogarín crea sus revisiones.",
+      "Ficha de cada aparato con marca, modelo, garantía y una nota. Te avisa un mes antes de que acabe la garantía."
+    ]
+  },
+  {
     "version": "0.97.0",
     "cambios": [
       "Limpieza a fondo: elige habitaciones y semanas y Hogarín reparte lo que no está en el día a día (horno, juntas, cristales…). Está en Casa › ⋯ y te lo propone en marzo y octubre.",

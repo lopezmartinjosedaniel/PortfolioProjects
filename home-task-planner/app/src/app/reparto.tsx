@@ -25,6 +25,7 @@ import { useToday } from '@/lib/useToday';
 import { syncSoon } from '@/sync/manager';
 import { Button, Card, Chip, EmptyState, SectionTitle } from '@/ui/components';
 import { MemberBadge } from '@/ui/MemberBadge';
+import { RealFrequencyLink } from '@/ui/RealFrequencyCard';
 import { colors, radius, spacing } from '@/ui/theme';
 import { alertSheet } from '@/ui/confirm';
 
@@ -153,6 +154,7 @@ export default function Reparto() {
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
+      <RealFrequencyLink version={views} />
       <Card style={{ gap: spacing.sm, backgroundColor: colors.primarySoft }}>
         <Text style={styles.strong}>Se ajusta solo cada día</Text>
         <Text style={styles.help}>

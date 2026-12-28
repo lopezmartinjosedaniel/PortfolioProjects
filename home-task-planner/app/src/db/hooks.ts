@@ -30,6 +30,7 @@ import { absencesQuery } from './personalRepo';
 import { requestsQuery } from './requests';
 import { parseAdminIds } from './admin';
 import {
+  appliances,
   completions,
   expenses,
   planOverrides,
@@ -91,6 +92,14 @@ export function useMembers() {
 export function useRooms() {
   const { data } = useLiveQuery(live(roomsQuery(db)));
   return (data ?? []) as unknown as ReturnType<ReturnType<typeof roomsQuery>['all']>;
+}
+
+/** Aparatos de la casa (0.98, MA). */
+export function useAppliances() {
+  const { data } = useLiveQuery(
+    live(db.select().from(appliances).where(isNull(appliances.deletedAt)).orderBy(appliances.name)),
+  );
+  return (data ?? []) as unknown as (typeof appliances.$inferSelect)[];
 }
 
 /** Tareas quitadas de hoy entre dos días, con su motivo (Estadísticas, 0.44). */

@@ -1356,6 +1356,39 @@ do $$ begin
 exception when check_violation or sqlstate '54000' then raise notice 'ok · el plan a fondo tiene un tamaño máximo';
 end $$;
 reset role;
+-- 0.98: mantenimiento con garantías.
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"appliances","row":{"id":"ap1","household_id":"h1","room_id":"r1","kind":"lavavajillas","name":"Lavavajillas","brand":"Marca","model":"X1","bought_on":"2026-05-01","warranty_until":"2028-05-01","note":"Manual en el cajón","created_at":"2027-02-24T10:00:00.000Z","updated_at":"2027-02-24T10:00:00.000Z"}}]');
+select public.sync_push('[{"table":"tasks","row":{"id":"tap1","household_id":"h1","room_id":"r1","title":"Limpiar el filtro","frequency_days":30,"intensity":1,"mode":"rotating","est_minutes":10,"start_date":"2027-02-24","appliance_id":"ap1","created_at":"2027-02-24T10:00:00.000Z","updated_at":"2027-02-24T10:00:00.000Z"}}]');
+select pg_temp.check((select count(*) = 1 from public.sync_pull('h1', null) as p,
+  jsonb_array_elements(p -> 'rows') r where r ->> 'table' = 'appliances'), 'los aparatos se sincronizan');
+select pg_temp.check((select appliance_id = 'ap1' from public.tasks where id = 'tap1'),
+  'la tarea sabe de qué aparato es');
+do $$ begin
+  perform public.sync_push('[{"table":"appliances","row":{"id":"ap2","household_id":"h1","kind":"caldera","name":"Caldera","warranty_until":"pronto","created_at":"2027-02-24T10:00:00.000Z","updated_at":"2027-02-24T10:00:00.000Z"}}]');
+  raise exception 'FALLA: se acepta una garantía sin fecha';
+exception when check_violation then raise notice 'ok · la garantía es una fecha';
+end $$;
+do $$ begin
+  perform public.sync_push(jsonb_build_array(jsonb_build_object('table', 'appliances', 'row',
+    jsonb_build_object('id', 'ap3', 'household_id', 'h1', 'kind', 'caldera', 'name', 'Caldera',
+      'note', repeat('x', 600), 'created_at', '2027-02-24T10:00:00.000Z',
+      'updated_at', '2027-02-24T10:00:00.000Z'))));
+  raise exception 'FALLA: se acepta una nota enorme';
+exception when check_violation then raise notice 'ok · la nota del aparato tiene un tamaño máximo';
+end $$;
+reset role;
+select pg_temp.as_user(:eva);
+select pg_temp.check(not has_table_privilege('authenticated', 'public.appliances', 'SELECT'), 'los aparatos no se leen directamente');
+do $$ begin
+  perform public.sync_push('[{"table":"appliances","row":{"id":"ap1","household_id":"h1","kind":"caldera","name":"Hack","created_at":"x","updated_at":"9999"}}]');
+  raise exception 'FALLA: Eva pudo escribir un aparato';
+exception when insufficient_privilege then raise notice 'ok · Eva no puede tocar los aparatos ajenos';
+end $$;
+reset role;
+select pg_temp.check((select 'appliances' = any (public.household_tables())),
+  'los aparatos se borran con el hogar');
+reset role;
 reset role;
 reset role;
 \o

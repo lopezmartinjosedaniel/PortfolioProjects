@@ -20,6 +20,7 @@ import { daysLabel, formatTime } from '@/domain/time';
 import { useToday } from '@/lib/useToday';
 import { Button, Footer, Card, SectionTitle } from '@/ui/components';
 import { RecoveryCard } from '@/ui/RecoveryCard';
+import { RealFrequencyLink } from '@/ui/RealFrequencyCard';
 import { colors, spacing } from '@/ui/theme';
 
 function Check({
@@ -108,6 +109,7 @@ export default function Sugerencias() {
   return (
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={styles.content}>
+        <RealFrequencyLink version={views} />
         {nothing ? (
           <Card>
             <Text style={styles.body}>

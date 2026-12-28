@@ -17,7 +17,7 @@ F4 (modo oscuro) está hecho desde la versión 0.12.0: ver HU12.5 en la especifi
 - ~~Lista de la compra compartida~~: usáis Bring!; desde la 0.11.0 Hogarín la abre (no tiene API pública para leer o escribir la lista).
 - ~~Logros suaves del hogar~~: hechos en la 0.15.0 (HU11.5 en la especificación).
 - ~~«Gracias» entre personas del hogar~~ (lienzo 10.2): hecho en la 0.92.
-- ~~Limpieza a fondo (10.4) y días llenos (CA6 B)~~: hechos en la 0.97 (lienzo 32). **Mantenimiento por aparato con garantías** (10.3): aprobado (MA1 A, MA2 A), para la 0.98.
+- ~~Limpieza a fondo (10.4) y días llenos (CA6 B)~~: hechos en la 0.97 (lienzo 32). ~~Mantenimiento por aparato con garantías (10.3)~~: hecho en la 0.98, con la frecuencia real (lienzo 33, FR).
 - **Descartado (28-12-2026):** Premios del hogar (lienzo 8.2: choca con la crítica a «llevar la cuenta» en pareja) y enlace de suscripción al calendario para el ordenador (CA1 B: publicaría las tareas en un enlace de internet).
 - ~~Quejas de apps parecidas, rondas 2 a 4~~ (lienzo 28–31): hechas en 0.92–0.95 (mi orden, recuperar, varias, gracias, duración a mano, temporada y pausa, tope diario, accesos del icono, avisos por tipo, importar, imprimir, silenciar y bajar el ritmo).
 - ~~**«La hago yo»**~~ y ~~**Hogares sin uso (F8)**~~: hechos en 0.83 (lienzo de UX, secciones 21 y 22).

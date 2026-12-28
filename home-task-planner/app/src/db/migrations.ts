@@ -24,6 +24,7 @@ export const SYNCED_TABLES: { name: string; pk: string[] }[] = [
   { name: 'expenses', pk: ['id'] },
   { name: 'task_steps', pk: ['id'] },
   { name: 'task_skips', pk: ['id'] },
+  { name: 'appliances', pk: ['id'] },
 ];
 
 function outboxTriggers({ name, pk }: { name: string; pk: string[] }): string[] {
@@ -190,6 +191,12 @@ export const MIGRATIONS: string[][] = [
   ],
   // 30 · Limpieza a fondo (0.97, LF): plan en curso y cuántos acabados (JSON).
   [`ALTER TABLE household_settings ADD COLUMN deep_clean TEXT`],
+  // 31 · Mantenimiento (0.98, MA): aparatos con su ficha y de qué aparato es cada tarea.
+  [
+    `CREATE TABLE appliances (id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL REFERENCES households(id), room_id TEXT, kind TEXT NOT NULL, name TEXT NOT NULL, brand TEXT, model TEXT, bought_on TEXT, warranty_until TEXT, note TEXT, ${sync})`,
+    ...outboxTriggers({ name: 'appliances', pk: ['id'] }),
+    `ALTER TABLE tasks ADD COLUMN appliance_id TEXT`,
+  ],
 ];
 
 export type SqlRunner = {
