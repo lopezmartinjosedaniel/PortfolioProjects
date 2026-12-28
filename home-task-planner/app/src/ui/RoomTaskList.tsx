@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { seasonReturn } from '@/domain/season';
 import { Pressable, StyleSheet, Text, View, type HostInstance } from 'react-native';
 
 import { inRoom, type TaskView } from '@/db/views';
@@ -38,6 +39,9 @@ type Props = {
 /** Cuándo toca, en pocas palabras, para la lista de Habitaciones. */
 export function whenLabel(t: TaskView, today: ISODate): string {
   if (t.doneTodayId) return 'Hecha hoy';
+  // Temporada y pausa (0.94, QC1).
+  if (t.paused) return 'En pausa';
+  if (t.offSeason && t.season) return `Fuera de temporada · ${seasonReturn(today, t.season)}`;
   if (t.waiting) return 'Espera a otra';
   if (t.status === 'overdue') {
     return t.overdueDays === 1 ? 'Vencida ayer' : `Vencida hace ${t.overdueDays} días`;

@@ -68,6 +68,8 @@ import {
 import { syncNow, useSyncStatus, type SyncStatus } from '@/sync/manager';
 import { Button, Card, Chip, FieldLabel, SectionTitle } from '@/ui/components';
 import { VersionCard } from '@/ui/VersionCard';
+import { REQUEST_NOTICES_KEY } from '@/notifications/requestNotices';
+import { DAY_CAP_KEY, DAY_CAP_OPTIONS, parseDayCap } from '@/domain/dayCap';
 import { THANKS_NOTICES_KEY } from '@/notifications/thanksNotices';
 import { setColorSource, setThemePreference } from '@/ui/ThemeBridge';
 import { validTones } from '@/ui/dynamicColor';
@@ -152,10 +154,14 @@ export default function AjustesScreen() {
   const [account, setAccount] = useState<string | null>(null);
   const weeklyOn = useLocalSetting(WEEKLY_NOTICE_KEY) !== 'off';
   const thanksOn = useLocalSetting(THANKS_NOTICES_KEY) !== 'off';
+  const requestsOn = useLocalSetting(REQUEST_NOTICES_KEY) !== 'off';
   const mode = parseReminderMode(useLocalSetting(REMINDER_MODE_KEY));
   const digestSaved = parseDigestMinutes(useLocalSetting(DIGEST_TIME_KEY));
   const lockLevel = parseLockLevel(useLocalSetting(LOCK_SCREEN_KEY));
   const [lockSheet, setLockSheet] = useState(false);
+  // Día ligero (0.94, QC2): tope de minutos al día, de este móvil.
+  const dayCap = parseDayCap(useLocalSetting(DAY_CAP_KEY));
+  const [capSheet, setCapSheet] = useState(false);
   const bringOn = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
   // Grupo del hogar (0.79): cambiar o quitar el enlace, solo en un hogar compartido.
   const shared = useMembers().length > 1;
@@ -276,6 +282,17 @@ export default function AjustesScreen() {
           </View>
           <View style={styles.row}>
             <View style={{ flex: 1, gap: 2 }}>
+              <FieldLabel>Peticiones</FieldLabel>
+              <Text style={styles.help}>Cuando te piden algo o te contestan a lo que pediste.</Text>
+            </View>
+            <Toggle
+              accessibilityLabel="Aviso de las peticiones"
+              value={requestsOn}
+              onValueChange={(on) => setLocal(db, REQUEST_NOTICES_KEY, on ? null : 'off')}
+            />
+          </View>
+          <View style={styles.row}>
+            <View style={{ flex: 1, gap: 2 }}>
               <FieldLabel>Gracias</FieldLabel>
               <Text style={styles.help}>
                 Cuando alguien te da las gracias por algo que hiciste.
@@ -366,6 +383,37 @@ export default function AjustesScreen() {
             onPress={() => Linking.openSettings()}
           />
         </Card>
+
+        <SectionTitle>Mi día</SectionTitle>
+        <Card style={{ gap: spacing.md }}>
+          <View style={styles.row}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <FieldLabel>Tope diario</FieldLabel>
+              <Text style={styles.help}>
+                Si hoy te toca más, Hoy te avisa y te propone pasar lo que sobra a otros días.
+              </Text>
+            </View>
+            <Button
+              label={dayCap ? `${dayCap} min` : 'Sin tope'}
+              variant="secondary"
+              onPress={() => setCapSheet(true)}
+            />
+          </View>
+        </Card>
+        <OptionSheet<string>
+          visible={capSheet}
+          title="Tope diario"
+          options={[
+            { value: '', label: 'Sin tope', hint: 'Hoy no avisa por los minutos' },
+            ...DAY_CAP_OPTIONS.map((m) => ({ value: String(m), label: `${m} min` })),
+          ]}
+          value={dayCap ? String(dayCap) : ''}
+          onPick={(v) => {
+            setLocal(db, DAY_CAP_KEY, v || null);
+            setCapSheet(false);
+          }}
+          onClose={() => setCapSheet(false)}
+        />
 
         <SectionTitle>Aspecto</SectionTitle>
         <Card style={{ gap: spacing.md }}>

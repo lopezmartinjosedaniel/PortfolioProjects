@@ -1,4 +1,5 @@
 import { afterVacation, frozenDue, isAway, onVacation, type Absence } from './absences';
+import { nextSeasonStart } from './season';
 import { addDays, type ISODate } from './dates';
 import { nextOnOrAfter, parseRecurrence, type Recurrence } from './recurrence';
 import { maskIncludes, type DayMinutes, type DaysMask } from './time';
@@ -18,6 +19,10 @@ export type ForecastTask = {
   oneOff?: boolean;
   /** Días concretos (HU4.5): las siguientes veces siguen el patrón, no la frecuencia. */
   recurrence?: string | null;
+  /** Temporada (0.94): fuera de estos meses no toca. */
+  season?: number[] | null;
+  /** En pausa (0.94): no sale. */
+  paused?: boolean;
 };
 
 /** Quién la hará: una persona, las dos («Ambos») o aún no se sabe («Rotación»). */
@@ -77,6 +82,7 @@ export function forecastTasks(
   const start = from < today ? today : from;
   const out: Occurrence[] = [];
   for (const t of tasks) {
+    if (t.paused) continue;
     const overdue = t.due < today;
     let day = afterVacation(absences, overdue ? today : t.due);
     let first = true;
@@ -99,6 +105,7 @@ export function forecastTasks(
       day = pattern
         ? nextPatternDay(pattern, day, absences)
         : frozenDue(absences, day, Math.max(1, t.frequencyDays));
+      if (t.season) day = nextSeasonStart(day, t.season);
       first = false;
     }
   }

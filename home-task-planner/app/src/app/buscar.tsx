@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { seasonReturn } from '@/domain/season';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -39,6 +40,8 @@ export default function Buscar() {
 
   const when = (v: (typeof views)[number]) => {
     if (v.doneTodayId) return 'hecha hoy';
+    if (v.paused) return 'en pausa';
+    if (v.offSeason && v.season) return `fuera de temporada, ${seasonReturn(today, v.season)}`;
     if (v.waiting) return 'espera a otra tarea';
     if (v.overdueDays > 0)
       return v.overdueDays === 1 ? 'vencida ayer' : `vencida hace ${v.overdueDays} días`;

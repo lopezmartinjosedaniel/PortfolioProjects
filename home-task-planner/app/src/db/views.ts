@@ -1,4 +1,5 @@
 import { isDayPart, type DayPart } from '@/domain/dayPart';
+import { parseSeason, seasonDue } from '@/domain/season';
 import type { Absence } from '@/domain/absences';
 import { diffDays, type ISODate } from '@/domain/dates';
 import {
@@ -63,6 +64,12 @@ export type TaskView = {
   afterTitle: string | null;
   /** Encadenada que espera a que se haga la anterior: no toca hasta entonces. */
   waiting: boolean;
+  /** Temporada (0.94): meses en que toca; null = todo el año. */
+  season?: number[] | null;
+  /** Fuera de temporada ahora: no toca hasta `due` (el primer día de la siguiente). */
+  offSeason?: boolean;
+  /** En pausa (0.94): no toca ni cuenta hasta reactivarla. */
+  paused?: boolean;
   /** Días concretos (HU4.5): patrón de domain/recurrence.ts; null = cada N días. */
   recurrence: string | null;
   /** Momento del día elegido (0.46); null = cuando sea. */
@@ -191,11 +198,18 @@ export function buildTaskViews({
         // Una puntual sin fecha toca cada día hasta hacerla; nunca está vencida.
         // Una encadenada toca N días después de la anterior (aplazar o fijar mandan).
         const pin = pinOf(t);
-        const due = chain
+        const baseDue = chain
           ? (pin ?? [chain.due, t.postponedUntil ?? chain.due].sort()[1])
           : plainDue(t);
+        // Temporada (0.94, QC1): fuera de ella, la fecha pasa al inicio de la siguiente. Lo fijado
+        // a mano manda.
+        const season = parseSeason(t.season);
+        const due = pin ? baseDue : seasonDue(baseDue, today, season);
+        const offSeason = due !== baseDue;
+        // En pausa (0.94): no toca, como una encadenada que espera.
+        const paused = !!t.pausedAt;
         // Fijarla a mano en el calendario la saca de la espera.
-        const waiting = chain?.waiting === true && !pin;
+        const waiting = (chain?.waiting === true && !pin) || offSeason || paused;
         const pattern = chain || oneOff ? null : parseRecurrence(t.recurrence);
         return {
           id: t.id,
@@ -238,6 +252,9 @@ export function buildTaskViews({
           afterDays: chain ? (t.afterDays ?? 0) : 0,
           afterTitle: chain ? chain.previous.title : null,
           waiting,
+          season,
+          offSeason,
+          paused,
           recurrence: pattern ? formatRecurrence(pattern) : null,
           dayPart: isDayPart(t.dayPart) ? t.dayPart : null,
           note: t.note?.trim() ? t.note.trim() : null,

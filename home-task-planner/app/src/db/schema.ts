@@ -102,6 +102,10 @@ export const tasks = sqliteTable('tasks', {
    * de la persona; luego vuelve a mandar la mediana de lo medido.
    */
   estManualAt: text('est_manual_at'),
+  /** Temporada (0.94, QC1): meses 1–12 en que toca, separados por comas; null = todo el año. */
+  season: text('season'),
+  /** En pausa (0.94, QC1) desde esta fecha: no toca ni cuenta hasta reactivarla. */
+  pausedAt: text('paused_at'),
   deletedBy: text('deleted_by'),
   ...syncColumns,
 });

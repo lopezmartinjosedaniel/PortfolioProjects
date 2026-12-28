@@ -1306,6 +1306,20 @@ do $$ begin
 exception when check_violation then raise notice 'ok · est_manual_at solo admite fechas ISO';
 end $$;
 reset role;
+-- 0.94: temporada y pausa.
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"tasks","row":{"id":"t-temp","household_id":"h1","room_id":"r1","title":"Regar","frequency_days":2,"intensity":1,"mode":"rotating","est_minutes":10,"start_date":"2026-12-01","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-02-03T10:00:00.000Z","season":"4,5,6,7,8,9","paused_at":"2027-02-03T10:00:00.000Z"}}]');
+select public.sync_push('[{"table":"tasks","row":{"id":"t-temp","household_id":"h1","room_id":"r1","title":"Regar","frequency_days":2,"intensity":1,"mode":"rotating","est_minutes":10,"start_date":"2026-12-01","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-02-03T11:00:00.000Z"}}]');
+reset role;
+select pg_temp.check((select season = '4,5,6,7,8,9' and paused_at is not null
+  from public.tasks where id = 't-temp'), 'la temporada y la pausa se guardan y una versión anterior no las borra');
+select pg_temp.as_user(:ana);
+do $$ begin
+  perform public.sync_push('[{"table":"tasks","row":{"id":"t-temp","household_id":"h1","room_id":"r1","title":"Regar","frequency_days":2,"intensity":1,"mode":"rotating","est_minutes":10,"start_date":"2026-12-01","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-02-03T12:00:00.000Z","season":"13"}}]');
+  raise exception 'FALLA: se acepta un mes que no existe';
+exception when check_violation then raise notice 'ok · la temporada solo admite meses 1–12';
+end $$;
+reset role;
 reset role;
 reset role;
 \o

@@ -16,6 +16,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { tabUsesTwoPanes, useLayoutClass } from '@/ui/layout';
 import { parseOrder, TODAY_ORDER_KEY } from '@/domain/manualOrder';
 import { canThank } from '@/domain/thanks';
+import { DAY_CAP_KEY, DAY_CAP_SEEN_KEY, parseDayCap } from '@/domain/dayCap';
+import { myCapState } from '@/db/dayCapData';
 import { setThanks } from '@/db/thanks';
 import { showUndo as showGlobalUndo } from '@/ui/undoToast';
 import { TaskPane } from '@/ui/PaneDetail';
@@ -85,7 +87,7 @@ import { beginTimer } from '@/lib/timerActions';
 import { BRING_SHORTCUT_KEY, isShoppingTask, openBring } from '@/lib/bring';
 import { useInbox } from '@/lib/useInbox';
 import { useToday } from '@/lib/useToday';
-import { CollapsibleSection, EmptyState } from '@/ui/components';
+import { Button, CollapsibleSection, EmptyState } from '@/ui/components';
 import { DayHero } from '@/ui/DayHero';
 import { DoneCelebration } from '@/ui/DoneCelebration';
 import { celebrationProp } from '@/domain/celebrationProp';
@@ -184,6 +186,23 @@ export default function HoyScreen() {
         ? 'Todas'
         : (people.find((m) => m.id === p.memberId)?.name ?? '');
   const meId = shared ? (me?.id ?? null) : null;
+  // Día ligero (0.94, QC2): aviso si hoy me toca más que mi tope.
+  const dayCap = parseDayCap(useLocalSetting(DAY_CAP_KEY));
+  const capSeen = useLocalSetting(DAY_CAP_SEEN_KEY) === today;
+  const capMinutes = useMemo(
+    () =>
+      dayCap
+        ? myCapState(
+            views,
+            meId,
+            today,
+            absences,
+            people.map((p) => p.id),
+          ).minutes
+        : 0,
+    [dayCap, views, meId, today, absences, people],
+  );
+  const overCap = dayCap !== null && !capSeen && capMinutes > dayCap;
   // «Urgentes» (0.59): solo lo vencido, mientras dure la visita a Hoy.
   const [urgentOnly, setUrgentOnly] = useState(false);
   const newDismissed = useLocalSetting(NEW_FOR_YOU_KEY);
@@ -1084,6 +1103,23 @@ export default function HoyScreen() {
                 onOpen={toggleSection}
               />
             )}
+            {overCap && (
+              <View style={styles.capCard} accessibilityLiveRegion="polite">
+                <Text style={styles.capText}>
+                  <Text style={{ fontWeight: '800' }}>Hoy te tocan ~{capMinutes} min</Text>, más que
+                  tu tope de {dayCap}.
+                </Text>
+                <View style={styles.capActions}>
+                  <Button label="Pasar lo que sobra" onPress={() => router.push('/aligerar')} />
+                  <Button
+                    label="Así está bien"
+                    variant="secondary"
+                    onPress={() => setLocal(db, DAY_CAP_SEEN_KEY, today)}
+                    style={{ borderWidth: 0 }}
+                  />
+                </View>
+              </View>
+            )}
             {sort === 'manual' && groups.length > 0 && (
               <Pressable
                 accessibilityRole="button"
@@ -1379,6 +1415,14 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, paddingBottom: 120, gap: spacing.md },
   selected: { borderRadius: radius.lg, borderWidth: 2, borderColor: colors.primary },
+  capCard: {
+    backgroundColor: colors.warningSoft,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
+  capText: { fontSize: 14, lineHeight: 20, color: colors.ink },
+  capActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   orderLink: {
     flexDirection: 'row',
     alignItems: 'center',

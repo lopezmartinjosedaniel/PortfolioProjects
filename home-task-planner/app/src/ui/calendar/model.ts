@@ -38,6 +38,8 @@ export function toForecastTask(v: TaskView): ForecastTask {
     pinnedMinutes: v.pinnedMinutes,
     oneOff: v.oneOff,
     recurrence: v.recurrence,
+    season: v.season ?? null,
+    paused: v.paused === true,
   };
 }
 

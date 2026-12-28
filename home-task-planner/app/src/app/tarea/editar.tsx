@@ -4,7 +4,8 @@ import { useState } from 'react';
 
 import { db } from '@/db/client';
 import { useMembers, useRooms, useTaskSteps, useTaskViews } from '@/db/hooks';
-import { deleteTask, setTaskMinutes, updateTask } from '@/db/repo';
+import { deleteTask, setTaskMinutes, setTaskSeason, updateTask } from '@/db/repo';
+import { formatSeason, parseSeason } from '@/domain/season';
 import { restoreTask } from '@/db/trash';
 import { showUndo } from '@/ui/undoToast';
 import { setAssignee, setTaskMode } from '@/db/sharing';
@@ -77,12 +78,22 @@ export default function EditarTarea() {
         wholeHouse: row.wholeHouse === true,
         steps: steps.map((st) => ({ id: st.id, title: st.title })),
         minutes: view?.estMinutes ?? row.estMinutes,
+        season: parseSeason(row.season),
       }}
       rooms={rooms}
       chainOptions={chainOptionsFor(views, row.id)}
       duplicateOf={duplicateLookup(views, row.id)}
       submitLabel="Guardar cambios"
-      onSubmit={({ date, afterTaskId, afterDays, recurrence, steps: drafts, minutes, ...rest }) => {
+      onSubmit={({
+        date,
+        afterTaskId,
+        afterDays,
+        recurrence,
+        steps: drafts,
+        minutes,
+        season,
+        ...rest
+      }) => {
         // La fecha solo se toca si cambia (cambiarla quita el aplazamiento).
         const changed = rest.oneOff && date !== (row.oneOff ? row.pinnedDate : null);
         // La cadena, igual: solo si cambia la tarea anterior o la espera.
@@ -103,6 +114,13 @@ export default function EditarTarea() {
           new Date(),
         );
         setTaskSteps(db, row.id, drafts, new Date());
+        // Temporada (0.94, QC1), solo si cambia.
+        if (
+          season !== undefined &&
+          formatSeason(season) !== formatSeason(parseSeason(row.season))
+        ) {
+          setTaskSeason(db, row.id, season, new Date());
+        }
         // Duración a mano (0.93), solo si cambia: vale hasta que se cronometre.
         if (minutes !== undefined && minutes !== (view?.estMinutes ?? row.estMinutes)) {
           setTaskMinutes(db, row.id, minutes, new Date());

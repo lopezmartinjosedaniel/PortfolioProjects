@@ -74,6 +74,9 @@ function notify(fresh: InboxRequest[], nameOf: (id: string) => string) {
   }
 }
 
+/** Avisos de peticiones (0.94, QC4): 'off' los apaga en este móvil. */
+export const REQUEST_NOTICES_KEY = 'avisos.peticiones';
+
 /**
  * Avisa de lo que te piden y de las respuestas a lo que pides que aún no se avisaron en este
  * móvil. Lo usan la app abierta (RequestsBridge) y el aviso push con la app cerrada; la lista
@@ -91,6 +94,8 @@ export function notifyNewRequests(now = new Date()) {
     setLocal(db, NOTIFIED_KEY, JSON.stringify(next));
   }
   if (fresh.length === 0) return;
+  // Se pueden apagar en Ajustes › Avisos (0.94, QC4); se siguen apuntando como avisadas.
+  if (getLocal(db, REQUEST_NOTICES_KEY) === 'off') return;
   const names = new Map(
     db
       .select({ id: members.id, name: members.name })

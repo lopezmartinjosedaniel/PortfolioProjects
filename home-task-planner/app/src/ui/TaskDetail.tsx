@@ -1,8 +1,9 @@
 import { eq } from 'drizzle-orm';
+import { seasonLabel, seasonReturn } from '@/domain/season';
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { assignWhy, assignWhyText } from '@/db/assignWhy';
 import { CATEGORIES, categoryLabel, isCategory } from '@/domain/categories';
@@ -25,6 +26,7 @@ import {
   setPostponedUntil,
   setTaskCategory,
   setTaskMinutes,
+  setTaskPaused,
   setTaskNote,
   undoCompletion,
 } from '@/db/repo';
@@ -152,21 +154,25 @@ export function TaskDetail({
 
   const status = !view
     ? null
-    : view.afterTitle
-      ? view.waiting
-        ? `Espera a que alguien haga «${view.afterTitle}»; después tocará ${waitLabel(view.afterDays)}.`
-        : `${done ? 'Hecha hoy. ' : ''}Toca ${formatRelativeDay(view.due, today)}: ${afterLabel(view.afterDays, view.afterTitle)}.`
-      : view.oneOff
-        ? done
-          ? 'Hecha hoy: mañana desaparece.'
-          : row.pinnedDate
-            ? `Una vez, ${formatRelativeDay(view.due, today)}. Al hacerla, desaparece.`
-            : 'Una vez, sin fecha: toca cada día hasta hacerla.'
-        : `${done ? 'Hecha hoy. ' : ''}${
-            view.lastDone
-              ? `Última vez: ${formatRelativeDay(view.lastDone, today)}. `
-              : 'Aún no se ha hecho. '
-          }Próxima: ${formatRelativeDay(view.due, today)}.`;
+    : view.paused
+      ? 'En pausa: no toca ni cuenta en el reparto hasta que la reactives.'
+      : view.offSeason && view.season
+        ? `Fuera de temporada (${seasonLabel(view.season)}): ${seasonReturn(today, view.season)}.`
+        : view.afterTitle
+          ? view.waiting
+            ? `Espera a que alguien haga «${view.afterTitle}»; después tocará ${waitLabel(view.afterDays)}.`
+            : `${done ? 'Hecha hoy. ' : ''}Toca ${formatRelativeDay(view.due, today)}: ${afterLabel(view.afterDays, view.afterTitle)}.`
+          : view.oneOff
+            ? done
+              ? 'Hecha hoy: mañana desaparece.'
+              : row.pinnedDate
+                ? `Una vez, ${formatRelativeDay(view.due, today)}. Al hacerla, desaparece.`
+                : 'Una vez, sin fecha: toca cada día hasta hacerla.'
+            : `${done ? 'Hecha hoy. ' : ''}${
+                view.lastDone
+                  ? `Última vez: ${formatRelativeDay(view.lastDone, today)}. `
+                  : 'Aún no se ha hecho. '
+              }Próxima: ${formatRelativeDay(view.due, today)}.`;
 
   /** Marca con `go`, o pregunta antes si es una encadenada que espera (0.80; «juntos», 0.82). */
   const guarded = (go: () => void) => {
@@ -405,6 +411,17 @@ export function TaskDetail({
           label="Nota"
           value={row.note?.trim() ? 'Cambiar' : 'Añadir'}
           onPress={() => setNoting(true)}
+        />
+        {/* Pausar sin fecha (0.94, QC1): no toca ni cuenta hasta reactivarla. */}
+        <ListRow
+          label={row.pausedAt ? 'Reactivar' : 'Pausar'}
+          value={row.pausedAt ? 'En pausa' : 'Hasta que la reactives'}
+          onPress={() => {
+            setTaskPaused(db, row.id, !row.pausedAt, today, new Date());
+            AccessibilityInfo.announceForAccessibility(
+              row.pausedAt ? `${row.title}: reactivada` : `${row.title}: en pausa`,
+            );
+          }}
         />
         {isShoppingTask(row.title) && (
           <ListRow label="Lista de la compra" value="Bring!" onPress={() => void openBring()} />

@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.94.0",
+    "cambios": [
+      "Tareas de temporada: en Editar tarea elige los meses en que toca (regar la terraza de abril a septiembre). El resto del año no sale ni cuenta en el reparto.",
+      "«Pausar» en la ficha de una tarea: deja de tocar hasta que la reactives.",
+      "Tope diario (Ajustes › Mi día): si hoy te toca más, Hoy te avisa y te propone pasar lo que sobra a días más ligeros. No se mueve nada sin que lo confirmes.",
+      "«Temporizador» al mantener pulsado el icono de Hogarín, y los avisos de peticiones se pueden apagar en Ajustes › Avisos."
+    ]
+  },
+  {
     "version": "0.93.0",
     "cambios": [
       "Cambia la duración estimada de una tarea desde su ficha (fila «Duración») o en Editar tarea. Vale para todo el hogar hasta la próxima vez que la cronometres; en las de toda la casa se pone el total."

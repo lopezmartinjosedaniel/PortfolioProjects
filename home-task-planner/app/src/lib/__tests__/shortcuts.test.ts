@@ -6,6 +6,7 @@ describe('accesos directos del icono', () => {
     const xml: string = shortcutsXml('app.hogarin');
     expect(SHORTCUTS.map((s: { uri: string }) => s.uri)).toEqual([
       'hogarin://tarea/nueva',
+      'hogarin://temporizador',
       'hogarin://tanda?min=15',
       'hogarin://urgente',
     ]);

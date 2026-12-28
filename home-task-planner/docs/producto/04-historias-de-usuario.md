@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.93.0 · diciembre de 2026._
+_Versión del producto: 0.94.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -673,6 +673,32 @@ Como miembro, quiero cambiar los minutos que suele llevar una tarea desde su fic
   tiempo; luego vuelve a mandar la mediana. «Que se calcule sola» la quita antes.
 - En las de toda la casa se pone el total y se reparte entre las habitaciones.
 
+**HU4.33 ★ · Tareas de temporada y en pausa** — M · 0.94 · ✅
+Como miembro, quiero que una tarea solo toque unos meses (regar la terraza de abril a septiembre)
+o dejarla en pausa sin fecha, para que no me salga ni cuente cuando no hace falta.
+
+- «Temporada» en Editar tarea › Más opciones (meses). Fuera de temporada no sale en Hoy, ni en el
+  calendario, ni cuenta en el reparto; Casa dice «Fuera de temporada · vuelve en abril».
+- «Pausar» en la ficha. En pausa, igual; Casa dice «En pausa». «Reactivar» la hace tocar desde
+  hoy, sin arrastrar como vencido el tiempo en pausa.
+
+**HU14.23 ★ · Tope diario y pasar lo que sobra** — M · 0.94 · ✅
+Como miembro, quiero ponerme un tope de minutos al día y que Hoy me avise si me toca más, para
+repartir lo que sobra en días más ligeros.
+
+- Ajustes › Mi día › Tope diario (de este móvil). Hoy: «Hoy te tocan ~110 min, más que tu tope
+  de 60» con «Pasar lo que sobra» y «Así está bien» (no vuelve a avisar ese día).
+- «Pasar lo que sobra» propone mover lo que menos urge al día con menos carga mía, sin pasar de
+  su siguiente vez (nada vence por esto). No se mueve nada hasta «Mover N tareas». Lo vencido, lo
+  diario, lo fijado para hoy, lo de días concretos y lo encadenado se queda.
+
+**HU14.24 · Temporizador desde el icono** — S · 0.94 · ✅
+Como miembro, quiero «Temporizador» en los accesos del icono: abre el que está en marcha o, si no
+hay, me deja elegir qué cronometrar entre lo mío de hoy.
+
+**HU6.41 · Apagar los avisos de peticiones** — S · 0.94 · ✅
+Como miembro, quiero apagar en Ajustes › Avisos los avisos de peticiones, como los demás.
+
 **HU6.40 · Dar las gracias** — S · 0.92 · ✅
 Como miembro, quiero dar las gracias por lo que hizo otra persona hoy, que le llegue un aviso y que
 salga en su resumen semanal, sin puntos ni ranking. Los avisos se apagan en Ajustes › Avisos.
@@ -776,25 +802,29 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 
 ## Trazabilidad
 
-| Historia     | Pantallas / componentes                                                                    | Pruebas                                         |
-| ------------ | ------------------------------------------------------------------------------------------ | ----------------------------------------------- |
-| HU1.2        | `app/invitar.tsx`, `app/unirse.tsx`, `sync/invite.ts`                                      | `sync/__tests__`, `tests.sql` (invitaciones)    |
-| HU2.4, HU2.5 | `app/bienvenida.tsx`, `ui/FirstStepsCard.tsx`                                              | `domain/__tests__/onboarding.test.ts`           |
-| HU6.1        | `domain/rotation.ts`                                                                       | `domain/__tests__/rotation.test.ts`             |
-| HU11.7       | `app/estadisticas.tsx`, `domain/statsPanel.ts`                                             | `domain/__tests__/statsPanel.test.ts`           |
-| HU15.3       | `app/privacidad.tsx`, `forget_me()`                                                        | `tests.sql` (borrado)                           |
-| HU17.x       | `lib/usage.ts`, `app/analisis.tsx`, `record_usage`                                         | `lib/__tests__/usage.test.ts`, `tests.sql`      |
-| HU4.19–20    | `domain/chainWarning.ts`, `ui/ChainSheet.tsx`                                              | `chainWarning.test.ts`, `chain080.test.tsx`     |
-| HU12.9       | `domain/calendarSync.ts`, `calendar/`                                                      | `calendarSync.test.ts`, `calendar081.test.tsx`  |
-| HU6.14       | `db/requests.ts` (`takeTask`), `ui/RequestCard.tsx`                                        | `laHagoYo083.test.ts`                           |
-| HU6.15       | `purge_expired()`, `sync/manager.ts`                                                       | `tests.sql` (hogares sin uso)                   |
-| HU14.21      | `ui/layout.ts`, `ui/TwoPane.tsx`, `ui/PaneDetail.tsx`, `ui/TaskDetail.tsx`                 | `layout091.test.tsx`                            |
-| HU12.10      | `app/licencias.tsx`, `domain/licenses.ts`, `scripts/licencias.mjs`                         | `licenses.test.ts`                              |
-| HU14.22      | `app/ordenar.tsx`, `domain/manualOrder.ts`, `db/todaySort.ts`                              | `manualOrder.test.ts`, `qb092.test.tsx`         |
-| HU4.30       | `db/trash.ts`, `app/eliminadas.tsx`, `ui/undoToast.tsx`                                    | `trash092.test.ts`                              |
-| HU4.31       | `db/bulk.ts`, `ui/BulkBar.tsx`, `ui/RoomTaskList.tsx`, `app/varias.tsx`                    | `bulk092.test.ts`, `qb092.test.tsx`             |
-| HU4.32       | `db/repo.ts` (`setTaskMinutes`, `refreshEstimate`), `ui/TaskDetail.tsx`, `ui/TaskForm.tsx` | `duracion093.test.ts`, `duracion093.test.tsx`   |
-| HU6.40       | `domain/thanks.ts`, `db/thanks.ts`, `notifications/thanksNotices.ts`                       | `thanks.test.ts`, `thanks092.test.ts`           |
-| HU6.16–17    | `domain/rotation.ts`, `db/assignWorld.ts`, `db/rebalance.ts`, `db/assignWhy.ts`            | `tiebreak084.test.ts`, `repartoAuto084.test.ts` |
+| Historia     | Pantallas / componentes                                                                                  | Pruebas                                                    |
+| ------------ | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| HU1.2        | `app/invitar.tsx`, `app/unirse.tsx`, `sync/invite.ts`                                                    | `sync/__tests__`, `tests.sql` (invitaciones)               |
+| HU2.4, HU2.5 | `app/bienvenida.tsx`, `ui/FirstStepsCard.tsx`                                                            | `domain/__tests__/onboarding.test.ts`                      |
+| HU6.1        | `domain/rotation.ts`                                                                                     | `domain/__tests__/rotation.test.ts`                        |
+| HU11.7       | `app/estadisticas.tsx`, `domain/statsPanel.ts`                                                           | `domain/__tests__/statsPanel.test.ts`                      |
+| HU15.3       | `app/privacidad.tsx`, `forget_me()`                                                                      | `tests.sql` (borrado)                                      |
+| HU17.x       | `lib/usage.ts`, `app/analisis.tsx`, `record_usage`                                                       | `lib/__tests__/usage.test.ts`, `tests.sql`                 |
+| HU4.19–20    | `domain/chainWarning.ts`, `ui/ChainSheet.tsx`                                                            | `chainWarning.test.ts`, `chain080.test.tsx`                |
+| HU12.9       | `domain/calendarSync.ts`, `calendar/`                                                                    | `calendarSync.test.ts`, `calendar081.test.tsx`             |
+| HU6.14       | `db/requests.ts` (`takeTask`), `ui/RequestCard.tsx`                                                      | `laHagoYo083.test.ts`                                      |
+| HU6.15       | `purge_expired()`, `sync/manager.ts`                                                                     | `tests.sql` (hogares sin uso)                              |
+| HU14.21      | `ui/layout.ts`, `ui/TwoPane.tsx`, `ui/PaneDetail.tsx`, `ui/TaskDetail.tsx`                               | `layout091.test.tsx`                                       |
+| HU12.10      | `app/licencias.tsx`, `domain/licenses.ts`, `scripts/licencias.mjs`                                       | `licenses.test.ts`                                         |
+| HU14.22      | `app/ordenar.tsx`, `domain/manualOrder.ts`, `db/todaySort.ts`                                            | `manualOrder.test.ts`, `qb092.test.tsx`                    |
+| HU4.30       | `db/trash.ts`, `app/eliminadas.tsx`, `ui/undoToast.tsx`                                                  | `trash092.test.ts`                                         |
+| HU4.31       | `db/bulk.ts`, `ui/BulkBar.tsx`, `ui/RoomTaskList.tsx`, `app/varias.tsx`                                  | `bulk092.test.ts`, `qb092.test.tsx`                        |
+| HU4.32       | `db/repo.ts` (`setTaskMinutes`, `refreshEstimate`), `ui/TaskDetail.tsx`, `ui/TaskForm.tsx`               | `duracion093.test.ts`, `duracion093.test.tsx`              |
+| HU6.40       | `domain/thanks.ts`, `db/thanks.ts`, `notifications/thanksNotices.ts`                                     | `thanks.test.ts`, `thanks092.test.ts`                      |
+| HU4.33       | `domain/season.ts`, `db/views.ts`, `domain/forecast.ts`, `db/repo.ts` (`setTaskSeason`, `setTaskPaused`) | `season.test.ts`, `temporada094.test.ts`, `qc094.test.tsx` |
+| HU14.23      | `domain/dayCap.ts`, `db/dayCapData.ts`, `app/aligerar.tsx`                                               | `dayCap.test.ts`                                           |
+| HU14.24      | `plugins/withShortcuts.js`, `app/temporizador.tsx`                                                       | `shortcuts.test.ts`                                        |
+| HU6.41       | `notifications/requestNotices.ts`, `app/ajustes.tsx`                                                     | `requestNotices094.test.ts`                                |
+| HU6.16–17    | `domain/rotation.ts`, `db/assignWorld.ts`, `db/rebalance.ts`, `db/assignWhy.ts`                          | `tiebreak084.test.ts`, `repartoAuto084.test.ts`            |
 
 Pruebas manuales por versión: [`docs/pruebas-moviles.md`](../pruebas-moviles.md).

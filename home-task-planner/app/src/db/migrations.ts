@@ -181,6 +181,8 @@ export const MIGRATIONS: string[][] = [
   ],
   // 27 · Duración puesta a mano (0.93, DE1–DE3): cuándo se puso. Vale hasta que se cronometre.
   [`ALTER TABLE tasks ADD COLUMN est_manual_at TEXT`],
+  // 28 · Temporada y pausa (0.94, QC1): meses en que toca y cuándo se pausó.
+  [`ALTER TABLE tasks ADD COLUMN season TEXT`, `ALTER TABLE tasks ADD COLUMN paused_at TEXT`],
 ];
 
 export type SqlRunner = {

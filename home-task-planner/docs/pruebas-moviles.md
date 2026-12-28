@@ -533,6 +533,14 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
+### 5.116 · Temporada, pausa, tope diario y accesos (0.94)
+
+1. Editar tarea › Más opciones › Temporada: elige abr–sep (fuera de ese tiempo). Sale «Solo toca de abril a septiembre…»; guarda. La tarea desaparece de Hoy; en Casa dice «Fuera de temporada · vuelve en abril» y el calendario la pone el 1 de abril. En el otro móvil del hogar, también.
+2. En la ficha, «Pausar»: desaparece de Hoy y Casa dice «En pausa». «Reactivar»: vuelve a Hoy para hoy, sin salir como vencida.
+3. Ajustes › Mi día › Tope diario: 30 min, con más de 30 min para hoy. Hoy avisa «Hoy te tocan ~N min, más que tu tope de 30». «Así está bien» lo quita hasta mañana. «Pasar lo que sobra» lista qué se mueve y a qué día; «Mover N tareas» las aplaza; lo vencido y lo diario no se mueve.
+4. Mantén pulsado el icono: sale «Temporizador». Sin uno en marcha, deja elegir una tarea de hoy y empieza a contar.
+5. Ajustes › Avisos › Peticiones: apágalo; desde otro móvil pide algo: no llega aviso (sí sale en Peticiones).
+
 ### 5.115 · Duración estimada a mano (0.93)
 
 1. Abre una tarea: sale la fila «Duración · ~N min». Tócala, sube a 25 y «Guardar»: la fila y «Hecha, con tiempo…» dicen ~25 min y el pie, «puesta a mano». En el otro móvil del hogar, también.

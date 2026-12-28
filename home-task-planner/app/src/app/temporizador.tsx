@@ -3,8 +3,10 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
-import { clearTimer, pauseTimer, resumeTimer } from '@/db/habitsRepo';
-import { useActiveTimer, useMascotOn, useMembers, useTaskViews } from '@/db/hooks';
+import { clearTimer, pauseTimer, resumeTimer, startTimer } from '@/db/habitsRepo';
+import { splitByAssignee, todayLists } from '@/db/views';
+import { ListGroup, ListRow } from '@/ui/ListGroup';
+import { useActiveTimer, useMascotOn, useMe, useMembers, useTaskViews } from '@/db/hooks';
 import { completeTask } from '@/db/repo';
 import { formatRelativeDay, toISODate } from '@/domain/dates';
 import { elapsedMs, formatClock, minutesFromMs } from '@/domain/timer';
@@ -38,6 +40,7 @@ export default function TemporizadorScreen() {
   const [finished, setFinished] = useState<Finished | null>(null);
   const [together, setTogether] = useState(false);
   const shared = useMembers().length > 1;
+  const me = useMe();
   const cost = useCostPrompt();
   const chain = useChainGuard(views);
   const mascot = useMascotOn();
@@ -68,14 +71,39 @@ export default function TemporizadorScreen() {
   }
 
   if (!timer) {
+    // Desde el acceso del icono (0.94, QC3): elegir qué cronometrar entre lo mío de hoy.
+    const pending = me
+      ? (() => {
+          const l = todayLists(views);
+          return splitByAssignee([...l.overdue, ...l.today], shared ? me.id : null).mine.slice(
+            0,
+            8,
+          );
+        })()
+      : [];
     return (
-      <View style={styles.screen}>
-        <EmptyState
-          title="Sin temporizador"
-          body="Empieza uno desde el cronómetro de cualquier tarea en Hoy o en su detalle."
-        />
+      <ScrollView contentContainerStyle={styles.screen}>
+        {pending.length === 0 ? (
+          <EmptyState
+            title="Sin temporizador"
+            body="Empieza uno desde el cronómetro de cualquier tarea en Hoy o en su detalle."
+          />
+        ) : (
+          <ListGroup title="¿Qué vas a cronometrar?">
+            {pending.map((v) => (
+              <ListRow
+                key={v.id}
+                label={v.title}
+                value={`~${v.estMinutes} min`}
+                onPress={() =>
+                  me && startTimer(db, { memberId: me.id, taskId: v.id, now: new Date() })
+                }
+              />
+            ))}
+          </ListGroup>
+        )}
         <Button label="Volver" variant="secondary" onPress={() => router.back()} />
-      </View>
+      </ScrollView>
     );
   }
 

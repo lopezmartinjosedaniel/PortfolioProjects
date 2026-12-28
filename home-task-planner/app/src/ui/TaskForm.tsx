@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MONTH_SHORT, parseSeason, seasonLabel } from '@/domain/season';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { addDays, formatRelativeDay, type ISODate } from '@/domain/dates';
@@ -44,6 +45,8 @@ export type TaskFormValues = {
    * total). Sin ella, el formulario no la enseña.
    */
   minutes?: number;
+  /** Temporada (0.94, QC1): meses en que toca; null = todo el año. Sin ella, no se enseña. */
+  season?: number[] | null;
 };
 
 /** Una tarea que puede ir antes (sin ciclos: no incluye esta ni las que van detrás de ella). */
@@ -105,6 +108,9 @@ export function TaskForm({
   const [customText, setCustomText] = useState(String(initial.frequencyDays));
   const [intensity, setIntensity] = useState<Intensity>(initial.intensity);
   const [minutes, setMinutes] = useState(initial.minutes);
+  const [season, setSeason] = useState<number[]>(initial.season ?? []);
+  const toggleMonth = (m: number) =>
+    setSeason((s) => (s.includes(m) ? s.filter((x) => x !== m) : [...s, m].sort((a, b) => a - b)));
   const stepMinutes = (d: number) =>
     setMinutes((m) => (m === undefined ? m : Math.min(1440, Math.max(1, m + d))));
   const [oneOff, setOneOff] = useState(initial.oneOff);
@@ -402,6 +408,26 @@ export function TaskForm({
                 ? `Cuánto cansa. Por su nombre, suele llevar ~${typicalMinutes(title, intensity)} min; se ajusta cuando lo cronometres.`
                 : `Cuánto cansa. Sin otra pista, se estima ~${typicalMinutes(title, intensity)} min hasta que lo cronometres.`}
             </Text>
+            {initial.season !== undefined && !oneOff && (
+              <>
+                <FieldLabel>Temporada</FieldLabel>
+                <View style={styles.chips}>
+                  {MONTH_SHORT.map((label, i) => (
+                    <Chip
+                      key={label}
+                      label={label}
+                      selected={season.includes(i + 1)}
+                      onPress={() => toggleMonth(i + 1)}
+                    />
+                  ))}
+                </View>
+                <Text style={styles.hint}>
+                  {parseSeason(season.join(','))
+                    ? `Solo toca ${seasonLabel(parseSeason(season.join(',')))}; el resto del año no sale ni cuenta en el reparto.`
+                    : 'Todo el año. Elige meses si solo toca en una temporada (p. ej. regar la terraza).'}
+                </Text>
+              </>
+            )}
             {minutes !== undefined && (
               <>
                 <FieldLabel>Duración</FieldLabel>
@@ -452,6 +478,9 @@ export function TaskForm({
               frequencyDays: oneOff || chained || byDays ? 1 : days,
               intensity,
               ...(minutes !== undefined ? { minutes } : {}),
+              ...(initial.season !== undefined
+                ? { season: oneOff ? null : parseSeason(season.join(',')) }
+                : {}),
               oneOff,
               date: oneOff ? date : null,
               afterTaskId: !oneOff && chained ? afterTaskId : null,

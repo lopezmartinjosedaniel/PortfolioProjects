@@ -1,5 +1,6 @@
-// Accesos directos del icono (0.63): al mantener pulsado el icono de Hogarín salen «Añadir
-// tarea», «Tengo 15 minutos» y «Lo urgente». Son accesos estáticos de Android que abren
+// Accesos directos del icono (0.63; «Temporizador» en 0.94, QC3): al mantener pulsado el icono de
+// Hogarín salen «Añadir tarea», «Temporizador», «Tengo 15 minutos» y «Lo urgente» (Android
+// enseña hasta 4). Son accesos estáticos de Android que abren
 // enlaces de la propia app (hogarin://…), los mismos que usa el widget.
 const fs = require('fs');
 const path = require('path');
@@ -7,6 +8,7 @@ const { withAndroidManifest, withDangerousMod } = require('expo/config-plugins')
 
 const SHORTCUTS = [
   { id: 'nueva', label: 'Añadir tarea', uri: 'hogarin://tarea/nueva' },
+  { id: 'temporizador', label: 'Temporizador', uri: 'hogarin://temporizador' },
   { id: 'tanda', label: 'Tengo 15 minutos', uri: 'hogarin://tanda?min=15' },
   { id: 'urgente', label: 'Lo urgente', uri: 'hogarin://urgente' },
 ];

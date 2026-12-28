@@ -1,5 +1,6 @@
 import { and, count, desc, eq, gt, isNull, max, ne } from 'drizzle-orm';
 
+import { formatSeason } from '@/domain/season';
 import type { TaskCategory } from '@/domain/categories';
 import { canChain, validAfterDays } from '@/domain/chains';
 import { MAX_COST_CENTS } from '@/domain/expenses';
@@ -380,6 +381,30 @@ export function setTaskNote(db: Db, taskId: string, note: string | null, now: Da
   const clean = note?.trim() ? note.trim().slice(0, MAX_NOTE) : null;
   db.update(tasks)
     .set({ note: clean, updatedAt: now.toISOString() })
+    .where(eq(tasks.id, taskId))
+    .run();
+}
+
+/** Temporada (0.94, QC1): meses en que toca; null o los 12 = todo el año. */
+export function setTaskSeason(db: Db, taskId: string, months: number[] | null, now: Date) {
+  db.update(tasks)
+    .set({ season: formatSeason(months), updatedAt: now.toISOString() })
+    .where(eq(tasks.id, taskId))
+    .run();
+}
+
+/**
+ * Pausar o reactivar (0.94, QC1). Al reactivarla toca desde hoy, sin arrastrar como vencido el
+ * tiempo que estuvo en pausa.
+ */
+export function setTaskPaused(db: Db, taskId: string, paused: boolean, today: ISODate, now: Date) {
+  const iso = now.toISOString();
+  db.update(tasks)
+    .set(
+      paused
+        ? { pausedAt: iso, updatedAt: iso }
+        : { pausedAt: null, postponedUntil: today, updatedAt: iso },
+    )
     .where(eq(tasks.id, taskId))
     .run();
 }
