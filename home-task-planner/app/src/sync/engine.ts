@@ -2,9 +2,18 @@ import { sql } from 'drizzle-orm';
 
 import { SYNCED_TABLES } from '@/db/migrations';
 import type { Db } from '@/db/types';
+import { withPrepared } from '@/db/prepared';
 import { log } from '@/lib/log';
 
 import { hasSaneDates } from './sanity';
+
+/** Valor que SQLite acepta al enlazar (booleanos como 0/1; lo demás que no sea texto o número, JSON). */
+function bindable(v: unknown): string | number | null {
+  if (v === null || v === undefined) return null;
+  if (typeof v === 'boolean') return v ? 1 : 0;
+  if (typeof v === 'string' || typeof v === 'number') return v;
+  return JSON.stringify(v);
+}
 
 /** Una fila de una tabla sincronizada, con los nombres de columna de SQL. */
 export type SyncRow = { table: string; row: Record<string, unknown> };
@@ -13,17 +22,23 @@ export type SyncRow = { table: string; row: Record<string, unknown> };
 export interface SyncTransport {
   /** Sube cambios; el servidor aplica cada fila solo si es más reciente (gana el último). */
   push(rows: SyncRow[]): Promise<void>;
-  /** Filas cambiadas en el servidor desde `cursor`, y el nuevo cursor. */
+  /**
+   * Filas cambiadas en el servidor desde `cursor`, y el nuevo cursor. Por páginas (0.90.4):
+   * `next` dice dónde sigue; sin él, ya está todo.
+   */
   pull(
     householdId: string,
     cursor: string | null,
-  ): Promise<{ rows: SyncRow[]; cursor: string | null }>;
+    page?: unknown,
+  ): Promise<{ rows: SyncRow[]; cursor: string | null; next?: unknown }>;
 }
 
 const TABLES = new Map(SYNCED_TABLES.map((t, i) => [t.name, { ...t, order: i }]));
 /** Columnas que solo existen en este móvil y no se suben. */
 const LOCAL_ONLY: Record<string, string[]> = { members: ['is_me'] };
 const PUSH_BATCH = 200;
+/** Páginas de bajada (1000 filas cada una): de sobra para un hogar en los límites. */
+const MAX_PAGES = 1000;
 
 type Raw = Record<string, unknown>;
 
@@ -108,51 +123,77 @@ export function applyRemote(db: Db, rows: SyncRow[], myUserId: string | null): n
   let applied = 0;
   db.run(sql`UPDATE sync_state SET applying = 1 WHERE id = 1`);
   try {
-    db.transaction((tx) => {
-      const t = tx as unknown as Db;
-      for (const { table: name, row: incoming } of sorted) {
-        const table = TABLES.get(name)!;
-        const local = columnsOf(t, name);
-        const row: Raw = {};
-        for (const col of local) if (col in incoming) row[col] = incoming[col];
-        if (name === 'members') row.is_me = myUserId !== null && row.user_id === myUserId ? 1 : 0;
-        // Seguridad 0.90.3: una fecha mal formada podía colgar la app; esa fila no se guarda.
-        if (!hasSaneDates(name, row)) {
-          log.warn('sync', `Fila de ${name} con una fecha mal formada: no se guarda`);
-          continue;
-        }
+    withPrepared(db, (prepare) =>
+      db.transaction((tx) => {
+        const t = tx as unknown as Db;
+        for (const { table: name, row: incoming } of sorted) {
+          const table = TABLES.get(name)!;
+          const local = columnsOf(t, name);
+          const row: Raw = {};
+          for (const col of local) if (col in incoming) row[col] = incoming[col];
+          if (name === 'members') row.is_me = myUserId !== null && row.user_id === myUserId ? 1 : 0;
+          // Seguridad 0.90.3: una fecha mal formada podía colgar la app; esa fila no se guarda.
+          if (!hasSaneDates(name, row)) {
+            log.warn('sync', `Fila de ${name} con una fecha mal formada: no se guarda`);
+            continue;
+          }
 
-        const pkValues = table.pk.map((c) => row[c]);
-        const [existing] = all(
-          t,
-          sql`SELECT * FROM ${sql.identifier(name)} WHERE ${whereByPk(table.pk, pkValues)}`,
-        );
-        if (existing && 'updated_at' in existing && 'updated_at' in row) {
-          if (String(existing.updated_at) > String(row.updated_at)) continue;
+          const pkValues = table.pk.map((c) => row[c]);
+          // 0.90.4: con consultas preparadas que se reutilizan (unas 20 veces más rápido al bajar
+          // un hogar grande). Sin acceso directo a la conexión, por drizzle como antes.
+          if (prepare) {
+            const cols = Object.keys(row);
+            const hasUpdated = local.includes('updated_at');
+            if (hasUpdated && 'updated_at' in row) {
+              const existing = prepare(
+                `SELECT updated_at FROM "${name}" WHERE ${table.pk.map((c) => `"${c}" = ?`).join(' AND ')}`,
+              ).get(pkValues.map(bindable));
+              if (existing && String(existing.updated_at) > String(row.updated_at)) continue;
+            }
+            const updatable = cols.filter((c) => !table.pk.includes(c));
+            const quoted = cols.map((c) => `"${c}"`).join(', ');
+            const text =
+              `INSERT INTO "${name}" (${quoted}) VALUES (${cols.map(() => '?').join(', ')})` +
+              (updatable.length === 0
+                ? ' ON CONFLICT DO NOTHING'
+                : ` ON CONFLICT (${table.pk.map((c) => `"${c}"`).join(', ')}) DO UPDATE SET ${updatable
+                    .map((c) => `"${c}" = excluded."${c}"`)
+                    .join(', ')}`);
+            prepare(text).run(cols.map((c) => bindable(row[c])));
+            applied++;
+            continue;
+          }
+          const [existing] = all(
+            t,
+            sql`SELECT * FROM ${sql.identifier(name)} WHERE ${whereByPk(table.pk, pkValues)}`,
+          );
+          if (existing && 'updated_at' in existing && 'updated_at' in row) {
+            if (String(existing.updated_at) > String(row.updated_at)) continue;
+          }
+          const cols = Object.keys(row);
+          const insert = sql`INSERT INTO ${sql.identifier(name)} (${sql.join(
+            cols.map((c) => sql.identifier(c)),
+            sql`, `,
+          )}) VALUES (${sql.join(
+            cols.map((c) => sql`${row[c] as string | number | null}`),
+            sql`, `,
+          )})`;
+          const updatable = cols.filter((c) => !table.pk.includes(c));
+          const upsert =
+            updatable.length === 0
+              ? sql`${insert} ON CONFLICT DO NOTHING`
+              : sql`${insert} ON CONFLICT (${sql.join(
+                  table.pk.map((c) => sql.identifier(c)),
+                  sql`, `,
+                )}) DO UPDATE SET ${sql.join(
+                  updatable.map((c) => sql`${sql.identifier(c)} = excluded.${sql.identifier(c)}`),
+                  sql`, `,
+                )}`;
+          t.run(upsert);
+          applied++;
         }
-        const cols = Object.keys(row);
-        const insert = sql`INSERT INTO ${sql.identifier(name)} (${sql.join(
-          cols.map((c) => sql.identifier(c)),
-          sql`, `,
-        )}) VALUES (${sql.join(
-          cols.map((c) => sql`${row[c] as string | number | null}`),
-          sql`, `,
-        )})`;
-        const updatable = cols.filter((c) => !table.pk.includes(c));
-        const upsert =
-          updatable.length === 0
-            ? sql`${insert} ON CONFLICT DO NOTHING`
-            : sql`${insert} ON CONFLICT (${sql.join(
-                table.pk.map((c) => sql.identifier(c)),
-                sql`, `,
-              )}) DO UPDATE SET ${sql.join(
-                updatable.map((c) => sql`${sql.identifier(c)} = excluded.${sql.identifier(c)}`),
-                sql`, `,
-              )}`;
-        t.run(upsert);
-        applied++;
-      }
-    });
+      }),
+    );
   } finally {
     db.run(sql`UPDATE sync_state SET applying = 0 WHERE id = 1`);
   }
@@ -210,9 +251,19 @@ export async function syncOnce(
   const [household] = all(db, sql`SELECT id FROM households LIMIT 1`);
   const householdId = options.householdId ?? (household?.id as string | undefined);
   if (!householdId) return { pushed, pulled: 0 };
-  const result = await transport.pull(householdId, cursor);
-  const pulled = applyRemote(db, result.rows, myUserId);
-  setSyncResult(db, { cursor: result.cursor, at: now().toISOString(), error: null });
+  // Por páginas (0.90.4): se guarda cada una al llegar; el cursor nuevo, solo al acabar (si se
+  // corta, la próxima vez se vuelve a bajar desde el anterior: gana el cambio más reciente).
+  let pulled = 0;
+  let newCursor = cursor;
+  let page: unknown = null;
+  for (let i = 0; i < MAX_PAGES; i++) {
+    const result = await transport.pull(householdId, cursor, page);
+    pulled += applyRemote(db, result.rows, myUserId);
+    if (result.cursor && (!newCursor || result.cursor > newCursor)) newCursor = result.cursor;
+    page = result.next ?? null;
+    if (!page) break;
+  }
+  setSyncResult(db, { cursor: newCursor, at: now().toISOString(), error: null });
   return { pushed, pulled };
 }
 

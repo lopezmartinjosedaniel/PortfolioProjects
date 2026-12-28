@@ -1182,7 +1182,7 @@ select pg_temp.check(coalesce((
     and not p.proname = any (array['accept_invite', 'add_offline_member', 'create_invite',
       'current_notice', 'delete_household', 'forget_me', 'is_household_admin', 'is_member',
       'is_operator', 'record_usage', 'recover', 'register_household', 'restore_household',
-      'schema_status', 'send_feedback', 'set_push_token', 'set_recovery', 'sync_pull', 'sync_push',
+      'schema_status', 'send_feedback', 'set_push_token', 'set_recovery', 'sync_pull', 'sync_pull_page', 'sync_push',
       'usage_errors', 'usage_funnel', 'usage_journeys', 'usage_summary'])), '{}') = '{}',
   'la app solo puede llamar a las funciones previstas');
 select pg_temp.as_user(:ana);
@@ -1192,6 +1192,63 @@ do $$ begin
 exception when insufficient_privilege then raise notice 'ok · la app no marca cambios en hogares con touch_household';
 end $$;
 reset role;
+-- 0.90.4: bajada por páginas. 450 registros con la misma hora (como tras restaurar) y páginas
+-- de 100: salen todas las filas, sin repetir ninguna, igual que de una vez.
+insert into public.completions (id, household_id, task_id, done_on, completed_at, minutes, timed,
+  is_joint, created_at, updated_at, server_updated_at)
+select 'pg' || g, 'h1', 't1', '2026-12-01', '2026-12-01T10:00:00.000Z', 5, 0, 0,
+  '2026-12-01T10:00:00.000Z', '2026-12-01T10:00:00.000Z', '2026-12-15T00:00:00Z'
+from generate_series(1, 450) g;
+select pg_temp.as_user(:ana);
+create temp table pg_paged (k text) on commit preserve rows;
+grant all on pg_paged to tester;
+do $$
+declare r jsonb; page jsonb := null; pages int := 0;
+begin
+  loop
+    r := public.sync_pull_page('h1', null, page, 100);
+    insert into pg_paged select (x ->> 'table') || ':' || coalesce(x -> 'row' ->> 'id',
+      (x -> 'row' ->> 'completion_id') || '|' || (x -> 'row' ->> 'member_id'))
+    from jsonb_array_elements(r -> 'rows') x;
+    pages := pages + 1;
+    page := nullif(r -> 'next', 'null'::jsonb);
+    exit when page is null or pages > 100;
+  end loop;
+  if pages < 5 then raise exception 'FALLA: no se ha bajado por páginas (% páginas)', pages; end if;
+end $$;
+select pg_temp.check((select count(*) = count(distinct k) from pg_paged)
+  and (select count(*) from pg_paged) = (select count(*) from public.sync_pull('h1', null) p,
+    jsonb_array_elements(p -> 'rows') x)
+  and (select count(*) from pg_paged where k like 'completions:pg%') = 450,
+  'la bajada por páginas da todas las filas una vez, también con la misma hora');
+do $$ begin
+  perform public.sync_pull_page('h1', null, '{"t":"99"}', 100);
+  raise exception 'FALLA: se acepta una página no válida';
+exception when invalid_parameter_value then raise notice 'ok · una página no válida se rechaza';
+end $$;
+reset role;
+-- 0.90.4: máximo de filas por hogar en las tablas que crecen (aquí, 2000 ausencias).
+insert into public.absences (id, household_id, member_id, start_date, end_date, created_at, updated_at)
+select 'ab-tope' || g, 'h1', null, '2026-12-01', '2026-12-02', '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z'
+from generate_series(1, 2000) g;
+select pg_temp.as_user(:ana);
+do $$ begin
+  perform public.sync_push('[{"table":"absences","row":{"id":"ab-una-mas","household_id":"h1","member_id":null,"start_date":"2026-12-01","end_date":"2026-12-02","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-01T00:00:00.000Z","deleted_at":null}}]');
+  raise exception 'FALLA: no hay máximo de ausencias por hogar';
+exception when program_limit_exceeded then raise notice 'ok · máximo de filas por hogar en las tablas que crecen';
+end $$;
+reset role;
+delete from public.absences where id like 'ab-tope%';
+-- 0.90.4: como mucho 6 personas por hogar.
+select pg_temp.check((select count(*) < 6 from public.members where household_id = 'h1' and deleted_at is null),
+  'el hogar de prueba tiene sitio');
+do $$ begin
+  insert into public.members (id, household_id, name, color, created_at, updated_at)
+  select 'm-lleno' || g, 'h1', 'Lleno', '#3B5BA9', '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z'
+  from generate_series(1, 7) g;
+  raise exception 'FALLA: el hogar admite más de 6 personas';
+exception when program_limit_exceeded then raise notice 'ok · como mucho 6 personas por hogar';
+end $$;
 -- seguridad 0.90.3: como mucho 240 sincronizaciones por minuto y persona.
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000000f1') on conflict do nothing;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');

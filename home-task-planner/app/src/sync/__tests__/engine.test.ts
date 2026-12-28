@@ -53,13 +53,17 @@ class FakeServer {
           this.rows.set(k, { table: r.table, row });
         }
       },
-      pull: async (householdId, cursor) => {
-        const rows = [...this.rows.values()].filter(
+      // Por páginas de 3 filas (como sync_pull_page, 0.90.4): así todas las pruebas las recorren.
+      pull: async (householdId, cursor, page) => {
+        const all = [...this.rows.values()].filter(
           (r) =>
             (r.table === 'households' ? r.row.id : r.row.household_id) === householdId &&
             (cursor === null || String(r.row.server_updated_at) > cursor),
         );
-        return { rows, cursor: String(this.clock).padStart(8, '0') };
+        const from = typeof page === 'number' ? page : 0;
+        const rows = all.slice(from, from + 3);
+        const next = from + 3 < all.length ? from + 3 : null;
+        return { rows, cursor: String(this.clock).padStart(8, '0'), next };
       },
     };
   }

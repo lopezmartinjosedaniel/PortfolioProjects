@@ -95,6 +95,7 @@ jobs:
           tests/run.sh
           tests/aplicar.test.sh
           tests/copia.test.sh
+          tests/rendimiento.test.sh
 
   migrar:
     name: Aplicar migraciones en Supabase

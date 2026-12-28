@@ -1,6 +1,6 @@
 # Documento funcional — Hogarín
 
-_Versión del producto: 0.90.3 · diciembre de 2026._
+_Versión del producto: 0.90.4 · diciembre de 2026._
 
 Qué hace Hogarín, para quién, con qué reglas y en qué pantallas. Las historias de usuario con sus
 criterios de aceptación están en [04-historias-de-usuario.md](04-historias-de-usuario.md) y el
@@ -219,7 +219,7 @@ El grupo del hogar (0.79) sí se comparte: lo ve todo el hogar.
 | Accesibilidad  | WCAG 2.1 AA: contraste 4,5:1 (3:1 en marcas), 48 dp, TalkBack, letra hasta 1,5× en títulos, sin animaciones si se pide. |
 | Idioma         | Español.                                                                                                                |
 | Compatibilidad | Android 7.0 o superior (API 24); versiones distintas de la app conviven.                                                |
-| Límites        | Hasta 6 personas, 3000 tareas, 200 habitaciones, 200 rutinas por hogar.                                                 |
+| Límites        | Hasta 6 personas, 3000 tareas, 200 habitaciones, 200 rutinas por hogar (pruebas: `docs/pruebas-de-requisitos.md`).      |
 | Seguridad      | Ver [`docs/seguridad.md`](../seguridad.md).                                                                             |
 
 ## 11. Glosario

@@ -101,12 +101,13 @@ export const supabaseTransport: SyncTransport = {
   push: async (rows: SyncRow[]) => {
     await rpc('sync_push', { p_rows: rows });
   },
-  pull: async (householdId, cursor) => {
-    const result = await rpc<{ rows: SyncRow[]; cursor: string | null }>('sync_pull', {
-      p_household: householdId,
-      p_cursor: cursor,
-    });
-    return { rows: result.rows ?? [], cursor: result.cursor ?? cursor };
+  // Por páginas de 2000 filas (0.90.4): un hogar grande ya no llega en una sola respuesta.
+  pull: async (householdId, cursor, page) => {
+    const result = await rpc<{ rows: SyncRow[]; cursor: string | null; next: unknown }>(
+      'sync_pull_page',
+      { p_household: householdId, p_cursor: cursor, p_page: page ?? null, p_limit: 2000 },
+    );
+    return { rows: result.rows ?? [], cursor: result.cursor ?? cursor, next: result.next ?? null };
   },
 };
 
