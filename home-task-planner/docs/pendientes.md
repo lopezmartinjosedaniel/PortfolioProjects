@@ -17,14 +17,14 @@ F4 (modo oscuro) está hecho desde la versión 0.12.0: ver HU12.5 en la especifi
 - ~~Lista de la compra compartida~~: usáis Bring!; desde la 0.11.0 Hogarín la abre (no tiene API pública para leer o escribir la lista).
 - ~~Logros suaves del hogar~~: hechos en la 0.15.0 (HU11.5 en la especificación).
 - ~~«Gracias» entre personas del hogar~~ (lienzo 10.2): hecho en la 0.92.
-- **En diseño (lienzo de UX, sección 32):** plan de Limpieza a fondo (10.4), Mantenimiento por aparato con garantías (10.3) y avisar de días llenos en Planificar leyendo el calendario del móvil (CA6 B).
+- ~~Limpieza a fondo (10.4) y días llenos (CA6 B)~~: hechos en la 0.97 (lienzo 32). **Mantenimiento por aparato con garantías** (10.3): aprobado (MA1 A, MA2 A), para la 0.98.
 - **Descartado (28-12-2026):** Premios del hogar (lienzo 8.2: choca con la crítica a «llevar la cuenta» en pareja) y enlace de suscripción al calendario para el ordenador (CA1 B: publicaría las tareas en un enlace de internet).
 - ~~Quejas de apps parecidas, rondas 2 a 4~~ (lienzo 28–31): hechas en 0.92–0.95 (mi orden, recuperar, varias, gracias, duración a mano, temporada y pausa, tope diario, accesos del icono, avisos por tipo, importar, imprimir, silenciar y bajar el ritmo).
 - ~~**«La hago yo»**~~ y ~~**Hogares sin uso (F8)**~~: hechos en 0.83 (lienzo de UX, secciones 21 y 22).
 - ~~**Reparto automático**~~ (lienzo de UX, sección 23): hecho en 0.84 (RA1–RA4, RA6, RA7). El tipo de tarea (RA5) está en 0.85.
 - ~~**Tipo de tarea en la ficha**~~ (categorización filtrable): hecho en 0.85.
 - ~~**Revisión de todo lo que afecta al reparto**~~ (lienzo de UX, sección 24): RV1–RV7 hechas en 0.86. El horizonte único quedó en 7 días hechos + 7 por delante (con 14 hechos, la simulación repartía peor).
-- **Calendario del móvil:** hecho en la 0.81 (lienzo 20). Leer el calendario para avisar de días llenos (CA6 B), en diseño; el enlace para el ordenador (CA1 B), descartado.
+- **Calendario del móvil:** hecho en la 0.81 (lienzo 20). Días llenos (CA6 B), hecho en la 0.97; el enlace para el ordenador (CA1 B), descartado.
 - **Marketing:** decisiones B1–B7 y M1–M9 tomadas (todas las recomendadas, 27-12-2026). Borradores de la [ficha de Play](marketing/ficha-play.md) y la [nota de prensa](marketing/nota-de-prensa.md); capturas y gráfico destacado hechos (`marketing/ficha/`). Búsqueda previa de la marca hecha (28-12-2026, ver [identidad de marca](marketing/identidad-de-marca.md)); falta la consulta oficial en la OEPM y la EUIPO (gratuita, a mano).
 - **Chat del hogar:** decidido en el lienzo 17 (0.79): sin chat propio; Hogarín abre el grupo de WhatsApp, Telegram o Signal del hogar y comparte tareas. **Pendiente:** replantear comentarios en las tareas cuando estén activos los avisos al momento (Firebase), con borrado a los 30 días y lo que pida Play.
 - ~~Nueva identidad (logo L3 y mascota M3)~~: aprobada en el lienzo de UX (sección 12) y hecha en la 0.74.

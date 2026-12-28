@@ -1339,6 +1339,23 @@ do $$ begin
 exception when check_violation then raise notice 'ok · las horas van de 0 a 1440 minutos';
 end $$;
 reset role;
+-- 0.97: limpieza a fondo.
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","deep_clean":"{\"plan\":null,\"done\":1}","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-02-17T10:00:00.000Z"}}]');
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-02-17T11:00:00.000Z"}}]');
+reset role;
+select pg_temp.check((select deep_clean like '%"done":1%'
+  from public.household_settings where id = 'h1'), 'el plan a fondo se guarda y una versión anterior no lo borra');
+select pg_temp.as_user(:ana);
+do $$ begin
+  perform public.sync_push(jsonb_build_array(jsonb_build_object('table', 'household_settings', 'row',
+    jsonb_build_object('id', 'h1', 'household_id', 'h1', 'strictness', 'normal',
+      'deep_clean', repeat('x', 9000), 'created_at', '2026-12-01T00:00:00.000Z',
+      'updated_at', '2027-02-17T12:00:00.000Z'))));
+  raise exception 'FALLA: se acepta un plan a fondo enorme';
+exception when check_violation or sqlstate '54000' then raise notice 'ok · el plan a fondo tiene un tamaño máximo';
+end $$;
+reset role;
 reset role;
 reset role;
 \o

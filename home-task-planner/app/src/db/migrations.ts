@@ -188,6 +188,8 @@ export const MIGRATIONS: string[][] = [
     `ALTER TABLE absences ADD COLUMN start_time INTEGER`,
     `ALTER TABLE absences ADD COLUMN end_time INTEGER`,
   ],
+  // 30 · Limpieza a fondo (0.97, LF): plan en curso y cuántos acabados (JSON).
+  [`ALTER TABLE household_settings ADD COLUMN deep_clean TEXT`],
 ];
 
 export type SqlRunner = {

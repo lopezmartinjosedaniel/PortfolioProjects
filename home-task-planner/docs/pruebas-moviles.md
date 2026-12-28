@@ -533,6 +533,14 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
+### 5.119 · Limpieza a fondo y días llenos (0.97)
+
+1. Casa › ⋯ › Limpieza a fondo: elige Cocina y Baño, 4 semanas. El plan sale por semanas con fechas. «Empezar el plan»: las tareas salen en Hoy el día que tocan, con tipo Limpieza.
+2. Hoy: tarjeta «🧽 Limpieza a fondo · 0 de N · semana 1 de 4» con lo de esta semana. Al tocarla, el avance y «Dejar el plan».
+3. Con la fecha del móvil en marzo u octubre y sin plan: «¿Limpieza a fondo de primavera?». «Ahora no» la quita hasta octubre.
+4. Haz todas las tareas del plan: la tarjeta desaparece y salta el logro «Una limpieza a fondo» (Progreso › Logros).
+5. Ajustes › Calendario del móvil › «Tener en cuenta mis citas»: pide el permiso. Con 4 citas un día, Planificar marca ese día «· lleno» y lo avisa; «Pasar lo que sobra» no mueve nada a ese día.
+
 ### 5.118 · Hogar con las personas y ausencias por horas (0.96)
 
 1. Hogar: solo Personas y «Reparto de la semana». Toca tu fila: «Lo tuyo» con Mi rutina, Ausencias y Sugerencias.

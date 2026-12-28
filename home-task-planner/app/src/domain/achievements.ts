@@ -163,9 +163,23 @@ export const FAMILIES: Family[] = [
     label: (n) => `${n} horas en total`,
     levels: [10, 50, 100, 250, 500],
   },
+  {
+    // Limpieza a fondo (0.97, LF3 A): planes acabados.
+    id: 'afondo',
+    title: 'A fondo',
+    label: (n) => (n === 1 ? 'Una limpieza a fondo' : `${n} limpiezas a fondo`),
+    levels: [1, 2, 4, 8],
+  },
 ];
 
-export type Totals = { runs: Runs; activityBest: number; completions: number; minutes: number };
+export type Totals = {
+  runs: Runs;
+  activityBest: number;
+  completions: number;
+  minutes: number;
+  /** Limpiezas a fondo acabadas (0.97). */
+  deepCleans?: number;
+};
 
 export function familyValue(id: string, totals: Totals): number {
   switch (id) {
@@ -179,6 +193,8 @@ export function familyValue(id: string, totals: Totals): number {
       return totals.completions;
     case 'horas':
       return Math.floor(totals.minutes / 60);
+    case 'afondo':
+      return totals.deepCleans ?? 0;
     default:
       return 0;
   }
@@ -230,6 +246,7 @@ export function demoTotals(v: DemoValues): Totals {
     activityBest: n('constancia'),
     completions: n('tareas'),
     minutes: n('horas') * 60,
+    deepCleans: n('afondo'),
   };
 }
 

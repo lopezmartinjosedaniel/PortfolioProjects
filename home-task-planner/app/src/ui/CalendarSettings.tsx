@@ -11,6 +11,7 @@ import {
 import { db } from '@/db/client';
 import { useLocalSetting } from '@/db/hooks';
 import { setLocal } from '@/db/personalRepo';
+import { BUSY_DAYS_KEY } from '@/domain/busyDays';
 import {
   CALENDAR_DAYS,
   CALENDAR_ENABLED_KEY,
@@ -38,6 +39,7 @@ export function CalendarSettings() {
   const on = useLocalSetting(CALENDAR_ENABLED_KEY) === '1';
   const chosen = useLocalSetting(CALENDAR_ID_KEY);
   const status = parseCalendarStatus(useLocalSetting(CALENDAR_STATUS_KEY));
+  const busyOn = useLocalSetting(BUSY_DAYS_KEY) === '1';
   const [denied, setDenied] = useState(false);
   const [list, setList] = useState<WritableCalendar[] | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -54,6 +56,16 @@ export function CalendarSettings() {
     const granted = await askCalendarPermission().catch(() => false);
     setDenied(!granted);
     if (granted) setLocal(db, CALENDAR_ENABLED_KEY, '1');
+  };
+  // Días llenos (0.97, DL2 A): leer cuántas citas hay; apagado de entrada.
+  const toggleBusy = async (value: boolean) => {
+    if (!value) {
+      setLocal(db, BUSY_DAYS_KEY, null);
+      return;
+    }
+    const granted = await askCalendarPermission().catch(() => false);
+    setDenied(!granted);
+    if (granted) setLocal(db, BUSY_DAYS_KEY, '1');
   };
   const openPicker = async () => setList(await writableCalendars().catch(() => []));
   const pick = async (id: string | null) => {
@@ -75,6 +87,20 @@ export function CalendarSettings() {
           accessibilityLabel="Ver mis tareas en el calendario"
           value={on}
           onValueChange={toggle}
+        />
+      </View>
+      <View style={styles.row}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <FieldLabel>Tener en cuenta mis citas</FieldLabel>
+          <Text style={styles.help}>
+            Hogarín mira cuántas citas tienes cada día (no qué son) para no mover tareas a un día
+            lleno: 4 citas o 3 horas ocupadas. Nada se guarda ni sale del móvil.
+          </Text>
+        </View>
+        <Toggle
+          accessibilityLabel="Tener en cuenta mis citas"
+          value={busyOn}
+          onValueChange={toggleBusy}
         />
       </View>
       {denied && (

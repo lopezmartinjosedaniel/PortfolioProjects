@@ -83,6 +83,7 @@ export default function HabitacionesScreen() {
   // Menú ⋯ (0.96, HG4 A): lo que actúa sobre las tareas y los gastos, antes en Hogar.
   const openMore = () =>
     alertSheet('Casa', undefined, [
+      { text: 'Limpieza a fondo', onPress: () => router.push('/a-fondo') },
       { text: 'Gastos del hogar', onPress: () => router.push('/gastos') },
       { text: 'Importar tareas', onPress: () => router.push('/importar') },
       { text: 'Bajar el ritmo', onPress: () => router.push('/ritmo') },
@@ -110,7 +111,7 @@ export default function HabitacionesScreen() {
             {!selecting && (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Más: gastos, importar, bajar el ritmo y eliminadas"
+                accessibilityLabel="Más: limpieza a fondo, gastos, importar, bajar el ritmo y eliminadas"
                 onPress={openMore}
                 hitSlop={8}
                 style={styles.search}

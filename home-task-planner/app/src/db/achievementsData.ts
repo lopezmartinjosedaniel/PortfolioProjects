@@ -1,5 +1,6 @@
 import { asc, isNull, sql } from 'drizzle-orm';
 
+import { deepState } from './deepClean';
 import {
   activityBest,
   dayStates,
@@ -99,6 +100,7 @@ function computeAchievements(db: Db, today: ISODate): AchievementsData {
     activityBest: activityBest(done.map((c) => c.doneOn)),
     completions: done.length,
     minutes: done.reduce((s, c) => s + c.minutes, 0),
+    deepCleans: deepState(db).done,
   };
   return { totals, list: progress(totals), demo: false };
 }

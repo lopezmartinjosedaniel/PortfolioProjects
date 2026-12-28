@@ -76,3 +76,9 @@ export function formatRelativeDay(value: ISODate, today: ISODate): string {
   if (diff > 1 && diff < 7) return `el ${WEEKDAYS[date.getDay()]}`;
   return `el ${date.getDate()} ${MONTHS[date.getMonth()]}`;
 }
+
+/** «mar 12»: día de la semana corto y número (0.97, para listas de fechas). */
+export function formatShortDay(value: ISODate): string {
+  const d = parseISODate(value);
+  return `${dateNames().weekdaysShort[d.getDay()]} ${d.getDate()}`;
+}

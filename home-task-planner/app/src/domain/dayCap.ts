@@ -50,6 +50,8 @@ export function planOverflow(
   cap: number,
   load: Map<ISODate, number>,
   today: ISODate,
+  /** Días llenos en el calendario del móvil (0.97, DL1 A): no se mueve nada allí. */
+  blocked: (day: ISODate) => boolean = () => false,
 ): CapMove[] {
   let total = minutesOf(mine);
   if (total <= cap) return [];
@@ -63,6 +65,7 @@ export function planOverflow(
     let best: ISODate | null = null;
     for (let d = 1; d <= maxShift(t, today); d++) {
       const day = addDays(today, d);
+      if (blocked(day)) continue;
       if (best === null || (days.get(day) ?? 0) < (days.get(best) ?? 0)) best = day;
     }
     if (!best) continue;

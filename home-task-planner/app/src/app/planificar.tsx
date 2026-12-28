@@ -21,6 +21,8 @@ import { useToday } from '@/lib/useToday';
 import { Toggle } from '@/ui/Toggle';
 import { Button, Card, Chip, FieldLabel } from '@/ui/components';
 import { pickTime } from '@/ui/pickTime';
+import { useBusyDays } from '@/calendar/busyDays';
+import { busyLabel } from '@/domain/busyDays';
 import { colors, fonts, radius, spacing, heading } from '@/ui/theme';
 import { dateNames } from '@/domain/dateNames';
 
@@ -107,6 +109,9 @@ function PlanForm({
   const people = useMembers();
   const shared = people.length > 1;
   const [date, setDate] = useState<ISODate>(initialDate < today ? today : initialDate);
+  // Días llenos (0.97, DL1 A): se marcan para no elegirlos sin querer.
+  const busy = useBusyDays(today);
+  const dateLoad = busy.loads.get(date);
   const [minutes, setMinutes] = useState<number | null>(task.pinnedMinutes);
   const [who, setWho] = useState<PlanWho | null>(
     task.mode === 'joint' || !task.assignedMemberId
@@ -149,7 +154,7 @@ function PlanForm({
           {nextDays.map((d) => (
             <Chip
               key={d}
-              label={d === today ? 'Hoy' : d === addDays(today, 1) ? 'Mañana' : formatShort(d)}
+              label={`${d === today ? 'Hoy' : d === addDays(today, 1) ? 'Mañana' : formatShort(d)}${busy.full.has(d) ? ' · lleno' : ''}`}
               selected={date === d}
               onPress={() => setDate(d)}
             />
@@ -157,6 +162,11 @@ function PlanForm({
           <Chip label="Otra fecha…" selected={!nextDays.includes(date)} onPress={pickDate} />
         </View>
         <Text style={styles.help}>{formatLongDate(date)}</Text>
+        {busy.full.has(date) && dateLoad && (
+          <Text style={[styles.help, { color: colors.warningText }]}>
+            Ese día tienes {busyLabel(dateLoad)} en tu calendario: es un día lleno.
+          </Text>
+        )}
       </Card>
 
       <Card style={{ gap: spacing.md }}>

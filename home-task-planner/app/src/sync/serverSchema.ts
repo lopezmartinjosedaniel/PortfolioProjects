@@ -52,6 +52,7 @@ export const REQUIRED_MIGRATIONS = [
   '20270127000000_duracion.sql',
   '20270203000000_temporada.sql',
   '20270210000000_ausencias_horas.sql',
+  '20270217000000_a_fondo.sql',
 ] as const;
 
 /** Lo que responde schema_status(); null si el servidor aún no tiene esa función. */

@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.97.0",
+    "cambios": [
+      "Limpieza a fondo: elige habitaciones y semanas y Hogarín reparte lo que no está en el día a día (horno, juntas, cristales…). Está en Casa › ⋯ y te lo propone en marzo y octubre.",
+      "Nuevo logro del hogar: «A fondo».",
+      "Días llenos: en Ajustes › Calendario del móvil, «Tener en cuenta mis citas». Planificar marca los días con muchas citas y no se mueven tareas allí."
+    ]
+  },
+  {
     "version": "0.96.0",
     "cambios": [
       "Hogar, más limpio: solo las personas y el reparto. Toca tu nombre para ver tu rutina, tus ausencias y las sugerencias.",

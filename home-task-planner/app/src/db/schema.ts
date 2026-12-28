@@ -279,6 +279,8 @@ export const householdSettings = sqliteTable('household_settings', {
   groupLink: text('group_link'),
   /** Último día del ajuste automático del reparto (0.86, RV7). */
   autoRebalancedOn: text('auto_rebalanced_on'),
+  /** Limpieza a fondo (0.97): plan en curso y cuántos acabados (JSON, `domain/deepClean.ts`). */
+  deepClean: text('deep_clean'),
   ...syncColumns,
 });
 

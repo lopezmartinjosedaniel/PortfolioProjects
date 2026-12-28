@@ -2,7 +2,7 @@
   "expo": {
     "name": "Hogarín",
     "slug": "hogarin",
-    "version": "0.96.0",
+    "version": "0.97.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -31,7 +31,7 @@
       [
         "expo-calendar",
         {
-          "calendarPermission": "Hogarín pone tus tareas en tu calendario si lo activas en Ajustes."
+          "calendarPermission": "Hogarín pone tus tareas en tu calendario y, si lo activas, cuenta cuántas citas tienes para no darte tareas en un día lleno. Se activa en Ajustes."
         }
       ],
       "./plugins/withBringQuery",

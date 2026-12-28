@@ -19,7 +19,8 @@ import {
 /**
  * Escribe en el calendario del móvil (0.81, CA1): un calendario propio «Hogarín», solo en este
  * móvil (CA2 A), u otro que se elija en Ajustes. Hogarín solo toca los eventos que creó él
- * (guardados en `calendario.eventos`) y no lee los demás (CA6).
+ * (guardados en `calendario.eventos`). Solo con «Tener en cuenta mis citas» (0.97, CA6 B / DL)
+ * cuenta cuántas citas hay cada día (`calendar/busyDays.ts`), sin guardarlas.
  */
 export async function askCalendarPermission(): Promise<boolean> {
   const res = await Calendar.requestCalendarPermissionsAsync();

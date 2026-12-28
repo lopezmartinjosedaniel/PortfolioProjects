@@ -87,6 +87,7 @@ import { beginTimer } from '@/lib/timerActions';
 import { BRING_SHORTCUT_KEY, isShoppingTask, openBring } from '@/lib/bring';
 import { useInbox } from '@/lib/useInbox';
 import { useToday } from '@/lib/useToday';
+import { DeepCleanCard } from '@/ui/DeepCleanCard';
 import { Button, CollapsibleSection, EmptyState } from '@/ui/components';
 import { DayHero } from '@/ui/DayHero';
 import { DoneCelebration } from '@/ui/DoneCelebration';
@@ -1136,6 +1137,7 @@ export default function HoyScreen() {
                 </View>
               </View>
             )}
+            <DeepCleanCard today={today} version={views} />
             {sort === 'manual' && groups.length > 0 && (
               <Pressable
                 accessibilityRole="button"

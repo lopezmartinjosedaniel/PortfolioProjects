@@ -7,6 +7,7 @@ import { myCapState } from '@/db/dayCapData';
 import { useAbsences, useLocalSetting, useMe, useMembers, useTaskViews } from '@/db/hooks';
 import { postponeTask } from '@/db/repo';
 import { formatRelativeDay } from '@/domain/dates';
+import { useBusyDays } from '@/calendar/busyDays';
 import { awayMinutesOn } from '@/domain/absences';
 import { capForDay, DAY_CAP_KEY, parseDayCap, planOverflow } from '@/domain/dayCap';
 import { useToday } from '@/lib/useToday';
@@ -39,7 +40,10 @@ export default function Aligerar() {
       ),
     [views, me?.id, people, today, absences],
   );
-  const moves = cap ? planOverflow(state.mine, cap, state.load, today) : [];
+  const busy = useBusyDays(today);
+  const moves = cap
+    ? planOverflow(state.mine, cap, state.load, today, (d) => busy.full.has(d))
+    : [];
   const left = state.minutes - moves.reduce((s, m) => s + m.minutes, 0);
 
   if (!cap || moves.length === 0) {

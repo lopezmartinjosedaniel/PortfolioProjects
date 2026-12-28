@@ -28,6 +28,7 @@ const ICONS: Record<string, IconName> = {
   constancia: 'flame',
   tareas: 'list',
   horas: 'time',
+  afondo: 'sparkles',
 };
 
 /**
