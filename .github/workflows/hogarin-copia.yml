@@ -1,0 +1,98 @@
+name: Hogarín · Copia del servidor
+
+# Copia semanal cifrada de los datos de los hogares (revisión de huecos T1, opción A) y simulacro
+# de restauración con esa misma copia en un Postgres limpio con las migraciones. Si el simulacro
+# falla, la copia no vale y el trabajo sale en rojo. Ver docs/publicacion/copia-del-servidor.md.
+#
+# Secretos: SUPABASE_DB_URL (el de las migraciones) y HOGARIN_COPIA_CLAVE (la clave del cifrado;
+# guárdala también fuera de GitHub). Mientras no exista HOGARIN_COPIA_CLAVE se cifra con
+# SUPABASE_DB_URL y el trabajo lo avisa. El repositorio es público: la copia nunca se sube sin
+# cifrar y en la salida solo salen recuentos.
+on:
+  schedule:
+    - cron: '17 3 * * 1' # lunes, 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hogarin-copia
+  cancel-in-progress: false
+
+jobs:
+  copia:
+    name: Copia cifrada y simulacro de restauración
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: home-task-planner/supabase
+    env:
+      DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+      COPIA_CLAVE: ${{ secrets.HOGARIN_COPIA_CLAVE || secrets.SUPABASE_DB_URL }}
+      CLAVE_PROPIA: ${{ secrets.HOGARIN_COPIA_CLAVE != '' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: ¿Hay servidor?
+        id: hay
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "Sin el secreto SUPABASE_DB_URL: no hay servidor que copiar."
+            echo "si=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "si=true" >> "$GITHUB_OUTPUT"
+          if [ "$CLAVE_PROPIA" != "true" ]; then
+            echo "::warning::Falta el secreto HOGARIN_COPIA_CLAVE: esta copia va cifrada con SUPABASE_DB_URL."
+          fi
+      - name: Cliente de Postgres de la versión del servidor
+        if: steps.hay.outputs.si == 'true'
+        run: |
+          # La cadena lleva la contraseña: que salga como *** si algo la escribiera.
+          rest="${DATABASE_URL#*://}"; userinfo="${rest%@*}"; pw="${userinfo#*:}"
+          if [ -n "$pw" ] && [ "$pw" != "$userinfo" ]; then echo "::add-mask::$pw"; fi
+          command -v psql >/dev/null || sudo apt-get install -y postgresql-client
+          major="$(psql "$DATABASE_URL" -At -c 'show server_version_num' | cut -c1-2)"
+          echo "Servidor: Postgres $major"
+          if ! pg_dump --version | grep -q " $major\."; then
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+            sudo apt-get install -y "postgresql-client-$major" >/dev/null
+            echo "/usr/lib/postgresql/$major/bin" >> "$GITHUB_PATH"
+          fi
+      - name: Hacer la copia
+        if: steps.hay.outputs.si == 'true'
+        run: ./copia.sh hacer "$RUNNER_TEMP/hogarin-copia.enc"
+      - name: Simulacro de restauración
+        if: steps.hay.outputs.si == 'true'
+        env:
+          LOCAL_URL: postgresql://postgres:postgres@localhost:5432/postgres
+          PGOPTIONS: --client-min-messages=error
+        run: |
+          sudo systemctl start postgresql.service
+          for i in $(seq 1 20); do pg_isready -h localhost && break; sleep 1; done
+          sudo -u postgres psql -q -c "alter user postgres password 'postgres'"
+          psql "$LOCAL_URL" -q -c "create database simulacro"
+          sim="${LOCAL_URL%/*}/simulacro"
+          psql "$sim" -q -v ON_ERROR_STOP=1 -f tests/stub.sql
+          for f in migrations/*.sql; do psql "$sim" -q -v ON_ERROR_STOP=1 -f "$f"; done
+          DATABASE_URL="$sim" ./copia.sh restaurar "$RUNNER_TEMP/hogarin-copia.enc"
+          # Mismas filas en el servidor y en la copia restaurada (solo recuentos en la salida).
+          q="select string_agg(t || '=' || n, ' ' order by t) from (
+               select 'households' t, count(*) n from public.households union all
+               select 'members', count(*) from public.members union all
+               select 'tasks', count(*) from public.tasks union all
+               select 'completions', count(*) from public.completions) x"
+          a="$(psql "$DATABASE_URL" -At -c "$q")"
+          b="$(psql "$sim" -At -c "$q")"
+          echo "Servidor: $a"
+          echo "Restaurada: $b"
+          [ "$a" = "$b" ] || { echo "::error::La copia restaurada no coincide con el servidor"; exit 1; }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: steps.hay.outputs.si == 'true'
+        with:
+          name: hogarin-copia-${{ github.run_number }}
+          path: ${{ runner.temp }}/hogarin-copia.enc
+          retention-days: 35
+          if-no-files-found: error

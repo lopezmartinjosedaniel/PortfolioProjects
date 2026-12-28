@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="{{CSP}}" />
+    <meta name="referrer" content="no-referrer" />
+    <title>{{TITULO}}</title>
+    <link rel="icon" href="../icono.png" />
+    <style>
+      :root {
+        --bg: #f5f6f2;
+        --surface: #ffffff;
+        --ink: #1c2321;
+        --muted: #5b6661;
+        --border: #d5dbd8;
+        --primary: #2e7d5b;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121614;
+          --surface: #1b211e;
+          --ink: #e8ece9;
+          --muted: #a7b2ad;
+          --border: #2e3833;
+          --primary: #7fcba4;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          17px/1.55 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 42rem;
+        margin: 0 auto;
+        padding: 24px 20px 48px;
+      }
+      h1 {
+        font-size: 1.6rem;
+        line-height: 1.25;
+      }
+      h2 {
+        font-size: 1.15rem;
+        margin-top: 2rem;
+      }
+      a {
+        color: var(--primary);
+      }
+      li {
+        margin: 0.4rem 0;
+      }
+      .note {
+        color: var(--muted);
+        font-size: 0.9rem;
+        border-top: 1px solid var(--border);
+        padding-top: 1rem;
+        margin-top: 2.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p><a href="../">← Hogarín</a></p>
+      <h1>{{TITULO}}</h1>
+      {{CUERPO}}
+      <p class="note">Última actualización: {{ACTUALIZADO}}.</p>
+    </main>
+  </body>
+</html>

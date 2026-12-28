@@ -1,0 +1,15 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'app.hogarin'
+version = '1.0.0'
+
+android {
+  namespace "app.hogarin.androidextras"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
