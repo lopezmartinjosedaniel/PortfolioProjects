@@ -1,10 +1,23 @@
 -- Pruebas de las funciones del servidor. Cada bloque lanza un error si algo falla.
 \set ON_ERROR_STOP 1
 
+-- Desde la 0.90.1 la app no lee las tablas directamente (todo por sync_pull). Las pruebas sí
+-- miran las tablas para comprobar resultados: usan «tester», que es «authenticated» (mismas
+-- funciones y RLS) más lectura de las tablas.
+do $$ begin
+  if not exists (select 1 from pg_roles where rolname = 'tester') then create role tester; end if;
+end $$;
+grant authenticated to tester;
+do $$ declare t text; begin
+  foreach t in array public.synced_tables() loop
+    execute format('grant select on public.%I to tester', t);
+  end loop;
+end $$;
+
 create function pg_temp.as_user(p_user text) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claim.sub', p_user, false);
-  set role authenticated;
+  set role tester;
 end $$;
 
 create function pg_temp.check(p_ok boolean, p_what text) returns void language plpgsql as $$
@@ -102,6 +115,33 @@ select public.sync_push('[{"table":"members","row":{"id":"m-luis","household_id"
 select public.sync_pull('h1', null);
 select pg_temp.check((select seen_hidden = 0 and seen_on is not null from public.members where id = 'm-luis'),
   'al volver a enseñarla se apunta otra vez');
+-- seguridad 0.90.1: quien la oculta no recibe la de los demás, ni leyendo la tabla.
+select public.sync_push('[{"table":"members","row":{"id":"m-luis","household_id":"h1","name":"Luis","color":"#3B5BA9","seen_hidden":1,"created_at":"2026-12-07T00:00:00.000Z","updated_at":"2026-12-07T04:00:00.000Z","deleted_at":null}}]');
+reset role;
+update public.members set seen_on = '2026-12-20' where id = 'm-ana';
+select pg_temp.as_user(:luis);
+select pg_temp.check((select (r -> 'row' -> 'seen_on') = 'null'::jsonb from public.sync_pull('h1', null) as p,
+  jsonb_array_elements(p -> 'rows') r where r ->> 'table' = 'members' and r -> 'row' ->> 'id' = 'm-ana'),
+  'quien oculta su conexión no recibe la de los demás');
+set role authenticated;
+do $$ begin
+  perform 1 from public.members;
+  raise exception 'FALLA: la app puede leer la tabla de personas directamente';
+exception when insufficient_privilege then raise notice 'ok · la app no lee las tablas del hogar directamente';
+end $$;
+reset role;
+-- Ocultarla no se pierde aunque otra persona haya editado su fila después.
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"members","row":{"id":"m-luis","household_id":"h1","name":"Luis L.","color":"#3B5BA9","created_at":"2026-12-07T00:00:00.000Z","updated_at":"2026-12-07T09:00:00.000Z","deleted_at":null}}]');
+reset role;
+select pg_temp.as_user(:luis);
+select public.sync_push('[{"table":"members","row":{"id":"m-luis","household_id":"h1","name":"Luis","color":"#3B5BA9","seen_hidden":0,"created_at":"2026-12-07T00:00:00.000Z","updated_at":"2026-12-07T05:00:00.000Z","deleted_at":null}}]');
+select public.sync_push('[{"table":"members","row":{"id":"m-luis","household_id":"h1","name":"Luis","color":"#3B5BA9","seen_hidden":1,"created_at":"2026-12-07T00:00:00.000Z","updated_at":"2026-12-07T06:00:00.000Z","deleted_at":null}}]');
+reset role;
+select pg_temp.check((select seen_hidden = 1 and seen_on is null and name = 'Luis L.' from public.members where id = 'm-luis'),
+  'ocultar la conexión no se pierde aunque la fila tenga una edición más nueva');
+update public.members set seen_hidden = 0 where id = 'm-luis';
+select pg_temp.as_user(:luis);
 
 -- Eva no puede reutilizar la invitación.
 select set_config('test.token', :'token', false);
@@ -1083,9 +1123,8 @@ select pg_temp.check(not exists (
   where n.nspname = 'public' and c.relkind in ('r', 'v', 'm', 'p')
     and (has_table_privilege('anon', c.oid, 'SELECT')
       or (has_table_privilege('authenticated', c.oid, 'SELECT')
-          and not (c.relname = any (public.synced_tables() || array['sync_events'])
-                   and c.relrowsecurity)))),
-  'la app solo lee las tablas del hogar, y siempre con RLS');
+          and not (c.relname = 'sync_events' and c.relrowsecurity)))),
+  'la app no lee ninguna tabla directamente: todo llega por sync_pull (salvo Realtime, con RLS)');
 select pg_temp.check(not exists (
   select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity),

@@ -1,6 +1,6 @@
 # Documento de arquitectura — Hogarín
 
-_Versión del producto: 0.90.0 · diciembre de 2026 · Estado: vigente._
+_Versión del producto: 0.90.1 · diciembre de 2026 · Estado: vigente._
 
 Este documento explica **cómo está construido Hogarín y por qué**: el contexto del sistema, sus
 piezas, cómo se despliega, las decisiones de arquitectura y cómo cumple los requisitos de
@@ -146,20 +146,20 @@ en los secretos de las Edge Functions.
 
 ## 5. Decisiones de arquitectura (ADR)
 
-| #      | Decisión                                                            | Alternativas descartadas                    | Motivo y consecuencias                                                                                                                                                |
-| ------ | ------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ADR-1  | **Local primero**: la UI solo lee de SQLite.                        | App conectada que consulta el servidor.     | Funciona sin red y responde al instante. Obliga a sincronizar y a resolver conflictos.                                                                                |
-| ADR-2  | **Sincronización propia** con `outbox` y «gana el último cambio».   | PowerSync, ElectricSQL, CRDT.               | 2–6 personas: conflictos raros; menos dependencias. Los registros de hecho solo se añaden (sin conflicto). Se puede cambiar por PowerSync sin rehacer la app.         |
-| ADR-3  | **Sin cuentas**: usuario anónimo + código de recuperación.          | Correo y contraseña, Google.                | Entrar en menos de 2 minutos y sin datos personales. La recuperación depende del código, la copia de Android o una invitación de reingreso.                           |
-| ADR-4  | **Escritura solo por RPC** con `security definer` y RLS de lectura. | Escritura directa con políticas RLS.        | Un único punto para pertenencia, permisos (admin, quien creó el hogar), límites y auditoría. `sync_push` ignora filas no permitidas y re-marca la buena.              |
-| ADR-5  | **Esquema comprobado en cada arranque** (`schema_status()`).        | Confiar en que el servidor está al día.     | Una migración olvidada no descarta columnas en silencio: la app no sincroniza y dice qué falta. Cada migración redefine la función; los tests fallan si falta alguna. |
-| ADR-6  | **Dominio puro** en `src/domain`.                                   | Lógica en componentes o en SQL.             | Las reglas (urgencia, rotación, recurrencias…) se prueban sin React ni base de datos: más de 700 tests.                                                               |
-| ADR-7  | **Push solo de datos** («sincroniza ya»).                           | Notificaciones con texto desde el servidor. | Google no ve nada del hogar; el texto se compone en el móvil tras sincronizar.                                                                                        |
-| ADR-8  | **APK propio** y página de descarga.                                | Google Play.                                | Sin coste ni revisión. Avisos de versión propios (`version.json`). Play queda como fase 5.                                                                            |
-| ADR-9  | **Tema elegido al cargar el JS** y recarga al cambiar.              | Estilos dinámicos en cada render.           | `StyleSheet.create` una vez por módulo: más simple y rápido; cambiar tema o tamaño de letra recarga la app un instante.                                               |
-| ADR-10 | **Análisis de uso propio, con permiso** (0.70).                     | SDK de terceros (Firebase Analytics, etc.). | Sin terceros ni datos personales; lista cerrada de eventos validada en el servidor; 90 días; lectura solo por funciones de resumen y rol operador.                    |
-| ADR-11 | **Sin chat propio**: se abre el grupo del hogar (0.79).             | Chat dentro de la app.                      | Nada que moderar ni guardar en el servidor; el hogar ya tiene su grupo. Comentarios en tareas, cuando haya push.                                                      |
-| ADR-12 | **Calendario solo de escritura y en el móvil** (0.81).              | Leer el calendario; enlace de suscripción.  | Un único permiso, nada sale del móvil; el mapa tarea→evento en `local_settings` permite quitar todo. Se recalcula con la app abierta (sin segundo plano).             |
+| #      | Decisión                                                                                  | Alternativas descartadas                    | Motivo y consecuencias                                                                                                                                                |
+| ------ | ----------------------------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ADR-1  | **Local primero**: la UI solo lee de SQLite.                                              | App conectada que consulta el servidor.     | Funciona sin red y responde al instante. Obliga a sincronizar y a resolver conflictos.                                                                                |
+| ADR-2  | **Sincronización propia** con `outbox` y «gana el último cambio».                         | PowerSync, ElectricSQL, CRDT.               | 2–6 personas: conflictos raros; menos dependencias. Los registros de hecho solo se añaden (sin conflicto). Se puede cambiar por PowerSync sin rehacer la app.         |
+| ADR-3  | **Sin cuentas**: usuario anónimo + código de recuperación.                                | Correo y contraseña, Google.                | Entrar en menos de 2 minutos y sin datos personales. La recuperación depende del código, la copia de Android o una invitación de reingreso.                           |
+| ADR-4  | **Escritura solo por RPC** con `security definer`; lectura solo por `sync_pull` (0.90.1). | Escritura directa con políticas RLS.        | Un único punto para pertenencia, permisos (admin, quien creó el hogar), límites y auditoría. `sync_push` ignora filas no permitidas y re-marca la buena.              |
+| ADR-5  | **Esquema comprobado en cada arranque** (`schema_status()`).                              | Confiar en que el servidor está al día.     | Una migración olvidada no descarta columnas en silencio: la app no sincroniza y dice qué falta. Cada migración redefine la función; los tests fallan si falta alguna. |
+| ADR-6  | **Dominio puro** en `src/domain`.                                                         | Lógica en componentes o en SQL.             | Las reglas (urgencia, rotación, recurrencias…) se prueban sin React ni base de datos: más de 700 tests.                                                               |
+| ADR-7  | **Push solo de datos** («sincroniza ya»).                                                 | Notificaciones con texto desde el servidor. | Google no ve nada del hogar; el texto se compone en el móvil tras sincronizar.                                                                                        |
+| ADR-8  | **APK propio** y página de descarga.                                                      | Google Play.                                | Sin coste ni revisión. Avisos de versión propios (`version.json`). Play queda como fase 5.                                                                            |
+| ADR-9  | **Tema elegido al cargar el JS** y recarga al cambiar.                                    | Estilos dinámicos en cada render.           | `StyleSheet.create` una vez por módulo: más simple y rápido; cambiar tema o tamaño de letra recarga la app un instante.                                               |
+| ADR-10 | **Análisis de uso propio, con permiso** (0.70).                                           | SDK de terceros (Firebase Analytics, etc.). | Sin terceros ni datos personales; lista cerrada de eventos validada en el servidor; 90 días; lectura solo por funciones de resumen y rol operador.                    |
+| ADR-11 | **Sin chat propio**: se abre el grupo del hogar (0.79).                                   | Chat dentro de la app.                      | Nada que moderar ni guardar en el servidor; el hogar ya tiene su grupo. Comentarios en tareas, cuando haya push.                                                      |
+| ADR-12 | **Calendario solo de escritura y en el móvil** (0.81).                                    | Leer el calendario; enlace de suscripción.  | Un único permiso, nada sale del móvil; el mapa tarea→evento en `local_settings` permite quitar todo. Se recalcula con la app abierta (sin segundo plano).             |
 
 ## 6. Requisitos de calidad y cómo se cumplen
 
@@ -188,7 +188,7 @@ flowchart LR
 ```
 
 - **Identidad**: un usuario anónimo por instalación. Ligado a una persona (`members.user_id`).
-- **Autorización**: lectura por RLS (solo filas de hogares donde soy miembro); escritura solo por
+- **Autorización**: lectura solo por `sync_pull` (0.90.1; solo hogares donde soy miembro); escritura solo por
   funciones que fijan `user_id`, comprueban rol y aplican límites (tamaño de fila, filas por
   hogar, intentos de recuperación, invitaciones por hora, avisos por persona, hogares nuevos y
   eventos de uso por cuenta y día).

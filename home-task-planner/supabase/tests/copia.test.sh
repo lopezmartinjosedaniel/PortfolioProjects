@@ -77,6 +77,7 @@ set role authenticated;
 select public.sync_push('[
  {"table":"tasks","row":{"id":"t2","household_id":"h1","room_id":"r1","title":"Barrer","frequency_days":2,"intensity":1,"mode":"rotating","fixed_member_id":null,"est_minutes":5,"start_date":"2026-12-02","postponed_until":null,"pinned_date":null,"assigned_member_id":"m-ana","created_at":"2026-12-02T00:00:00.000Z","updated_at":"2026-12-02T00:00:00.000Z","deleted_at":null}}
 ]');
+reset role;
 do $$ begin
   if (select count(*) from public.tasks) <> 2 then raise exception 'FALLA: no se sube tras restaurar'; end if;
 end $$;

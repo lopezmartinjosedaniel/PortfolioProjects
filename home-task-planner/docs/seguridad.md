@@ -309,6 +309,14 @@ abrir desde fuera (enlaces `hogarin://`, ya validados); los receptores de los wi
 permisos que no se usan (micrófono, superposición, almacenamiento, imágenes, capturas) están
 quitados, y las librerías no añaden permisos delicados (ubicación, contactos, teléfono).
 
+## Duodécima fase (0.90.1, sin pasos manuales)
+
+| #   | Hallazgo                                                                                                                                          | Gravedad | Estado                                                                                                                                                                                                               |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 49  | Las tablas del hogar se podían leer directamente (con RLS) aunque la app nunca lo hace: una sesión del hogar se saltaba lo que filtra `sync_pull` | Baja     | Corregido: sin lectura directa de las tablas del hogar; todo llega por `sync_pull`, que comprueba la pertenencia. Solo queda `sync_events` (Realtime, con RLS). Las pruebas lo comprueban para cualquier tabla nueva |
+| 50  | Ocultar la conexión (0.89) solo hacía que la app no enseñara la de los demás; el servidor se la seguía mandando                                   | Baja     | Corregido: `sync_pull` no manda el día de la conexión de las demás personas a quien oculta la suya                                                                                                                   |
+| 51  | Ocultar la conexión se perdía si otra persona (un admin) editaba tu fila más tarde, y un valor raro hacía fallar el envío entero                  | Baja     | Corregido: se aplica aparte de «la última escritura gana», solo con 0 o 1 y solo en tu fila                                                                                                                          |
+
 ## Riesgos aceptados
 
 - **Usuarios anónimos**: cualquiera puede crear una sesión. Sin un hogar no ve ni cambia nada;
