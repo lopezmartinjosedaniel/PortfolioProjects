@@ -172,6 +172,13 @@ export const MIGRATIONS: string[][] = [
     `ALTER TABLE members ADD COLUMN seen_on TEXT`,
     `ALTER TABLE members ADD COLUMN seen_hidden INTEGER NOT NULL DEFAULT 0`,
   ],
+  // 26 · Recuperar lo eliminado y dar las gracias (0.92, QB2 y QB4): quién eliminó una tarea o
+  // una habitación, y quién dio las gracias por un registro (lista JSON de ids de persona).
+  [
+    `ALTER TABLE tasks ADD COLUMN deleted_by TEXT`,
+    `ALTER TABLE rooms ADD COLUMN deleted_by TEXT`,
+    `ALTER TABLE completions ADD COLUMN thanks TEXT`,
+  ],
 ];
 
 export type SqlRunner = {

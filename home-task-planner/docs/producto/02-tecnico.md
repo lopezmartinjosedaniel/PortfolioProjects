@@ -1,6 +1,6 @@
 # Documento técnico — Hogarín
 
-_Versión del producto: 0.91.0 · diciembre de 2026._
+_Versión del producto: 0.92.0 · diciembre de 2026._
 
 Componentes, modelo de datos, interfaces del servidor y **diagramas de secuencia** de los
 flujos principales. La visión general y las decisiones están en el
@@ -26,7 +26,7 @@ home-task-planner/
 │       ├── lib/                # registro, análisis de uso, versión, privacidad, utilidades
 │       └── ui/                 # componentes, tema, mascota, tutorial, hojas
 ├── supabase/
-│   ├── migrations/             # 44 migraciones SQL (tablas, RLS, RPC)
+│   ├── migrations/             # 45 migraciones SQL (tablas, RLS, RPC)
 │   ├── functions/avisar        # Edge Function: push FCM solo de datos
 │   ├── functions/sugerencia    # Edge Function: correo de sugerencias (Resend)
 │   ├── tests/                  # pruebas SQL y de aplicación de migraciones
@@ -82,31 +82,35 @@ dominio; las pantallas nunca llaman a la red directamente salvo por `sync/*`.
 
 ### 2.2 Catálogo de componentes
 
-| Componente                    | Ruta                                                                            | Responsabilidad                                                                                                                  |
-| ----------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Layout raíz                   | `app/_layout.tsx`                                                               | Tema de navegación, pila de pantallas y los _bridges_ (procesos sin interfaz).                                                   |
-| Pestañas                      | `app/(tabs)/`                                                                   | Hoy, Calendario, Rutinas, Casa (habitaciones), Hogar.                                                                            |
-| Esquema y migraciones locales | `db/schema.ts`, `db/migrations.ts`                                              | 22 tablas Drizzle; 17 migraciones locales; triggers que llenan la `outbox`.                                                      |
-| Repositorio principal         | `db/repo.ts`                                                                    | Crear hogar, tareas, completar, aplazar, deshacer, reasignar; apunta eventos de uso clave.                                       |
-| Consultas y vistas            | `db/queries.ts`, `db/views.ts`, `db/hooks.ts`                                   | Consultas reactivas (`useLiveQuery`) y vistas de tarea para Hoy, habitaciones y widget.                                          |
-| Planificación y reparto       | `db/planning.ts`, `db/rebalance.ts`, `db/plan.ts`                               | Fijar fechas, reparto de la semana, recalcular reparto.                                                                          |
-| Motor de sincronización       | `sync/engine.ts`                                                                | `collectOutbox`, `applyRemote`, `syncOnce` (subir y bajar por lotes), estado.                                                    |
-| Gestor de sincronización      | `sync/manager.ts`                                                               | Orquesta: usuario anónimo, esquema, registro del hogar, sync, peticiones, push, avisos de incidente, sugerencias y análisis.     |
-| Cliente Supabase              | `sync/supabase.ts`                                                              | RPC, Realtime (`sync_events`), Edge Functions, sesión.                                                                           |
-| Comprobación de esquema       | `sync/serverSchema.ts`                                                          | `REQUIRED_MIGRATIONS`, versión mínima de la app.                                                                                 |
-| Avisos programados            | `notifications/schedule.ts`, `domain/reminders.ts`                              | Ventana de 7 días (máx. 60 avisos), rutinas, vencidas, horas de sueño.                                                           |
-| Tarea en segundo plano        | `notifications/backgroundTask.ts`                                               | Botones de notificación, push de datos, temporizador con la app cerrada.                                                         |
-| Temporizador                  | `db/timerStore.ts`, `db/timerCommands.ts`, `notifications/timerNotification.ts` | Inicio y pausas guardados; huella para no aplicar dos veces un botón.                                                            |
-| Widgets                       | `widget/*`                                                                      | Hoy, Racha, Tiempo de hoy; `taskHandler` marca «Hecha» sin abrir la app.                                                         |
-| Copia de seguridad            | `backup/service.ts`, `domain/backupCrypto.ts`                                   | AES-256-GCM + scrypt; manual y diaria en carpeta elegida.                                                                        |
-| Registro                      | `lib/log.ts`, `lib/installLog.ts`                                               | `app_log` local (1000 entradas, datos tapados); avisa al análisis de los errores.                                                |
-| Análisis de uso               | `lib/usage.ts`, `domain/usage.ts`, `lib/UsageBridge.tsx`                        | Consentimiento, cola, sesiones, pantallas, envío por lotes.                                                                      |
-| Privacidad                    | `lib/privacy.ts`, `app/privacidad.tsx`, `app/exportar.tsx`                      | Exportar, borrar mis datos, borrar el hogar, aviso de incidente.                                                                 |
-| Versión                       | `lib/appUpdate.ts`, `lib/UpdateBridge.tsx`                                      | Consulta `version.json` (cada 6 h como mucho) y novedades.                                                                       |
-| Tema                          | `ui/theme.ts`, `ui/ThemeBridge.tsx`                                             | Paletas claro, oscuro y negro puro; letra grande; recarga al cambiar.                                                            |
-| Pantallas anchas              | `ui/layout.ts`, `ui/TwoPane.tsx`, `ui/PaneDetail.tsx`                           | Clases de ancho (600 y 840 dp), columna centrada y lista con detalle; `TaskDetail` y `RoomDetail` sirven de pantalla y de panel. |
-| Licencias de terceros         | `app/licencias.tsx`, `domain/licenses.ts`, `legal/licencias.json`               | La CI genera el inventario al compilar (`scripts/licencias.mjs`); en el repositorio va vacío.                                    |
-| Tutorial y mascota            | `ui/Tour*.tsx`, `domain/tour.ts`, `ui/Mascot.tsx`                               | Tutorial por pantallas; Hogarín con expresiones y disfraces.                                                                     |
+| Componente                    | Ruta                                                                            | Responsabilidad                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Layout raíz                   | `app/_layout.tsx`                                                               | Tema de navegación, pila de pantallas y los _bridges_ (procesos sin interfaz).                                                      |
+| Pestañas                      | `app/(tabs)/`                                                                   | Hoy, Calendario, Rutinas, Casa (habitaciones), Hogar.                                                                               |
+| Esquema y migraciones locales | `db/schema.ts`, `db/migrations.ts`                                              | 22 tablas Drizzle; 17 migraciones locales; triggers que llenan la `outbox`.                                                         |
+| Repositorio principal         | `db/repo.ts`                                                                    | Crear hogar, tareas, completar, aplazar, deshacer, reasignar; apunta eventos de uso clave.                                          |
+| Consultas y vistas            | `db/queries.ts`, `db/views.ts`, `db/hooks.ts`                                   | Consultas reactivas (`useLiveQuery`) y vistas de tarea para Hoy, habitaciones y widget.                                             |
+| Planificación y reparto       | `db/planning.ts`, `db/rebalance.ts`, `db/plan.ts`                               | Fijar fechas, reparto de la semana, recalcular reparto.                                                                             |
+| Motor de sincronización       | `sync/engine.ts`                                                                | `collectOutbox`, `applyRemote`, `syncOnce` (subir y bajar por lotes), estado.                                                       |
+| Gestor de sincronización      | `sync/manager.ts`                                                               | Orquesta: usuario anónimo, esquema, registro del hogar, sync, peticiones, push, avisos de incidente, sugerencias y análisis.        |
+| Cliente Supabase              | `sync/supabase.ts`                                                              | RPC, Realtime (`sync_events`), Edge Functions, sesión.                                                                              |
+| Comprobación de esquema       | `sync/serverSchema.ts`                                                          | `REQUIRED_MIGRATIONS`, versión mínima de la app.                                                                                    |
+| Avisos programados            | `notifications/schedule.ts`, `domain/reminders.ts`                              | Ventana de 7 días (máx. 60 avisos), rutinas, vencidas, horas de sueño.                                                              |
+| Tarea en segundo plano        | `notifications/backgroundTask.ts`                                               | Botones de notificación, push de datos, temporizador con la app cerrada.                                                            |
+| Temporizador                  | `db/timerStore.ts`, `db/timerCommands.ts`, `notifications/timerNotification.ts` | Inicio y pausas guardados; huella para no aplicar dos veces un botón.                                                               |
+| Widgets                       | `widget/*`                                                                      | Hoy, Racha, Tiempo de hoy; `taskHandler` marca «Hecha» sin abrir la app.                                                            |
+| Copia de seguridad            | `backup/service.ts`, `domain/backupCrypto.ts`                                   | AES-256-GCM + scrypt; manual y diaria en carpeta elegida.                                                                           |
+| Registro                      | `lib/log.ts`, `lib/installLog.ts`                                               | `app_log` local (1000 entradas, datos tapados); avisa al análisis de los errores.                                                   |
+| Análisis de uso               | `lib/usage.ts`, `domain/usage.ts`, `lib/UsageBridge.tsx`                        | Consentimiento, cola, sesiones, pantallas, envío por lotes.                                                                         |
+| Privacidad                    | `lib/privacy.ts`, `app/privacidad.tsx`, `app/exportar.tsx`                      | Exportar, borrar mis datos, borrar el hogar, aviso de incidente.                                                                    |
+| Versión                       | `lib/appUpdate.ts`, `lib/UpdateBridge.tsx`                                      | Consulta `version.json` (cada 6 h como mucho) y novedades.                                                                          |
+| Tema                          | `ui/theme.ts`, `ui/ThemeBridge.tsx`                                             | Paletas claro, oscuro y negro puro; letra grande; recarga al cambiar.                                                               |
+| Pantallas anchas              | `ui/layout.ts`, `ui/TwoPane.tsx`, `ui/PaneDetail.tsx`                           | Clases de ancho (600 y 840 dp), columna centrada y lista con detalle; `TaskDetail` y `RoomDetail` sirven de pantalla y de panel.    |
+| Licencias de terceros         | `app/licencias.tsx`, `domain/licenses.ts`, `legal/licencias.json`               | La CI genera el inventario al compilar (`scripts/licencias.mjs`); en el repositorio va vacío.                                       |
+| Mi orden (0.92)               | `app/ordenar.tsx`, `domain/manualOrder.ts`, `db/todaySort.ts`                   | Orden `manual`: lista de ids en `local_settings` (`hoy.orden`); arrastre con `PanResponder` y acciones de accesibilidad.            |
+| Recuperar lo eliminado (0.92) | `db/trash.ts`, `app/eliminadas.tsx`, `ui/undoToast.tsx`                         | Borrado lógico con `deleted_by`; se recupera quitando `deleted_at` (el servidor ya lo admite). Purga a los 90 días, sin cambios.    |
+| Cambiar varias (0.92)         | `db/bulk.ts`, `ui/BulkBar.tsx`, `app/varias.tsx`                                | Usa las mismas funciones de `repo.ts` tarea a tarea; cuenta las que no admiten el cambio.                                           |
+| Gracias (0.92)                | `domain/thanks.ts`, `db/thanks.ts`, `notifications/thanksNotices.ts`            | `completions.thanks`: lista JSON de ids (máx. 6, comprobada en el servidor). Aviso local al sincronizar; `avisos.gracias` lo apaga. |
+| Tutorial y mascota            | `ui/Tour*.tsx`, `domain/tour.ts`, `ui/Mascot.tsx`                               | Tutorial por pantallas; Hogarín con expresiones y disfraces.                                                                        |
 
 ### 2.3 Módulos de dominio (selección)
 

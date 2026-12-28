@@ -533,6 +533,13 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
+### 5.114 · Mi orden, recuperar, varias y gracias (0.92)
+
+1. Hoy › Ver y ordenar › «Mi orden»: se abre «Mi orden»; arrastra una tarea por el asa ≡ y pulsa «Listo». Hoy sale en ese orden y aparece «Cambiar mi orden». Con TalkBack, en una fila: acciones «Mover arriba» y «Mover abajo», y anuncia la posición.
+2. Elimina una tarea: sale «Eliminada «…» · Deshacer»; pulsa Deshacer y vuelve. Elimina una habitación con tareas y recupérala en Hogar › Eliminadas hace poco: vuelve con sus tareas. En el otro móvil del hogar también.
+3. En Casa, mantén pulsada una tarea: salen casillas y la barra «N elegidas · Cambiar…». Cambia cada cuánto a tres tareas (una puntual): dice cuántas cambiaron y cuántas no. Prueba también «Elegir varias» dentro de una habitación.
+4. Con dos móviles: Luis marca «Fregar»; en el de Ana, en «Hechas hoy», sale «Gracias»; púlsalo (pasa a «💚 Gracias», se puede deshacer). A Luis le llega «💚 Ana te da las gracias». En lo hecho por una misma no sale. Apaga «Gracias» en Ajustes › Avisos y no llega. El resumen semanal de Luis dice «1 gracias esta semana, por «Fregar»».
+
 ### 5.113 · Tablets y licencias (0.91)
 
 1. Ajustes › Versión › «Licencias de código abierto»: sale «N bibliotecas. Gracias a quienes las hacen.»; busca «react» y «apache»; abre una y el texto se puede seleccionar.

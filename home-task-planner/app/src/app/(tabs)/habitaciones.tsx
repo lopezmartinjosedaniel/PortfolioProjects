@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { tabUsesTwoPanes, useLayoutClass } from '@/ui/layout';
 import { CasaPane, type CasaSelection } from '@/ui/PaneDetail';
 import { TwoPane } from '@/ui/TwoPane';
+import { BulkBar } from '@/ui/BulkBar';
 
 import { db } from '@/db/client';
 import { useHousehold, useLocalSetting, useMascotOn, useMembers, useTaskViews } from '@/db/hooks';
@@ -59,6 +60,12 @@ export default function HabitacionesScreen() {
   // Pantallas anchas (0.91, PA1): la habitación o la tarea se abren a la derecha.
   const panes = tabUsesTwoPanes(useLayoutClass(), 'habitaciones');
   const [pane, setPane] = useState<CasaSelection>({ room: null, task: null });
+  // Varias tareas a la vez (0.92, QB3), en la vista en lista.
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const pick = (id: string) =>
+    setPicked((cur) =>
+      cur === null ? [id] : cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id],
+    );
   // Selección de varias habitaciones para añadirles la misma tarea.
   const [selected, setSelected] = useState<string[] | null>(null);
   const selecting = selected !== null;
@@ -196,6 +203,8 @@ export default function HabitacionesScreen() {
               onAdd={(roomId) => router.push({ pathname: '/tarea/nueva', params: { roomId } })}
               onUrgent={(id) => router.push({ pathname: '/habitacion/urgente', params: { id } })}
               firstRef={roomAnchor}
+              selected={picked}
+              onSelect={pick}
             />
           ) : (
             <View style={styles.list}>
@@ -291,6 +300,13 @@ export default function HabitacionesScreen() {
           )}
         </ScrollView>
       </TwoPane>
+      {asList && (
+        <BulkBar
+          selected={picked ?? []}
+          onDone={() => setPicked(null)}
+          onCancel={() => setPicked(null)}
+        />
+      )}
       {pull.peek}
       {selecting && (
         <View style={styles.bar}>

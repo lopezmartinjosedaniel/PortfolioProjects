@@ -27,6 +27,12 @@ type Props = {
   onUrgent?: (roomId: string) => void;
   /** Ancla de la primera habitación (tutorial). */
   firstRef?: (view: HostInstance | null) => void;
+  /**
+   * Elegir varias (0.92, QB3): con `selected` (aunque esté vacía) tocar una tarea la elige o la
+   * quita; mantener pulsada una tarea llama a `onSelect` para empezar a elegir.
+   */
+  selected?: string[] | null;
+  onSelect?: (taskId: string) => void;
 };
 
 /** Cuándo toca, en pocas palabras, para la lista de Habitaciones. */
@@ -64,7 +70,10 @@ export function RoomTaskList({
   onAdd,
   onUrgent,
   firstRef,
+  selected = null,
+  onSelect,
 }: Props) {
+  const selecting = selected !== null;
   return (
     <View style={{ gap: spacing.lg }}>
       {rooms.map((room, i) => {
@@ -96,23 +105,40 @@ export function RoomTaskList({
               const when = whenLabel(t, today);
               const how = `${taskHow(t)} · ~${t.estMinutes} min`;
               const who = assigneeOf?.(t) ?? null;
+              const isSel = selected?.includes(t.id) ?? false;
               return (
                 <View key={t.id} style={styles.row}>
-                  <View
-                    style={[
-                      styles.dot,
-                      {
-                        backgroundColor: t.doneTodayId
-                          ? colors.border
-                          : urgencyColor(t.urgency, t.status === 'overdue'),
-                      },
-                    ]}
-                  />
+                  {selecting ? (
+                    <Ionicons
+                      name={isSel ? 'checkmark-circle' : 'ellipse-outline'}
+                      size={24}
+                      color={isSel ? colors.primary : colors.textSecondary}
+                    />
+                  ) : (
+                    <View
+                      style={[
+                        styles.dot,
+                        {
+                          backgroundColor: t.doneTodayId
+                            ? colors.border
+                            : urgencyColor(t.urgency, t.status === 'overdue'),
+                        },
+                      ]}
+                    />
+                  )}
                   <Pressable
-                    accessibilityRole="button"
+                    accessibilityRole={selecting ? 'checkbox' : 'button'}
+                    accessibilityState={selecting ? { checked: isSel } : undefined}
                     accessibilityLabel={`${t.title}. ${when}. ${how}`}
-                    accessibilityHint="Abre la tarea"
-                    onPress={() => onOpen(t.id)}
+                    accessibilityHint={
+                      selecting
+                        ? undefined
+                        : onSelect
+                          ? 'Abre la tarea. Mantén pulsado para elegir varias'
+                          : 'Abre la tarea'
+                    }
+                    onPress={() => (selecting && onSelect ? onSelect(t.id) : onOpen(t.id))}
+                    onLongPress={onSelect && !selecting ? () => onSelect(t.id) : undefined}
                     style={({ pressed }) => [styles.body, pressed && { opacity: 0.7 }]}
                   >
                     <Text
@@ -126,11 +152,13 @@ export function RoomTaskList({
                     </Text>
                   </Pressable>
                   {who && <MemberBadge who={who} />}
-                  <IconButton
-                    icon="create-outline"
-                    label={`Editar «${t.title}»`}
-                    onPress={() => onEdit(t.id)}
-                  />
+                  {!selecting && (
+                    <IconButton
+                      icon="create-outline"
+                      label={`Editar «${t.title}»`}
+                      onPress={() => onEdit(t.id)}
+                    />
+                  )}
                 </View>
               );
             })}

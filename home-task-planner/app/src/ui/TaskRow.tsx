@@ -50,6 +50,8 @@ type Props = {
   completing?: boolean;
   /** Tamaño de la fila (0.77): cómoda (la de siempre), compacta (dos líneas) o mínima (una). */
   density?: Density;
+  /** «Gracias» (0.92, QB4): en lo que hizo otra persona; `on` si ya se las diste. */
+  thanks?: { on: boolean; name: string; onPress: () => void } | null;
 };
 
 /** Tamaño del círculo de marcar según la densidad; la zona táctil sigue siendo de 48 dp. */
@@ -152,6 +154,7 @@ export function TaskRow({
   assignee,
   note,
   onShop,
+  thanks,
   steps,
   completing = false,
   density = 'comoda',
@@ -435,6 +438,28 @@ export function TaskRow({
             )}
           </View>
         )}
+        {done && thanks && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: thanks.on }}
+            accessibilityLabel={
+              thanks.on
+                ? `Quitar las gracias a ${thanks.name}`
+                : `Dar las gracias a ${thanks.name} por ${task.title}`
+            }
+            onPress={thanks.onPress}
+            hitSlop={4}
+            style={({ pressed }) => [
+              styles.thanks,
+              thanks.on && styles.thanksOn,
+              pressed && { opacity: 0.7 },
+            ]}
+          >
+            <Text style={[styles.thanksText, thanks.on && styles.thanksTextOn]}>
+              {thanks.on ? '💚 Gracias' : 'Gracias'}
+            </Text>
+          </Pressable>
+        )}
         {/* Marcar, a la derecha y redondo, al alcance del pulgar (0.57). */}
         <Pressable
           accessibilityRole="checkbox"
@@ -490,6 +515,20 @@ export function TaskRow({
 
 /** El ✓ blanco del círculo, que se dibuja de un trazo al marcar (0.75). */
 const styles = StyleSheet.create({
+  thanks: {
+    minHeight: 40,
+    minWidth: 48,
+    paddingHorizontal: spacing.md,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  thanksOn: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+  thanksText: { fontSize: 13, fontWeight: '800', color: colors.ink },
+  thanksTextOn: { color: colors.primaryDark },
   actions: { flexDirection: 'row', gap: spacing.sm },
   wrap: { borderRadius: radius.xl, overflow: 'hidden' },
   under: { ...StyleSheet.absoluteFill, flexDirection: 'row' },

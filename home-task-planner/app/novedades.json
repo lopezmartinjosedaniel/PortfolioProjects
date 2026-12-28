@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.92.0",
+    "cambios": [
+      "«Mi orden» en Hoy: pon las tareas en tu orden arrastrándolas (con TalkBack, «Mover arriba» y «Mover abajo»).",
+      "Al eliminar una tarea o una habitación sale «Deshacer», y durante 30 días puedes recuperarla en Hogar › Eliminadas hace poco.",
+      "Elige varias tareas a la vez (mantén pulsada una en Casa) y cambia de una vez cada cuánto, a quién le toca, el tipo o la habitación.",
+      "«Gracias» en lo que hizo otra persona hoy: le llega un aviso y sale en su resumen semanal. Se puede apagar en Ajustes › Avisos."
+    ]
+  },
+  {
     "version": "0.91.0",
     "cambios": [
       "En tablets y plegables: en Hoy, Casa y Calendario ves la lista y la ficha a la vez; el resto de pantallas, en una columna centrada.",

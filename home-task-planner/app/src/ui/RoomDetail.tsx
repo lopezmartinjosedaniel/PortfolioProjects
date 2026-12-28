@@ -32,6 +32,8 @@ import { useQuickAdd } from '@/ui/useQuickAdd';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { colors, fonts, spacing, heading } from '@/ui/theme';
 import { alertSheet } from '@/ui/confirm';
+import { restoreRoom } from '@/db/trash';
+import { showUndo } from '@/ui/undoToast';
 
 /**
  * Una habitación: su progreso y sus tareas. Es la pantalla `habitacion/[id]` y, en pantallas
@@ -80,18 +82,23 @@ export function RoomDetail({
   const urgent = urgentTasks(views, room.id);
 
   const remove = () =>
-    alertSheet('Eliminar habitación', `¿Eliminar «${room.name}» y sus ${room.taskCount} tareas?`, [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Eliminar',
-        style: 'destructive',
-        onPress: () => {
-          deleteRoom(db, room.id, new Date());
-          if (onClose) onClose();
-          else router.back();
+    alertSheet(
+      'Eliminar habitación',
+      `¿Eliminar «${room.name}» y sus ${room.taskCount} tareas? Puedes recuperarla durante 30 días.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Eliminar',
+          style: 'destructive',
+          onPress: () => {
+            deleteRoom(db, room.id, new Date());
+            if (onClose) onClose();
+            else router.back();
+            showUndo(`Eliminada «${room.name}»`, () => restoreRoom(db, room.id, new Date()));
+          },
         },
-      },
-    ]);
+      ],
+    );
 
   return (
     <>
@@ -205,6 +212,14 @@ export function RoomDetail({
           variant="secondary"
           onPress={() => router.push({ pathname: '/tarea/nueva', params: { roomId: room.id } })}
         />
+        {/* Cambiar varias a la vez (0.92, QB3). */}
+        {own.length > 1 && (
+          <Button
+            label="Elegir varias tareas"
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/varias', params: { room: room.id } })}
+          />
+        )}
 
         {editing ? (
           <View style={{ gap: spacing.sm }}>

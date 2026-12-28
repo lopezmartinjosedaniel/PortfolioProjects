@@ -68,6 +68,7 @@ import {
 import { syncNow, useSyncStatus, type SyncStatus } from '@/sync/manager';
 import { Button, Card, Chip, FieldLabel, SectionTitle } from '@/ui/components';
 import { VersionCard } from '@/ui/VersionCard';
+import { THANKS_NOTICES_KEY } from '@/notifications/thanksNotices';
 import { setColorSource, setThemePreference } from '@/ui/ThemeBridge';
 import { validTones } from '@/ui/dynamicColor';
 import { requestAddTile, systemColors, type TileRequest } from '@/lib/androidExtras';
@@ -150,6 +151,7 @@ export default function AjustesScreen() {
   // Id de la cuenta anónima de este móvil: para darse de alta como operador.
   const [account, setAccount] = useState<string | null>(null);
   const weeklyOn = useLocalSetting(WEEKLY_NOTICE_KEY) !== 'off';
+  const thanksOn = useLocalSetting(THANKS_NOTICES_KEY) !== 'off';
   const mode = parseReminderMode(useLocalSetting(REMINDER_MODE_KEY));
   const digestSaved = parseDigestMinutes(useLocalSetting(DIGEST_TIME_KEY));
   const lockLevel = parseLockLevel(useLocalSetting(LOCK_SCREEN_KEY));
@@ -270,6 +272,19 @@ export default function AjustesScreen() {
               accessibilityLabel="Aviso del resumen semanal"
               value={weeklyOn}
               onValueChange={setWeeklyNotice}
+            />
+          </View>
+          <View style={styles.row}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <FieldLabel>Gracias</FieldLabel>
+              <Text style={styles.help}>
+                Cuando alguien te da las gracias por algo que hiciste.
+              </Text>
+            </View>
+            <Toggle
+              accessibilityLabel="Aviso de las gracias"
+              value={thanksOn}
+              onValueChange={(on) => setLocal(db, THANKS_NOTICES_KEY, on ? null : 'off')}
             />
           </View>
           <View style={styles.row}>

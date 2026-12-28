@@ -183,6 +183,8 @@ export function renameRoom(db: Db, roomId: string, name: string, now: Date) {
 /** Borrado lógico de la habitación y de sus tareas. */
 export function deleteRoom(db: Db, roomId: string, now: Date) {
   const iso = now.toISOString();
+  // Quién la eliminó (0.92, QB2): sale en «Eliminadas hace poco».
+  const by = getMe(db)?.id ?? null;
   db.transaction((tx) => {
     // Las de toda la casa (0.48) no son de esta habitación: pasan a apuntar a otra. Si era la
     // última, se borran con el resto.
@@ -199,10 +201,13 @@ export function deleteRoom(db: Db, roomId: string, now: Date) {
         .run();
     }
     tx.update(tasks)
-      .set({ deletedAt: iso, updatedAt: iso })
+      .set({ deletedAt: iso, updatedAt: iso, deletedBy: by })
       .where(and(eq(tasks.roomId, roomId), isNull(tasks.deletedAt)))
       .run();
-    tx.update(rooms).set({ deletedAt: iso, updatedAt: iso }).where(eq(rooms.id, roomId)).run();
+    tx.update(rooms)
+      .set({ deletedAt: iso, updatedAt: iso, deletedBy: by })
+      .where(eq(rooms.id, roomId))
+      .run();
   });
 }
 
@@ -525,10 +530,27 @@ export function measuredMinutes(db: Db, taskId: string): number[] {
     .map((r) => r.minutes);
 }
 
-export function deleteTask(db: Db, taskId: string, now: Date) {
+/**
+ * Elimina una tarea. Devuelve las que iban detrás de ella (quedan sueltas), para que «Deshacer»
+ * (0.92, QB2) las vuelva a encadenar.
+ */
+export function deleteTask(
+  db: Db,
+  taskId: string,
+  now: Date,
+): { chained: { id: string; afterDays: number | null }[] } {
   const iso = now.toISOString();
+  const by = getMe(db)?.id ?? null;
+  const chained = db
+    .select({ id: tasks.id, afterDays: tasks.afterDays })
+    .from(tasks)
+    .where(and(eq(tasks.afterTaskId, taskId), isNull(tasks.deletedAt)))
+    .all();
   db.transaction((tx) => {
-    tx.update(tasks).set({ deletedAt: iso, updatedAt: iso }).where(eq(tasks.id, taskId)).run();
+    tx.update(tasks)
+      .set({ deletedAt: iso, updatedAt: iso, deletedBy: by })
+      .where(eq(tasks.id, taskId))
+      .run();
     // Las que iban detrás quedan sueltas: siguen solas, con la frecuencia que tenían.
     tx.update(tasks)
       .set({ afterTaskId: null, afterDays: null, updatedAt: iso })
@@ -537,6 +559,7 @@ export function deleteTask(db: Db, taskId: string, now: Date) {
     removeSteps(tx as unknown as Db, taskId, now);
   });
   closeRequestsForTask(db, taskId, now);
+  return { chained };
 }
 
 /** Restaura (o quita, con null) el aplazamiento de una tarea. Lo usa «Deshacer». */

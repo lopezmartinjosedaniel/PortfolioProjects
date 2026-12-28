@@ -1,4 +1,4 @@
-import { eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo, useSyncExternalStore } from 'react';
 
@@ -6,6 +6,8 @@ import type { ISODate } from '@/domain/dates';
 import { parseGroupLink, type GroupLink } from '@/domain/groupChat';
 import { memberColor } from '@/domain/memberColors';
 import { asSkipRecords, skipsBetweenQuery } from './skips';
+import { recentlyDeleted } from './trash';
+import { parseThanks } from '@/domain/thanks';
 import { MASCOT_KEY } from '@/domain/mascot';
 
 import { db } from './client';
@@ -36,6 +38,7 @@ import {
   localSettings,
   members,
   profiles,
+  rooms,
   taskRequests,
   taskSteps,
   tasks,
@@ -334,4 +337,26 @@ export function useOrganizeEvents() {
       })),
     [created, asked],
   );
+}
+
+/** «Eliminadas hace poco» (0.92, QB2): se recalcula cuando cambian tareas o habitaciones. */
+export function useRecentlyDeleted(now: Date) {
+  const { data: t } = useLiveQuery(live(db.select({ d: tasks.deletedAt }).from(tasks)));
+  const { data: r } = useLiveQuery(live(db.select({ d: rooms.deletedAt }).from(rooms)));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => recentlyDeleted(db, now), [t, r]);
+}
+
+/** Las gracias de los registros de un día (0.92, QB4), por id de registro. */
+export function useDayThanks(day: ISODate) {
+  const { data } = useLiveQuery(
+    live(
+      db
+        .select({ id: completions.id, thanks: completions.thanks })
+        .from(completions)
+        .where(and(eq(completions.doneOn, day), isNull(completions.deletedAt))),
+    ),
+  );
+  const rows = (data ?? []) as unknown as { id: string; thanks: string | null }[];
+  return useMemo(() => new Map(rows.map((r) => [r.id, parseThanks(r.thanks)])), [rows]);
 }

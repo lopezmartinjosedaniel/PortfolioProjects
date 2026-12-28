@@ -5,6 +5,7 @@ import { BackupBridge } from '@/backup/BackupBridge';
 import '@/db/client';
 import { NotificationBridge } from '@/notifications/NotificationBridge';
 import { RequestsBridge } from '@/notifications/RequestsBridge';
+import { ThanksBridge } from '@/notifications/ThanksBridge';
 import { CalendarBridge } from '@/calendar/CalendarBridge';
 import { SyncBridge } from '@/sync/SyncBridge';
 import { WidgetBridge } from '@/widget/WidgetBridge';
@@ -13,6 +14,7 @@ import { UpdateBridge } from '@/lib/UpdateBridge';
 import { UsageBridge } from '@/lib/UsageBridge';
 import { AchievementWatcher } from '@/ui/AchievementWatcher';
 import { SheetHost } from '@/ui/confirm';
+import { UndoHost } from '@/ui/undoToast';
 import { TrophyToast } from '@/ui/TrophyToast';
 import { Confetti } from '@/ui/Confetti';
 import { CostumeBridge } from '@/ui/CostumeBridge';
@@ -42,6 +44,7 @@ export default function RootLayout() {
       <UsageBridge />
       <NotificationBridge />
       <RequestsBridge />
+      <ThanksBridge />
       <CalendarBridge />
       <SyncBridge />
       <BackupBridge />
@@ -100,6 +103,9 @@ export default function RootLayout() {
         <Stack.Screen name="ayuda" options={{ title: 'Pregúntale a Hogarín' }} />
         <Stack.Screen name="duplicados" options={{ title: 'Tareas repetidas' }} />
         <Stack.Screen name="buscar" options={{ title: 'Buscar' }} />
+        <Stack.Screen name="ordenar" options={{ title: 'Mi orden' }} />
+        <Stack.Screen name="varias" options={{ title: 'Elegir varias' }} />
+        <Stack.Screen name="eliminadas" options={{ title: 'Eliminadas hace poco' }} />
         <Stack.Screen name="licencias" options={{ title: 'Licencias de código abierto' }} />
         <Stack.Screen name="licencia" options={{ title: 'Licencia' }} />
         <Stack.Screen
@@ -138,6 +144,7 @@ export default function RootLayout() {
       <Confetti />
       {/* Hojas de confirmación y avisos (en lugar de Alert.alert). */}
       <SheetHost />
+      <UndoHost />
     </ThemeProvider>
   );
 }

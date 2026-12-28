@@ -1,6 +1,6 @@
 # Documento funcional — Hogarín
 
-_Versión del producto: 0.91.0 · diciembre de 2026._
+_Versión del producto: 0.92.0 · diciembre de 2026._
 
 Qué hace Hogarín, para quién, con qué reglas y en qué pantallas. Las historias de usuario con sus
 criterios de aceptación están en [04-historias-de-usuario.md](04-historias-de-usuario.md) y el
@@ -153,6 +153,9 @@ flowchart LR
 | Ficha de tarea  | Estado, «Hecha», aplazar, cronometrar, quién la tiene, calendario, aviso, pasos, nota.  |
 | Ajustes         | Avisos, aspecto, compra, seguridad, privacidad, sincronización, ayuda, versión.         |
 | Licencias       | Bibliotecas de terceros y el texto de su licencia, con buscador.                        |
+| Mi orden        | Las pendientes de hoy para ordenarlas a mano (asa ≡; con TalkBack, mover arriba/abajo). |
+| Eliminadas      | Tareas y habitaciones eliminadas en los últimos 30 días, con «Recuperar».               |
+| Elegir varias   | Tareas de una habitación con casillas y la barra «Cambiar…» para todas a la vez.        |
 | Análisis de uso | Solo operadores: Resumen, Journeys, Funnels, Logs.                                      |
 
 En tablets (0.91): desde 600 dp el contenido va en una columna centrada; desde 840 dp, Hoy, Casa y

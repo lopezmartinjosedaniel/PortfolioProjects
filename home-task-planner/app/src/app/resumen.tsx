@@ -1,7 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { db } from '@/db/client';
 import { useAbsences, useHistory, useMembers, useTaskViews } from '@/db/hooks';
+import { thankedRecords } from '@/db/thanks';
+import { thanksSummary } from '@/domain/thanks';
 import { formatWeek, startOfWeek } from '@/domain/calendar';
 import { addDays, type ISODate } from '@/domain/dates';
 import { monthOf } from '@/domain/expenses';
@@ -50,6 +53,16 @@ export default function Resumen() {
     shared,
   );
   const minutesChange = changeLabel(percentChange(s.done.minutes, s.previousMinutes));
+  // Gracias recibidas esta semana (0.92, QB4): solo las mías y sin comparar con nadie.
+  const me = people.find((p) => p.isMe);
+  const thanksLine =
+    shared && me
+      ? thanksSummary(
+          thankedRecords(db, me.id, week, addDays(week, 6)).flatMap((r) =>
+            r.thanks.filter((id) => id !== me.id).map(() => ({ taskTitle: r.taskTitle })),
+          ),
+        )
+      : null;
 
   const go = (w: ISODate) => router.setParams({ week: w });
 
@@ -164,6 +177,13 @@ export default function Resumen() {
                 )}
               </Card>
             </>
+          )}
+
+          {thanksLine && (
+            <Card style={{ gap: 2 }}>
+              <FieldLabel>Gracias</FieldLabel>
+              <Text style={styles.body}>💚 {thanksLine}</Text>
+            </Card>
           )}
 
           {s.topRoom && (

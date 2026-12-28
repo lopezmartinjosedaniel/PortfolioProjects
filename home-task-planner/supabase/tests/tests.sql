@@ -1260,6 +1260,37 @@ do $$ begin
   exception when program_limit_exceeded then raise notice 'ok · sync_push tiene un límite por minuto';
   end;
 end $$;
+-- 0.92: gracias por un registro y quién eliminó; recuperar lo eliminado.
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"completions","row":{"id":"c-gracias","household_id":"h1","task_id":"t1","done_on":"2026-12-09","completed_at":"2026-12-09T10:00:00.000Z","minutes":10,"timed":0,"is_joint":0,"thanks":"[\"m-ana\"]","created_at":"2026-12-09T10:00:00.000Z","updated_at":"2026-12-09T10:00:00.000Z"}}]');
+-- Una versión anterior sube el mismo registro sin la columna: las gracias se quedan.
+select public.sync_push('[{"table":"completions","row":{"id":"c-gracias","household_id":"h1","task_id":"t1","done_on":"2026-12-09","completed_at":"2026-12-09T10:00:00.000Z","minutes":12,"timed":0,"is_joint":0,"created_at":"2026-12-09T10:00:00.000Z","updated_at":"2026-12-09T11:00:00.000Z"}}]');
+reset role;
+select pg_temp.check((select thanks = '["m-ana"]' and minutes = 12 from public.completions where id = 'c-gracias'),
+  'las gracias se guardan y una versión anterior no las borra');
+select pg_temp.as_user(:ana);
+do $$ begin
+  perform public.sync_push('[{"table":"completions","row":{"id":"c-gracias","household_id":"h1","task_id":"t1","done_on":"2026-12-09","completed_at":"2026-12-09T10:00:00.000Z","minutes":12,"timed":0,"is_joint":0,"thanks":"<script>","created_at":"2026-12-09T10:00:00.000Z","updated_at":"2026-12-09T12:00:00.000Z"}}]');
+  raise exception 'FALLA: se aceptan gracias que no son una lista de ids';
+exception when check_violation then raise notice 'ok · las gracias solo son una lista de ids';
+end $$;
+do $$ begin
+  perform public.sync_push('[{"table":"completions","row":{"id":"c-gracias","household_id":"h1","task_id":"t1","done_on":"2026-12-09","completed_at":"2026-12-09T10:00:00.000Z","minutes":12,"timed":0,"is_joint":0,"thanks":"[\"a\",\"b\",\"c\",\"d\",\"e\",\"f\",\"g\"]","created_at":"2026-12-09T10:00:00.000Z","updated_at":"2026-12-09T12:00:00.000Z"}}]');
+  raise exception 'FALLA: se aceptan más de 6 gracias';
+exception when check_violation then raise notice 'ok · como mucho 6 gracias por registro';
+end $$;
+select public.sync_push('[{"table":"tasks","row":{"id":"t-papelera","household_id":"h1","room_id":"r1","title":"Barrer","frequency_days":7,"intensity":1,"mode":"rotating","fixed_member_id":null,"est_minutes":10,"start_date":"2026-12-01","postponed_until":null,"pinned_date":null,"assigned_member_id":"m-ana","deleted_by":"m-ana","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-09T00:00:00.000Z","deleted_at":"2026-12-09T00:00:00.000Z"}}]');
+select public.sync_push('[{"table":"tasks","row":{"id":"t-papelera","household_id":"h1","room_id":"r1","title":"Barrer","frequency_days":7,"intensity":1,"mode":"rotating","fixed_member_id":null,"est_minutes":10,"start_date":"2026-12-01","postponed_until":null,"pinned_date":null,"assigned_member_id":"m-ana","deleted_by":null,"created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-09T01:00:00.000Z","deleted_at":null}}]');
+reset role;
+select pg_temp.check((select deleted_at is null and deleted_by is null from public.tasks where id = 't-papelera'),
+  'una tarea eliminada se puede recuperar');
+select pg_temp.as_user(:ana);
+do $$ begin
+  perform public.sync_push('[{"table":"rooms","row":{"id":"r1","household_id":"h1","name":"Cocina","type":"kitchen","sort_order":0,"deleted_by":"x y","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-09T02:00:00.000Z","deleted_at":null}}]');
+  raise exception 'FALLA: se acepta un deleted_by que no es un id';
+exception when check_violation then raise notice 'ok · deleted_by solo admite ids';
+end $$;
+reset role;
 reset role;
 reset role;
 \o

@@ -8,6 +8,7 @@ import { isSyncPush } from '@/domain/push';
 import { refreshWidget } from '@/widget/WidgetBridge';
 
 import { notifyNewRequests } from './requestNotices';
+import { notifyNewThanks } from './thanksNotices';
 import type { NotificationData } from './setup';
 import { handleTimerAction, isTimerAction } from './timerNotification';
 
@@ -39,12 +40,13 @@ function readData(response: RawResponse): NotificationData | undefined {
   return undefined;
 }
 
-/** Aviso push: baja los cambios, avisa de peticiones nuevas y redibuja el widget. */
+/** Aviso push: baja los cambios, avisa de peticiones y gracias nuevas y redibuja el widget. */
 async function syncFromPush() {
   try {
     log.info('push', 'Aviso recibido: sincronizando');
     await syncNow();
     notifyNewRequests();
+    notifyNewThanks();
     refreshWidget(toISODate(new Date()));
   } catch (e) {
     log.warn('push', 'Error al sincronizar por un aviso', e);

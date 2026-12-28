@@ -44,6 +44,8 @@ export const rooms = sqliteTable('rooms', {
   name: text('name').notNull(),
   type: text('type').notNull(),
   sortOrder: integer('sort_order').notNull().default(0),
+  /** Quién la eliminó (0.92, QB2). */
+  deletedBy: text('deleted_by'),
   ...syncColumns,
 });
 
@@ -94,6 +96,8 @@ export const tasks = sqliteTable('tasks', {
   category: text('category').$type<TaskCategory>(),
   /** Día en que el ajuste automático le dio la tarea a quien la tiene (0.86, RV6). */
   autoOn: text('auto_on'),
+  /** Quién la eliminó (0.92, QB2), para «Eliminadas hace poco». */
+  deletedBy: text('deleted_by'),
   ...syncColumns,
 });
 
@@ -119,6 +123,8 @@ export const completions = sqliteTable('completions', {
   /** Tarea de compra: lo que costó, en céntimos, y quién lo pagó (HU6.8). */
   costCents: integer('cost_cents'),
   paidBy: text('paid_by'),
+  /** Quién dio las gracias por este registro (0.92, QB4): lista JSON de ids de persona. */
+  thanks: text('thanks'),
   ...syncColumns,
 });
 

@@ -47,7 +47,8 @@ export type NoticeKind =
   | 'request-update'
   | 'timer-running'
   | 'timer-paused'
-  | 'timer-done';
+  | 'timer-done'
+  | 'thanks';
 
 export type NoticeContent = { title: string; body: string; categoryIdentifier?: string };
 
@@ -78,5 +79,7 @@ export function lockContent(level: LockLevel, kind: NoticeKind, c: NoticeContent
       return { title: 'Temporizador en pausa', body: c.body };
     case 'timer-done':
       return { title: 'Tarea hecha', body: c.body };
+    case 'thanks':
+      return { title: 'Te han dado las gracias', body: 'Toca para verlo.' };
   }
 }

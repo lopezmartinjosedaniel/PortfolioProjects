@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.91.0 · diciembre de 2026._
+_Versión del producto: 0.92.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -648,6 +648,27 @@ Calendario, y el resto en una columna centrada que no se estira.
 **HU12.10 · Licencias de código abierto** — S · 0.91 · ✅
 Como miembro, quiero ver qué bibliotecas usa la app y sus licencias (Ajustes › Versión).
 
+**HU14.22 ★ · Mi orden en Hoy** — M · 0.92 · ✅
+Como miembro, quiero poner las tareas de Hoy en mi orden (p. ej. el recorrido por la casa)
+arrastrándolas, y que con TalkBack se pueda con «Mover arriba» y «Mover abajo». Es de cada móvil;
+lo nuevo sale al final.
+
+**HU4.30 ★ · Deshacer y recuperar lo eliminado** — M · 0.92 · ✅
+Como miembro, quiero «Deshacer» justo después de eliminar una tarea o una habitación, y poder
+recuperarla durante 30 días en Hogar › Eliminadas hace poco, con quién la eliminó y cuándo.
+
+- Una habitación vuelve con sus tareas; una tarea vuelve a su habitación (o a otra si ya no está) y
+  con sus encadenadas.
+
+**HU4.31 · Cambiar varias tareas a la vez** — M · 0.92 · ✅
+Como miembro, quiero elegir varias tareas (pulsación larga en Casa o «Elegir varias» en una
+habitación) y cambiar de una vez cada cuánto, a quién le toca, el tipo o la habitación, o
+eliminarlas. Se dice cuántas no admitían el cambio.
+
+**HU6.40 · Dar las gracias** — S · 0.92 · ✅
+Como miembro, quiero dar las gracias por lo que hizo otra persona hoy, que le llegue un aviso y que
+salga en su resumen semanal, sin puntos ni ranking. Los avisos se apagan en Ajustes › Avisos.
+
 **Temas y letra grande (HU12.5 y ★HU12.8)** — S · 0.12 / 0.67 · ✅
 Como miembro, quiero modo automático, claro, oscuro o negro puro, y que la letra grande no corte
 nada. La elección es de cada móvil.
@@ -761,6 +782,10 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | HU6.15       | `purge_expired()`, `sync/manager.ts`                                            | `tests.sql` (hogares sin uso)                   |
 | HU14.21      | `ui/layout.ts`, `ui/TwoPane.tsx`, `ui/PaneDetail.tsx`, `ui/TaskDetail.tsx`      | `layout091.test.tsx`                            |
 | HU12.10      | `app/licencias.tsx`, `domain/licenses.ts`, `scripts/licencias.mjs`              | `licenses.test.ts`                              |
+| HU14.22      | `app/ordenar.tsx`, `domain/manualOrder.ts`, `db/todaySort.ts`                   | `manualOrder.test.ts`, `qb092.test.tsx`         |
+| HU4.30       | `db/trash.ts`, `app/eliminadas.tsx`, `ui/undoToast.tsx`                         | `trash092.test.ts`                              |
+| HU4.31       | `db/bulk.ts`, `ui/BulkBar.tsx`, `ui/RoomTaskList.tsx`, `app/varias.tsx`         | `bulk092.test.ts`, `qb092.test.tsx`             |
+| HU6.40       | `domain/thanks.ts`, `db/thanks.ts`, `notifications/thanksNotices.ts`            | `thanks.test.ts`, `thanks092.test.ts`           |
 | HU6.16–17    | `domain/rotation.ts`, `db/assignWorld.ts`, `db/rebalance.ts`, `db/assignWhy.ts` | `tiebreak084.test.ts`, `repartoAuto084.test.ts` |
 
 Pruebas manuales por versión: [`docs/pruebas-moviles.md`](../pruebas-moviles.md).

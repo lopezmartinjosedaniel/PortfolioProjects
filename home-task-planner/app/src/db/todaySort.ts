@@ -8,12 +8,13 @@ import {
 } from '@/domain/dayPart';
 
 import { CATEGORIES } from '@/domain/categories';
+import { applyOrder } from '@/domain/manualOrder';
 
 import { splitByAssignee, type TaskView } from './views';
 
 /** Cómo se ordenan las pendientes de Hoy (ajuste de este móvil). */
 export type TodaySort =
-  'status' | 'dayPart' | 'room' | 'category' | 'time' | 'effort' | 'longest' | 'hardest';
+  'status' | 'dayPart' | 'room' | 'category' | 'time' | 'effort' | 'longest' | 'hardest' | 'manual';
 
 export const TODAY_SORT_KEY = 'hoy.sort';
 export const TODAY_COLLAPSED_KEY = 'hoy.collapsed';
@@ -52,6 +53,8 @@ export const TODAY_SORTS: { value: TodaySort; label: string; short: string; hint
     short: 'Más intensas',
     hint: 'Por lo que cansan, de más a menos',
   },
+  // 0.92 (QB1): el orden que cada persona pone a mano en este móvil.
+  { value: 'manual', label: 'Mi orden', short: 'Mi orden', hint: 'Como tú lo pongas' },
 ];
 
 /** De quién se ven las pendientes en Hoy (ajuste de este móvil): mías, todas o de alguien. */
@@ -105,6 +108,7 @@ export function groupToday(
   sort: TodaySort,
   roomOrder: string[] = [],
   nowMinutes: number | null = null,
+  manualOrder: string[] = [],
 ): TodayGroup[] {
   if (sort === 'status') {
     return [
@@ -162,6 +166,11 @@ export function groupToday(
         items: all.filter((t) => (t.category ?? 'none') === id).sort(byRank),
       }))
       .filter((g) => g.items.length > 0);
+  }
+  if (sort === 'manual') {
+    return all.length
+      ? [{ key: 'pending', title: 'Pendientes', items: applyOrder(all, manualOrder) }]
+      : [];
   }
   const minutes = (a: TaskView, b: TaskView) => a.estMinutes - b.estMinutes;
   const effort = (a: TaskView, b: TaskView) => a.intensity - b.intensity;

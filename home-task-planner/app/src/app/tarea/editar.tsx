@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { db } from '@/db/client';
 import { useMembers, useRooms, useTaskSteps, useTaskViews } from '@/db/hooks';
 import { deleteTask, updateTask } from '@/db/repo';
+import { restoreTask } from '@/db/trash';
+import { showUndo } from '@/ui/undoToast';
 import { setAssignee, setTaskMode } from '@/db/sharing';
 import { setTaskSteps } from '@/db/steps';
 import { tasks } from '@/db/schema';
@@ -39,17 +41,25 @@ export default function EditarTarea() {
   if (!row || row.deletedAt || rooms.length === 0 || !savedShare) return null;
 
   const remove = () =>
-    alertSheet('Eliminar tarea', `¿Eliminar «${row.title}»? Su historial se conserva.`, [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Eliminar',
-        style: 'destructive',
-        onPress: () => {
-          deleteTask(db, row.id, new Date());
-          router.back();
+    alertSheet(
+      'Eliminar tarea',
+      `¿Eliminar «${row.title}»? Su historial se conserva y la puedes recuperar durante 30 días.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Eliminar',
+          style: 'destructive',
+          onPress: () => {
+            const undo = deleteTask(db, row.id, new Date());
+            router.back();
+            // 0.92 (QB2): se puede deshacer al momento y recuperar en 30 días.
+            showUndo(`Eliminada «${row.title}»`, () =>
+              restoreTask(db, row.id, new Date(), undo.chained),
+            );
+          },
         },
-      },
-    ]);
+      ],
+    );
 
   return (
     <TaskForm

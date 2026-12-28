@@ -1,6 +1,6 @@
 # Documento de arquitectura — Hogarín
 
-_Versión del producto: 0.91.0 · diciembre de 2026 · Estado: vigente._
+_Versión del producto: 0.92.0 · diciembre de 2026 · Estado: vigente._
 
 Este documento explica **cómo está construido Hogarín y por qué**: el contexto del sistema, sus
 piezas, cómo se despliega, las decisiones de arquitectura y cómo cumple los requisitos de

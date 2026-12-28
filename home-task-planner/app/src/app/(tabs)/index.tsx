@@ -14,6 +14,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { tabUsesTwoPanes, useLayoutClass } from '@/ui/layout';
+import { parseOrder, TODAY_ORDER_KEY } from '@/domain/manualOrder';
+import { canThank } from '@/domain/thanks';
+import { setThanks } from '@/db/thanks';
+import { showUndo as showGlobalUndo } from '@/ui/undoToast';
 import { TaskPane } from '@/ui/PaneDetail';
 import { TwoPane } from '@/ui/TwoPane';
 
@@ -31,12 +35,13 @@ import {
   useStepProgress,
   useHistory,
   useMascotOn,
+  useDayThanks,
   useActiveTimer,
   useRoutineViews,
   useProfileRow,
 } from '@/db/hooks';
 import { completedBy } from '@/db/offline';
-import { getProfile, setLocal } from '@/db/personalRepo';
+import { getLocal, getProfile, setLocal } from '@/db/personalRepo';
 import {
   groupToday,
   parseCollapsed,
@@ -70,7 +75,7 @@ import { formatEuros, monthOf } from '@/domain/expenses';
 import { coachMessage, COACH_HIDDEN_KEY } from '@/domain/coach';
 import { tourSteps, TOUR_KEY } from '@/domain/tour';
 import { achievementsData } from '@/db/achievementsData';
-import { hapticUndo } from '@/lib/haptics';
+import { hapticTick, hapticUndo } from '@/lib/haptics';
 import { giveBackTask, takeTask } from '@/db/requests';
 import { openToHousehold } from '@/db/sharing';
 import { activeTaken } from '@/domain/inbox';
@@ -239,6 +244,7 @@ export default function HoyScreen() {
     sort,
     roomOrder,
     clock.getHours() * 60 + clock.getMinutes(),
+    parseOrder(useLocalSetting(TODAY_ORDER_KEY)),
   );
   const { unseen } = useInbox();
   // Grupo del hogar (0.79, lienzo de UX 17): botón en la cabecera y «Enviar al grupo…».
@@ -693,6 +699,30 @@ export default function HoyScreen() {
   };
 
   const open = (t: TaskView) => openId(t.id);
+  // «Gracias» (0.92, QB4) en lo que hizo otra persona hoy.
+  const dayThanks = useDayThanks(today);
+  const thanksFor = (t: TaskView) => {
+    if (!t.doneTodayId || !me || !canThank(t.doneTodayBy, me.id)) return null;
+    const doneId = t.doneTodayId;
+    const on = (dayThanks.get(doneId) ?? []).includes(me.id);
+    const names = t.doneTodayBy
+      .map((id) => people.find((p) => p.id === id)?.name)
+      .filter(Boolean)
+      .join(' y ');
+    return {
+      on,
+      name: names || 'quien la hizo',
+      onPress: () => {
+        setThanks(db, doneId, me.id, !on, new Date());
+        if (!on) {
+          hapticTick(true);
+          showGlobalUndo(`Le has dado las gracias a ${names || 'quien la hizo'}`, () =>
+            setThanks(db, doneId, me.id, false, new Date()),
+          );
+        }
+      },
+    };
+  };
   // Orden de las filas en pantalla, para la entrada escalonada (0.75).
   const order = new Map(groups.flatMap((g) => g.items).map((t, i) => [t.id, i]));
   const row = (t: TaskView) => (
@@ -722,6 +752,7 @@ export default function HoyScreen() {
         steps={progress.get(t.id)}
         completing={completing.completingId === t.id}
         density={density}
+        thanks={thanksFor(t)}
       />
     );
     const shown =
@@ -1053,6 +1084,18 @@ export default function HoyScreen() {
                 onOpen={toggleSection}
               />
             )}
+            {sort === 'manual' && groups.length > 0 && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Cambiar mi orden"
+                onPress={() => router.push('/ordenar')}
+                hitSlop={6}
+                style={({ pressed }) => [styles.orderLink, pressed && { opacity: 0.7 }]}
+              >
+                <Ionicons name="reorder-three-outline" size={18} color={colors.primaryDark} />
+                <Text style={styles.orderLinkText}>Cambiar mi orden</Text>
+              </Pressable>
+            )}
             {groups.map((g) => (
               <CollapsibleSection
                 key={g.key}
@@ -1286,7 +1329,13 @@ export default function HoyScreen() {
         onUrgent={setUrgentOnly}
         sorts={TODAY_SORTS.map((o) => ({ value: o.value, label: o.label }))}
         sort={sort}
-        onSort={(o) => setLocal(db, TODAY_SORT_KEY, o === 'status' ? null : o)}
+        onSort={(o) => {
+          setLocal(db, TODAY_SORT_KEY, o === 'status' ? null : o);
+          // La primera vez, directo a ordenar (0.92, QB1).
+          if (o === 'manual' && parseOrder(getLocal(db, TODAY_ORDER_KEY)).length === 0) {
+            router.push('/ordenar');
+          }
+        }}
         density={density}
         onDensity={(d) => setLocal(db, DENSITY_KEY, d)}
         categories={categoryOptions}
@@ -1330,6 +1379,14 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, paddingBottom: 120, gap: spacing.md },
   selected: { borderRadius: radius.lg, borderWidth: 2, borderColor: colors.primary },
+  orderLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    alignSelf: 'flex-start',
+    minHeight: 44,
+  },
+  orderLinkText: { fontSize: 14, fontWeight: '700', color: colors.primaryDark },
   dayGroup: {
     fontSize: 11,
     fontWeight: '700',
