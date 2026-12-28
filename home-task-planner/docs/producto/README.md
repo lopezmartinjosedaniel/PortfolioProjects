@@ -20,6 +20,8 @@ Describe el producto tal como está hoy; el histórico versión a versión sigue
 
 - Seguridad: [`docs/seguridad.md`](../seguridad.md) · Cumplimiento normativo:
   [`docs/cumplimiento.md`](../cumplimiento.md)
+- Uso comercial (servidores, normativa, dispositivos): [`docs/uso-comercial.md`](../uso-comercial.md) ·
+  Pruebas de requisitos: [`docs/pruebas-de-requisitos.md`](../pruebas-de-requisitos.md)
 - Pruebas en móvil: [`docs/pruebas-moviles.md`](../pruebas-moviles.md) · Prueba con usuarios:
   [`docs/prueba-con-usuarios.md`](../prueba-con-usuarios.md)
 - Histórico: [`docs/arquitectura.md`](../arquitectura.md),

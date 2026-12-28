@@ -164,7 +164,7 @@ Hecho en la 0.65.0 (servidor y CI): los puntos 2 y 3 en el servidor (`forget_me(
 
 ### Fase 5 (manual, cuando decidas publicar)
 
-- Región UE de Supabase y aceptar los DPA de Supabase, Firebase y Resend.
+- ~~Región UE de Supabase~~ (hecha: Irlanda, eu-west-1). Aceptar los DPA de Supabase, Firebase y Resend.
 - Clave de firma propia (ya documentada).
 - ~~URL pública de la política de privacidad y página web para pedir el borrado (Play)~~:
   hechas en la 0.82 (`…/hogarin/privacidad/` y `…/hogarin/borrar-datos/`); falta poner el
