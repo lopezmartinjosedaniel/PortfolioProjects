@@ -92,6 +92,37 @@ describe('ordenar Hoy', () => {
     ]);
   });
 
+  it('más largas y más intensas primero (0.90), de más a menos', () => {
+    const planchar = t('planchar', { estMinutes: 45, intensity: 1 });
+    const bano = t('bano', { estMinutes: 30, intensity: 3 });
+    const basura = t('basura', { estMinutes: 5, intensity: 1 });
+    const list = [basura, bano, planchar];
+    expect(groupToday([], list, 'longest')[0].items.map((i) => i.id)).toEqual([
+      'planchar',
+      'bano',
+      'basura',
+    ]);
+    expect(groupToday([], list, 'hardest')[0].items.map((i) => i.id)).toEqual([
+      'bano',
+      'planchar',
+      'basura',
+    ]);
+  });
+
+  it('por tipo (0.90): un grupo por tipo en su orden y «Sin tipo» al final', () => {
+    const g = groupToday(
+      [t('v', { category: 'ropa' })],
+      [t('x', { category: null }), t('c', { category: 'cocina' }), t('r', { category: 'ropa' })],
+      'category',
+    );
+    expect(g.map((x) => [x.title, x.items.map((i) => i.id)])).toEqual([
+      ['🍳 Cocina', ['c']],
+      ['👕 Ropa', ['v', 'r']],
+      ['Sin tipo', ['x']],
+    ]);
+    expect(parseTodaySort('category')).toBe('category');
+  });
+
   it('lee y guarda los ajustes', () => {
     expect(parseTodaySort(null)).toBe('status');
     expect(parseTodaySort('room')).toBe('room');

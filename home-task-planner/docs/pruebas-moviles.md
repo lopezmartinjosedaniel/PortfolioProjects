@@ -527,3 +527,8 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 5. Con el permiso quitado, Hoy enseña «Puede que no te lleguen los avisos» una vez.
 6. Con dos móviles: deja uno 3 días sin abrir Hogarín. En el otro, Hogar dice «Sin conectar desde el …» con «Avisarle» (abre compartir). Si le has pedido algo, Hoy lo avisa.
 7. En el móvil que no se conectaba, Privacidad › Tu conexión › apaga «Enseñar cuándo me conecté»: en el otro desaparece el aviso, y en este tampoco se ve el de los demás.
+
+### 5.112 · Más órdenes en Hoy (0.90)
+
+1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
+2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.

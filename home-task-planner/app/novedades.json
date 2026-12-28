@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.90.0",
+    "cambios": [
+      "Nuevos órdenes en Hoy: «Tipo» (agrupa las tareas por tipo), «Más largas primero» y «Más intensas primero»."
+    ]
+  },
+  {
     "version": "0.89.0",
     "cambios": [
       "Nuevo: «Ponerse al día». Si se te juntan muchas vencidas, empieza desde hoy sin contar nada como hecho.",

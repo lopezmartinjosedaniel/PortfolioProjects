@@ -7,10 +7,13 @@ import {
   type DayPart,
 } from '@/domain/dayPart';
 
+import { CATEGORIES } from '@/domain/categories';
+
 import { splitByAssignee, type TaskView } from './views';
 
 /** Cómo se ordenan las pendientes de Hoy (ajuste de este móvil). */
-export type TodaySort = 'status' | 'dayPart' | 'room' | 'time' | 'effort';
+export type TodaySort =
+  'status' | 'dayPart' | 'room' | 'category' | 'time' | 'effort' | 'longest' | 'hardest';
 
 export const TODAY_SORT_KEY = 'hoy.sort';
 export const TODAY_COLLAPSED_KEY = 'hoy.collapsed';
@@ -24,6 +27,7 @@ export const TODAY_SORTS: { value: TodaySort; label: string; short: string; hint
     hint: 'Mañana, tarde y noche',
   },
   { value: 'room', label: 'Habitación', short: 'Habitación', hint: 'Agrupadas por habitación' },
+  { value: 'category', label: 'Tipo', short: 'Tipo', hint: 'Agrupadas por tipo de tarea' },
   {
     value: 'time',
     label: 'Más cortas primero',
@@ -35,6 +39,18 @@ export const TODAY_SORTS: { value: TodaySort; label: string; short: string; hint
     label: 'Más ligeras primero',
     short: 'Más ligeras',
     hint: 'Por lo que cansan (intensidad)',
+  },
+  {
+    value: 'longest',
+    label: 'Más largas primero',
+    short: 'Más largas',
+    hint: 'Por los minutos, de más a menos',
+  },
+  {
+    value: 'hardest',
+    label: 'Más intensas primero',
+    short: 'Más intensas',
+    hint: 'Por lo que cansan, de más a menos',
   },
 ];
 
@@ -79,7 +95,9 @@ export type TodayGroup = { key: string; title: string; items: TaskView[]; danger
  * - Momento del día (0.46): Mañana, Tarde, Noche y «Cuando sea»; el momento en curso lo dice
  *   («Tarde · ahora») y los que ya pasaron, si tienen algo, siguen ahí para no perderlo.
  * - Habitación: un grupo por habitación, en el orden de Habitaciones.
- * - Más cortas / más ligeras: una sola lista por minutos (o intensidad); empata la otra.
+ * - Tipo (0.90): un grupo por tipo de tarea, en el orden de los tipos; «Sin tipo» al final.
+ * - Más cortas / más ligeras / más largas / más intensas (0.90): una sola lista por minutos (o
+ *   intensidad), de menos a más o al revés; empata la otra.
  */
 export function groupToday(
   overdue: TaskView[],
@@ -129,10 +147,32 @@ export function groupToday(
       items: all.filter((t) => keyOf(t) === key).sort(byRank),
     }));
   }
+  if (sort === 'category') {
+    const order = [...CATEGORIES.map((c) => c.id as string), 'none'];
+    return order
+      .map((id) => ({
+        key: `cat:${id}`,
+        title:
+          id === 'none'
+            ? 'Sin tipo'
+            : (() => {
+                const c = CATEGORIES.find((x) => x.id === id)!;
+                return `${c.emoji} ${c.label}`;
+              })(),
+        items: all.filter((t) => (t.category ?? 'none') === id).sort(byRank),
+      }))
+      .filter((g) => g.items.length > 0);
+  }
+  const minutes = (a: TaskView, b: TaskView) => a.estMinutes - b.estMinutes;
+  const effort = (a: TaskView, b: TaskView) => a.intensity - b.intensity;
   const items = [...all].sort((a, b) =>
     sort === 'time'
-      ? a.estMinutes - b.estMinutes || a.intensity - b.intensity || byRank(a, b)
-      : a.intensity - b.intensity || a.estMinutes - b.estMinutes || byRank(a, b),
+      ? minutes(a, b) || effort(a, b) || byRank(a, b)
+      : sort === 'longest'
+        ? minutes(b, a) || effort(b, a) || byRank(a, b)
+        : sort === 'hardest'
+          ? effort(b, a) || minutes(b, a) || byRank(a, b)
+          : effort(a, b) || minutes(a, b) || byRank(a, b),
   );
   return all.length ? [{ key: 'pending', title: 'Pendientes', items }] : [];
 }

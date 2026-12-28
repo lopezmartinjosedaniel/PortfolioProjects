@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.89.0 · diciembre de 2026._
+_Versión del producto: 0.90.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -272,8 +272,9 @@ Como miembro, quiero abrir la app y saber en 2 segundos qué me toca.
 
 - Hoy muestra el saludo, la tarjeta del día («Quedan X», anillo de hechas, racha), las vencidas
   primero y después las de hoy, con barra de urgencia y responsable.
-- «Mías | Todas» y «Ver» (de quién, solo lo urgente, orden por estado, habitación, más cortas,
-  más ligeras o momento del día). Las secciones se pliegan y se recuerda.
+- «Mías | Todas» y «Ver» (de quién, solo lo urgente, orden por estado, habitación, tipo
+  agrupado (0.90), más cortas, más ligeras, más largas, más intensas o momento del día). Las
+  secciones se pliegan y se recuerda.
 
 **HU5.2 ★ · Marcar y deshacer en un toque** — M · MVP · ✅
 Como miembro, quiero marcar una tarea con un toque y poder deshacerlo.
