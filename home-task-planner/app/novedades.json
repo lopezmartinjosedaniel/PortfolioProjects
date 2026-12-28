@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.90.5",
+    "cambios": [
+      "Más fiabilidad: cada cambio del servidor se ensaya antes con una copia de los datos, y el servidor se vigila cada día.",
+      "Probado con miles de hogares sincronizando a la vez."
+    ]
+  },
+  {
     "version": "0.90.4",
     "cambios": [
       "Unirse a un hogar con mucho historial es mucho más rápido: se baja por partes y se guarda unas 25 veces más deprisa.",

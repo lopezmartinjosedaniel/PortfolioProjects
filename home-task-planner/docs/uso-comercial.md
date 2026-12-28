@@ -35,10 +35,11 @@ la potencia de la base de datos, no el espacio: cada hogar ocupa poco.
 
 - **Probado:** un hogar en los límites, en la app y en el servidor (CI, en cada cambio). Hoy con
   3000 tareas en 82 ms; sincronizar sin cambios en 7 ms; unirse por páginas de ≤ 1,3 MB.
-- **Sin probar:** **muchos hogares a la vez**. Con 10.000 móviles abiertos, unas 30–40
-  sincronizaciones por segundo sobre la base de datos más pequeña de Pro. Antes de lanzar hace
-  falta una **prueba de carga concurrente** (por ejemplo k6) contra un proyecto de pruebas, no
-  contra producción.
+- **Probado (0.90.5): muchos hogares a la vez.** 1000 hogares y 3000 sesiones con 32 conexiones
+  simultáneas (`supabase/tests/carga.test.sh`, en la CI): unas 1600 sincronizaciones por segundo
+  sin errores, el 95 % en menos de 35 ms, en un ordenador de 4 núcleos. Un móvil sincroniza cada
+  5 minutos: equivale a cientos de miles de móviles abiertos. La base de datos más pequeña de
+  Supabase Pro tiene menos potencia; aun con una cuarta parte, sobran decenas de miles.
 - **Sin probar en un móvil real:** el móvil puede ir 5–10 veces más lento que el ordenador de
   pruebas (D1 y D8 de [pendientes](pendientes.md)), y Android 7 con un móvil de gama baja aún más.
 
@@ -51,16 +52,16 @@ auditoría de dependencias, CodeQL y `SECURITY.md`.
 
 Lo que pediría un uso comercial:
 
-| #   | Qué                                                                                              | Por qué                                                                                     | Manual                 |
-| --- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ---------------------- |
-| S1  | **Auditoría o pentest externo**                                                                  | Todas las revisiones han sido internas                                                      | Sí (coste)             |
-| S2  | **CAPTCHA invisible al crear la sesión anónima** (Turnstile o hCaptcha, que Supabase admite)     | Un bot puede crear miles de usuarios: cuentan como MAU y se pagan («denegación de cartera») | Cuenta en el proveedor |
-| S3  | **Informe de fallos** (sin datos personales y con consentimiento, como el análisis de uso)       | Hoy no hay forma de enterarse de un cierre inesperado en un móvil ajeno                     | Cuenta en el proveedor |
-| S4  | **Alertas del servidor** (errores, uso cerca de los límites, avisos de Supabase)                 | Hoy solo se mira a mano                                                                     | Configuración          |
-| S5  | **Entorno de pruebas** (segundo proyecto o ramas de Supabase)                                    | La CI aplica las migraciones directamente en producción                                     | Sí                     |
-| S6  | Clave de firma propia y Play App Signing                                                         | Ya pendiente                                                                                | Sí                     |
-| S7  | 2FA en GitHub, Supabase, Google y Play; quién más tiene acceso si quien mantiene la app no puede | Una sola persona lo controla todo                                                           | Sí                     |
-| S8  | Play Integrity (rechazar apps modificadas)                                                       | Opcional (MASVS L2)                                                                         | Configuración          |
+| #   | Qué                                                                                              | Por qué                                                                                     | Manual                                                                                                                                                      |
+| --- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1  | **Auditoría o pentest externo**                                                                  | Todas las revisiones han sido internas                                                      | Sí (coste)                                                                                                                                                  |
+| S2  | **CAPTCHA invisible al crear la sesión anónima** (Turnstile o hCaptcha, que Supabase admite)     | Un bot puede crear miles de usuarios: cuentan como MAU y se pagan («denegación de cartera») | Decisión CP1 (lienzo 27). Mientras, la vigilancia avisa si se disparan las sesiones nuevas                                                                  |
+| S3  | **Informe de fallos**                                                                            | Enterarse de los cierres inesperados en móviles ajenos                                      | **Ya existía**: los errores y cierres de la app se envían con el permiso de «datos de uso» (0.70). Los cierres nativos los dará la consola de Play (gratis) |
+| S4  | **Alertas del servidor**                                                                         | Enterarse sin mirar                                                                         | **Hecho (0.90.5)**: `supabase/vigilar.sh` tras cada versión y cada día; en rojo, GitHub avisa por correo                                                    |
+| S5  | **Entorno de pruebas**                                                                           | La CI aplicaba las migraciones directamente en producción                                   | **Hecho (0.90.5) sin otro proyecto**: `supabase/ensayo.sh` las aplica antes en una copia local con los datos del servidor; si fallan, no se toca            |
+| S6  | Clave de firma propia y Play App Signing                                                         | Ya pendiente                                                                                | Sí                                                                                                                                                          |
+| S7  | 2FA en GitHub, Supabase, Google y Play; quién más tiene acceso si quien mantiene la app no puede | Una sola persona lo controla todo                                                           | Sí                                                                                                                                                          |
+| S8  | Play Integrity (rechazar apps modificadas)                                                       | Opcional (MASVS L2)                                                                         | Configuración                                                                                                                                               |
 
 ## 4. Normativa
 
@@ -73,7 +74,7 @@ Lo que pediría un uso comercial:
 | **Ley de Ciberresiliencia (CRA)**    | Producto comercializado: notificar a ENISA vulnerabilidades explotadas en 24 h (**ya obligatorio desde el 11-9-2026**); desde el 11-12-2027, **marcado CE** por autoevaluación (categoría por defecto), declaración UE de conformidad, documentación técnica guardada 10 años, **periodo de soporte declarado** (en general 5 años) con parches gratuitos | SBOM, auditoría y `SECURITY.md` hechos; falta el resto. Que el apoyo voluntario ya cuente como comercial hay que confirmarlo con un asesor |
 | **Accesibilidad (EAA, Ley 11/2023)** | No aplica a esta app y las microempresas están exentas; WCAG AA como referencia                                                                                                                                                                                                                                                                           | Contraste probado; TalkBack pendiente (D2)                                                                                                 |
 | **Hacienda y Seguridad Social**      | Alta censal antes del primer euro; RETA si la actividad es habitual                                                                                                                                                                                                                                                                                       | Asesor                                                                                                                                     |
-| **Licencias de terceros**            | Las dependencias (MIT, Apache…) exigen incluir sus avisos en la app                                                                                                                                                                                                                                                                                       | **Falta**: no hay pantalla de licencias (se puede generar sola)                                                                            |
+| **Licencias de terceros**            | Las dependencias (MIT, Apache…) exigen incluir sus avisos en la app                                                                                                                                                                                                                                                                                       | Todas permitidas (la CI lo comprueba). **Falta** la pantalla: decisión LC1 (lienzo 27)                                                     |
 | **Propiedad del código**             | El repositorio es público y **sin licencia**: es tuyo, pero cualquiera puede leerlo y copiar ideas                                                                                                                                                                                                                                                        | Decidir: privado o licencia explícita                                                                                                      |
 | **Marca**                            | Comprobar OEPM y EUIPO antes de invertir                                                                                                                                                                                                                                                                                                                  | M9                                                                                                                                         |
 
@@ -102,13 +103,36 @@ Lo que pediría un uso comercial:
 - **Versiones antiguas:** ya conviven (`schema_status`, versión mínima). Con Play, las
   actualizaciones llegan solas.
 
-## 7. Resumen por orden
+## 7. Hecho preventivamente (0.90.5, todo gratis)
+
+- Ensayo de las migraciones con los datos del servidor antes de aplicarlas (S5).
+- Vigilancia del servidor tras cada versión y cada día (S4): RLS, permisos, espacio, máximos por
+  hogar, plazos de conservación y sesiones nuevas.
+- Prueba de carga concurrente en la CI.
+- Comprobación de páginas de 16 KB en el APK (requisito de Play; por ahora avisa).
+- Licencias de las dependencias: la CI falla si aparece una con copyleft fuerte o sin licencia.
+- Normativa: [Ley de Ciberresiliencia](publicacion/cra.md) (requisitos con sus pruebas y
+  plantilla de declaración), aviso a ENISA en [brechas](publicacion/brechas.md), periodo de soporte y
+  divulgación coordinada en `SECURITY.md`, [registro de actividades](publicacion/registro-de-actividades.md),
+  [aviso legal y contratos de encargo](publicacion/aviso-legal.md).
+- Bocetos y decisiones en el lienzo de UX, sección 27: pantalla de licencias (LC1), pantallas
+  anchas (PA1), repositorio (RP1) y CAPTCHA (CP1).
+
+**Ojo:** las tareas programadas de GitHub (copia semanal y vigilancia diaria) solo se ejecutan
+desde la rama principal (`main`). Hasta que esta rama se integre en `main`, la vigilancia se
+ejecuta con cada versión y la copia no se ejecuta sola.
+
+**Lo gratuito que necesita tu mano:** verificación en dos pasos en GitHub, Supabase y Google;
+aceptar los contratos de encargo; buscar «Hogarín» en la OEPM y la EUIPO; probar en un móvil real
+con TalkBack (D1, D2); el secreto `HOGARIN_COPIA_CLAVE`.
+
+## 8. Resumen por orden
 
 1. **Imprescindible para cualquier lanzamiento público** (gratis o no): Supabase Pro; clave de
    firma; DPA; contacto y aviso legal; pantalla de licencias; prueba en móvil real (D1, D2);
    probar tablets y plegables en horizontal.
-2. **Antes de crecer:** CAPTCHA en la sesión anónima (S2), informe de fallos (S3), alertas (S4),
-   entorno de pruebas (S5), prueba de carga concurrente.
+2. **Antes de crecer:** CAPTCHA en la sesión anónima (S2) si la vigilancia ve abuso; prueba de
+   carga contra Supabase Pro de verdad (la de la CI es en local).
 3. **Antes de cobrar:** asesor (Hacienda, RETA, CRA), datos de comerciante en Play, condiciones de
    compra; con «Plus», comprobar las compras en el servidor.
 4. **Antes del 11-12-2027, si es comercial:** marcado CE (CRA), periodo de soporte y documentación

@@ -172,4 +172,5 @@ Hecho en la 0.65.0 (servidor y CI): los puntos 2 y 3 en el servidor (`forget_me(
 - ~~Formulario de seguridad de los datos de Play~~: respuestas en
   [publicacion/seguridad-de-los-datos.md](publicacion/seguridad-de-los-datos.md).
 - ~~Procedimiento de brechas~~: [publicacion/brechas.md](publicacion/brechas.md).
-- Plazo para hogares abandonados en el servidor (revisión de huecos F8): pendiente de decidir.
+- ~~Plazo para hogares abandonados en el servidor~~: hecho en la 0.83 (12 meses sin conexión, `purge_expired`).
+- Registro de actividades (art. 30): borrador en [publicacion/registro-de-actividades.md](publicacion/registro-de-actividades.md) (0.90.5).

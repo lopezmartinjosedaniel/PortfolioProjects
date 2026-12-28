@@ -1,6 +1,6 @@
 # Documento técnico — Hogarín
 
-_Versión del producto: 0.90.4 · diciembre de 2026._
+_Versión del producto: 0.90.5 · diciembre de 2026._
 
 Componentes, modelo de datos, interfaces del servidor y **diagramas de secuencia** de los
 flujos principales. La visión general y las decisiones están en el
@@ -26,13 +26,16 @@ home-task-planner/
 │       ├── lib/                # registro, análisis de uso, versión, privacidad, utilidades
 │       └── ui/                 # componentes, tema, mascota, tutorial, hojas
 ├── supabase/
-│   ├── migrations/             # 29 migraciones SQL (tablas, RLS, RPC)
+│   ├── migrations/             # 44 migraciones SQL (tablas, RLS, RPC)
 │   ├── functions/avisar        # Edge Function: push FCM solo de datos
 │   ├── functions/sugerencia    # Edge Function: correo de sugerencias (Resend)
 │   ├── tests/                  # pruebas SQL y de aplicación de migraciones
-│   └── aplicar.sh              # aplica las migraciones pendientes
+│   ├── aplicar.sh              # aplica las migraciones pendientes
+│   ├── ensayo.sh               # las ensaya antes con una copia de los datos (0.90.5)
+│   ├── vigilar.sh              # comprobaciones diarias de solo lectura (0.90.5)
+│   └── copia.sh                # copia cifrada y restauración
 ├── descarga/                   # página de descarga (plantilla y generador)
-├── scripts/                    # búsqueda de secretos, auditoría
+├── scripts/                    # búsqueda de secretos, auditoría, licencias
 └── docs/                       # documentación (esta carpeta: producto/)
 ```
 
@@ -177,23 +180,24 @@ del servidor, para el cursor) y `deleted_at` (borrado lógico).
 
 Todas son `security definer`, con `search_path` fijo, y comprueban `auth.uid()`.
 
-| Función                                                              | Quién                   | Qué hace                                                                                |
-| -------------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------- |
-| `register_household(h, m)`                                           | Usuario anónimo         | Crea el hogar en el servidor con la primera persona.                                    |
-| `sync_push(rows)` / `sync_pull(h, cursor)`                           | Miembro                 | Sube filas (gana el último `updated_at`, permisos por fila) / baja filas nuevas.        |
-| `create_invite(h, member?)` / `accept_invite(token, member)`         | Miembro / cualquiera    | Invitación de 48 h y un uso (máx. 20 por hora); unirse o reingresar.                    |
-| `set_recovery(m, code)` / `recover(code)`                            | La propia persona       | Guarda el hash del código / vincula la persona al nuevo usuario (10 intentos por hora). |
-| `add_offline_member(...)`                                            | Admin                   | Persona sin móvil.                                                                      |
-| `restore_household(h, personas, yo, admins)`                         | Usuario anónimo         | Vuelve a crear desde una copia un hogar que el servidor ya no tiene (0.71).             |
-| `set_push_token(h, token)` / `push_targets(...)`                     | Miembro / servicio      | Registrar token / tokens de los demás (solo la Edge Function).                          |
-| `send_feedback(...)`                                                 | Miembro                 | Guarda una sugerencia (máx. 5 al día).                                                  |
-| `current_notice()`                                                   | Miembro                 | Aviso de incidente vigente.                                                             |
-| `forget_me()` / `delete_household(h)`                                | Persona / quien lo creó | Borrar mis datos y salir / borrar el hogar definitivamente.                             |
-| `schema_status()`                                                    | Cualquiera              | Migraciones conocidas y pendientes, `min_app`.                                          |
-| `record_usage(events)`                                               | Usuario anónimo         | Hasta 200 eventos de una instalación (máx. 3000 al día); valida nombres y pantallas.    |
-| `is_operator()`                                                      | Usuario anónimo         | ¿Esta cuenta es operadora?                                                              |
-| `usage_summary` / `usage_journeys` / `usage_funnel` / `usage_errors` | Operador                | Agregados del análisis de uso.                                                          |
-| `purge_expired()`                                                    | Servicio (CI, cron)     | Aplica los plazos de conservación.                                                      |
+| Función                                                              | Quién                   | Qué hace                                                                                                                                                          |
+| -------------------------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `register_household(h, m)`                                           | Usuario anónimo         | Crea el hogar en el servidor con la primera persona.                                                                                                              |
+| `sync_push(rows)` / `sync_pull(h, cursor)`                           | Miembro                 | Sube filas (gana el último `updated_at`, permisos por fila) / baja filas nuevas.                                                                                  |
+| `sync_pull_page(h, cursor, page, limit)`                             | Miembro                 | Baja por páginas de hasta 5000 filas (la app pide 2000), ordenadas por (hora, clave); la usa la app desde la 0.90.4. `sync_pull` queda para versiones anteriores. |
+| `create_invite(h, member?)` / `accept_invite(token, member)`         | Miembro / cualquiera    | Invitación de 48 h y un uso (máx. 20 por hora); unirse o reingresar.                                                                                              |
+| `set_recovery(m, code)` / `recover(code)`                            | La propia persona       | Guarda el hash del código / vincula la persona al nuevo usuario (10 intentos por hora).                                                                           |
+| `add_offline_member(...)`                                            | Admin                   | Persona sin móvil.                                                                                                                                                |
+| `restore_household(h, personas, yo, admins)`                         | Usuario anónimo         | Vuelve a crear desde una copia un hogar que el servidor ya no tiene (0.71).                                                                                       |
+| `set_push_token(h, token)` / `push_targets(...)`                     | Miembro / servicio      | Registrar token / tokens de los demás (solo la Edge Function).                                                                                                    |
+| `send_feedback(...)`                                                 | Miembro                 | Guarda una sugerencia (máx. 5 al día).                                                                                                                            |
+| `current_notice()`                                                   | Miembro                 | Aviso de incidente vigente.                                                                                                                                       |
+| `forget_me()` / `delete_household(h)`                                | Persona / quien lo creó | Borrar mis datos y salir / borrar el hogar definitivamente.                                                                                                       |
+| `schema_status()`                                                    | Cualquiera              | Migraciones conocidas y pendientes, `min_app`.                                                                                                                    |
+| `record_usage(events)`                                               | Usuario anónimo         | Hasta 200 eventos de una instalación (máx. 3000 al día); valida nombres y pantallas.                                                                              |
+| `is_operator()`                                                      | Usuario anónimo         | ¿Esta cuenta es operadora?                                                                                                                                        |
+| `usage_summary` / `usage_journeys` / `usage_funnel` / `usage_errors` | Operador                | Agregados del análisis de uso.                                                                                                                                    |
+| `purge_expired()`                                                    | Servicio (CI, cron)     | Aplica los plazos de conservación.                                                                                                                                |
 
 ## 5. Diagramas de secuencia
 

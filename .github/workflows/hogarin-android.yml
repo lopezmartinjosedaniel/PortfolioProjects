@@ -58,6 +58,9 @@ jobs:
         run: node --experimental-strip-types ../supabase/functions/sugerencia/email.test.mjs
       - name: Página de descarga (novedades al día con la versión)
         run: node ../descarga/generar.mjs "$RUNNER_TEMP/pagina" https://example.invalid/hogarin.apk
+      - name: Licencias de las dependencias
+        # 0.90.5: ninguna con copyleft fuerte (GPL, AGPL…) ni sin licencia (docs/uso-comercial.md).
+        run: node ../scripts/licencias.mjs
       - name: Dependencias de producción (SBOM y auditoría)
         # Ley de Ciberresiliencia (docs/cumplimiento.md): lista de componentes (CycloneDX) en cada
         # compilación y auditoría. Falla si hay algo crítico; avisa de lo alto.
@@ -95,6 +98,9 @@ jobs:
           tests/run.sh
           tests/aplicar.test.sh
           tests/copia.test.sh
+          tests/ensayo.test.sh
+          tests/vigilar.test.sh
+          tests/carga.test.sh
           tests/rendimiento.test.sh
 
   migrar:
@@ -109,6 +115,31 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: Ensayo con una copia de los datos del servidor
+        # 0.90.5: las migraciones que faltan se aplican antes en un Postgres local con los datos
+        # del servidor; si fallan o se pierde algo, el servidor no se toca. Solo sale si fue bien.
+        working-directory: home-task-planner/supabase
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+          LOCAL_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "Sin el secreto SUPABASE_DB_URL: no hay servidor con el que ensayar."
+            exit 0
+          fi
+          rest="${DATABASE_URL#*://}"; userinfo="${rest%@*}"; pw="${userinfo#*:}"
+          if [ -n "$pw" ] && [ "$pw" != "$userinfo" ]; then echo "::add-mask::$pw"; fi
+          command -v psql >/dev/null || sudo apt-get install -y postgresql-client
+          major="$(psql "$DATABASE_URL" -At -c 'show server_version_num' 2>/dev/null | cut -c1-2)"
+          if [ -n "$major" ] && ! pg_dump --version | grep -q " $major\."; then
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+            sudo apt-get install -y "postgresql-client-$major" >/dev/null
+            export PATH="/usr/lib/postgresql/$major/bin:$PATH"
+          fi
+          sudo systemctl start postgresql.service
+          for i in $(seq 1 20); do pg_isready -h localhost && break; sleep 1; done
+          sudo -u postgres psql -q -c "alter user postgres password 'postgres'"
+          ./ensayo.sh
       - name: Aplicar las que falten
         working-directory: home-task-planner/supabase
         env:
@@ -123,6 +154,30 @@ jobs:
           # Plazos de conservación (0.65, docs/cumplimiento.md): borra lo que ya no hace falta.
           n="$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -At -c 'select public.purge_expired()')"
           echo "Plazos de conservación aplicados: $n filas borradas"
+
+  vigilar:
+    name: Vigilar el servidor
+    # 0.90.5: tras aplicar las migraciones. Si algo falla sale en rojo, pero no frena el APK.
+    # Lo mismo cada día en hogarin-vigilancia.yml. Solo salen los nombres de las comprobaciones.
+    needs: [migrar]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Comprobaciones
+        working-directory: home-task-planner/supabase
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+          LIMITE_MB: ${{ vars.HOGARIN_LIMITE_MB }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "Sin el secreto SUPABASE_DB_URL: no hay servidor que vigilar."
+            exit 0
+          fi
+          command -v psql >/dev/null || sudo apt-get install -y postgresql-client
+          ./vigilar.sh
 
   operador:
     name: Dar de alta un operador
@@ -260,6 +315,27 @@ jobs:
           exit 1
       - name: Renombrar APK
         run: cp android/app/build/outputs/apk/release/app-release.apk hogarin.apk
+      - name: Páginas de 16 KB (requisito de Google Play)
+        # 0.90.5: Play exige que las bibliotecas nativas funcionen con páginas de memoria de 16 KB
+        # (Android 15+). Por ahora solo avisa: si sale el aviso, hay que actualizar la biblioteca
+        # que lo incumple antes de publicar en Play.
+        run: |
+          zipalign=$(ls "$ANDROID_HOME"/build-tools/*/zipalign | sort -V | tail -1)
+          bad=""
+          "$zipalign" -c -P 16 -v 4 hogarin.apk >/dev/null 2>&1 || bad="alineación dentro del APK"
+          dir="$(mktemp -d)"
+          unzip -q -o hogarin.apk 'lib/arm64-v8a/*' -d "$dir" 2>/dev/null || true
+          for so in "$dir"/lib/arm64-v8a/*.so; do
+            [ -f "$so" ] || continue
+            for a in $(readelf -lW "$so" | awk '$1 == "LOAD" { print $NF }'); do
+              if [ $((a)) -lt 16384 ]; then bad="$bad $(basename "$so")"; break; fi
+            done
+          done
+          if [ -n "$bad" ]; then
+            echo "::warning::No cumple las páginas de 16 KB: $bad"
+          else
+            echo "Cumple las páginas de 16 KB."
+          fi
       - name: Comprobar la firma
         # La huella del certificado es pública (sirve para comprobar que el APK es el bueno). Con
         # clave propia, falla si el APK salió con la de pruebas.

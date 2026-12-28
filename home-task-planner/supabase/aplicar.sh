@@ -12,6 +12,8 @@
 # contraseña de la base de datos. La CI la lee del secreto SUPABASE_DB_URL.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
+# Otra carpeta de migraciones solo para las pruebas de ensayo.sh.
+migdir="${MIGRATIONS_DIR:-$here/migrations}"
 url="${DATABASE_URL:?Define DATABASE_URL}"
 only_check=false
 [ "${1:-}" = "--comprobar" ] && only_check=true
@@ -57,7 +59,7 @@ missing_now() {
   known="$(q "select jsonb_array_elements_text(public.schema_status() -> 'known')")"
   {
     q "select jsonb_array_elements_text(public.schema_status() -> 'missing')"
-    (cd "$here/migrations" && ls *.sql) | grep -vxF -f <(printf '%s\n' "$known") || true
+    (cd "$migdir" && ls *.sql) | grep -vxF -f <(printf '%s\n' "$known") || true
   } | sort -u | sed '/^$/d'
 }
 
@@ -65,7 +67,7 @@ if [ "$(q "select to_regprocedure('public.schema_status()') is not null")" = "t"
   missing="$(missing_now)"
 elif [ "$(q "select to_regclass('public.households') is null")" = "t" ]; then
   echo "Base de datos vacía: se aplican todas las migraciones."
-  missing="$(cd "$here/migrations" && ls *.sql | sort)"
+  missing="$(cd "$migdir" && ls *.sql | sort)"
 else
   echo "FALLA: el servidor tiene datos pero no schema_status() (anterior a la 0.8.1)."
   echo "Aplica a mano las migraciones desde 20261212000000_estado_servidor.sql."
@@ -80,7 +82,7 @@ fi
 echo "Faltan:"
 echo "$missing" | sed 's/^/  · /'
 for f in $missing; do
-  if [ ! -f "$here/migrations/$f" ]; then
+  if [ ! -f "$migdir/$f" ]; then
     echo "FALLA: el servidor pide $f, que no está en migrations/."
     exit 1
   fi
@@ -93,7 +95,7 @@ for _ in 1 2 3 4 5; do
   for f in $missing; do
     echo "Aplicando $f…"
     psql "$url" -X -q -v ON_ERROR_STOP=1 --single-transaction \
-      -c "set local client_min_messages = warning" -f "$here/migrations/$f"
+      -c "set local client_min_messages = warning" -f "$migdir/$f"
   done
   missing="$(missing_now)"
   [ -z "$missing" ] && break

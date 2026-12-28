@@ -70,3 +70,20 @@ Toda brecha se apunta aquí, aunque no se notifique (art. 33.5).
 | Fecha | Qué pasó | Datos | ¿AEPD? | ¿Hogares? | Medidas |
 | ----- | -------- | ----- | ------ | --------- | ------- |
 |       |          |       |        |           |         |
+
+## 7. Si Hogarín se comercializa: aviso a ENISA (Ley de Ciberresiliencia)
+
+Desde el 11-9-2026, quien comercializa un producto con elementos digitales tiene que avisar de las
+**vulnerabilidades que se están explotando** y de los **incidentes graves** que afecten a su
+seguridad (art. 14 del Reglamento 2024/2847). Se hace en la plataforma única de notificación de
+ENISA, que lo pasa al CSIRT coordinador del país (en España, previsiblemente INCIBE-CERT;
+confírmalo al comercializar). Es aparte de la AEPD: una misma brecha puede necesitar las dos.
+
+| Plazo (desde que se sabe)                                                  | Qué se manda                                                                      |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| **24 horas**                                                               | Alerta temprana: qué pasa y si se sospecha de un acto malicioso                   |
+| **72 horas**                                                               | Notificación: más detalle, medidas tomadas y qué pueden hacer quienes usan la app |
+| **14 días** tras tener el arreglo (vulnerabilidad) o **1 mes** (incidente) | Informe final: causa, gravedad, arreglo                                           |
+
+Además hay que avisar a quienes usan la app (el aviso de incidente del apartado 5 sirve) y
+publicar el arreglo como versión nueva, como dice `SECURITY.md`.

@@ -1,0 +1,40 @@
+name: Hogarín · Vigilancia del servidor
+
+# Cada día (0.90.5): comprobaciones de solo lectura del servidor (supabase/vigilar.sh). Si alguna
+# falla, el trabajo sale en rojo y GitHub avisa por correo a quien tiene el repositorio. Solo
+# salen los nombres de las comprobaciones: el repositorio es público.
+#
+# Secreto: SUPABASE_DB_URL. Variable opcional HOGARIN_LIMITE_MB: espacio del plan de Supabase
+# (500 en el gratuito, que es lo que se supone sin ella; 8192 en Pro).
+on:
+  schedule:
+    - cron: '41 5 * * *' # cada día, 05:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hogarin-vigilancia
+  cancel-in-progress: true
+
+jobs:
+  vigilar:
+    name: Vigilar el servidor
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Comprobaciones
+        working-directory: home-task-planner/supabase
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+          LIMITE_MB: ${{ vars.HOGARIN_LIMITE_MB }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "Sin el secreto SUPABASE_DB_URL: no hay servidor que vigilar."
+            exit 0
+          fi
+          command -v psql >/dev/null || sudo apt-get install -y postgresql-client
+          ./vigilar.sh
