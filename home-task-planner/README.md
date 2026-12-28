@@ -29,3 +29,7 @@ Público: **parejas** (se pueden añadir más personas). Sin cuenta (copia de se
 ## Reglas y modelo de datos
 
 Ver [especificación funcional](docs/especificacion-funcional.md), §2 y §4.
+
+## Licencia
+
+Todos los derechos reservados: ver [`LICENSE`](LICENSE). Las bibliotecas de terceros conservan sus licencias (en la app: Ajustes › Versión › Licencias de código abierto).

@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.90.5 · diciembre de 2026._
+_Versión del producto: 0.91.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -638,6 +638,16 @@ con un texto listo («¿Alguien puede?», «Ya está», «Voy ahora»). Sin chat
 Como miembro, quiero leer la fecha de Hoy entera sin que se corte ni se haga más pequeña:
 «Sábado, 26 de diciembre», «Sáb, 26 dic» o «Sáb 26» según el sitio.
 
+**HU14.21 ★ · Tablets y plegables** — M · 0.91 · ✅
+Como miembro con una tablet, quiero aprovechar la pantalla: lista y ficha a la vez en Hoy, Casa y
+Calendario, y el resto en una columna centrada que no se estira.
+
+- Compacta (< 600 dp), como el móvil; media (600–839 dp), columna centrada; expandida (≥ 840 dp),
+  dos paneles.
+
+**HU12.10 · Licencias de código abierto** — S · 0.91 · ✅
+Como miembro, quiero ver qué bibliotecas usa la app y sus licencias (Ajustes › Versión).
+
 **Temas y letra grande (HU12.5 y ★HU12.8)** — S · 0.12 / 0.67 · ✅
 Como miembro, quiero modo automático, claro, oscuro o negro puro, y que la letra grande no corte
 nada. La elección es de cada móvil.
@@ -749,6 +759,8 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | HU12.9       | `domain/calendarSync.ts`, `calendar/`                                           | `calendarSync.test.ts`, `calendar081.test.tsx`  |
 | HU6.14       | `db/requests.ts` (`takeTask`), `ui/RequestCard.tsx`                             | `laHagoYo083.test.ts`                           |
 | HU6.15       | `purge_expired()`, `sync/manager.ts`                                            | `tests.sql` (hogares sin uso)                   |
+| HU14.21      | `ui/layout.ts`, `ui/TwoPane.tsx`, `ui/PaneDetail.tsx`, `ui/TaskDetail.tsx`      | `layout091.test.tsx`                            |
+| HU12.10      | `app/licencias.tsx`, `domain/licenses.ts`, `scripts/licencias.mjs`              | `licenses.test.ts`                              |
 | HU6.16–17    | `domain/rotation.ts`, `db/assignWorld.ts`, `db/rebalance.ts`, `db/assignWhy.ts` | `tiebreak084.test.ts`, `repartoAuto084.test.ts` |
 
 Pruebas manuales por versión: [`docs/pruebas-moviles.md`](../pruebas-moviles.md).

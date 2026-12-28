@@ -13,6 +13,10 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { tabUsesTwoPanes, useLayoutClass } from '@/ui/layout';
+import { TaskPane } from '@/ui/PaneDetail';
+import { TwoPane } from '@/ui/TwoPane';
+
 import { db } from '@/db/client';
 import {
   useGroupLink,
@@ -131,7 +135,7 @@ import { NoticeCard, RecreatedCard } from '@/ui/NoticeCard';
 import { YearReviewCard } from '@/ui/YearReviewCard';
 import { FIRST_STEPS_KEY, FirstStepsCard } from '@/ui/FirstStepsCard';
 import { LostAccessCard } from '@/ui/LostAccessCard';
-import { colors, fonts, spacing, heading } from '@/ui/theme';
+import { colors, fonts, radius, spacing, heading } from '@/ui/theme';
 
 type Undo = { message: string; run: () => void; change?: () => void };
 
@@ -304,6 +308,11 @@ export default function HoyScreen() {
   const completing = useCompleting();
   const mascot = useMascotOn();
   const [sheet, setSheet] = useState<'sort' | 'urgent' | 'routine' | 'timer' | null>(null);
+  // Pantallas anchas (0.91, PA1): la ficha se abre a la derecha en vez de en otra pantalla.
+  const panes = tabUsesTwoPanes(useLayoutClass(), 'index');
+  const [selected, setSelected] = useState<string | null>(null);
+  const openId = (id: string) =>
+    panes ? setSelected(id) : router.push({ pathname: '/tarea/[id]', params: { id } });
   // Tutorial guiado (0.30): llega como ?tour=nuevo|unido al crear o unirse, o ?tour=otra vez
   // desde Hogar. Se marca como visto en este móvil.
   const { tour: tourParam } = useLocalSearchParams<{ tour?: string }>();
@@ -683,7 +692,7 @@ export default function HoyScreen() {
     else setSheet('timer');
   };
 
-  const open = (t: TaskView) => router.push({ pathname: '/tarea/[id]', params: { id: t.id } });
+  const open = (t: TaskView) => openId(t.id);
   // Orden de las filas en pantalla, para la entrada escalonada (0.75).
   const order = new Map(groups.flatMap((g) => g.items).map((t, i) => [t.id, i]));
   const row = (t: TaskView) => (
@@ -715,448 +724,464 @@ export default function HoyScreen() {
         density={density}
       />
     );
+    const shown =
+      panes && t.id === selected ? (
+        <View key={t.id} style={styles.selected}>
+          {item}
+        </View>
+      ) : (
+        item
+      );
     return t.id === firstRowId ? (
       <View key={t.id} ref={rowAnchor} collapsable={false}>
-        {item}
+        {shown}
       </View>
     ) : (
-      item
+      shown
     );
   };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={{ flex: 1 }}>
-        <ScrollView
-          ref={scrollRef}
-          refreshControl={pull.refreshControl}
-          contentContainerStyle={styles.content}
-          scrollEventThrottle={64}
-          onScroll={(e) => {
-            const y = e.nativeEvent.contentOffset.y;
-            const top = y < 24;
-            if (top !== fabExtended) setFabExtended(top);
-            // Hogarín se aparta al bajar y vuelve al subir un poco (0.77, DE6).
-            const hide = fabAway(lastY.current, y, fabHidden);
-            lastY.current = y;
-            if (hide !== fabHidden) setFabHidden(hide);
-          }}
-        >
-          <View style={styles.header}>
-            {mascot && (
-              <View style={styles.headerMascot}>
-                <HeaderMascot size={36} expression={vacation ? 'sleepy' : 'happy'} />
+      <TwoPane
+        enabled={panes}
+        detail={<TaskPane id={selected} onClose={() => setSelected(null)} />}
+      >
+        <View style={{ flex: 1 }}>
+          <ScrollView
+            ref={scrollRef}
+            refreshControl={pull.refreshControl}
+            contentContainerStyle={styles.content}
+            scrollEventThrottle={64}
+            onScroll={(e) => {
+              const y = e.nativeEvent.contentOffset.y;
+              const top = y < 24;
+              if (top !== fabExtended) setFabExtended(top);
+              // Hogarín se aparta al bajar y vuelve al subir un poco (0.77, DE6).
+              const hide = fabAway(lastY.current, y, fabHidden);
+              lastY.current = y;
+              if (hide !== fabHidden) setFabHidden(hide);
+            }}
+          >
+            <View style={styles.header}>
+              {mascot && (
+                <View style={styles.headerMascot}>
+                  <HeaderMascot size={36} expression={vacation ? 'sleepy' : 'happy'} />
+                </View>
+              )}
+              <View style={{ flex: 1 }}>
+                {/* El saludo es el título de la pantalla (0.57); «Hoy» va en la pestaña. */}
+                {/* Siempre en una línea (0.68): si no cabe, la letra se reduce un poco. */}
+                <Text
+                  accessibilityRole="header"
+                  style={styles.title}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.7}
+                >
+                  {greeting(new Date().getHours(), me?.name)}
+                </Text>
+                <HeaderDate day={today} style={styles.date} />
               </View>
-            )}
-            <View style={{ flex: 1 }}>
-              {/* El saludo es el título de la pantalla (0.57); «Hoy» va en la pestaña. */}
-              {/* Siempre en una línea (0.68): si no cabe, la letra se reduce un poco. */}
-              <Text
-                accessibilityRole="header"
-                style={styles.title}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.7}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Buscar tareas"
+                onPress={() => router.push('/buscar')}
+                style={styles.bell}
+                hitSlop={8}
               >
-                {greeting(new Date().getHours(), me?.name)}
-              </Text>
-              <HeaderDate day={today} style={styles.date} />
+                <Ionicons name="search" size={25} color={colors.ink} />
+              </Pressable>
+              {bringShortcut && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Lista de la compra (Bring!)"
+                  onPress={shop}
+                  style={styles.bell}
+                  hitSlop={8}
+                >
+                  <Ionicons name="cart-outline" size={26} color={colors.ink} />
+                </Pressable>
+              )}
+              {shared && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    unseen > 0 ? `Peticiones y avisos: ${unseen} sin ver` : 'Peticiones y avisos'
+                  }
+                  onPress={() => router.push('/peticiones')}
+                  style={styles.bell}
+                  hitSlop={8}
+                >
+                  <Ionicons
+                    name={unseen > 0 ? 'notifications' : 'notifications-outline'}
+                    size={26}
+                    color={colors.ink}
+                  />
+                  {unseen > 0 && (
+                    <View style={styles.badge}>
+                      <Text style={styles.badgeText}>{unseen > 9 ? '9+' : unseen}</Text>
+                    </View>
+                  )}
+                </Pressable>
+              )}
+              {shared && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    group
+                      ? `Abrir el grupo del hogar en ${GROUP_APP_NAME[group.app]}`
+                      : 'Conectar el grupo del hogar'
+                  }
+                  accessibilityHint={group ? 'Mantén pulsado para cambiarlo o quitarlo' : undefined}
+                  onPress={() => (group ? void openGroup(group) : setGroupSheet(true))}
+                  onLongPress={() => setGroupSheet(true)}
+                  style={styles.bell}
+                  hitSlop={8}
+                >
+                  <Ionicons
+                    name={group ? 'chatbubbles' : 'chatbubbles-outline'}
+                    size={25}
+                    color={group ? colors.primaryDark : colors.ink}
+                  />
+                </Pressable>
+              )}
             </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Buscar tareas"
-              onPress={() => router.push('/buscar')}
-              style={styles.bell}
-              hitSlop={8}
-            >
-              <Ionicons name="search" size={25} color={colors.ink} />
-            </Pressable>
-            {bringShortcut && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Lista de la compra (Bring!)"
-                onPress={shop}
-                style={styles.bell}
-                hitSlop={8}
-              >
-                <Ionicons name="cart-outline" size={26} color={colors.ink} />
-              </Pressable>
-            )}
-            {shared && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  unseen > 0 ? `Peticiones y avisos: ${unseen} sin ver` : 'Peticiones y avisos'
-                }
-                onPress={() => router.push('/peticiones')}
-                style={styles.bell}
-                hitSlop={8}
-              >
-                <Ionicons
-                  name={unseen > 0 ? 'notifications' : 'notifications-outline'}
-                  size={26}
-                  color={colors.ink}
-                />
-                {unseen > 0 && (
-                  <View style={styles.badge}>
-                    <Text style={styles.badgeText}>{unseen > 9 ? '9+' : unseen}</Text>
-                  </View>
-                )}
-              </Pressable>
-            )}
-            {shared && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  group
-                    ? `Abrir el grupo del hogar en ${GROUP_APP_NAME[group.app]}`
-                    : 'Conectar el grupo del hogar'
-                }
-                accessibilityHint={group ? 'Mantén pulsado para cambiarlo o quitarlo' : undefined}
-                onPress={() => (group ? void openGroup(group) : setGroupSheet(true))}
-                onLongPress={() => setGroupSheet(true)}
-                style={styles.bell}
-                hitSlop={8}
-              >
-                <Ionicons
-                  name={group ? 'chatbubbles' : 'chatbubbles-outline'}
-                  size={25}
-                  color={group ? colors.primaryDark : colors.ink}
-                />
-              </Pressable>
-            )}
-          </View>
 
-          {coach && (
-            <CoachCard
-              message={coach}
-              onAction={() => {
-                const a = coach.action;
-                if (a?.taskId) router.push({ pathname: '/tarea/[id]', params: { id: a.taskId } });
-                else if (a?.route) router.push(a.route as never);
-              }}
-              onClose={() => setLocal(db, COACH_HIDDEN_KEY, today)}
-            />
-          )}
-          <TimerBanner views={views} />
-          {missing.map((p) => (
-            <Pressable
-              key={p.completionId}
-              accessibilityRole="button"
-              onPress={() => fixCost(p)}
-              style={styles.away}
-            >
-              <Ionicons name="receipt-outline" size={22} color={colors.ink} />
-              <Text style={[styles.muted, { flex: 1, color: colors.ink }]}>
-                Falta el coste de «{p.title}» ({formatRelativeDay(p.doneOn, today)}). Toca para
-                apuntarlo.
-              </Text>
-            </Pressable>
-          ))}
-          <NoticeCard />
-          <RecreatedCard />
-          {!touring && <NoticeCheckCard mascot={mascot} />}
-          {!touring && shared && <PresenceCard today={today} />}
-          {!touring && me && showCatchUpCard(catchUpList.length, catchUpDismissed, today) && (
-            <TipCard
-              mascot={mascot}
-              expression="happy"
-              title={`Se han juntado ${catchUpList.length} de otros días`}
-              body="Pasa en todas las casas. ¿Empezamos desde hoy, sin contar nada como hecho?"
-              action={{ label: 'Ponerse al día', onPress: openCatchUp }}
-              onDismiss={() => setLocal(db, CATCH_UP_DISMISSED_KEY, today)}
-            />
-          )}
-          {shared && newDismissed !== today && (
-            <NewForYouCard
-              tasks={newForMe}
-              today={today}
-              onDismiss={() => setLocal(db, NEW_FOR_YOU_KEY, today)}
-            />
-          )}
-          {shared && !group && !groupCardClosed && (
-            <GroupCard
-              onConnect={() => setGroupSheet(true)}
-              onClose={() => setLocal(db, GROUP_CARD_DISMISSED_KEY, '1')}
-            />
-          )}
-          <UpdateCards />
-          {!touring && (
-            <FirstStepsCard
-              anyDone={views.some((v) => v.lastDone !== null)}
-              alone={people.length <= 1}
-              hasWidget={hasWidget !== false}
-              hasProfile={!needsProfile}
-              onPinWidget={() => void pinWidget()}
-            />
-          )}
-          {!touring && <YearReviewCard hasHistory={views.some((v) => v.lastDone !== null)} />}
-          {!touring && dupPairs.length > 0 && (
-            <TipCard
-              mascot={mascot}
-              expression="thinking"
-              title="¿Tarea repetida?"
-              body={
-                dupPairs.length === 1
-                  ? `«${dupPairs[0][0].title}» parece estar dos veces en ${dupPairs[0][0].roomName}.`
-                  : `Hay ${dupPairs.length} tareas que parecen repetidas.`
-              }
-              action={{ label: 'Revisar', onPress: () => router.push('/duplicados') }}
-              onDismiss={() =>
-                setLocal(
-                  db,
-                  DUPLICATES_DISMISSED_KEY,
-                  [
-                    ...parseDismissed(dupDismissed),
-                    ...dupPairs.map(([a, b]) => pairKey(a.id, b.id)),
-                  ].join(','),
-                )
-              }
-            />
-          )}
-          <LostAccessCard />
-          {!touring && firstRowId && swipeTip.show ? (
-            <TipCard
-              mascot={mascot}
-              expression="wink"
-              title="Más rápido, deslizando"
-              body="Desliza una tarea a la derecha para marcarla y a la izquierda para aplazarla. El cronómetro está en «⋯»."
-              onDismiss={swipeTip.dismiss}
-            />
-          ) : !touring && firstRowId && barTip.show ? (
-            <TipCard
-              mascot={mascot}
-              expression="thinking"
-              title="La rayita de colores"
-              body="Es lo que le falta a cada tarea para tocar: se llena según pasan los días desde la última vez."
-              onDismiss={barTip.dismiss}
-            >
-              <UrgencyLegend />
-            </TipCard>
-          ) : !touring && !firstStepsOn && needsProfile && profileTip.show ? (
-            <TipCard
-              mascot={mascot}
-              title="¿A qué hora estás en casa?"
-              body="Dime cuándo te levantas, te acuestas y estás fuera, y te aviso en mejores momentos."
-              action={{ label: 'Decírtelo', onPress: askProfile }}
-              onDismiss={profileTip.dismiss}
-            />
-          ) : (
-            !touring &&
-            !firstStepsOn &&
-            hasWidget === false &&
-            widgetTip.show && (
+            {coach && (
+              <CoachCard
+                message={coach}
+                onAction={() => {
+                  const a = coach.action;
+                  if (a?.taskId) openId(a.taskId);
+                  else if (a?.route) router.push(a.route as never);
+                }}
+                onClose={() => setLocal(db, COACH_HIDDEN_KEY, today)}
+              />
+            )}
+            <TimerBanner views={views} />
+            {missing.map((p) => (
+              <Pressable
+                key={p.completionId}
+                accessibilityRole="button"
+                onPress={() => fixCost(p)}
+                style={styles.away}
+              >
+                <Ionicons name="receipt-outline" size={22} color={colors.ink} />
+                <Text style={[styles.muted, { flex: 1, color: colors.ink }]}>
+                  Falta el coste de «{p.title}» ({formatRelativeDay(p.doneOn, today)}). Toca para
+                  apuntarlo.
+                </Text>
+              </Pressable>
+            ))}
+            <NoticeCard />
+            <RecreatedCard />
+            {!touring && <NoticeCheckCard mascot={mascot} />}
+            {!touring && shared && <PresenceCard today={today} />}
+            {!touring && me && showCatchUpCard(catchUpList.length, catchUpDismissed, today) && (
               <TipCard
                 mascot={mascot}
                 expression="happy"
-                title="Hoy, en la pantalla de inicio"
-                body="Con el widget ves lo que toca y lo marcas sin abrir la app."
-                action={{ label: 'Añadir el widget', onPress: () => void pinWidget() }}
-                onDismiss={widgetTip.dismiss}
+                title={`Se han juntado ${catchUpList.length} de otros días`}
+                body="Pasa en todas las casas. ¿Empezamos desde hoy, sin contar nada como hecho?"
+                action={{ label: 'Ponerse al día', onPress: openCatchUp }}
+                onDismiss={() => setLocal(db, CATCH_UP_DISMISSED_KEY, today)}
               />
-            )
-          )}
-
-          {roomList.length > 0 && (
-            <View ref={addAnchor} collapsable={false}>
-              <QuickAdd
-                rooms={roomList}
-                defaultRoomId={roomList[0].id}
+            )}
+            {shared && newDismissed !== today && (
+              <NewForYouCard
+                tasks={newForMe}
                 today={today}
-                onAdd={quick.add}
-                onMore={quick.more}
-                duplicateOf={(title, roomId) => duplicateLookup(views)(title, [roomId])}
+                onDismiss={() => setLocal(db, NEW_FOR_YOU_KEY, today)}
               />
-            </View>
-          )}
+            )}
+            {shared && !group && !groupCardClosed && (
+              <GroupCard
+                onConnect={() => setGroupSheet(true)}
+                onClose={() => setLocal(db, GROUP_CARD_DISMISSED_KEY, '1')}
+              />
+            )}
+            <UpdateCards />
+            {!touring && (
+              <FirstStepsCard
+                anyDone={views.some((v) => v.lastDone !== null)}
+                alone={people.length <= 1}
+                hasWidget={hasWidget !== false}
+                hasProfile={!needsProfile}
+                onPinWidget={() => void pinWidget()}
+              />
+            )}
+            {!touring && <YearReviewCard hasHistory={views.some((v) => v.lastDone !== null)} />}
+            {!touring && dupPairs.length > 0 && (
+              <TipCard
+                mascot={mascot}
+                expression="thinking"
+                title="¿Tarea repetida?"
+                body={
+                  dupPairs.length === 1
+                    ? `«${dupPairs[0][0].title}» parece estar dos veces en ${dupPairs[0][0].roomName}.`
+                    : `Hay ${dupPairs.length} tareas que parecen repetidas.`
+                }
+                action={{ label: 'Revisar', onPress: () => router.push('/duplicados') }}
+                onDismiss={() =>
+                  setLocal(
+                    db,
+                    DUPLICATES_DISMISSED_KEY,
+                    [
+                      ...parseDismissed(dupDismissed),
+                      ...dupPairs.map(([a, b]) => pairKey(a.id, b.id)),
+                    ].join(','),
+                  )
+                }
+              />
+            )}
+            <LostAccessCard />
+            {!touring && firstRowId && swipeTip.show ? (
+              <TipCard
+                mascot={mascot}
+                expression="wink"
+                title="Más rápido, deslizando"
+                body="Desliza una tarea a la derecha para marcarla y a la izquierda para aplazarla. El cronómetro está en «⋯»."
+                onDismiss={swipeTip.dismiss}
+              />
+            ) : !touring && firstRowId && barTip.show ? (
+              <TipCard
+                mascot={mascot}
+                expression="thinking"
+                title="La rayita de colores"
+                body="Es lo que le falta a cada tarea para tocar: se llena según pasan los días desde la última vez."
+                onDismiss={barTip.dismiss}
+              >
+                <UrgencyLegend />
+              </TipCard>
+            ) : !touring && !firstStepsOn && needsProfile && profileTip.show ? (
+              <TipCard
+                mascot={mascot}
+                title="¿A qué hora estás en casa?"
+                body="Dime cuándo te levantas, te acuestas y estás fuera, y te aviso en mejores momentos."
+                action={{ label: 'Decírtelo', onPress: askProfile }}
+                onDismiss={profileTip.dismiss}
+              />
+            ) : (
+              !touring &&
+              !firstStepsOn &&
+              hasWidget === false &&
+              widgetTip.show && (
+                <TipCard
+                  mascot={mascot}
+                  expression="happy"
+                  title="Hoy, en la pantalla de inicio"
+                  body="Con el widget ves lo que toca y lo marcas sin abrir la app."
+                  action={{ label: 'Añadir el widget', onPress: () => void pinWidget() }}
+                  onDismiss={widgetTip.dismiss}
+                />
+              )
+            )}
 
-          {(vacation || meAway) && (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push('/ausencias')}
-              style={styles.away}
-            >
-              <Ionicons name="airplane-outline" size={22} color={colors.ink} />
-              <Text style={[styles.muted, { flex: 1, color: colors.ink }]}>
-                {vacation
-                  ? `De vacaciones hasta el ${formatLongDate(vacation.endDate).toLowerCase()}: no hay avisos y las tareas no se acumulan.`
-                  : `Estás fuera hasta el ${formatLongDate(meAway!.endDate).toLowerCase()}: no te toca nada nuevo.`}
-              </Text>
-            </Pressable>
-          )}
+            {roomList.length > 0 && (
+              <View ref={addAnchor} collapsable={false}>
+                <QuickAdd
+                  rooms={roomList}
+                  defaultRoomId={roomList[0].id}
+                  today={today}
+                  onAdd={quick.add}
+                  onMore={quick.more}
+                  duplicateOf={(title, roomId) => duplicateLookup(views)(title, [roomId])}
+                />
+              </View>
+            )}
 
-          {(shared || mineLeft > 1) && (
-            <ListControls
-              shared={shared}
-              person={todayPersonValue(person) ?? 'me'}
-              onPerson={pickPerson}
-              active={
-                urgentOnly || category !== 'all' || sort !== 'status' || typeof person === 'object'
-              }
-              onView={() => setSheet('sort')}
-              onBudget={() => router.push('/tanda')}
-            />
-          )}
+            {(vacation || meAway) && (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push('/ausencias')}
+                style={styles.away}
+              >
+                <Ionicons name="airplane-outline" size={22} color={colors.ink} />
+                <Text style={[styles.muted, { flex: 1, color: colors.ink }]}>
+                  {vacation
+                    ? `De vacaciones hasta el ${formatLongDate(vacation.endDate).toLowerCase()}: no hay avisos y las tareas no se acumulan.`
+                    : `Estás fuera hasta el ${formatLongDate(meAway!.endDate).toLowerCase()}: no te toca nada nuevo.`}
+                </Text>
+              </Pressable>
+            )}
 
-          {total > 0 && (
-            <DayHero
-              done={lists.done.length}
-              total={total}
-              pendingMinutes={pendingMinutes}
-              pending={mineLeft}
-              others={others.length}
-              overdue={lists.overdue.length}
-              streak={heroStreak}
-            />
-          )}
+            {(shared || mineLeft > 1) && (
+              <ListControls
+                shared={shared}
+                person={todayPersonValue(person) ?? 'me'}
+                onPerson={pickPerson}
+                active={
+                  urgentOnly ||
+                  category !== 'all' ||
+                  sort !== 'status' ||
+                  typeof person === 'object'
+                }
+                onView={() => setSheet('sort')}
+                onBudget={() => router.push('/tanda')}
+              />
+            )}
 
-          {tight && (
-            <SectionChips
-              sections={[
-                ...groups.map((g) => ({
-                  key: g.key,
-                  title: g.title,
-                  count: g.items.length,
-                  danger: g.danger,
-                })),
-                ...(postponed.length > 0
-                  ? [{ key: 'postponed', title: 'Aplazadas', count: postponed.length }]
-                  : []),
-                ...(lists.done.length > 0
-                  ? [{ key: 'done', title: 'Hechas hoy', count: lists.done.length }]
-                  : []),
-              ].filter((c) => collapsed.has(c.key))}
-              onOpen={toggleSection}
-            />
-          )}
-          {groups.map((g) => (
-            <CollapsibleSection
-              key={g.key}
-              chip={tight}
-              title={g.title}
-              count={g.items.length}
-              color={g.danger ? colors.danger : undefined}
-              collapsed={collapsed.has(g.key)}
-              onToggle={() => toggleSection(g.key)}
-            >
-              {g.items.map(row)}
-            </CollapsibleSection>
-          ))}
-          {mineView && celebrate && others.length === 0 && (
-            <DoneCelebration
-              count={lists.done.length}
-              minutes={todayMinutes}
-              streak={streak}
-              mascot={mascot}
-              prop={celebrationProp(lists.done)}
-              onAchievements={() => router.push('/logros')}
-            />
-          )}
-          {mineView && mineLeft === 0 && others.length === 0 && !celebrate && (
-            <EmptyState
-              mascot={
-                mascot ? (vacation ? 'sleepy' : views.length === 0 ? 'thinking' : 'happy') : null
-              }
-              title={views.length === 0 ? 'Aún no hay tareas' : 'Todo al día'}
-              body={
-                views.length === 0
-                  ? 'Añade las tareas de la casa y Hogarín os dirá qué toca cada día.'
-                  : next
-                    ? `Lo próximo: «${next.title}» ${formatRelativeDay(next.due, today)}.`
-                    : 'No hay nada previsto.'
-              }
-              actions={[
-                { label: 'Añadir tarea', onPress: () => router.push('/tarea/nueva') },
-                ...(views.length === 0
-                  ? [{ label: 'Ver habitaciones', onPress: () => router.push('/habitaciones') }]
-                  : [{ label: 'Ver el calendario', onPress: () => router.push('/calendario') }]),
-              ]}
-            />
-          )}
-          {mineView && mineLeft === 0 && others.length > 0 && (
-            <EmptyState
-              mascot={mascot ? 'wink' : null}
-              title="Lo tuyo está hecho"
-              body={`Queda lo que le toca a ${otherNames}.`}
-              actions={[{ label: 'Ver todas', onPress: () => setPerson('all') }]}
-            />
-          )}
-          {category !== 'all' && !urgentOnly && groups.length === 0 && (
-            <EmptyState
-              mascot={mascot ? 'happy' : null}
-              title="Nada de este tipo"
-              body="Hoy no hay tareas de este tipo por hacer."
-              actions={[{ label: 'Ver todo', onPress: () => setCategory('all') }]}
-            />
-          )}
-          {urgentOnly && groups.length === 0 && (
-            <EmptyState
-              mascot={mascot ? 'happy' : null}
-              title="Nada urgente"
-              body="No hay nada vencido. Lo de hoy sigue en su sitio."
-              actions={[{ label: 'Ver todo', onPress: () => setUrgentOnly(false) }]}
-            />
-          )}
-          {!urgentOnly && !mineView && groups.length === 0 && (
-            <EmptyState
-              mascot={mascot ? 'happy' : null}
-              title="Nada pendiente"
-              body={
-                person === 'all'
-                  ? 'En casa no queda nada para hoy.'
-                  : `${personName(person)} no tiene nada pendiente hoy.`
-              }
-              actions={[{ label: 'Ver lo mío', onPress: () => setPerson('me') }]}
-            />
-          )}
-          {postponed.length > 0 && (
-            <CollapsibleSection
-              title="Aplazadas"
-              count={postponed.length}
-              collapsed={collapsed.has('postponed')}
-              onToggle={() => toggleSection('postponed')}
-              chip={tight}
-            >
-              {tight
-                ? groupByDay(postponed, today).map((d) => (
-                    <View key={d.day} style={{ gap: spacing.sm }}>
-                      <Text style={styles.dayGroup} accessibilityRole="header">
-                        {d.label} · {d.items.length}
-                      </Text>
-                      {d.items.map(row)}
-                    </View>
-                  ))
-                : postponed.map(row)}
-            </CollapsibleSection>
-          )}
-          {lists.done.length > 0 && (
-            <CollapsibleSection
-              title="Hechas hoy"
-              count={lists.done.length}
-              collapsed={collapsed.has('done')}
-              onToggle={() => toggleSection('done')}
-              chip={tight}
-            >
-              {lists.done.map(row)}
-            </CollapsibleSection>
-          )}
-        </ScrollView>
-        {pull.peek}
+            {total > 0 && (
+              <DayHero
+                done={lists.done.length}
+                total={total}
+                pendingMinutes={pendingMinutes}
+                pending={mineLeft}
+                others={others.length}
+                overdue={lists.overdue.length}
+                streak={heroStreak}
+              />
+            )}
 
-        <MascotFab
-          anchorRef={fabAnchor}
-          extended={fabExtended}
-          hidden={fabHidden}
-          expression={fabExpression}
-          items={fabItems({
-            urgentRooms: urgentRooms.length,
-            urgentTasks: urgentRooms.reduce((n, r) => n + r.tasks.length, 0),
-            routinesToday: routinesToday.length,
-            timerRunning: activeTimer !== null,
-          })}
-          onPick={pickFab}
-        />
-      </View>
+            {tight && (
+              <SectionChips
+                sections={[
+                  ...groups.map((g) => ({
+                    key: g.key,
+                    title: g.title,
+                    count: g.items.length,
+                    danger: g.danger,
+                  })),
+                  ...(postponed.length > 0
+                    ? [{ key: 'postponed', title: 'Aplazadas', count: postponed.length }]
+                    : []),
+                  ...(lists.done.length > 0
+                    ? [{ key: 'done', title: 'Hechas hoy', count: lists.done.length }]
+                    : []),
+                ].filter((c) => collapsed.has(c.key))}
+                onOpen={toggleSection}
+              />
+            )}
+            {groups.map((g) => (
+              <CollapsibleSection
+                key={g.key}
+                chip={tight}
+                title={g.title}
+                count={g.items.length}
+                color={g.danger ? colors.danger : undefined}
+                collapsed={collapsed.has(g.key)}
+                onToggle={() => toggleSection(g.key)}
+              >
+                {g.items.map(row)}
+              </CollapsibleSection>
+            ))}
+            {mineView && celebrate && others.length === 0 && (
+              <DoneCelebration
+                count={lists.done.length}
+                minutes={todayMinutes}
+                streak={streak}
+                mascot={mascot}
+                prop={celebrationProp(lists.done)}
+                onAchievements={() => router.push('/logros')}
+              />
+            )}
+            {mineView && mineLeft === 0 && others.length === 0 && !celebrate && (
+              <EmptyState
+                mascot={
+                  mascot ? (vacation ? 'sleepy' : views.length === 0 ? 'thinking' : 'happy') : null
+                }
+                title={views.length === 0 ? 'Aún no hay tareas' : 'Todo al día'}
+                body={
+                  views.length === 0
+                    ? 'Añade las tareas de la casa y Hogarín os dirá qué toca cada día.'
+                    : next
+                      ? `Lo próximo: «${next.title}» ${formatRelativeDay(next.due, today)}.`
+                      : 'No hay nada previsto.'
+                }
+                actions={[
+                  { label: 'Añadir tarea', onPress: () => router.push('/tarea/nueva') },
+                  ...(views.length === 0
+                    ? [{ label: 'Ver habitaciones', onPress: () => router.push('/habitaciones') }]
+                    : [{ label: 'Ver el calendario', onPress: () => router.push('/calendario') }]),
+                ]}
+              />
+            )}
+            {mineView && mineLeft === 0 && others.length > 0 && (
+              <EmptyState
+                mascot={mascot ? 'wink' : null}
+                title="Lo tuyo está hecho"
+                body={`Queda lo que le toca a ${otherNames}.`}
+                actions={[{ label: 'Ver todas', onPress: () => setPerson('all') }]}
+              />
+            )}
+            {category !== 'all' && !urgentOnly && groups.length === 0 && (
+              <EmptyState
+                mascot={mascot ? 'happy' : null}
+                title="Nada de este tipo"
+                body="Hoy no hay tareas de este tipo por hacer."
+                actions={[{ label: 'Ver todo', onPress: () => setCategory('all') }]}
+              />
+            )}
+            {urgentOnly && groups.length === 0 && (
+              <EmptyState
+                mascot={mascot ? 'happy' : null}
+                title="Nada urgente"
+                body="No hay nada vencido. Lo de hoy sigue en su sitio."
+                actions={[{ label: 'Ver todo', onPress: () => setUrgentOnly(false) }]}
+              />
+            )}
+            {!urgentOnly && !mineView && groups.length === 0 && (
+              <EmptyState
+                mascot={mascot ? 'happy' : null}
+                title="Nada pendiente"
+                body={
+                  person === 'all'
+                    ? 'En casa no queda nada para hoy.'
+                    : `${personName(person)} no tiene nada pendiente hoy.`
+                }
+                actions={[{ label: 'Ver lo mío', onPress: () => setPerson('me') }]}
+              />
+            )}
+            {postponed.length > 0 && (
+              <CollapsibleSection
+                title="Aplazadas"
+                count={postponed.length}
+                collapsed={collapsed.has('postponed')}
+                onToggle={() => toggleSection('postponed')}
+                chip={tight}
+              >
+                {tight
+                  ? groupByDay(postponed, today).map((d) => (
+                      <View key={d.day} style={{ gap: spacing.sm }}>
+                        <Text style={styles.dayGroup} accessibilityRole="header">
+                          {d.label} · {d.items.length}
+                        </Text>
+                        {d.items.map(row)}
+                      </View>
+                    ))
+                  : postponed.map(row)}
+              </CollapsibleSection>
+            )}
+            {lists.done.length > 0 && (
+              <CollapsibleSection
+                title="Hechas hoy"
+                count={lists.done.length}
+                collapsed={collapsed.has('done')}
+                onToggle={() => toggleSection('done')}
+                chip={tight}
+              >
+                {lists.done.map(row)}
+              </CollapsibleSection>
+            )}
+          </ScrollView>
+          {pull.peek}
+
+          <MascotFab
+            anchorRef={fabAnchor}
+            extended={fabExtended}
+            hidden={fabHidden}
+            expression={fabExpression}
+            items={fabItems({
+              urgentRooms: urgentRooms.length,
+              urgentTasks: urgentRooms.reduce((n, r) => n + r.tasks.length, 0),
+              routinesToday: routinesToday.length,
+              timerRunning: activeTimer !== null,
+            })}
+            onPick={pickFab}
+          />
+        </View>
+      </TwoPane>
 
       <GroupLinkSheet visible={groupSheet} onClose={() => setGroupSheet(false)} current={group} />
       <GroupShareSheet title={sharing} link={group} onClose={() => setSharing(null)} />
@@ -1304,6 +1329,7 @@ export default function HoyScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, paddingBottom: 120, gap: spacing.md },
+  selected: { borderRadius: radius.lg, borderWidth: 2, borderColor: colors.primary },
   dayGroup: {
     fontSize: 11,
     fontWeight: '700',

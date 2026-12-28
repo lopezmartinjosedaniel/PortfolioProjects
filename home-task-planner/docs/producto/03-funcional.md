@@ -1,6 +1,6 @@
 # Documento funcional — Hogarín
 
-_Versión del producto: 0.90.5 · diciembre de 2026._
+_Versión del producto: 0.91.0 · diciembre de 2026._
 
 Qué hace Hogarín, para quién, con qué reglas y en qué pantallas. Las historias de usuario con sus
 criterios de aceptación están en [04-historias-de-usuario.md](04-historias-de-usuario.md) y el
@@ -139,6 +139,7 @@ flowchart LR
   hogar --> reparto[Reparto] & stats[Estadísticas] & resumen[Resúmenes] & logros[Logros] & gastos[Gastos] & invitar[Invitar] & perfil[Mi rutina]
   hogar --> ajustes[Ajustes]
   ajustes --> privacidad[Privacidad] & copia[Copia] & ayuda[Ayuda] & analisis[Análisis de uso]
+  ajustes --> licencias[Licencias]
   ajustes --> pruebas[Modo de prueba · admins] --> registro[Registro]
 ```
 
@@ -151,7 +152,11 @@ flowchart LR
 | Hogar           | Tú, Personas, Organización (reparto, gastos, resúmenes, estadísticas, logros).          |
 | Ficha de tarea  | Estado, «Hecha», aplazar, cronometrar, quién la tiene, calendario, aviso, pasos, nota.  |
 | Ajustes         | Avisos, aspecto, compra, seguridad, privacidad, sincronización, ayuda, versión.         |
+| Licencias       | Bibliotecas de terceros y el texto de su licencia, con buscador.                        |
 | Análisis de uso | Solo operadores: Resumen, Journeys, Funnels, Logs.                                      |
+
+En tablets (0.91): desde 600 dp el contenido va en una columna centrada; desde 840 dp, Hoy, Casa y
+Calendario enseñan la lista a la izquierda y la ficha (tarea, habitación o día) a la derecha.
 
 Entradas externas: widgets, avisos (con acciones), enlace de invitación, accesos directos de
 Android («Añadir tarea», «Tengo 15 minutos», «Lo urgente»).
@@ -218,7 +223,7 @@ El grupo del hogar (0.79) sí se comparte: lo ve todo el hogar.
 | Sincronización | Cambios en los demás móviles en segundos con push o Realtime; si no, al abrir.                                          |
 | Accesibilidad  | WCAG 2.1 AA: contraste 4,5:1 (3:1 en marcas), 48 dp, TalkBack, letra hasta 1,5× en títulos, sin animaciones si se pide. |
 | Idioma         | Español.                                                                                                                |
-| Compatibilidad | Android 7.0 o superior (API 24); versiones distintas de la app conviven.                                                |
+| Compatibilidad | Android 7.0 o superior (API 24); versiones distintas de la app conviven. Móviles, tablets y plegables (0.91).           |
 | Límites        | Hasta 6 personas, 3000 tareas, 200 habitaciones, 200 rutinas por hogar (pruebas: `docs/pruebas-de-requisitos.md`).      |
 | Seguridad      | Ver [`docs/seguridad.md`](../seguridad.md).                                                                             |
 

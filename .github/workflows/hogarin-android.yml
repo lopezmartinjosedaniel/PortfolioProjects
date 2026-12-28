@@ -268,6 +268,9 @@ jobs:
               console.error('::error::SUPABASE_ANON_KEY no es la clave pública (anon): no se compila');
               process.exit(1);
             }"
+      - name: Licencias de código abierto para la app
+        # 0.91 (LC1): Ajustes › Versión › Licencias; el repositorio solo guarda una lista vacía.
+        run: node ../scripts/licencias.mjs src/legal/licencias.json
       - name: Generar proyecto Android (prebuild)
         # La URL y la clave pública de Supabase son variables del repositorio (no secretos):
         # la clave «anon» va dentro del APK y la protegen las reglas RLS del servidor.

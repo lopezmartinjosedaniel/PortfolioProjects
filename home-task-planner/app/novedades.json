@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.91.0",
+    "cambios": [
+      "En tablets y plegables: en Hoy, Casa y Calendario ves la lista y la ficha a la vez; el resto de pantallas, en una columna centrada.",
+      "Ajustes › Versión › Licencias de código abierto: las bibliotecas que usa Hogarín y sus licencias."
+    ]
+  },
+  {
     "version": "0.90.5",
     "cambios": [
       "Más fiabilidad: cada cambio del servidor se ensaya antes con una copia de los datos, y el servidor se vigila cada día.",

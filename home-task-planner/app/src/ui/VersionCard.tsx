@@ -93,6 +93,12 @@ export function VersionCard() {
         variant={state === 'newer' ? 'primary' : 'secondary'}
         onPress={() => void openDownloadPage()}
       />
+      {/* Licencias de las bibliotecas que usa la app (0.91, LC1). */}
+      <Button
+        label="Licencias de código abierto"
+        variant="secondary"
+        onPress={() => router.push('/licencias')}
+      />
     </Card>
   );
 }

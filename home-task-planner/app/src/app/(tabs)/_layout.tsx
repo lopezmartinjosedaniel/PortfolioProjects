@@ -5,6 +5,7 @@ import { View } from 'react-native';
 
 import { useHousehold } from '@/db/hooks';
 import { useInbox } from '@/lib/useInbox';
+import { centeredStyle, tabUsesTwoPanes, useLayoutClass } from '@/ui/layout';
 import { useReduceMotion } from '@/ui/motion';
 import { colors } from '@/ui/theme';
 import { TourHost } from '@/ui/TourHost';
@@ -24,6 +25,8 @@ export default function TabsLayout() {
   const { household, loaded } = useHousehold();
   const { unseen } = useInbox();
   const still = useReduceMotion();
+  // Pantallas anchas (0.91, PA1): Hoy, Casa y Calendario en dos paneles; el resto, centrado.
+  const layout = useLayoutClass();
   if (!loaded) return null;
   if (!household) return <Redirect href="/bienvenida" />;
 
@@ -50,6 +53,7 @@ export default function TabsLayout() {
             name={name}
             options={{
               title,
+              sceneStyle: tabUsesTwoPanes(layout, name) ? undefined : centeredStyle(layout),
               tabBarBadge: name === 'index' && unseen > 0 ? unseen : undefined,
               tabBarBadgeStyle: { backgroundColor: colors.primary, fontSize: 12 },
               tabBarIcon: ({ color, focused }) => (

@@ -532,3 +532,11 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
+
+### 5.113 · Tablets y licencias (0.91)
+
+1. Ajustes › Versión › «Licencias de código abierto»: sale «N bibliotecas. Gracias a quienes las hacen.»; busca «react» y «apache»; abre una y el texto se puede seleccionar.
+2. En una tablet o un plegable abierto en vertical (600–839 dp): Ajustes, Hogar y Rutinas ocupan una columna centrada, sin estirarse de lado a lado.
+3. En una tablet en horizontal (840 dp o más): en Hoy, toca una tarea; su ficha sale a la derecha y la fila queda marcada. «Editar» abre el formulario; «Hecha» la marca sin salir de Hoy.
+4. En Casa, toca una habitación: sale a la derecha; dentro, toca una tarea y «Habitación» vuelve atrás. En Calendario, el día elegido sale a la derecha (semana y mes).
+5. Gira la tablet a vertical: vuelve a una sola columna sin perder lo que estabas haciendo. En el móvil nada cambia.

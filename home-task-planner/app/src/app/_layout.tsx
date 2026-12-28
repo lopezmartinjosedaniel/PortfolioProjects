@@ -16,6 +16,7 @@ import { SheetHost } from '@/ui/confirm';
 import { TrophyToast } from '@/ui/TrophyToast';
 import { Confetti } from '@/ui/Confetti';
 import { CostumeBridge } from '@/ui/CostumeBridge';
+import { centeredStyle, useLayoutClass } from '@/ui/layout';
 import { colors, isDark } from '@/ui/theme';
 
 const base = isDark ? DarkTheme : DefaultTheme;
@@ -32,6 +33,8 @@ const navTheme = {
 };
 
 export default function RootLayout() {
+  // Pantallas anchas (0.91, PA1): lo que no son pestañas, en una columna centrada.
+  const layout = useLayoutClass();
   return (
     <ThemeProvider value={navTheme}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
@@ -51,10 +54,13 @@ export default function RootLayout() {
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.ink,
           headerShadowVisible: false,
-          contentStyle: { backgroundColor: colors.background },
+          contentStyle: [{ backgroundColor: colors.background }, centeredStyle(layout)],
         }}
       >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="(tabs)"
+          options={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
+        />
         <Stack.Screen name="bienvenida" options={{ headerShown: false }} />
         <Stack.Screen name="widget" options={{ headerShown: false, animation: 'none' }} />
         <Stack.Screen name="ficha" options={{ title: 'Hogarín', presentation: 'modal' }} />
@@ -94,6 +100,8 @@ export default function RootLayout() {
         <Stack.Screen name="ayuda" options={{ title: 'Pregúntale a Hogarín' }} />
         <Stack.Screen name="duplicados" options={{ title: 'Tareas repetidas' }} />
         <Stack.Screen name="buscar" options={{ title: 'Buscar' }} />
+        <Stack.Screen name="licencias" options={{ title: 'Licencias de código abierto' }} />
+        <Stack.Screen name="licencia" options={{ title: 'Licencia' }} />
         <Stack.Screen
           name="sugerencia"
           options={{ title: 'Enviar una sugerencia', presentation: 'modal' }}

@@ -3,6 +3,9 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { tabUsesTwoPanes, useLayoutClass } from '@/ui/layout';
+import { TwoPane } from '@/ui/TwoPane';
+
 import { db } from '@/db/client';
 import {
   useAbsences,
@@ -68,6 +71,7 @@ export default function CalendarioScreen() {
   const tip = useTip('calendario');
   const [mode, setMode] = useState<Mode>('week');
   const [selected, setSelected] = useState<ISODate>(today);
+  const panes = tabUsesTwoPanes(useLayoutClass(), 'calendario');
   const [month, setMonth] = useState<ISOMonth>(monthOf(today));
   const [monthDay, setMonthDay] = useState<ISODate | null>(null);
   const [filter, setFilter] = useState<Filter>({ kind: 'all' });
@@ -170,191 +174,214 @@ export default function CalendarioScreen() {
   const monthSplit = splitMinutes(monthDone, memberIds);
   const monthPlanned = monthDays.filter((d) => d >= today).flatMap(plannedOn);
 
-  return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content} refreshControl={pull.refreshControl}>
-        <View style={styles.header}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.subtitle}>Quién hizo qué y qué toca</Text>
-            <Text
-              accessibilityRole="header"
-              style={styles.title}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.75}
-            >
-              Calendario
-            </Text>
-          </View>
+  // Pantallas anchas (0.91, PA1): el día elegido, a la derecha.
+  const weekDay = (
+    <>
+      {awayOn(selected) && (
+        <View style={styles.awayNote}>
+          <View style={styles.awayBar} />
+          <Text style={styles.legendText}>{awayOn(selected)}</Text>
         </View>
-        {tip.show && (
-          <TipCard
-            mascot={mascot}
-            title="Lo hecho y lo que viene"
-            body="Toca un día para ver qué se hizo o qué toca. Si se te olvidó marcar algo, puedes apuntarlo en un día pasado."
-            onDismiss={tip.dismiss}
-          />
-        )}
-
-        <View style={styles.controls}>
-          <Segmented
-            label="Vista del calendario"
-            options={[
-              { value: 'week', label: 'Semana' },
-              { value: 'month', label: 'Mes' },
-            ]}
-            value={mode}
-            onChange={(m) => {
-              if (m === 'month' && mode !== 'month') {
-                setMonth(monthOf(selected));
-                setMonthDay(selected);
-              }
-              setMode(m);
+      )}
+      <DayDetail
+        day={selected}
+        today={today}
+        done={doneOn(selected)}
+        planned={plannedOn(selected)}
+        routines={routinesFor(selected)}
+        views={viewMap}
+        people={people}
+        collapsed={collapsed}
+        onToggle={toggleSection}
+        density={density}
+      />
+    </>
+  );
+  const monthDayPanel = (
+    <>
+      {monthDay && monthOf(monthDay) === month && (
+        <DaySummary lines={summary(monthDay)}>
+          <Button
+            label="Ver el día en la semana"
+            variant="secondary"
+            onPress={() => {
+              setSelected(monthDay);
+              setMode('week');
             }}
           />
-          {shared && (
-            <ViewButton
-              text={filterLabel}
-              a11y={`Ver las tareas de: ${filterLabel}. Cambiar`}
-              active={filter.kind !== 'all'}
-              onPress={() => setPicking(true)}
+          {monthDay >= today && (
+            <Button
+              label="Apuntar ausencia o vacaciones"
+              variant="secondary"
+              onPress={() => router.push({ pathname: '/ausencias', params: { day: monthDay } })}
             />
           )}
-        </View>
+        </DaySummary>
+      )}
+    </>
+  );
 
-        <View style={styles.nav}>
-          <IconButton icon="chevron-back" label="Anterior" onPress={() => shift(-1)} />
-          <View style={{ flex: 1, alignItems: 'center' }}>
-            <Text style={styles.period}>
-              {mode === 'week' ? formatWeek(selected) : formatMonth(month)}
-            </Text>
-            {mode === 'week' && selected !== today && (
+  return (
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <TwoPane
+        enabled={panes}
+        detail={
+          <ScrollView contentContainerStyle={styles.content}>
+            {mode === 'week' ? weekDay : monthDayPanel}
+          </ScrollView>
+        }
+      >
+        <ScrollView contentContainerStyle={styles.content} refreshControl={pull.refreshControl}>
+          <View style={styles.header}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.subtitle}>Quién hizo qué y qué toca</Text>
               <Text
-                accessibilityRole="button"
-                onPress={() => setSelected(today)}
-                style={styles.backToday}
+                accessibilityRole="header"
+                style={styles.title}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
               >
-                Volver a hoy
+                Calendario
               </Text>
+            </View>
+          </View>
+          {tip.show && (
+            <TipCard
+              mascot={mascot}
+              title="Lo hecho y lo que viene"
+              body="Toca un día para ver qué se hizo o qué toca. Si se te olvidó marcar algo, puedes apuntarlo en un día pasado."
+              onDismiss={tip.dismiss}
+            />
+          )}
+
+          <View style={styles.controls}>
+            <Segmented
+              label="Vista del calendario"
+              options={[
+                { value: 'week', label: 'Semana' },
+                { value: 'month', label: 'Mes' },
+              ]}
+              value={mode}
+              onChange={(m) => {
+                if (m === 'month' && mode !== 'month') {
+                  setMonth(monthOf(selected));
+                  setMonthDay(selected);
+                }
+                setMode(m);
+              }}
+            />
+            {shared && (
+              <ViewButton
+                text={filterLabel}
+                a11y={`Ver las tareas de: ${filterLabel}. Cambiar`}
+                active={filter.kind !== 'all'}
+                onPress={() => setPicking(true)}
+              />
             )}
           </View>
-          <IconButton icon="chevron-forward" label="Siguiente" onPress={() => shift(1)} />
-        </View>
 
-        {mode === 'week' ? (
-          <>
-            <View ref={weekAnchor} collapsable={false}>
-              <WeekStrip
-                days={week}
-                today={today}
-                selected={selected}
-                onSelect={setSelected}
-                info={(d) => ({
-                  dots: dayDots(doneOn(d), people),
-                  forecastMinutes: sumMinutes(plannedOn(d)),
-                  away: awayOn(d),
-                })}
-              />
+          <View style={styles.nav}>
+            <IconButton icon="chevron-back" label="Anterior" onPress={() => shift(-1)} />
+            <View style={{ flex: 1, alignItems: 'center' }}>
+              <Text style={styles.period}>
+                {mode === 'week' ? formatWeek(selected) : formatMonth(month)}
+              </Text>
+              {mode === 'week' && selected !== today && (
+                <Text
+                  accessibilityRole="button"
+                  onPress={() => setSelected(today)}
+                  style={styles.backToday}
+                >
+                  Volver a hoy
+                </Text>
+              )}
             </View>
-            {shared && (
-              <View style={styles.legend}>
-                {people.map((p) => (
-                  <View key={p.id} style={styles.legendItem}>
-                    <View style={[styles.dot, { backgroundColor: p.color }]} />
-                    <Text style={styles.legendText}>{p.name}</Text>
-                  </View>
-                ))}
-                <View style={styles.legendItem}>
-                  <View style={[styles.dot, { backgroundColor: colors.both }]} />
-                  <Text style={styles.legendText}>Ambos</Text>
-                </View>
-              </View>
-            )}
-            {awayOn(selected) && (
-              <View style={styles.awayNote}>
-                <View style={styles.awayBar} />
-                <Text style={styles.legendText}>{awayOn(selected)}</Text>
-              </View>
-            )}
-            <DayDetail
-              day={selected}
-              today={today}
-              done={doneOn(selected)}
-              planned={plannedOn(selected)}
-              routines={routinesFor(selected)}
-              views={viewMap}
-              people={people}
-              collapsed={collapsed}
-              onToggle={toggleSection}
-              density={density}
-            />
-          </>
-        ) : (
-          <>
-            <MonthGrid
-              month={month}
-              today={today}
-              selected={monthDay}
-              doneMinutes={(d) => sumMinutes(doneOn(d))}
-              forecastMinutes={(d) => sumMinutes(plannedOn(d))}
-              onSelect={setMonthDay}
-              away={awayOn}
-            />
-            {monthDay && monthOf(monthDay) === month && (
-              <DaySummary lines={summary(monthDay)}>
-                <Button
-                  label="Ver el día en la semana"
-                  variant="secondary"
-                  onPress={() => {
-                    setSelected(monthDay);
-                    setMode('week');
-                  }}
+            <IconButton icon="chevron-forward" label="Siguiente" onPress={() => shift(1)} />
+          </View>
+
+          {mode === 'week' ? (
+            <>
+              <View ref={weekAnchor} collapsable={false}>
+                <WeekStrip
+                  days={week}
+                  today={today}
+                  selected={selected}
+                  onSelect={setSelected}
+                  info={(d) => ({
+                    dots: dayDots(doneOn(d), people),
+                    forecastMinutes: sumMinutes(plannedOn(d)),
+                    away: awayOn(d),
+                  })}
                 />
-                {monthDay >= today && (
-                  <Button
-                    label="Apuntar ausencia o vacaciones"
-                    variant="secondary"
-                    onPress={() =>
-                      router.push({ pathname: '/ausencias', params: { day: monthDay } })
-                    }
-                  />
-                )}
-              </DaySummary>
-            )}
-            <Text
-              style={styles.section}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.75}
-            >
-              Totales de {formatMonth(month)}
-            </Text>
-            <DaySummary
-              lines={[
-                {
-                  label: 'Hecho',
-                  value: `${monthDone.length} tareas · ${sumMinutes(monthDone)} min`,
-                },
-                ...(monthPlanned.length > 0
-                  ? [{ label: 'Previsto (desde hoy)', value: `${sumMinutes(monthPlanned)} min` }]
-                  : []),
-                ...(shared
-                  ? [
-                      ...people.map((p) => ({
-                        label: `${p.name} (con conjuntas)`,
-                        value: `${monthSplit.perMember.get(p.id) ?? 0} min · ${Math.round(
-                          (monthSplit.share.get(p.id) ?? 0) * 100,
-                        )} %`,
-                        color: p.color,
-                      })),
-                      { label: 'Ambos', value: `${monthSplit.joint} min`, color: 'joint' as const },
-                    ]
-                  : []),
-              ]}
-            />
-          </>
-        )}
-      </ScrollView>
+              </View>
+              {shared && (
+                <View style={styles.legend}>
+                  {people.map((p) => (
+                    <View key={p.id} style={styles.legendItem}>
+                      <View style={[styles.dot, { backgroundColor: p.color }]} />
+                      <Text style={styles.legendText}>{p.name}</Text>
+                    </View>
+                  ))}
+                  <View style={styles.legendItem}>
+                    <View style={[styles.dot, { backgroundColor: colors.both }]} />
+                    <Text style={styles.legendText}>Ambos</Text>
+                  </View>
+                </View>
+              )}
+              {!panes && weekDay}
+            </>
+          ) : (
+            <>
+              <MonthGrid
+                month={month}
+                today={today}
+                selected={monthDay}
+                doneMinutes={(d) => sumMinutes(doneOn(d))}
+                forecastMinutes={(d) => sumMinutes(plannedOn(d))}
+                onSelect={setMonthDay}
+                away={awayOn}
+              />
+              {!panes && monthDayPanel}
+              <Text
+                style={styles.section}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+              >
+                Totales de {formatMonth(month)}
+              </Text>
+              <DaySummary
+                lines={[
+                  {
+                    label: 'Hecho',
+                    value: `${monthDone.length} tareas · ${sumMinutes(monthDone)} min`,
+                  },
+                  ...(monthPlanned.length > 0
+                    ? [{ label: 'Previsto (desde hoy)', value: `${sumMinutes(monthPlanned)} min` }]
+                    : []),
+                  ...(shared
+                    ? [
+                        ...people.map((p) => ({
+                          label: `${p.name} (con conjuntas)`,
+                          value: `${monthSplit.perMember.get(p.id) ?? 0} min · ${Math.round(
+                            (monthSplit.share.get(p.id) ?? 0) * 100,
+                          )} %`,
+                          color: p.color,
+                        })),
+                        {
+                          label: 'Ambos',
+                          value: `${monthSplit.joint} min`,
+                          color: 'joint' as const,
+                        },
+                      ]
+                    : []),
+                ]}
+              />
+            </>
+          )}
+        </ScrollView>
+      </TwoPane>
       {pull.peek}
       <OptionSheet
         visible={picking}
