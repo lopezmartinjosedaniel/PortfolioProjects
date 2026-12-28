@@ -16,7 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { tabUsesTwoPanes, useLayoutClass } from '@/ui/layout';
 import { parseOrder, TODAY_ORDER_KEY } from '@/domain/manualOrder';
 import { canThank } from '@/domain/thanks';
-import { DAY_CAP_KEY, DAY_CAP_SEEN_KEY, parseDayCap } from '@/domain/dayCap';
+import { capForDay, DAY_CAP_KEY, DAY_CAP_SEEN_KEY, parseDayCap } from '@/domain/dayCap';
 import { myCapState } from '@/db/dayCapData';
 import { setThanks } from '@/db/thanks';
 import { showUndo as showGlobalUndo } from '@/ui/undoToast';
@@ -61,7 +61,7 @@ import {
 } from '@/db/todaySort';
 import { DENSITY_KEY, groupByDay, parseDensity } from '@/domain/density';
 import { GROUP_APP_NAME, GROUP_CARD_DISMISSED_KEY } from '@/domain/groupChat';
-import { covers, onVacation } from '@/domain/absences';
+import { awayMinutesOn, covers, onVacation } from '@/domain/absences';
 import { creditedMember, type PurchaseRow } from '@/db/expenses';
 import {
   completeTask,
@@ -187,7 +187,10 @@ export default function HoyScreen() {
         : (people.find((m) => m.id === p.memberId)?.name ?? '');
   const meId = shared ? (me?.id ?? null) : null;
   // Día ligero (0.94, QC2): aviso si hoy me toca más que mi tope.
-  const dayCap = parseDayCap(useLocalSetting(DAY_CAP_KEY));
+  const fullCap = parseDayCap(useLocalSetting(DAY_CAP_KEY));
+  // Con una ausencia de unas horas hoy (0.96), el tope baja.
+  const dayCap =
+    fullCap !== null && me ? capForDay(fullCap, awayMinutesOn(absences, me.id, today)) : fullCap;
   const capSeen = useLocalSetting(DAY_CAP_SEEN_KEY) === today;
   const capMinutes = useMemo(
     () =>
@@ -835,6 +838,15 @@ export default function HoyScreen() {
               </View>
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel="Progreso: resúmenes, estadísticas y logros"
+                onPress={() => router.push('/progreso')}
+                style={styles.bell}
+                hitSlop={8}
+              >
+                <Ionicons name="trophy-outline" size={24} color={colors.ink} />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
                 accessibilityLabel="Buscar tareas"
                 onPress={() => router.push('/buscar')}
                 style={styles.bell}
@@ -1107,7 +1119,11 @@ export default function HoyScreen() {
               <View style={styles.capCard} accessibilityLiveRegion="polite">
                 <Text style={styles.capText}>
                   <Text style={{ fontWeight: '800' }}>Hoy te tocan ~{capMinutes} min</Text>, más que
-                  tu tope de {dayCap}.
+                  tu tope de {dayCap}
+                  {fullCap !== null && dayCap !== fullCap
+                    ? ' (hoy menos: estarás fuera unas horas)'
+                    : ''}
+                  .
                 </Text>
                 <View style={styles.capActions}>
                   <Button label="Pasar lo que sobra" onPress={() => router.push('/aligerar')} />
@@ -1152,7 +1168,7 @@ export default function HoyScreen() {
                 streak={streak}
                 mascot={mascot}
                 prop={celebrationProp(lists.done)}
-                onAchievements={() => router.push('/logros')}
+                onAchievements={() => router.push('/progreso')}
               />
             )}
             {mineView && mineLeft === 0 && others.length === 0 && !celebrate && (

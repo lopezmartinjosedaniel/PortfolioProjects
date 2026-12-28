@@ -12,8 +12,7 @@ import { NUDGE_MESSAGE, staleDays, staleLabel } from '@/domain/presence';
 import { loadPoints } from '@/domain/rotation';
 import { useToday } from '@/lib/useToday';
 import { useSyncStatus } from '@/sync/manager';
-import { AchievementBadges } from '@/ui/AchievementBadges';
-import { IconButton, SectionTitle } from '@/ui/components';
+import { IconButton } from '@/ui/components';
 import { ListGroup, ListRow } from '@/ui/ListGroup';
 import { alertSheet } from '@/ui/confirm';
 import { MemberBadge } from '@/ui/MemberBadge';
@@ -21,8 +20,9 @@ import { useTourAnchor } from '@/ui/tourTargets';
 import { colors, fonts, spacing, heading, fitLines } from '@/ui/theme';
 
 /**
- * Hogar (0.32, HU14.8): tú, las personas y lo del hogar (reparto, gastos, resúmenes y logros).
- * Los ajustes de este móvil están en Ajustes (el engranaje).
+ * Hogar (0.32, HU14.8): las personas del hogar y su reparto. Desde la 0.96 (HG) lo tuyo se abre
+ * con tu fila, los resúmenes y logros están en Progreso (Hoy) y las herramientas de tareas y los
+ * gastos, en el menú ⋯ de Casa. Los ajustes de este móvil están en Ajustes (el engranaje).
  */
 export default function HogarScreen() {
   const peopleAnchor = useTourAnchor('hogar.people');
@@ -119,7 +119,15 @@ export default function HogarScreen() {
               return (
                 <View key={p.id} style={styles.person}>
                   <MemberBadge who={{ name: p.name, color: p.color }} size={34} />
-                  <View style={{ flex: 1, minWidth: 0 }}>
+                  <Pressable
+                    disabled={p.id !== me.id}
+                    accessibilityRole={p.id === me.id ? 'button' : undefined}
+                    accessibilityHint={
+                      p.id === me.id ? 'Tu rutina, ausencias y sugerencias' : undefined
+                    }
+                    onPress={() => router.push('/tu')}
+                    style={{ flex: 1, minWidth: 0, minHeight: 48, justifyContent: 'center' }}
+                  >
                     <Text style={styles.strong} numberOfLines={fitLines(1)}>
                       {p.name}
                       {p.id === me.id ? ' (tú)' : ''}
@@ -132,7 +140,12 @@ export default function HogarScreen() {
                         {staleLabel(p.seenOn!, today)}: no ve lo de estos días
                       </Text>
                     )}
-                  </View>
+                    {p.id === me.id && (
+                      <Text style={styles.nudge} numberOfLines={fitLines(1)}>
+                        Tu rutina, ausencias y sugerencias ›
+                      </Text>
+                    )}
+                  </Pressable>
                   {staleDays(p, me.id, me.seenHidden === true, today) !== null && (
                     <Pressable
                       accessibilityRole="button"
@@ -181,27 +194,15 @@ export default function HogarScreen() {
           </Text>
         </View>
 
-        <ListGroup title="Tú">
-          <ListRow label="Mi rutina y preferencias" onPress={() => router.push('/perfil')} />
-          <ListRow label="Ausencias y vacaciones" onPress={() => router.push('/ausencias')} />
-          <ListRow label="Sugerencias" onPress={() => router.push('/sugerencias')} />
-        </ListGroup>
-
-        <ListGroup title="Organización">
-          {people.length > 1 && (
-            <ListRow label="Reparto de la semana" onPress={() => router.push('/reparto')} />
-          )}
-          <ListRow label="Gastos del hogar" onPress={() => router.push('/gastos')} />
-          <ListRow label="Resumen semanal" onPress={() => router.push('/resumen')} />
-          <ListRow label="Resumen del mes" onPress={() => router.push('/resumen-mes')} />
-          <ListRow label="Estadísticas" onPress={() => router.push('/estadisticas')} />
-          <ListRow label="Importar tareas" onPress={() => router.push('/importar')} />
-          <ListRow label="Bajar el ritmo" onPress={() => router.push('/ritmo')} />
-          <ListRow label="Eliminadas hace poco" onPress={() => router.push('/eliminadas')} />
-        </ListGroup>
-
-        <SectionTitle>Logros del hogar</SectionTitle>
-        <AchievementBadges today={today} />
+        {people.length > 1 && (
+          <ListGroup>
+            <ListRow
+              icon="git-compare-outline"
+              label="Reparto de la semana"
+              onPress={() => router.push('/reparto')}
+            />
+          </ListGroup>
+        )}
       </ScrollView>
     </SafeAreaView>
   );

@@ -7,7 +7,8 @@ import { myCapState } from '@/db/dayCapData';
 import { useAbsences, useLocalSetting, useMe, useMembers, useTaskViews } from '@/db/hooks';
 import { postponeTask } from '@/db/repo';
 import { formatRelativeDay } from '@/domain/dates';
-import { DAY_CAP_KEY, parseDayCap, planOverflow } from '@/domain/dayCap';
+import { awayMinutesOn } from '@/domain/absences';
+import { capForDay, DAY_CAP_KEY, parseDayCap, planOverflow } from '@/domain/dayCap';
 import { useToday } from '@/lib/useToday';
 import { Button, EmptyState } from '@/ui/components';
 import { ListGroup, ListRow } from '@/ui/ListGroup';
@@ -23,7 +24,10 @@ export default function Aligerar() {
   const me = useMe();
   const people = useMembers();
   const absences = useAbsences();
-  const cap = parseDayCap(useLocalSetting(DAY_CAP_KEY));
+  const fullCap = parseDayCap(useLocalSetting(DAY_CAP_KEY));
+  // Con una ausencia de unas horas hoy (0.96), el tope baja.
+  const cap =
+    fullCap !== null && me ? capForDay(fullCap, awayMinutesOn(absences, me.id, today)) : fullCap;
   const state = useMemo(
     () =>
       myCapState(

@@ -42,7 +42,7 @@ const STEPS = [
   { title: '¿Algo más que cuidar?', say: 'Así añado las tareas que suelen olvidarse.' },
   {
     title: '¿Cómo de exigentes sois?',
-    say: 'Puedes cambiarlo cuando quieras en Hogar › Mi rutina.',
+    say: 'Puedes cambiarlo cuando quieras en Hogar, tocando tu nombre.',
   },
 ];
 

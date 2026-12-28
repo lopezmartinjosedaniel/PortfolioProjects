@@ -1,5 +1,5 @@
-import { isAway, type Absence } from './absences';
-import { addDays, diffDays, type ISODate } from './dates';
+import { afterAway, isAway, onVacation, type Absence } from './absences';
+import { addDays, diffDays, toISODate, type ISODate } from './dates';
 import { quietAdjust, type DailyRoutine } from './profile';
 import { atTime, maskIncludes, type DayMinutes, type DaysMask } from './time';
 
@@ -149,9 +149,7 @@ export function planReminders(input: PlanInput): PlannedReminder[] {
   for (let d = 0; d < days; d++) {
     const day = addDays(today, d);
     const covered = new Set<string>();
-    const away = memberId
-      ? isAway(absences, memberId, day)
-      : absences.some((a) => a.memberId === null && a.startDate <= day && day <= a.endDate);
+    const away = memberId ? isAway(absences, memberId, day) : onVacation(absences, day) !== null;
     if (away) continue;
 
     for (const r of routines) {
@@ -212,5 +210,15 @@ export function planReminders(input: PlanInput): PlannedReminder[] {
     }
   }
 
-  return out.sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, max);
+  // Ausencias por horas (0.96): lo que cae mientras no está espera a que vuelva ese día.
+  const waited = out.flatMap((r) => {
+    const day = toISODate(r.at);
+    const minutes = r.at.getHours() * 60 + r.at.getMinutes();
+    const back = afterAway(absences, memberId ?? null, day, minutes);
+    if (back === null) return [];
+    if (back === minutes) return [r];
+    const at = atTime(day, back);
+    return at <= now ? [] : [{ ...r, at }];
+  });
+  return waited.sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, max);
 }

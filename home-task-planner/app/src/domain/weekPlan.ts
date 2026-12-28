@@ -1,4 +1,4 @@
-import { isAway, type Absence } from './absences';
+import { isAwayFor, taskWindow, type Absence } from './absences';
 import { addDays, diffDays, type ISODate } from './dates';
 import type { Occurrence } from './forecast';
 import { pickAssignee, recordLoad, type Preference } from './rotation';
@@ -14,6 +14,8 @@ export type PlanTask = {
   fixedMemberId: string | null;
   /** Pendiente del hogar: sin responsable tras una petición rechazada o caducada. */
   openToAll: boolean;
+  /** Momento del día (0.96): con ausencias por horas, quién está a ese rato. */
+  dayPart?: string | null;
 };
 
 export type PlanOverride = { taskId: string; onDate: ISODate; memberId: string };
@@ -122,7 +124,12 @@ export function planWeek(input: PlanInput): WeekPlan {
   for (const o of ordered) {
     const task = tasks.get(o.taskId);
     if (!task) continue;
-    const present = memberIds.filter((id) => !isAway(absences, id, o.date));
+    const window = taskWindow({
+      pinnedMinutes: o.timeMinutes,
+      dayPart: task.dayPart,
+      estMinutes: o.estMinutes,
+    });
+    const present = memberIds.filter((id) => !isAwayFor(absences, id, o.date, window));
     const base = {
       taskId: o.taskId,
       date: o.date,

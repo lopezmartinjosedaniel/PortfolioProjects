@@ -26,6 +26,10 @@ export type AbsenceInput = {
   memberId: string | null;
   startDate: ISODate;
   endDate: ISODate;
+  /** 0.96 (AH): minuto en que se va el primer día; null o sin dar = el día entero. */
+  startTime?: number | null;
+  /** 0.96 (AH): minuto en que vuelve el último día; null o sin dar = el día entero. */
+  endTime?: number | null;
   today: ISODate;
   now: Date;
 };
@@ -33,6 +37,22 @@ export type AbsenceInput = {
 /** Añade vacaciones o una ausencia y reparte de nuevo lo que toque (espec. M10). */
 export function addAbsence(db: Db, input: AbsenceInput): string {
   if (input.endDate < input.startDate) throw new RangeError('La vuelta es antes de la ida');
+  const startTime = input.startTime ?? null;
+  const endTime = input.endTime ?? null;
+  if (startTime !== null && !(Number.isInteger(startTime) && startTime >= 0 && startTime < 1440)) {
+    throw new RangeError('Hora de salida no válida');
+  }
+  if (endTime !== null && !(Number.isInteger(endTime) && endTime > 0 && endTime <= 1440)) {
+    throw new RangeError('Hora de vuelta no válida');
+  }
+  if (
+    input.startDate === input.endDate &&
+    startTime !== null &&
+    endTime !== null &&
+    endTime <= startTime
+  ) {
+    throw new RangeError('La vuelta es antes de la ida');
+  }
   const household = getHousehold(db);
   if (!household) throw new Error('No hay hogar');
   const id = newId();
@@ -44,6 +64,8 @@ export function addAbsence(db: Db, input: AbsenceInput): string {
       memberId: input.memberId,
       startDate: input.startDate,
       endDate: input.endDate,
+      startTime,
+      endTime,
       createdAt: iso,
       updatedAt: iso,
     })

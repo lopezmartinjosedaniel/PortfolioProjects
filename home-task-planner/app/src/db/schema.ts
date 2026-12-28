@@ -238,6 +238,10 @@ export const absences = sqliteTable('absences', {
   memberId: text('member_id'),
   startDate: text('start_date').notNull(),
   endDate: text('end_date').notNull(),
+  /** 0.96 (AH): minuto de salida el primer día (null = todo el día). */
+  startTime: integer('start_time'),
+  /** 0.96 (AH): minuto de vuelta el último día (null = todo el día). */
+  endTime: integer('end_time'),
   ...syncColumns,
 });
 

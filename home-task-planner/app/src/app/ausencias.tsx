@@ -5,9 +5,10 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { db } from '@/db/client';
 import { useAbsences, useMe, useMembers } from '@/db/hooks';
 import { addAbsence, deleteAbsence } from '@/db/personalRepo';
-import { covers } from '@/domain/absences';
+import { absenceLabel } from '@/domain/absenceLabel';
+import { covers, touches } from '@/domain/absences';
 import { monthOf } from '@/domain/calendar';
-import { formatLongDate, type ISODate } from '@/domain/dates';
+import { type ISODate } from '@/domain/dates';
 import {
   EMPTY_SELECTION,
   formatRuns,
@@ -16,15 +17,15 @@ import {
   type DaySelection,
   type SelectMode,
 } from '@/domain/daySelection';
+import { formatTime } from '@/domain/time';
 import { useToday } from '@/lib/useToday';
 import { Button, Card, Chip, FieldLabel, IconButton, SectionTitle } from '@/ui/components';
 import { MemberBadge } from '@/ui/MemberBadge';
 import { DayPicker } from '@/ui/DayPicker';
+import { pickTime } from '@/ui/pickTime';
+import { Toggle } from '@/ui/Toggle';
 import { colors, spacing } from '@/ui/theme';
 import { alertSheet } from '@/ui/confirm';
-
-const range = (a: ISODate, b: ISODate) =>
-  a === b ? formatLongDate(a) : `${formatLongDate(a)} – ${formatLongDate(b)}`;
 
 /**
  * Vacaciones del hogar y ausencias de cada persona (espec. M10).
@@ -46,6 +47,10 @@ export default function Ausencias() {
     startDay ? { days: [startDay], anchor: null } : EMPTY_SELECTION,
   );
   const [month, setMonth] = useState(monthOf(startDay ?? today));
+  // Por horas (0.96, AH1 A): de entrada, el día entero.
+  const [allDay, setAllDay] = useState(true);
+  const [fromTime, setFromTime] = useState(9 * 60);
+  const [toTime, setToTime] = useState(14 * 60);
   if (!me) return null;
 
   const upcoming = absences.filter((a) => a.endDate >= today);
@@ -54,9 +59,12 @@ export default function Ausencias() {
   // Lo que ya cuenta para quien se elige: sus ausencias y las vacaciones del hogar.
   const relevant = absences.filter((a) => a.memberId === null || (who && a.memberId === who));
   const marked = (day: ISODate) => {
-    const a = relevant.find((x) => covers(x, day));
+    const a = relevant.find((x) => touches(x, day));
     if (!a) return null;
-    return a.memberId === null ? 'vacaciones del hogar' : `fuera ${nameOf(a.memberId)?.name ?? ''}`;
+    const hours = covers(a, day) ? '' : ' unas horas';
+    return a.memberId === null
+      ? `vacaciones del hogar${hours}`
+      : `fuera ${nameOf(a.memberId)?.name ?? ''}${hours}`;
   };
   // Los días que ya están cubiertos no se vuelven a guardar.
   const sameWho = absences.filter((a) => a.memberId === (who || null));
@@ -64,9 +72,31 @@ export default function Ausencias() {
   const runs = toRuns(newDays);
   const count = newDays.length;
 
+  // Días sueltos con horas: el mismo tramo cada día; «Del… al…»: salida y vuelta.
+  const sameDayTimes = mode === 'days' || runs.every((r) => r.startDate === r.endDate);
+  const badTimes = !allDay && sameDayTimes && toTime <= fromTime;
   const add = () => {
     const now = new Date();
-    for (const r of runs) addAbsence(db, { memberId: who || null, ...r, today, now });
+    const memberId = who || null;
+    if (allDay) {
+      for (const r of runs) addAbsence(db, { memberId, ...r, today, now });
+    } else if (mode === 'days') {
+      for (const d of newDays) {
+        addAbsence(db, {
+          memberId,
+          startDate: d,
+          endDate: d,
+          startTime: fromTime,
+          endTime: toTime,
+          today,
+          now,
+        });
+      }
+    } else {
+      for (const r of runs) {
+        addAbsence(db, { memberId, ...r, startTime: fromTime, endTime: toTime, today, now });
+      }
+    }
     setSel(EMPTY_SELECTION);
   };
 
@@ -129,6 +159,42 @@ export default function Ausencias() {
           onTap={(d) => setSel((current) => tapDay(current, d, mode))}
           marked={marked}
         />
+        <View style={styles.row}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.strong}>Todo el día</Text>
+            <Text style={styles.help}>
+              {allDay
+                ? 'Quítalo para elegir las horas.'
+                : mode === 'days'
+                  ? 'Las mismas horas cada día elegido.'
+                  : 'A qué hora te vas el primer día y a qué hora vuelves el último.'}
+            </Text>
+          </View>
+          <Toggle accessibilityLabel="Todo el día" value={allDay} onValueChange={setAllDay} />
+        </View>
+        {!allDay && (
+          <View style={styles.row}>
+            <Text style={[styles.help, { flex: 1 }]}>
+              {mode === 'days' ? 'De' : 'Se va el primer día a las'}
+            </Text>
+            <Button
+              label={formatTime(fromTime)}
+              variant="secondary"
+              onPress={() => pickTime(fromTime, setFromTime)}
+            />
+            <Text style={styles.help}>{mode === 'days' ? 'a' : 'y vuelve a las'}</Text>
+            <Button
+              label={formatTime(toTime)}
+              variant="secondary"
+              onPress={() => pickTime(toTime, setToTime)}
+            />
+          </View>
+        )}
+        {badTimes && (
+          <Text style={[styles.help, { color: colors.danger }]}>
+            La hora de vuelta tiene que ser después de la de salida.
+          </Text>
+        )}
         {sel.days.length > 0 && (
           <View style={styles.row}>
             <Text style={[styles.help, { flex: 1 }]}>
@@ -146,7 +212,7 @@ export default function Ausencias() {
                 : `Añadir ${count} ${count === 1 ? 'día' : 'días'}${who ? ' de ausencia' : ' de vacaciones'}`
           }
           onPress={add}
-          disabled={count === 0 || sel.anchor !== null}
+          disabled={count === 0 || sel.anchor !== null || badTimes}
         />
       </Card>
 
@@ -168,7 +234,7 @@ export default function Ausencias() {
                 <View style={{ flex: 1 }}>
                   <Text style={styles.strong}>{title}</Text>
                   <Text style={styles.help}>
-                    {range(a.startDate, a.endDate)}
+                    {absenceLabel(a)}
                     {a.startDate <= today ? ' · ahora' : ''}
                   </Text>
                 </View>

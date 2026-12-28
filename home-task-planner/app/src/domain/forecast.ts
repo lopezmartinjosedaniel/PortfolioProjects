@@ -1,4 +1,12 @@
-import { afterVacation, frozenDue, isAway, onVacation, type Absence } from './absences';
+import {
+  afterVacation,
+  frozenDue,
+  isAwayFor,
+  onVacation,
+  taskWindow,
+  type Absence,
+  type TimeWindow,
+} from './absences';
 import { nextSeasonStart } from './season';
 import { addDays, type ISODate } from './dates';
 import { nextOnOrAfter, parseRecurrence, type Recurrence } from './recurrence';
@@ -23,6 +31,8 @@ export type ForecastTask = {
   season?: number[] | null;
   /** En pausa (0.94): no sale. */
   paused?: boolean;
+  /** Momento del día (0.96): con ausencias por horas, quién está a ese rato. */
+  dayPart?: string | null;
 };
 
 /** Quién la hará: una persona, las dos («Ambos») o aún no se sabe («Rotación»). */
@@ -58,10 +68,15 @@ export type ForecastOptions = {
 };
 
 /** Si la persona prevista no está ese día, pasa a la primera que sí está (o a rotación). */
-function presentWho(who: ForecastWho, day: ISODate, opts: ForecastOptions): ForecastWho {
+function presentWho(
+  who: ForecastWho,
+  day: ISODate,
+  opts: ForecastOptions,
+  window: TimeWindow | null = null,
+): ForecastWho {
   const { absences = [], memberIds = [] } = opts;
-  if (who.kind !== 'member' || !isAway(absences, who.memberId, day)) return who;
-  const other = memberIds.find((id) => !isAway(absences, id, day));
+  if (who.kind !== 'member' || !isAwayFor(absences, who.memberId, day, window)) return who;
+  const other = memberIds.find((id) => !isAwayFor(absences, id, day, window));
   return other ? { kind: 'member', memberId: other } : { kind: 'rotation' };
 }
 
@@ -98,7 +113,16 @@ export function forecastTasks(
           pinned,
           timeMinutes: pinned ? t.pinnedMinutes : null,
           estMinutes: t.estMinutes,
-          who: presentWho(whoFor(t, first), day, opts),
+          who: presentWho(
+            whoFor(t, first),
+            day,
+            opts,
+            taskWindow({
+              pinnedMinutes: pinned ? t.pinnedMinutes : null,
+              dayPart: t.dayPart,
+              estMinutes: t.estMinutes,
+            }),
+          ),
         });
       }
       if (t.oneOff) break;

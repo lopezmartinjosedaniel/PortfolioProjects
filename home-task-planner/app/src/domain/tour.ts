@@ -151,7 +151,7 @@ export function tourSteps(opts: {
       route: '/',
       target: null,
       title: '¡Listo!',
-      body: '¿Buscas una tarea? La lupa de arriba. Si me dices a qué hora te levantas y cuándo estás fuera, aviso en mejores momentos. Este tutorial vuelve desde Ajustes, en Hogar.',
+      body: '¿Buscas una tarea? La lupa de arriba. Si me dices a qué hora te levantas y cuándo estás fuera (en Hogar, tocando tu nombre), aviso en mejores momentos. Este tutorial vuelve desde Ajustes, en Hogar.',
       expression: 'celebrate',
     },
   );

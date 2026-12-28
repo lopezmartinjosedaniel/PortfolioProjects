@@ -31,7 +31,7 @@ const ICONS: Record<string, IconName> = {
 };
 
 /**
- * Hogar › Logros: una insignia por nivel, gris hasta conseguirla y a color después.
+ * Progreso › Logros (Hogar hasta la 0.95): una insignia por nivel, gris hasta conseguirla y a color después.
  * Toca para ver el detalle.
  */
 export function AchievementBadges({ today }: { today: ISODate }) {

@@ -387,7 +387,7 @@ el lápiz del panel). Con el móvil bloqueado, Android pide desbloquear.
 
 **HU6.9** Como hogar, queremos llevar todos los gastos compartidos, no solo la compra (0.26.0).
 
-- Hogar › «Gastos del hogar» › **Añadir gasto**: concepto (luz, farmacia…), importe, quién pagó y el día. Se puede corregir o eliminar tocándolo. En un mes pasado, el gasto nuevo va a ese mes.
+- Casa › ⋯ › «Gastos del hogar» (en Hogar hasta la 0.95) › **Añadir gasto**: concepto (luz, farmacia…), importe, quién pagó y el día. Se puede corregir o eliminar tocándolo. En un mes pasado, el gasto nuevo va a ese mes.
 - **Reparto en porcentajes** (solo admins, «Cambiar» junto al reparto): qué parte del gasto pone cada persona (deben sumar 100 %), o volver a partes iguales. Si alguien entra después en el hogar, su parte es 0 % hasta cambiar el reparto.
 - **Saldar**: en «Para quedar en paz», «Apuntar pago» registra que una persona pagó a otra (se puede cambiar el importe para un pago parcial), y «Saldar el mes» apunta todos los pagos que dejan los saldos a 0. Los pagos salen en la lista («Luis pagó a Ana») y no suman al total del mes.
 - Las versiones anteriores sincronizan igual, pero sin ver estos gastos.
@@ -510,11 +510,11 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 - Siempre del hogar entero, nunca una persona frente a otra.
 - **Al día**: días seguidos en que, al acabar el día, no quedaba nada vencido de días anteriores (lo de ese día puede esperar a mañana). Las vacaciones del hogar ni cuentan ni rompen. Niveles: 3, 7, 14, 30, 60, 100, 182 y 365 días.
 - **Semanas impecables** (lunes a domingo sin vencidas): 1, 4, 12, 26 y 52. **Constancia** (días seguidos con algo hecho): 7, 30, 100 y 365. **Tareas hechas**: 50, 200, 500, 1000 y 2500. **Horas** en total: 10, 50, 100, 250 y 500.
-- Hogar › **Logros del hogar**: una insignia por nivel (con el número del nivel), en gris hasta conseguirla y a color después, cada familia con su color; tocar abre el detalle.
+- Progreso (trofeo de Hoy; en Hogar hasta la 0.95) › **Logros del hogar**: una insignia por nivel (con el número del nivel), en gris hasta conseguirla y a color después, cada familia con su color; tocar abre el detalle.
 - Estadísticas › **Logros del hogar**: la racha actual, la mejor, y cada logro con sus estrellas y lo que falta para el siguiente.
 - Cada logro nuevo sale una vez en un **aviso emergente de trofeo** (platino). Los que ya había al instalar la versión no se celebran.
 - Se calcula en el móvil con el historial sincronizado (hasta 400 días), así que los dos móviles ven lo mismo.
-- En el modo de prueba (HU13.1), «Simular valores de logros» saca en Hogar › Logros «−» y «+» por familia (parten de los reales) para ver cómo se ganan y se celebran. No toca el historial ni sincroniza; al salir todo queda como estaba, también los logros ya celebrados.
+- En el modo de prueba (HU13.1), «Simular valores de logros» saca en Progreso › Logros «−» y «+» por familia (parten de los reales) para ver cómo se ganan y se celebran. No toca el historial ni sincroniza; al salir todo queda como estaba, también los logros ya celebrados.
 
 **HU11.6** Como hogar, queremos retos de cada día, semana y mes.
 

@@ -1,6 +1,14 @@
 import { and, eq, gte, isNull, max } from 'drizzle-orm';
 
-import { awayDays, isAway, type Absence } from '@/domain/absences';
+import {
+  awayDays,
+  isAway,
+  isAwayFor,
+  isPartial,
+  taskWindow,
+  type Absence,
+  type TimeWindow,
+} from '@/domain/absences';
 import { addDays, type ISODate } from '@/domain/dates';
 import { parsePreferences } from '@/domain/profile';
 import {
@@ -73,18 +81,37 @@ export function availableMembers(db: Db, today: ISODate) {
  * Quién está cada día (0.86, lienzo de UX 24, RV1): se decide con quien estará en casa el
  * día que toca la tarea, no solo hoy. Lee ausencias y personas una sola vez.
  */
-export function presenceLookup(db: Db): (day: ISODate) => string[] {
+export function presenceLookup(db: Db): (day: ISODate, window?: TimeWindow | null) => string[] {
   const away = absenceList(db);
   const people = activeMembers(db).map((m) => m.id);
-  const cache = new Map<ISODate, string[]>();
-  return (day) => {
-    let ids = cache.get(day);
+  const cache = new Map<string, string[]>();
+  return (day, window = null) => {
+    // Con hora o momento del día (0.96), quien esté a ese rato.
+    const key = window ? `${day}@${window[0]}-${window[1]}` : day;
+    let ids = cache.get(key);
     if (!ids) {
-      ids = people.filter((id) => !isAway(away, id, day));
-      cache.set(day, ids);
+      ids = people.filter((id) => !isAwayFor(away, id, day, window));
+      cache.set(key, ids);
     }
     return ids;
   };
+}
+
+/** Cuándo se hace la tarea el día que toca (0.96, ausencias por horas). */
+function windowOn(
+  task: {
+    pinnedDate: string | null;
+    pinnedMinutes: number | null;
+    dayPart: string | null;
+    estMinutes: number;
+  },
+  day: ISODate,
+): TimeWindow | null {
+  return taskWindow({
+    pinnedMinutes: task.pinnedDate === day ? task.pinnedMinutes : null,
+    dayPart: task.dayPart,
+    estMinutes: task.estMinutes,
+  });
 }
 
 /**
@@ -245,7 +272,8 @@ export function reassignTask(db: Db, taskId: string, today: ISODate, now: Date) 
   const presentOn = presenceLookup(db);
   const world = buildAssignWorld(db, today);
   // Quien estará el día que vuelve a tocar (RV1); si ese día no hay nadie, quien está hoy.
-  const onDay = presentOn(world.dayOf(taskId));
+  const day = world.dayOf(taskId);
+  const onDay = presentOn(day, windowOn(task, day));
   const activeIds = onDay.length > 0 ? onDay : presentOn(today);
   if (activeIds.length === 0) return;
   const next = computeAssignee(db, task, activeIds, decisionLoads(db, today, world, taskId), world);
@@ -263,6 +291,7 @@ export function assignPending(db: Db, today: ISODate, now: Date): number {
   const presentOn = presenceLookup(db);
   const todayIds = presentOn(today);
   if (todayIds.length === 0) return 0;
+  const partial = absenceList(db).some(isPartial);
   const owners = routineOwners(db);
   const inHousehold = new Set(activeMembers(db).map((m) => m.id));
   // El contexto (carga prevista, habitaciones, tipos) solo se calcula si hace falta decidir.
@@ -287,8 +316,21 @@ export function assignPending(db: Db, today: ISODate, now: Date): number {
       !todayIds.includes(task.assignedMemberId) &&
       inHousehold.has(task.assignedMemberId)
     ) {
-      const onDay = presentOn(ensure().world.dayOf(task.id));
+      const day = ensure().world.dayOf(task.id);
+      const onDay = presentOn(day, windowOn(task, day));
       if (onDay.length > 0) activeIds = onDay;
+    } else if (
+      partial &&
+      task.mode !== 'joint' &&
+      (task.dayPart !== null || task.pinnedMinutes !== null)
+    ) {
+      // Ausencias por horas (0.96, AH2): quien esté a la hora o en el momento de la tarea.
+      const day = ensure().world.dayOf(task.id);
+      const window = windowOn(task, day);
+      if (window) {
+        const onDay = presentOn(day, window);
+        if (onDay.length > 0) activeIds = onDay;
+      }
     }
     const owner = task.mode === 'rotating' && !task.byHand ? (owners.get(task.id) ?? null) : null;
     const valid =

@@ -125,6 +125,8 @@ export default function RootLayout() {
         />
         <Stack.Screen name="perfil" options={{ title: 'Tu rutina y preferencias' }} />
         <Stack.Screen name="sugerencias" options={{ title: 'Sugerencias' }} />
+        <Stack.Screen name="tu" options={{ title: 'Lo tuyo' }} />
+        <Stack.Screen name="progreso" options={{ title: 'Progreso' }} />
         <Stack.Screen name="ausencias" options={{ title: 'Ausencias y vacaciones' }} />
         <Stack.Screen name="recuperar" options={{ title: 'Recuperar mi hogar' }} />
         <Stack.Screen name="copia" options={{ title: 'Copia de seguridad' }} />

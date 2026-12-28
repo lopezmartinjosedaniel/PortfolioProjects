@@ -193,7 +193,7 @@ export const FAQ: Faq[] = [
   {
     id: 'vacaciones',
     q: 'Me voy de viaje',
-    a: 'En Hogar › Ausencias y vacaciones: si te vas tú, no te toca nada nuevo; si os vais todos, no hay avisos y las tareas no se acumulan.',
+    a: 'En Hogar, toca tu nombre › Ausencias y vacaciones: si te vas tú, no te toca nada nuevo; si os vais todos, no hay avisos y las tareas no se acumulan.',
     keys: ['vacaciones', 'viaje', 'ausencia', 'fuera', 'ausente'],
     action: { label: 'Ausencias y vacaciones', route: '/ausencias' },
   },
@@ -213,7 +213,7 @@ export const FAQ: Faq[] = [
   {
     id: 'gastos',
     q: '¿Cómo llevamos los gastos?',
-    a: 'Al marcar una compra se apunta lo que costó y quién pagó. En Hogar › Gastos del hogar añades luz, agua… y ves el saldo: quién debe a quién.',
+    a: 'Al marcar una compra se apunta lo que costó y quién pagó. En Casa › ⋯ › Gastos del hogar añades luz, agua… y ves el saldo: quién debe a quién.',
     keys: ['gastos', 'dinero', 'compra', 'pagar', 'saldo', 'cuentas', 'euros'],
     action: { label: 'Ver los gastos', route: '/gastos' },
   },

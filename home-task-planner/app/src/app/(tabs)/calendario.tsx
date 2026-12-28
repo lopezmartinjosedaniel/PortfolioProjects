@@ -21,7 +21,7 @@ import {
 import { setLocal } from '@/db/personalRepo';
 import { parseCollapsed, toggleCollapsed } from '@/db/todaySort';
 import { DENSITY_KEY, parseDensity } from '@/domain/density';
-import { covers, onVacation } from '@/domain/absences';
+import { awayMinutesOn, covers, onVacation } from '@/domain/absences';
 import {
   addMonths,
   daysInMonth,
@@ -118,7 +118,15 @@ export default function CalendarioScreen() {
     const names = people
       .filter((p) => absences.some((a) => a.memberId === p.id && covers(a, d)))
       .map((p) => p.name);
-    return names.length ? `Fuera: ${names.join(', ')}` : null;
+    // Por horas (0.96): se dice aparte.
+    const some = people
+      .filter((p) => !names.includes(p.name) && awayMinutesOn(absences, p.id, d, 0, 24 * 60) > 0)
+      .map((p) => p.name);
+    const parts = [
+      names.length ? `Fuera: ${names.join(', ')}` : '',
+      some.length ? `Unas horas fuera: ${some.join(', ')}` : '',
+    ].filter(Boolean);
+    return parts.length ? parts.join(' · ') : null;
   };
   // Con filtro de persona, solo sus rutinas; con «Ambos», ninguna.
   const routinesFor = (d: ISODate) =>

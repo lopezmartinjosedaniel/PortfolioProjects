@@ -72,3 +72,11 @@ export function planOverflow(
   }
   return moves;
 }
+
+/**
+ * Tope de un día con una ausencia de unas horas (0.96, AH2 A): baja en proporción a lo que
+ * se está fuera entre las 8:00 y las 22:00 (14 h). Al menos 0.
+ */
+export function capForDay(cap: number, awayMinutes: number, span = 14 * 60): number {
+  return Math.max(0, Math.round(cap * Math.max(0, 1 - awayMinutes / span)));
+}

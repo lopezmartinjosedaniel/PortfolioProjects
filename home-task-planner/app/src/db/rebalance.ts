@@ -1,3 +1,4 @@
+import { taskWindow } from '@/domain/absences';
 import { eq } from 'drizzle-orm';
 
 import { startOfWeek } from '@/domain/calendar';
@@ -78,6 +79,12 @@ export function weekRebalance(db: Db, today: ISODate, options: RebalanceOptions 
       memberId: v.assignedMemberId,
       roomId: v.wholeHouse ? undefined : v.roomId,
       afterTaskId: v.afterTaskId,
+      // Ausencias por horas (0.96): a la hora fijada ese día o en su momento del día.
+      window: taskWindow({
+        pinnedMinutes: v.pinnedDate === v.due ? v.pinnedMinutes : null,
+        dayPart: v.dayPart,
+        estMinutes: v.estMinutes,
+      }),
     };
     if (v.mode === 'joint') {
       tasks.push({ ...base, memberId: null, movable: false, joint: true });

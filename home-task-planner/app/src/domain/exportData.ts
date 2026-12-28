@@ -4,6 +4,13 @@
  * Trabaja sobre las filas de la copia (`Snapshot['tables']`) y deja fuera lo borrado.
  */
 type Row = Record<string, unknown>;
+/** «2027-01-08 16:00» si la ausencia tiene hora ese día (0.96). */
+function withTime(day: string, minutes: unknown): string {
+  if (typeof minutes !== 'number' || !Number.isFinite(minutes)) return day;
+  const m = Math.max(0, Math.min(1440, Math.round(minutes)));
+  return `${day} ${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+
 export type ExportTables = Record<string, Row[]>;
 export type ExportFormat = 'csv' | 'json';
 
@@ -78,8 +85,9 @@ export function exportSections(t: ExportTables): ExportSection[] {
       columns: ['Quién', 'Desde', 'Hasta'],
       rows: live(t.absences).map((a) => [
         a.member_id ? name(a.member_id) : 'Todo el hogar',
-        str(a.start_date),
-        str(a.end_date),
+        // Por horas (0.96): la hora de salida y de vuelta junto al día.
+        withTime(str(a.start_date), a.start_time),
+        withTime(str(a.end_date), a.end_time),
       ]),
     },
     {

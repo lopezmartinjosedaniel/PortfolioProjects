@@ -110,7 +110,7 @@ export default function PruebasScreen() {
           onPress={() => {
             if (demo) stopAchievementsDemo(db);
             else startAchievementsDemo(db, today);
-            say(demo ? 'Logros reales' : 'Valores simulados en Hogar › Logros del hogar');
+            say(demo ? 'Logros reales' : 'Valores simulados en Progreso › Logros del hogar');
           }}
         />
         <Button

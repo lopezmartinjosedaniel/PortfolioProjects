@@ -1,4 +1,4 @@
-import { isAway, type Absence } from './absences';
+import { isAwayFor, type Absence, type TimeWindow } from './absences';
 import type { ISODate } from './dates';
 import {
   busyLimit,
@@ -47,6 +47,8 @@ export type RebalanceTask = {
   roomId?: string;
   /** Tarea a la que sigue (encadenada). */
   afterTaskId?: string | null;
+  /** Cuándo se hace ese día (0.96): con ausencias por horas, quién está a ese rato. */
+  window?: TimeWindow | null;
 };
 
 export type RebalanceInput = {
@@ -139,7 +141,8 @@ export function rebalanceWeek(input: RebalanceInput): Rebalance {
   const loadOf = (t: RebalanceTask) =>
     recordLoad({ minutes: t.estMinutes, intensity: t.intensity });
   const dayOf = (t: RebalanceTask) => (t.due < today ? today : t.due);
-  const presentOn = (day: ISODate) => memberIds.filter((id) => !isAway(absences, id, day));
+  const presentOn = (day: ISODate, window: TimeWindow | null = null) =>
+    memberIds.filter((id) => !isAwayFor(absences, id, day, window));
 
   // Lo que cada persona ya hace cada día, para juntar lo que se hace seguido.
   const byDay = new Map<ISODate, { memberId: string; task: RebalanceTask }[]>();
@@ -182,7 +185,7 @@ export function rebalanceWeek(input: RebalanceInput): Rebalance {
       heavy.set(t.memberId, (heavy.get(t.memberId) ?? 0) + t.estMinutes);
     }
     const load = loadOf(t);
-    const who = t.joint ? presentOn(dayOf(t)) : t.memberId ? [t.memberId] : [];
+    const who = t.joint ? presentOn(dayOf(t), t.window) : t.memberId ? [t.memberId] : [];
     for (const id of who) {
       add(loads, id, load);
       add(before, id, t.estMinutes);
@@ -209,7 +212,7 @@ export function rebalanceWeek(input: RebalanceInput): Rebalance {
     );
   const changes: RebalanceChange[] = [];
   for (const t of movable) {
-    const present = presentOn(dayOf(t));
+    const present = presentOn(dayOf(t), t.window);
     if (present.length === 0) continue;
     const tied = tiedByLoad(present, loads);
     // Afinidad de ese día con lo que ya tiene cada uno (encadenadas, misma habitación).

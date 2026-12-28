@@ -40,6 +40,7 @@ export function toForecastTask(v: TaskView): ForecastTask {
     recurrence: v.recurrence,
     season: v.season ?? null,
     paused: v.paused === true,
+    dayPart: v.dayPart,
   };
 }
 

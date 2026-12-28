@@ -90,7 +90,7 @@ function PerfilForm({ memberId }: { memberId: string }) {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.body}>
           {first
-            ? 'Unas preguntas para ajustar avisos y repartos. Es opcional: puedes saltarlo y rellenarlo más tarde en Hogar.'
+            ? 'Unas preguntas para ajustar avisos y repartos. Es opcional: puedes saltarlo y rellenarlo más tarde en Hogar, tocando tu nombre.'
             : 'Con esto Hogarín no te avisa mientras duermes o estás fuera, y reparte teniendo en cuenta lo que prefieres.'}
         </Text>
 

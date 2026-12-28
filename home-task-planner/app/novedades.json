@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.96.0",
+    "cambios": [
+      "Hogar, más limpio: solo las personas y el reparto. Toca tu nombre para ver tu rutina, tus ausencias y las sugerencias.",
+      "Nuevo Progreso (el trofeo de Hoy): resúmenes, estadísticas y logros del hogar.",
+      "En Casa, el menú ⋯ tiene los gastos, importar tareas, bajar el ritmo y lo eliminado hace poco.",
+      "Ausencias por horas: quita «Todo el día» y di de qué hora a qué hora no estás. Lo de ese rato pasa a quien está y los avisos esperan a que vuelvas."
+    ]
+  },
+  {
     "version": "0.95.1",
     "cambios": [
       "Con TalkBack, algunos enlaces y botones (elegir todas las habitaciones, el detalle del diagnóstico y los avisos de la lista) ahora se anuncian como botones."

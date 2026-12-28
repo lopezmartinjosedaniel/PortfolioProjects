@@ -73,6 +73,7 @@ export function weekPlanData(db: Db, today: ISODate): WeekPlanData {
         mode: v.mode,
         fixedMemberId: v.fixedMemberId,
         openToAll: v.openToAll,
+        dayPart: v.dayPart,
       },
     ]),
   );

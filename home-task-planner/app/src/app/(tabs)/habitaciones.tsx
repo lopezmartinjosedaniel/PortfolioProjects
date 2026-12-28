@@ -18,6 +18,7 @@ import { neediestRoom } from '@/domain/urgentRun';
 import { useToday } from '@/lib/useToday';
 import { usePullRefresh } from '@/ui/PullRefresh';
 import { Button } from '@/ui/components';
+import { alertSheet } from '@/ui/confirm';
 import { Mascot } from '@/ui/Mascot';
 import { ProgressRing } from '@/ui/ProgressRing';
 import { rowBadge } from '@/ui/MemberBadge';
@@ -79,6 +80,16 @@ export default function HabitacionesScreen() {
     setSelected(null);
   };
 
+  // Menú ⋯ (0.96, HG4 A): lo que actúa sobre las tareas y los gastos, antes en Hogar.
+  const openMore = () =>
+    alertSheet('Casa', undefined, [
+      { text: 'Gastos del hogar', onPress: () => router.push('/gastos') },
+      { text: 'Importar tareas', onPress: () => router.push('/importar') },
+      { text: 'Bajar el ritmo', onPress: () => router.push('/ritmo') },
+      { text: 'Eliminadas hace poco', onPress: () => router.push('/eliminadas') },
+      { text: 'Cancelar', style: 'cancel' },
+    ]);
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <TwoPane enabled={panes} detail={<CasaPane sel={pane} onChange={setPane} />}>
@@ -96,6 +107,17 @@ export default function HabitacionesScreen() {
                 Habitaciones
               </Text>
             </View>
+            {!selecting && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Más: gastos, importar, bajar el ritmo y eliminadas"
+                onPress={openMore}
+                hitSlop={8}
+                style={styles.search}
+              >
+                <Ionicons name="ellipsis-horizontal" size={23} color={colors.ink} />
+              </Pressable>
+            )}
             {!selecting && (
               <Pressable
                 accessibilityRole="button"

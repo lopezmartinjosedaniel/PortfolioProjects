@@ -533,6 +533,15 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
+### 5.118 · Hogar con las personas y ausencias por horas (0.96)
+
+1. Hogar: solo Personas y «Reparto de la semana». Toca tu fila: «Lo tuyo» con Mi rutina, Ausencias y Sugerencias.
+2. Hoy › trofeo: Progreso con los resúmenes, Estadísticas y los logros. Al acabar el día, «Ver los logros» abre Progreso.
+3. Casa › ⋯: Gastos del hogar, Importar tareas, Bajar el ritmo y Eliminadas hace poco abren su pantalla.
+4. Ausencias: quita «Todo el día», elige un día suelto de 9:00 a 14:00 para otra persona. Una tarea suya «por la mañana» pasa a ti; una «por la tarde» sigue siendo suya. El Calendario pone «Unas horas fuera».
+5. Con una ausencia tuya hoy de 9:00 a 14:00, un aviso a las 10:00 llega a las 14:00. Con tope diario, Hoy dice «(hoy menos: estarás fuera unas horas)».
+6. «Del… al…» sin «Todo el día»: la lista dice «(desde las 16:00) – … (vuelve a las 20:00)». Una hora de vuelta anterior a la de salida en el mismo día no deja añadir.
+
 ### 5.117 · Importar, bajar el ritmo, imprimir y silenciar (0.95)
 
 1. Hogar › Importar tareas: pega «Baño: limpiar el váter cada semana», «Terraza: regar cada 3 días» y «Limpiar la nevera». «Ver qué entiende» muestra tres tareas; Terraza sale como «(nueva)» y la nevera, «sin «cada…»: la habitual» (cada 30 días). Una que ya existe sale «no se creará». «Crear N tareas»: aparecen en Casa; «Deshacer» las quita, también la Terraza.

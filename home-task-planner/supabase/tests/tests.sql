@@ -1320,6 +1320,25 @@ do $$ begin
 exception when check_violation then raise notice 'ok · la temporada solo admite meses 1–12';
 end $$;
 reset role;
+-- 0.96: ausencias por horas.
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"absences","row":{"id":"a-horas","household_id":"h1","member_id":null,"start_date":"2027-02-12","end_date":"2027-02-14","start_time":960,"end_time":1200,"created_at":"2027-02-10T00:00:00.000Z","updated_at":"2027-02-10T10:00:00.000Z"}}]');
+select public.sync_push('[{"table":"absences","row":{"id":"a-horas","household_id":"h1","member_id":null,"start_date":"2027-02-12","end_date":"2027-02-14","created_at":"2027-02-10T00:00:00.000Z","updated_at":"2027-02-10T11:00:00.000Z"}}]');
+reset role;
+select pg_temp.check((select start_time = 960 and end_time = 1200
+  from public.absences where id = 'a-horas'), 'las horas de la ausencia se guardan y una versión anterior no las borra');
+select pg_temp.as_user(:ana);
+do $$ begin
+  perform public.sync_push('[{"table":"absences","row":{"id":"a-horas2","household_id":"h1","member_id":null,"start_date":"2027-02-12","end_date":"2027-02-12","start_time":840,"end_time":540,"created_at":"2027-02-10T00:00:00.000Z","updated_at":"2027-02-10T10:00:00.000Z"}}]');
+  raise exception 'FALLA: se acepta un tramo que acaba antes de empezar';
+exception when check_violation then raise notice 'ok · el tramo de un día acaba después de empezar';
+end $$;
+do $$ begin
+  perform public.sync_push('[{"table":"absences","row":{"id":"a-horas3","household_id":"h1","member_id":null,"start_date":"2027-02-12","end_date":"2027-02-13","start_time":1440,"created_at":"2027-02-10T00:00:00.000Z","updated_at":"2027-02-10T10:00:00.000Z"}}]');
+  raise exception 'FALLA: se acepta un minuto de salida fuera del día';
+exception when check_violation then raise notice 'ok · las horas van de 0 a 1440 minutos';
+end $$;
+reset role;
 reset role;
 reset role;
 \o

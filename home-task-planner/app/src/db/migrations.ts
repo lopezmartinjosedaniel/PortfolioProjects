@@ -183,6 +183,11 @@ export const MIGRATIONS: string[][] = [
   [`ALTER TABLE tasks ADD COLUMN est_manual_at TEXT`],
   // 28 · Temporada y pausa (0.94, QC1): meses en que toca y cuándo se pausó.
   [`ALTER TABLE tasks ADD COLUMN season TEXT`, `ALTER TABLE tasks ADD COLUMN paused_at TEXT`],
+  // 29 (0.96, AH): ausencias por horas (minuto de salida el primer día y de vuelta el último).
+  [
+    `ALTER TABLE absences ADD COLUMN start_time INTEGER`,
+    `ALTER TABLE absences ADD COLUMN end_time INTEGER`,
+  ],
 ];
 
 export type SqlRunner = {
