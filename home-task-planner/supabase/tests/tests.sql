@@ -271,7 +271,11 @@ select pg_temp.check((select name = 'Abuela' and user_id is null from public.mem
 select public.add_offline_member('h1', '{"id":"m-futuro","name":"Futuro","color":"#D946A8","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2100-01-01T00:00:00.000Z"}');
 select pg_temp.check((select updated_at < '2100' from public.members where id = 'm-futuro'),
   'una persona nueva con fecha del futuro se guarda con la de ahora');
-select public.sync_push('[{"table":"members","row":{"id":"m-futuro","household_id":"h1","name":"Futuro","color":"#D946A8","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2099-01-01T00:00:00.000Z","deleted_at":"2026-12-08T00:00:00.000Z"}}]');
+-- (con una hora después de la recortada: si cayeran en el mismo milisegundo no sería más nueva)
+select public.sync_push(jsonb_build_array(jsonb_build_object('table', 'members', 'row',
+  jsonb_build_object('id', 'm-futuro', 'household_id', 'h1', 'name', 'Futuro', 'color', '#D946A8',
+    'created_at', '2026-12-08T00:00:00.000Z', 'deleted_at', '2026-12-08T00:00:00.000Z',
+    'updated_at', to_char((now() + interval '1 hour') at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')))));
 select pg_temp.check((select deleted_at is not null from public.members where id = 'm-futuro'),
   'y el admin la puede sacar del hogar');
 select pg_temp.as_user(:luis);
