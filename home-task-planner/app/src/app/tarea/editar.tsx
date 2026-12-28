@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { db } from '@/db/client';
 import { useMembers, useRooms, useTaskSteps, useTaskViews } from '@/db/hooks';
-import { deleteTask, updateTask } from '@/db/repo';
+import { deleteTask, setTaskMinutes, updateTask } from '@/db/repo';
 import { restoreTask } from '@/db/trash';
 import { showUndo } from '@/ui/undoToast';
 import { setAssignee, setTaskMode } from '@/db/sharing';
@@ -76,12 +76,13 @@ export default function EditarTarea() {
         dayPart: isDayPart(row.dayPart) ? row.dayPart : null,
         wholeHouse: row.wholeHouse === true,
         steps: steps.map((st) => ({ id: st.id, title: st.title })),
+        minutes: view?.estMinutes ?? row.estMinutes,
       }}
       rooms={rooms}
       chainOptions={chainOptionsFor(views, row.id)}
       duplicateOf={duplicateLookup(views, row.id)}
       submitLabel="Guardar cambios"
-      onSubmit={({ date, afterTaskId, afterDays, recurrence, steps: drafts, ...rest }) => {
+      onSubmit={({ date, afterTaskId, afterDays, recurrence, steps: drafts, minutes, ...rest }) => {
         // La fecha solo se toca si cambia (cambiarla quita el aplazamiento).
         const changed = rest.oneOff && date !== (row.oneOff ? row.pinnedDate : null);
         // La cadena, igual: solo si cambia la tarea anterior o la espera.
@@ -102,6 +103,10 @@ export default function EditarTarea() {
           new Date(),
         );
         setTaskSteps(db, row.id, drafts, new Date());
+        // Duración a mano (0.93), solo si cambia: vale hasta que se cronometre.
+        if (minutes !== undefined && minutes !== (view?.estMinutes ?? row.estMinutes)) {
+          setTaskMinutes(db, row.id, minutes, new Date());
+        }
         if (share) {
           const save = shareChanges(savedShare, share);
           const now = new Date();

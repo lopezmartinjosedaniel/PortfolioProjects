@@ -11,6 +11,10 @@ type Props = {
   kicker?: string;
   initial: number;
   saveLabel?: string;
+  /** Texto bajo los minutos (p. ej. qué cambia al guardar). */
+  help?: string;
+  /** Botón más, entre «Guardar» y «Cancelar» (p. ej. «Que se calcule sola»). */
+  extra?: { label: string; onPress: () => void } | null;
   onSave: (minutes: number) => void;
   onClose: () => void;
 };
@@ -28,6 +32,8 @@ function MinutesSheetContent({
   kicker = 'Tiempo',
   initial,
   saveLabel = 'Guardar',
+  help,
+  extra,
   onSave,
   onClose,
 }: Props) {
@@ -77,7 +83,16 @@ function MinutesSheetContent({
           </Pressable>
         ))}
       </View>
+      {help ? <Text style={styles.help}>{help}</Text> : null}
       <Button label={saveLabel} disabled={!valid} onPress={() => valid && onSave(value)} />
+      {extra ? (
+        <Button
+          label={extra.label}
+          variant="secondary"
+          onPress={extra.onPress}
+          style={{ borderWidth: 0 }}
+        />
+      ) : null}
       <Button label="Cancelar" variant="secondary" onPress={onClose} style={{ borderWidth: 0 }} />
     </BottomSheet>
   );
@@ -87,6 +102,7 @@ const styles = StyleSheet.create({
   sheet: {
     gap: spacing.md,
   },
+  help: { fontSize: 14, lineHeight: 20, color: colors.textSecondary },
   kicker: {
     fontSize: 12,
     fontWeight: '700',

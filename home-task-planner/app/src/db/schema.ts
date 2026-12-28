@@ -97,6 +97,11 @@ export const tasks = sqliteTable('tasks', {
   /** Día en que el ajuste automático le dio la tarea a quien la tiene (0.86, RV6). */
   autoOn: text('auto_on'),
   /** Quién la eliminó (0.92, QB2), para «Eliminadas hace poco». */
+  /**
+   * Duración puesta a mano (0.93): cuándo. Mientras no se cronometre después, `estMinutes` es la
+   * de la persona; luego vuelve a mandar la mediana de lo medido.
+   */
+  estManualAt: text('est_manual_at'),
   deletedBy: text('deleted_by'),
   ...syncColumns,
 });

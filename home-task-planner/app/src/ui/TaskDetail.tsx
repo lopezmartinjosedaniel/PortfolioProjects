@@ -24,6 +24,7 @@ import {
   postponeTask,
   setPostponedUntil,
   setTaskCategory,
+  setTaskMinutes,
   setTaskNote,
   undoCompletion,
 } from '@/db/repo';
@@ -83,6 +84,8 @@ export function TaskDetail({
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const mascot = useMascotOn();
   const [manual, setManual] = useState(false);
+  // Duración estimada (0.93, DE1–DE3): se cambia a mano y vale hasta que se cronometre.
+  const [editingMinutes, setEditingMinutes] = useState(false);
   const [postponing, setPostponing] = useState(false);
   const [more, setMore] = useState(false);
   const [pickingCategory, setPickingCategory] = useState(false);
@@ -109,6 +112,9 @@ export function TaskDetail({
   if (!row) return null;
 
   const done = view?.doneTodayId != null;
+  // En las de toda la casa, la ficha y la hoja hablan del total (0.93, DE3 A).
+  const totalMinutes = view?.estMinutes ?? row.estMinutes;
+  const measured = measuredMinutes(db, row.id);
   const record = view?.doneTodayId
     ? db.select().from(completions).where(eq(completions.id, view.doneTodayId)).get()
     : undefined;
@@ -383,10 +389,15 @@ export function TaskDetail({
               : chooseTime()
           }
         />
+        <ListRow
+          label="Duración"
+          value={`~${totalMinutes} min`}
+          onPress={() => setEditingMinutes(true)}
+        />
         {!done && (
           <ListRow
             label="Hecha, con tiempo…"
-            value={`~${row.estMinutes} min`}
+            value={`~${totalMinutes} min`}
             onPress={() => setManual(true)}
           />
         )}
@@ -403,7 +414,7 @@ export function TaskDetail({
         )}
       </ListGroup>
       <Text style={styles.small}>
-        {estimateLabel(row.estMinutes, measuredMinutes(db, row.id).length)}
+        {estimateLabel(totalMinutes, measured.length, !!row.estManualAt)}
         {routine ? ` ${reminderText}` : ''}
       </Text>
 
@@ -449,6 +460,32 @@ export function TaskDetail({
           setTaskNote(db, row.id, note, new Date());
           setNoting(false);
         }}
+      />
+      <MinutesSheet
+        title={editingMinutes ? row.title : null}
+        kicker="Duración estimada · para todo el hogar"
+        initial={totalMinutes}
+        help={
+          row.wholeHouse
+            ? 'La de toda la casa; se reparte entre las habitaciones. Cuenta en el reparto y vale hasta que la cronometres.'
+            : 'Cuenta en el reparto y en lo que falta de hoy. Vale hasta la próxima vez que la cronometres.'
+        }
+        extra={
+          row.estManualAt
+            ? {
+                label: 'Que se calcule sola',
+                onPress: () => {
+                  setTaskMinutes(db, row.id, null, new Date());
+                  setEditingMinutes(false);
+                },
+              }
+            : null
+        }
+        onSave={(minutes) => {
+          setTaskMinutes(db, row.id, minutes, new Date());
+          setEditingMinutes(false);
+        }}
+        onClose={() => setEditingMinutes(false)}
       />
       <MinutesSheet
         title={manual ? row.title : null}

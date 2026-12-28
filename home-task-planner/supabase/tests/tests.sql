@@ -1291,6 +1291,21 @@ do $$ begin
 exception when check_violation then raise notice 'ok · deleted_by solo admite ids';
 end $$;
 reset role;
+-- 0.93: duración puesta a mano.
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"tasks","row":{"id":"t-dur","household_id":"h1","room_id":"r1","title":"Barrer","frequency_days":3,"intensity":2,"mode":"rotating","est_minutes":25,"start_date":"2026-12-01","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-01-27T10:00:00.000Z","est_manual_at":"2027-01-27T10:00:00.000Z"}}]');
+-- Una versión anterior sube la tarea sin la columna: la duración a mano se queda.
+select public.sync_push('[{"table":"tasks","row":{"id":"t-dur","household_id":"h1","room_id":"r1","title":"Barrer","frequency_days":3,"intensity":2,"mode":"rotating","est_minutes":25,"start_date":"2026-12-01","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-01-27T11:00:00.000Z"}}]');
+reset role;
+select pg_temp.check((select est_manual_at = '2027-01-27T10:00:00.000Z' and est_minutes = 25
+  from public.tasks where id = 't-dur'), 'la duración a mano se guarda y una versión anterior no la borra');
+select pg_temp.as_user(:ana);
+do $$ begin
+  perform public.sync_push('[{"table":"tasks","row":{"id":"t-dur","household_id":"h1","room_id":"r1","title":"Barrer","frequency_days":3,"intensity":2,"mode":"rotating","est_minutes":25,"start_date":"2026-12-01","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-01-27T12:00:00.000Z","est_manual_at":"ayer"}}]');
+  raise exception 'FALLA: se acepta una fecha de duración a mano que no es ISO';
+exception when check_violation then raise notice 'ok · est_manual_at solo admite fechas ISO';
+end $$;
+reset role;
 reset role;
 reset role;
 \o

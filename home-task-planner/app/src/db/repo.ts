@@ -1,4 +1,4 @@
-import { and, count, desc, eq, isNull, max, ne } from 'drizzle-orm';
+import { and, count, desc, eq, gt, isNull, max, ne } from 'drizzle-orm';
 
 import type { TaskCategory } from '@/domain/categories';
 import { canChain, validAfterDays } from '@/domain/chains';
@@ -502,6 +502,14 @@ export function updateTask(db: Db, taskId: string, patch: TaskPatch, now: Date) 
 export function refreshEstimate(db: Db, taskId: string) {
   const task = db.select().from(tasks).where(eq(tasks.id, taskId)).get();
   if (!task) return;
+  // Puesta a mano (0.93, DE1 B): vale hasta que se cronometre después de ponerla.
+  if (task.estManualAt) {
+    if (!timedSince(db, taskId, task.estManualAt)) return;
+    db.update(tasks)
+      .set({ estManualAt: null, updatedAt: new Date().toISOString() })
+      .where(eq(tasks.id, taskId))
+      .run();
+  }
   // Toda la casa (0.48): lo cronometrado es la casa entera; se aprende por habitación.
   const rooms = task.wholeHouse === true ? Math.max(1, roomCount(db)) : 1;
   const measured = measuredMinutes(db, taskId).map((m) => Math.round(m / rooms));
@@ -509,6 +517,48 @@ export function refreshEstimate(db: Db, taskId: string) {
   if (est !== task.estMinutes) {
     db.update(tasks).set({ estMinutes: est }).where(eq(tasks.id, taskId)).run();
   }
+}
+
+/** ¿Se ha cronometrado (sola) la tarea en un registro creado después de `since`? */
+function timedSince(db: Db, taskId: string, since: string): boolean {
+  return !!db
+    .select({ id: completions.id })
+    .from(completions)
+    .where(
+      and(
+        eq(completions.taskId, taskId),
+        eq(completions.timed, true),
+        eq(completions.isJoint, false),
+        isNull(completions.deletedAt),
+        gt(completions.createdAt, since),
+      ),
+    )
+    .get();
+}
+
+/**
+ * Cambia la duración estimada a mano (0.93, DE1–DE3). `totalMinutes` es la de la tarea entera:
+ * en las de toda la casa se reparte entre las habitaciones. Vale para todo el hogar hasta que se
+ * cronometre; `null` vuelve a calcularla sola.
+ */
+export function setTaskMinutes(db: Db, taskId: string, totalMinutes: number | null, now: Date) {
+  const task = db.select().from(tasks).where(eq(tasks.id, taskId)).get();
+  if (!task || task.deletedAt) return;
+  const iso = now.toISOString();
+  if (totalMinutes === null) {
+    db.update(tasks).set({ estManualAt: null, updatedAt: iso }).where(eq(tasks.id, taskId)).run();
+    refreshEstimate(db, taskId);
+    return;
+  }
+  if (!(totalMinutes >= 1 && totalMinutes <= 24 * 60)) {
+    throw new RangeError('Los minutos deben estar entre 1 y 1440');
+  }
+  const rooms = task.wholeHouse === true ? Math.max(1, roomCount(db)) : 1;
+  const est = Math.max(1, Math.round(totalMinutes / rooms));
+  db.update(tasks)
+    .set({ estMinutes: est, estManualAt: iso, updatedAt: iso })
+    .where(eq(tasks.id, taskId))
+    .run();
 }
 
 /** Minutos medidos con cronómetro (individuales), del más reciente al más antiguo. */

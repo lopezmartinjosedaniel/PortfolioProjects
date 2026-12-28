@@ -39,6 +39,11 @@ export type TaskFormValues = {
   dayPart: DayPart | null;
   /** Toda la casa (0.48): una sola tarea que cuenta en cada habitación. */
   wholeHouse?: boolean;
+  /**
+   * Duración estimada (0.93, al editar): la de la tarea entera (en las de toda la casa, el
+   * total). Sin ella, el formulario no la enseña.
+   */
+  minutes?: number;
 };
 
 /** Una tarea que puede ir antes (sin ciclos: no incluye esta ni las que van detrás de ella). */
@@ -99,6 +104,9 @@ export function TaskForm({
   const [custom, setCustom] = useState(!PRESETS.includes(initial.frequencyDays));
   const [customText, setCustomText] = useState(String(initial.frequencyDays));
   const [intensity, setIntensity] = useState<Intensity>(initial.intensity);
+  const [minutes, setMinutes] = useState(initial.minutes);
+  const stepMinutes = (d: number) =>
+    setMinutes((m) => (m === undefined ? m : Math.min(1440, Math.max(1, m + d))));
   const [oneOff, setOneOff] = useState(initial.oneOff);
   const [date, setDate] = useState<ISODate | null>(initial.date);
   const [steps, setSteps] = useState<StepDraft[]>(initial.steps);
@@ -367,7 +375,11 @@ export function TaskForm({
 
         <DisclosureHeader
           title="Más opciones"
-          summary="Días concretos, encadenada, intensidad y pasos"
+          summary={
+            initial.minutes !== undefined
+              ? 'Días concretos, encadenada, intensidad, duración y pasos'
+              : 'Días concretos, encadenada, intensidad y pasos'
+          }
           open={more}
           onToggle={() => setMore((m) => !m)}
         />
@@ -390,6 +402,36 @@ export function TaskForm({
                 ? `Cuánto cansa. Por su nombre, suele llevar ~${typicalMinutes(title, intensity)} min; se ajusta cuando lo cronometres.`
                 : `Cuánto cansa. Sin otra pista, se estima ~${typicalMinutes(title, intensity)} min hasta que lo cronometres.`}
             </Text>
+            {minutes !== undefined && (
+              <>
+                <FieldLabel>Duración</FieldLabel>
+                <View style={styles.minutesRow}>
+                  {[-5, -1].map((d) => (
+                    <Chip
+                      key={d}
+                      label={String(d)}
+                      selected={false}
+                      onPress={() => stepMinutes(d)}
+                    />
+                  ))}
+                  <Text
+                    style={styles.minutes}
+                    accessibilityLabel={`Duración: ${minutes} minutos`}
+                    accessibilityLiveRegion="polite"
+                  >
+                    {minutes} min
+                  </Text>
+                  {[1, 5].map((d) => (
+                    <Chip key={d} label={`+${d}`} selected={false} onPress={() => stepMinutes(d)} />
+                  ))}
+                </View>
+                <Text style={styles.hint}>
+                  {wholeHouse
+                    ? 'La de toda la casa, para todo el hogar. Vale hasta que la cronometres.'
+                    : 'Para todo el hogar. Vale hasta la próxima vez que la cronometres.'}
+                </Text>
+              </>
+            )}
           </View>
         )}
 
@@ -409,6 +451,7 @@ export function TaskForm({
               roomIds: wholeHouse && roomIds.length === 0 ? [rooms[0].id] : roomIds,
               frequencyDays: oneOff || chained || byDays ? 1 : days,
               intensity,
+              ...(minutes !== undefined ? { minutes } : {}),
               oneOff,
               date: oneOff ? date : null,
               afterTaskId: !oneOff && chained ? afterTaskId : null,
@@ -434,5 +477,13 @@ const styles = StyleSheet.create({
   block: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   hint: { fontSize: 12, color: colors.textSecondary },
+  minutesRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
+  minutes: {
+    minWidth: 72,
+    textAlign: 'center',
+    fontSize: 18,
+    fontWeight: '800',
+    color: colors.ink,
+  },
   subLabel: { fontSize: 13, color: colors.ink, fontWeight: '600' },
 });

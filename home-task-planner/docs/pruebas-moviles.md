@@ -533,6 +533,14 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
+### 5.115 · Duración estimada a mano (0.93)
+
+1. Abre una tarea: sale la fila «Duración · ~N min». Tócala, sube a 25 y «Guardar»: la fila y «Hecha, con tiempo…» dicen ~25 min y el pie, «puesta a mano». En el otro móvil del hogar, también.
+2. Cambia el nombre o la intensidad en Editar tarea: la duración sigue en 25. En Editar › Más opciones, «Duración» se cambia con −5 −1 +1 +5.
+3. Cronometra la tarea (o márcala con tiempo): la duración vuelve a la mediana de lo medido y desaparece «puesta a mano».
+4. Pon una a mano y pulsa «Que se calcule sola»: vuelve a la calculada.
+5. En una tarea de toda la casa, pon 60: la ficha dice ~60 min y cada habitación cuenta su parte.
+
 ### 5.114 · Mi orden, recuperar, varias y gracias (0.92)
 
 1. Hoy › Ver y ordenar › «Mi orden»: se abre «Mi orden»; arrastra una tarea por el asa ≡ y pulsa «Listo». Hoy sale en ese orden y aparece «Cambiar mi orden». Con TalkBack, en una fila: acciones «Mover arriba» y «Mover abajo», y anuncia la posición.

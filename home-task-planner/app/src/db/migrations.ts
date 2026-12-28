@@ -179,6 +179,8 @@ export const MIGRATIONS: string[][] = [
     `ALTER TABLE rooms ADD COLUMN deleted_by TEXT`,
     `ALTER TABLE completions ADD COLUMN thanks TEXT`,
   ],
+  // 27 · Duración puesta a mano (0.93, DE1–DE3): cuándo se puso. Vale hasta que se cronometre.
+  [`ALTER TABLE tasks ADD COLUMN est_manual_at TEXT`],
 ];
 
 export type SqlRunner = {

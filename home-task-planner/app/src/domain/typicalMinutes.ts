@@ -57,7 +57,9 @@ export function typicalMinutes(title: string, intensity: 1 | 2 | 3): number {
 }
 
 /** «~15 min, aproximado» hasta que se mida; luego, medido. */
-export function estimateLabel(minutes: number, measured: number): string {
+export function estimateLabel(minutes: number, measured: number, manual = false): string {
+  // Puesta a mano (0.93): vale hasta la próxima vez que se cronometre o se apunte el tiempo.
+  if (manual) return `~${minutes} min, puesta a mano. Se ajusta la próxima vez que lo cronometres.`;
   if (measured === 0) return `~${minutes} min, aproximado. Se ajusta cuando lo cronometres.`;
   const veces = Math.min(measured, 5);
   return `~${minutes} min, medido (mediana de ${veces === 1 ? 'una vez' : `las últimas ${veces} veces`}).`;

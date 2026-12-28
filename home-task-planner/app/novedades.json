@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.93.0",
+    "cambios": [
+      "Cambia la duración estimada de una tarea desde su ficha (fila «Duración») o en Editar tarea. Vale para todo el hogar hasta la próxima vez que la cronometres; en las de toda la casa se pone el total."
+    ]
+  },
+  {
     "version": "0.92.0",
     "cambios": [
       "«Mi orden» en Hoy: pon las tareas en tu orden arrastrándolas (con TalkBack, «Mover arriba» y «Mover abajo»).",
