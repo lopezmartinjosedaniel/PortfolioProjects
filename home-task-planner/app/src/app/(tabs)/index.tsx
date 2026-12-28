@@ -825,15 +825,15 @@ export default function HoyScreen() {
                   <HeaderMascot size={36} expression={vacation ? 'sleepy' : 'happy'} />
                 </View>
               )}
-              <View style={{ flex: 1 }}>
+              <View style={styles.headerText}>
                 {/* El saludo es el título de la pantalla (0.57); «Hoy» va en la pestaña. */}
-                {/* Siempre en una línea (0.68): si no cabe, la letra se reduce un poco. */}
+                {/* 0.98.1: si no cabe en una línea pasa a dos, en vez de encoger mucho la letra. */}
                 <Text
                   accessibilityRole="header"
                   style={styles.title}
-                  numberOfLines={1}
+                  numberOfLines={2}
                   adjustsFontSizeToFit
-                  minimumFontScale={0.7}
+                  minimumFontScale={0.85}
                 >
                   {greeting(new Date().getHours(), me?.name)}
                 </Text>
@@ -846,7 +846,7 @@ export default function HoyScreen() {
                 style={styles.bell}
                 hitSlop={8}
               >
-                <Ionicons name="trophy-outline" size={24} color={colors.ink} />
+                <Ionicons name="trophy-outline" size={22} color={colors.ink} />
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -855,7 +855,7 @@ export default function HoyScreen() {
                 style={styles.bell}
                 hitSlop={8}
               >
-                <Ionicons name="search" size={25} color={colors.ink} />
+                <Ionicons name="search" size={22} color={colors.ink} />
               </Pressable>
               {bringShortcut && (
                 <Pressable
@@ -865,7 +865,7 @@ export default function HoyScreen() {
                   style={styles.bell}
                   hitSlop={8}
                 >
-                  <Ionicons name="cart-outline" size={26} color={colors.ink} />
+                  <Ionicons name="cart-outline" size={23} color={colors.ink} />
                 </Pressable>
               )}
               {shared && (
@@ -880,7 +880,7 @@ export default function HoyScreen() {
                 >
                   <Ionicons
                     name={unseen > 0 ? 'notifications' : 'notifications-outline'}
-                    size={26}
+                    size={23}
                     color={colors.ink}
                   />
                   {unseen > 0 && (
@@ -906,7 +906,7 @@ export default function HoyScreen() {
                 >
                   <Ionicons
                     name={group ? 'chatbubbles' : 'chatbubbles-outline'}
-                    size={25}
+                    size={22}
                     color={group ? colors.primaryDark : colors.ink}
                   />
                 </Pressable>
@@ -1461,10 +1461,11 @@ const styles = StyleSheet.create({
     color: colors.primaryDark,
     marginTop: spacing.xs,
   },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  headerMascot: { width: 36, height: 36 },
-  // 44 dp visibles y 48+ al tocar (hitSlop 8), para dejar sitio al saludo.
-  bell: { width: 44, height: 48, alignItems: 'center', justifyContent: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center' },
+  headerMascot: { width: 36, height: 36, marginRight: spacing.sm },
+  headerText: { flex: 1, marginRight: spacing.xs },
+  // 0.98.1: iconos más juntos (38 dp, 48+ al tocar con hitSlop) para dejar sitio al saludo y la fecha.
+  bell: { width: 38, height: 48, alignItems: 'center', justifyContent: 'center' },
   badge: {
     position: 'absolute',
     top: 4,
@@ -1480,7 +1481,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   badgeText: { fontSize: 12, fontWeight: '700', color: colors.surface },
-  date: { fontSize: 13, color: colors.textSecondary },
+  date: { fontSize: 14, color: colors.textSecondary },
   title: {
     fontSize: heading(19),
     lineHeight: heading(24),

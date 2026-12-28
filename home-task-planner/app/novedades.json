@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.98.1",
+    "cambios": ["Cabecera de Hoy: iconos más juntos para que el saludo y la fecha se lean mejor."]
+  },
+  {
     "version": "0.98.0",
     "cambios": [
       "Otro ritmo: si una tarea se hace de verdad más o menos a menudo de lo puesto, Hoy te lo dice una vez por semana. Al cambiarla se recalcula el reparto y ves cómo queda cada uno.",
