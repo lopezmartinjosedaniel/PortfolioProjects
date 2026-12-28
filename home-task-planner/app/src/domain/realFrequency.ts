@@ -106,6 +106,9 @@ export function realLabel(real: number): string {
   return `Lo hacéis cada ${real} días`;
 }
 
+/** «Cada 3 días», para el valor de la fila de la ficha (0.99.1). */
+export const realValue = (real: number) => realLabel(real).replace('Lo hacéis cada', 'Cada');
+
 /** «Semanal → Cada 2 semanas». */
 export const changeLabel = (c: { from: number; to: number }) =>
   `${frequencyLabel(c.from)} → ${frequencyLabel(c.to).toLowerCase()}`;

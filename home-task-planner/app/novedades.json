@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.99.1",
+    "cambios": [
+      "Ficha de la tarea: la frecuencia real es una fila más («Frecuencia real · Cada 3 días»); al tocarla explica la diferencia y deja cambiar la frecuencia.",
+      "«Duración» pasa a llamarse «Duración estimada», en la ficha y en Editar."
+    ]
+  },
+  {
     "version": "0.99.0",
     "cambios": [
       "Ya lo hice: en Añadir, apunta algo que no era una tarea (una cita, el menú, un presupuesto). Cuenta en el reparto y sale en el resumen como «Lo que no se ve».",

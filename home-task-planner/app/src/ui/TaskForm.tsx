@@ -430,7 +430,7 @@ export function TaskForm({
             )}
             {minutes !== undefined && (
               <>
-                <FieldLabel>Duración</FieldLabel>
+                <FieldLabel>Duración estimada</FieldLabel>
                 <View style={styles.minutesRow}>
                   {[-5, -1].map((d) => (
                     <Chip
@@ -442,7 +442,7 @@ export function TaskForm({
                   ))}
                   <Text
                     style={styles.minutes}
-                    accessibilityLabel={`Duración: ${minutes} minutos`}
+                    accessibilityLabel={`Duración estimada: ${minutes} minutos`}
                     accessibilityLiveRegion="polite"
                   >
                     {minutes} min

@@ -12,7 +12,7 @@ import { CATEGORIES, categoryLabel, isCategory } from '@/domain/categories';
 import { CategorySheet } from '@/ui/CategorySheet';
 import { db } from '@/db/client';
 import { realIntervalOf } from '@/db/realFrequency';
-import { realLabel } from '@/domain/realFrequency';
+import { realLabel, realValue } from '@/domain/realFrequency';
 import { frequencyLabel } from '@/domain/schedule';
 import { setTaskReminder } from '@/db/habitsRepo';
 import {
@@ -408,10 +408,22 @@ export function TaskDetail({
               : chooseTime()
           }
         />
+        {/* Frecuencia real (0.99.1): una fila más, con la explicación al tocarla. */}
         {real !== null && Math.abs(real - row.frequencyDays) / row.frequencyDays >= 0.3 && (
-          <Text style={styles.status}>
-            {frequencyLabel(row.frequencyDays)} · {realLabel(real).toLowerCase()}
-          </Text>
+          <ListRow
+            label="Frecuencia real"
+            value={realValue(real)}
+            onPress={() =>
+              alertSheet(
+                'Frecuencia real',
+                `La tarea está puesta como «${frequencyLabel(row.frequencyDays).toLowerCase()}», pero las últimas veces la habéis hecho ${realLabel(real).replace('Lo hacéis ', '')}. Si ese es vuestro ritmo, cambia la frecuencia y el reparto se ajusta.`,
+                [
+                  { text: 'Dejarla así', style: 'cancel' },
+                  { text: 'Cambiar frecuencia', onPress: edit },
+                ],
+              )
+            }
+          />
         )}
         {appliance && (
           <ListRow
@@ -421,7 +433,7 @@ export function TaskDetail({
           />
         )}
         <ListRow
-          label="Duración"
+          label="Duración estimada"
           value={`~${totalMinutes} min`}
           onPress={() => setEditingMinutes(true)}
         />

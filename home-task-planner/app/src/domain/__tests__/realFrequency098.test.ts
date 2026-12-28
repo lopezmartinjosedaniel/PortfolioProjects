@@ -5,6 +5,7 @@ import {
   realFrequencyChanges,
   realInterval,
   realLabel,
+  realValue,
 } from '../realFrequency';
 
 const every = (start: string, gap: number, n: number) =>
@@ -72,5 +73,9 @@ describe('frecuencia real (0.98, FR)', () => {
     expect(realLabel(14)).toBe('Lo hacéis cada 2 semanas');
     expect(realLabel(7)).toBe('Lo hacéis cada semana');
     expect(realLabel(12)).toBe('Lo hacéis cada 12 días');
+    // Valor de la fila «Frecuencia real» de la ficha (0.99.1).
+    expect(realValue(3)).toBe('Cada 3 días');
+    expect(realValue(14)).toBe('Cada 2 semanas');
+    expect(realValue(1)).toBe('Cada día');
   });
 });

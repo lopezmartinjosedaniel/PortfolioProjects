@@ -546,7 +546,7 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 
 1. Con una tarea semanal hecha 4 veces o más cada unos 14 días: Hoy enseña «1 tarea se hace con otro ritmo». «Ahora no» la quita hasta el lunes.
 2. «Revisar»: sale «Lo hacéis cada 2 semanas · Semanal → cada 2 semanas». Con dos personas, «Cambiar y recalcular el reparto» enseña los minutos de cada una antes → después; «Deshacer» lo deja como estaba.
-3. La ficha de esa tarea pone «Semanal · lo hacéis cada 2 semanas». Reparto de la semana y Sugerencias tienen «1 tarea con otro ritmo · Revisar».
+3. La ficha de esa tarea tiene la fila «Frecuencia real · Cada 2 semanas» (0.99.1); al tocarla lo explica y ofrece «Cambiar frecuencia». Reparto de la semana y Sugerencias tienen «1 tarea con otro ritmo · Revisar».
 4. Casa › ⋯ › Mantenimiento › «+ Añadir aparato» › Lavavajillas: sale en Cocina con sus 2 tareas (tipo Mantenimiento). Pon marca y garantía hasta dentro de 3 semanas: Hoy avisa «La garantía de «Lavavajillas» acaba pronto»; «Vale» lo quita.
 5. En otro móvil del hogar, el aparato y su ficha aparecen al sincronizar. «Quitar aparato › Dejar las tareas»: el aparato se va y las tareas siguen.
 

@@ -56,7 +56,7 @@ describe('duración estimada a mano (0.93)', () => {
       />,
     );
     await fireEvent.press(screen.getByText(/duración y pasos/));
-    expect(screen.getByLabelText('Duración: 15 minutos')).toBeTruthy();
+    expect(screen.getByLabelText('Duración estimada: 15 minutos')).toBeTruthy();
     await fireEvent.press(screen.getByText('+5'));
     await fireEvent.press(screen.getByText('-1'));
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar cambios' }));
