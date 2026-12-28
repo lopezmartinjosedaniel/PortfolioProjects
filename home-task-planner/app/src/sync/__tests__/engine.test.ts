@@ -140,6 +140,27 @@ describe('cola de cambios', () => {
     expect(a.db.select().from(rooms).get()!.name).toBe('Remota');
     expect(pendingChanges(a.db)).toBe(0);
   });
+
+  it('no guarda filas con una fecha mal formada (seguridad 0.90.3)', () => {
+    const { a } = setupPair();
+    const household = getHousehold(a.db)!;
+    const absence = (id: string, end: string) => ({
+      table: 'absences',
+      row: {
+        id,
+        household_id: household.id,
+        member_id: null,
+        start_date: '2026-12-01',
+        end_date: end,
+        created_at: T(1).toISOString(),
+        updated_at: T(1).toISOString(),
+        deleted_at: null,
+      },
+    });
+    applyRemote(a.db, [absence('mala', 'zzzz'), absence('buena', '2026-12-05')], a.userId);
+    const ids = (a.db.all(sql`SELECT id FROM absences`) as { id: string }[]).map((r) => r.id);
+    expect(ids).toEqual(['buena']);
+  });
 });
 
 describe('sincronización entre dos móviles', () => {

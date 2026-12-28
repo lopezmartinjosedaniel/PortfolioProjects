@@ -48,7 +48,13 @@ export function frozenDue(absences: Absence[], base: ISODate, frequencyDays: num
 /** Si `day` cae en vacaciones del hogar, el día siguiente a que terminen. */
 export function afterVacation(absences: Absence[], day: ISODate): ISODate {
   let d = day;
-  for (let v = onVacation(absences, d); v; v = onVacation(absences, d)) d = addDays(v.endDate, 1);
+  // Seguridad 0.90.3: con un fin mal formado no se avanzaba nunca (bucle sin fin). Cada salto
+  // pasa unas vacaciones; si no avanza o son demasiadas, se deja en el día dado.
+  for (let i = 0, v = onVacation(absences, d); v; i++, v = onVacation(absences, d)) {
+    const next = addDays(v.endDate, 1);
+    if (!(next > d) || i >= 1000) return day;
+    d = next;
+  }
   return d;
 }
 

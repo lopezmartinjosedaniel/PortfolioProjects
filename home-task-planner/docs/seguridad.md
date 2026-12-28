@@ -25,7 +25,8 @@ su gravedad, cómo se comprobó y en qué quedó.
 ## Lo que ya estaba bien
 
 - **RLS en todas las tablas** y ninguna escritura directa: todo pasa por funciones que comprueban
-  que quien llama es del hogar. Sin sesión no se puede llamar a nada.
+  que quien llama es del hogar. Sin sesión no se puede llamar a nada. (Desde la 0.90.1, tampoco
+  hay lectura directa: todo llega por `sync_pull`.)
 - **Invitaciones** de 128 bits, guardadas como hash, de un solo uso y con caducidad de 48 h.
 - **Código de recuperación** de ~97 bits en el almacén seguro; el servidor guarda su SHA-256 y
   limita los intentos.
@@ -326,6 +327,45 @@ quitados, y las librerías no añaden permisos delicados (ubicación, contactos,
 Revisado sin cambios: las invitaciones (token de 128 bits guardado solo como hash, 48 horas, un
 uso, máximo 20 por persona y hora) y el código de recuperación (al menos 20 letras y números,
 10 intentos por hora y sesión).
+
+## Decimocuarta fase (0.90.3, sin pasos manuales)
+
+Primero se revisó esta documentación (ver «Cobertura» más abajo): no había un repaso por
+categorías de vulnerabilidades habituales, y el resumen de «Lo que ya estaba bien» se había
+quedado viejo. Después se probaron las categorías que faltaban, empezando por los datos que un
+móvil del hogar puede mandar a los demás.
+
+| #   | Hallazgo                                                                                                                                                                                                                                                                                                                                                                        | Gravedad | Estado                                                                                                                                                                                                                                                                                                                                                                                       |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 53  | Las fechas de las filas sincronizadas eran texto sin formato (el servidor solo pedía en las ausencias fin ≥ inicio, comparando texto). Una ausencia con el fin «zzzz» la mandaba cualquier persona del hogar (o una sesión robada) y dejaba la app colgada en un bucle sin fin en todos los móviles del hogar, también en versiones anteriores, sin poder abrirla para borrarla | Alta     | Corregido en las dos partes: el servidor exige AAAA-MM-DD (años 2000–2199) en cada columna de día y arregla las filas que ya estuvieran mal; la app no guarda filas con fechas mal formadas (del servidor o de una copia) y el cálculo de vacaciones ya no puede quedarse en bucle. Pruebas: la ausencia «zzzz» se rechaza y no cuelga; toda columna de día nueva debe tener su comprobación |
+| 54  | `sync_push` y `sync_pull` no tenían límite: un móvil (o una sesión robada) podía llamarlas sin parar y, con cada envío, despertar a los demás móviles del hogar (batería, datos y carga del servidor)                                                                                                                                                                           | Media    | Corregido: 240 por minuto y persona cada una (la app hace muchas menos); la app lo explica y reintenta sola                                                                                                                                                                                                                                                                                  |
+| 55  | El nombre y el color de una persona no se comprobaban en el servidor (hasta 4000 caracteres; color cualquiera)                                                                                                                                                                                                                                                                  | Baja     | Corregido: el nombre se recorta a 120 y un color que no es `#RRGGBB` pasa a uno válido, venga de donde venga                                                                                                                                                                                                                                                                                 |
+| 56  | Documentación: sin repaso por categorías de vulnerabilidades y con un apartado desactualizado                                                                                                                                                                                                                                                                                   | Baja     | Corregido: apartado «Cobertura» y «Lo que ya estaba bien» al día                                                                                                                                                                                                                                                                                                                             |
+
+## Cobertura
+
+Repaso por las categorías de OWASP MASVS (app móvil) y OWASP API Security Top 10 (servidor), con
+dónde está cada cosa. Sirve para ver qué falta en cada fase.
+
+| Categoría                                  | Estado                                                                                                                                          | Dónde                  |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| MASVS-STORAGE · datos en el móvil          | Base de datos privada de la app; copia de Android solo cifrada; exportaciones fuera de la caché; registro sin secretos; nada en el portapapeles | 9, 11, 42              |
+| MASVS-CRYPTO                               | AES-256-GCM con scrypt (parámetros fijos); códigos e invitaciones con aleatoriedad criptográfica; `Math.random` solo en animaciones             | 41                     |
+| MASVS-AUTH                                 | Sesión anónima por móvil; código de recuperación de ~97 bits con 10 intentos por hora; invitaciones de un uso y 48 h                            | 2, 40                  |
+| MASVS-NETWORK                              | Solo HTTPS (la URL `http://` se rechaza); sin tráfico en claro en la versión publicada                                                          | 20                     |
+| MASVS-PLATFORM                             | Enlaces `hogarin://` validados; receptores de los widgets no exportados; avisos con la pantalla bloqueada configurables; sin WebView            | 24, 43                 |
+| MASVS-CODE · datos de fuera y dependencias | Fechas validadas al llegar (servidor, copia); límites de texto; auditoría de dependencias en la CI; CodeQL                                      | 13, 18, 30, 45, 48, 53 |
+| MASVS-RESILIENCE                           | No aplica (sin secretos en la app que proteger; la seguridad está en el servidor)                                                               | —                      |
+| API1 · acceso a objetos de otro            | Pertenencia comprobada en cada función; claves ajenas del mismo hogar; sin lectura directa                                                      | 6, 38, 49              |
+| API2 · autenticación                       | Sin sesión no se llama a nada; funciones de Edge comprueban la sesión                                                                           | 39                     |
+| API3 · propiedades                         | Personas y hogar solo los cambia quien puede; ocultar la conexión solo cada cual; fechas del futuro recortadas                                  | 1, 4, 5, 51, 52        |
+| API4 · consumo sin límite                  | Tamaño de envío, filas por hogar, invitaciones, avisos, hogares nuevos, sincronizaciones por minuto                                             | 14, 15, 16, 22, 33, 54 |
+| API5 · funciones de otro rol               | Solo admins sacan personas; solo quien creó el hogar lo borra; operadores aparte                                                                | 1, 4                   |
+| API6 · flujos de negocio                   | Invitaciones y recuperación con límite; «Nuevo móvil» solo para uno mismo o un admin                                                            | 2, 7                   |
+| API7 · SSRF                                | No aplica: el servidor no pide URLs que mande la app                                                                                            | —                      |
+| API8 · configuración                       | `search_path` fijo; permisos mínimos de funciones; errores genéricos; CI con permisos mínimos                                                   | 8, 12, 39, 47          |
+| API9 · inventario                          | Lista de funciones permitidas vigilada por las pruebas; `schema_status` conoce cada migración                                                   | 39                     |
+| API10 · servicios de terceros              | Firebase solo recibe «hay cambios»; Resend, texto plano                                                                                         | 23, 43                 |
 
 ## Riesgos aceptados
 

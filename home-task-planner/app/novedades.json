@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.90.3",
+    "cambios": [
+      "Más seguridad: una fecha mal formada que llegara de otro móvil ya no puede dejar la app colgada.",
+      "El servidor limita cuántas veces por minuto se sincroniza cada móvil."
+    ]
+  },
+  {
     "version": "0.90.2",
     "cambios": [
       "Más seguridad: nadie puede unirse al hogar de forma que luego no se le pueda sacar."

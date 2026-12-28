@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 
 import { enqueueAll, resetLocalData } from '@/sync/engine';
+import { hasSaneDates } from '@/sync/sanity';
 
 import { SYNCED_TABLES } from './migrations';
 import { getMe } from './repo';
@@ -67,6 +68,8 @@ export function importSnapshot(db: Db, snapshot: Snapshot) {
           const row: Raw = {};
           for (const [k, v] of Object.entries(incoming)) if (local.has(k)) row[k] = v;
           if (table.name === 'members') row.is_me = row.id === snapshot.meMemberId ? 1 : 0;
+          // Seguridad 0.90.3: una fecha mal formada podía colgar la app.
+          if (!hasSaneDates(table.name, row)) continue;
           const cols = Object.keys(row);
           t.run(
             sql`INSERT INTO ${sql.identifier(table.name)} (${sql.join(

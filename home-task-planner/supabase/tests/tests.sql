@@ -266,6 +266,22 @@ select public.add_offline_member('h1', '{"id":"m-abuela","name":"Abuela","color"
 select public.add_offline_member('h1', '{"id":"m-abuela","name":"Otra","color":"#D946A8","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T00:00:00.000Z"}');
 select pg_temp.check((select name = 'Abuela' and user_id is null from public.members where id = 'm-abuela'),
   'el admin añade una persona sin móvil (repetirlo no la cambia)');
+-- seguridad 0.90.3: una ausencia con el fin «zzzz» colgaba la app de todo el hogar.
+do $$ begin
+  perform public.sync_push('[{"table":"absences","row":{"id":"a-mala","household_id":"h1","member_id":null,"start_date":"2026-12-01","end_date":"zzzz","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T00:00:00.000Z","deleted_at":null}}]');
+  raise exception 'FALLA: se acepta una fecha mal formada';
+exception when check_violation then raise notice 'ok · una fecha mal formada no se acepta';
+end $$;
+-- El nombre y el color de una persona se normalizan.
+select public.add_offline_member('h1', '{"id":"m-rara","name":"Rara","color":"javascript:x","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T00:00:00.000Z"}');
+select pg_temp.check((select name = 'Rara' and color = '#3B5BA9' from public.members where id = 'm-rara'),
+  'una persona con un color que no es #RRGGBB se guarda con valores válidos');
+select public.sync_push(jsonb_build_array(jsonb_build_object('table', 'members', 'row',
+  jsonb_build_object('id', 'm-rara', 'household_id', 'h1', 'name', repeat('x', 500), 'color', '#3B5BA9',
+    'created_at', '2026-12-08T00:00:00.000Z', 'deleted_at', '2026-12-08T00:00:00.000Z',
+    'updated_at', to_char((now() + interval '1 hour') at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')))));
+select pg_temp.check((select char_length(name) = 120 and deleted_at is not null from public.members where id = 'm-rara'),
+  'un nombre larguísimo se recorta a 120');
 -- seguridad 0.90.2: una fecha del futuro al crear una persona (u otra fila por una función que
 -- no es sync_push) se deja en ahora; si no, nadie podría cambiarla ni sacarla del hogar.
 select public.add_offline_member('h1', '{"id":"m-futuro","name":"Futuro","color":"#D946A8","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2100-01-01T00:00:00.000Z"}');
@@ -1144,6 +1160,13 @@ select pg_temp.check(not exists (
   where not exists (select 1 from pg_trigger g where g.tgrelid = format('public.%I', s)::regclass
     and g.tgname = s || '_clamp_dates')),
   'toda tabla sincronizada recorta las fechas del futuro');
+-- seguridad 0.90.3: toda columna de día exige AAAA-MM-DD.
+select pg_temp.check(not exists (
+  select 1 from information_schema.columns c
+  where c.table_schema = 'public' and c.table_name = any (public.synced_tables())
+    and c.column_name ~ '(_date|_on|_until)$|^day$' and c.column_name not in ('updated_at', 'created_at')
+    and not exists (select 1 from pg_constraint k where k.conname = c.table_name || '_' || c.column_name || '_day')),
+  'toda columna de día de las tablas sincronizadas exige AAAA-MM-DD');
 select pg_temp.check(not exists (
   select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity),
@@ -1168,6 +1191,19 @@ do $$ begin
   raise exception 'FALLA: la app puede marcar cambios en cualquier hogar';
 exception when insufficient_privilege then raise notice 'ok · la app no marca cambios en hogares con touch_household';
 end $$;
+reset role;
+-- seguridad 0.90.3: como mucho 240 sincronizaciones por minuto y persona.
+insert into auth.users (id) values ('00000000-0000-0000-0000-0000000000f1') on conflict do nothing;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
+do $$ begin
+  for i in 1..240 loop perform public.sync_push('[]'); end loop;
+  begin
+    perform public.sync_push('[]');
+    raise exception 'FALLA: sync_push no tiene límite';
+  exception when program_limit_exceeded then raise notice 'ok · sync_push tiene un límite por minuto';
+  end;
+end $$;
+reset role;
 reset role;
 \o
 \echo 'Todas las pruebas del servidor han pasado'

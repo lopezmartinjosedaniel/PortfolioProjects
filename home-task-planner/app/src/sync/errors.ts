@@ -57,6 +57,13 @@ const RULES: Rule[] = [
     action: 'recover',
   },
   {
+    // Seguridad 0.90.3: límite de sincronizaciones por minuto en el servidor.
+    test: /demasiadas sincronizaciones/i,
+    title: 'Demasiadas sincronizaciones seguidas',
+    help: 'El servidor limita cuántas veces por minuto se sincroniza cada móvil. Los cambios están guardados en el móvil; se subirán solos en un momento.',
+    action: 'retry',
+  },
+  {
     test: /demasiados intentos/i,
     title: 'Demasiados intentos',
     help: 'Por seguridad hay un máximo de 10 intentos por hora. Prueba más tarde y revisa bien el código.',

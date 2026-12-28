@@ -2,6 +2,9 @@ import { sql } from 'drizzle-orm';
 
 import { SYNCED_TABLES } from '@/db/migrations';
 import type { Db } from '@/db/types';
+import { log } from '@/lib/log';
+
+import { hasSaneDates } from './sanity';
 
 /** Una fila de una tabla sincronizada, con los nombres de columna de SQL. */
 export type SyncRow = { table: string; row: Record<string, unknown> };
@@ -113,6 +116,11 @@ export function applyRemote(db: Db, rows: SyncRow[], myUserId: string | null): n
         const row: Raw = {};
         for (const col of local) if (col in incoming) row[col] = incoming[col];
         if (name === 'members') row.is_me = myUserId !== null && row.user_id === myUserId ? 1 : 0;
+        // Seguridad 0.90.3: una fecha mal formada podía colgar la app; esa fila no se guarda.
+        if (!hasSaneDates(name, row)) {
+          log.warn('sync', `Fila de ${name} con una fecha mal formada: no se guarda`);
+          continue;
+        }
 
         const pkValues = table.pk.map((c) => row[c]);
         const [existing] = all(
