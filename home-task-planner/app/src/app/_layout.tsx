@@ -112,6 +112,7 @@ export default function RootLayout() {
         <Stack.Screen name="recuperar" options={{ title: 'Recuperar mi hogar' }} />
         <Stack.Screen name="copia" options={{ title: 'Copia de seguridad' }} />
         <Stack.Screen name="privacidad" options={{ title: 'Privacidad y tus datos' }} />
+        <Stack.Screen name="comprobar-avisos" options={{ title: 'Comprobar avisos' }} />
         <Stack.Screen name="exportar" options={{ title: 'Exportar mis datos' }} />
         <Stack.Screen name="peticiones" options={{ title: 'Peticiones y avisos' }} />
         <Stack.Screen name="resumen" options={{ title: 'Resumen semanal' }} />

@@ -29,6 +29,10 @@ export const members = sqliteTable('members', {
   defaultReminderMinutes: integer('default_reminder_minutes'),
   /** Usuario anónimo de Supabase de esta persona (null hasta sincronizar). */
   userId: text('user_id'),
+  /** Día de su última sincronización (0.89, QA3); lo apunta el servidor. */
+  seenOn: text('seen_on'),
+  /** Oculta su día de conexión (y entonces no ve el de los demás). */
+  seenHidden: integer('seen_hidden', { mode: 'boolean' }).notNull().default(false),
   ...syncColumns,
 });
 

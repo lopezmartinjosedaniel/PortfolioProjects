@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { isOwner } from '@/db/admin';
+import { setSeenHidden } from '@/db/habitsRepo';
 import { db } from '@/db/client';
 import { useHousehold, useLocalSetting, useMe } from '@/db/hooks';
 import { LOCK_SCREEN_KEY, lockLevelLabel, parseLockLevel } from '@/domain/lockScreen';
@@ -73,6 +74,24 @@ export default function Privacidad() {
             onPress={() => router.push('/ajustes')}
           />
         </ListGroup>
+        {shared && (
+          <ListGroup title="Tu conexión">
+            <View style={styles.switchRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.switchLabel}>Enseñar cuándo me conecté</Text>
+                <Text style={styles.help}>
+                  Solo el día, no la hora, para que la casa sepa si ves lo último. Si lo ocultas,
+                  tampoco verás el de los demás.
+                </Text>
+              </View>
+              <Toggle
+                accessibilityLabel="Enseñar cuándo me conecté"
+                value={me.seenHidden !== true}
+                onValueChange={(on) => setSeenHidden(db, me.id, !on, new Date())}
+              />
+            </View>
+          </ListGroup>
+        )}
         <ListGroup title="Tus derechos">
           <ListRow label="Exportar mis datos" onPress={() => router.push('/exportar')} />
           <ListRow
@@ -121,6 +140,7 @@ const styles = StyleSheet.create({
   help: { fontSize: 13, lineHeight: 19, color: colors.inkMuted },
   switchRow: {
     minHeight: 48,
+    paddingVertical: spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,

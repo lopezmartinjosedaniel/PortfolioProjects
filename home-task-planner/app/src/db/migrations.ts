@@ -166,6 +166,12 @@ export const MIGRATIONS: string[][] = [
     `ALTER TABLE tasks ADD COLUMN auto_on TEXT`,
     `ALTER TABLE household_settings ADD COLUMN auto_rebalanced_on TEXT`,
   ],
+  // 25 · Conexión de cada persona (0.89, QA3): el día de su última sincronización (lo apunta el
+  // servidor) y si lo oculta.
+  [
+    `ALTER TABLE members ADD COLUMN seen_on TEXT`,
+    `ALTER TABLE members ADD COLUMN seen_hidden INTEGER NOT NULL DEFAULT 0`,
+  ],
 ];
 
 export type SqlRunner = {

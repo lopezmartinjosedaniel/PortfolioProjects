@@ -11,6 +11,7 @@ diseñar la app de modo que cumplir sea fácil el día que haga falta.
 | Nombre y color de cada persona (también sin móvil)                    | Móvil y Supabase           | El hogar              | Contrato (art. 6.1.b RGPD)                  |
 | Tareas, hechas, tiempos, notas, rutinas                               | Móvil y Supabase           | El hogar              | Contrato                                    |
 | Ausencias y vacaciones (fechas)                                       | Móvil y Supabase           | El hogar              | Contrato                                    |
+| Día de la última conexión de cada persona (0.89; ocultable)           | Móvil y Supabase           | El hogar              | Contrato                                    |
 | Gastos del hogar (importes, quién pagó)                               | Móvil y Supabase           | El hogar              | Contrato                                    |
 | Identificador anónimo de sesión (Supabase Auth)                       | Móvil (SQLite) y Supabase  | Nadie más             | Contrato                                    |
 | Token de avisos push (Firebase)                                       | Supabase y Google          | Nadie más             | Contrato; ePrivacy: estrictamente necesario |

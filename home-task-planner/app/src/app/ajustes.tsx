@@ -340,10 +340,10 @@ export default function AjustesScreen() {
               refresh();
             }}
           />
+          <Button label="Comprobar avisos" onPress={() => router.push('/comprobar-avisos')} />
           <Text style={styles.help}>
-            Si un aviso no llega con la app cerrada, quita Hogarín de la optimización de batería:
-            Ajustes › Aplicaciones › Hogarín › Batería › Sin restricciones. En Xiaomi, activa
-            también «Inicio automático».
+            Si un aviso no llega con la app cerrada, «Comprobar avisos» mira el permiso, la hora
+            exacta, el ahorro de batería y los tipos de aviso, y te lleva a cada ajuste.
           </Text>
           <Button
             label="Abrir ajustes de la app"

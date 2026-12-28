@@ -80,6 +80,29 @@ select pg_temp.check((select count(*) = 2 from public.members), 'Luis ve a las d
 select pg_temp.check((select user_id = :luis::uuid from public.members where id = 'm-luis'),
   'el servidor fija el usuario de Luis');
 
+-- Conexión de cada persona (0.89, QA3): el día de su última sincronización, ocultable.
+select public.sync_pull('h1', null);
+select pg_temp.check((select seen_on = to_char(now() at time zone 'utc', 'YYYY-MM-DD')
+  from public.members where id = 'm-luis'), 'al sincronizar se apunta el día de la conexión');
+select pg_temp.check((select (r -> 'row' ->> 'seen_on') is not null from public.sync_pull('h1', null) as p,
+  jsonb_array_elements(p -> 'rows') r where r ->> 'table' = 'members' and r -> 'row' ->> 'id' = 'm-luis'),
+  'las demás personas reciben el día de la conexión');
+select public.sync_push('[{"table":"members","row":{"id":"m-luis","household_id":"h1","name":"Luis","color":"#3B5BA9","seen_hidden":1,"created_at":"2026-12-07T00:00:00.000Z","updated_at":"2026-12-07T01:00:00.000Z","deleted_at":null}}]');
+select public.sync_pull('h1', null);
+select pg_temp.check((select seen_hidden = 1 and seen_on is null from public.members where id = 'm-luis'),
+  'quien lo oculta deja de tener el día de la conexión');
+reset role;
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"members","row":{"id":"m-luis","household_id":"h1","name":"Luis","color":"#3B5BA9","seen_hidden":0,"created_at":"2026-12-07T00:00:00.000Z","updated_at":"2026-12-07T02:00:00.000Z","deleted_at":null}}]');
+select pg_temp.check((select seen_hidden = 1 from public.members where id = 'm-luis'),
+  'ocultar la conexión solo lo decide cada persona');
+reset role;
+select pg_temp.as_user(:luis);
+select public.sync_push('[{"table":"members","row":{"id":"m-luis","household_id":"h1","name":"Luis","color":"#3B5BA9","seen_hidden":0,"created_at":"2026-12-07T00:00:00.000Z","updated_at":"2026-12-07T03:00:00.000Z","deleted_at":null}}]');
+select public.sync_pull('h1', null);
+select pg_temp.check((select seen_hidden = 0 and seen_on is not null from public.members where id = 'm-luis'),
+  'al volver a enseñarla se apunta otra vez');
+
 -- Eva no puede reutilizar la invitación.
 select set_config('test.token', :'token', false);
 select pg_temp.as_user(:eva);

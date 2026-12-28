@@ -1,6 +1,6 @@
 # Documento funcional — Hogarín
 
-_Versión del producto: 0.88.2 · diciembre de 2026._
+_Versión del producto: 0.89.0 · diciembre de 2026._
 
 Qué hace Hogarín, para quién, con qué reglas y en qué pantallas. Las historias de usuario con sus
 criterios de aceptación están en [04-historias-de-usuario.md](04-historias-de-usuario.md) y el
@@ -179,6 +179,10 @@ todo» (por defecto), «Sin nombres» (dicen que hay algo, no qué, y sin botone
 avisa de si el móvil está bloqueado, se aplica siempre) o «No mostrar» (canales de Android ocultos
 en la pantalla bloqueada; completos al desbloquear).
 
+«Comprobar avisos» (0.89, Ajustes › Avisos) revisa permiso, hora por defecto, hora exacta, ahorro
+de batería, canales apagados y próximo aviso, con un botón a cada ajuste de Android y los pasos de
+cada marca; sin permiso o con ahorro de batería, una tarjeta en Hoy una vez.
+
 ## 8. Ajustes de cada móvil (no se sincronizan)
 
 Tema (automático, claro, oscuro, negro puro, colores del móvil), color de Hogarín, mascota y
@@ -196,6 +200,8 @@ El grupo del hogar (0.79) sí se comparte: lo ve todo el hogar.
 - Ajustes › **Privacidad y tus datos**: qué se guarda y dónde, exportar (CSV o JSON), borrar mis
   datos y salir, borrar el hogar (solo quien lo creó), permiso de análisis de uso.
 - Avisos con la pantalla bloqueada (0.88): «Mostrar todo», «Sin nombres» o «No mostrar».
+- Tu conexión (0.89): el servidor apunta el día de la última sincronización de cada persona; se
+  puede ocultar (y entonces no se ve el de los demás).
 - Calendario del móvil (0.81): permiso de calendario solo si se activa; escribe eventos, no lee
   los demás; nada sale del móvil.
 - Plazos: lo borrado, 90 días; sugerencias, 12 meses; invitaciones, 30 días; uso, 90 días.

@@ -517,3 +517,13 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 4. Privacidad y tus datos › «En este móvil» › «Avisos con la pantalla bloqueada» lleva a Ajustes y enseña el nivel elegido.
 5. Invita a alguien: el enlace es `…/hogarin/#t=…` y al abrirlo en el navegador la página enseña la invitación. Un enlace antiguo con `?t=` sigue funcionando.
 6. Exporta tus datos dos veces: en la caché del móvil solo queda la última exportación.
+
+### 5.111 · Ponerse al día, comprobar avisos y conexión (0.89)
+
+1. Con 8 o más vencidas de otros días, Hoy enseña «Se han juntado N de otros días». «Ponerse al día» abre la lista con todas marcadas; desmarca una y pulsa «Empezar desde hoy»: las marcadas salen de vencidas y vuelven en su próxima vez; la desmarcada sigue. «Deshacer» las devuelve. En Estadísticas no aparecen como eliminadas.
+2. «Ahora no» quita la tarjeta; en Hoy › Ver y ordenar sigue la fila «Ponerse al día».
+3. Ajustes › Avisos › «Comprobar avisos»: con el permiso de notificaciones quitado sale ✕ y «Permitir». Con el ahorro de batería activo sale ✕ y «Arreglar», con los pasos de tu marca y botones que abren los ajustes; al volver se comprueba otra vez.
+4. Apaga en Android el canal «Peticiones entre la casa»: sale «Canal … · Apagado» con «Abrir».
+5. Con el permiso quitado, Hoy enseña «Puede que no te lleguen los avisos» una vez.
+6. Con dos móviles: deja uno 3 días sin abrir Hogarín. En el otro, Hogar dice «Sin conectar desde el …» con «Avisarle» (abre compartir). Si le has pedido algo, Hoy lo avisa.
+7. En el móvil que no se conectaba, Privacidad › Tu conexión › apaga «Enseñar cuándo me conecté»: en el otro desaparece el aviso, y en este tampoco se ve el de los demás.

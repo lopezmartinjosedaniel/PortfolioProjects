@@ -256,3 +256,14 @@ export function clearTimer(db: Db) {
   db.delete(activeTimer).where(isNotNull(activeTimer.id)).run();
   notifyTimerChanged();
 }
+
+/**
+ * Ocultar (o enseñar) el día de mi última conexión (0.89, QA3.5). Al ocultarlo se borra; el
+ * servidor tampoco lo vuelve a apuntar.
+ */
+export function setSeenHidden(db: Db, memberId: string, hidden: boolean, now: Date) {
+  db.update(members)
+    .set({ seenHidden: hidden, ...(hidden ? { seenOn: null } : {}), updatedAt: now.toISOString() })
+    .where(eq(members.id, memberId))
+    .run();
+}

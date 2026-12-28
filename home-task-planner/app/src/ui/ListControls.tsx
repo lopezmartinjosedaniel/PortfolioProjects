@@ -117,7 +117,12 @@ export function ViewSheet({
   categories,
   category,
   onCategory,
+  catchUp = 0,
+  onCatchUp,
 }: {
+  /** «Ponerse al día» (0.89, QA1.1): cuántas vencidas de otros días se pueden poner al día. */
+  catchUp?: number;
+  onCatchUp?: () => void;
   /** Tipo de tarea (0.84, RA5): «Todos» y los tipos que hay. */
   categories?: PersonOption[];
   category?: string;
@@ -152,6 +157,19 @@ export function ViewSheet({
           </Text>
           <ChipGroup options={people} value={person} onPick={onPerson} />
         </View>
+      )}
+      {catchUp > 0 && onCatchUp && (
+        <Pressable accessibilityRole="button" onPress={onCatchUp} style={styles.switchRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.switchLabel}>Ponerse al día</Text>
+            <Text style={styles.switchHint}>
+              {catchUp === 1
+                ? '1 vencida de otros días vuelve a su próxima vez'
+                : `${catchUp} vencidas de otros días vuelven a su próxima vez`}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={colors.inkMuted} />
+        </Pressable>
       )}
       <View style={styles.switchRow}>
         <View style={{ flex: 1 }}>

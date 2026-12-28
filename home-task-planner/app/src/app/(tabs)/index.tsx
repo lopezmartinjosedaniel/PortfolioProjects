@@ -94,7 +94,11 @@ import { CostSheet, type Cost } from '@/ui/CostSheet';
 import { rowBadge, type Assignee } from '@/ui/MemberBadge';
 import { PostponeSheet } from '@/ui/PostponeSheet';
 import { SkipSheet } from '@/ui/SkipSheet';
-import { nextDueOf, skipTask, undoSkip } from '@/db/skips';
+import { catchUp, nextDueOf, previewCatchUp, skipTask, undoCatchUp, undoSkip } from '@/db/skips';
+import { CATCH_UP_DISMISSED_KEY, catchUpCandidates, showCatchUpCard } from '@/domain/catchUp';
+import { CatchUpSheet, type CatchUpItem } from '@/ui/CatchUpSheet';
+import { NoticeCheckCard } from '@/ui/NoticeCheckCard';
+import { PresenceCard } from '@/ui/PresenceCard';
 import type { SkipReason } from '@/domain/skips';
 import { Snackbar } from '@/ui/Snackbar';
 import { SectionChips } from '@/ui/SectionChips';
@@ -174,6 +178,25 @@ export default function HoyScreen() {
   // «Urgentes» (0.59): solo lo vencido, mientras dure la visita a Hoy.
   const [urgentOnly, setUrgentOnly] = useState(false);
   const newDismissed = useLocalSetting(NEW_FOR_YOU_KEY);
+  // «Ponerse al día» (0.89, QA1): vencidas de otros días, mías o sin asignar.
+  const catchUpList = catchUpCandidates(lists.overdue, today, me?.id ?? null);
+  const catchUpDismissed = useLocalSetting(CATCH_UP_DISMISSED_KEY);
+  const [catchUpItems, setCatchUpItems] = useState<CatchUpItem[] | null>(null);
+  const openCatchUp = () => {
+    const next = previewCatchUp(
+      db,
+      catchUpList.map((t) => t.id),
+      today,
+    );
+    setCatchUpItems(
+      catchUpList.map((t) => ({
+        id: t.id,
+        title: t.title,
+        roomName: t.roomName,
+        next: next.get(t.id) ?? null,
+      })),
+    );
+  };
   // Tipo de tarea (0.84, RA5): mientras dure la visita a Hoy, como «Solo lo urgente».
   const [category, setCategory] = useState<string>('all');
   const byCategory = (list: TaskView[]) =>
@@ -441,6 +464,25 @@ export default function HoyScreen() {
     showUndo({
       message: `«${task.title}» ya no está aplazada`,
       run: () => setPostponedUntil(db, task.id, previous, new Date()),
+    });
+  };
+
+  const confirmCatchUp = (ids: string[]) => {
+    setCatchUpItems(null);
+    if (!me || ids.length === 0) return;
+    const chosen = new Set(ids);
+    const items = catchUpList
+      .filter((t) => chosen.has(t.id))
+      .map((t) => ({ taskId: t.id, due: t.due }));
+    const undoInfo = catchUp(db, { items, memberId: me.id, today, now: new Date() });
+    setLocal(db, CATCH_UP_DISMISSED_KEY, null);
+    hapticUndo();
+    showUndo({
+      message:
+        items.length === 1
+          ? 'Al día: 1 tarea vuelve a su próxima vez'
+          : `Al día: ${items.length} tareas vuelven a su próxima vez`,
+      run: () => undoCatchUp(db, undoInfo, new Date()),
     });
   };
 
@@ -813,6 +855,18 @@ export default function HoyScreen() {
           ))}
           <NoticeCard />
           <RecreatedCard />
+          {!touring && <NoticeCheckCard mascot={mascot} />}
+          {!touring && shared && <PresenceCard today={today} />}
+          {!touring && me && showCatchUpCard(catchUpList.length, catchUpDismissed, today) && (
+            <TipCard
+              mascot={mascot}
+              expression="happy"
+              title={`Se han juntado ${catchUpList.length} de otros días`}
+              body="Pasa en todas las casas. ¿Empezamos desde hoy, sin contar nada como hecho?"
+              action={{ label: 'Ponerse al día', onPress: openCatchUp }}
+              onDismiss={() => setLocal(db, CATCH_UP_DISMISSED_KEY, today)}
+            />
+          )}
           {shared && newDismissed !== today && (
             <NewForYouCard
               tasks={newForMe}
@@ -1179,6 +1233,14 @@ export default function HoyScreen() {
         }}
         onClose={() => setSheet(null)}
       />
+      <CatchUpSheet
+        key={catchUpItems ? 'open' : 'closed'}
+        items={catchUpItems ?? []}
+        today={today}
+        visible={catchUpItems !== null}
+        onConfirm={confirmCatchUp}
+        onClose={() => setCatchUpItems(null)}
+      />
       <ViewSheet
         visible={sheet === 'sort'}
         onClose={() => setSheet(null)}
@@ -1205,6 +1267,11 @@ export default function HoyScreen() {
         categories={categoryOptions}
         category={category}
         onCategory={setCategory}
+        catchUp={catchUpList.length}
+        onCatchUp={() => {
+          setSheet(null);
+          openCatchUp();
+        }}
       />
       <CostSheet
         title={fromLink?.title ?? null}

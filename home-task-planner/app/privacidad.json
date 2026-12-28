@@ -12,6 +12,11 @@
       "detail": "Si compartes el hogar, se sincroniza con un servidor de Supabase para que llegue a los demás móviles. Tu sesión es anónima: sin email, teléfono ni contraseña. Solo las personas del hogar ven sus datos."
     },
     {
+      "label": "Tu última conexión",
+      "value": "solo el día",
+      "detail": "Si compartes el hogar, el servidor apunta el día (no la hora) en que tu móvil sincronizó por última vez, para que la casa sepa si ves lo último. Puedes ocultarlo en Privacidad y tus datos › Tu conexión: entonces no se guarda y tampoco ves el de los demás."
+    },
+    {
       "label": "Avisos (Google Firebase)",
       "value": "sin contenido",
       "detail": "Para avisar al momento a los demás móviles se usa Firebase. El aviso solo dice «hay cambios»: no lleva tareas ni nombres."

@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.88.2 · diciembre de 2026._
+_Versión del producto: 0.89.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -21,17 +21,17 @@ Estado: ✅ hecho · ⏸ aplazado. «MVP» = versiones 0.1–0.18. Las historias
 | E2 · Bienvenida y sugerencias          | 5         | 5      |
 | E3 · Habitaciones                      | 2         | 2      |
 | E4 · Tareas                            | 21        | 21     |
-| E5 · Hoy y vencidas                    | 3         | 3      |
+| E5 · Hoy y vencidas                    | 4         | 4      |
 | E6 · Reparto                           | 18        | 18     |
 | E7 · Temporizador                      | 2         | 2      |
 | E8 · Rutinas                           | 1         | 1      |
-| E9 · Avisos y widgets                  | 10        | 10     |
+| E9 · Avisos y widgets                  | 11        | 11     |
 | E10 · Ausencias y vacaciones           | 2         | 2      |
 | E11 · Estadísticas, resúmenes y logros | 6         | 6      |
 | E12 · Calendario y planificación       | 6         | 6      |
 | E13 · Gastos (HU6.8 y HU6.9)           | 2         | 2      |
 | E14 · Experiencia y acompañamiento     | 20        | 19     |
-| E15 · Privacidad y datos               | 5         | 5      |
+| E15 · Privacidad y datos               | 6         | 6      |
 | E16 · Administración y diagnóstico     | 4         | 4      |
 | E17 · Análisis de uso                  | 5         | 5      |
 
@@ -288,6 +288,13 @@ Como miembro, quiero aplazar una tarea cuando no puedo.
 - +1 día, +3 días o fecha; no suma carga ni penaliza. Desde «Aplazadas», «Quitar aplazamiento»
   (con deshacer) o «Cambiar el día».
 
+**HU5.4 ★ · Ponerse al día** — S · 0.89 · ✅
+Como miembro, quiero volver a empezar cuando se me han juntado muchas vencidas, sin culpa.
+
+- Desde 8 vencidas de otros días (mías o sin asignar), una tarjeta en Hoy; también en Ver y
+  ordenar. Lista con todas marcadas: cada una vuelve a su próxima vez desde hoy, sin contar como
+  hecha ni como fallo ni cambiar el reparto; «Deshacer». «Ahora no» la quita 7 días.
+
 ## E6 · Reparto
 
 **HU6.1 · Reparto automático y justo** — M · MVP · ✅
@@ -477,6 +484,14 @@ Como miembro, quiero que mis avisos no enseñen qué tareas tengo a quien vea mi
   («Tienes una tarea ahora», sin botones) o «No mostrar» (nada con el móvil bloqueado; completos
   al desbloquear). Vale para todos los avisos; también se llega desde Privacidad y tus datos.
 
+**HU9.11 ★ · Comprobar avisos** — S · 0.89 · ✅
+Como miembro, quiero saber por qué no me llegan los avisos y arreglarlo.
+
+- Ajustes › Avisos › «Comprobar avisos»: permiso, hora por defecto, hora exacta, ahorro de
+  batería, tipos de aviso apagados en Android y próximo aviso, con un botón a cada ajuste y los
+  pasos de la batería de cada marca (Xiaomi, Samsung, Huawei, Oppo/Realme/OnePlus). Si falta el
+  permiso o hay ahorro de batería, una tarjeta en Hoy (una vez por problema).
+
 ## E10 · Ausencias y vacaciones
 
 **HU10.1 ★ · Ausencias y vacaciones** — S · MVP · ✅
@@ -654,6 +669,14 @@ Como quien creó el hogar, quiero borrarlo entero de forma definitiva escribiend
 
 **HU15.5 ★ · Aviso de incidente** — S · 0.66 · ✅
 Como hogar, queremos enterarnos si hay un problema de seguridad: tarjeta en Hoy hasta «Entendido».
+
+**HU15.6 ★ · Quién lleva días sin conectar** — S · 0.89 · ✅
+Como miembro, quiero saber si alguien de casa no está viendo lo último.
+
+- El servidor apunta el día (no la hora) de la última sincronización de cada persona. Desde 3
+  días, Hogar lo dice («Sin conectar desde el martes») con «Avisarle» (compartir un mensaje), y Hoy
+  avisa si esa persona tiene una petición tuya sin ver. Cada persona puede ocultarlo en Privacidad
+  › Tu conexión; entonces tampoco ve el de los demás.
 
 ## E16 · Administración y diagnóstico
 

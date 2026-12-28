@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
@@ -8,6 +8,7 @@ import { isOffline, MAX_MEMBERS } from '@/db/offline';
 import { useChosenAdmins, useHousehold, useMe, useMembers, useTaskViews } from '@/db/hooks';
 import { currentLoads, removeMember } from '@/db/sharing';
 import { toISODate } from '@/domain/dates';
+import { NUDGE_MESSAGE, staleDays, staleLabel } from '@/domain/presence';
 import { loadPoints } from '@/domain/rotation';
 import { useToday } from '@/lib/useToday';
 import { useSyncStatus } from '@/sync/manager';
@@ -126,7 +127,22 @@ export default function HogarScreen() {
                     <Text style={styles.help} numberOfLines={fitLines(1)}>
                       {role ? `${role} · ${points}` : points}
                     </Text>
+                    {staleDays(p, me.id, me.seenHidden === true, today) !== null && (
+                      <Text style={styles.stale} numberOfLines={fitLines(2)}>
+                        {staleLabel(p.seenOn!, today)}: no ve lo de estos días
+                      </Text>
+                    )}
                   </View>
+                  {staleDays(p, me.id, me.seenHidden === true, today) !== null && (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Avisar a ${p.name}`}
+                      hitSlop={8}
+                      onPress={() => void Share.share({ message: NUDGE_MESSAGE })}
+                    >
+                      <Text style={styles.nudge}>Avisarle</Text>
+                    </Pressable>
+                  )}
                   {actions.length > 0 && (
                     <IconButton
                       icon="ellipsis-horizontal"
@@ -189,6 +205,8 @@ export default function HogarScreen() {
 }
 
 const styles = StyleSheet.create({
+  stale: { fontSize: 12, color: colors.warningText },
+  nudge: { fontSize: 14, fontWeight: '700', color: colors.primary },
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, paddingBottom: 60, gap: spacing.md },
   subtitle: { fontSize: 12, color: colors.textSecondary },

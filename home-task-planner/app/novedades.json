@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.89.0",
+    "cambios": [
+      "Nuevo: «Ponerse al día». Si se te juntan muchas vencidas, empieza desde hoy sin contar nada como hecho.",
+      "Nuevo en Ajustes › Avisos: «Comprobar avisos» te dice por qué no llegan y te lleva al ajuste que falla.",
+      "Nuevo en Hogar: ves si alguien lleva días sin abrir Hogarín y puedes avisarle (se puede ocultar en Privacidad)."
+    ]
+  },
+  {
     "version": "0.88.2",
     "cambios": [
       "Arreglado: una tarea fijada para hoy después de hacerla salía al día siguiente como vencida."
