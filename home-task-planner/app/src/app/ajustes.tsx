@@ -80,6 +80,7 @@ import { ErrorCard } from '@/ui/ErrorCard';
 import { RecoveryCard } from '@/ui/RecoveryCard';
 import { Mascot } from '@/ui/Mascot';
 import { resetTips } from '@/ui/useTip';
+import { setCalm, useCalm } from '@/ui/calm';
 import { colors, spacing } from '@/ui/theme';
 
 const WIDGET_CHOICES = [
@@ -168,6 +169,7 @@ export default function AjustesScreen() {
   const group = useGroupLink();
   const [groupSheet, setGroupSheet] = useState(false);
   const mascotOn = useMascotOn();
+  const calm = useCalm();
   const festiveOn = useLocalSetting(FESTIVE_KEY) !== 'off';
   const mascotColor = parseMascotColor(useLocalSetting(MASCOT_COLOR_KEY));
   const today = useToday();
@@ -456,6 +458,20 @@ export default function AjustesScreen() {
               </Text>
             </View>
           )}
+          <View style={styles.row}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <FieldLabel>Modo calma</FieldLabel>
+              <Text style={styles.help}>
+                Lo atrasado en ámbar en vez de rojo, sin contar las vencidas ni las aplazadas y con
+                «toca desde el jueves» en lugar de «vencida hace 4 días». Solo en este móvil.
+              </Text>
+            </View>
+            <Toggle
+              accessibilityLabel="Modo calma"
+              value={calm}
+              onValueChange={(on) => setCalm(db, on)}
+            />
+          </View>
           <View style={styles.row}>
             {mascotOn && <Mascot expression="wink" size={44} />}
             <View style={{ flex: 1, gap: 2 }}>

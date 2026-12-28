@@ -25,6 +25,7 @@ export const SYNCED_TABLES: { name: string; pk: string[] }[] = [
   { name: 'task_steps', pk: ['id'] },
   { name: 'task_skips', pk: ['id'] },
   { name: 'appliances', pk: ['id'] },
+  { name: 'extra_work', pk: ['id'] },
 ];
 
 function outboxTriggers({ name, pk }: { name: string; pk: string[] }): string[] {
@@ -196,6 +197,13 @@ export const MIGRATIONS: string[][] = [
     `CREATE TABLE appliances (id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL REFERENCES households(id), room_id TEXT, kind TEXT NOT NULL, name TEXT NOT NULL, brand TEXT, model TEXT, bought_on TEXT, warranty_until TEXT, note TEXT, ${sync})`,
     ...outboxTriggers({ name: 'appliances', pk: ['id'] }),
     `ALTER TABLE tasks ADD COLUMN appliance_id TEXT`,
+  ],
+  // 32 · Lo que no se ve y cómo repartimos (0.99, QE1 y QE3): lo hecho que no era una tarea y
+  // el porcentaje acordado de cada persona en el reparto (JSON).
+  [
+    `CREATE TABLE extra_work (id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL REFERENCES households(id), member_id TEXT NOT NULL, title TEXT NOT NULL, minutes INTEGER NOT NULL, category TEXT, done_on TEXT NOT NULL, ${sync})`,
+    ...outboxTriggers({ name: 'extra_work', pk: ['id'] }),
+    `ALTER TABLE household_settings ADD COLUMN load_shares TEXT`,
   ],
 ];
 

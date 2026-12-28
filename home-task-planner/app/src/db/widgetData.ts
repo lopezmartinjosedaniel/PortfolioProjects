@@ -12,6 +12,7 @@ import {
 } from '@/domain/mascot';
 
 import { BRING_SHORTCUT_KEY, isShoppingTask } from '@/domain/shopping';
+import { CALM_KEY } from '@/domain/calm';
 
 import { achievementsData } from './achievementsData';
 import { getLocal, loadAbsences } from './personalRepo';
@@ -35,6 +36,8 @@ export type WidgetItem = {
   purchase: boolean;
   /** Encadenada cuya anterior no se ha hecho: «Hecha» abre la app para preguntar (0.82). */
   waiting: boolean;
+  /** Modo calma (0.99, QE2): atrasada, pero sin rojo ni «vencida» («toca desde hace…»). */
+  calm?: boolean;
 };
 
 export type WidgetData =
@@ -118,12 +121,15 @@ export function widgetData(db: Db, today: ISODate): WidgetData {
   const lists = todayLists(views);
   const mine = (list: typeof views) => splitByAssignee(list, shared ? me.id : null).mine;
   const bring = getLocal(db, BRING_SHORTCUT_KEY) !== 'off';
+  // Modo calma (0.99, QE2): lo atrasado sale como pendiente, sin rojo ni «!».
+  const calm = getLocal(db, CALM_KEY) === '1';
   const item = (v: TaskView): WidgetItem => ({
     id: v.id,
     title: v.title,
     roomName: v.roomName,
     overdueDays: v.overdueDays,
-    status: v.doneTodayId ? 'done' : v.overdueDays > 0 ? 'overdue' : 'pending',
+    status: v.doneTodayId ? 'done' : v.overdueDays > 0 && !calm ? 'overdue' : 'pending',
+    ...(calm && v.overdueDays > 0 ? { calm: true } : {}),
     completionId: v.doneTodayId,
     shopping: bring && isShoppingTask(v.title),
     purchase: isShoppingTask(v.title),

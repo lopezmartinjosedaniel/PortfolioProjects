@@ -10,6 +10,7 @@ describe('menú de Hogarín (0.38)', () => {
     });
     expect(items.map((i) => i.label)).toEqual([
       'Nueva tarea',
+      'Ya lo hice',
       'Cronometrar',
       'Pregúntale a Hogarín',
     ]);
@@ -22,11 +23,11 @@ describe('menú de Hogarín (0.38)', () => {
       routinesToday: 1,
       timerRunning: true,
     });
-    expect(items.map((i) => i.key)).toEqual(['new', 'urgent', 'routine', 'timer', 'ask']);
-    expect(items[1].hint).toBe('2 habitaciones');
-    expect(items[3].label).toBe('Ver el temporizador');
+    expect(items.map((i) => i.key)).toEqual(['new', 'extra', 'urgent', 'routine', 'timer', 'ask']);
+    expect(items[2].hint).toBe('2 habitaciones');
+    expect(items[4].label).toBe('Ver el temporizador');
     expect(
-      fabItems({ urgentRooms: 1, urgentTasks: 1, routinesToday: 0, timerRunning: false })[1].hint,
+      fabItems({ urgentRooms: 1, urgentTasks: 1, routinesToday: 0, timerRunning: false })[2].hint,
     ).toBe('1 tarea');
   });
 });

@@ -17,6 +17,7 @@ import { buildAssignWorld, FORECAST_DAYS, routineOwners } from './assignWorld';
 import { getLocal, loadAbsences, setLocal } from './personalRepo';
 import { plannedOverride } from './planOverrides';
 import { doneOnQuery, lastDoneQuery, lastSkipQuery, roomsQuery, tasksQuery } from './queries';
+import { loadWeights } from './loadShares';
 import { openRequestFor } from './requests';
 import {
   activeMembers,
@@ -131,9 +132,10 @@ export function weekRebalance(db: Db, today: ISODate, options: RebalanceOptions 
     if (r.intensity !== 3 || r.doneOn < heavyFrom || r.doneOn > today) continue;
     for (const id of r.memberIds) heavyDone.set(id, (heavyDone.get(id) ?? 0) + r.minutes);
   }
+  const memberIds = activeMembers(db).map((m) => m.id);
   return rebalanceWeek({
     tasks,
-    memberIds: activeMembers(db).map((m) => m.id),
+    memberIds,
     absences,
     today,
     done,
@@ -142,6 +144,7 @@ export function weekRebalance(db: Db, today: ISODate, options: RebalanceOptions 
     context,
     heavyDone,
     baseLoads: currentLoads(db, today, DECISION_DONE_DAYS),
+    weights: loadWeights(db, memberIds),
   });
 }
 

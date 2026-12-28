@@ -6,12 +6,16 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 
 import { useMascotOn, useRooms, useStepTitles, useTaskViews } from '@/db/hooks';
 import { CATEGORIES, type TaskCategory } from '@/domain/categories';
+import { overdueText } from '@/domain/calm';
 import { formatRelativeDay } from '@/domain/dates';
 import { fold } from '@/domain/quickAdd';
 import { searchTasks } from '@/domain/search';
 import { useToday } from '@/lib/useToday';
 import { Card, Chip, EmptyState } from '@/ui/components';
+import { isCalm } from '@/ui/calm';
 import { colors, radius, spacing } from '@/ui/theme';
+
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** Buscar tareas (0.40, propuesta 14): por nombre, habitación o pasos. */
 export default function Buscar() {
@@ -43,8 +47,7 @@ export default function Buscar() {
     if (v.paused) return 'en pausa';
     if (v.offSeason && v.season) return `fuera de temporada, ${seasonReturn(today, v.season)}`;
     if (v.waiting) return 'espera a otra tarea';
-    if (v.overdueDays > 0)
-      return v.overdueDays === 1 ? 'vencida ayer' : `vencida hace ${v.overdueDays} días`;
+    if (v.overdueDays > 0) return lowerFirst(overdueText(v.overdueDays, isCalm(), today, v.due));
     return `toca ${formatRelativeDay(v.due, today)}`;
   };
 

@@ -20,6 +20,7 @@ F4 (modo oscuro) está hecho desde la versión 0.12.0: ver HU12.5 en la especifi
 - ~~Limpieza a fondo (10.4) y días llenos (CA6 B)~~: hechos en la 0.97 (lienzo 32). ~~Mantenimiento por aparato con garantías (10.3)~~: hecho en la 0.98, con la frecuencia real (lienzo 33, FR).
 - **Descartado (28-12-2026):** Premios del hogar (lienzo 8.2: choca con la crítica a «llevar la cuenta» en pareja) y enlace de suscripción al calendario para el ordenador (CA1 B: publicaría las tareas en un enlace de internet).
 - ~~Quejas de apps parecidas, rondas 2 a 4~~ (lienzo 28–31): hechas en 0.92–0.95 (mi orden, recuperar, varias, gracias, duración a mano, temporada y pausa, tope diario, accesos del icono, avisos por tipo, importar, imprimir, silenciar y bajar el ritmo).
+- ~~Quejas de apps parecidas, ronda 5~~ (lienzo 34): hecha en la 0.99 (lo que no se ve, modo calma y cómo repartimos; el porcentaje lo cambia cualquiera del hogar, QE4 B).
 - ~~**«La hago yo»**~~ y ~~**Hogares sin uso (F8)**~~: hechos en 0.83 (lienzo de UX, secciones 21 y 22).
 - ~~**Reparto automático**~~ (lienzo de UX, sección 23): hecho en 0.84 (RA1–RA4, RA6, RA7). El tipo de tarea (RA5) está en 0.85.
 - ~~**Tipo de tarea en la ficha**~~ (categorización filtrable): hecho en 0.85.

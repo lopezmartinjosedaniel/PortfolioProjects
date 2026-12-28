@@ -6,6 +6,8 @@ import { squashScale, Tick } from './check';
 import { spring, timing, reduceMotion } from './motion';
 
 import type { TaskView } from '@/db/views';
+import { overdueText } from '@/domain/calm';
+import { addDays } from '@/domain/dates';
 import { DAY_PART_PHRASE } from '@/domain/dayPart';
 import type { Density } from '@/domain/density';
 import { frequencyLabel } from '@/domain/schedule';
@@ -19,6 +21,7 @@ import { MemberBadge, type Assignee } from './MemberBadge';
 import type { ChainTag } from '@/domain/chainWarning';
 
 import { BottomSheet } from './BottomSheet';
+import { isCalm, useCalm } from './calm';
 import { noteTouch } from './celebrations';
 import { colors, radius, spacing, fitLines } from './theme';
 
@@ -105,8 +108,14 @@ export function rowA11yLabel(
 export function taskMeta(task: TaskView): string {
   if (task.doneTodayId) return `${task.roomName} · hecha hoy`;
   if (task.status === 'overdue') {
-    const days = task.overdueDays === 1 ? 'ayer' : `hace ${task.overdueDays} días`;
-    return `Vencida ${days} · ${task.roomName}`;
+    // Modo calma (0.99, QE2): «Toca desde el jueves».
+    const text = overdueText(
+      task.overdueDays,
+      isCalm(),
+      addDays(task.due, task.overdueDays),
+      task.due,
+    );
+    return `${text} · ${task.roomName}`;
   }
   const pinned =
     task.pinnedDate === task.due && task.pinnedMinutes !== null
@@ -237,6 +246,7 @@ export function TaskRow({
   });
 
   const overdue = !done && task.status === 'overdue';
+  const calm = useCalm();
   const extra = !done && (onTake || onTimer || onPostpone || onSkip || onUnpostpone || onShare);
   const menuItems = [
     // Lo primero en las tareas de otra persona (lienzo de UX 21, LH1).
@@ -312,7 +322,7 @@ export function TaskRow({
           <View
             style={[
               styles.stripe,
-              { backgroundColor: urgencyColor(task.urgency, task.status === 'overdue') },
+              { backgroundColor: urgencyColor(task.urgency, task.status === 'overdue' && !calm) },
             ]}
           />
         )}
@@ -355,8 +365,8 @@ export function TaskRow({
                 <Ionicons
                   name="alert-circle"
                   size={15}
-                  color={colors.urgencyOverdue}
-                  accessibilityLabel="Vencida"
+                  color={calm ? colors.urgencyHigh : colors.urgencyOverdue}
+                  accessibilityLabel={calm ? 'De otro día' : 'Vencida'}
                 />
               )}
               {overdue ? ' ' : ''}
@@ -412,7 +422,7 @@ export function TaskRow({
           {comfy && !done && (
             <ProgressBar
               value={task.urgency}
-              color={urgencyColor(task.urgency, task.status === 'overdue')}
+              color={urgencyColor(task.urgency, task.status === 'overdue' && !calm)}
               height={4}
             />
           )}

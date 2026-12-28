@@ -3,7 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { colors, spacing } from './theme';
 
-export type SectionChip = { key: string; title: string; count: number; danger?: boolean };
+/** `count` null: sin recuento (modo calma, 0.99). */
+export type SectionChip = { key: string; title: string; count: number | null; danger?: boolean };
 
 /**
  * Las secciones plegadas de Hoy en una sola fila de chips (0.77, DE4): «! Vencidas 3 · Para hoy
@@ -29,7 +30,7 @@ export function SectionChips({
           key={s.key}
           accessibilityRole="button"
           accessibilityState={{ expanded: false }}
-          accessibilityLabel={`${s.title}, ${s.count}`}
+          accessibilityLabel={s.count === null ? s.title : `${s.title}, ${s.count}`}
           accessibilityHint="Mostrar"
           onPress={() => onOpen(s.key)}
           hitSlop={{ top: 8, bottom: 8 }}
@@ -37,7 +38,8 @@ export function SectionChips({
         >
           {s.danger && <Ionicons name="alert-circle" size={15} color={colors.danger} />}
           <Text style={[styles.text, s.danger && { color: colors.danger }]}>
-            {s.title} {s.count}
+            {s.title}
+            {s.count === null ? '' : ` ${s.count}`}
           </Text>
           <Ionicons
             name="chevron-down"

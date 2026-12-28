@@ -14,6 +14,7 @@ diseñar la app de modo que cumplir sea fácil el día que haga falta.
 | Día de la última conexión de cada persona (0.89; ocultable)           | Móvil y Supabase           | El hogar              | Contrato                                    |
 | Gastos del hogar (importes, quién pagó)                               | Móvil y Supabase           | El hogar              | Contrato                                    |
 | Aparatos (0.98): marca, modelo, compra, garantía y nota               | Móvil y Supabase           | El hogar              | Contrato                                    |
+| Lo que no se ve (0.99): qué, minutos, tipo y quién; reparto acordado  | Móvil y Supabase           | El hogar              | Contrato                                    |
 | Identificador anónimo de sesión (Supabase Auth)                       | Móvil (SQLite) y Supabase  | Nadie más             | Contrato                                    |
 | Token de avisos push (Firebase)                                       | Supabase y Google          | Nadie más             | Contrato; ePrivacy: estrictamente necesario |
 | Sugerencias: texto, contacto opcional y datos técnicos (si se marcan) | Supabase y correo (Resend) | Quien mantiene la app | Consentimiento (art. 6.1.a)                 |

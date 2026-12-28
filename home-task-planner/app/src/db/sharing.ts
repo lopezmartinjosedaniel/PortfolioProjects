@@ -20,6 +20,10 @@ import {
   type Preference,
 } from '@/domain/rotation';
 
+import { weighLoads } from '@/domain/loadShares';
+
+import { extraLoadRecords } from './extraWork';
+import { loadWeights } from './loadShares';
 import { plannedOverride } from './planOverrides';
 import { absences, completionMembers, completions, members, profiles, tasks } from './schema';
 import { buildAssignWorld, routineOwners, type AssignWorld } from './assignWorld';
@@ -64,7 +68,8 @@ export function loadRecords(db: Db, today: ISODate): LoadRecord[] {
     rec.memberIds.push(r.memberId);
     byId.set(r.id, rec);
   }
-  return [...byId.values()];
+  // Lo que no se ve (0.99, QE1): también cuenta en la carga.
+  return [...byId.values(), ...extraLoadRecords(db, from)];
 }
 
 function absenceList(db: Db): Absence[] {
@@ -235,13 +240,16 @@ function computeAssignee(
   );
 }
 
-/** Carga para decidir (RA2, RV4): lo hecho en 7 días más lo ya asignado para los próximos 7. */
+/**
+ * Carga para decidir (RA2, RV4): lo hecho en 7 días más lo ya asignado para los próximos 7.
+ * Con un porcentaje acordado (0.99, QE3), dividida por el peso de cada persona.
+ */
 export function decisionLoads(db: Db, today: ISODate, world: AssignWorld, exceptTaskId?: string) {
   const loads = currentLoads(db, today, DECISION_DONE_DAYS);
   for (const [id, extra] of world.forecast(exceptTaskId)) {
     if (loads.has(id)) loads.set(id, loads.get(id)! + extra);
   }
-  return loads;
+  return weighLoads(loads, loadWeights(db, [...loads.keys()]));
 }
 
 /** Cambia el responsable; con uno nuevo, la tarea deja de estar pendiente del hogar. */

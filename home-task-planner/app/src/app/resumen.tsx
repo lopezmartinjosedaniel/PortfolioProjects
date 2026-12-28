@@ -2,12 +2,13 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
-import { useAbsences, useHistory, useMembers, useTaskViews } from '@/db/hooks';
+import { useAbsences, useExtraWork, useHistory, useMembers, useTaskViews } from '@/db/hooks';
 import { thankedRecords } from '@/db/thanks';
 import { thanksSummary } from '@/domain/thanks';
 import { formatWeek, startOfWeek } from '@/domain/calendar';
 import { addDays, type ISODate } from '@/domain/dates';
 import { monthOf } from '@/domain/expenses';
+import { extraByMember, titlesLine } from '@/domain/extraWork';
 import { forecastTasks } from '@/domain/forecast';
 import { inRange } from '@/domain/stats';
 import { changeLabel, insights, percentChange } from '@/domain/statsPanel';
@@ -44,6 +45,8 @@ export default function Resumen() {
       })
     : [];
   const s = weeklySummary(history, memberIds, week, next);
+  // Lo que no se ve (0.99, QE1): lo apuntado con «Ya lo hice», aparte de las tareas.
+  const extra = extraByMember(useExtraWork(week, addDays(week, 6)), week, addDays(week, 6));
   const overdue = views.filter((v) => v.status === 'overdue' && !v.doneTodayId).length;
   const diff = s.done.minutes - s.previousMinutes;
   // Cifras comparadas y frases de Hogarín (0.68), como en Estadísticas.
@@ -179,6 +182,31 @@ export default function Resumen() {
             </>
           )}
 
+          {extra.size > 0 && (
+            <Card style={{ gap: spacing.xs }}>
+              <FieldLabel>Lo que no se ve</FieldLabel>
+              {people
+                .filter((p) => extra.has(p.id))
+                .map((p) => {
+                  const x = extra.get(p.id)!;
+                  return (
+                    <Text key={p.id} style={styles.body}>
+                      {shared ? `${p.name}: ` : ''}
+                      {x.minutes} min · {titlesLine(x.titles)}
+                    </Text>
+                  );
+                })}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Ver lo que no se ve"
+                onPress={() => router.push('/no-se-ve')}
+                hitSlop={8}
+              >
+                <Text style={styles.link}>Ver todo</Text>
+              </Pressable>
+            </Card>
+          )}
+
           {thanksLine && (
             <Card style={{ gap: 2 }}>
               <FieldLabel>Gracias</FieldLabel>
@@ -288,6 +316,7 @@ const styles = StyleSheet.create({
   tileValue: { fontSize: heading(26), fontFamily: fonts.heading, color: colors.ink },
   tileUnit: { fontSize: 14, fontWeight: '600', color: colors.textSecondary },
   body: { fontSize: 15, color: colors.ink },
+  link: { fontSize: 14, fontWeight: '700', color: colors.primary, marginTop: spacing.xs },
   help: { fontSize: 12, lineHeight: 17, color: colors.textSecondary },
   label: { fontSize: 14, fontWeight: '600', color: colors.ink },
   value: { fontSize: 14, fontWeight: '700', color: colors.ink },

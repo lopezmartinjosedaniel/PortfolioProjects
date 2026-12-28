@@ -70,6 +70,11 @@ export type RebalanceInput = {
    * de lo hecho esta semana (`done`).
    */
   baseLoads?: Map<string, number>;
+  /**
+   * Peso de cada persona (0.99, QE3, «Cómo repartimos»): la carga se compara dividida por él.
+   * Sin pesos, a partes iguales.
+   */
+  weights?: Map<string, number> | null;
 };
 
 export type RebalanceChange = {
@@ -127,12 +132,18 @@ export type Rebalance = {
 export function rebalanceWeek(input: RebalanceInput): Rebalance {
   const { memberIds, absences, today } = input;
   const doneMinutes = (id: string) => input.done.get(id)?.minutes ?? 0;
+  const weightOf = (id: string) => input.weights?.get(id) ?? 1;
+  // Carga comparable: dividida por el peso de cada persona (1 = a partes iguales).
   const loads = new Map(
     memberIds.map((id) => [
       id,
-      input.baseLoads ? (input.baseLoads.get(id) ?? 0) : (input.done.get(id)?.load ?? 0),
+      (input.baseLoads ? (input.baseLoads.get(id) ?? 0) : (input.done.get(id)?.load ?? 0)) /
+        weightOf(id),
     ]),
   );
+  const addLoad = (id: string | null, value: number) => {
+    if (id && loads.has(id)) loads.set(id, loads.get(id)! + value / weightOf(id));
+  };
   const before = new Map(memberIds.map((id) => [id, doneMinutes(id)]));
   const after = new Map(memberIds.map((id) => [id, doneMinutes(id)]));
   const add = (map: Map<string, number>, id: string | null, value: number) => {
@@ -187,7 +198,7 @@ export function rebalanceWeek(input: RebalanceInput): Rebalance {
     const load = loadOf(t);
     const who = t.joint ? presentOn(dayOf(t), t.window) : t.memberId ? [t.memberId] : [];
     for (const id of who) {
-      add(loads, id, load);
+      addLoad(id, load);
       add(before, id, t.estMinutes);
       add(after, id, t.estMinutes);
     }
@@ -247,7 +258,7 @@ export function rebalanceWeek(input: RebalanceInput): Rebalance {
       (!heavyTask || (heavy.get(t.memberId) ?? 0) - (heavy.get(best) ?? 0) <= t.estMinutes + 1e-9);
     const to = keep ? t.memberId : best;
     if (!to) continue;
-    add(loads, to, loadOf(t));
+    addLoad(to, loadOf(t));
     add(after, to, t.estMinutes);
     if (heavyTask) heavy.set(to, (heavy.get(to) ?? 0) + t.estMinutes);
     place(t, to);

@@ -2,7 +2,8 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import { BackupBridge } from '@/backup/BackupBridge';
-import '@/db/client';
+import { db } from '@/db/client';
+import { loadCalm } from '@/ui/calm';
 import { NotificationBridge } from '@/notifications/NotificationBridge';
 import { RequestsBridge } from '@/notifications/RequestsBridge';
 import { ThanksBridge } from '@/notifications/ThanksBridge';
@@ -20,6 +21,9 @@ import { Confetti } from '@/ui/Confetti';
 import { CostumeBridge } from '@/ui/CostumeBridge';
 import { centeredStyle, useLayoutClass } from '@/ui/layout';
 import { colors, isDark } from '@/ui/theme';
+
+// Modo calma (0.99, QE2): se lee una vez al abrir.
+loadCalm(db);
 
 const base = isDark ? DarkTheme : DefaultTheme;
 const navTheme = {
@@ -129,6 +133,9 @@ export default function RootLayout() {
         <Stack.Screen name="progreso" options={{ title: 'Progreso' }} />
         <Stack.Screen name="a-fondo" options={{ title: 'Limpieza a fondo' }} />
         <Stack.Screen name="frecuencia" options={{ title: 'Otro ritmo' }} />
+        <Stack.Screen name="como-repartimos" options={{ title: 'Cómo repartimos' }} />
+        <Stack.Screen name="ya-lo-hice" options={{ title: 'Ya lo hice', presentation: 'modal' }} />
+        <Stack.Screen name="no-se-ve" options={{ title: 'Lo que no se ve' }} />
         <Stack.Screen name="mantenimiento" options={{ title: 'Mantenimiento' }} />
         <Stack.Screen name="aparato" options={{ title: 'Aparato' }} />
         <Stack.Screen name="ausencias" options={{ title: 'Ausencias y vacaciones' }} />

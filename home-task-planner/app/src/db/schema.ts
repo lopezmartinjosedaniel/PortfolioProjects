@@ -283,6 +283,8 @@ export const householdSettings = sqliteTable('household_settings', {
   autoRebalancedOn: text('auto_rebalanced_on'),
   /** Limpieza a fondo (0.97): plan en curso y cuántos acabados (JSON, `domain/deepClean.ts`). */
   deepClean: text('deep_clean'),
+  /** Cómo repartimos (0.99, QE3): JSON {id de persona: porcentaje}; null = a partes iguales. */
+  loadShares: text('load_shares'),
   ...syncColumns,
 });
 
@@ -387,6 +389,24 @@ export const appliances = sqliteTable('appliances', {
   ...syncColumns,
 });
 
+/**
+ * Lo que no se ve (0.99, QE1): algo hecho que no era una tarea («Pedir cita del pediatra»).
+ * Cuenta en la carga del reparto (intensidad normal) y en el resumen semanal.
+ */
+export const extraWork = sqliteTable('extra_work', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  memberId: text('member_id').notNull(),
+  title: text('title').notNull(),
+  minutes: integer('minutes').notNull(),
+  /** Tipo (`domain/categories.ts`) o null. */
+  category: text('category'),
+  doneOn: text('done_on').notNull(),
+  ...syncColumns,
+});
+
 /** Ajustes solo de este móvil. */
 export const localSettings = sqliteTable('local_settings', {
   key: text('key').primaryKey(),
@@ -405,6 +425,7 @@ export const appLog = sqliteTable('app_log', {
 
 export const schema = {
   appliances,
+  extraWork,
   taskRequests,
   planOverrides,
   expenses,

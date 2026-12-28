@@ -1,4 +1,4 @@
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, gte, isNull, lte } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo, useSyncExternalStore } from 'react';
 
@@ -32,6 +32,7 @@ import { parseAdminIds } from './admin';
 import {
   appliances,
   completions,
+  extraWork,
   expenses,
   planOverrides,
   householdSettings,
@@ -222,6 +223,30 @@ export function useChosenAdmins(): string[] {
   const { data } = useLiveQuery(live(db.select().from(householdSettings)));
   const rows = data as unknown as (typeof householdSettings.$inferSelect)[];
   return parseAdminIds(rows?.[0]?.adminMemberIds);
+}
+
+/** Lo que no se ve (0.99, QE1) entre dos días, en vivo. */
+export function useExtraWork(from: ISODate, to: ISODate) {
+  const { data } = useLiveQuery(
+    live(
+      db
+        .select()
+        .from(extraWork)
+        .where(
+          and(isNull(extraWork.deletedAt), gte(extraWork.doneOn, from), lte(extraWork.doneOn, to)),
+        )
+        .orderBy(desc(extraWork.doneOn), desc(extraWork.createdAt)),
+    ),
+    [from, to],
+  );
+  return (data ?? []) as unknown as (typeof extraWork.$inferSelect)[];
+}
+
+/** Cómo repartimos (0.99, QE3): lo guardado en household_settings.load_shares, en vivo. */
+export function useLoadSharesRaw(): string | null {
+  const { data } = useLiveQuery(live(db.select().from(householdSettings)));
+  const rows = data as unknown as (typeof householdSettings.$inferSelect)[];
+  return rows?.[0]?.loadShares ?? null;
 }
 
 /** Cambios a mano del reparto de la semana, en vivo (para redibujar al cambiarlos). */

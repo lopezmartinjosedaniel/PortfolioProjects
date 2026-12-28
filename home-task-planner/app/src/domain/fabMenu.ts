@@ -3,7 +3,7 @@
  * y, al tocarla, despliega los atajos hacia arriba. Qué opciones salen, sin base de datos.
  */
 
-export type FabAction = 'new' | 'urgent' | 'routine' | 'timer' | 'ask';
+export type FabAction = 'new' | 'extra' | 'urgent' | 'routine' | 'timer' | 'ask';
 
 export type FabItem = { key: FabAction; label: string; hint?: string };
 
@@ -20,7 +20,11 @@ export function fabItems(input: {
   /** Hay un temporizador en marcha (o en pausa). */
   timerRunning: boolean;
 }): FabItem[] {
-  const items: FabItem[] = [{ key: 'new', label: 'Nueva tarea' }];
+  const items: FabItem[] = [
+    { key: 'new', label: 'Nueva tarea' },
+    // Lo que no se ve (0.99, QE1): algo hecho que no era una tarea.
+    { key: 'extra', label: 'Ya lo hice', hint: 'algo que no era una tarea' },
+  ];
   if (input.urgentTasks > 0) {
     items.push({
       key: 'urgent',

@@ -20,6 +20,7 @@ import { colors, fonts, radius, spacing, heading } from './theme';
 
 const ICONS: Record<FabAction, keyof typeof Ionicons.glyphMap> = {
   new: 'add',
+  extra: 'checkmark-done-outline',
   urgent: 'flash-outline',
   routine: 'play-outline',
   timer: 'stopwatch-outline',

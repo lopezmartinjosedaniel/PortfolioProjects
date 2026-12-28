@@ -101,6 +101,18 @@ export function exportSections(t: ExportTables): ExportSection[] {
         name(e.paid_by),
       ]),
     },
+    {
+      // Lo que no se ve (0.99, QE1).
+      key: 'no-se-ve',
+      title: 'Lo que no se ve',
+      columns: ['Día', 'Qué', 'Minutos', 'Quién'],
+      rows: live(t.extra_work).map((e) => [
+        str(e.done_on),
+        str(e.title),
+        str(e.minutes),
+        name(e.member_id),
+      ]),
+    },
   ];
 }
 
@@ -113,6 +125,7 @@ export function exportCounts(t: ExportTables) {
     { label: 'Rutinas y avisos', count: n('routines') + n('task_reminders') },
     { label: 'Ausencias', count: n('absences') },
     { label: 'Gastos', count: n('expenses') },
+    { label: 'Lo que no se ve', count: n('extra_work') },
   ];
 }
 

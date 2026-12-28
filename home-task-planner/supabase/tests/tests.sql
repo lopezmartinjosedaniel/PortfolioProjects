@@ -1389,6 +1389,37 @@ reset role;
 select pg_temp.check((select 'appliances' = any (public.household_tables())),
   'los aparatos se borran con el hogar');
 reset role;
+-- 0.99: lo que no se ve y cómo repartimos.
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"extra_work","row":{"id":"ew1","household_id":"h1","member_id":"m-ana","title":"Pedir cita del pediatra","minutes":15,"category":"gestiones","done_on":"2027-03-03","created_at":"2027-03-03T10:00:00.000Z","updated_at":"2027-03-03T10:00:00.000Z"}}]');
+select pg_temp.check((select count(*) = 1 from public.sync_pull('h1', null) as p,
+  jsonb_array_elements(p -> 'rows') r where r ->> 'table' = 'extra_work'), 'lo que no se ve se sincroniza');
+do $$ begin
+  perform public.sync_push('[{"table":"extra_work","row":{"id":"ew2","household_id":"h1","member_id":"m-ana","title":"Mucho","minutes":5000,"done_on":"2027-03-03","created_at":"2027-03-03T10:00:00.000Z","updated_at":"2027-03-03T10:00:00.000Z"}}]');
+  raise exception 'FALLA: se aceptan minutos imposibles';
+exception when check_violation then raise notice 'ok · lo que no se ve tiene un máximo de minutos';
+end $$;
+do $$ begin
+  perform public.sync_push('[{"table":"extra_work","row":{"id":"ew3","household_id":"h1","member_id":"m-ana","title":"Sin día","minutes":5,"done_on":"ayer","created_at":"2027-03-03T10:00:00.000Z","updated_at":"2027-03-03T10:00:00.000Z"}}]');
+  raise exception 'FALLA: se acepta un día mal escrito';
+exception when check_violation then raise notice 'ok · lo que no se ve lleva un día AAAA-MM-DD';
+end $$;
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","load_shares":"{\"m-ana\":40,\"_by\":\"m-ana\"}","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-03-03T10:00:00.000Z"}}]');
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-03-03T11:00:00.000Z"}}]');
+reset role;
+select pg_temp.check((select load_shares like '%"m-ana":40%'
+  from public.household_settings where id = 'h1'), 'el reparto acordado se guarda y una versión anterior no lo borra');
+select pg_temp.as_user(:eva);
+select pg_temp.check(not has_table_privilege('authenticated', 'public.extra_work', 'SELECT'), 'lo que no se ve no se lee directamente');
+do $$ begin
+  perform public.sync_push('[{"table":"extra_work","row":{"id":"ew1","household_id":"h1","member_id":"m-ana","title":"Hack","minutes":5,"done_on":"2027-03-03","created_at":"x","updated_at":"9999"}}]');
+  raise exception 'FALLA: Eva pudo escribir en otro hogar';
+exception when insufficient_privilege then raise notice 'ok · Eva no puede tocar lo que no se ve de otro hogar';
+end $$;
+reset role;
+select pg_temp.check((select 'extra_work' = any (public.household_tables())),
+  'lo que no se ve se borra con el hogar');
+reset role;
 reset role;
 reset role;
 \o

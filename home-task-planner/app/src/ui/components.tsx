@@ -252,7 +252,8 @@ export function CollapsibleSection({
   chip = false,
 }: {
   title: string;
-  count: number;
+  /** null: sin recuento (modo calma, 0.99). */
+  count: number | null;
   /** Plegada, va en la fila de chips (`SectionChips`) y aquí no ocupa; abierta, cabecera baja (0.77). */
   chip?: boolean;
   /** Texto tras el recuento (p. ej. «25 min») (0.51). */
@@ -268,7 +269,7 @@ export function CollapsibleSection({
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: !collapsed }}
-        accessibilityLabel={`${title}, ${count}${detail ? `, ${detail}` : ''}`}
+        accessibilityLabel={`${title}${count === null ? '' : `, ${count}`}${detail ? `, ${detail}` : ''}`}
         accessibilityHint={collapsed ? 'Mostrar' : 'Ocultar'}
         onPress={onToggle}
         hitSlop={{ top: 8, bottom: 8 }}
@@ -280,7 +281,8 @@ export function CollapsibleSection({
           adjustsFontSizeToFit
           minimumFontScale={0.75}
         >
-          {title} · {count}
+          {title}
+          {count === null ? '' : ` · ${count}`}
           {detail ? ` · ${detail}` : ''}
         </Text>
         <Ionicons name={collapsed ? 'chevron-down' : 'chevron-up'} size={18} color={color} />

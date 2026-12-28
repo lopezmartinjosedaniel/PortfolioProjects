@@ -1,8 +1,15 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
-import { useLocalSetting, useMembers, usePlanOverrides, useTaskViews } from '@/db/hooks';
+import {
+  useLoadSharesRaw,
+  useLocalSetting,
+  useMembers,
+  usePlanOverrides,
+  useTaskViews,
+} from '@/db/hooks';
 import { clearPlanOverrides, setPlanAssignee, weekPlanData } from '@/db/plan';
 import {
   applyRebalance,
@@ -12,6 +19,13 @@ import {
   weekRebalance,
 } from '@/db/rebalance';
 import { formatLongDate, formatRelativeDay, type ISODate } from '@/domain/dates';
+import {
+  isAgreed,
+  parseLoadShares,
+  roundedPercents,
+  shareWeights,
+  sharesLabel,
+} from '@/domain/loadShares';
 import { changeWhy, type RebalanceChange } from '@/domain/rebalance';
 import {
   durationLabel,
@@ -25,6 +39,7 @@ import { useToday } from '@/lib/useToday';
 import { syncSoon } from '@/sync/manager';
 import { Button, Card, Chip, EmptyState, SectionTitle } from '@/ui/components';
 import { MemberBadge } from '@/ui/MemberBadge';
+import { ListGroup, ListRow } from '@/ui/ListGroup';
 import { RealFrequencyLink } from '@/ui/RealFrequencyCard';
 import { colors, radius, spacing } from '@/ui/theme';
 import { alertSheet } from '@/ui/confirm';
@@ -62,7 +77,13 @@ export default function Reparto() {
   const memberIds = people.map((p) => p.id);
   const person = new Map(people.map((p) => [p.id, p]));
   const maxMinutes = Math.max(1, ...memberIds.map((id) => plan.minutes.get(id) ?? 0));
-  const fairness = imbalanceLabel(planImbalance(plan.minutes, memberIds));
+  // Cómo repartimos (0.99, QE3): con un porcentaje acordado, lo justo es ese porcentaje.
+  const shares = parseLoadShares(useLoadSharesRaw());
+  const agreed = isAgreed(memberIds, shares);
+  const target = roundedPercents(memberIds, shares);
+  const fairness = imbalanceLabel(
+    planImbalance(plan.minutes, memberIds, agreed ? shareWeights(memberIds, shares) : null),
+  );
   const manualCount = plan.items.filter((i) => i.source === 'manual').length;
   const heavyCount = (id: string) =>
     plan.items.filter((i) => i.memberId === id && intensityOf.get(i.taskId) === 3).length;
@@ -205,6 +226,7 @@ export default function Reparto() {
                   <Text style={styles.strong}>{p.name}</Text>
                   <Text style={styles.help}>
                     {durationLabel(minutes)}
+                    {agreed ? ` · objetivo ${target.get(id)} %` : ''}
                     {heavyCount(id) > 0
                       ? ` · ${heavyCount(id)} ${heavyCount(id) === 1 ? 'intensa' : 'intensas'}`
                       : ''}
@@ -229,6 +251,13 @@ export default function Reparto() {
             en casa).
           </Text>
         )}
+        <ListGroup>
+          <ListRow
+            label="Cómo repartimos"
+            value={sharesLabel(memberIds, shares)}
+            onPress={() => router.push('/como-repartimos')}
+          />
+        </ListGroup>
         <Button label="Recalcular reparto" onPress={recalculate} />
         <Text style={styles.help}>
           Vuelve a repartir lo pendiente de la semana contando lo que cada uno ya ha hecho desde el

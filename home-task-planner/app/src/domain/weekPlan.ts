@@ -58,6 +58,8 @@ export type PlanInput = {
   /** Me gusta / prefiero evitar de cada persona, por tarea. */
   preferences: Map<string, Map<string, Preference>>;
   overrides: PlanOverride[];
+  /** Peso de cada persona (0.99, QE3): la carga se compara dividida por él. */
+  weights?: Map<string, number> | null;
 };
 
 export type WeekPlan = {
@@ -104,7 +106,9 @@ export function overrideFor<T extends Pick<PlanOverride, 'onDate'>>(
  */
 export function planWeek(input: PlanInput): WeekPlan {
   const { tasks, memberIds, absences, preferences } = input;
-  const loads = new Map(memberIds.map((id) => [id, input.loads.get(id) ?? 0]));
+  const weightOf = (id: string) => input.weights?.get(id) ?? 1;
+  // Carga comparable: dividida por el peso de cada persona (1 = a partes iguales).
+  const loads = new Map(memberIds.map((id) => [id, (input.loads.get(id) ?? 0) / weightOf(id)]));
   const lastDone = new Map(
     [...input.lastDoneBy].map(([taskId, byMember]) => [taskId, new Map(byMember)]),
   );
@@ -142,7 +146,7 @@ export function planWeek(input: PlanInput): WeekPlan {
     if (task.mode === 'joint') {
       items.push({ ...base, memberId: null, source: 'joint', editable: false });
       for (const id of present) {
-        loads.set(id, (loads.get(id) ?? 0) + load);
+        loads.set(id, (loads.get(id) ?? 0) + load / weightOf(id));
         minutes.set(id, (minutes.get(id) ?? 0) + o.estMinutes);
       }
       continue;
@@ -183,7 +187,7 @@ export function planWeek(input: PlanInput): WeekPlan {
 
     items.push({ ...base, memberId, source, editable: true });
     if (memberId) {
-      loads.set(memberId, (loads.get(memberId) ?? 0) + load);
+      loads.set(memberId, (loads.get(memberId) ?? 0) + load / weightOf(memberId));
       minutes.set(memberId, (minutes.get(memberId) ?? 0) + o.estMinutes);
       const byMember = lastDone.get(o.taskId) ?? new Map<string, ISODate>();
       byMember.set(memberId, o.date);
@@ -203,10 +207,16 @@ export function planEnd(today: ISODate): ISODate {
 /**
  * Lo justo del reparto: la diferencia de minutos entre quien más y quien menos tiene,
  * en porcentaje de la media (0 = igual para todos). null con menos de dos personas.
+ * Con un porcentaje acordado (0.99, QE3), los minutos de cada persona se dividen por su peso:
+ * 0 = cada uno tiene lo que se acordó.
  */
-export function planImbalance(minutes: Map<string, number>, memberIds: string[]): number | null {
+export function planImbalance(
+  minutes: Map<string, number>,
+  memberIds: string[],
+  weights?: Map<string, number> | null,
+): number | null {
   if (memberIds.length < 2) return null;
-  const values = memberIds.map((id) => minutes.get(id) ?? 0);
+  const values = memberIds.map((id) => (minutes.get(id) ?? 0) / (weights?.get(id) ?? 1));
   const mean = values.reduce((s, v) => s + v, 0) / values.length;
   if (mean === 0) return 0;
   return Math.round(((Math.max(...values) - Math.min(...values)) / mean) * 100);

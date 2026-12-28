@@ -30,8 +30,10 @@ export function widgetLink(
 export const BUDGET_LINK = 'hogarin://tanda?min=15';
 const BUDGET_W = 48;
 
-function lateText(days: number): string {
+function lateText(days: number, calm = false): string {
   if (days <= 0) return 'hoy';
+  // Modo calma (0.99, QE2).
+  if (calm) return days === 1 ? 'toca desde ayer' : `toca desde hace ${days} días`;
   if (days === 1) return 'vencida ayer';
   return `vencida hace ${days} días`;
 }
@@ -98,7 +100,8 @@ function doneClick(item: WidgetItem) {
     : ({ clickAction: ACTION_DONE, clickActionData: { taskId: item.id } } as const);
 }
 
-const subtitle = (item: WidgetItem) => `${item.roomName} · ${lateText(item.overdueDays)}`;
+const subtitle = (item: WidgetItem) =>
+  `${item.roomName} · ${lateText(item.overdueDays, item.calm)}`;
 
 function Row({ item }: { item: WidgetItem }) {
   return (

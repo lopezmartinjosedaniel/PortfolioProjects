@@ -24,6 +24,7 @@ import {
   reassignTask,
   setAssignee,
 } from './sharing';
+import { loadWeights } from './loadShares';
 import type { Db } from './types';
 import { buildTaskViews, type TaskView } from './views';
 
@@ -89,6 +90,7 @@ export function weekPlanData(db: Db, today: ISODate): WeekPlanData {
     lastDoneBy: new Map(views.map((v) => [v.id, doneBy.get(v.id) ?? new Map()])),
     preferences: new Map(views.map((v) => [v.id, prefsOf(titles.get(v.id) ?? '')])),
     overrides: activeOverrides(db),
+    weights: loadWeights(db, memberIds),
   });
   return { ...plan, views: new Map(views.map((v) => [v.id, v])), from: today, to };
 }

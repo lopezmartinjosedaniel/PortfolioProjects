@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.99.0",
+    "cambios": [
+      "Ya lo hice: en Añadir, apunta algo que no era una tarea (una cita, el menú, un presupuesto). Cuenta en el reparto y sale en el resumen como «Lo que no se ve».",
+      "Cómo repartimos: en Reparto de la semana, a partes iguales o con un porcentaje para cada persona (por ejemplo, 40/60). El reparto lo tiene en cuenta y se avisa al resto.",
+      "Modo calma (Ajustes › Apariencia): lo atrasado en ámbar, sin contar vencidas y con «toca desde el jueves» en lugar de «vencida hace 4 días»."
+    ]
+  },
+  {
     "version": "0.98.1",
     "cambios": [
       "Cabecera de Hoy: iconos más juntos para que el saludo (en una línea) y la fecha se lean mejor."

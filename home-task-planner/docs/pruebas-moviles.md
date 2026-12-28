@@ -533,6 +533,15 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
+### 5.121 · Lo que no se ve, modo calma y cómo repartimos (0.99)
+
+1. Hoy › Añadir › «Ya lo hice»: escribe «Pedir cita del pediatra»; el tipo se marca solo en «Gestiones y papeles». Elige 15 min y «Apuntar»: sale «Apuntado… · Deshacer». No aparece ninguna tarea nueva.
+2. Progreso › Resumen semanal: «Lo que no se ve · 15 min · Pedir cita del pediatra». «Ver todo» abre la lista de 30 días; «Quitar» la borra con «Deshacer».
+3. Con dos personas: Reparto de la semana › «Cómo repartimos · A partes iguales». Elige «Acordado», sube a la otra persona a 60 % y «Guardar y recalcular el reparto». Las filas ponen «objetivo 40 %» y «objetivo 60 %»; la otra persona recibe más minutos.
+4. En el otro móvil, al sincronizar, Hoy enseña «⚖️ Ana ha cambiado cómo repartís · Ahora: 40 / 60». «Vale» lo quita; en tu móvil no sale.
+5. Ajustes › Apariencia › «Modo calma»: en Hoy, «Vencidas» pasa a «De otros días» sin número, ni «Aplazadas» lleva número. Una tarea vencida hace 4 días dice «Toca desde el jueves» en ámbar, sin «!». El widget Hoy dice «toca desde hace 4 días» sin rojo. Al quitarlo vuelve todo como antes.
+6. Exportar mis datos: la hoja «Lo que no se ve» lleva lo apuntado.
+
 ### 5.120 · Frecuencia real y mantenimiento (0.98)
 
 1. Con una tarea semanal hecha 4 veces o más cada unos 14 días: Hoy enseña «1 tarea se hace con otro ritmo». «Ahora no» la quita hasta el lunes.

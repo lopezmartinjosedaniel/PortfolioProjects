@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.98.1 · diciembre de 2026._
+_Versión del producto: 0.99.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -20,17 +20,17 @@ Estado: ✅ hecho · ⏸ aplazado. «MVP» = versiones 0.1–0.18. Las historias
 | E1 · Alta, invitación y recuperación   | 7         | 7      |
 | E2 · Bienvenida y sugerencias          | 5         | 5      |
 | E3 · Habitaciones                      | 2         | 2      |
-| E4 · Tareas                            | 24        | 24     |
-| E5 · Hoy y vencidas                    | 4         | 4      |
-| E6 · Reparto                           | 18        | 18     |
+| E4 · Tareas                            | 30        | 30     |
+| E5 · Hoy y vencidas                    | 5         | 5      |
+| E6 · Reparto                           | 22        | 22     |
 | E7 · Temporizador                      | 2         | 2      |
 | E8 · Rutinas                           | 1         | 1      |
-| E9 · Avisos y widgets                  | 11        | 11     |
+| E9 · Avisos y widgets                  | 12        | 12     |
 | E10 · Ausencias y vacaciones           | 3         | 3      |
 | E11 · Estadísticas, resúmenes y logros | 6         | 6      |
-| E12 · Calendario y planificación       | 7         | 7      |
+| E12 · Calendario y planificación       | 8         | 8      |
 | E13 · Gastos (HU6.8 y HU6.9)           | 2         | 2      |
-| E14 · Experiencia y acompañamiento     | 21        | 20     |
+| E14 · Experiencia y acompañamiento     | 28        | 27     |
 | E15 · Privacidad y datos               | 6         | 6      |
 | E16 · Administración y diagnóstico     | 4         | 4      |
 | E17 · Análisis de uso                  | 5         | 5      |
@@ -265,6 +265,96 @@ Como miembro, quiero que Hogarín me avise si marco una tarea encadenada sin hab
 Como miembro, quiero ver en la fila que una tarea va después de otra: «Espera a «…»», «Bloquea «…»»
 o «Después de «…»».
 
+**HU4.21 ★ · Tipo de tarea** — S · 0.85 · ✅
+Como persona, quiero ver y filtrar las tareas por tipo, para planificar por tandas.
+
+- 8 tipos; se pone solo por el nombre y se cambia en la ficha («Según el nombre» lo devuelve).
+- Filtro en Hoy (Ver y ordenar › Tipo, mientras dure la visita) y chips en Buscar.
+- El reparto lo usa como la habitación habitual (HU6.16).
+
+**HU4.30 ★ · Deshacer y recuperar lo eliminado** — M · 0.92 · ✅
+Como miembro, quiero «Deshacer» justo después de eliminar una tarea o una habitación, y poder
+recuperarla durante 30 días en Hogar › Eliminadas hace poco, con quién la eliminó y cuándo.
+
+- Una habitación vuelve con sus tareas; una tarea vuelve a su habitación (o a otra si ya no está) y
+  con sus encadenadas.
+
+**HU4.31 · Cambiar varias tareas a la vez** — M · 0.92 · ✅
+Como miembro, quiero elegir varias tareas (pulsación larga en Casa o «Elegir varias» en una
+habitación) y cambiar de una vez cada cuánto, a quién le toca, el tipo o la habitación, o
+eliminarlas. Se dice cuántas no admitían el cambio.
+
+**HU4.32 ★ · Cambiar la duración estimada** — S · 0.93 · ✅
+Como miembro, quiero cambiar los minutos que suele llevar una tarea desde su ficha (fila
+«Duración») o en Editar tarea, porque la calculada no siempre me vale.
+
+- Es del hogar y cuenta en el reparto. Vale hasta la próxima vez que se cronometre o se apunte el
+  tiempo; luego vuelve a mandar la mediana. «Que se calcule sola» la quita antes.
+- En las de toda la casa se pone el total y se reparte entre las habitaciones.
+
+**HU4.33 ★ · Tareas de temporada y en pausa** — M · 0.94 · ✅
+Como miembro, quiero que una tarea solo toque unos meses (regar la terraza de abril a septiembre)
+o dejarla en pausa sin fecha, para que no me salga ni cuente cuando no hace falta.
+
+- «Temporada» en Editar tarea › Más opciones (meses). Fuera de temporada no sale en Hoy, ni en el
+  calendario, ni cuenta en el reparto; Casa dice «Fuera de temporada · vuelve en abril».
+- «Pausar» en la ficha. En pausa, igual; Casa dice «En pausa». «Reactivar» la hace tocar desde
+  hoy, sin arrastrar como vencido el tiempo en pausa.
+
+**HU4.34 ★ · Importar tareas** — M · 0.95 · ✅
+Como miembro que viene de otra app (o de una lista en notas), quiero pegar mi lista o elegir un
+CSV y que Hogarín proponga las tareas, para no escribirlas una a una.
+
+- Hogar › Importar tareas. Una tarea por línea; la habitación delante con dos puntos y «cada…»
+  detrás, como en Añadir rápido. Se quitan viñetas y casillas de otras apps.
+- CSV: el que exporta Hogarín (sección Tareas) u otro con columnas Tarea, Habitación y Cada.
+- Se revisa antes de crear: las parecidas a una que ya existe empiezan fuera; sin «cada…» se usa
+  la frecuencia de una tarea parecida de las plantillas o semanal. Una habitación que no existe
+  se crea (vacía). «Deshacer» lo quita todo.
+
+**HU4.35 · Bajar el ritmo** — S · 0.95 · ✅
+Como miembro, quiero que las tareas de toda la casa o de una habitación se hagan menos a menudo
+de una vez (un 25 % menos o la mitad), viendo antes el cambio y con «Deshacer». Las diarias, de
+días concretos, encadenadas o de una vez no cambian.
+
+**HU4.36 ★ · Limpieza a fondo** — M · 0.97 · ✅
+Como hogar, queremos un plan de unas semanas con lo que no está en el día a día (horno, juntas,
+cristales por fuera, colchones, armarios…), sin juntarlo todo un sábado.
+
+- Casa › ⋯ › Limpieza a fondo, o la tarjeta de Hoy en marzo («de primavera») y octubre («de
+  otoño»), que se quita con «Ahora no» hasta la próxima temporada.
+- Se eligen habitaciones y 2, 4 o 6 semanas; se ve el plan semana a semana. Las tareas son
+  puntuales con fecha (tipo Limpieza), en los días con menos carga, sin vacaciones ni días llenos.
+- Mientras dura, Hoy enseña el avance y lo de esta semana. Lo que no se hace en su semana pasa a
+  hoy. «Dejar el plan» quita lo que falta.
+- Al acabar, logro del hogar «A fondo» (1, 2, 4 y 8 limpiezas).
+
+**HU4.37 ★ · Frecuencia real** — M · 0.98 · ✅
+Como hogar, queremos que Hogarín note cuándo una tarea se hace de verdad más o menos a menudo de
+lo puesto y nos proponga cambiarlo, sin tener que mirar cada ficha.
+
+- Una vez por semana, Hoy enseña «N tareas se hacen con otro ritmo» con «Revisar» y «Ahora no».
+  La misma lista se abre desde Reparto de la semana y Sugerencias («Otro ritmo»).
+- Cuenta la mediana de los 6 últimos huecos, con al menos 4 veces hechas, y solo si la
+  diferencia es de un 30 % o más; propone un valor redondo (cada 10 días, cada 2 semanas…). No
+  entran las diarias, las de días concretos, las encadenadas, las puntuales, las pausadas ni las
+  de temporada.
+- Al cambiar, se recalcula el reparto de la semana y se ve la carga de cada persona antes y
+  después, con «Deshacer». «Dejarlas así» no vuelve a proponerlas hasta 4 veces hechas más.
+- La ficha solo enseña «Lo hacéis cada…» cuando no coincide.
+
+**HU4.38 ★ · Mantenimiento con garantías** — M · 0.98 · ✅
+Como hogar, queremos apuntar los aparatos de casa y que Hogarín se acuerde de sus revisiones y
+de cuándo acaba la garantía.
+
+- Casa › ⋯ › Mantenimiento. Catálogo de 12 aparatos (caldera, aire, lavavajillas, lavadora,
+  secadora, nevera, campana, horno, cafetera, termo, purificador y detectores de humo) y «Otro».
+- Al añadir uno se crean sus tareas con la frecuencia recomendada, de tipo Mantenimiento y en la
+  habitación donde suele estar. Son tareas normales: salen en Hoy y entran en el reparto.
+- Ficha opcional: marca, modelo, compra, garantía y nota (manual, teléfono del técnico). Se
+  sincroniza con el hogar. Un mes antes de que acabe la garantía, Hoy avisa hasta tocar «Vale».
+- Al quitar un aparato se eligen quitar también sus tareas o dejarlas sueltas.
+
 ## E5 · Hoy y vencidas
 
 **HU5.1 ★ · Saber qué toca hoy** — M · MVP (renovada 0.57–0.60) · ✅
@@ -295,6 +385,16 @@ Como miembro, quiero volver a empezar cuando se me han juntado muchas vencidas, 
 - Desde 8 vencidas de otros días (mías o sin asignar), una tarjeta en Hoy; también en Ver y
   ordenar. Lista con todas marcadas: cada una vuelve a su próxima vez desde hoy, sin contar como
   hecha ni como fallo ni cambiar el reparto; «Deshacer». «Ahora no» la quita 7 días.
+
+**HU5.5 ★ · Modo calma** — S · 0.99 · ✅
+Como miembro, quiero que lo atrasado no me haga sentir culpable: verlo sin rojo ni contadores.
+
+- Ajustes › Apariencia › «Modo calma» (apagado de entrada; solo en este móvil).
+- Lo atrasado sale en ámbar y sin la marca de vencida. La sección «Vencidas» de Hoy se llama
+  «De otros días» y ni ella ni «Aplazadas» llevan recuento. La cabecera no cuenta vencidas.
+- En las filas, la búsqueda, las habitaciones y el widget: «Toca desde el jueves» (o «desde
+  ayer», «desde el 3 dic») en lugar de «Vencida hace 4 días».
+- No cambia qué toca ni el reparto: solo cómo se ve.
 
 ## E6 · Reparto
 
@@ -402,12 +502,40 @@ Como miembro, quiero enterarme cuando el ajuste diario me da una tarea.
 
 - Tarjeta «Nueva para ti» en Hoy ese día (sin notificación); el ajuste lo hace un solo móvil.
 
-**HU4.21 ★ · Tipo de tarea** — S · 0.85 · ✅
-Como persona, quiero ver y filtrar las tareas por tipo, para planificar por tandas.
+**HU6.40 · Dar las gracias** — S · 0.92 · ✅
+Como miembro, quiero dar las gracias por lo que hizo otra persona hoy, que le llegue un aviso y que
+salga en su resumen semanal, sin puntos ni ranking. Los avisos se apagan en Ajustes › Avisos.
 
-- 8 tipos; se pone solo por el nombre y se cambia en la ficha («Según el nombre» lo devuelve).
-- Filtro en Hoy (Ver y ordenar › Tipo, mientras dure la visita) y chips en Buscar.
-- El reparto lo usa como la habitación habitual (HU6.16).
+**HU6.41 · Apagar los avisos de peticiones** — S · 0.94 · ✅
+Como miembro, quiero apagar en Ajustes › Avisos los avisos de peticiones, como los demás.
+
+**HU6.20 ★ · Lo que no se ve** — M · 0.99 · ✅
+Como miembro que organiza la casa, quiero que cuente lo que hago aunque no sea una tarea (pedir
+una cita, pensar el menú, buscar un fontanero).
+
+- En Hoy, «Añadir › Ya lo hice»: qué fue, cuánto llevó (5 min, 15 min, 30 min, 1 h) y el tipo
+  (gestiones y papeles, planificar, cuidados, recados, arreglos y avisos u otro), que se adivina
+  por el texto. Con varias personas se elige quién lo hizo. No crea una tarea.
+- Cuenta en la carga del reparto como una tarea normal de esos minutos (sin intensidad), así que
+  quien organiza recibe menos tareas.
+- El resumen semanal lo enseña aparte, como «Lo que no se ve», con los minutos y lo hecho de cada
+  persona. «Ver todo» abre los últimos 30 días, donde se puede quitar lo apuntado por error
+  (con «Deshacer»). Se sincroniza con el hogar y entra en la exportación de datos.
+
+**HU6.21 ★ · Cómo repartimos** — M · 0.99 · ✅
+Como hogar, queremos acordar que una persona haga más o menos que otra (por ejemplo, porque una
+trabaja a jornada completa y otra a tiempo parcial).
+
+- Reparto de la semana › «Cómo repartimos»: «A partes iguales» (de entrada) o «Acordado», con un
+  porcentaje por persona de 10 en 10 (entre 10 y 90 y sumando 100).
+- El reparto automático, el ajuste de cada día, «Recalcular reparto», el reparto de la semana y
+  «Por qué le toca» comparan la carga de cada persona dividida por su parte: con 40/60, quien
+  tiene el 60 % recibe hasta llevar 1,5 veces lo de quien tiene el 40 %. Las ausencias y los días
+  llenos se siguen descontando.
+- Reparto de la semana enseña el objetivo de cada persona y lo justo se mide contra él.
+- Lo puede cambiar cualquiera del hogar. Al guardar se recalcula la semana; en los demás móviles,
+  Hoy avisa «X ha cambiado cómo repartís» hasta tocar «Ver» o «Vale».
+- Quien entra después cuenta como la media de los demás hasta que se cambie.
 
 ## E7 · Temporizador
 
@@ -493,6 +621,10 @@ Como miembro, quiero saber por qué no me llegan los avisos y arreglarlo.
   pasos de la batería de cada marca (Xiaomi, Samsung, Huawei, Oppo/Realme/OnePlus). Si falta el
   permiso o hay ahorro de batería, una tarjeta en Hoy (una vez por problema).
 
+**HU9.12 · Silenciar una tarea** — S · 0.95 · ✅
+Como miembro, quiero apagar los avisos de una tarea concreta en mi móvil desde su ficha; sigue en
+Hoy, en el reparto y en los avisos de los demás.
+
 ## E10 · Ausencias y vacaciones
 
 **HU10.1 ★ · Ausencias y vacaciones** — S · MVP · ✅
@@ -575,11 +707,35 @@ Como miembro, quiero ver mis tareas en el calendario que uso a diario.
 - Al hacer una tarea su evento se quita; Hogarín no lee otros eventos; «Quitar del calendario» lo
   borra todo.
 
+**HU12.11 · Imprimir la semana** — S · 0.95 · ✅
+Como miembro, quiero imprimir o guardar en PDF la semana desde el Calendario: una fila por
+persona, una columna por día y casillas para marcar a mano, para la nevera o para quien no tiene
+móvil.
+
+**HU12.12 ★ · Días llenos** — S · 0.97 · ✅
+Como miembro, quiero que Hogarín tenga en cuenta cuántas citas tengo en el calendario del móvil
+para no moverme tareas a un día lleno.
+
+- Ajustes › Calendario del móvil › «Tener en cuenta mis citas» (apagado de entrada; pide el
+  permiso de calendario). Solo cuenta citas y horas, de los otros calendarios; no guarda nada.
+- Lleno: 4 citas o 3 horas ocupadas. Planificar marca «· lleno» y avisa; «Pasar lo que sobra» y
+  la Limpieza a fondo no ponen nada ese día.
+
 ## E13 · Gastos
 
 Ver HU6.8 y HU6.9 (los gastos nacieron dentro del reparto y conservan su número).
 
 ## E14 · Experiencia y acompañamiento
+
+**Temas y letra grande (HU12.5 y ★HU12.8)** — S · 0.12 / 0.67 · ✅
+Como miembro, quiero modo automático, claro, oscuro o negro puro, y que la letra grande no corte
+nada. La elección es de cada móvil.
+
+**Versión nueva (HU12.6)** — S · 0.14 · ✅
+Como miembro, quiero saber que hay una versión nueva, qué trae y descargarla.
+
+**HU12.10 · Licencias de código abierto** — S · 0.91 · ✅
+Como miembro, quiero ver qué bibliotecas usa la app y sus licencias (Ajustes › Versión).
 
 **HU14.1 · Celebrar el día** — C · 0.29 · ✅
 Vibración y «¡Todo hecho por hoy!» con la racha.
@@ -657,42 +813,10 @@ Calendario, y el resto en una columna centrada que no se estira.
 - Compacta (< 600 dp), como el móvil; media (600–839 dp), columna centrada; expandida (≥ 840 dp),
   dos paneles.
 
-**HU12.10 · Licencias de código abierto** — S · 0.91 · ✅
-Como miembro, quiero ver qué bibliotecas usa la app y sus licencias (Ajustes › Versión).
-
 **HU14.22 ★ · Mi orden en Hoy** — M · 0.92 · ✅
 Como miembro, quiero poner las tareas de Hoy en mi orden (p. ej. el recorrido por la casa)
 arrastrándolas, y que con TalkBack se pueda con «Mover arriba» y «Mover abajo». Es de cada móvil;
 lo nuevo sale al final.
-
-**HU4.30 ★ · Deshacer y recuperar lo eliminado** — M · 0.92 · ✅
-Como miembro, quiero «Deshacer» justo después de eliminar una tarea o una habitación, y poder
-recuperarla durante 30 días en Hogar › Eliminadas hace poco, con quién la eliminó y cuándo.
-
-- Una habitación vuelve con sus tareas; una tarea vuelve a su habitación (o a otra si ya no está) y
-  con sus encadenadas.
-
-**HU4.31 · Cambiar varias tareas a la vez** — M · 0.92 · ✅
-Como miembro, quiero elegir varias tareas (pulsación larga en Casa o «Elegir varias» en una
-habitación) y cambiar de una vez cada cuánto, a quién le toca, el tipo o la habitación, o
-eliminarlas. Se dice cuántas no admitían el cambio.
-
-**HU4.32 ★ · Cambiar la duración estimada** — S · 0.93 · ✅
-Como miembro, quiero cambiar los minutos que suele llevar una tarea desde su ficha (fila
-«Duración») o en Editar tarea, porque la calculada no siempre me vale.
-
-- Es del hogar y cuenta en el reparto. Vale hasta la próxima vez que se cronometre o se apunte el
-  tiempo; luego vuelve a mandar la mediana. «Que se calcule sola» la quita antes.
-- En las de toda la casa se pone el total y se reparte entre las habitaciones.
-
-**HU4.33 ★ · Tareas de temporada y en pausa** — M · 0.94 · ✅
-Como miembro, quiero que una tarea solo toque unos meses (regar la terraza de abril a septiembre)
-o dejarla en pausa sin fecha, para que no me salga ni cuente cuando no hace falta.
-
-- «Temporada» en Editar tarea › Más opciones (meses). Fuera de temporada no sale en Hoy, ni en el
-  calendario, ni cuenta en el reparto; Casa dice «Fuera de temporada · vuelve en abril».
-- «Pausar» en la ficha. En pausa, igual; Casa dice «En pausa». «Reactivar» la hace tocar desde
-  hoy, sin arrastrar como vencido el tiempo en pausa.
 
 **HU14.23 ★ · Tope diario y pasar lo que sobra** — M · 0.94 · ✅
 Como miembro, quiero ponerme un tope de minutos al día y que Hoy me avise si me toca más, para
@@ -704,6 +828,10 @@ repartir lo que sobra en días más ligeros.
   su siguiente vez (nada vence por esto). No se mueve nada hasta «Mover N tareas». Lo vencido, lo
   diario, lo fijado para hoy, lo de días concretos y lo encadenado se queda.
 
+**HU14.24 · Temporizador desde el icono** — S · 0.94 · ✅
+Como miembro, quiero «Temporizador» en los accesos del icono: abre el que está en marcha o, si no
+hay, me deja elegir qué cronometrar entre lo mío de hoy.
+
 **HU14.25 ★ · Hogar solo con las personas** — S · 0.96 · ✅
 Como miembro, quiero que Hogar muestre solo a las personas y que cada cosa esté donde la uso.
 
@@ -712,96 +840,6 @@ Como miembro, quiero que Hogar muestre solo a las personas y que cada cosa esté
 - Progreso (trofeo en la cabecera de Hoy y «Ver los logros»): resúmenes semanal y del mes,
   estadísticas y logros del hogar.
 - Casa › ⋯: Gastos del hogar, Importar tareas, Bajar el ritmo y Eliminadas hace poco.
-
-**HU14.24 · Temporizador desde el icono** — S · 0.94 · ✅
-Como miembro, quiero «Temporizador» en los accesos del icono: abre el que está en marcha o, si no
-hay, me deja elegir qué cronometrar entre lo mío de hoy.
-
-**HU4.34 ★ · Importar tareas** — M · 0.95 · ✅
-Como miembro que viene de otra app (o de una lista en notas), quiero pegar mi lista o elegir un
-CSV y que Hogarín proponga las tareas, para no escribirlas una a una.
-
-- Hogar › Importar tareas. Una tarea por línea; la habitación delante con dos puntos y «cada…»
-  detrás, como en Añadir rápido. Se quitan viñetas y casillas de otras apps.
-- CSV: el que exporta Hogarín (sección Tareas) u otro con columnas Tarea, Habitación y Cada.
-- Se revisa antes de crear: las parecidas a una que ya existe empiezan fuera; sin «cada…» se usa
-  la frecuencia de una tarea parecida de las plantillas o semanal. Una habitación que no existe
-  se crea (vacía). «Deshacer» lo quita todo.
-
-**HU4.35 · Bajar el ritmo** — S · 0.95 · ✅
-Como miembro, quiero que las tareas de toda la casa o de una habitación se hagan menos a menudo
-de una vez (un 25 % menos o la mitad), viendo antes el cambio y con «Deshacer». Las diarias, de
-días concretos, encadenadas o de una vez no cambian.
-
-**HU4.36 ★ · Limpieza a fondo** — M · 0.97 · ✅
-Como hogar, queremos un plan de unas semanas con lo que no está en el día a día (horno, juntas,
-cristales por fuera, colchones, armarios…), sin juntarlo todo un sábado.
-
-- Casa › ⋯ › Limpieza a fondo, o la tarjeta de Hoy en marzo («de primavera») y octubre («de
-  otoño»), que se quita con «Ahora no» hasta la próxima temporada.
-- Se eligen habitaciones y 2, 4 o 6 semanas; se ve el plan semana a semana. Las tareas son
-  puntuales con fecha (tipo Limpieza), en los días con menos carga, sin vacaciones ni días llenos.
-- Mientras dura, Hoy enseña el avance y lo de esta semana. Lo que no se hace en su semana pasa a
-  hoy. «Dejar el plan» quita lo que falta.
-- Al acabar, logro del hogar «A fondo» (1, 2, 4 y 8 limpiezas).
-
-**HU4.37 ★ · Frecuencia real** — M · 0.98 · ✅
-Como hogar, queremos que Hogarín note cuándo una tarea se hace de verdad más o menos a menudo de
-lo puesto y nos proponga cambiarlo, sin tener que mirar cada ficha.
-
-- Una vez por semana, Hoy enseña «N tareas se hacen con otro ritmo» con «Revisar» y «Ahora no».
-  La misma lista se abre desde Reparto de la semana y Sugerencias («Otro ritmo»).
-- Cuenta la mediana de los 6 últimos huecos, con al menos 4 veces hechas, y solo si la
-  diferencia es de un 30 % o más; propone un valor redondo (cada 10 días, cada 2 semanas…). No
-  entran las diarias, las de días concretos, las encadenadas, las puntuales, las pausadas ni las
-  de temporada.
-- Al cambiar, se recalcula el reparto de la semana y se ve la carga de cada persona antes y
-  después, con «Deshacer». «Dejarlas así» no vuelve a proponerlas hasta 4 veces hechas más.
-- La ficha solo enseña «Lo hacéis cada…» cuando no coincide.
-
-**HU4.38 ★ · Mantenimiento con garantías** — M · 0.98 · ✅
-Como hogar, queremos apuntar los aparatos de casa y que Hogarín se acuerde de sus revisiones y
-de cuándo acaba la garantía.
-
-- Casa › ⋯ › Mantenimiento. Catálogo de 12 aparatos (caldera, aire, lavavajillas, lavadora,
-  secadora, nevera, campana, horno, cafetera, termo, purificador y detectores de humo) y «Otro».
-- Al añadir uno se crean sus tareas con la frecuencia recomendada, de tipo Mantenimiento y en la
-  habitación donde suele estar. Son tareas normales: salen en Hoy y entran en el reparto.
-- Ficha opcional: marca, modelo, compra, garantía y nota (manual, teléfono del técnico). Se
-  sincroniza con el hogar. Un mes antes de que acabe la garantía, Hoy avisa hasta tocar «Vale».
-- Al quitar un aparato se eligen quitar también sus tareas o dejarlas sueltas.
-
-**HU12.12 ★ · Días llenos** — S · 0.97 · ✅
-Como miembro, quiero que Hogarín tenga en cuenta cuántas citas tengo en el calendario del móvil
-para no moverme tareas a un día lleno.
-
-- Ajustes › Calendario del móvil › «Tener en cuenta mis citas» (apagado de entrada; pide el
-  permiso de calendario). Solo cuenta citas y horas, de los otros calendarios; no guarda nada.
-- Lleno: 4 citas o 3 horas ocupadas. Planificar marca «· lleno» y avisa; «Pasar lo que sobra» y
-  la Limpieza a fondo no ponen nada ese día.
-
-**HU12.11 · Imprimir la semana** — S · 0.95 · ✅
-Como miembro, quiero imprimir o guardar en PDF la semana desde el Calendario: una fila por
-persona, una columna por día y casillas para marcar a mano, para la nevera o para quien no tiene
-móvil.
-
-**HU9.12 · Silenciar una tarea** — S · 0.95 · ✅
-Como miembro, quiero apagar los avisos de una tarea concreta en mi móvil desde su ficha; sigue en
-Hoy, en el reparto y en los avisos de los demás.
-
-**HU6.41 · Apagar los avisos de peticiones** — S · 0.94 · ✅
-Como miembro, quiero apagar en Ajustes › Avisos los avisos de peticiones, como los demás.
-
-**HU6.40 · Dar las gracias** — S · 0.92 · ✅
-Como miembro, quiero dar las gracias por lo que hizo otra persona hoy, que le llegue un aviso y que
-salga en su resumen semanal, sin puntos ni ranking. Los avisos se apagan en Ajustes › Avisos.
-
-**Temas y letra grande (HU12.5 y ★HU12.8)** — S · 0.12 / 0.67 · ✅
-Como miembro, quiero modo automático, claro, oscuro o negro puro, y que la letra grande no corte
-nada. La elección es de cada móvil.
-
-**Versión nueva (HU12.6)** — S · 0.14 · ✅
-Como miembro, quiero saber que hay una versión nueva, qué trae y descargarla.
 
 ## E15 · Privacidad y datos
 
@@ -899,35 +937,38 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | HU1.2        | `app/invitar.tsx`, `app/unirse.tsx`, `sync/invite.ts`                                                                                                                     | `sync/__tests__`, `tests.sql` (invitaciones)                                           |
 | HU2.4, HU2.5 | `app/bienvenida.tsx`, `ui/FirstStepsCard.tsx`                                                                                                                             | `domain/__tests__/onboarding.test.ts`                                                  |
-| HU6.1        | `domain/rotation.ts`                                                                                                                                                      | `domain/__tests__/rotation.test.ts`                                                    |
-| HU11.7       | `app/estadisticas.tsx`, `domain/statsPanel.ts`                                                                                                                            | `domain/__tests__/statsPanel.test.ts`                                                  |
-| HU15.3       | `app/privacidad.tsx`, `forget_me()`                                                                                                                                       | `tests.sql` (borrado)                                                                  |
-| HU17.x       | `lib/usage.ts`, `app/analisis.tsx`, `record_usage`                                                                                                                        | `lib/__tests__/usage.test.ts`, `tests.sql`                                             |
 | HU4.19–20    | `domain/chainWarning.ts`, `ui/ChainSheet.tsx`                                                                                                                             | `chainWarning.test.ts`, `chain080.test.tsx`                                            |
-| HU12.9       | `domain/calendarSync.ts`, `calendar/`                                                                                                                                     | `calendarSync.test.ts`, `calendar081.test.tsx`                                         |
-| HU6.14       | `db/requests.ts` (`takeTask`), `ui/RequestCard.tsx`                                                                                                                       | `laHagoYo083.test.ts`                                                                  |
-| HU6.15       | `purge_expired()`, `sync/manager.ts`                                                                                                                                      | `tests.sql` (hogares sin uso)                                                          |
-| HU14.21      | `ui/layout.ts`, `ui/TwoPane.tsx`, `ui/PaneDetail.tsx`, `ui/TaskDetail.tsx`                                                                                                | `layout091.test.tsx`                                                                   |
-| HU12.10      | `app/licencias.tsx`, `domain/licenses.ts`, `scripts/licencias.mjs`                                                                                                        | `licenses.test.ts`                                                                     |
-| HU14.22      | `app/ordenar.tsx`, `domain/manualOrder.ts`, `db/todaySort.ts`                                                                                                             | `manualOrder.test.ts`, `qb092.test.tsx`                                                |
 | HU4.30       | `db/trash.ts`, `app/eliminadas.tsx`, `ui/undoToast.tsx`                                                                                                                   | `trash092.test.ts`                                                                     |
 | HU4.31       | `db/bulk.ts`, `ui/BulkBar.tsx`, `ui/RoomTaskList.tsx`, `app/varias.tsx`                                                                                                   | `bulk092.test.ts`, `qb092.test.tsx`                                                    |
 | HU4.32       | `db/repo.ts` (`setTaskMinutes`, `refreshEstimate`), `ui/TaskDetail.tsx`, `ui/TaskForm.tsx`                                                                                | `duracion093.test.ts`, `duracion093.test.tsx`                                          |
-| HU6.40       | `domain/thanks.ts`, `db/thanks.ts`, `notifications/thanksNotices.ts`                                                                                                      | `thanks.test.ts`, `thanks092.test.ts`                                                  |
 | HU4.33       | `domain/season.ts`, `db/views.ts`, `domain/forecast.ts`, `db/repo.ts` (`setTaskSeason`, `setTaskPaused`)                                                                  | `season.test.ts`, `temporada094.test.ts`, `qc094.test.tsx`                             |
-| HU14.23      | `domain/dayCap.ts`, `db/dayCapData.ts`, `app/aligerar.tsx`                                                                                                                | `dayCap.test.ts`                                                                       |
-| HU14.24      | `plugins/withShortcuts.js`, `app/temporizador.tsx`                                                                                                                        | `shortcuts.test.ts`                                                                    |
-| HU14.25      | `app/(tabs)/hogar.tsx`, `app/tu.tsx`, `app/progreso.tsx`, `app/(tabs)/habitaciones.tsx`                                                                                   | `hogar096.test.tsx`                                                                    |
-| HU10.3       | `domain/absences.ts`, `domain/absenceLabel.ts`, `db/personalRepo.ts`, `db/sharing.ts`, `app/ausencias.tsx`                                                                | `absenceHours.test.ts`, `absenceHours096.test.ts`, `tests.sql`                         |
+| HU4.34       | `domain/importTasks.ts`, `db/importTasks.ts`, `app/importar.tsx`                                                                                                          | `importTasks.test.ts`, `qd095.test.ts`, `importar095.test.tsx`                         |
+| HU4.35       | `domain/rhythm.ts`, `db/rhythm.ts`, `app/ritmo.tsx`                                                                                                                       | `rhythm.test.ts`, `qd095.test.ts`                                                      |
 | HU4.36       | `domain/deepClean.ts`, `db/deepClean.ts`, `app/a-fondo.tsx`, `ui/DeepCleanCard.tsx`, `domain/achievements.ts`                                                             | `deepClean097.test.ts` (dominio y base de datos), `deepClean097.test.tsx`, `tests.sql` |
 | HU4.37       | `domain/realFrequency.ts`, `db/realFrequency.ts`, `app/frecuencia.tsx`, `ui/RealFrequencyCard.tsx`, `ui/TaskDetail.tsx`                                                   | `realFrequency098.test.ts` (dominio y base de datos), `realFrequency098.test.tsx`      |
 | HU4.38       | `domain/appliances.ts`, `db/appliances.ts`, `app/mantenimiento.tsx`, `app/aparato.tsx`, `ui/ApplianceForm.tsx`, `ui/WarrantyCard.tsx`, `20270224000000_mantenimiento.sql` | `appliances098.test.ts` (dominio y base de datos), `warranty098.test.tsx`, `tests.sql` |
-| HU12.12      | `domain/busyDays.ts`, `calendar/busyDays.ts`, `ui/CalendarSettings.tsx`, `app/planificar.tsx`, `domain/dayCap.ts`                                                         | `deepClean097.test.ts`                                                                 |
-| HU6.41       | `notifications/requestNotices.ts`, `app/ajustes.tsx`                                                                                                                      | `requestNotices094.test.ts`                                                            |
-| HU4.34       | `domain/importTasks.ts`, `db/importTasks.ts`, `app/importar.tsx`                                                                                                          | `importTasks.test.ts`, `qd095.test.ts`, `importar095.test.tsx`                         |
-| HU4.35       | `domain/rhythm.ts`, `db/rhythm.ts`, `app/ritmo.tsx`                                                                                                                       | `rhythm.test.ts`, `qd095.test.ts`                                                      |
-| HU12.11      | `domain/printWeek.ts`, `lib/printWeek.ts`, `app/(tabs)/calendario.tsx`                                                                                                    | `printWeek.test.ts`                                                                    |
-| HU9.12       | `domain/mutedTasks.ts`, `notifications/reminderPlan.ts`, `ui/TaskDetail.tsx`                                                                                              | `qd095.test.ts`                                                                        |
+| HU5.5        | `domain/calm.ts`, `ui/calm.ts`, `ui/TaskRow.tsx`, `app/(tabs)/index.tsx`, `widget/TodayWidget.tsx`                                                                        | `qe099.test.ts`, `calm099.test.tsx`                                                    |
+| HU6.1        | `domain/rotation.ts`                                                                                                                                                      | `domain/__tests__/rotation.test.ts`                                                    |
+| HU6.14       | `db/requests.ts` (`takeTask`), `ui/RequestCard.tsx`                                                                                                                       | `laHagoYo083.test.ts`                                                                  |
+| HU6.15       | `purge_expired()`, `sync/manager.ts`                                                                                                                                      | `tests.sql` (hogares sin uso)                                                          |
 | HU6.16–17    | `domain/rotation.ts`, `db/assignWorld.ts`, `db/rebalance.ts`, `db/assignWhy.ts`                                                                                           | `tiebreak084.test.ts`, `repartoAuto084.test.ts`                                        |
+| HU6.20       | `domain/extraWork.ts`, `db/extraWork.ts`, `app/ya-lo-hice.tsx`, `app/no-se-ve.tsx`, `app/resumen.tsx`                                                                     | `qe099.test.ts` (dominio y base de datos), `tests.sql` (lo que no se ve)               |
+| HU6.21       | `domain/loadShares.ts`, `db/loadShares.ts`, `app/como-repartimos.tsx`, `ui/LoadSharesCard.tsx`, `db/rebalance.ts`                                                         | `qe099.test.ts` (dominio y base de datos), `tests.sql` (reparto acordado)              |
+| HU6.40       | `domain/thanks.ts`, `db/thanks.ts`, `notifications/thanksNotices.ts`                                                                                                      | `thanks.test.ts`, `thanks092.test.ts`                                                  |
+| HU6.41       | `notifications/requestNotices.ts`, `app/ajustes.tsx`                                                                                                                      | `requestNotices094.test.ts`                                                            |
+| HU9.12       | `domain/mutedTasks.ts`, `notifications/reminderPlan.ts`, `ui/TaskDetail.tsx`                                                                                              | `qd095.test.ts`                                                                        |
+| HU10.3       | `domain/absences.ts`, `domain/absenceLabel.ts`, `db/personalRepo.ts`, `db/sharing.ts`, `app/ausencias.tsx`                                                                | `absenceHours.test.ts`, `absenceHours096.test.ts`, `tests.sql`                         |
+| HU11.7       | `app/estadisticas.tsx`, `domain/statsPanel.ts`                                                                                                                            | `domain/__tests__/statsPanel.test.ts`                                                  |
+| HU12.9       | `domain/calendarSync.ts`, `calendar/`                                                                                                                                     | `calendarSync.test.ts`, `calendar081.test.tsx`                                         |
+| HU12.10      | `app/licencias.tsx`, `domain/licenses.ts`, `scripts/licencias.mjs`                                                                                                        | `licenses.test.ts`                                                                     |
+| HU12.11      | `domain/printWeek.ts`, `lib/printWeek.ts`, `app/(tabs)/calendario.tsx`                                                                                                    | `printWeek.test.ts`                                                                    |
+| HU12.12      | `domain/busyDays.ts`, `calendar/busyDays.ts`, `ui/CalendarSettings.tsx`, `app/planificar.tsx`, `domain/dayCap.ts`                                                         | `deepClean097.test.ts`                                                                 |
+| HU14.21      | `ui/layout.ts`, `ui/TwoPane.tsx`, `ui/PaneDetail.tsx`, `ui/TaskDetail.tsx`                                                                                                | `layout091.test.tsx`                                                                   |
+| HU14.22      | `app/ordenar.tsx`, `domain/manualOrder.ts`, `db/todaySort.ts`                                                                                                             | `manualOrder.test.ts`, `qb092.test.tsx`                                                |
+| HU14.23      | `domain/dayCap.ts`, `db/dayCapData.ts`, `app/aligerar.tsx`                                                                                                                | `dayCap.test.ts`                                                                       |
+| HU14.24      | `plugins/withShortcuts.js`, `app/temporizador.tsx`                                                                                                                        | `shortcuts.test.ts`                                                                    |
+| HU14.25      | `app/(tabs)/hogar.tsx`, `app/tu.tsx`, `app/progreso.tsx`, `app/(tabs)/habitaciones.tsx`                                                                                   | `hogar096.test.tsx`                                                                    |
+| HU15.3       | `app/privacidad.tsx`, `forget_me()`                                                                                                                                       | `tests.sql` (borrado)                                                                  |
+| HU17.x       | `lib/usage.ts`, `app/analisis.tsx`, `record_usage`                                                                                                                        | `lib/__tests__/usage.test.ts`, `tests.sql`                                             |
 
 Pruebas manuales por versión: [`docs/pruebas-moviles.md`](../pruebas-moviles.md).

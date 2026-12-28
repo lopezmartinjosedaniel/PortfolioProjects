@@ -90,6 +90,9 @@ import { useToday } from '@/lib/useToday';
 import { DeepCleanCard } from '@/ui/DeepCleanCard';
 import { RealFrequencyCard } from '@/ui/RealFrequencyCard';
 import { WarrantyCard } from '@/ui/WarrantyCard';
+import { LoadSharesCard } from '@/ui/LoadSharesCard';
+import { useCalm } from '@/ui/calm';
+import { CALM_OVERDUE_TITLE } from '@/domain/calm';
 import { Button, CollapsibleSection, EmptyState } from '@/ui/components';
 import { DayHero } from '@/ui/DayHero';
 import { DoneCelebration } from '@/ui/DoneCelebration';
@@ -263,6 +266,8 @@ export default function HoyScreen() {
   const roomOrder = roomList.map((r) => r.id);
   const quick = useQuickAdd(roomList);
   const clock = new Date();
+  // Modo calma (0.99, QE2): las vencidas, «De otros días», sin rojo ni recuento.
+  const calm = useCalm();
   const groups = groupToday(
     shown.overdue,
     shown.today,
@@ -270,7 +275,11 @@ export default function HoyScreen() {
     roomOrder,
     clock.getHours() * 60 + clock.getMinutes(),
     parseOrder(useLocalSetting(TODAY_ORDER_KEY)),
+  ).map((g) =>
+    calm && g.key === 'overdue' ? { ...g, title: CALM_OVERDUE_TITLE, danger: false } : g,
   );
+  const calmCount = (key: string, n: number) =>
+    calm && (key === 'overdue' || key === 'postponed') ? null : n;
   const { unseen } = useInbox();
   // Grupo del hogar (0.79, lienzo de UX 17): botón en la cabecera y «Enviar al grupo…».
   const group = useGroupLink();
@@ -712,6 +721,7 @@ export default function HoyScreen() {
   const runRoutine = (id: string) => router.push({ pathname: '/rutina/recorrer', params: { id } });
   const pickFab = (key: FabAction) => {
     if (key === 'new') router.push('/tarea/nueva');
+    else if (key === 'extra') router.push('/ya-lo-hice');
     else if (key === 'ask') router.push('/ayuda');
     else if (key === 'urgent') {
       if (urgentRooms.length === 1) runUrgent(urgentRooms[0].room.id);
@@ -1095,7 +1105,7 @@ export default function HoyScreen() {
                 pendingMinutes={pendingMinutes}
                 pending={mineLeft}
                 others={others.length}
-                overdue={lists.overdue.length}
+                overdue={calm ? 0 : lists.overdue.length}
                 streak={heroStreak}
               />
             )}
@@ -1106,11 +1116,17 @@ export default function HoyScreen() {
                   ...groups.map((g) => ({
                     key: g.key,
                     title: g.title,
-                    count: g.items.length,
+                    count: calmCount(g.key, g.items.length),
                     danger: g.danger,
                   })),
                   ...(postponed.length > 0
-                    ? [{ key: 'postponed', title: 'Aplazadas', count: postponed.length }]
+                    ? [
+                        {
+                          key: 'postponed',
+                          title: 'Aplazadas',
+                          count: calmCount('postponed', postponed.length),
+                        },
+                      ]
                     : []),
                   ...(lists.done.length > 0
                     ? [{ key: 'done', title: 'Hechas hoy', count: lists.done.length }]
@@ -1143,6 +1159,7 @@ export default function HoyScreen() {
             <DeepCleanCard today={today} version={views} />
             <RealFrequencyCard today={today} version={views} />
             <WarrantyCard today={today} />
+            <LoadSharesCard />
             {sort === 'manual' && groups.length > 0 && (
               <Pressable
                 accessibilityRole="button"
@@ -1160,7 +1177,7 @@ export default function HoyScreen() {
                 key={g.key}
                 chip={tight}
                 title={g.title}
-                count={g.items.length}
+                count={calmCount(g.key, g.items.length)}
                 color={g.danger ? colors.danger : undefined}
                 collapsed={collapsed.has(g.key)}
                 onToggle={() => toggleSection(g.key)}
@@ -1238,7 +1255,7 @@ export default function HoyScreen() {
             {postponed.length > 0 && (
               <CollapsibleSection
                 title="Aplazadas"
-                count={postponed.length}
+                count={calmCount('postponed', postponed.length)}
                 collapsed={collapsed.has('postponed')}
                 onToggle={() => toggleSection('postponed')}
                 chip={tight}

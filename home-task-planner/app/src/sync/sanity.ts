@@ -9,6 +9,7 @@ const DAY = /^2[01][0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/;
 export const DATE_COLUMNS: Record<string, string[]> = {
   absences: ['start_date', 'end_date'],
   appliances: ['bought_on', 'warranty_until'],
+  extra_work: ['done_on'],
   completions: ['done_on', 'prev_pinned_date', 'prev_postponed_until'],
   expenses: ['spent_on'],
   household_settings: ['auto_rebalanced_on'],

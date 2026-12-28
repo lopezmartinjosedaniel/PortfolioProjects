@@ -3,10 +3,12 @@ import { seasonReturn } from '@/domain/season';
 import { Pressable, StyleSheet, Text, View, type HostInstance } from 'react-native';
 
 import { inRoom, type TaskView } from '@/db/views';
+import { overdueText } from '@/domain/calm';
 import { formatRelativeDay, type ISODate } from '@/domain/dates';
 
 import { IconButton, urgencyColor } from './components';
 import { MemberBadge, type Assignee } from './MemberBadge';
+import { isCalm } from './calm';
 import { taskHow } from './TaskRow';
 import { colors, radius, spacing, fitLines } from './theme';
 
@@ -44,7 +46,7 @@ export function whenLabel(t: TaskView, today: ISODate): string {
   if (t.offSeason && t.season) return `Fuera de temporada · ${seasonReturn(today, t.season)}`;
   if (t.waiting) return 'Espera a otra';
   if (t.status === 'overdue') {
-    return t.overdueDays === 1 ? 'Vencida ayer' : `Vencida hace ${t.overdueDays} días`;
+    return overdueText(t.overdueDays, isCalm(), today, t.due);
   }
   if (t.postponedUntil && t.postponedUntil > today) {
     return `Aplazada a ${formatRelativeDay(t.postponedUntil, today)}`;
@@ -125,7 +127,7 @@ export function RoomTaskList({
                         {
                           backgroundColor: t.doneTodayId
                             ? colors.border
-                            : urgencyColor(t.urgency, t.status === 'overdue'),
+                            : urgencyColor(t.urgency, t.status === 'overdue' && !isCalm()),
                         },
                       ]}
                     />
