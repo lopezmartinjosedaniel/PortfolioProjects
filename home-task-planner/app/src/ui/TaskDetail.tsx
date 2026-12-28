@@ -1,4 +1,6 @@
 import { eq } from 'drizzle-orm';
+import { MUTED_TASKS_KEY, parseMuted, toggleMuted } from '@/domain/mutedTasks';
+import { setLocal } from '@/db/personalRepo';
 import { seasonLabel, seasonReturn } from '@/domain/season';
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
@@ -11,6 +13,7 @@ import { CategorySheet } from '@/ui/CategorySheet';
 import { db } from '@/db/client';
 import { setTaskReminder } from '@/db/habitsRepo';
 import {
+  useLocalSetting,
   useMascotOn,
   useMe,
   useMembers,
@@ -97,6 +100,7 @@ export function TaskDetail({
   const chain = useChainGuard(views);
   const view = views.find((v) => v.id === id);
   const next = chainedAfter(views, id);
+  const mutedRaw = useLocalSetting(MUTED_TASKS_KEY);
   const row = db.select().from(tasks).where(eq(tasks.id, id)).get();
 
   if (row?.deletedAt) {
@@ -113,6 +117,7 @@ export function TaskDetail({
   }
   if (!row) return null;
 
+  const muted = parseMuted(mutedRaw).includes(row.id);
   const done = view?.doneTodayId != null;
   // En las de toda la casa, la ficha y la hoja hablan del total (0.93, DE3 A).
   const totalMinutes = view?.estMinutes ?? row.estMinutes;
@@ -411,6 +416,19 @@ export function TaskDetail({
           label="Nota"
           value={row.note?.trim() ? 'Cambiar' : 'Añadir'}
           onPress={() => setNoting(true)}
+        />
+        {/* Silenciar (0.95, QD3): solo los avisos de este móvil. */}
+        <ListRow
+          label="Avisos de esta tarea"
+          value={muted ? 'Apagados en este móvil' : 'Activados'}
+          onPress={() => {
+            setLocal(db, MUTED_TASKS_KEY, toggleMuted(mutedRaw, row.id, !muted));
+            AccessibilityInfo.announceForAccessibility(
+              muted
+                ? 'Avisos de esta tarea activados'
+                : 'Avisos de esta tarea apagados en este móvil',
+            );
+          }}
         />
         {/* Pausar sin fecha (0.94, QC1): no toca ni cuenta hasta reactivarla. */}
         <ListRow

@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { printWeek } from '@/lib/printWeek';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,6 +11,7 @@ import { db } from '@/db/client';
 import {
   useAbsences,
   useHistory,
+  useHousehold,
   useLocalSetting,
   useMascotOn,
   useMembers,
@@ -94,6 +96,7 @@ export default function CalendarioScreen() {
   const to: ISODate = mode === 'week' ? week[6] : monthDays[monthDays.length - 1];
 
   const { views } = useTaskViews(today);
+  const { household } = useHousehold();
   const routines = useRoutineViews(today, views);
   const history = useHistory(from, to);
   const absences = useAbsences();
@@ -245,6 +248,21 @@ export default function CalendarioScreen() {
                 Calendario
               </Text>
             </View>
+            {/* Imprimir la semana (0.95, QD2): para la nevera o quien no tiene móvil. */}
+            <IconButton
+              icon="print-outline"
+              label="Imprimir la semana"
+              onPress={() =>
+                void printWeek({
+                  householdName: household?.name ?? 'Casa',
+                  monday: week[0],
+                  today,
+                  views,
+                  people,
+                  absences,
+                }).catch(() => undefined)
+              }
+            />
           </View>
           {tip.show && (
             <TipCard

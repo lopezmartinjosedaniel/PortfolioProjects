@@ -103,6 +103,8 @@ export default function RootLayout() {
         <Stack.Screen name="ayuda" options={{ title: 'Pregúntale a Hogarín' }} />
         <Stack.Screen name="duplicados" options={{ title: 'Tareas repetidas' }} />
         <Stack.Screen name="buscar" options={{ title: 'Buscar' }} />
+        <Stack.Screen name="importar" options={{ title: 'Importar tareas' }} />
+        <Stack.Screen name="ritmo" options={{ title: 'Bajar el ritmo' }} />
         <Stack.Screen name="aligerar" options={{ title: 'Pasar lo que sobra' }} />
         <Stack.Screen name="ordenar" options={{ title: 'Mi orden' }} />
         <Stack.Screen name="varias" options={{ title: 'Elegir varias' }} />

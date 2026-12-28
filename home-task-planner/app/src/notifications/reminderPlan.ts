@@ -25,6 +25,8 @@ export type ReminderInputs = {
   digestMinutes: number | null;
   /** Lo hecho la semana del resumen del domingo y la anterior (`weeklyHistoryRange`). */
   history: HistoryRecord[];
+  /** Tareas silenciadas en este móvil (0.95, QD3): no avisan. */
+  muted?: string[];
 };
 
 /** La semana cuyo resumen se avisa el domingo que viene (o hoy, si es domingo antes de las 19). */
@@ -65,6 +67,7 @@ export function weeklyReminder(i: ReminderInputs): PlannedReminder | null {
 export function buildReminderPlan(i: ReminderInputs): PlannedReminder[] {
   const { me } = i;
   const shared = i.people.length > 1;
+  const muted = new Set(i.muted ?? []);
   const own = new Map(
     i.reminders.filter((r) => r.memberId === me.id).map((r) => [r.taskId, r.timeMinutes]),
   );
@@ -80,7 +83,7 @@ export function buildReminderPlan(i: ReminderInputs): PlannedReminder[] {
     // En un hogar compartido solo avisan las mías, las conjuntas y las aún sin nadie.
     // Las encadenadas que esperan a otra no avisan hasta que esa se hace.
     tasks: splitByAssignee(
-      i.views.filter((v) => !v.waiting),
+      i.views.filter((v) => !v.waiting && !muted.has(v.id)),
       shared ? me.id : null,
     ).mine.map((v) => ({
       id: v.id,

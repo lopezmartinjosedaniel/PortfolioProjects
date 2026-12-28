@@ -1,4 +1,5 @@
 import { eq } from 'drizzle-orm';
+import { MUTED_TASKS_KEY, parseMuted } from '@/domain/mutedTasks';
 import * as Notifications from 'expo-notifications';
 import { router, useRootNavigationState } from 'expo-router';
 import { useEffect, useMemo, useRef } from 'react';
@@ -57,6 +58,7 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
   const weeklyOff = useLocalSetting(WEEKLY_NOTICE_KEY) === 'off';
   const mode = parseReminderMode(useLocalSetting(REMINDER_MODE_KEY));
   const digestMinutes = parseDigestMinutes(useLocalSetting(DIGEST_TIME_KEY));
+  const mutedRaw = useLocalSetting(MUTED_TASKS_KEY);
   const lockLevel = parseLockLevel(useLocalSetting(LOCK_SCREEN_KEY));
   // El resumen del domingo se escribe con lo apuntado hasta que la app lo programa
   // (al abrirla o al cambiar algo); lo hecho después en otro móvil se ve al tocarlo.
@@ -80,8 +82,10 @@ function useReminderSync(today: ISODate, views: TaskView[]) {
       mode,
       digestMinutes,
       history,
+      muted: parseMuted(mutedRaw),
     });
   }, [
+    mutedRaw,
     me,
     reminders,
     routines,

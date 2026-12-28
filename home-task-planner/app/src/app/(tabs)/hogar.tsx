@@ -195,6 +195,8 @@ export default function HogarScreen() {
           <ListRow label="Resumen semanal" onPress={() => router.push('/resumen')} />
           <ListRow label="Resumen del mes" onPress={() => router.push('/resumen-mes')} />
           <ListRow label="Estadísticas" onPress={() => router.push('/estadisticas')} />
+          <ListRow label="Importar tareas" onPress={() => router.push('/importar')} />
+          <ListRow label="Bajar el ritmo" onPress={() => router.push('/ritmo')} />
           <ListRow label="Eliminadas hace poco" onPress={() => router.push('/eliminadas')} />
         </ListGroup>
 

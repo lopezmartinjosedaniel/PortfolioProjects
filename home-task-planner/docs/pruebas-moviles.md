@@ -533,6 +533,14 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
+### 5.117 · Importar, bajar el ritmo, imprimir y silenciar (0.95)
+
+1. Hogar › Importar tareas: pega «Baño: limpiar el váter cada semana», «Terraza: regar cada 3 días» y «Limpiar la nevera». «Ver qué entiende» muestra tres tareas; Terraza sale como «(nueva)» y la nevera, «sin «cada…»: la habitual» (cada 30 días). Una que ya existe sale «no se creará». «Crear N tareas»: aparecen en Casa; «Deshacer» las quita, también la Terraza.
+2. Ajustes › Exportar en CSV y, en otro hogar de prueba, Importar tareas › Elegir un archivo CSV con ese archivo: salen las tareas con su habitación, cada cuánto, minutos y nota.
+3. Hogar › Bajar el ritmo: «Un 25 % menos» en Toda la casa lista «cada 7 → 9 días»…; las diarias no salen. «Cambiar N tareas» y «Deshacer» vuelve atrás. Prueba en una sola habitación.
+4. Calendario › icono de imprimir: se abre la ventana de imprimir de Android con la semana en A4 apaisado, una fila por persona y casillas; «Guardar como PDF» funciona.
+5. En la ficha de una tarea, «Avisos de esta tarea» → «Apagados en este móvil»: a su hora no avisa en este móvil, pero sí en el de otra persona; sigue en Hoy.
+
 ### 5.116 · Temporada, pausa, tope diario y accesos (0.94)
 
 1. Editar tarea › Más opciones › Temporada: elige abr–sep (fuera de ese tiempo). Sale «Solo toca de abril a septiembre…»; guarda. La tarea desaparece de Hoy; en Casa dice «Fuera de temporada · vuelve en abril» y el calendario la pone el 1 de abril. En el otro móvil del hogar, también.

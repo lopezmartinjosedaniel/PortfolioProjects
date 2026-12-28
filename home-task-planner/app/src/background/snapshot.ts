@@ -1,5 +1,6 @@
 import { eq, isNull } from 'drizzle-orm';
 
+import { MUTED_TASKS_KEY, parseMuted } from '@/domain/mutedTasks';
 import { getLocal, loadAbsences } from '@/db/personalRepo';
 import {
   doneOnQuery,
@@ -74,6 +75,7 @@ export function loadPlanInputs(
       mode: parseReminderMode(getLocal(db, REMINDER_MODE_KEY)),
       digestMinutes: parseDigestMinutes(getLocal(db, DIGEST_TIME_KEY)),
       history: groupHistory(historyQuery(db, range.from, range.to).all()),
+      muted: parseMuted(getLocal(db, MUTED_TASKS_KEY)),
     },
     calendar: { today, views, meId: me.id, people, reminders: reminderRows, absences },
   };

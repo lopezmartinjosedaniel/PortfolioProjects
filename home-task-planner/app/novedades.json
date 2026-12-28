@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.95.0",
+    "cambios": [
+      "Hogar › Importar tareas: pega tu lista (de notas o de otra app) o elige un CSV, revisa lo que entiende y créalas de una vez.",
+      "Hogar › Bajar el ritmo: que las tareas de toda la casa o de una habitación toquen menos a menudo, viendo antes el cambio y con «Deshacer».",
+      "Calendario › Imprimir la semana: una hoja con lo que toca cada día y a quién, con casillas para marcar a mano (o guárdala en PDF).",
+      "«Avisos de esta tarea» en la ficha: apaga los avisos de una tarea solo en tu móvil."
+    ]
+  },
+  {
     "version": "0.94.0",
     "cambios": [
       "Tareas de temporada: en Editar tarea elige los meses en que toca (regar la terraza de abril a septiembre). El resto del año no sale ni cuenta en el reparto.",
