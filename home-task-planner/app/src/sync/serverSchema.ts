@@ -45,6 +45,7 @@ export const REQUIRED_MIGRATIONS = [
   '20270114000000_seguridad_8.sql',
   '20270115000000_conexion.sql',
   '20270116000000_seguridad_9.sql',
+  '20270117000000_seguridad_10.sql',
 ] as const;
 
 /** Lo que responde schema_status(); null si el servidor aún no tiene esa función. */

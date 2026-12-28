@@ -317,6 +317,16 @@ quitados, y las librerías no añaden permisos delicados (ubicación, contactos,
 | 50  | Ocultar la conexión (0.89) solo hacía que la app no enseñara la de los demás; el servidor se la seguía mandando                                   | Baja     | Corregido: `sync_pull` no manda el día de la conexión de las demás personas a quien oculta la suya                                                                                                                   |
 | 51  | Ocultar la conexión se perdía si otra persona (un admin) editaba tu fila más tarde, y un valor raro hacía fallar el envío entero                  | Baja     | Corregido: se aplica aparte de «la última escritura gana», solo con 0 o 1 y solo en tu fila                                                                                                                          |
 
+## Decimotercera fase (0.90.2, sin pasos manuales)
+
+| #   | Hallazgo                                                                                                                                                                                                                                                                                                            | Gravedad | Estado                                                                                                                                                                                                                                                   |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 52  | Las filas que crean funciones distintas de `sync_push` (aceptar una invitación, añadir una persona sin móvil, registrar o restaurar un hogar) guardaban la fecha de cambio tal cual: quien se uniera con una fecha del futuro ya no podía ser cambiado ni sacado del hogar, ni por un admin (gana el último cambio) | Media    | Corregido: un disparador en cada tabla sincronizada deja en ahora una fecha de más de un día en el futuro (o que no es una fecha), venga de donde venga, y la migración corrige las que ya hubiera. Las pruebas lo comprueban para cualquier tabla nueva |
+
+Revisado sin cambios: las invitaciones (token de 128 bits guardado solo como hash, 48 horas, un
+uso, máximo 20 por persona y hora) y el código de recuperación (al menos 20 letras y números,
+10 intentos por hora y sesión).
+
 ## Riesgos aceptados
 
 - **Usuarios anónimos**: cualquiera puede crear una sesión. Sin un hogar no ve ni cambia nada;

@@ -266,6 +266,14 @@ select public.add_offline_member('h1', '{"id":"m-abuela","name":"Abuela","color"
 select public.add_offline_member('h1', '{"id":"m-abuela","name":"Otra","color":"#D946A8","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T00:00:00.000Z"}');
 select pg_temp.check((select name = 'Abuela' and user_id is null from public.members where id = 'm-abuela'),
   'el admin añade una persona sin móvil (repetirlo no la cambia)');
+-- seguridad 0.90.2: una fecha del futuro al crear una persona (u otra fila por una función que
+-- no es sync_push) se deja en ahora; si no, nadie podría cambiarla ni sacarla del hogar.
+select public.add_offline_member('h1', '{"id":"m-futuro","name":"Futuro","color":"#D946A8","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2100-01-01T00:00:00.000Z"}');
+select pg_temp.check((select updated_at < '2100' from public.members where id = 'm-futuro'),
+  'una persona nueva con fecha del futuro se guarda con la de ahora');
+select public.sync_push('[{"table":"members","row":{"id":"m-futuro","household_id":"h1","name":"Futuro","color":"#D946A8","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2099-01-01T00:00:00.000Z","deleted_at":"2026-12-08T00:00:00.000Z"}}]');
+select pg_temp.check((select deleted_at is not null from public.members where id = 'm-futuro'),
+  'y el admin la puede sacar del hogar');
 select pg_temp.as_user(:luis);
 select pg_temp.check((select count(*) = 1 from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
   where r ->> 'table' = 'members' and r -> 'row' ->> 'id' = 'm-abuela'), 'los demás la ven al sincronizar');
@@ -1125,6 +1133,13 @@ select pg_temp.check(not exists (
       or (has_table_privilege('authenticated', c.oid, 'SELECT')
           and not (c.relname = 'sync_events' and c.relrowsecurity)))),
   'la app no lee ninguna tabla directamente: todo llega por sync_pull (salvo Realtime, con RLS)');
+select pg_temp.check(not exists (
+  select 1 from unnest(public.synced_tables()) s
+  join information_schema.columns c on c.table_schema = 'public' and c.table_name = s
+    and c.column_name = 'updated_at'
+  where not exists (select 1 from pg_trigger g where g.tgrelid = format('public.%I', s)::regclass
+    and g.tgname = s || '_clamp_dates')),
+  'toda tabla sincronizada recorta las fechas del futuro');
 select pg_temp.check(not exists (
   select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity),

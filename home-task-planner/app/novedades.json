@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.90.2",
+    "cambios": [
+      "Más seguridad: nadie puede unirse al hogar de forma que luego no se le pueda sacar."
+    ]
+  },
+  {
     "version": "0.90.1",
     "cambios": [
       "Más seguridad: los datos del hogar solo se pueden leer a través de la sincronización, y si ocultas tu conexión el servidor tampoco te manda la de los demás."
