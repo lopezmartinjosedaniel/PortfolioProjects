@@ -109,7 +109,8 @@ jobs:
     # Secreto del repositorio SUPABASE_DB_URL: la cadena «Session pooler» de Supabase con la
     # contraseña de la base de datos. Sin él, se salta y hay que ejecutar el SQL a mano.
     needs: [check, server]
-    if: github.event_name != 'pull_request'
+    # Solo main publica (develop y las ramas de trabajo solo prueban y generan el APK).
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -160,7 +161,7 @@ jobs:
     # 0.90.5: tras aplicar las migraciones. Si algo falla sale en rojo, pero no frena el APK.
     # Lo mismo cada día en hogarin-vigilancia.yml. Solo salen los nombres de las comprobaciones.
     needs: [migrar]
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -184,7 +185,7 @@ jobs:
     # Análisis de uso (0.70): solo los operadores ven el panel. Se lanza a mano con el id de
     # cuenta que enseña la app en Ajustes › Sincronización; no hace falta ningún secreto más que el de la base.
     needs: [migrar]
-    if: github.event_name == 'workflow_dispatch' && inputs.operador != ''
+    if: github.event_name == 'workflow_dispatch' && inputs.operador != '' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Añadir a app_operators
@@ -219,7 +220,13 @@ jobs:
   apk:
     name: Generar APK
     needs: [check, server, migrar]
-    if: github.event_name != 'pull_request'
+    # En main, después de migrar; fuera de main «migrar» se salta y el APK solo se sube a
+    # Actions (sin release ni página). Ese APK puede pedir migraciones que el servidor aún no
+    # tiene: la app lo detecta y avisa de que el servidor no está preparado.
+    if: >-
+      !cancelled() && github.event_name != 'pull_request' &&
+      needs.check.result == 'success' && needs.server.result == 'success' &&
+      (needs.migrar.result == 'success' || (needs.migrar.result == 'skipped' && github.ref != 'refs/heads/main'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -355,6 +362,7 @@ jobs:
           name: hogarin-apk
           path: home-task-planner/app/hogarin.apk
       - name: Publicar en la release «hogarin-latest»
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
           # Por variables y no dentro del script (0.88): el nombre de la rama nunca se ejecuta.
@@ -368,6 +376,7 @@ jobs:
             --title "Hogarín · último APK" \
             --notes "APK de uso propio generado desde $RAMA ($COMMIT). Descárgalo en el móvil Android e instálalo. SHA-256: $(sha256sum hogarin.apk | cut -d' ' -f1)"
       - name: Generar la página de descarga
+        if: github.ref == 'refs/heads/main'
         env:
           # Contacto de privacidad para las páginas legales (fase 5); sin él, «Enviar una sugerencia».
           HOGARIN_CONTACTO: ${{ vars.HOGARIN_CONTACTO }}
@@ -376,6 +385,7 @@ jobs:
             "https://github.com/${{ github.repository }}/releases/download/hogarin-latest/hogarin.apk" \
             "$(stat -c %s hogarin.apk)" "${{ github.sha }}" "$(sha256sum hogarin.apk | cut -d' ' -f1)"
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        if: github.ref == 'refs/heads/main'
         with:
           path: ${{ runner.temp }}/pagina
 
@@ -383,6 +393,7 @@ jobs:
     name: Publicar la página de descarga
     # GitHub Pages (origen «GitHub Actions»): https://<usuario>.github.io/<repo>/hogarin/
     needs: apk
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write

@@ -128,6 +128,10 @@ flowchart LR
 
 - **Un solo workflow** (`.github/workflows/hogarin-android.yml`) en cada push que toca la app,
   el servidor o la página. Acciones fijadas por SHA y permisos mínimos por trabajo.
+- **Ramas** (desde el 28-12-2026): se trabaja en ramas que van por PR a `develop`; cuando hay
+  versión, un PR de `develop` a `main`. **Solo `main` publica**: migraciones en Supabase, release
+  `hogarin-latest` y página de descarga. En `develop` y en las ramas de trabajo se pasan las pruebas
+  y el APK se genera solo como archivo de Actions.
 - **Migraciones antes del APK**: una app nueva nunca sale antes que su servidor. `aplicar.sh`
   ejecuta solo las que `schema_status()` da por pendientes, cada una en su transacción.
 - **APK** publicado en la release `hogarin-latest`, con SBOM CycloneDX y auditoría de
