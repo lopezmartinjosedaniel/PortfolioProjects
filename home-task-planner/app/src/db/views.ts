@@ -124,6 +124,12 @@ export function buildTaskViews({
     if (!list.includes(d.memberId)) list.push(d.memberId);
     doneBy.set(d.taskId, list);
   }
+  // Una fecha fijada ya cumplida (hecha ese día o después) no manda (0.88.2): si no, fijar para hoy
+  // una tarea ya hecha hoy (Planificar o Visitas en casa) la dejaba vencida al día siguiente.
+  const pinOf = (t: TaskRow): ISODate | null => {
+    const doneOn = last.get(t.id);
+    return t.pinnedDate && !(doneOn && doneOn >= t.pinnedDate) ? t.pinnedDate : null;
+  };
   const byId = new Map(tasks.map((t) => [t.id, t]));
   /** Fecha de las encadenadas, resolviendo cadenas (A → B → C) y evitando ciclos. */
   const chained = new Map<string, { due: ISODate; waiting: boolean; previous: TaskRow } | null>();
@@ -153,7 +159,7 @@ export function buildTaskViews({
         pattern,
         {
           lastDone: anchor.get(t.id) ?? null,
-          pinnedDate: t.pinnedDate,
+          pinnedDate: pinOf(t),
           postponedUntil: t.postponedUntil,
         },
         t.startDate,
@@ -166,7 +172,7 @@ export function buildTaskViews({
           {
             frequencyDays: t.frequencyDays,
             lastDone: anchor.get(t.id) ?? null,
-            pinnedDate: t.pinnedDate,
+            pinnedDate: pinOf(t),
             postponedUntil: t.postponedUntil,
           },
           t.startDate,
@@ -184,11 +190,12 @@ export function buildTaskViews({
         const chain = chainOf(t, new Set());
         // Una puntual sin fecha toca cada día hasta hacerla; nunca está vencida.
         // Una encadenada toca N días después de la anterior (aplazar o fijar mandan).
+        const pin = pinOf(t);
         const due = chain
-          ? (t.pinnedDate ?? [chain.due, t.postponedUntil ?? chain.due].sort()[1])
+          ? (pin ?? [chain.due, t.postponedUntil ?? chain.due].sort()[1])
           : plainDue(t);
         // Fijarla a mano en el calendario la saca de la espera.
-        const waiting = chain?.waiting === true && !t.pinnedDate;
+        const waiting = chain?.waiting === true && !pin;
         const pattern = chain || oneOff ? null : parseRecurrence(t.recurrence);
         return {
           id: t.id,
@@ -224,8 +231,8 @@ export function buildTaskViews({
           doneTodayBy: doneBy.get(t.id) ?? [],
           fixedMemberId: t.fixedMemberId,
           startDate: t.startDate,
-          pinnedDate: t.pinnedDate,
-          pinnedMinutes: t.pinnedMinutes,
+          pinnedDate: pin,
+          pinnedMinutes: pin ? t.pinnedMinutes : null,
           openToAll: t.openToAll === true,
           afterTaskId: chain ? chain.previous.id : null,
           afterDays: chain ? (t.afterDays ?? 0) : 0,

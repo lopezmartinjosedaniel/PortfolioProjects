@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.88.2",
+    "cambios": [
+      "Arreglado: una tarea fijada para hoy después de hacerla salía al día siguiente como vencida."
+    ]
+  },
+  {
     "version": "0.88.1",
     "cambios": ["Más seguridad al compilar la app y en los mensajes de error del servidor."]
   },

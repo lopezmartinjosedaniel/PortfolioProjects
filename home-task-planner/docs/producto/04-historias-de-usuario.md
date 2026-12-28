@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.88.1 · diciembre de 2026._
+_Versión del producto: 0.88.2 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -524,6 +524,8 @@ Como miembro, quiero ver quién hizo qué cada día, en semana y mes, filtrando 
 
 **HU12.2 · Planificar una tarea** — S · MVP · ✅
 Como miembro, quiero fijar día, hora y responsable de una tarea.
+
+- Una fecha fijada ya cumplida (la tarea se hizo ese día o después) deja de mandar (0.88.2).
 
 **HU12.3 · Planificar rutinas** — C · MVP · ✅
 Como miembro, quiero mover una rutina «solo esta vez» o «toda la serie».
