@@ -70,4 +70,4 @@ captura real con los mismos datos de ejemplo).
 
 - Que cada función que se cita está en la versión publicada.
 - Formulario de seguridad de datos de Play coherente con [cumplimiento.md](../cumplimiento.md).
-- OEPM y EUIPO: «Hogarín» libre (M9).
+- OEPM y EUIPO: «Hogarín» libre (M9). Búsqueda previa hecha (ver [identidad de marca](identidad-de-marca.md)); falta la consulta oficial. Ya hay en Play una app «HOGARIN» de 2019 (otro servicio): el título lleva apellido.

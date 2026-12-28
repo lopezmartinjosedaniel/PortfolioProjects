@@ -91,6 +91,18 @@ rastreo. Sin dramas.»; **2** «Que la casa no te quite la cabeza.» + «Hogarí
 Antes de usar el nombre fuera de la app: comprobar que «Hogarín» está libre en la OEPM y en la
 EUIPO (M9).
 
+**Búsqueda previa (28-12-2026, solo con buscadores; no sustituye a la consulta oficial):**
+
+- No aparece ninguna marca «Hogarín» en lo que indexan los buscadores de la OEPM ni de la EUIPO.
+  Lo más parecido es «Hogarlin SA» (Vigo), titular de marcas de perfumería y cosmética («EO»),
+  con otro nombre y otro sector.
+- En Google Play existe una app **«HOGARIN»** (`com.hogarin.app`, de 2019, unas 100 descargas,
+  sin actualizar desde entonces): un mercado para contratar profesionales del hogar. No choca
+  con nuestro identificador (`app.hogarin`) y es otro servicio, pero comparte nombre: en la ficha
+  conviene que el título lleve el apellido («Hogarín: tareas del hogar»).
+- Falta la consulta oficial, gratuita, en el Localizador de marcas de la OEPM y en eSearch plus de
+  la EUIPO (no se pueden abrir desde aquí), en las clases 9 (apps) y 42 (software).
+
 ## 8. Mascota: benchmark y propuestas
 
 Benchmark de doce mascotas de apps por su papel (lienzo «Hogarín · Marketing», sección 5):

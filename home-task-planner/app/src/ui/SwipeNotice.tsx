@@ -124,6 +124,7 @@ export function SwipeNotice({
       </View>
       <Animated.View style={{ transform: [{ translateX: shift }] }} {...pan.panHandlers}>
         <Pressable
+          accessibilityRole="button"
           accessibilityLabel={label}
           accessibilityState={selecting ? { selected } : undefined}
           accessibilityHint={

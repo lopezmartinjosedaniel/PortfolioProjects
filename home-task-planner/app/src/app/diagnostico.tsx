@@ -114,7 +114,12 @@ function Row({ entry }: { entry: LogEntry }) {
       <Text style={[styles.meta, { color: LEVEL_COLOR[entry.level] }]}>
         {entry.level.toUpperCase()} · {entry.source} · {time}
       </Text>
-      <Text style={styles.message} onPress={() => setOpen(!open)}>
+      <Text
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        style={styles.message}
+        onPress={() => setOpen(!open)}
+      >
         {entry.message}
       </Text>
       {entry.detail &&
@@ -123,7 +128,7 @@ function Row({ entry }: { entry: LogEntry }) {
             {entry.detail}
           </Text>
         ) : (
-          <Text style={styles.more} onPress={() => setOpen(true)}>
+          <Text accessibilityRole="button" style={styles.more} onPress={() => setOpen(true)}>
             Ver detalle
           </Text>
         ))}

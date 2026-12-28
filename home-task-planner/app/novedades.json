@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.95.1",
+    "cambios": [
+      "Con TalkBack, algunos enlaces y botones (elegir todas las habitaciones, el detalle del diagnóstico y los avisos de la lista) ahora se anuncian como botones."
+    ]
+  },
+  {
     "version": "0.95.0",
     "cambios": [
       "Hogar › Importar tareas: pega tu lista (de notas o de otra app) o elige un CSV, revisa lo que entiende y créalas de una vez.",

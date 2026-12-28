@@ -59,7 +59,12 @@ export function VersionCard() {
   return (
     <Card style={{ gap: spacing.sm }}>
       <Logo size={26} />
-      <Pressable onPress={tapVersion} accessibilityLabel={`Tienes la versión ${installed}`}>
+      {/* Siete toques abren el modo de prueba: para TalkBack es un texto, no un botón. */}
+      <Pressable
+        onPress={tapVersion}
+        accessibilityRole="text"
+        accessibilityLabel={`Tienes la versión ${installed}`}
+      >
         <Text style={styles.text}>Tienes la versión {installed}.</Text>
       </Pressable>
       {notAdmin && (

@@ -135,6 +135,7 @@ export default function HabitacionesScreen() {
               Toca las habitaciones a las que quieras añadir una tarea (por ejemplo «Barrer» en
               varias a la vez).{' '}
               <Text
+                accessibilityRole="button"
                 style={styles.link}
                 onPress={() =>
                   setSelected(
