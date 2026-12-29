@@ -4,8 +4,8 @@
 // Uso: node scripts/auditoria.mjs <auditoria.json>
 import { readFileSync } from "node:fs";
 
-/** Altas aceptadas: solo procesan contenido de la propia app (SVG propios), nunca de fuera. */
-const ACCEPTED = new Set(["css-select", "domutils"]);
+/** Altas aceptadas, con su motivo en docs/seguridad.md. Ninguna desde el 29-12-2026. */
+const ACCEPTED = new Set([]);
 
 let report;
 try {

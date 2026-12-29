@@ -108,10 +108,11 @@ enlaces de invitación y códigos de recuperación, con o sin guiones.
 
 ### 13 · Dependencias
 
-`npm audit --omit=dev` avisa de `minimatch`, `glob`, `css-what` y `domutils`. Llegan por las
-herramientas de compilación de Expo y por el lector de CSS de `react-native-svg`, que la app no
-usa con datos de fuera (sus SVG son propios). Arreglarlo exige bajar Expo de versión: se revisará
-al actualizar Expo.
+`npm audit` (también con las de desarrollo) da 0 vulnerabilidades desde el 29-12-2026. Las
+versiones arregladas de `css-select` (7, con `css-what` 8 y `domutils` 4), `minimatch` (11),
+`glob` (14) y `parse5` (8) se fuerzan con `overrides` en `app/package.json`, porque Expo, Jest y
+`react-native-svg` aún piden las antiguas; `node-forge` se actualizó a la 1.5.0. Al actualizar
+Expo o Jest se revisa si los `overrides` siguen haciendo falta.
 
 ## Segunda fase (0.62.0)
 
@@ -388,10 +389,8 @@ dónde está cada cosa. Sirve para ver qué falta en cada fase.
   contenido (solo «sincroniza») y solo llegan a su propio hogar.
 - **Personas del mismo hogar**: se confía en ellas para las tareas y los registros (las pueden
   cambiar todas); los límites de arriba solo impiden quitar a otra persona su acceso.
-- **`domutils` / `css-select` (altas, vía `react-native-svg`).** Un documento SVG o CSS muy
-  anidado puede gastar mucha CPU. Hogarín solo dibuja sus propios SVG (mascota e iconos),
-  nunca contenido de fuera. La CI las da por aceptadas (`scripts/auditoria.mjs`) y se para con
-  cualquier alta nueva.
+- ~~`domutils` / `css-select` (altas, vía `react-native-svg`)~~: arregladas el 29-12-2026 con
+  `overrides` (ver §13); ya no hay ninguna aceptada y la CI se para con cualquier alta.
 - **Identificador de sesión de cada persona** (0.88): las demás personas del hogar lo ven en su
   fila. No sirve para entrar como ella, y quitarlo cambiaría cómo se sincroniza.
 - **Capturas de pantalla**: la app no las bloquea (tampoco en el código de recuperación), porque
