@@ -34,5 +34,6 @@ Los diagramas están en Mermaid: GitHub los dibuja al ver los archivos.
 nuevas (04), las pantallas o reglas que cambian (03), los componentes y secuencias afectados (02)
 y, si hay cambios de diseño aprobados, los tableros (05).
 
-**Ramas**: los cambios van por PR a `develop`; para sacar versión, PR de `develop` a `main`. Solo
-`main` publica (migraciones, APK y página de descarga).
+**Ramas**: los cambios van por PR a `develop`; para sacar versión, PR de `develop` a `main`. `main`
+publica Hogarín (migraciones, APK y página de descarga); `develop` publica Hogarín Dev, la app de
+pruebas con su propio servidor, donde se valida antes de pasar a `main` (ver 01 · Arquitectura).
