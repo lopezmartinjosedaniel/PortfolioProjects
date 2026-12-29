@@ -16,7 +16,9 @@ import expo.modules.kotlin.modules.ModuleDefinition
  * - systemColors(): tonos de Material You del móvil (Android 12+), o null;
  * - setTileText(texto): lo que dice la ficha de Ajustes rápidos («Quedan 3 hoy»);
  * - requestAddTile(): pide a Android 13+ que ofrezca añadir la ficha;
- * - powerSaveMode(): si el ahorro de batería está activo (0.75: Hogarín deja de «respirar»).
+ * - powerSaveMode(): si el ahorro de batería está activo (0.75: Hogarín deja de «respirar»);
+ * - setLauncherIcon(nombre): icono de la app en fiestas (0.101, IC1). Se guarda y se aplica al
+ *   salir de la app ([LauncherIcon]), porque cambiar de alias puede cerrar la actividad.
  */
 class HogarinAndroidModule : Module() {
   private val context: Context
@@ -35,6 +37,14 @@ class HogarinAndroidModule : Module() {
     Function("powerSaveMode") {
       val manager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
       manager?.isPowerSaveMode ?: false
+    }
+
+    Function("setLauncherIcon") { name: String ->
+      LauncherIcon.request(context, name)
+    }
+
+    OnActivityEntersBackground {
+      appContext.reactContext?.let { LauncherIcon.applyPending(it) }
     }
 
     Function("setTileText") { text: String ->

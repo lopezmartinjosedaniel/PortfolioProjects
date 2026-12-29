@@ -1,18 +1,20 @@
 import { firstSteps } from '../firstSteps';
-import { DEFAULT_COUNTS, planPreview, planRooms } from '../onboarding';
+import {
+  clampPeople,
+  DEFAULT_COUNTS,
+  HOUSEHOLD_KINDS,
+  PETS,
+  planPreview,
+  planRooms,
+} from '../onboarding';
 
 describe('bienvenida en 4 pasos (0.69)', () => {
   it('numera las habitaciones repetidas y quita las de 0', () => {
-    const rooms = planRooms({ ...DEFAULT_COUNTS, bano: 2, lavadero: 0 }, [], 'normal', 'solo');
+    const rooms = planRooms({ ...DEFAULT_COUNTS, bano: 2, lavadero: 0 }, [], 'normal', 1);
     expect(rooms.map((r) => r.name)).toEqual(['Cocina', 'Baño 1', 'Baño 2', 'Salón', 'Dormitorio']);
   });
   it('mascotas en su habitación y plantas en la terraza o el salón, sin repetir', () => {
-    const rooms = planRooms(
-      { salon: 1, terraza: 1 },
-      ['perro', 'gato', 'plantas'],
-      'normal',
-      'solo',
-    );
+    const rooms = planRooms({ salon: 1, terraza: 1 }, ['perro', 'gato', 'plantas'], 'normal', 1);
     const pets = rooms.find((r) => r.name === 'Mascotas')!;
     expect(pets.tasks.filter((t) => t.title === 'Poner pienso y agua')).toHaveLength(1);
     const terraza = rooms.find((r) => r.type === 'terraza')!;
@@ -20,19 +22,41 @@ describe('bienvenida en 4 pasos (0.69)', () => {
     expect(terraza.tasks.some((t) => t.title === 'Abonar las plantas')).toBe(true);
   });
   it('la exigencia y la gente cambian las frecuencias', () => {
-    const f = (kind: 'solo' | 'familia', level: 'normal' | 'relaxed') =>
-      planRooms({ bano: 1 }, [], level, kind)[0].tasks.find((t) => t.title === 'Limpiar el baño')!
+    const f = (people: number, level: 'normal' | 'relaxed') =>
+      planRooms({ bano: 1 }, [], level, people)[0].tasks.find((t) => t.title === 'Limpiar el baño')!
         .frequencyDays;
-    expect(f('solo', 'normal')).toBe(7);
-    expect(f('solo', 'relaxed')).toBe(11);
-    expect(f('familia', 'normal')).toBe(5);
+    expect(f(1, 'normal')).toBe(7);
+    expect(f(1, 'relaxed')).toBe(11);
+    expect(f(4, 'normal')).toBe(5);
   });
   it('la vista previa da tareas y minutos al día', () => {
-    const rooms = planRooms(DEFAULT_COUNTS, [], 'normal', 'pareja');
-    const p = planPreview(rooms, 'pareja');
+    const rooms = planRooms(DEFAULT_COUNTS, [], 'normal', 2);
+    const p = planPreview(rooms, 2);
     expect(p.tasks).toBe(rooms.reduce((n, r) => n + r.tasks.length, 0));
     expect(p.perDay).toBeGreaterThan(0);
     expect(p.perPerson).toBe(Math.round(p.perDay / 2));
+  });
+});
+
+describe('quién vive en casa (0.101, SB2)', () => {
+  it('el número de personas va de 1 a 8 y solo «Solo yo» y «Pareja» lo fijan', () => {
+    expect(clampPeople(0)).toBe(1);
+    expect(clampPeople(12)).toBe(8);
+    expect(HOUSEHOLD_KINDS.filter((k) => k.people).map((k) => k.value)).toEqual(['solo', 'pareja']);
+    expect(HOUSEHOLD_KINDS.map((k) => k.label)).toContain('Otra convivencia');
+  });
+  it('«Otra mascota» añade comida y su espacio en Mascotas', () => {
+    const pets = planRooms({ salon: 1 }, ['mascota'], 'normal', 1).find(
+      (r) => r.name === 'Mascotas',
+    )!;
+    expect(pets.tasks.map((t) => t.title)).toEqual(['Poner comida y agua', 'Limpiar su espacio']);
+    expect(PETS).toEqual(['perro', 'gato', 'mascota']);
+  });
+  it('con 6 personas la vista previa reparte entre 6', () => {
+    const rooms = planRooms(DEFAULT_COUNTS, [], 'normal', 6);
+    const p = planPreview(rooms, 6);
+    expect(p.people).toBe(6);
+    expect(p.perPerson).toBe(Math.round(p.perDay / 6));
   });
 });
 

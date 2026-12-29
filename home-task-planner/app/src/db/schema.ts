@@ -104,6 +104,8 @@ export const tasks = sqliteTable('tasks', {
   estManualAt: text('est_manual_at'),
   /** Temporada (0.94, QC1): meses 1–12 en que toca, separados por comas; null = todo el año. */
   season: text('season'),
+  /** «Quién puede hacerla» (0.101, SB6): ids separados por comas; null = todas. */
+  eligibleMemberIds: text('eligible_member_ids'),
   /** En pausa (0.94, QC1) desde esta fecha: no toca ni cuenta hasta reactivarla. */
   pausedAt: text('paused_at'),
   /** Aparato del que es la tarea (0.98, MA). */

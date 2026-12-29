@@ -204,8 +204,8 @@ export const FAQ: Faq[] = [
   {
     id: 'quien',
     q: 'La hizo otra persona, ¿cómo lo digo?',
-    a: 'Al marcarla, pulsa «Cambiar» en el aviso de abajo y elige quién la hizo (o «Ambos»). Si ya pasó, abre la tarea y «Cambiar quién la hizo»; para otros días, Calendario › el día › «Corregir». La carga y los logros se van a quien la hizo.',
-    keys: ['quien', 'otra persona', 'hizo', 'cambiar', 'ambos', 'juntos', 'carga'],
+    a: 'Al marcarla, pulsa «Cambiar» en el aviso de abajo y elige quién la hizo (o «En común»). Si ya pasó, abre la tarea y «Cambiar quién la hizo»; para otros días, Calendario › el día › «Corregir». La carga y los logros se van a quien la hizo.',
+    keys: ['quien', 'otra persona', 'hizo', 'cambiar', 'ambos', 'juntos', 'en comun', 'carga'],
   },
   {
     id: 'repetida',

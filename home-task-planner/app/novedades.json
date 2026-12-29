@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.101.0",
+    "cambios": [
+      "Bienvenida: dices cuántas personas vivís (de 1 a 8); cómo vivís es opcional y nada viene marcado. Las mascotas, también «Otra mascota», se eligen en el primer paso.",
+      "Quién puede hacerla: en Editar, una tarea que rota puede limitarse a algunas personas (todas, de entrada). Si nadie de ellas está en casa, queda sin asignar y la ficha lo dice.",
+      "Disfraces en fiestas (Ajustes): Hogarín se viste en los festivos de tu calendario o de tu país y en las fiestas que elijas (Orgullo todo junio, Ramadán, Diwali, Año Nuevo lunar…). Si echas de menos la Navidad o Halloween de siempre, márcalas ahí.",
+      "Opcional: el icono de la app lleva el mismo disfraz que Hogarín.",
+      "«En común» en lugar de «Ambos» o «Juntos»; en el temporizador, «La hacemos a la vez»."
+    ]
+  },
+  {
     "version": "0.100.0",
     "cambios": [
       "Reportar un error: en el menú de Hogarín, en Ajustes › Ayuda y en «Pregúntale a Hogarín». Solo hace falta decir qué falla; dónde estabas y tu móvil ya vienen puestos.",

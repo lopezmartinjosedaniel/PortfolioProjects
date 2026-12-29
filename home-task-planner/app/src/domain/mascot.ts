@@ -199,6 +199,10 @@ function heart(cx: number, cy: number, size: number, color: string): string {
 
 const GOLD = '#F2B632';
 
+/** Agranda un objeto alrededor de un punto (los de la mano, 0.101). */
+const big = (svg: string, x: number, y: number, k = 1.4) =>
+  `<g transform="translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})">${svg}</g>`;
+
 /**
  * Disfraces de fiesta (0.47; redibujados en la 0.74). `under` va entre la casa y la cara
  * (antifaz); `over`, encima de todo (gorros y corona, sobre el tejado). En el lienzo de 200.
@@ -237,7 +241,137 @@ const COSTUME_LAYERS: Record<Costume, { under?: string; over?: string }> = {
       '<path d="M60 18 L140 18 L100 -30 Z" fill="#2A2238"/><ellipse cx="100" cy="18" rx="52" ry="8" fill="#2A2238"/>' +
       `<rect x="86" y="6" width="28" height="7" fill="${GOLD}"/>`,
   },
+  // 0.101 (SB5.3): objetos festivos, nunca prendas ni símbolos sagrados.
+  muertos: {
+    over: [70, 86, 100, 114, 130]
+      .map(
+        (x, i) =>
+          `<circle cx="${x}" cy="${i % 2 ? 8 : 14}" r="9" fill="${i % 2 ? '#F7A21B' : '#F28C0F'}"/>` +
+          `<circle cx="${x}" cy="${i % 2 ? 8 : 14}" r="3" fill="#C2600A"/>`,
+      )
+      .join(''),
+  },
+  anniversary: {
+    over: big(
+      '<rect x="164" y="40" width="34" height="20" rx="4" fill="#F59ABF" stroke="#D9668F" stroke-width="3"/>' +
+        `<rect x="164" y="40" width="34" height="6" rx="3" fill="${FACE}"/>` +
+        '<rect x="179" y="24" width="4" height="16" fill="#3F8FD8"/>' +
+        `<ellipse cx="181" cy="20" rx="4" ry="6" fill="${GOLD}"/>`,
+      181,
+      40,
+      1.5,
+    ),
+  },
+  women: {
+    over: big(
+      stroke('M168 74 L186 36 Q196 14 182 10 Q168 14 178 36 L196 74', 7, '#8E44AD'),
+      182,
+      40,
+      1.2,
+    ),
+  },
+  earth: {
+    over:
+      '<path d="M143 22 Q132 -4 150 -16 Q166 2 143 22 Z" fill="#3BAE7C" stroke="#2A8A5E" stroke-width="2"/>' +
+      stroke('M143 22 Q146 4 150 -12', 2, '#2A8A5E'),
+  },
+  pride: {
+    over: big(
+      stroke('M184 80 L184 14', 4, '#8A5A2B') +
+        ['#E8504A', '#F28C0F', '#F2D035', '#3BAE7C', '#3F8FD8', '#8E44AD']
+          .map((c, i) => `<rect x="186" y="${16 + i * 5}" width="24" height="5" fill="${c}"/>`)
+          .join(''),
+      190,
+      40,
+      1.3,
+    ),
+  },
+  easter: {
+    over: big(
+      '<ellipse cx="184" cy="54" rx="15" ry="20" fill="#9CCAF2" stroke="#5AA9E6" stroke-width="3"/>' +
+        stroke('M170 50 q7 -6 14 0 t14 0', 3, '#F59ABF') +
+        stroke('M171 62 q6 5 13 0 t13 0', 3, GOLD),
+      184,
+      54,
+      1.3,
+    ),
+  },
+  lantern: {
+    over: big(
+      stroke('M184 4 L184 20', 3, INK) +
+        `<path d="M174 22 L194 22 L198 52 L170 52 Z" fill="${GOLD}" stroke="#C98F12" stroke-width="3" stroke-linejoin="round"/>` +
+        '<rect x="178" y="28" width="12" height="18" rx="3" fill="#FFF3C4"/>' +
+        `<path d="M172 52 L196 52 L190 60 L178 60 Z" fill="#C98F12"/>`,
+      184,
+      40,
+      1.35,
+    ),
+  },
+  lights: {
+    over:
+      stroke('M30 52 Q100 6 170 52', 3, '#3F6A4F') +
+      [
+        [46, 40, '#F2D035'],
+        [70, 28, '#E8504A'],
+        [100, 24, '#3F8FD8'],
+        [130, 28, '#3BAE7C'],
+        [154, 40, '#F28C0F'],
+      ]
+        .map(([x, y, c]) => `<ellipse cx="${x}" cy="${Number(y) + 6}" rx="5" ry="7" fill="${c}"/>`)
+        .join(''),
+  },
+  diya: {
+    over: big(
+      '<path d="M164 56 Q182 76 200 56 Z" fill="#C2600A" stroke="#8A4208" stroke-width="3" stroke-linejoin="round"/>' +
+        `<path d="M182 52 Q174 40 182 28 Q190 40 182 52 Z" fill="${GOLD}"/>` +
+        '<path d="M182 50 Q178 42 182 36 Q186 42 182 50 Z" fill="#F28C0F"/>',
+      182,
+      56,
+      1.4,
+    ),
+  },
+  holi: {
+    under:
+      '<circle cx="52" cy="140" r="9" fill="#E8506E" opacity="0.8"/>' +
+      '<circle cx="150" cy="132" r="7" fill="#3F8FD8" opacity="0.8"/>' +
+      '<circle cx="120" cy="164" r="6" fill="#F2D035" opacity="0.85"/>' +
+      '<circle cx="72" cy="168" r="5" fill="#3BAE7C" opacity="0.8"/>',
+    over:
+      '<circle cx="20" cy="40" r="7" fill="#8E44AD" opacity="0.8"/>' +
+      '<circle cx="186" cy="36" r="8" fill="#F28C0F" opacity="0.8"/>',
+  },
+  lunarLantern: {
+    over: big(
+      stroke('M184 2 L184 16', 3, INK) +
+        '<rect x="176" y="14" width="16" height="5" rx="2" fill="#F2B632"/>' +
+        '<ellipse cx="184" cy="36" rx="18" ry="18" fill="#D7263D"/>' +
+        stroke('M184 18 L184 54 M172 24 Q166 36 172 48 M196 24 Q202 36 196 48', 2, '#A51D2F') +
+        '<rect x="176" y="53" width="16" height="5" rx="2" fill="#F2B632"/>' +
+        stroke('M184 58 L184 70', 3, '#F2B632'),
+      184,
+      40,
+      1.3,
+    ),
+  },
+  nowruz: {
+    over: big(
+      '<path d="M166 58 L200 58 L196 74 L170 74 Z" fill="#C98F4A" stroke="#8A5A2B" stroke-width="3" stroke-linejoin="round"/>' +
+        [170, 176, 183, 190, 196]
+          .map((x, i) =>
+            stroke(`M${x + 1} 58 L${x + (i - 2) * 2} ${36 - (i % 2) * 8}`, 3, '#3BAE7C'),
+          )
+          .join(''),
+      183,
+      62,
+      1.5,
+    ),
+  },
 };
+
+/** Las capas de un disfraz, para los iconos de fiesta de la app (scripts/iconos-fiesta.mjs). */
+export function costumeLayers(costume: Costume): { under?: string; over?: string } {
+  return COSTUME_LAYERS[costume];
+}
 
 const PROPS: Record<MascotProp, string> = {
   broom:

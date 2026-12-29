@@ -145,7 +145,7 @@ export function BulkBar({
         value={''}
         options={[
           { value: 'rotating', label: 'Por turnos', hint: 'Reparto automático' },
-          { value: 'joint', label: 'Juntos', hint: 'Cuenta para todas las personas' },
+          { value: 'joint', label: 'En común', hint: 'Cuenta para todas las personas' },
           ...people.map((p) => ({ value: `fixed:${p.id}`, label: `Siempre ${p.name}` })),
         ]}
         onPick={(v) =>

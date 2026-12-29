@@ -76,7 +76,7 @@ export function planCalendarEvents(input: {
     const date = o.overdue || o.date < today ? today : o.date;
     const startMinutes = o.timeMinutes ?? t.timeMinutes;
     const lines = [
-      `${t.roomName} · ${o.estMinutes} min${o.who.kind === 'joint' ? ' · entre todos' : ''}`,
+      `${t.roomName} · ${o.estMinutes} min${o.who.kind === 'joint' ? ' · en común' : ''}`,
       t.nextTitle ? `Después va «${t.nextTitle}».` : null,
       `Abrir en Hogarín: hogarin://tarea/${o.taskId}`,
     ];

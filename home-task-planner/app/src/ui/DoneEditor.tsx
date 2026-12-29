@@ -59,8 +59,8 @@ export function DoneEditor({
             {draft.memberIds.length === 0
               ? 'Marca al menos a una persona.'
               : draft.memberIds.length > 1
-                ? 'Juntos: cuenta entera para cada uno.'
-                : 'Marca a varias si la hicisteis juntos.'}
+                ? 'En común: cuenta entera para cada persona.'
+                : 'Marca a varias si la hicisteis en común.'}
           </Text>
         </>
       )}

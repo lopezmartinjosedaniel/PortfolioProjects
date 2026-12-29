@@ -1,6 +1,6 @@
 # Documento funcional — Hogarín
 
-_Versión del producto: 0.100.0 · diciembre de 2026._
+_Versión del producto: 0.101.0 · diciembre de 2026._
 
 Qué hace Hogarín, para quién, con qué reglas y en qué pantallas. Las historias de usuario con sus
 criterios de aceptación están en [04-historias-de-usuario.md](04-historias-de-usuario.md) y el
@@ -117,6 +117,8 @@ varios hogares por persona, iOS, versión web. «Premios del hogar» está dise�
 | Parte acordada         | Desde 0.99: la carga de cada persona se compara dividida por su peso (su % ÷ el % medio); con 40/60, quien tiene el 60 % recibe hasta llevar 1,5 veces lo del otro. Lo cambia cualquiera del hogar y se avisa al resto.                                                                                                                                                                                                                                                                                                                                                               |
 | Frecuencia real        | Desde 0.98: mediana de los 6 últimos huecos (con ≥ 4 hechas); si difiere ≥ 30 % de la puesta, se propone una vez por semana.                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | Modo calma             | Desde 0.99, por móvil: lo atrasado en ámbar, sin recuento de vencidas ni aplazadas y con «toca desde…». No cambia qué toca.                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Quién puede hacerla    | Desde 0.101: una tarea que rota puede limitarse a algunas personas (todas, de entrada). Solo rota entre ellas; si ninguna está en casa, queda sin asignar.                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Disfraces en fiestas   | Desde 0.101, por móvil: festivos del calendario de festivos del móvil o del país; las demás fiestas solo si se eligen. Un festivo sin disfraz propio, gorro de fiesta. El icono de la app, solo si se pide.                                                                                                                                                                                                                                                                                                                                                                           |
 | Petición               | Va a la otra persona o a la de menor carga restante; sin respuesta en 24 h → pendiente del hogar.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Quitar de hoy          | Motivo obligatorio; vuelve en su siguiente vez desde hoy; no suma a nadie ni a las rachas.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | Gastos                 | Parte de cada persona = total × su %; saldo = pagado − parte.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -211,7 +213,7 @@ cada marca; sin permiso o con ahorro de batería, una tarjeta en Hoy una vez.
 ## 8. Ajustes de cada móvil (no se sincronizan)
 
 Tema (automático, claro, oscuro, negro puro, colores del móvil), modo calma (0.99), color de Hogarín, mascota y
-disfraces, confeti, avisos (resumen de la mañana, cada tarea o las dos), qué enseñan con la
+disfraces (de dónde salen los festivos, las fiestas elegidas y el icono de fiesta, 0.101), confeti, avisos (resumen de la mañana, cada tarea o las dos), qué enseñan con la
 pantalla bloqueada y hora por defecto, resumen
 del domingo, atajo de Bring!, filtros, orden y densidad de Hoy (Cómoda, Compacta, Mínima),
 secciones plegadas, vista de Casa, consejos vistos, copia de seguridad, permiso de análisis de uso,
@@ -228,7 +230,8 @@ El grupo del hogar (0.79) sí se comparte: lo ve todo el hogar.
 - Tu conexión (0.89): el servidor apunta el día de la última sincronización de cada persona; se
   puede ocultar (y entonces no se ve el de los demás).
 - Calendario del móvil (0.81): permiso de calendario solo si se activa; escribe eventos, no lee
-  los demás; nada sale del móvil.
+  los demás; nada sale del móvil. Desde 0.101, con «Calendario de festivos del móvil» lee solo las
+  fechas y nombres del calendario de festivos y los guarda en el móvil.
 - Plazos: lo borrado, 90 días; sugerencias, 12 meses; invitaciones, 30 días; uso, 90 días.
 - Análisis de uso **desactivado hasta que se responde**; se pregunta una vez y se quita igual de
   fácil; nunca nombres, títulos, notas, gastos ni la cuenta.

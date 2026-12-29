@@ -1,4 +1,4 @@
-import { FESTIVE_KEY } from '@/domain/festive';
+import { FESTIVALS_KEY, FESTIVE_KEY, HOLIDAY_SOURCE_KEY } from '@/domain/festive';
 import { MASCOT_KEY } from '@/domain/mascot';
 import { BRING_SHORTCUT_KEY } from '@/domain/shopping';
 
@@ -36,8 +36,14 @@ describe('datos del widget', () => {
     });
   });
 
-  it('Hogarín se disfraza en fiestas, salvo con el ajuste apagado (0.47)', () => {
+  it('Hogarín se disfraza en fiestas, salvo con el ajuste apagado (0.47; 0.101)', () => {
     const db = createTestDb();
+    // Sin elegir la Navidad, el 24 no es festivo en todas partes; el 1 de enero, sí.
+    setLocal(db, HOLIDAY_SOURCE_KEY, 'off');
+    expect(widgetData(db, '2026-12-24').costume).toBeNull();
+    setLocal(db, HOLIDAY_SOURCE_KEY, null);
+    expect(widgetData(db, '2027-01-01').costume).toBe('newYear');
+    setLocal(db, FESTIVALS_KEY, 'christmas');
     expect(widgetData(db, '2026-12-24').costume).toBe('christmas');
     setLocal(db, FESTIVE_KEY, 'off');
     expect(widgetData(db, '2026-12-24').costume).toBeNull();

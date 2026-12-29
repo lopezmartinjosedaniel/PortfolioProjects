@@ -57,6 +57,8 @@ export type TaskView = {
   pinnedMinutes: number | null;
   /** Pendiente del hogar: sin responsable tras una petición rechazada o caducada. */
   openToAll: boolean;
+  /** «Quién puede hacerla» (0.101, SB6): ids separados por comas; null = todas. */
+  eligibleMemberIds: string | null;
   /** Encadenada: toca N días después de hacer otra tarea. */
   afterTaskId: string | null;
   afterDays: number;
@@ -248,6 +250,7 @@ export function buildTaskViews({
           pinnedDate: pin,
           pinnedMinutes: pin ? t.pinnedMinutes : null,
           openToAll: t.openToAll === true,
+          eligibleMemberIds: t.eligibleMemberIds ?? null,
           afterTaskId: chain ? chain.previous.id : null,
           afterDays: chain ? (t.afterDays ?? 0) : 0,
           afterTitle: chain ? chain.previous.title : null,

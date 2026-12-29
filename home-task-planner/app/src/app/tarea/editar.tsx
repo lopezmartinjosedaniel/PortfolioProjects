@@ -8,7 +8,8 @@ import { deleteTask, setTaskMinutes, setTaskSeason, updateTask } from '@/db/repo
 import { formatSeason, parseSeason } from '@/domain/season';
 import { restoreTask } from '@/db/trash';
 import { showUndo } from '@/ui/undoToast';
-import { setAssignee, setTaskMode } from '@/db/sharing';
+import { setAssignee, setTaskEligible, setTaskMode } from '@/db/sharing';
+import { parseEligible } from '@/domain/eligible';
 import { setTaskSteps } from '@/db/steps';
 import { tasks } from '@/db/schema';
 import { chainOptionsFor } from '@/domain/chains';
@@ -36,6 +37,7 @@ export default function EditarTarea() {
         mode: row.mode as ShareMode,
         fixedMemberId: row.fixedMemberId,
         assignedMemberId: row.assignedMemberId,
+        eligible: parseEligible(row.eligibleMemberIds) ?? undefined,
       }
     : null;
   const [share, setShare] = useState<ShareValue | null>(savedShare);
@@ -126,8 +128,13 @@ export default function EditarTarea() {
           setTaskMinutes(db, row.id, minutes, new Date());
         }
         if (share) {
-          const save = shareChanges(savedShare, share);
+          const save = shareChanges(
+            savedShare,
+            share,
+            people.map((p) => p.id),
+          );
           const now = new Date();
+          if (save.eligible) setTaskEligible(db, row.id, save.eligible.value, today, now);
           if (save.mode) {
             setTaskMode(db, row.id, share.mode, share.fixedMemberId, today, now);
           }

@@ -533,6 +533,16 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
+### 5.123 · Quién vive en casa, quién puede hacerla y fiestas (0.101)
+
+1. Bienvenida: el paso 1 pide «¿Cuántas personas vivís?» (2 de entrada, de 1 a 8) y «¿Cómo vivís?» sin nada marcado. Toca «Solo yo»: el contador pasa a 1. Marca «Otra mascota»: el plan suma «Poner comida y agua».
+2. Textos neutros: en Hoy el filtro dice «Todo el hogar»; al marcar una tarea entre dos, «En común»; el temporizador ofrece «La hacemos a la vez».
+3. Editar una tarea que rota › «Quién puede hacerla»: todas marcadas. Desmarca a todas menos una: dice «Solo X: la tarea es suya» y no deja desmarcar la última. Guarda: la ficha dice «Solo la puede hacer X» y la tarea es suya.
+4. Pon una ausencia a esa persona para hoy: la tarea queda sin asignar y la ficha dice «Nadie de quien puede hacerla está en casa».
+5. Ajustes › «Disfraces en fiestas ›»: «Festivos de España» (o tu país) marcado y ninguna fiesta elegida. Marca «Orgullo»: en junio Hogarín lleva el banderín en la app y en los widgets.
+6. Elige «Calendario de festivos del móvil»: pide permiso de calendario. Sin calendario de festivos, avisa y usa los del país.
+7. Enciende «Disfrazar también el icono» un día con disfraz y sal de la app: al rato el icono lleva el mismo objeto. Apágalo y sal: vuelve el de siempre. Los accesos del icono (mantener pulsado) siguen saliendo.
+
 ### 5.122 · Reportar un error (0.100)
 
 1. Abre la ficha de una tarea, vuelve a Hoy y toca Hogarín › «Reportar un error»: «¿Dónde?» viene marcado en «Hoy» y el dispositivo dice «Android … · tu modelo». «Enviar» está apagado hasta escribir qué falla.

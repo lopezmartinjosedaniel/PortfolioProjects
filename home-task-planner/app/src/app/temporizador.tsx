@@ -200,9 +200,9 @@ export default function TemporizadorScreen() {
 
       {shared && task?.mode !== 'joint' && (
         <View style={styles.together}>
-          <Text style={styles.togetherLabel}>La hacemos juntos</Text>
+          <Text style={styles.togetherLabel}>La hacemos a la vez</Text>
           <Toggle
-            accessibilityLabel="La hacemos juntos"
+            accessibilityLabel="La hacemos a la vez"
             value={together}
             onValueChange={setTogether}
           />

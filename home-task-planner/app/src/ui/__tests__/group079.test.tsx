@@ -39,6 +39,7 @@ const task: TaskView = {
   pinnedDate: null,
   pinnedMinutes: null,
   openToAll: false,
+  eligibleMemberIds: null,
   afterTaskId: null,
   afterDays: 0,
   afterTitle: null,

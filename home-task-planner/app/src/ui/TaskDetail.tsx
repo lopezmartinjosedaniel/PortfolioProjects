@@ -1,3 +1,4 @@
+import { eligibleText } from '@/domain/eligible';
 import { eq } from 'drizzle-orm';
 import { MUTED_TASKS_KEY, parseMuted, toggleMuted } from '@/domain/mutedTasks';
 import { setLocal } from '@/db/personalRepo';
@@ -151,12 +152,22 @@ export function TaskDetail({
   const who =
     view && shared
       ? view.mode === 'joint'
-        ? 'La hacéis juntos.'
+        ? 'La hacéis en común.'
         : view.openToAll
           ? 'La hace quien pueda.'
           : view.assignedMemberId
-            ? `Le toca a ${view.assignedMemberId === me?.id ? 'ti' : (people.find((p) => p.id === view.assignedMemberId)?.name ?? 'alguien')}.`
-            : null
+            ? [
+                `Le toca a ${view.assignedMemberId === me?.id ? 'ti' : (people.find((p) => p.id === view.assignedMemberId)?.name ?? 'alguien')}.`,
+                view.mode === 'rotating'
+                  ? eligibleText(view.eligibleMemberIds, people, false)
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(' ')
+            : // Quién puede hacerla (0.101, SB6.2): si no está nadie de esas personas, se avisa.
+              view.mode === 'rotating'
+              ? eligibleText(view.eligibleMemberIds, people, true)
+              : null
       : null;
   // «Por qué le toca» (0.84, RA7).
   const why =

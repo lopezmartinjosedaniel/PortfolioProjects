@@ -1,3 +1,4 @@
+import { eligibleAmong } from '@/domain/eligible';
 import { and, eq, gte, isNull, max } from 'drizzle-orm';
 
 import {
@@ -229,10 +230,12 @@ function computeAssignee(
   if (task.mode === 'fixed' && task.fixedMemberId && activeIds.includes(task.fixedMemberId)) {
     return task.fixedMemberId;
   }
+  // «Quién puede hacerla» (0.101, SB6): solo entre esas personas; si no está ninguna, sin nadie.
+  const candidates = eligibleAmong(activeIds, task.eligibleMemberIds);
   // En la rutina de una persona (RV2): suya, si ese día está.
-  if (routineOwner && activeIds.includes(routineOwner)) return routineOwner;
+  if (routineOwner && candidates.includes(routineOwner)) return routineOwner;
   return pickAssignee(
-    activeIds,
+    candidates,
     loads,
     lastDoneBy(db, task.id),
     preferencesFor(db, task.title),
@@ -407,6 +410,21 @@ export function autoAssign(
   autoOn: ISODate | null = null,
 ) {
   setAssigned(db, taskId, memberId, now, false, false, autoOn);
+}
+
+/** Cambia quién puede hacerla (0.101, SB6) y la reasigna. `null` = todas las personas. */
+export function setTaskEligible(
+  db: Db,
+  taskId: string,
+  eligible: string | null,
+  today: ISODate,
+  now: Date,
+) {
+  db.update(tasks)
+    .set({ eligibleMemberIds: eligible, updatedAt: now.toISOString() })
+    .where(eq(tasks.id, taskId))
+    .run();
+  reassignTask(db, taskId, today, now);
 }
 
 /** Cambia el modo de reparto de una tarea y la reasigna. */

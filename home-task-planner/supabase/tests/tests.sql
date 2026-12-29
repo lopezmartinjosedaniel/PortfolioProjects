@@ -1439,6 +1439,19 @@ select pg_temp.check(public.send_feedback('h1', 'bug-00000004', 'fallo', 'Desde 
 reset role;
 select pg_temp.check((select report ->> 'where' = 'Hoy' and report ->> 'platform' = 'android'
   from public.feedback where client_id = 'bug-00000001'), 'el reporte guarda dónde y el dispositivo');
+-- 0.101: quién puede hacerla (tasks.eligible_member_ids), lista de ids o null.
+reset role;
+do $$ declare tid text; begin
+  select id into tid from public.tasks order by id limit 1;
+  if tid is null then raise exception 'FALLA: no hay tareas para probar quién puede hacerla'; end if;
+  update public.tasks set eligible_member_ids = 'm-ana,m-luis' where id = tid;
+  begin
+    update public.tasks set eligible_member_ids = 'm-ana; drop table tasks' where id = tid;
+    raise exception 'FALLA: quién puede hacerla acepta cualquier texto';
+  exception when check_violation then raise notice 'ok · quién puede hacerla solo admite ids separados por comas';
+  end;
+  update public.tasks set eligible_member_ids = null where id = tid;
+end $$;
 reset role;
 reset role;
 reset role;

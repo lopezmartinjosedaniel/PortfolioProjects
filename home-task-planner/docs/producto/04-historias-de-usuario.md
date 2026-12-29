@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.100.0 · diciembre de 2026._
+_Versión del producto: 0.101.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -140,6 +140,15 @@ Como persona nueva, quiero saber qué hacer después de crear el hogar.
 - Cada paso se tacha solo al hacerlo; ✕ la oculta y Ajustes la recupera.
 - Cuando toco «Activa los avisos», entonces Hogarín explica para qué antes del permiso de Android;
   si lo deniego, me lleva a los ajustes del sistema.
+
+**HU2.6 ★ · Quién vive en casa, sin suponer** — S · 0.101 · ✅
+Como persona nueva, quiero decir cuántas personas vivimos sin tener que elegir un tipo de familia.
+
+- Paso 1: «¿Cuántas personas vivís?» con un contador de 1 a 8 (2 de entrada). «¿Cómo vivís?»
+  (Solo yo, Pareja, Familia, Piso compartido, Otra convivencia) es opcional y no viene marcado;
+  «Solo yo» y «Pareja» ponen el contador en 1 y 2.
+- «¿Hay mascotas?» (Perro, Gato, Otra mascota) también en el paso 1; «Otra mascota» sugiere
+  «Poner comida y agua» y «Limpiar su espacio».
 
 ## E3 · Habitaciones
 
@@ -545,6 +554,17 @@ trabaja a jornada completa y otra a tiempo parcial).
   Hoy avisa «X ha cambiado cómo repartís» hasta tocar «Ver» o «Vale».
 - Quien entra después cuenta como la media de los demás hasta que se cambie.
 
+**HU6.22 ★ · Quién puede hacerla** — S · 0.101 · ✅
+Como hogar, queremos que una tarea solo rote entre quienes pueden hacerla (por ejemplo, el coche
+entre quienes conducen).
+
+- Editar › Reparto › «Rota entre»: «Quién puede hacerla», con todas las personas marcadas de
+  entrada (las nuevas entran solas). Siempre queda al menos una; con una sola, la tarea es suya.
+- El reparto automático, el ajuste de cada día y el reparto de la semana solo la dan a quien puede.
+  Si nadie de quien puede está en casa, queda sin asignar y la ficha dice «Nadie de quien puede
+  hacerla está en casa».
+- La ficha dice «Rota entre Ana y Sam» o «Solo la puede hacer Sam».
+
 ## E7 · Temporizador
 
 **HU7.1 · Cronometrar una tarea** — S · MVP · ✅
@@ -861,6 +881,26 @@ arreglarlo.
   si lo marco. Sin captura de pantalla.
 - Llega a quien hace Hogarín ordenado por apartados, y en el servidor cada apartado va aparte.
 
+**HU14.27 ★ · Disfraces en los festivos y en las fiestas que celebramos** — M · 0.101 · ✅
+Como miembro, quiero que Hogarín se vista en mis fiestas, no en las que la app supone.
+
+- Ajustes › «Disfraces en fiestas ›»: los festivos salen del calendario de festivos del móvil (con
+  permiso) o, sin él, de los festivos nacionales del país del móvil; también «Ninguno».
+- Otras fiestas, ninguna marcada de entrada: Año Nuevo, San Valentín, Carnaval, Halloween, Día de
+  Muertos, aniversario del hogar, 8M, Día de la Tierra, Orgullo (todo junio), Navidad, Reyes,
+  Navidad ortodoxa, Pascua, Ramadán, Eid al-Fitr, Eid al-Adha, Diwali, Holi, Año Nuevo lunar y
+  Nowruz.
+- Los disfraces son objetos de fiesta (farolillos, flores, luces, un banderín), nunca prendas ni
+  símbolos religiosos. Un festivo sin disfraz propio lleva el gorro de fiesta.
+- Lo lleva Hogarín en la app y en los tres widgets.
+
+**HU14.28 · Icono de la app en fiestas** — S · 0.101 · ✅
+Como miembro, quiero que el icono de la app también se disfrace, si lo pido.
+
+- Apagado de entrada; se ofrece al encender los disfraces (Ajustes › Disfraces en fiestas).
+- Lleva el mismo objeto que Hogarín ese día y cambia al salir de la app. Algunos lanzadores
+  tardan o quitan el icono de la pantalla de inicio; la app lo avisa.
+
 ## E15 · Privacidad y datos
 
 **HU15.1 ★ · Saber qué se guarda** — M · 0.66 · ✅
@@ -957,6 +997,7 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | HU1.2        | `app/invitar.tsx`, `app/unirse.tsx`, `sync/invite.ts`                                                                                                                     | `sync/__tests__`, `tests.sql` (invitaciones)                                           |
 | HU2.4, HU2.5 | `app/bienvenida.tsx`, `ui/FirstStepsCard.tsx`                                                                                                                             | `domain/__tests__/onboarding.test.ts`                                                  |
+| HU2.6        | `domain/onboarding.ts`, `app/bienvenida.tsx`                                                                                                                              | `onboarding.test.ts`                                                                   |
 | HU4.19–20    | `domain/chainWarning.ts`, `ui/ChainSheet.tsx`                                                                                                                             | `chainWarning.test.ts`, `chain080.test.tsx`                                            |
 | HU4.30       | `db/trash.ts`, `app/eliminadas.tsx`, `ui/undoToast.tsx`                                                                                                                   | `trash092.test.ts`                                                                     |
 | HU4.31       | `db/bulk.ts`, `ui/BulkBar.tsx`, `ui/RoomTaskList.tsx`, `app/varias.tsx`                                                                                                   | `bulk092.test.ts`, `qb092.test.tsx`                                                    |
@@ -974,6 +1015,7 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | HU6.16–17    | `domain/rotation.ts`, `db/assignWorld.ts`, `db/rebalance.ts`, `db/assignWhy.ts`                                                                                           | `tiebreak084.test.ts`, `repartoAuto084.test.ts`                                        |
 | HU6.20       | `domain/extraWork.ts`, `db/extraWork.ts`, `app/ya-lo-hice.tsx`, `app/no-se-ve.tsx`, `app/resumen.tsx`                                                                     | `qe099.test.ts` (dominio y base de datos), `tests.sql` (lo que no se ve)               |
 | HU6.21       | `domain/loadShares.ts`, `db/loadShares.ts`, `app/como-repartimos.tsx`, `ui/LoadSharesCard.tsx`, `db/rebalance.ts`                                                         | `qe099.test.ts` (dominio y base de datos), `tests.sql` (reparto acordado)              |
+| HU6.22       | `domain/eligible.ts`, `db/sharing.ts` (`setTaskEligible`), `domain/weekPlan.ts`, `ui/ShareEditor.tsx`, `20270317000000_quien_puede.sql`                                   | `eligible0101.test.ts` (dominio y base de datos), `tests.sql` (quién puede hacerla)    |
 | HU6.40       | `domain/thanks.ts`, `db/thanks.ts`, `notifications/thanksNotices.ts`                                                                                                      | `thanks.test.ts`, `thanks092.test.ts`                                                  |
 | HU6.41       | `notifications/requestNotices.ts`, `app/ajustes.tsx`                                                                                                                      | `requestNotices094.test.ts`                                                            |
 | HU9.12       | `domain/mutedTasks.ts`, `notifications/reminderPlan.ts`, `ui/TaskDetail.tsx`                                                                                              | `qd095.test.ts`                                                                        |
@@ -989,6 +1031,8 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | HU14.24      | `plugins/withShortcuts.js`, `app/temporizador.tsx`                                                                                                                        | `shortcuts.test.ts`                                                                    |
 | HU14.25      | `app/(tabs)/hogar.tsx`, `app/tu.tsx`, `app/progreso.tsx`, `app/(tabs)/habitaciones.tsx`                                                                                   | `hogar096.test.tsx`                                                                    |
 | HU14.26      | `domain/bugReport.ts`, `app/reportar.tsx`, `lib/screenTrail.ts`, `lib/feedback.ts`, `20270310000000_reportar_error.sql`                                                   | `bugReport0100.test.ts`, `reportar0100.test.tsx`, `tests.sql` (reportar un error)      |
+| HU14.27      | `domain/festive.ts`, `domain/holidayCalendar.ts`, `calendar/holidays.ts`, `db/festiveSettings.ts`, `app/fiestas.tsx`, `domain/mascot.ts`                                  | `festive.test.ts`, `widgetData.test.ts`                                                |
+| HU14.28      | `plugins/withFestiveIcons.js`, `scripts/iconos-fiesta.mjs`, `lib/festiveIcon.ts`, `modules/hogarin-android` (`LauncherIcon.kt`)                                           | `festiveIcons.test.ts`                                                                 |
 | HU15.3       | `app/privacidad.tsx`, `forget_me()`                                                                                                                                       | `tests.sql` (borrado)                                                                  |
 | HU17.x       | `lib/usage.ts`, `app/analisis.tsx`, `record_usage`                                                                                                                        | `lib/__tests__/usage.test.ts`, `tests.sql`                                             |
 

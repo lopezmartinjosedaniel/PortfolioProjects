@@ -167,10 +167,10 @@ function RecordForm({
                 onPress={() => setWho([p.id])}
               />
             ))}
-            <Chip label="Juntos" selected={both} onPress={() => setWho(everyone)} />
+            <Chip label="En común" selected={both} onPress={() => setWho(everyone)} />
           </View>
           <Text style={styles.help}>
-            Juntos cuenta entera para cada persona, y va al apartado «Ambos».
+            «En común» cuenta entera para cada persona, y va a su propio apartado.
           </Text>
         </Card>
       )}

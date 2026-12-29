@@ -4,16 +4,29 @@ import { typicalMinutes } from './typicalMinutes';
 
 /**
  * Bienvenida en 4 pasos (0.69, aprobada en el lienzo, tablero 21): quién vive, habitaciones con
- * número, mascotas y plantas, y exigencia, con una vista previa del plan antes de crear.
+ * número, extras y exigencia, con una vista previa del plan antes de crear.
+ *
+ * Desde la 0.101 (lienzo 36, SB2): cuántas personas sois con un contador, cómo vivís como dato
+ * opcional sin nada marcado y las mascotas en el mismo paso.
  */
-export type HouseholdKind = 'solo' | 'pareja' | 'familia' | 'piso';
+export type HouseholdKind = 'solo' | 'pareja' | 'familia' | 'piso' | 'otra';
 
-export const HOUSEHOLD_KINDS: { value: HouseholdKind; label: string; people: number }[] = [
+/** Cómo vivís (opcional): al elegir «Solo yo» o «Pareja» se ajusta el número de personas. */
+export const HOUSEHOLD_KINDS: { value: HouseholdKind; label: string; people?: number }[] = [
   { value: 'solo', label: 'Solo yo', people: 1 },
-  { value: 'pareja', label: 'En pareja', people: 2 },
-  { value: 'familia', label: 'Familia con niños', people: 4 },
-  { value: 'piso', label: 'Piso compartido', people: 3 },
+  { value: 'pareja', label: 'Pareja', people: 2 },
+  { value: 'familia', label: 'Familia' },
+  { value: 'piso', label: 'Piso compartido' },
+  { value: 'otra', label: 'Otra convivencia' },
 ];
+
+export const MIN_PEOPLE = 1;
+export const MAX_PEOPLE = 8;
+export const DEFAULT_PEOPLE = 2;
+
+export function clampPeople(n: number): number {
+  return Math.max(MIN_PEOPLE, Math.min(MAX_PEOPLE, Math.round(n)));
+}
 
 export type RoomCounts = Partial<Record<Exclude<RoomType, 'otra'>, number>>;
 
@@ -30,7 +43,10 @@ export const DEFAULT_COUNTS: RoomCounts = {
 /** Máximo por tipo (contadores). */
 export const MAX_PER_ROOM = 6;
 
-export type Extra = 'perro' | 'gato' | 'plantas' | 'coche';
+export type Extra = 'perro' | 'gato' | 'mascota' | 'plantas' | 'coche';
+
+/** Mascotas: van en el paso de quién vive en casa (0.101); el resto, en «¿Algo más que cuidar?». */
+export const PETS: Extra[] = ['perro', 'gato', 'mascota'];
 
 export const EXTRAS: {
   value: Extra;
@@ -65,6 +81,17 @@ export const EXTRAS: {
     ],
   },
   {
+    value: 'mascota',
+    label: 'Otra mascota',
+    icon: '🐾',
+    adds: 'Comida y agua, y limpiar su espacio',
+    room: 'Mascotas',
+    tasks: [
+      { title: 'Poner comida y agua', frequencyDays: 1, intensity: 1 },
+      { title: 'Limpiar su espacio', frequencyDays: 7, intensity: 1 },
+    ],
+  },
+  {
     value: 'plantas',
     label: 'Plantas',
     icon: '🪴',
@@ -93,10 +120,6 @@ export type PlannedRoom = { type: RoomType; name: string; tasks: TaskTemplate[] 
 /** Con 3 o más personas, cocina y baño se ensucian antes: frecuencias × 0,75. */
 const CROWD_TYPES: RoomType[] = ['cocina', 'bano'];
 
-function peopleOf(kind: HouseholdKind): number {
-  return HOUSEHOLD_KINDS.find((k) => k.value === kind)?.people ?? 1;
-}
-
 /**
  * Habitaciones y tareas que se crearán: cada tipo tantas veces como diga el contador («Baño 1»,
  * «Baño 2»), las mascotas y el coche en su habitación y las plantas en la terraza, o si no la hay
@@ -106,9 +129,9 @@ export function planRooms(
   counts: RoomCounts,
   extras: Extra[],
   strictness: Strictness,
-  kind: HouseholdKind,
+  people: number,
 ): PlannedRoom[] {
-  const crowd = peopleOf(kind) >= 3;
+  const crowd = people >= 3;
   const adjust = (type: RoomType, t: TaskTemplate): TaskTemplate => {
     const base = crowd && CROWD_TYPES.includes(type) ? t.frequencyDays * 0.75 : t.frequencyDays;
     return { ...t, frequencyDays: suggestedFrequency(base, strictness) };
@@ -150,7 +173,7 @@ export function planRooms(
 export type PlanPreview = { tasks: number; perDay: number; perPerson: number; people: number };
 
 /** Lo que saldrá: tareas y minutos al día (minutos típicos ÷ frecuencia), en total y por persona. */
-export function planPreview(rooms: PlannedRoom[], kind: HouseholdKind): PlanPreview {
+export function planPreview(rooms: PlannedRoom[], peopleCount: number): PlanPreview {
   let tasks = 0;
   let perDay = 0;
   for (const r of rooms) {
@@ -159,7 +182,7 @@ export function planPreview(rooms: PlannedRoom[], kind: HouseholdKind): PlanPrev
       perDay += typicalMinutes(t.title, t.intensity) / t.frequencyDays;
     }
   }
-  const people = peopleOf(kind);
+  const people = clampPeople(peopleCount);
   const total = Math.round(perDay);
   return { tasks, perDay: total, perPerson: Math.round(total / people), people };
 }

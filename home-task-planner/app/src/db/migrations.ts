@@ -205,6 +205,8 @@ export const MIGRATIONS: string[][] = [
     ...outboxTriggers({ name: 'extra_work', pk: ['id'] }),
     `ALTER TABLE household_settings ADD COLUMN load_shares TEXT`,
   ],
+  // 33 · Quién puede hacerla (0.101, lienzo 36, SB6): ids separados por comas; null = todas.
+  [`ALTER TABLE tasks ADD COLUMN eligible_member_ids TEXT`],
 ];
 
 export type SqlRunner = {

@@ -181,7 +181,7 @@ export function yearCards(
       big: gap <= 0.1 ? 'Muy parejo' : gap <= 0.25 ? 'Bastante parejo' : 'Hay que equilibrar',
       text:
         r.jointMinutes > 0
-          ? `Y ${ctx.duration(r.jointMinutes)} haciendo cosas juntos.`
+          ? `Y ${ctx.duration(r.jointMinutes)} haciendo cosas en común.`
           : 'Este año, cada persona por su lado.',
       footer,
       shares: shares.map(([id, share], i) => ({
