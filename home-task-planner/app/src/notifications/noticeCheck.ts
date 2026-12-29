@@ -1,4 +1,3 @@
-import Constants from 'expo-constants';
 import * as Battery from 'expo-battery';
 import * as IntentLauncher from 'expo-intent-launcher';
 import * as Notifications from 'expo-notifications';
@@ -12,9 +11,7 @@ import { log } from '@/lib/log';
 
 import { getExactAlarmPermission, setupNotifications } from './setup';
 
-// El de la app instalada: app.hogarin o, en Hogarín Dev, app.hogarin.dev.
-const PACKAGE =
-  (Constants.expoConfig?.android as { package?: string } | undefined)?.package ?? 'app.hogarin';
+const PACKAGE = 'app.hogarin';
 
 export function deviceBrand() {
   const c = (Platform.constants ?? {}) as { Manufacturer?: string; Brand?: string };

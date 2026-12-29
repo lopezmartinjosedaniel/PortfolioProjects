@@ -6,9 +6,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-// HOGARIN_VARIANT=dev: la página de «Hogarín Dev» (la app de pruebas de develop) en
-// hogarin/develop/, sin enlazar desde la pública; las páginas legales son las de siempre.
-const dev = process.env.HOGARIN_VARIANT === "dev";
 const [out, apkUrl, size, sha = "", apkSha = ""] = process.argv.slice(2);
 if (!out || !apkUrl) {
   console.error(
@@ -51,7 +48,7 @@ const privacidadHtml =
   privacidad.items
     .map((i) => `<dt>${esc(i.label)}</dt><dd>${esc(i.detail)}</dd>`)
     .join("") +
-  `</dl><p class="note">Desde la app: Ajustes › Privacidad y tus datos, para exportar o borrar tus datos. <a href="${dev ? "../" : ""}privacidad/">Política de privacidad</a> · <a href="${dev ? "../" : ""}borrar-datos/">Borrar tus datos</a>.</p>`;
+  '</dl><p class="note">Desde la app: Ajustes › Privacidad y tus datos, para exportar o borrar tus datos. <a href="privacidad/">Política de privacidad</a> · <a href="borrar-datos/">Borrar tus datos</a>.</p>';
 const lista = novedades
   .slice(0, 6)
   .map(
@@ -65,24 +62,7 @@ const lista = novedades
 
 // Política de contenido (0.64): solo el estilo y el script de la propia página, por su huella;
 // nada de fuera ni formularios.
-const plantillaBase = readFileSync(join(here, "plantilla.html"), "utf8");
-const plantilla = dev
-  ? plantillaBase
-      .replace(
-        "<title>Hogarín · Descargar para Android</title>",
-        "<title>Hogarín Dev · versión de pruebas</title>",
-      )
-      .replace("<h1>Hogarín</h1>", "<h1>Hogarín Dev</h1>")
-      .replace(
-        '<p class="lead">Las tareas de casa, repartidas y al día.</p>',
-        '<p class="lead">Versión de pruebas de develop: se instala junto a Hogarín y usa un servidor de pruebas. No la uses para tu hogar de verdad.</p>',
-      )
-      .replace(
-        "scheme=hogarin;package=app.hogarin;",
-        "scheme=hogarin;package=app.hogarin.dev;",
-      )
-      .replaceAll("Abrir en Hogarín", "Abrir en Hogarín Dev")
-  : plantillaBase;
+const plantilla = readFileSync(join(here, "plantilla.html"), "utf8");
 const inline = (tag) =>
   [...plantilla.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, "g"))].map(
     (m) => `'sha256-${createHash("sha256").update(m[1]).digest("base64")}'`,
@@ -114,12 +94,11 @@ const html = plantilla
   .replaceAll("{{HUELLA}}", huella)
   .replaceAll("{{PRIVACIDAD}}", privacidadHtml);
 
-const base = dev ? join(out, "hogarin", "develop") : join(out, "hogarin");
-mkdirSync(base, { recursive: true });
-writeFileSync(join(base, "index.html"), html);
+mkdirSync(join(out, "hogarin"), { recursive: true });
+writeFileSync(join(out, "hogarin", "index.html"), html);
 // Lo que consulta la app para avisar de que hay una versión nueva (lib/appUpdate.ts).
 writeFileSync(
-  join(base, "version.json"),
+  join(out, "hogarin", "version.json"),
   JSON.stringify(
     {
       version,
@@ -132,13 +111,9 @@ writeFileSync(
   ) + "\n",
 );
 copyFileSync(
-  join(here, dev ? "../app/assets/dev/icon.png" : "../app/assets/icon.png"),
-  join(base, "icono.png"),
+  join(here, "../app/assets/icon.png"),
+  join(out, "hogarin", "icono.png"),
 );
-if (dev) {
-  console.log(`Página de Hogarín Dev ${version} en ${base}/`);
-  process.exit(0);
-}
 // Política de privacidad y página para borrar los datos (0.82, fase 5): las URL públicas que pide
 // Google Play. El contacto viene de la variable HOGARIN_CONTACTO (no del repositorio).
 const legal = JSON.parse(readFileSync(join(here, "legal.json"), "utf8"));

@@ -129,17 +129,9 @@ flowchart LR
 - **Un solo workflow** (`.github/workflows/hogarin-android.yml`) en cada push que toca la app,
   el servidor o la página. Acciones fijadas por SHA y permisos mínimos por trabajo.
 - **Ramas** (desde el 28-12-2026): se trabaja en ramas que van por PR a `develop`; cuando hay
-  versión, un PR de `develop` a `main`. **`main` publica Hogarín**: migraciones en el servidor de
-  producción, release `hogarin-latest` y página de descarga (`…/hogarin/`). **`develop` publica
-  Hogarín Dev** (desde el 29-12-2026), donde se valida antes de pasar a `main`: otra app
-  (`app.hogarin.dev`, icono «DEV», `HOGARIN_VARIANT=dev` en `app.config.js`) que se instala junto a
-  la normal, con su propio proyecto de Supabase («Hogarín Dev»: secreto `DEV_SUPABASE_DB_URL`,
-  variables `DEV_SUPABASE_URL`, `DEV_SUPABASE_ANON_KEY` y, para avisos push,
-  `DEV_GOOGLE_SERVICES_JSON`), release `hogarin-develop` y página sin enlazar en
-  `…/hogarin/develop/`. Sin esas variables, Hogarín Dev sale sin compartir, nunca contra producción.
-  Pages es un solo sitio: cada publicación genera las dos páginas, la de la otra rama con su código
-  y el APK de su release. En las ramas de trabajo solo se pasan las pruebas y el APK queda como
-  archivo de Actions.
+  versión, un PR de `develop` a `main`. **Solo `main` publica**: migraciones en Supabase, release
+  `hogarin-latest` y página de descarga. En `develop` y en las ramas de trabajo se pasan las pruebas
+  y el APK se genera solo como archivo de Actions.
 - **Migraciones antes del APK**: una app nueva nunca sale antes que su servidor. `aplicar.sh`
   ejecuta solo las que `schema_status()` da por pendientes, cada una en su transacción.
 - **APK** publicado en la release `hogarin-latest`, con SBOM CycloneDX y auditoría de
