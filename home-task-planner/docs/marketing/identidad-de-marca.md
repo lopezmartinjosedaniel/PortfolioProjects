@@ -7,7 +7,7 @@ verde, Nunito e Inter) y lo ordena para comunicar fuera de ella. Los bocetos est
 ## 1. Plataforma
 
 - **Propósito:** que la casa deje de ser motivo de discusión y de carga mental.
-- **Qué hace:** reparte las tareas, se acuerda de lo que toca y enseña lo que hace cada uno, para
+- **Qué hace:** reparte las tareas, se acuerda de lo que toca y enseña lo que hace cada persona, para
   que nadie tenga que llevar la lista en la cabeza.
 - **Posicionamiento:** para quien comparte casa, Hogarín es la app de tareas española, sin
   anuncios y con los datos en Europa, que reparte de forma justa; a diferencia de las apps
@@ -33,7 +33,7 @@ Regla de la mascota: Hogarín anima y celebra; nunca riñe ni insiste.
 
 ## 3. Públicos
 
-1. **Pareja que convive** (28–40 años, los dos trabajan): público principal.
+1. **Pareja que convive** (28–40 años, con trabajo las dos personas): público principal.
 2. **Familia con hijos**: rutinas, minutos y que los hijos participen.
 3. **Piso compartido**: turnos claros y gratis; desconfían de pagar.
 4. **Quien vive solo**: acordarse sin pensar.
@@ -52,7 +52,7 @@ fuera de Europa.
 
 | Territorio               | Lemas                                                                                                                                   |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| A · Reparto justo        | «La casa, a medias y sin discutir.» · «A medias de verdad.» · «En casa, cada uno su parte.»                                             |
+| A · Reparto justo        | «La casa, a medias y sin discutir.» · «A medias de verdad.» · «En casa, cada persona su parte.»                                         |
 | B · Calma y carga mental | «Que la casa no te quite la cabeza.» · «Hogarín se acuerda por ti.» · «Menos pensar en la casa. Más vivirla.»                           |
 | C · Honestidad           | «Sin anuncios. Sin rastreo. Sin dramas.» · «La app de tu casa que no te vende.» · «Gratis de verdad. Si te ayuda, invítanos a un café.» |
 | D · Humor de casa        | «¿A quién le toca? Hogarín lo sabe.» · «Ni "yo ya lo hice" ni "a mí nadie me avisó".» · «Tu casa tiene quien la cuide.»                 |
@@ -127,17 +127,32 @@ de Hogarín y, más adelante, accesorios ganados con logros (candidato para «Pl
 reacciones al día sin cara triste («¿Lo repartimos?»); **P4** pegatinas para WhatsApp y Telegram;
 **P5** microanimaciones cortas que respetan «Quitar animaciones»; **P6** fijar cómo se nombra.
 
-| #   | Decisión          | Recomendación                                                      |
-| --- | ----------------- | ------------------------------------------------------------------ |
-| MA1 | Papel             | Compañera que celebra; humor suave solo en redes                   |
-| MA2 | Poses con acción  | Sí, empezando por 4 objetos                                        |
-| MA3 | Color de Hogarín  | Elegir entre 4 colores; accesorios en «Plus» más adelante          |
-| MA4 | Reacciones al día | Sí, sin cara triste                                                |
-| MA5 | Pegatinas         | WhatsApp y Telegram al publicar                                    |
-| MA6 | Microanimaciones  | Las cuatro, cortas y respetando «Quitar animaciones»               |
-| MA7 | Cómo se nombra    | Sin género en textos nuevos y traducciones; mantener la voz actual |
+| #   | Decisión          | Recomendación                                                                      |
+| --- | ----------------- | ---------------------------------------------------------------------------------- |
+| MA1 | Papel             | Compañera que celebra; humor suave solo en redes                                   |
+| MA2 | Poses con acción  | Sí, empezando por 4 objetos                                                        |
+| MA3 | Color de Hogarín  | Elegir entre 4 colores; accesorios en «Plus» más adelante                          |
+| MA4 | Reacciones al día | Sí, sin cara triste                                                                |
+| MA5 | Pegatinas         | WhatsApp y Telegram al publicar                                                    |
+| MA6 | Microanimaciones  | Las cuatro, cortas y respetando «Quitar animaciones»                               |
+| MA7 | Cómo se nombra    | Sin género en todos los textos y traducciones (revisión de sesgos SB3, 29-12-2026) |
 
 Lo que se apruebe se diseña como demo en el lienzo de UX antes de tocar la app.
+
+### Lenguaje y ejemplos sin sesgos (revisión del 29-12-2026, SB3, SB7 y SB8)
+
+- **Sin masculino genérico** para personas: «cada persona», «todo el hogar», «las demás
+  personas», «quien lo creó», «Solo yo». No «cada uno», «todos», «juntos» ni «solo/a».
+  Los sustantivos de cosas siguen su género («Todos los días», «Desmarcar todos» los pasos).
+- **Sin dar por hecha una pareja**: el hogar puede ser de 1 a 6 personas de cualquier
+  composición; nada de «ambos», «los dos» o «tu pareja» salvo cuando se habla de una pareja.
+- **Sin estereotipos de edad ni capacidad**: los ejemplos de nombres son neutros («Sam», «Álex»)
+  y nunca un rol («abuela», «mamá»).
+- **Ejemplos repartidos**: en demos, capturas y pruebas, las tareas se alternan entre nombres
+  (quien friega o pone lavadoras no es siempre la misma persona ni siempre la mujer) y quien
+  coordina el hogar va cambiando entre las personas tipo.
+- **Fiestas y culturas**: los disfraces siguen los festivos del sistema y las fiestas que cada
+  hogar elija (SB5); ninguna religión por defecto.
 
 ## 9. Logo y mascota: decisiones (diciembre de 2026)
 

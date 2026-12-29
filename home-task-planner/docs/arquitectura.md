@@ -283,7 +283,7 @@ Las estadísticas (carga de 14 días, «Ambos», vista mes) son **consultas SQL 
 ### Hogarín en fiestas (HU14.12, 0.47.0)
 
 - `domain/festive.ts`: `festiveCostume(fecha)` (Carnaval con `easterSunday`) y el ajuste local `ui.mascotFestive`. `mascotSvg(…, costume)` añade una capa bajo la cara (antifaz, corazones) o sobre el tejado (gorros, corona).
-- `ui/CostumeBridge` (en el layout raíz) fija el disfraz del día en `ui/costume.ts`, que lee `Mascot`; sin puente (pruebas), ninguno. El widget lo recibe en `widgetData().costume`.
+- `ui/CostumeBridge` (en el layout raíz) fija el disfraz del día en `ui/costume.ts`, que lee `Mascot`; sin puente (pruebas), ninguno. El widget lo recibe en `widgetData().costume`. Desde 0.101 el disfraz sale de `festiveCostume(día, readFestiveSettings(db))` (festivos del calendario del móvil o del país y fiestas elegidas) y, si se pidió, el puente pide también el icono de fiesta (`lib/festiveIcon.ts` → `LauncherIcon.kt`, que cambia de alias al salir de la app).
 
 ### Momento del día (HU4.16, 0.46.0)
 

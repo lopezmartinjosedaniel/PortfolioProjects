@@ -82,7 +82,7 @@ export function EraseSheet({
       </Text>
       <Text accessibilityRole="header" style={styles.title}>
         {mode === 'household'
-          ? `¿Borrar «${householdName}» para todos?`
+          ? `¿Borrar «${householdName}» para todo el hogar?`
           : shared
             ? `¿Salir de «${householdName}» y borrar tus datos?`
             : '¿Borrar tus datos de este móvil?'}

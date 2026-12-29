@@ -135,6 +135,8 @@ export default function RootLayout() {
         <Stack.Screen name="frecuencia" options={{ title: 'Otro ritmo' }} />
         <Stack.Screen name="como-repartimos" options={{ title: 'Cómo repartimos' }} />
         <Stack.Screen name="ya-lo-hice" options={{ title: 'Ya lo hice', presentation: 'modal' }} />
+        <Stack.Screen name="reportar" options={{ title: 'Reportar un error' }} />
+        <Stack.Screen name="fiestas" options={{ title: 'Disfraces en fiestas' }} />
         <Stack.Screen name="no-se-ve" options={{ title: 'Lo que no se ve' }} />
         <Stack.Screen name="mantenimiento" options={{ title: 'Mantenimiento' }} />
         <Stack.Screen name="aparato" options={{ title: 'Aparato' }} />

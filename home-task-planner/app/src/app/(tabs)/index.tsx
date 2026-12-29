@@ -46,6 +46,7 @@ import { completedBy } from '@/db/offline';
 import { getLocal, getProfile, setLocal } from '@/db/personalRepo';
 import {
   groupToday,
+  onlyPrioritized,
   parseCollapsed,
   filterByPerson,
   postponedTasks,
@@ -69,6 +70,7 @@ import {
   setPostponedUntil,
   setPurchaseCost,
   undoCompletion,
+  setTaskPriority,
 } from '@/db/repo';
 import { chainedAfter } from '@/domain/chains';
 import { splitByAssignee, todayLists, type TaskView } from '@/db/views';
@@ -214,6 +216,8 @@ export default function HoyScreen() {
   const overCap = dayCap !== null && !capSeen && capMinutes > dayCap;
   // «Urgentes» (0.59): solo lo vencido, mientras dure la visita a Hoy.
   const [urgentOnly, setUrgentOnly] = useState(false);
+  // «Solo las priorizadas» (0.101, lienzo 38, PR5 A): como «Solo lo urgente», mientras dure la visita.
+  const [prioOnly, setPrioOnly] = useState(false);
   const newDismissed = useLocalSetting(NEW_FOR_YOU_KEY);
   // «Ponerse al día» (0.89, QA1): vencidas de otros días, mías o sin asignar.
   const catchUpList = catchUpCandidates(lists.overdue, today, me?.id ?? null);
@@ -237,9 +241,12 @@ export default function HoyScreen() {
   // Tipo de tarea (0.84, RA5): mientras dure la visita a Hoy, como «Solo lo urgente».
   const [category, setCategory] = useState<string>('all');
   const byCategory = (list: TaskView[]) =>
-    category === 'all' ? list : list.filter((t) => t.category === category);
+    onlyPrioritized(
+      category === 'all' ? list : list.filter((t) => t.category === category),
+      prioOnly,
+    );
   const categoryOptions = [
-    { value: 'all', label: 'Todos' },
+    { value: 'all', label: 'Todo el hogar' },
     ...CATEGORIES.filter((c) => views.some((v) => v.category === c.id)).map((c) => ({
       value: c.id,
       label: `${c.emoji} ${c.label}`,
@@ -722,6 +729,7 @@ export default function HoyScreen() {
   const pickFab = (key: FabAction) => {
     if (key === 'new') router.push('/tarea/nueva');
     else if (key === 'extra') router.push('/ya-lo-hice');
+    else if (key === 'report') router.push('/reportar');
     else if (key === 'ask') router.push('/ayuda');
     else if (key === 'urgent') {
       if (urgentRooms.length === 1) runUrgent(urgentRooms[0].room.id);
@@ -780,6 +788,9 @@ export default function HoyScreen() {
         onOpen={() => open(t)}
         onShare={shared ? () => setSharing(t.title) : undefined}
         onTake={canTake(t) ? () => take(t) : undefined}
+        onPriority={
+          !t.doneTodayId ? () => setTaskPriority(db, t.id, !t.prioritized, new Date()) : undefined
+        }
         chain={chainTag(t, views)}
         assignee={assigneeOf(t)}
         note={noteOf(t)}
@@ -1089,6 +1100,7 @@ export default function HoyScreen() {
                 onPerson={pickPerson}
                 active={
                   urgentOnly ||
+                  prioOnly ||
                   category !== 'all' ||
                   sort !== 'status' ||
                   typeof person === 'object'
@@ -1230,6 +1242,14 @@ export default function HoyScreen() {
                 title="Nada de este tipo"
                 body="Hoy no hay tareas de este tipo por hacer."
                 actions={[{ label: 'Ver todo', onPress: () => setCategory('all') }]}
+              />
+            )}
+            {prioOnly && !urgentOnly && category === 'all' && groups.length === 0 && (
+              <EmptyState
+                mascot={mascot ? 'happy' : null}
+                title="Nada priorizado"
+                body="Marca una tarea con «Priorizar» en su menú ⋯ para verla aquí."
+                actions={[{ label: 'Ver todo', onPress: () => setPrioOnly(false) }]}
               />
             )}
             {urgentOnly && groups.length === 0 && (
@@ -1403,6 +1423,8 @@ export default function HoyScreen() {
         onPerson={pickPerson}
         urgent={urgentOnly}
         onUrgent={setUrgentOnly}
+        prioritizedOnly={prioOnly}
+        onPrioritizedOnly={setPrioOnly}
         sorts={TODAY_SORTS.map((o) => ({ value: o.value, label: o.label }))}
         sort={sort}
         onSort={(o) => {

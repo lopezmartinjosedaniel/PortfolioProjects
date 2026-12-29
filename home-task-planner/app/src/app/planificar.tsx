@@ -213,8 +213,8 @@ function PlanForm({
             />
           </View>
           <Text style={styles.help}>
-            «Rotación» la da a quien menos carga lleve. Para hacerla siempre juntos, elige «Juntos»
-            en el reparto de la tarea.
+            «Rotación» la da a quien menos carga lleve. Para hacerla siempre en común, elige «En
+            común» en el reparto de la tarea.
           </Text>
         </Card>
       )}

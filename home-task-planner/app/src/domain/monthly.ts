@@ -163,7 +163,7 @@ export function monthlyShareText(
         );
       }
       if (s.joint.count > 0) {
-        lines.push(`• Juntos: ${formatDuration(s.joint.minutes)}, ${tareas(s.joint.count)}`);
+        lines.push(`• En común: ${formatDuration(s.joint.minutes)}, ${tareas(s.joint.count)}`);
       }
     }
     if (s.topRooms.length > 0) {

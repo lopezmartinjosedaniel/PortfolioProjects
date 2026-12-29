@@ -190,7 +190,7 @@ export default function HogarScreen() {
           </ListGroup>
           <Text style={[styles.help, { marginTop: spacing.sm }]}>
             Las tareas que rotan van a quien menos carga lleva (minutos × intensidad, últimos 14
-            días). Las conjuntas cuentan enteras para cada uno.
+            días). Las conjuntas cuentan enteras para cada persona.
           </Text>
         </View>
 

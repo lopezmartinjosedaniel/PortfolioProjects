@@ -242,7 +242,7 @@ export default function Estadisticas() {
               />
             ))}
             {measure === 'minutes' && (
-              <LegendRow color={colors.both} label="Ambos" value={`${split.joint} min`} />
+              <LegendRow color={colors.both} label="En común" value={`${split.joint} min`} />
             )}
             <Text style={styles.help}>{MEASURE_HELP[measure]}</Text>
             {unbalanced !== null && (
@@ -295,28 +295,30 @@ export default function Estadisticas() {
           </Disclosure>
           {shared && (
             <Disclosure
-              title="Ambos"
+              title="En común"
               summary={
-                joint.count === 0 ? 'Nada juntos en este periodo' : `${joint.minutes} min juntos`
+                joint.count === 0
+                  ? 'Nada en común en este periodo'
+                  : `${joint.minutes} min en común`
               }
               open={!!open.joint}
               onToggle={() => toggle('joint')}
             >
               {joint.count === 0 ? (
                 <Text style={styles.help}>
-                  Aún no hay tareas hechas juntos en este periodo. Usa «La hicimos juntos» o el modo
-                  «Juntos» de una tarea.
+                  Aún no hay tareas hechas en común en este periodo. Usa «La hicimos en común» o el
+                  modo «En común» de una tarea.
                 </Text>
               ) : (
                 <>
                   <LegendRow
                     color={colors.both}
-                    label="Minutos juntos"
+                    label="Minutos en común"
                     value={`${joint.minutes} min`}
                   />
                   <LegendRow label="Tareas conjuntas" value={`${joint.count}`} />
                   <LegendRow label="Tiempo medio" value={`${joint.avgMinutes} min`} />
-                  <FieldLabel>Las que más hacéis juntos</FieldLabel>
+                  <FieldLabel>Las que más hacéis en común</FieldLabel>
                   {joint.top.map((t) => (
                     <LegendRow key={t.title} label={t.title} value={`${t.count} ×`} />
                   ))}
@@ -524,7 +526,7 @@ function AverageLine({
 }) {
   const parts = [
     row.individualAvg !== null ? `${row.individualAvg} min${shared ? ' solo' : ''}` : null,
-    row.jointAvg !== null ? `${row.jointAvg} min juntos` : null,
+    row.jointAvg !== null ? `${row.jointAvg} min en común` : null,
   ].filter(Boolean);
   return (
     <LegendRow
@@ -629,7 +631,7 @@ function WeekDetail({
             value={`${bucket.individual.get(p.id) ?? 0} min`}
           />
         ))}
-      {shared && <LegendRow color={colors.both} label="Ambos" value={`${bucket.joint} min`} />}
+      {shared && <LegendRow color={colors.both} label="En común" value={`${bucket.joint} min`} />}
     </View>
   );
 }

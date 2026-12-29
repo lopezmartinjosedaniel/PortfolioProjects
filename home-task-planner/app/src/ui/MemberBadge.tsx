@@ -52,8 +52,8 @@ export function MemberBadge({ who, size = 26 }: { who: Assignee; size?: number }
   }
   if (who === 'joint') {
     return (
-      <View accessibilityLabel="Juntos" style={[styles.pill, { height: size }]}>
-        <Text style={styles.pillText}>Ambos</Text>
+      <View accessibilityLabel="En común" style={[styles.pill, { height: size }]}>
+        <Text style={styles.pillText}>En común</Text>
       </View>
     );
   }

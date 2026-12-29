@@ -58,7 +58,7 @@ export function weekGrid(
     const text = title.get(o.taskId);
     if (i < 0 || !text) continue;
     if (o.who.kind === 'member') add(o.who.memberId, i, text);
-    else if (o.who.kind === 'joint') for (const p of people) add(p.id, i, `${text} (juntos)`);
+    else if (o.who.kind === 'joint') for (const p of people) add(p.id, i, `${text} (en común)`);
     else add('', i, text);
   }
   const out = people

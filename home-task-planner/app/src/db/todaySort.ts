@@ -14,13 +14,29 @@ import { splitByAssignee, type TaskView } from './views';
 
 /** Cómo se ordenan las pendientes de Hoy (ajuste de este móvil). */
 export type TodaySort =
-  'status' | 'dayPart' | 'room' | 'category' | 'time' | 'effort' | 'longest' | 'hardest' | 'manual';
+  | 'status'
+  | 'priority'
+  | 'dayPart'
+  | 'room'
+  | 'category'
+  | 'time'
+  | 'effort'
+  | 'longest'
+  | 'hardest'
+  | 'manual';
 
 export const TODAY_SORT_KEY = 'hoy.sort';
 export const TODAY_COLLAPSED_KEY = 'hoy.collapsed';
 
 export const TODAY_SORTS: { value: TodaySort; label: string; short: string; hint: string }[] = [
   { value: 'status', label: 'Estado', short: 'Estado', hint: 'Vencidas y para hoy' },
+  // 0.101 (lienzo 38, PR6 B): priorizadas arriba y el resto debajo, por urgencia.
+  {
+    value: 'priority',
+    label: 'Prioridad',
+    short: 'Prioridad',
+    hint: 'Las priorizadas arriba',
+  },
   {
     value: 'dayPart',
     label: 'Momento del día',
@@ -95,6 +111,7 @@ export type TodayGroup = { key: string; title: string; items: TaskView[]; danger
  * Las pendientes de Hoy en grupos según el orden elegido. `overdue` y `today` llegan ya
  * ordenadas por urgencia, que sirve de desempate en todos los órdenes.
  * - Estado: Vencidas y Para hoy (lo de siempre).
+ * - Prioridad (0.101): «Priorizadas» y «El resto», cada una por urgencia.
  * - Momento del día (0.46): Mañana, Tarde, Noche y «Cuando sea»; el momento en curso lo dice
  *   («Tarde · ahora») y los que ya pasaron, si tienen algo, siguen ahí para no perderlo.
  * - Habitación: un grupo por habitación, en el orden de Habitaciones.
@@ -119,6 +136,12 @@ export function groupToday(
   const all = [...overdue, ...today];
   const rank = new Map(all.map((t, i) => [t.id, i]));
   const byRank = (a: TaskView, b: TaskView) => rank.get(a.id)! - rank.get(b.id)!;
+  if (sort === 'priority') {
+    return [
+      { key: 'prioritized', title: 'Priorizadas', items: all.filter((t) => t.prioritized) },
+      { key: 'rest', title: 'El resto', items: all.filter((t) => !t.prioritized) },
+    ].filter((g) => g.items.length > 0);
+  }
   if (sort === 'dayPart') {
     const current = nowMinutes === null ? null : dayPartAt(nowMinutes);
     const parts: (DayPart | null)[] = [...DAY_PARTS.map((p) => p.value), null];
@@ -209,4 +232,9 @@ export function postponedTasks(views: TaskView[], today: ISODate): TaskView[] {
       (a, b) =>
         a.postponedUntil!.localeCompare(b.postponedUntil!) || a.title.localeCompare(b.title, 'es'),
     );
+}
+
+/** «Solo las priorizadas» (0.101, lienzo 38, PR5 A): mientras dure la visita a Hoy. */
+export function onlyPrioritized(list: TaskView[], on: boolean): TaskView[] {
+  return on ? list.filter((t) => t.prioritized) : list;
 }

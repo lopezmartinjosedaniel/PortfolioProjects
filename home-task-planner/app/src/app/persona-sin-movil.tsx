@@ -37,7 +37,7 @@ export default function PersonaSinMovil() {
           con esa invitación entra como esa persona, con su historial.
         </Text>
       </Card>
-      <TextField label="Nombre" value={name} onChangeText={setName} placeholder="Ej.: Abuela" />
+      <TextField label="Nombre" value={name} onChangeText={setName} placeholder="Ej.: Sam" />
       {error && <ErrorCard error={error} />}
       <Button label="Añadir al hogar" onPress={add} disabled={!name.trim()} />
     </ScrollView>

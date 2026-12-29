@@ -68,7 +68,7 @@ export const FAQ: Faq[] = [
   {
     id: 'dias',
     q: '¿Cómo hago que una tarea toque los martes?',
-    a: 'Escríbelo al añadirla («… los martes y viernes») o, en una tarea que ya existe, Editar › Más opciones › Días concretos. También vale «el primer sábado de cada mes» o «el día 1».',
+    a: 'Escríbelo al añadirla («… los martes y viernes») o, en una tarea que ya existe, Editar › Frecuencia › Días concretos. También vale «el primer sábado de cada mes» o «el día 1».',
     keys: [
       'martes',
       'dias',
@@ -97,14 +97,14 @@ export const FAQ: Faq[] = [
   {
     id: 'reparto',
     q: '¿Por qué me toca a mí?',
-    a: 'Las tareas que rotan van a quien menos carga lleva en los últimos 14 días (minutos × intensidad). Las conjuntas cuentan enteras para cada uno. En Reparto de la semana ves quién hará qué y puedes cambiarlo.',
+    a: 'Las tareas que rotan van a quien menos carga lleva en los últimos 14 días (minutos × intensidad). Las conjuntas cuentan enteras para cada persona. En Reparto de la semana ves quién hará qué y puedes cambiarlo.',
     keys: ['toca', 'reparto', 'turno', 'quien', 'carga', 'justo', 'rotar', 'asignar'],
     action: { label: 'Ver el reparto', route: '/reparto' },
   },
   {
     id: 'pasos',
     q: '¿Puedo dividir una tarea en pasos?',
-    a: 'Sí: en la tarea, Editar › Más opciones › Pasos («Espejo», «Lavabo», «Váter»…). Los vas marcando en su ficha o con el cronómetro, y la fila de Hoy dice cuántos llevas.',
+    a: 'Sí: en la tarea, Editar › «+ Añadir pasos» («Espejo», «Lavabo», «Váter»…). Los vas marcando en su ficha o con el cronómetro, y la fila de Hoy dice cuántos llevas.',
     keys: ['pasos', 'subtareas', 'lista', 'dividir', 'checklist'],
   },
   {
@@ -139,6 +139,12 @@ export const FAQ: Faq[] = [
     q: '¿Para qué sirve tocarme abajo a la derecha?',
     a: 'En Hoy estoy donde antes estaba el +. Al tocarme salen mis atajos: «Nueva tarea», «Hacer lo urgente» y «Empezar una rutina» (si hay algo que hacer), «Cronometrar» y esta ayuda. Si me ocultas en Ajustes, vuelve el + con el mismo menú.',
     keys: ['mas', 'boton', 'atajos', 'menu', 'nueva tarea', 'crear', 'hogarin', 'mascota'],
+  },
+  {
+    id: 'priorizar',
+    q: '¿Cómo marco una tarea como prioritaria?',
+    a: 'En Hoy, toca ⋯ en la tarea (o mantenla pulsada) y elige «Priorizar»: lleva una ★ que ve todo el hogar y se quita sola cuando alguien la hace. En «Ver» puedes quedarte con «Solo las priorizadas» u ordenar por «Prioridad» para tenerlas arriba.',
+    keys: ['prioridad', 'priorizar', 'priorizada', 'importante', 'estrella', 'destacar', 'primero'],
   },
   {
     id: 'urgente',
@@ -188,7 +194,7 @@ export const FAQ: Faq[] = [
   {
     id: 'recalcular',
     q: '¿Y si esta semana uno ha hecho mucho más que otro?',
-    a: 'En Hogar › Reparto de la semana, pulsa «Recalcular reparto». Cuento lo que cada uno ha hecho desde el lunes y vuelvo a repartir lo pendiente para que la semana quede pareja. Antes de cambiar nada te enseño cómo quedaría; las fijas, las conjuntas, lo elegido a mano y lo pedido no se mueven.',
+    a: 'En Hogar › Reparto de la semana, pulsa «Recalcular reparto». Cuento lo que cada persona ha hecho desde el lunes y vuelvo a repartir lo pendiente para que la semana quede pareja. Antes de cambiar nada te enseño cómo quedaría; las fijas, las conjuntas, lo elegido a mano y lo pedido no se mueven.',
     keys: [
       'recalcular',
       'reparto',
@@ -204,8 +210,8 @@ export const FAQ: Faq[] = [
   {
     id: 'quien',
     q: 'La hizo otra persona, ¿cómo lo digo?',
-    a: 'Al marcarla, pulsa «Cambiar» en el aviso de abajo y elige quién la hizo (o «Ambos»). Si ya pasó, abre la tarea y «Cambiar quién la hizo»; para otros días, Calendario › el día › «Corregir». La carga y los logros se van a quien la hizo.',
-    keys: ['quien', 'otra persona', 'hizo', 'cambiar', 'ambos', 'juntos', 'carga'],
+    a: 'Al marcarla, pulsa «Cambiar» en el aviso de abajo y elige quién la hizo (o «En común»). Si ya pasó, abre la tarea y «Cambiar quién la hizo»; para otros días, Calendario › el día › «Corregir». La carga y los logros se van a quien la hizo.',
+    keys: ['quien', 'otra persona', 'hizo', 'cambiar', 'ambos', 'juntos', 'en comun', 'carga'],
   },
   {
     id: 'repetida',
@@ -231,7 +237,7 @@ export const FAQ: Faq[] = [
   {
     id: 'vacaciones',
     q: 'Me voy de viaje',
-    a: 'En Hogar, toca tu nombre › Ausencias y vacaciones: si te vas tú, no te toca nada nuevo; si os vais todos, no hay avisos y las tareas no se acumulan.',
+    a: 'En Hogar, toca tu nombre › Ausencias y vacaciones: si te vas tú, no te toca nada nuevo; si se va todo el hogar, no hay avisos y las tareas no se acumulan.',
     keys: ['vacaciones', 'viaje', 'ausencia', 'fuera', 'ausente'],
     action: { label: 'Ausencias y vacaciones', route: '/ausencias' },
   },
@@ -303,10 +309,28 @@ export const FAQ: Faq[] = [
     action: { label: 'Abrir Ajustes', route: '/ajustes' },
   },
   {
+    id: 'error',
+    q: '¿Algo no funciona?',
+    a: 'Cuéntamelo en «Reportar un error» (también en mi menú de Hoy): solo hace falta decir qué falla. Si puedes, añade dónde estabas, qué hacías, qué esperabas y qué ha hecho la app. Yo pongo la versión y el móvil.',
+    keys: [
+      'error',
+      'fallo',
+      'falla',
+      'no funciona',
+      'bug',
+      'se cierra',
+      'se cuelga',
+      'problema',
+      'reportar',
+      'roto',
+    ],
+    action: { label: 'Reportar un error', route: '/reportar' },
+  },
+  {
     id: 'sugerencia',
     q: 'Echo algo en falta',
     a: '¡Cuéntamelo! Le llega a quien hace la app.',
-    keys: ['falta', 'sugerencia', 'idea', 'fallo', 'error', 'problema', 'contacto'],
+    keys: ['falta', 'sugerencia', 'idea', 'contacto'],
     action: { label: 'Enviar una sugerencia', route: '/sugerencia' },
   },
 ];

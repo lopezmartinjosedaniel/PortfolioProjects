@@ -1,6 +1,6 @@
 # Documento funcional — Hogarín
 
-_Versión del producto: 0.99.1 · diciembre de 2026._
+_Versión del producto: 0.101.0 · diciembre de 2026._
 
 Qué hace Hogarín, para quién, con qué reglas y en qué pantallas. Las historias de usuario con sus
 criterios de aceptación están en [04-historias-de-usuario.md](04-historias-de-usuario.md) y el
@@ -35,11 +35,11 @@ Desde la 0.70 se miden con el **análisis de uso** (solo con permiso).
 
 ## 2. Usuarios
 
-| Perfil             | Necesita                                       | Hogarín le da                                                            |
-| ------------------ | ---------------------------------------------- | ------------------------------------------------------------------------ |
-| Pareja que trabaja | Reparto justo; saber qué toca al llegar.       | Turnos por carga, peticiones, widget, aviso de la mañana.                |
-| Familia con niños  | Coordinar a 4; tareas fáciles para los peques. | Persona sin móvil, «Tengo X minutos», tareas pesadas espaciadas, logros. |
-| Piso compartido    | Turnos claros, gastos de la compra.            | Quién lo hizo visible, «Lo urgente», gastos, avisos sin culpa.           |
+| Perfil             | Necesita                                                                      | Hogarín le da                                                            |
+| ------------------ | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Pareja que trabaja | Reparto justo; saber qué toca al llegar.                                      | Turnos por carga, peticiones, widget, aviso de la mañana.                |
+| Familia con niños  | Coordinar a 4 sin que recaiga en una persona; tareas fáciles para los peques. | Persona sin móvil, «Tengo X minutos», tareas pesadas espaciadas, logros. |
+| Piso compartido    | Turnos claros, gastos de la compra.                                           | Quién lo hizo visible, «Lo urgente», gastos, avisos sin culpa.           |
 
 ### 2.1 Roles
 
@@ -70,7 +70,7 @@ Desde la 0.70 se miden con el **análisis de uso** (solo con permiso).
 | M11 · Estadísticas y resúmenes       | Progreso: semana, mes y año; reparto por minutos, esfuerzo u organización; resúmenes (con lo que no se ve); «Tu año en casa»; logros y retos.                                                                                                                                                                            |
 | M12 · Calendario y planificación     | Historial y previsión; planificar día, hora y persona; visitas en casa; tareas en el calendario del móvil; días llenos; imprimir la semana.                                                                                                                                                                              |
 | M13 · Gastos                         | Coste de la compra, gastos del hogar, reparto en %, saldar.                                                                                                                                                                                                                                                              |
-| M14 · Experiencia                    | Mascota, celebraciones, consejos, ayuda, sugerencias, temas, accesibilidad, densidad, tablets.                                                                                                                                                                                                                           |
+| M14 · Experiencia                    | Mascota, celebraciones, consejos, ayuda, sugerencias, reportar un error, temas, accesibilidad, densidad, tablets.                                                                                                                                                                                                        |
 | M15 · Privacidad y datos             | Qué se guarda, exportar, borrar mis datos o el hogar, aviso de incidente.                                                                                                                                                                                                                                                |
 | M16 · Administración y diagnóstico   | Admins, modo de prueba, registro, avisos de versión.                                                                                                                                                                                                                                                                     |
 | M17 · Análisis de uso                | Consentimiento, eventos anónimos, panel del operador.                                                                                                                                                                                                                                                                    |
@@ -117,6 +117,9 @@ varios hogares por persona, iOS, versión web. «Premios del hogar» está dise�
 | Parte acordada         | Desde 0.99: la carga de cada persona se compara dividida por su peso (su % ÷ el % medio); con 40/60, quien tiene el 60 % recibe hasta llevar 1,5 veces lo del otro. Lo cambia cualquiera del hogar y se avisa al resto.                                                                                                                                                                                                                                                                                                                                                               |
 | Frecuencia real        | Desde 0.98: mediana de los 6 últimos huecos (con ≥ 4 hechas); si difiere ≥ 30 % de la puesta, se propone una vez por semana.                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | Modo calma             | Desde 0.99, por móvil: lo atrasado en ámbar, sin recuento de vencidas ni aplazadas y con «toca desde…». No cambia qué toca.                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Quién puede hacerla    | Desde 0.101: una tarea que rota puede limitarse a algunas personas (todas, de entrada). Solo rota entre ellas; si ninguna está en casa, queda sin asignar.                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Priorizar en Hoy       | Desde 0.101, para todo el hogar: «Priorizar» en el menú ⋯ de una tarea de Hoy le pone ★ y fondo suave. Deja de estar priorizada cuando alguien la hace. Ver y ordenar: «Solo las priorizadas» y el orden «Prioridad» (priorizadas arriba).                                                                                                                                                                                                                                                                                                                                            |
+| Disfraces en fiestas   | Desde 0.101, por móvil: festivos del calendario de festivos del móvil o del país; las demás fiestas solo si se eligen. Un festivo sin disfraz propio, gorro de fiesta. El icono de la app, solo si se pide.                                                                                                                                                                                                                                                                                                                                                                           |
 | Petición               | Va a la otra persona o a la de menor carga restante; sin respuesta en 24 h → pendiente del hogar.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Quitar de hoy          | Motivo obligatorio; vuelve en su siguiente vez desde hoy; no suma a nadie ni a las rachas.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | Gastos                 | Parte de cada persona = total × su %; saldo = pagado − parte.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -141,7 +144,7 @@ flowchart LR
   end
   hoy --> tarea[Ficha de tarea] --> editar[Editar]
   hoy --> buscar[Buscar] & peticiones[Peticiones] & tanda[Tengo X minutos] & temp[Temporizador]
-  hoy --> yalohice[Ya lo hice] & progreso[Progreso]
+  hoy --> yalohice[Ya lo hice] & progreso[Progreso] & reportar[Reportar un error]
   progreso --> stats[Estadísticas] & resumen[Resúmenes] & logros[Logros]
   resumen --> noseve[Lo que no se ve]
   cal --> planificar[Planificar] & ausencias[Ausencias]
@@ -156,23 +159,24 @@ flowchart LR
   ajustes --> pruebas[Modo de prueba · admins] --> registro[Registro]
 ```
 
-| Pantalla        | Propósito                                                                                                                                                                                                          |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Hoy             | Saludo, tarjeta del día, Primeros pasos, avisos, vencidas, para hoy, aplazadas, hechas.                                                                                                                            |
-| Calendario      | Semana y mes: lo hecho, lo previsto, ausencias; planificar.                                                                                                                                                        |
-| Rutinas         | Las de hoy con progreso; otros días; crear.                                                                                                                                                                        |
-| Casa            | Habitaciones con progreso o todas las tareas en lista; «Toda la casa».                                                                                                                                             |
-| Hogar           | Personas (tu fila abre lo tuyo: rutina, ausencias, sugerencias) y reparto. Desde la 0.96: resúmenes, estadísticas y logros en Progreso (trofeo de Hoy); gastos, importar, ritmo y eliminadas en el menú ⋯ de Casa. |
-| Ficha de tarea  | Estado, «Hecha», aplazar, cronometrar, quién la tiene, calendario, aviso, pasos, nota.                                                                                                                             |
-| Ajustes         | Avisos, aspecto, compra, seguridad, privacidad, sincronización, ayuda, versión.                                                                                                                                    |
-| Licencias       | Bibliotecas de terceros y el texto de su licencia, con buscador.                                                                                                                                                   |
-| Mi orden        | Las pendientes de hoy para ordenarlas a mano (asa ≡; con TalkBack, mover arriba/abajo).                                                                                                                            |
-| Eliminadas      | Tareas y habitaciones eliminadas en los últimos 30 días, con «Recuperar».                                                                                                                                          |
-| Elegir varias   | Tareas de una habitación con casillas y la barra «Cambiar…» para todas a la vez.                                                                                                                                   |
-| Ya lo hice      | Apuntar algo hecho que no era una tarea: qué, minutos, tipo y quién (0.99).                                                                                                                                        |
-| Lo que no se ve | Lo apuntado en 30 días por persona, con «Quitar» (0.99).                                                                                                                                                           |
-| Cómo repartimos | A partes iguales o un % por persona; guarda y recalcula la semana (0.99).                                                                                                                                          |
-| Análisis de uso | Solo operadores: Resumen, Journeys, Funnels, Logs.                                                                                                                                                                 |
+| Pantalla          | Propósito                                                                                                                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Hoy               | Saludo, tarjeta del día, Primeros pasos, avisos, vencidas, para hoy, aplazadas, hechas.                                                                                                                            |
+| Calendario        | Semana y mes: lo hecho, lo previsto, ausencias; planificar.                                                                                                                                                        |
+| Rutinas           | Las de hoy con progreso; otros días; crear.                                                                                                                                                                        |
+| Casa              | Habitaciones con progreso o todas las tareas en lista; «Toda la casa».                                                                                                                                             |
+| Hogar             | Personas (tu fila abre lo tuyo: rutina, ausencias, sugerencias) y reparto. Desde la 0.96: resúmenes, estadísticas y logros en Progreso (trofeo de Hoy); gastos, importar, ritmo y eliminadas en el menú ⋯ de Casa. |
+| Ficha de tarea    | Estado, «Hecha», aplazar, cronometrar, quién la tiene, calendario, aviso, pasos, nota.                                                                                                                             |
+| Ajustes           | Avisos, aspecto, compra, seguridad, privacidad, sincronización, ayuda, versión.                                                                                                                                    |
+| Licencias         | Bibliotecas de terceros y el texto de su licencia, con buscador.                                                                                                                                                   |
+| Mi orden          | Las pendientes de hoy para ordenarlas a mano (asa ≡; con TalkBack, mover arriba/abajo).                                                                                                                            |
+| Eliminadas        | Tareas y habitaciones eliminadas en los últimos 30 días, con «Recuperar».                                                                                                                                          |
+| Elegir varias     | Tareas de una habitación con casillas y la barra «Cambiar…» para todas a la vez.                                                                                                                                   |
+| Reportar un error | Solo «¿Qué falla?» obligatorio; dónde (con la pantalla de la que se viene), qué hacía, qué esperaba, qué hizo la app y dispositivo (0.100).                                                                        |
+| Ya lo hice        | Apuntar algo hecho que no era una tarea: qué, minutos, tipo y quién (0.99).                                                                                                                                        |
+| Lo que no se ve   | Lo apuntado en 30 días por persona, con «Quitar» (0.99).                                                                                                                                                           |
+| Cómo repartimos   | A partes iguales o un % por persona; guarda y recalcula la semana (0.99).                                                                                                                                          |
+| Análisis de uso   | Solo operadores: Resumen, Journeys, Funnels, Logs.                                                                                                                                                                 |
 
 En tablets (0.91): desde 600 dp el contenido va en una columna centrada; desde 840 dp, Hoy, Casa y
 Calendario enseñan la lista a la izquierda y la ficha (tarea, habitación o día) a la derecha.
@@ -210,7 +214,7 @@ cada marca; sin permiso o con ahorro de batería, una tarjeta en Hoy una vez.
 ## 8. Ajustes de cada móvil (no se sincronizan)
 
 Tema (automático, claro, oscuro, negro puro, colores del móvil), modo calma (0.99), color de Hogarín, mascota y
-disfraces, confeti, avisos (resumen de la mañana, cada tarea o las dos), qué enseñan con la
+disfraces (de dónde salen los festivos, las fiestas elegidas y el icono de fiesta, 0.101), confeti, avisos (resumen de la mañana, cada tarea o las dos), qué enseñan con la
 pantalla bloqueada y hora por defecto, resumen
 del domingo, atajo de Bring!, filtros, orden y densidad de Hoy (Cómoda, Compacta, Mínima),
 secciones plegadas, vista de Casa, consejos vistos, copia de seguridad, permiso de análisis de uso,
@@ -227,7 +231,8 @@ El grupo del hogar (0.79) sí se comparte: lo ve todo el hogar.
 - Tu conexión (0.89): el servidor apunta el día de la última sincronización de cada persona; se
   puede ocultar (y entonces no se ve el de los demás).
 - Calendario del móvil (0.81): permiso de calendario solo si se activa; escribe eventos, no lee
-  los demás; nada sale del móvil.
+  los demás; nada sale del móvil. Desde 0.101, con «Calendario de festivos del móvil» lee solo las
+  fechas y nombres del calendario de festivos y los guarda en el móvil.
 - Plazos: lo borrado, 90 días; sugerencias, 12 meses; invitaciones, 30 días; uso, 90 días.
 - Análisis de uso **desactivado hasta que se responde**; se pregunta una vez y se quita igual de
   fácil; nunca nombres, títulos, notas, gastos ni la cuenta.

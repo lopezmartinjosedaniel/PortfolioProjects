@@ -81,10 +81,10 @@ export default function CalendarioScreen() {
   const [picking, setPicking] = useState(false);
   const filterLabel =
     filter.kind === 'all'
-      ? 'Todos'
+      ? 'Todo el hogar'
       : filter.kind === 'joint'
-        ? 'Ambos'
-        : (people.find((p) => p.id === filter.id)?.name ?? 'Todos');
+        ? 'En común'
+        : (people.find((p) => p.id === filter.id)?.name ?? 'Todo el hogar');
   const collapsedSetting = useLocalSetting(WEEK_COLLAPSED_KEY);
   const collapsed = parseCollapsed(collapsedSetting);
   const toggleSection = (key: string) =>
@@ -157,7 +157,7 @@ export default function CalendarioScreen() {
             color: p.color,
           });
         }
-        lines.push({ label: 'Ambos', value: `${split.joint} min`, color: 'joint' });
+        lines.push({ label: 'En común', value: `${split.joint} min`, color: 'joint' });
       }
       lines.push({ label: 'Tareas hechas', value: `${done.length} · ${sumMinutes(done)} min` });
     }
@@ -351,7 +351,7 @@ export default function CalendarioScreen() {
                   ))}
                   <View style={styles.legendItem}>
                     <View style={[styles.dot, { backgroundColor: colors.both }]} />
-                    <Text style={styles.legendText}>Ambos</Text>
+                    <Text style={styles.legendText}>En común</Text>
                   </View>
                 </View>
               )}
@@ -396,7 +396,7 @@ export default function CalendarioScreen() {
                           color: p.color,
                         })),
                         {
-                          label: 'Ambos',
+                          label: 'En común',
                           value: `${monthSplit.joint} min`,
                           color: 'joint' as const,
                         },
@@ -413,9 +413,9 @@ export default function CalendarioScreen() {
         visible={picking}
         title="Ver las tareas de"
         options={[
-          { value: 'all', label: 'Todos', hint: 'Lo de todo el hogar' },
+          { value: 'all', label: 'Todo el hogar', hint: 'Lo de todas las personas' },
           ...people.map((p) => ({ value: p.id, label: p.name, hint: `Lo que hizo o le toca` })),
-          { value: 'joint', label: 'Ambos', hint: 'Solo las conjuntas' },
+          { value: 'joint', label: 'En común', hint: 'Solo las de todo el hogar a la vez' },
         ]}
         value={filter.kind === 'member' ? filter.id : filter.kind}
         onPick={(v) => {

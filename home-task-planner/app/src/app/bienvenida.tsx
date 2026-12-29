@@ -10,10 +10,15 @@ import { setLocal, setStrictness } from '@/db/personalRepo';
 import { createHousehold } from '@/db/repo';
 import { toISODate } from '@/domain/dates';
 import {
+  clampPeople,
   DEFAULT_COUNTS,
+  DEFAULT_PEOPLE,
   EXTRAS,
   HOUSEHOLD_KINDS,
+  MAX_PEOPLE,
   MAX_PER_ROOM,
+  MIN_PEOPLE,
+  PETS,
   planPreview,
   planRooms,
   type Extra,
@@ -70,13 +75,14 @@ export default function Bienvenida() {
   const [step, setStep] = useState(0);
   const [home, setHome] = useState('Nuestra casa');
   const [name, setName] = useState('');
-  const [kind, setKind] = useState<HouseholdKind>('pareja');
+  const [kind, setKind] = useState<HouseholdKind | null>(null);
+  const [people, setPeople] = useState(DEFAULT_PEOPLE);
   const [counts, setCounts] = useState<RoomCounts>(DEFAULT_COUNTS);
   const [extras, setExtras] = useState<Extra[]>([]);
   const [strictness, setLevel] = useState<Strictness>('normal');
 
-  const plan = planRooms(counts, extras, strictness, kind);
-  const preview = planPreview(plan, kind);
+  const plan = planRooms(counts, extras, strictness, people);
+  const preview = planPreview(plan, people);
   const named = home.trim().length > 0 && name.trim().length > 0;
   const canCreate = named && plan.length > 0;
 
@@ -85,6 +91,11 @@ export default function Bienvenida() {
       ...c,
       [type]: Math.max(0, Math.min(MAX_PER_ROOM, (c[type] ?? 0) + delta)),
     }));
+  const pickKind = (k: (typeof HOUSEHOLD_KINDS)[number]) => {
+    const next = kind === k.value ? null : k.value;
+    setKind(next);
+    if (next && k.people) setPeople(k.people);
+  };
   const toggleExtra = (e: Extra) =>
     setExtras((x) => (x.includes(e) ? x.filter((v) => v !== e) : [...x, e]));
 
@@ -158,20 +169,74 @@ export default function Bienvenida() {
               onChangeText={setName}
               placeholder="Por ejemplo, Ana"
             />
+            <View style={styles.counter}>
+              <Ionicons name="people-outline" size={22} color={colors.textSecondary} />
+              <Text style={styles.counterName}>¿Cuántas personas vivís?</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Una persona menos"
+                accessibilityState={{ disabled: people <= MIN_PEOPLE }}
+                disabled={people <= MIN_PEOPLE}
+                onPress={() => setPeople(clampPeople(people - 1))}
+                hitSlop={4}
+                style={[styles.round, people <= MIN_PEOPLE && styles.roundOff]}
+              >
+                <Ionicons
+                  name="remove"
+                  size={20}
+                  color={people <= MIN_PEOPLE ? colors.disabledText : colors.ink}
+                />
+              </Pressable>
+              <Text
+                style={styles.count}
+                accessibilityLabel={`${people} ${people === 1 ? 'persona' : 'personas'}`}
+              >
+                {people}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Una persona más"
+                accessibilityState={{ disabled: people >= MAX_PEOPLE }}
+                disabled={people >= MAX_PEOPLE}
+                onPress={() => setPeople(clampPeople(people + 1))}
+                hitSlop={4}
+                style={[styles.round, people >= MAX_PEOPLE && styles.roundOff]}
+              >
+                <Ionicons
+                  name="add"
+                  size={20}
+                  color={people >= MAX_PEOPLE ? colors.disabledText : colors.ink}
+                />
+              </Pressable>
+            </View>
             <View style={{ gap: spacing.sm }}>
-              <FieldLabel>¿Quién vive en casa?</FieldLabel>
+              <FieldLabel>¿Cómo vivís? (opcional)</FieldLabel>
               <View style={styles.chips}>
                 {HOUSEHOLD_KINDS.map((k) => (
                   <Chip
                     key={k.value}
                     label={k.label}
                     selected={kind === k.value}
-                    onPress={() => setKind(k.value)}
+                    onPress={() => pickKind(k)}
+                  />
+                ))}
+              </View>
+            </View>
+            <View style={{ gap: spacing.sm }}>
+              <FieldLabel>¿Hay mascotas? (opcional)</FieldLabel>
+              <View style={styles.chips}>
+                {EXTRAS.filter((e) => PETS.includes(e.value)).map((e) => (
+                  <Chip
+                    key={e.value}
+                    label={`${e.icon} ${e.label}`}
+                    selected={extras.includes(e.value)}
+                    onPress={() => toggleExtra(e.value)}
                   />
                 ))}
               </View>
               <Text style={styles.hint}>
-                Para sugerir: con 3 o más personas, cocina y baño van más a menudo.
+                Para sugerir: con 3 o más personas, cocina y baño van más a menudo; con mascotas,
+                sus tareas.
               </Text>
             </View>
           </>
@@ -224,7 +289,7 @@ export default function Bienvenida() {
           })}
 
         {step === 2 &&
-          EXTRAS.map((e) => {
+          EXTRAS.filter((e) => !PETS.includes(e.value)).map((e) => {
             const on = extras.includes(e.value);
             return (
               <Pressable

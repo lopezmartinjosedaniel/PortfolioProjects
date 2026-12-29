@@ -168,6 +168,7 @@ export function saveFeedback(d: {
   body: string;
   contact: string | null;
   tech: object | null;
+  report?: object | null;
 }) {
   return rpc<string>('send_feedback', {
     p_household: d.householdId,
@@ -176,6 +177,8 @@ export function saveFeedback(d: {
     p_body: d.body,
     p_contact: d.contact,
     p_tech: d.tech,
+    // Con report, la función de 7 parámetros (0.100); sin él, la de siempre.
+    ...(d.report ? { p_report: d.report } : {}),
   });
 }
 

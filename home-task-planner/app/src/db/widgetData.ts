@@ -3,6 +3,7 @@ import { isNull } from 'drizzle-orm';
 import { onVacation } from '@/domain/absences';
 import type { ISODate } from '@/domain/dates';
 import { FESTIVE_KEY, festiveCostume, type Costume } from '@/domain/festive';
+import { readFestiveSettings } from './festiveSettings';
 import {
   MASCOT_COLOR_KEY,
   MASCOT_KEY,
@@ -102,7 +103,10 @@ export function widgetExpression(
 export function widgetData(db: Db, today: ISODate): WidgetData {
   const me = getMe(db);
   const showMascot = getLocal(db, MASCOT_KEY) !== 'off';
-  const costume = showMascot && getLocal(db, FESTIVE_KEY) !== 'off' ? festiveCostume(today) : null;
+  const costume =
+    showMascot && getLocal(db, FESTIVE_KEY) !== 'off'
+      ? festiveCostume(today, readFestiveSettings(db))
+      : null;
   const color = parseMascotColor(getLocal(db, MASCOT_COLOR_KEY));
   if (!me) return { kind: 'no-home', mascot: showMascot ? 'thinking' : null, costume, color };
   const absences = loadAbsences(db);

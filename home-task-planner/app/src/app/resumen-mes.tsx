@@ -165,7 +165,7 @@ export default function ResumenMes() {
                 {s.joint.count > 0 && (
                   <Line
                     color={colors.both}
-                    label="Juntos"
+                    label="En común"
                     value={formatDuration(s.joint.minutes)}
                     hint={`${s.joint.count} ${s.joint.count === 1 ? 'tarea' : 'tareas'}, cuentan enteras para cada persona`}
                   />

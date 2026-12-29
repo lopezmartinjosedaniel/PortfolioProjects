@@ -135,7 +135,7 @@ export function tourSteps(opts: {
           route: '/hogar',
           target: 'hogar.people',
           title: '¿Vives con alguien más?',
-          body: 'Invítale desde aquí con un QR o un enlace (o añádele sin móvil). Las tareas se reparten solas según lo que lleva cada uno.',
+          body: 'Invítale desde aquí con un QR o un enlace (o añádele sin móvil). Las tareas se reparten solas según lo que lleva cada persona.',
           expression: 'wink',
         }
       : {
@@ -143,7 +143,7 @@ export function tourSteps(opts: {
           route: '/hogar',
           target: 'hogar.people',
           title: '¿Alguien va más cargado esta semana?',
-          body: 'En «Reparto de la semana» ves lo de cada uno. «Recalcular reparto» reparte lo que queda según lo que ya habéis hecho.',
+          body: 'En «Reparto de la semana» ves lo de cada persona. «Recalcular reparto» reparte lo que queda según lo que ya habéis hecho.',
           expression: 'thinking',
         },
     {

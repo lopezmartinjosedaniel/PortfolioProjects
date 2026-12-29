@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MONTH_SHORT, parseSeason, seasonLabel } from '@/domain/season';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { addDays, formatRelativeDay, type ISODate } from '@/domain/dates';
 import { DAY_PARTS, type DayPart } from '@/domain/dayPart';
@@ -11,12 +11,12 @@ import { MAX_STEPS, type StepDraft } from '@/domain/steps';
 import type { Intensity } from '@/domain/templates';
 import { useToday } from '@/lib/useToday';
 
-import { Button, Chip, DisclosureHeader, FieldLabel, Footer, TextField } from './components';
+import { Button, Chip, FieldLabel, Footer, TextField } from './components';
 import { DuplicateNotice } from './DuplicateNotice';
 import { pickDate } from './pickDate';
 import { RecurrencePicker } from './RecurrencePicker';
 import { StepsEditor } from './StepsEditor';
-import { colors, spacing } from './theme';
+import { colors, radius, spacing } from './theme';
 
 export type TaskFormValues = {
   title: string;
@@ -133,14 +133,10 @@ export function TaskForm({
   const [afterDays, setAfterDays] = useState(initial.afterDays);
   const [afterText, setAfterText] = useState(String(initial.afterDays));
   const [search, setSearch] = useState('');
-  // Por capas (0.33, HU4.8): nombre, habitación y frecuencia a la vista; lo demás en «Más
-  // opciones», abierto de entrada si la tarea ya usa algo de ahí.
-  const [more, setMore] = useState(
-    initialPattern !== null ||
-      initial.afterTaskId !== null ||
-      initial.steps.length > 0 ||
-      initial.intensity !== 2,
-  );
+  // Sin «Más opciones» (0.101, lienzo de UX 37, MO1–MO4 A): todo a la vista en su sitio; la
+  // temporada y los pasos, en filas que se abren (abiertas si la tarea ya los tiene).
+  const [seasonOpen, setSeasonOpen] = useState((initial.season ?? []).length > 0);
+  const [stepsOpen, setStepsOpen] = useState(initial.steps.length > 0);
   const today = useToday();
   const previous = chainOptions.find((o) => o.id === afterTaskId) ?? null;
   const wait = afterCustom ? parseInt(afterText, 10) : afterDays;
@@ -252,10 +248,8 @@ export function TaskForm({
                 setCustom(true);
               }}
             />
-            {more && (
-              <Chip label="Días concretos" selected={byDays} onPress={() => choose('days')} />
-            )}
-            {more && chainOptions.length > 0 && (
+            <Chip label="Días concretos" selected={byDays} onPress={() => choose('days')} />
+            {chainOptions.length > 0 && (
               <Chip
                 label="Después de otra tarea"
                 selected={chained}
@@ -359,6 +353,30 @@ export function TaskForm({
               keyboardType="number-pad"
             />
           )}
+          {initial.season !== undefined &&
+            !oneOff &&
+            (seasonOpen ? (
+              <>
+                <FieldLabel>Temporada</FieldLabel>
+                <View style={styles.chips}>
+                  {MONTH_SHORT.map((label, i) => (
+                    <Chip
+                      key={label}
+                      label={label}
+                      selected={season.includes(i + 1)}
+                      onPress={() => toggleMonth(i + 1)}
+                    />
+                  ))}
+                </View>
+                <Text style={styles.hint}>
+                  {parseSeason(season.join(','))
+                    ? `Solo toca ${seasonLabel(parseSeason(season.join(',')))}; el resto del año no sale ni cuenta en el reparto.`
+                    : 'Todo el año. Elige meses si solo toca en una temporada (p. ej. regar la terraza).'}
+                </Text>
+              </>
+            ) : (
+              <OpenRow label="Temporada" value="Todo el año" onPress={() => setSeasonOpen(true)} />
+            ))}
         </View>
 
         <View style={styles.block}>
@@ -379,90 +397,58 @@ export function TaskForm({
           </Text>
         </View>
 
-        <DisclosureHeader
-          title="Más opciones"
-          summary={
-            initial.minutes !== undefined
-              ? 'Días concretos, encadenada, intensidad, duración y pasos'
-              : 'Días concretos, encadenada, intensidad y pasos'
-          }
-          open={more}
-          onToggle={() => setMore((m) => !m)}
-        />
-
-        {more && (
-          <View style={styles.block}>
-            <FieldLabel>Intensidad</FieldLabel>
-            <View style={styles.chips}>
-              {INTENSITIES.map((i) => (
-                <Chip
-                  key={i.value}
-                  label={i.label}
-                  selected={intensity === i.value}
-                  onPress={() => setIntensity(i.value)}
-                />
-              ))}
-            </View>
-            <Text style={styles.hint}>
-              {typicalMinutesFor(title) !== null
-                ? `Cuánto cansa. Por su nombre, suele llevar ~${typicalMinutes(title, intensity)} min; se ajusta cuando lo cronometres.`
-                : `Cuánto cansa. Sin otra pista, se estima ~${typicalMinutes(title, intensity)} min hasta que lo cronometres.`}
-            </Text>
-            {initial.season !== undefined && !oneOff && (
-              <>
-                <FieldLabel>Temporada</FieldLabel>
-                <View style={styles.chips}>
-                  {MONTH_SHORT.map((label, i) => (
-                    <Chip
-                      key={label}
-                      label={label}
-                      selected={season.includes(i + 1)}
-                      onPress={() => toggleMonth(i + 1)}
-                    />
-                  ))}
-                </View>
-                <Text style={styles.hint}>
-                  {parseSeason(season.join(','))
-                    ? `Solo toca ${seasonLabel(parseSeason(season.join(',')))}; el resto del año no sale ni cuenta en el reparto.`
-                    : 'Todo el año. Elige meses si solo toca en una temporada (p. ej. regar la terraza).'}
-                </Text>
-              </>
-            )}
-            {minutes !== undefined && (
-              <>
-                <FieldLabel>Duración estimada</FieldLabel>
-                <View style={styles.minutesRow}>
-                  {[-5, -1].map((d) => (
-                    <Chip
-                      key={d}
-                      label={String(d)}
-                      selected={false}
-                      onPress={() => stepMinutes(d)}
-                    />
-                  ))}
-                  <Text
-                    style={styles.minutes}
-                    accessibilityLabel={`Duración estimada: ${minutes} minutos`}
-                    accessibilityLiveRegion="polite"
-                  >
-                    {minutes} min
-                  </Text>
-                  {[1, 5].map((d) => (
-                    <Chip key={d} label={`+${d}`} selected={false} onPress={() => stepMinutes(d)} />
-                  ))}
-                </View>
-                <Text style={styles.hint}>
-                  {wholeHouse
-                    ? 'La de toda la casa, para todo el hogar. Vale hasta que la cronometres.'
-                    : 'Para todo el hogar. Vale hasta la próxima vez que la cronometres.'}
-                </Text>
-              </>
-            )}
+        <View style={styles.block}>
+          <FieldLabel>Esfuerzo</FieldLabel>
+          <Text style={styles.subLabel}>Intensidad</Text>
+          <View style={styles.chips}>
+            {INTENSITIES.map((i) => (
+              <Chip
+                key={i.value}
+                label={i.label}
+                selected={intensity === i.value}
+                onPress={() => setIntensity(i.value)}
+              />
+            ))}
           </View>
-        )}
+          <Text style={styles.hint}>
+            {typicalMinutesFor(title) !== null
+              ? `Cuánto cansa. Por su nombre, suele llevar ~${typicalMinutes(title, intensity)} min; se ajusta cuando lo cronometres.`
+              : `Cuánto cansa. Sin otra pista, se estima ~${typicalMinutes(title, intensity)} min hasta que lo cronometres.`}
+          </Text>
+          {minutes !== undefined && (
+            <>
+              <Text style={styles.subLabel}>Duración estimada</Text>
+              <View style={styles.minutesRow}>
+                {[-5, -1].map((d) => (
+                  <Chip key={d} label={String(d)} selected={false} onPress={() => stepMinutes(d)} />
+                ))}
+                <Text
+                  style={styles.minutes}
+                  accessibilityLabel={`Duración estimada: ${minutes} minutos`}
+                  accessibilityLiveRegion="polite"
+                >
+                  {minutes} min
+                </Text>
+                {[1, 5].map((d) => (
+                  <Chip key={d} label={`+${d}`} selected={false} onPress={() => stepMinutes(d)} />
+                ))}
+              </View>
+              <Text style={styles.hint}>
+                {wholeHouse
+                  ? 'La de toda la casa, para todo el hogar. Vale hasta que la cronometres.'
+                  : 'Para todo el hogar. Vale hasta la próxima vez que la cronometres.'}
+              </Text>
+            </>
+          )}
+        </View>
 
-        {more && (
+        {stepsOpen ? (
           <StepsEditor steps={steps} onChange={setSteps} text={stepText} onText={setStepText} />
+        ) : (
+          <View style={styles.block}>
+            <FieldLabel>Pasos (opcional)</FieldLabel>
+            <OpenRow label="+ Añadir pasos" onPress={() => setStepsOpen(true)} />
+          </View>
         )}
         {extra}
       </ScrollView>
@@ -501,6 +487,29 @@ export function TaskForm({
   );
 }
 
+/** Fila que se abre (Temporada, Pasos): el valor actual y «›» (0.101, MO3–MO4). */
+function OpenRow({
+  label,
+  value,
+  onPress,
+}: {
+  label: string;
+  value?: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={value ? `${label}: ${value}. Cambiar` : label}
+      onPress={onPress}
+      style={styles.openRow}
+    >
+      <Text style={[styles.openLabel, !value && { color: colors.primary }]}>{label}</Text>
+      {value && <Text style={styles.openValue}>{value} ›</Text>}
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md },
   block: { gap: spacing.sm },
@@ -515,4 +524,15 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   subLabel: { fontSize: 13, color: colors.ink, fontWeight: '600' },
+  openRow: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+  },
+  openLabel: { fontSize: 15, fontWeight: '700', color: colors.ink },
+  openValue: { fontSize: 14, fontWeight: '700', color: colors.primary },
 });

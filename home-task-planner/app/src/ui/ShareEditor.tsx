@@ -1,5 +1,7 @@
 import { Text, View } from 'react-native';
 
+import { formatEligible } from '@/domain/eligible';
+
 import { Card, Chip, FieldLabel } from './components';
 import { colors, spacing } from './theme';
 
@@ -9,6 +11,8 @@ export type ShareValue = {
   mode: ShareMode;
   fixedMemberId: string | null;
   assignedMemberId: string | null;
+  /** «Quién puede hacerla» (0.101, SB6): ids elegidos; todas por defecto. */
+  eligible?: string[];
 };
 
 type Props = {
@@ -42,32 +46,74 @@ export function ShareEditor({ people, value, onChange }: Props) {
           />
         ))}
         <Chip
-          label="Juntos"
+          label="En común"
           selected={mode === 'joint'}
           onPress={() => onChange({ ...value, mode: 'joint', fixedMemberId: null })}
         />
       </View>
       <Text style={{ fontSize: 13, color: colors.inkMuted }}>
         {mode === 'rotating'
-          ? 'Va pasando a quien menos carga lleve. Ahora le toca a (al hacerla vuelve a repartirse):'
+          ? 'Va pasando a quien menos carga lleve (al hacerla vuelve a repartirse).'
           : mode === 'fixed'
             ? 'Siempre la misma persona.'
-            : 'La hacéis entre todos: cuenta para cada uno.'}
+            : 'La hacéis en común: cuenta entera para cada persona.'}
       </Text>
       {mode === 'rotating' && (
+        <>
+          <FieldLabel>Quién puede hacerla</FieldLabel>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+            {people.map((p) => {
+              const chosen = value.eligible ?? people.map((x) => x.id);
+              const on = chosen.includes(p.id);
+              return (
+                <Chip
+                  key={p.id}
+                  label={on ? `✓ ${p.name}` : p.name}
+                  selected={on}
+                  onPress={() => {
+                    const next = on ? chosen.filter((id) => id !== p.id) : [...chosen, p.id];
+                    // Al menos una persona.
+                    if (next.length === 0) return;
+                    const assigned =
+                      value.assignedMemberId && next.includes(value.assignedMemberId)
+                        ? value.assignedMemberId
+                        : null;
+                    onChange({ ...value, eligible: next, assignedMemberId: assigned });
+                  }}
+                />
+              );
+            })}
+          </View>
+          <Text style={{ fontSize: 13, color: colors.inkMuted }}>
+            {eligibleHelp(people, value.eligible)}
+          </Text>
+          <FieldLabel>Ahora le toca a</FieldLabel>
+        </>
+      )}
+      {mode === 'rotating' && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-          {people.map((p) => (
-            <Chip
-              key={p.id}
-              label={p.name}
-              selected={value.assignedMemberId === p.id}
-              onPress={() => onChange({ ...value, assignedMemberId: p.id })}
-            />
-          ))}
+          {people
+            .filter((p) => (value.eligible ?? [p.id]).includes(p.id))
+            .map((p) => (
+              <Chip
+                key={p.id}
+                label={p.name}
+                selected={value.assignedMemberId === p.id}
+                onPress={() => onChange({ ...value, assignedMemberId: p.id })}
+              />
+            ))}
         </View>
       )}
     </Card>
   );
+}
+
+/** Ayuda bajo «Quién puede hacerla». */
+export function eligibleHelp(people: { id: string; name: string }[], eligible?: string[]): string {
+  const names = people.filter((p) => !eligible || eligible.includes(p.id)).map((p) => p.name);
+  if (!eligible || names.length === people.length) return 'Todas las personas (por defecto).';
+  if (names.length === 1) return `Solo ${names[0]}: la tarea es suya.`;
+  return `Rota entre ${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}.`;
 }
 
 /**
@@ -77,13 +123,18 @@ export function ShareEditor({ people, value, onChange }: Props) {
 export function shareChanges(
   before: ShareValue,
   after: ShareValue,
-): { mode: boolean; assignee: string | null } {
+  everyone: string[] = [],
+): { mode: boolean; assignee: string | null; eligible: { value: string | null } | null } {
   const mode = before.mode !== after.mode || before.fixedMemberId !== after.fixedMemberId;
+  const was = formatEligible(before.eligible ?? everyone, everyone);
+  const now =
+    after.mode === 'rotating' ? formatEligible(after.eligible ?? everyone, everyone) : was;
+  const eligible = now !== was ? { value: now } : null;
   const assignee =
     after.mode === 'rotating' &&
     after.assignedMemberId !== null &&
     after.assignedMemberId !== before.assignedMemberId
       ? after.assignedMemberId
       : null;
-  return { mode, assignee };
+  return { mode, assignee, eligible };
 }

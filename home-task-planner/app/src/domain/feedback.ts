@@ -19,6 +19,8 @@ export type FeedbackDraft = {
   body: string;
   contact: string | null;
   tech: Record<string, unknown> | null;
+  /** Reportar un error (0.100): campos estructurados; null en las sugerencias. */
+  report?: Record<string, unknown> | null;
 };
 
 /** Lo que se puede enviar; null si el texto está vacío. Recorta lo que sobra. */
@@ -28,7 +30,7 @@ export function cleanFeedback(
   const body = draft.body.trim().slice(0, MAX_FEEDBACK);
   if (!body) return null;
   const contact = draft.contact.trim().slice(0, MAX_CONTACT);
-  return { ...draft, body, contact: contact || null };
+  return { ...draft, body, contact: contact || null, report: draft.report ?? null };
 }
 
 /**

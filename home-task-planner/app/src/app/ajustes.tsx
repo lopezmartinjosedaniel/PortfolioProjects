@@ -52,6 +52,8 @@ import { CONFETTI_KEY } from '@/ui/celebrations';
 import { FIRST_STEPS_KEY } from '@/ui/FirstStepsCard';
 import { currentAccountId, isOperator } from '@/sync/supabase';
 import { FESTIVE_KEY, festiveHelp } from '@/domain/festive';
+import { readFestiveSettings } from '@/db/festiveSettings';
+import { canSwitchIcon } from '@/lib/festiveIcon';
 import { MASCOT_COLOR_KEY, MASCOT_COLORS, parseMascotColor } from '@/domain/mascot';
 import { useToday } from '@/lib/useToday';
 import { STREAK_WIDGET, TIME_WIDGET } from '@/widget/StatWidgets';
@@ -488,14 +490,27 @@ export default function AjustesScreen() {
           </View>
           {mascotOn && (
             <View style={[styles.row, { paddingLeft: spacing.lg }]}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <FieldLabel>Disfraces en fiestas</FieldLabel>
-                <Text style={styles.help}>{festiveHelp(today)}</Text>
-              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityHint="Abre los festivos, las fiestas y el icono de la app"
+                onPress={() => router.push('/fiestas')}
+                style={{ flex: 1, gap: 2 }}
+              >
+                <FieldLabel>Disfraces en fiestas ›</FieldLabel>
+                <Text style={styles.help}>
+                  {festiveOn
+                    ? festiveHelp(today, readFestiveSettings(db))
+                    : 'Toca para elegir festivos y fiestas.'}
+                </Text>
+              </Pressable>
               <Toggle
                 accessibilityLabel="Disfraces de Hogarín en fiestas"
                 value={festiveOn}
-                onValueChange={(on) => setLocal(db, FESTIVE_KEY, on ? null : 'off')}
+                onValueChange={(on) => {
+                  setLocal(db, FESTIVE_KEY, on ? null : 'off');
+                  // Al encenderlos se ofrece también el icono (IC2 A).
+                  if (on && canSwitchIcon()) router.push('/fiestas');
+                }}
               />
             </View>
           )}
@@ -713,7 +728,12 @@ export default function AjustesScreen() {
           {tipsReset && (
             <Text style={styles.help}>Hecho: Hogarín volverá a explicar cada pantalla.</Text>
           )}
-          <Button label="Enviar una sugerencia" onPress={() => router.push('/sugerencia')} />
+          <Button label="Reportar un error" onPress={() => router.push('/reportar')} />
+          <Button
+            label="Enviar una sugerencia"
+            variant="secondary"
+            onPress={() => router.push('/sugerencia')}
+          />
         </Card>
 
         <SectionTitle>Versión</SectionTitle>

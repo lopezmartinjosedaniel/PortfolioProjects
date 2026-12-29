@@ -38,7 +38,7 @@ export default function Frecuencia() {
         </Text>
         {result.loads.length > 0 && (
           <Card style={{ gap: spacing.sm }}>
-            <Text style={styles.help}>Minutos de esta semana de cada uno:</Text>
+            <Text style={styles.help}>Minutos de esta semana de cada persona:</Text>
             {result.loads.map((l) => (
               <View key={l.memberId} style={styles.loadRow}>
                 <Text style={styles.item}>{l.name}</Text>
