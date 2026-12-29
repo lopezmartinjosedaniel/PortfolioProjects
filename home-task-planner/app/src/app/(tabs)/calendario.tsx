@@ -180,10 +180,38 @@ export default function CalendarioScreen() {
     return lines;
   };
 
-  // Totales del mes (vista mes).
-  const monthDone = monthDays.flatMap(doneOn);
-  const monthSplit = splitMinutes(monthDone, memberIds);
-  const monthPlanned = monthDays.filter((d) => d >= today).flatMap(plannedOn);
+  // Totales de un periodo: el mes, o la semana (0.101, lienzo 39, SR2). Siguen el filtro (SR4).
+  const totals = (days: ISODate[]) => {
+    const done = days.flatMap(doneOn);
+    const split = splitMinutes(done, memberIds);
+    const planned = days.filter((d) => d >= today).flatMap(plannedOn);
+    return [
+      { label: 'Hecho', value: `${done.length} tareas · ${sumMinutes(done)} min` },
+      ...(planned.length > 0
+        ? [{ label: 'Previsto (desde hoy)', value: `${sumMinutes(planned)} min` }]
+        : []),
+      ...(shared
+        ? [
+            ...people.map((p) => ({
+              label: `${p.name} (con conjuntas)`,
+              value: `${split.perMember.get(p.id) ?? 0} min · ${Math.round(
+                (split.share.get(p.id) ?? 0) * 100,
+              )} %`,
+              color: p.color,
+            })),
+            { label: 'En común', value: `${split.joint} min`, color: 'joint' as const },
+          ]
+        : []),
+    ];
+  };
+  const absenceButton = (day: ISODate) =>
+    day >= today && (
+      <Button
+        label="Apuntar ausencia o vacaciones"
+        variant="secondary"
+        onPress={() => router.push({ pathname: '/ausencias', params: { day } })}
+      />
+    );
 
   // Pantallas anchas (0.91, PA1): el día elegido, a la derecha.
   const weekDay = (
@@ -194,6 +222,8 @@ export default function CalendarioScreen() {
           <Text style={styles.legendText}>{awayOn(selected)}</Text>
         </View>
       )}
+      {/* Resumen del día, como en Mes (0.101, lienzo 39, SR1 y SR3). */}
+      <DaySummary lines={summary(selected)}>{absenceButton(selected)}</DaySummary>
       <DayDetail
         day={selected}
         today={today}
@@ -220,13 +250,7 @@ export default function CalendarioScreen() {
               setMode('week');
             }}
           />
-          {monthDay >= today && (
-            <Button
-              label="Apuntar ausencia o vacaciones"
-              variant="secondary"
-              onPress={() => router.push({ pathname: '/ausencias', params: { day: monthDay } })}
-            />
-          )}
+          {absenceButton(monthDay)}
         </DaySummary>
       )}
     </>
@@ -356,6 +380,15 @@ export default function CalendarioScreen() {
                 </View>
               )}
               {!panes && weekDay}
+              <Text
+                style={styles.section}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+              >
+                Totales de la semana
+              </Text>
+              <DaySummary lines={totals(week)} />
             </>
           ) : (
             <>
@@ -377,33 +410,7 @@ export default function CalendarioScreen() {
               >
                 Totales de {formatMonth(month)}
               </Text>
-              <DaySummary
-                lines={[
-                  {
-                    label: 'Hecho',
-                    value: `${monthDone.length} tareas · ${sumMinutes(monthDone)} min`,
-                  },
-                  ...(monthPlanned.length > 0
-                    ? [{ label: 'Previsto (desde hoy)', value: `${sumMinutes(monthPlanned)} min` }]
-                    : []),
-                  ...(shared
-                    ? [
-                        ...people.map((p) => ({
-                          label: `${p.name} (con conjuntas)`,
-                          value: `${monthSplit.perMember.get(p.id) ?? 0} min · ${Math.round(
-                            (monthSplit.share.get(p.id) ?? 0) * 100,
-                          )} %`,
-                          color: p.color,
-                        })),
-                        {
-                          label: 'En común',
-                          value: `${monthSplit.joint} min`,
-                          color: 'joint' as const,
-                        },
-                      ]
-                    : []),
-                ]}
-              />
+              <DaySummary lines={totals(monthDays)} />
             </>
           )}
         </ScrollView>

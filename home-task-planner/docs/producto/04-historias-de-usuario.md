@@ -897,6 +897,15 @@ Como miembro, quiero que Hogarín se vista en mis fiestas, no en las que la app 
   símbolos religiosos. Un festivo sin disfraz propio lleva el gorro de fiesta.
 - Lo lleva Hogarín en la app y en los tres widgets.
 
+**HU12.13 · Resumen y totales en la vista Semana** — S · 0.101 · ✅
+Como miembro, quiero ver en Calendario › Semana el resumen del día elegido, sus totales de la semana
+y apuntar una ausencia, sin tener que pasar a Mes.
+
+- Tarjeta del día arriba (las mismas líneas que en Mes) con «Apuntar ausencia o vacaciones» en hoy
+  y días futuros.
+- «Totales de la semana» al final: Hecho, Previsto (desde hoy), cada persona con conjuntas y %, y En
+  común. Todo sigue el filtro de persona.
+
 **HU14.29 · Priorizar en Hoy** — S · 0.101 · ✅
 Como miembro, quiero marcar algunas tareas de Hoy como prioritarias para que se vean, poder ver
 solo esas y ordenarlas arriba.
@@ -1047,6 +1056,7 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | HU14.27      | `domain/festive.ts`, `domain/holidayCalendar.ts`, `calendar/holidays.ts`, `db/festiveSettings.ts`, `app/fiestas.tsx`, `domain/mascot.ts`                                  | `festive.test.ts`, `widgetData.test.ts`                                                |
 | HU14.28      | `plugins/withFestiveIcons.js`, `scripts/iconos-fiesta.mjs`, `lib/festiveIcon.ts`, `modules/hogarin-android` (`LauncherIcon.kt`)                                           | `festiveIcons.test.ts`                                                                 |
 | HU14.29      | `db/repo.ts` (`setTaskPriority`), `db/views.ts`, `db/todaySort.ts`, `ui/TaskRow.tsx`, `ui/ListControls.tsx`, `20270318000000_priorizar.sql`                               | `priority0101.test.ts`, `TaskRow.test.tsx`, `tests.sql` (priorizar)                    |
+| HU12.13      | `app/(tabs)/calendario.tsx`, `ui/calendar/DayDetail.tsx` (`DaySummary`)                                                                                                   | `semana0101.test.tsx`                                                                  |
 | HU15.3       | `app/privacidad.tsx`, `forget_me()`                                                                                                                                       | `tests.sql` (borrado)                                                                  |
 | HU17.x       | `lib/usage.ts`, `app/analisis.tsx`, `record_usage`                                                                                                                        | `lib/__tests__/usage.test.ts`, `tests.sql`                                             |
 

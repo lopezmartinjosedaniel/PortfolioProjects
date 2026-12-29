@@ -544,6 +544,7 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 7. Enciende «Disfrazar también el icono» un día con disfraz y sal de la app: al rato el icono lleva el mismo objeto. Apágalo y sal: vuelve el de siempre. Los accesos del icono (mantener pulsado) siguen saliendo.
 8. Editar una tarea: no hay «Más opciones». En Frecuencia salen «Días concretos» y «Después de otra tarea»; debajo, «Temporada · Todo el año ›», que al tocarla enseña los meses. Más abajo, «Esfuerzo» (Baja, Media, Alta y la duración estimada) y «+ Añadir pasos». Una tarea con pasos o temporada los enseña abiertos.
 9. Hoy › ⋯ de una tarea › «Priorizar» (es lo primero): sale ★ delante del nombre y la fila con fondo suave; con TalkBack dice «priorizada». En el otro móvil, al sincronizar, también. Ver y ordenar › «Solo las priorizadas»: solo quedan esas, y el punto de «Ver» se enciende. Orden «Prioridad»: «Priorizadas» arriba y «El resto» debajo. Márcala hecha: pierde la ★; si la deshaces, la recupera.
+10. Calendario › Semana: bajo la tira de días, la tarjeta del día (cada persona, En común, Tareas hechas, Queda hoy) con «Apuntar ausencia o vacaciones», que abre Ausencias con ese día. En un día pasado no sale el botón. Al final, «Totales de la semana» con las mismas líneas que los del mes. Con el filtro en una persona, los números cambian.
 
 ### 5.122 · Reportar un error (0.100)
 
