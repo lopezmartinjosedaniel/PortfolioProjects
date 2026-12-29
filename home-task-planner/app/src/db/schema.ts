@@ -138,6 +138,8 @@ export const completions = sqliteTable('completions', {
   /** Tarea de compra: lo que costó, en céntimos, y quién lo pagó (HU6.8). */
   costCents: integer('cost_cents'),
   paidBy: text('paid_by'),
+  /** Varias personas pagan (0.102): «id:céntimos,…»; null = todo `paidBy`. */
+  paidSplit: text('paid_split'),
   /** Quién dio las gracias por este registro (0.92, QB4): lista JSON de ids de persona. */
   thanks: text('thanks'),
   ...syncColumns,
@@ -336,6 +338,8 @@ export const expenses = sqliteTable('expenses', {
   concept: text('concept').notNull(),
   costCents: integer('cost_cents').notNull(),
   paidBy: text('paid_by').notNull(),
+  /** Varias personas pagan (0.102): «id:céntimos,…»; null = todo `paidBy`. */
+  paidSplit: text('paid_split'),
   toMemberId: text('to_member_id'),
   ...syncColumns,
 });
@@ -411,6 +415,23 @@ export const extraWork = sqliteTable('extra_work', {
   ...syncColumns,
 });
 
+/**
+ * Cuenta conjunta (0.102, lienzo 40): atajo de «¿Quién pagó?» que marca a sus titulares con su
+ * reparto. No tiene saldo propio; cada gasto guarda lo que puso cada persona.
+ */
+export const jointAccounts = sqliteTable('joint_accounts', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  name: text('name').notNull(),
+  /** Titulares: ids separados por comas (2 o más). */
+  memberIds: text('member_ids').notNull(),
+  /** Porcentajes en el mismo orden, separados por comas; null = a partes iguales. */
+  percents: text('percents'),
+  ...syncColumns,
+});
+
 /** Ajustes solo de este móvil. */
 export const localSettings = sqliteTable('local_settings', {
   key: text('key').primaryKey(),
@@ -429,6 +450,7 @@ export const appLog = sqliteTable('app_log', {
 
 export const schema = {
   appliances,
+  jointAccounts,
   extraWork,
   taskRequests,
   planOverrides,

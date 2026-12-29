@@ -55,8 +55,113 @@ export function monthLabel(month: string): string {
 export type Purchase = {
   costCents: number | null;
   paidBy: string | null;
+  /** Varias personas pagan (0.102): «id:céntimos,…»; null = todo `paidBy`. */
+  paidSplit?: string | null;
   toMemberId?: string | null;
 };
+
+/** Lo que puso una persona en un gasto pagado entre varias (lienzo 40, PG1). */
+export type PayerPart = { memberId: string; cents: number };
+
+const MEMBER_ID = /^[0-9A-Za-z-]{1,64}$/;
+/** Como mucho, 20 personas en un mismo pago (lo mismo que acepta el servidor). */
+export const MAX_PAYERS = 20;
+
+/** Une las partes de la misma persona y quita las de 0 céntimos, en el orden de aparición. */
+function mergeParts(parts: PayerPart[]): PayerPart[] {
+  const out = new Map<string, number>();
+  for (const p of parts) {
+    if (p.cents > 0) out.set(p.memberId, (out.get(p.memberId) ?? 0) + p.cents);
+  }
+  return [...out].map(([memberId, cents]) => ({ memberId, cents }));
+}
+
+/** «id:céntimos,…» → partes; null si no hay al menos dos personas o algo no se entiende. */
+export function parsePaidSplit(raw: string | null | undefined): PayerPart[] | null {
+  if (!raw) return null;
+  const parts: PayerPart[] = [];
+  for (const item of raw.split(',')) {
+    const [memberId, cents, extra] = item.split(':');
+    const n = Number(cents);
+    if (extra !== undefined || !MEMBER_ID.test(memberId ?? '') || !/^\d{1,7}$/.test(cents ?? '')) {
+      return null;
+    }
+    parts.push({ memberId, cents: n });
+  }
+  const merged = mergeParts(parts);
+  return merged.length >= 2 && merged.length <= MAX_PAYERS ? merged : null;
+}
+
+/** Partes → «id:céntimos,…»; null si al final paga una sola persona. */
+export function formatPaidSplit(parts: PayerPart[]): string | null {
+  const merged = mergeParts(parts);
+  if (merged.length < 2) return null;
+  if (merged.length > MAX_PAYERS) throw new RangeError('Como mucho, 20 personas en un pago');
+  return merged.map((p) => `${p.memberId}:${p.cents}`).join(',');
+}
+
+/**
+ * Reparte `cents` según pesos (todos 0 = a partes iguales) sin perder céntimos: los que no
+ * cuadran van a quien más decimales perdió y, a igualdad, a quien va antes.
+ */
+export function splitCents(cents: number, weights: number[]): number[] {
+  if (weights.length === 0) return [];
+  const sum = weights.reduce((a, b) => a + Math.max(0, b), 0);
+  const w =
+    sum > 0 ? weights.map((x) => Math.max(0, x) / sum) : weights.map(() => 1 / weights.length);
+  const exact = w.map((x) => cents * x);
+  const parts = exact.map(Math.floor);
+  let left = cents - parts.reduce((a, b) => a + b, 0);
+  const order = exact
+    .map((x, i) => ({ i, frac: x - Math.floor(x) }))
+    .sort((a, b) => b.frac - a.frac || a.i - b.i);
+  for (const { i } of order) {
+    if (left <= 0) break;
+    parts[i] += 1;
+    left -= 1;
+  }
+  return parts;
+}
+
+/**
+ * Quién puso cuánto en un gasto: el reparto guardado si cuadra con el importe; si no, todo
+ * `paidBy` (lo de siempre, y lo que ven las versiones anteriores).
+ */
+export function payersOf(p: Purchase): PayerPart[] {
+  if (!p.costCents || p.costCents <= 0) return [];
+  const split = parsePaidSplit(p.paidSplit);
+  if (split && split.reduce((a, b) => a + b.cents, 0) === p.costCents) return split;
+  return p.paidBy ? [{ memberId: p.paidBy, cents: p.costCents }] : [];
+}
+
+/** El reparto entre quienes pagaron suma el importe y la primera persona es `paidBy`. */
+export function checkSplit(cents: number, paidBy: string, raw: string | null | undefined) {
+  if (!raw) return;
+  const parts = parsePaidSplit(raw);
+  if (!parts || parts.reduce((a, b) => a + b.cents, 0) !== cents || parts[0].memberId !== paidBy) {
+    throw new RangeError('Lo que puso cada persona debe sumar el importe');
+  }
+}
+
+/** «Ana», «Ana y Sam», «Ana, Sam y Leo». */
+export function joinNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? '';
+  return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
+}
+
+/**
+ * Texto de quién pagó (PG3): «pagó Ana», «pagaron Ana y Sam a partes iguales» o «pagaron Ana
+ * (25,00 €) y Sam (15,00 €)». Sin género: el verbo concuerda con el número de personas.
+ */
+export function payersText(parts: PayerPart[], nameOf: (id: string) => string): string {
+  if (parts.length === 0) return '';
+  if (parts.length === 1) return `pagó ${nameOf(parts[0].memberId)}`;
+  const max = Math.max(...parts.map((p) => p.cents));
+  const min = Math.min(...parts.map((p) => p.cents));
+  if (max - min <= 1)
+    return `pagaron ${joinNames(parts.map((p) => nameOf(p.memberId)))} a partes iguales`;
+  return `pagaron ${joinNames(parts.map((p) => `${nameOf(p.memberId)} (${formatEuros(p.cents)})`))}`;
+}
 
 /** Reparto del gasto: porcentaje de cada persona; null = a partes iguales. */
 export type Shares = Record<string, number>;
@@ -119,7 +224,7 @@ export function monthBalances(
       continue;
     }
     total += p.costCents;
-    add(p.paidBy, p.costCents);
+    for (const part of payersOf(p)) add(part.memberId, part.cents);
   }
   const pct = effectiveShares(memberIds, shares);
   const exact = pct.map((x) => (total * x) / 100);

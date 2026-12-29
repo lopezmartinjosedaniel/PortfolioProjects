@@ -517,7 +517,7 @@ select pg_temp.check((select count(*) = 5 and min(body) = 'Algo falla' and bool_
 -- Estado del servidor: con todas las migraciones no falta ninguna.
 select pg_temp.as_user(:ana);
 select pg_temp.check(public.schema_status() -> 'missing' = '[]'::jsonb, 'el servidor tiene todas las migraciones');
-select pg_temp.check(public.schema_status() ->> 'min_app' = '0.25.0', 'el servidor dice la versión mínima de la app');
+select pg_temp.check(public.schema_status() ->> 'min_app' = '0.102.0', 'el servidor dice la versión mínima de la app');
 reset role;
 -- Si falta una del medio, se detecta (se deshace al final del bloque).
 begin;
@@ -1464,6 +1464,50 @@ do $$ declare tid text; begin
   end;
   update public.tasks set prioritized_at = null where id = tid;
 end $$;
+-- 0.102: varias personas pagan y cuentas conjuntas (lienzo 40).
+reset role;
+insert into public.members (id, household_id, name, user_id, created_at, updated_at)
+values ('m-pau', 'h1', 'Pau', '00000000-0000-0000-0000-0000000000c1', '2027-03-25T00:00:00.000Z',
+  '2027-03-25T00:00:00.000Z') on conflict (id) do nothing;
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"expenses","row":{"id":"xs1","household_id":"h1","spent_on":"2027-03-25","concept":"Compra","cost_cents":4000,"paid_by":"m-ana","paid_split":"m-ana:2500,m-pau:1500","created_at":"2027-03-25T10:00:00.000Z","updated_at":"2027-03-25T10:00:00.000Z"}}]');
+select pg_temp.check((select r -> 'row' ->> 'paid_split' = 'm-ana:2500,m-pau:1500'
+  from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
+  where r ->> 'table' = 'expenses' and r -> 'row' ->> 'id' = 'xs1'), 'lo que puso cada persona se sincroniza');
+do $$ begin
+  perform public.sync_push('[{"table":"expenses","row":{"id":"xs2","household_id":"h1","spent_on":"2027-03-25","concept":"Compra","cost_cents":4000,"paid_by":"m-ana","paid_split":"m-ana:4000","created_at":"2027-03-25T10:00:00.000Z","updated_at":"2027-03-25T10:00:00.000Z"}}]');
+  raise exception 'FALLA: se acepta un reparto de una sola persona';
+exception when check_violation then raise notice 'ok · el reparto entre quienes pagaron tiene dos personas o más';
+end $$;
+-- Ana administra el hogar: crea la cuenta de Ana y Pau.
+select public.sync_push('[{"table":"joint_accounts","row":{"id":"ja1","household_id":"h1","name":"Cuenta de Ana y Pau","member_ids":"m-ana,m-pau","percents":"60,40","created_at":"2027-03-25T10:00:00.000Z","updated_at":"2027-03-25T10:00:00.000Z"}}]');
+select pg_temp.check((select count(*) = 1 from public.sync_pull('h1', null) as p,
+  jsonb_array_elements(p -> 'rows') r where r ->> 'table' = 'joint_accounts'), 'las cuentas conjuntas se sincronizan');
+do $$ begin
+  perform public.sync_push('[{"table":"joint_accounts","row":{"id":"ja2","household_id":"h1","name":"Mal","member_ids":"m-ana,m-pau","percents":"60,30","created_at":"2027-03-25T10:00:00.000Z","updated_at":"2027-03-25T10:00:00.000Z"}}]');
+  raise exception 'FALLA: se aceptan porcentajes que no suman 100';
+exception when check_violation then raise notice 'ok · los porcentajes de una cuenta suman 100';
+end $$;
+do $$ begin
+  perform public.sync_push('[{"table":"joint_accounts","row":{"id":"ja3","household_id":"h1","name":"Sola","member_ids":"m-ana","created_at":"2027-03-25T10:00:00.000Z","updated_at":"2027-03-25T10:00:00.000Z"}}]');
+  raise exception 'FALLA: se acepta una cuenta conjunta de una persona';
+exception when check_violation then raise notice 'ok · una cuenta conjunta tiene dos titulares o más';
+end $$;
+reset role;
+-- Pau no administra: cambia la cuenta de la que es titular, pero no crea una ajena.
+update public.household_settings set admin_member_ids = '[]' where id = 'h1';
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
+select public.sync_push('[{"table":"joint_accounts","row":{"id":"ja1","household_id":"h1","name":"Cuenta común","member_ids":"m-ana,m-pau","percents":null,"created_at":"2027-03-25T10:00:00.000Z","updated_at":"2027-03-25T11:00:00.000Z"}}]');
+select public.sync_push('[{"table":"joint_accounts","row":{"id":"ja4","household_id":"h1","name":"Ajena","member_ids":"m-ana,m-abuela","created_at":"2027-03-25T10:00:00.000Z","updated_at":"2027-03-25T11:00:00.000Z"}}]');
+reset role;
+select pg_temp.check((select name = 'Cuenta común' and percents is null from public.joint_accounts where id = 'ja1'),
+  'un titular cambia su cuenta conjunta');
+select pg_temp.check(not exists (select 1 from public.joint_accounts where id = 'ja4'),
+  'quien no es titular ni administra no crea una cuenta ajena');
+select pg_temp.check((select 'joint_accounts' = any (public.household_tables())),
+  'las cuentas conjuntas se borran con el hogar');
+select pg_temp.check((select public.schema_status() ->> 'min_app' = '0.102.0'),
+  'el servidor pide la 0.102 para no descuadrar el saldo');
 reset role;
 reset role;
 reset role;

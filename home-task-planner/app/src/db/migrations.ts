@@ -26,6 +26,7 @@ export const SYNCED_TABLES: { name: string; pk: string[] }[] = [
   { name: 'task_skips', pk: ['id'] },
   { name: 'appliances', pk: ['id'] },
   { name: 'extra_work', pk: ['id'] },
+  { name: 'joint_accounts', pk: ['id'] },
 ];
 
 function outboxTriggers({ name, pk }: { name: string; pk: string[] }): string[] {
@@ -209,6 +210,14 @@ export const MIGRATIONS: string[][] = [
   [`ALTER TABLE tasks ADD COLUMN eligible_member_ids TEXT`],
   // 34 · Priorizar en Hoy (0.101, lienzo 38): cuándo se priorizó; null = sin prioridad.
   [`ALTER TABLE tasks ADD COLUMN prioritized_at TEXT`],
+  // 35 · Varias personas pagan y cuentas conjuntas (0.102, lienzo 40): lo que puso cada persona
+  // («id:céntimos,…»; null = todo `paid_by`) y las cuentas con sus titulares y su reparto.
+  [
+    `ALTER TABLE completions ADD COLUMN paid_split TEXT`,
+    `ALTER TABLE expenses ADD COLUMN paid_split TEXT`,
+    `CREATE TABLE joint_accounts (id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL REFERENCES households(id), name TEXT NOT NULL, member_ids TEXT NOT NULL, percents TEXT, ${sync})`,
+    ...outboxTriggers({ name: 'joint_accounts', pk: ['id'] }),
+  ],
 ];
 
 export type SqlRunner = {

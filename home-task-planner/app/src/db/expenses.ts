@@ -4,6 +4,7 @@ import { addDays, type ISODate } from '@/domain/dates';
 import {
   MAX_COST_CENTS,
   monthBalances,
+  checkSplit,
   parseShares,
   settleUp,
   type Balance,
@@ -31,6 +32,7 @@ export type PurchaseRow = {
   doneOn: ISODate;
   costCents: number | null;
   paidBy: string | null;
+  paidSplit: string | null;
 };
 
 /** Compras hechas (tareas de compra, o con importe) de un mes 'YYYY-MM', las últimas primero. */
@@ -43,6 +45,7 @@ export function monthPurchases(db: Db, month: string): PurchaseRow[] {
       doneOn: completions.doneOn,
       costCents: completions.costCents,
       paidBy: completions.paidBy,
+      paidSplit: completions.paidSplit,
     })
     .from(completions)
     .innerJoin(tasks, eq(tasks.id, completions.taskId))
@@ -120,6 +123,8 @@ export type ExpenseInput = {
   concept: string;
   cents: number;
   paidBy: string;
+  /** Varias personas pagan (0.102): «id:céntimos,…»; null o sin él = todo `paidBy`. */
+  paidSplit?: string | null;
   /** Solo en pagos entre personas: quién recibe. */
   toMemberId?: string | null;
 };
@@ -132,6 +137,7 @@ function checkExpense(input: ExpenseInput) {
   if (input.toMemberId && input.toMemberId === input.paidBy) {
     throw new Error('Un pago es de una persona a otra');
   }
+  checkSplit(input.cents, input.paidBy, input.paidSplit);
 }
 
 /** Apunta un gasto del hogar (o, con `toMemberId`, un pago entre personas). */
@@ -149,6 +155,7 @@ export function addExpense(db: Db, input: ExpenseInput, now: Date): string {
       concept: input.concept.trim(),
       costCents: input.cents,
       paidBy: input.paidBy,
+      paidSplit: input.toMemberId ? null : (input.paidSplit ?? null),
       toMemberId: input.toMemberId ?? null,
       createdAt: iso,
       updatedAt: iso,
@@ -165,6 +172,7 @@ export function updateExpense(db: Db, id: string, input: ExpenseInput, now: Date
       concept: input.concept.trim(),
       costCents: input.cents,
       paidBy: input.paidBy,
+      paidSplit: input.toMemberId ? null : (input.paidSplit ?? null),
       toMemberId: input.toMemberId ?? null,
       updatedAt: now.toISOString(),
     })
@@ -210,6 +218,7 @@ export function purchasesWithoutCost(db: Db, today: ISODate): PurchaseRow[] {
       doneOn: completions.doneOn,
       costCents: completions.costCents,
       paidBy: completions.paidBy,
+      paidSplit: completions.paidSplit,
     })
     .from(completions)
     .innerJoin(tasks, eq(tasks.id, completions.taskId))
