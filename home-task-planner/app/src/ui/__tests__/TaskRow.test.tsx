@@ -158,3 +158,25 @@ describe('TaskRow', () => {
     expect(screen.getByRole('button', { name: 'Más opciones de Compra' })).toBeOnTheScreen();
   });
 });
+
+describe('priorizar en Hoy (0.101, lienzo 38)', () => {
+  it('«Priorizar» es lo primero del menú y la priorizada lleva estrella', async () => {
+    const onPriority = jest.fn();
+    const { rerender } = await render(
+      <TaskRow task={task} onToggle={() => {}} onPriority={onPriority} onOpen={() => {}} />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Limpiar el baño' }));
+    const labels = screen
+      .getAllByRole('button')
+      .map((b) => b.props.accessibilityLabel as string)
+      .filter((l) => ['Priorizar', 'Ver la tarea'].includes(l));
+    expect(labels).toEqual(['Priorizar', 'Ver la tarea']);
+    await fireEvent.press(screen.getByRole('button', { name: 'Priorizar' }));
+    expect(onPriority).toHaveBeenCalled();
+    await rerender(
+      <TaskRow task={{ ...task, prioritized: true }} onToggle={() => {}} onPriority={onPriority} />,
+    );
+    expect(screen.getByLabelText('Priorizada')).toBeTruthy();
+    expect(rowA11yLabel({ ...task, prioritized: true })).toMatch(/^Limpiar el baño\. priorizada/);
+  });
+});

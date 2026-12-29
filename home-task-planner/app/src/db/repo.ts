@@ -566,6 +566,15 @@ function timedSince(db: Db, taskId: string, since: string): boolean {
  * en las de toda la casa se reparte entre las habitaciones. Vale para todo el hogar hasta que se
  * cronometre; `null` vuelve a calcularla sola.
  */
+/** Priorizar o quitar la prioridad en Hoy (0.101, lienzo 38). La ve todo el hogar. */
+export function setTaskPriority(db: Db, taskId: string, on: boolean, now: Date) {
+  const iso = now.toISOString();
+  db.update(tasks)
+    .set({ prioritizedAt: on ? iso : null, updatedAt: iso })
+    .where(eq(tasks.id, taskId))
+    .run();
+}
+
 export function setTaskMinutes(db: Db, taskId: string, totalMinutes: number | null, now: Date) {
   const task = db.select().from(tasks).where(eq(tasks.id, taskId)).get();
   if (!task || task.deletedAt) return;

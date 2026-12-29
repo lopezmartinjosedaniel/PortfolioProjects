@@ -1452,6 +1452,18 @@ do $$ declare tid text; begin
   end;
   update public.tasks set eligible_member_ids = null where id = tid;
 end $$;
+-- 0.101: priorizar en Hoy (tasks.prioritized_at), fecha ISO o null.
+reset role;
+do $$ declare tid text; begin
+  select id into tid from public.tasks order by id limit 1;
+  update public.tasks set prioritized_at = '2027-03-18T10:00:00.000Z' where id = tid;
+  begin
+    update public.tasks set prioritized_at = 'mañana' where id = tid;
+    raise exception 'FALLA: priorizar acepta cualquier texto';
+  exception when check_violation then raise notice 'ok · priorizar solo admite una fecha ISO';
+  end;
+  update public.tasks set prioritized_at = null where id = tid;
+end $$;
 reset role;
 reset role;
 reset role;

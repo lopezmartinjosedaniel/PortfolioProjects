@@ -533,7 +533,7 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
-### 5.123 · Quién vive en casa, quién puede hacerla y fiestas (0.101)
+### 5.123 · Quién vive en casa, quién puede hacerla, fiestas y priorizar (0.101)
 
 1. Bienvenida: el paso 1 pide «¿Cuántas personas vivís?» (2 de entrada, de 1 a 8) y «¿Cómo vivís?» sin nada marcado. Toca «Solo yo»: el contador pasa a 1. Marca «Otra mascota»: el plan suma «Poner comida y agua».
 2. Textos neutros: en Hoy el filtro dice «Todo el hogar»; al marcar una tarea entre dos, «En común»; el temporizador ofrece «La hacemos a la vez».
@@ -543,6 +543,7 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 6. Elige «Calendario de festivos del móvil»: pide permiso de calendario. Sin calendario de festivos, avisa y usa los del país.
 7. Enciende «Disfrazar también el icono» un día con disfraz y sal de la app: al rato el icono lleva el mismo objeto. Apágalo y sal: vuelve el de siempre. Los accesos del icono (mantener pulsado) siguen saliendo.
 8. Editar una tarea: no hay «Más opciones». En Frecuencia salen «Días concretos» y «Después de otra tarea»; debajo, «Temporada · Todo el año ›», que al tocarla enseña los meses. Más abajo, «Esfuerzo» (Baja, Media, Alta y la duración estimada) y «+ Añadir pasos». Una tarea con pasos o temporada los enseña abiertos.
+9. Hoy › ⋯ de una tarea › «Priorizar» (es lo primero): sale ★ delante del nombre y la fila con fondo suave; con TalkBack dice «priorizada». En el otro móvil, al sincronizar, también. Ver y ordenar › «Solo las priorizadas»: solo quedan esas, y el punto de «Ver» se enciende. Orden «Prioridad»: «Priorizadas» arriba y «El resto» debajo. Márcala hecha: pierde la ★; si la deshaces, la recupera.
 
 ### 5.122 · Reportar un error (0.100)
 

@@ -141,6 +141,12 @@ export const FAQ: Faq[] = [
     keys: ['mas', 'boton', 'atajos', 'menu', 'nueva tarea', 'crear', 'hogarin', 'mascota'],
   },
   {
+    id: 'priorizar',
+    q: '¿Cómo marco una tarea como prioritaria?',
+    a: 'En Hoy, toca ⋯ en la tarea (o mantenla pulsada) y elige «Priorizar»: lleva una ★ que ve todo el hogar y se quita sola cuando alguien la hace. En «Ver» puedes quedarte con «Solo las priorizadas» u ordenar por «Prioridad» para tenerlas arriba.',
+    keys: ['prioridad', 'priorizar', 'priorizada', 'importante', 'estrella', 'destacar', 'primero'],
+  },
+  {
     id: 'urgente',
     q: '¿Cómo pongo al día una habitación?',
     a: 'En la pestaña Casa, pulsa ▶ en la fila de la habitación (o «Lo urgente» arriba, para toda la casa). Te llevo por lo vencido y lo de hoy, de lo más urgente a lo menos, con el cronómetro: «Hecha · siguiente» pasa a la próxima y «Saltar» la deja para luego.',

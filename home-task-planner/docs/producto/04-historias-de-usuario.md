@@ -897,6 +897,16 @@ Como miembro, quiero que Hogarín se vista en mis fiestas, no en las que la app 
   símbolos religiosos. Un festivo sin disfraz propio lleva el gorro de fiesta.
 - Lo lleva Hogarín en la app y en los tres widgets.
 
+**HU14.29 · Priorizar en Hoy** — S · 0.101 · ✅
+Como miembro, quiero marcar algunas tareas de Hoy como prioritarias para que se vean, poder ver
+solo esas y ordenarlas arriba.
+
+- «Priorizar» / «Quitar prioridad», lo primero del menú ⋯ (y de las acciones de TalkBack).
+- Marca visible: ★ ámbar delante del nombre y fondo suave; TalkBack dice «priorizada».
+- La ve todo el hogar y se quita sola cuando alguien la hace.
+- Ver y ordenar: «Solo las priorizadas» (se combina con De quién y Tipo) y el orden «Prioridad»:
+  «Priorizadas» y «El resto», cada grupo por urgencia.
+
 **HU14.28 · Icono de la app en fiestas** — S · 0.101 · ✅
 Como miembro, quiero que el icono de la app también se disfrace, si lo pido.
 
@@ -1036,6 +1046,7 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | HU14.26      | `domain/bugReport.ts`, `app/reportar.tsx`, `lib/screenTrail.ts`, `lib/feedback.ts`, `20270310000000_reportar_error.sql`                                                   | `bugReport0100.test.ts`, `reportar0100.test.tsx`, `tests.sql` (reportar un error)      |
 | HU14.27      | `domain/festive.ts`, `domain/holidayCalendar.ts`, `calendar/holidays.ts`, `db/festiveSettings.ts`, `app/fiestas.tsx`, `domain/mascot.ts`                                  | `festive.test.ts`, `widgetData.test.ts`                                                |
 | HU14.28      | `plugins/withFestiveIcons.js`, `scripts/iconos-fiesta.mjs`, `lib/festiveIcon.ts`, `modules/hogarin-android` (`LauncherIcon.kt`)                                           | `festiveIcons.test.ts`                                                                 |
+| HU14.29      | `db/repo.ts` (`setTaskPriority`), `db/views.ts`, `db/todaySort.ts`, `ui/TaskRow.tsx`, `ui/ListControls.tsx`, `20270318000000_priorizar.sql`                               | `priority0101.test.ts`, `TaskRow.test.tsx`, `tests.sql` (priorizar)                    |
 | HU15.3       | `app/privacidad.tsx`, `forget_me()`                                                                                                                                       | `tests.sql` (borrado)                                                                  |
 | HU17.x       | `lib/usage.ts`, `app/analisis.tsx`, `record_usage`                                                                                                                        | `lib/__tests__/usage.test.ts`, `tests.sql`                                             |
 
