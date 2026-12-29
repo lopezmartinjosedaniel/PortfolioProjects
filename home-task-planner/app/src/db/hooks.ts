@@ -27,10 +27,12 @@ import { expenseShares, monthExpenses, monthPurchases, purchasesWithoutCost } fr
 import { getActiveTimer } from './habitsRepo';
 import { stepProgressByTask, taskStepsOf } from './steps';
 import { absencesQuery } from './personalRepo';
+import { loadJointAccounts } from './jointAccounts';
 import { requestsQuery } from './requests';
 import { parseAdminIds } from './admin';
 import {
   appliances,
+  jointAccounts,
   completions,
   extraWork,
   expenses,
@@ -93,6 +95,17 @@ export function useMembers() {
 export function useRooms() {
   const { data } = useLiveQuery(live(roomsQuery(db)));
   return (data ?? []) as unknown as ReturnType<ReturnType<typeof roomsQuery>['all']>;
+}
+
+/** Cuentas conjuntas del hogar (0.102, lienzo 40), por nombre. */
+export function useJointAccounts() {
+  const { data } = useLiveQuery(
+    live(db.select({ id: jointAccounts.id, at: jointAccounts.updatedAt }).from(jointAccounts)),
+  );
+  return useMemo(() => {
+    void data;
+    return loadJointAccounts(db);
+  }, [data]);
 }
 
 /** Aparatos de la casa (0.98, MA). */

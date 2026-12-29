@@ -141,6 +141,23 @@ export const FAQ: Faq[] = [
     keys: ['mas', 'boton', 'atajos', 'menu', 'nueva tarea', 'crear', 'hogarin', 'mascota'],
   },
   {
+    id: 'varios-pagan',
+    q: '¿Cómo apunto una compra que pagamos entre varias personas?',
+    a: 'En «¿Quién pagó?» marca a todas las personas que pagaron: se reparte a partes iguales y «Ajustar importes» deja poner lo de cada persona. Si pagáis con una cuenta común, créala en Gastos › Cuentas conjuntas (o con «+ Cuenta conjunta») y elígela de un toque: marca a sus titulares con su reparto.',
+    keys: [
+      'pagamos',
+      'pagaron',
+      'varios',
+      'varias',
+      'cuenta conjunta',
+      'cuenta común',
+      'bote',
+      'compartida',
+      'quién pagó',
+      'a medias',
+    ],
+  },
+  {
     id: 'priorizar',
     q: '¿Cómo marco una tarea como prioritaria?',
     a: 'En Hoy, toca ⋯ en la tarea (o mantenla pulsada) y elige «Priorizar»: lleva una ★ que ve todo el hogar y se quita sola cuando alguien la hace. En «Ver» puedes quedarte con «Solo las priorizadas» u ordenar por «Prioridad» para tenerlas arriba.',

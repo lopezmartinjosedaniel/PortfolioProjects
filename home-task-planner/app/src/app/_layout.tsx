@@ -151,6 +151,7 @@ export default function RootLayout() {
         <Stack.Screen name="resumen-mes" options={{ title: 'Resumen del mes' }} />
         <Stack.Screen name="reparto" options={{ title: 'Reparto de la semana' }} />
         <Stack.Screen name="gastos" options={{ title: 'Gastos del hogar' }} />
+        <Stack.Screen name="cuentas-conjuntas" options={{ title: 'Cuentas conjuntas' }} />
         <Stack.Screen name="persona-sin-movil" options={{ title: 'Persona sin móvil' }} />
         <Stack.Screen
           name="registro"
