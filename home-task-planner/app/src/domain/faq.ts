@@ -68,7 +68,7 @@ export const FAQ: Faq[] = [
   {
     id: 'dias',
     q: '¿Cómo hago que una tarea toque los martes?',
-    a: 'Escríbelo al añadirla («… los martes y viernes») o, en una tarea que ya existe, Editar › Más opciones › Días concretos. También vale «el primer sábado de cada mes» o «el día 1».',
+    a: 'Escríbelo al añadirla («… los martes y viernes») o, en una tarea que ya existe, Editar › Frecuencia › Días concretos. También vale «el primer sábado de cada mes» o «el día 1».',
     keys: [
       'martes',
       'dias',
@@ -104,7 +104,7 @@ export const FAQ: Faq[] = [
   {
     id: 'pasos',
     q: '¿Puedo dividir una tarea en pasos?',
-    a: 'Sí: en la tarea, Editar › Más opciones › Pasos («Espejo», «Lavabo», «Váter»…). Los vas marcando en su ficha o con el cronómetro, y la fila de Hoy dice cuántos llevas.',
+    a: 'Sí: en la tarea, Editar › «+ Añadir pasos» («Espejo», «Lavabo», «Váter»…). Los vas marcando en su ficha o con el cronómetro, y la fila de Hoy dice cuántos llevas.',
     keys: ['pasos', 'subtareas', 'lista', 'dividir', 'checklist'],
   },
   {

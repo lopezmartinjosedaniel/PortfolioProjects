@@ -163,7 +163,7 @@ Cómo usarla:
   - **Debe pasar:** los datos técnicos se ven antes de enviar y no llevan nombres ni tareas. Sale «¡Gracias!» y el correo llega al buzón configurado, con «Responder a» tu correo. En modo avión dice que se enviará sola; al volver la conexión y sincronizar, llega. La sexta del día dice que ya van 5. Desde las novedades, «¿Qué te parece?» abre el mismo formulario.
 - [ ] **5.32** En Hoy, escribe en «Añadir tarea…»: «Regar las plantas cada 3 días en la terraza» (si no tienes terraza, otra habitación), «basura los martes y viernes», «llamar al fontanero mañana» y «limpiar el horno». Deshaz la última. Escribe otra y pulsa «Más opciones».
   - **Debe pasar:** mientras escribes, debajo sale lo que entiende (nombre · cuándo · habitación). Cada una se crea al pulsar + o Intro con eso; la del fontanero sale mañana y desaparece al hacerla. «Deshacer» quita la tarea. «Más opciones» abre el formulario con el nombre, la frecuencia y la habitación ya puestos. En una habitación, sin decir dónde, se crea en esa.
-- [ ] **5.33** Pulsa + en Hoy: mira el formulario y abre «Más opciones». Edita una tarea con pasos y otra sin nada especial.
+- [ ] **5.33** (Desde 0.101, sin «Más opciones»: ver 5.123.8.) Pulsa + en Hoy: mira el formulario y abre «Más opciones». Edita una tarea con pasos y otra sin nada especial.
   - **Debe pasar:** de entrada solo se ven nombre, habitación y frecuencia; «Más opciones» enseña días concretos, después de otra tarea, intensidad y pasos. Al editar la de pasos, «Más opciones» ya está abierto; en la otra, cerrado.
 - [ ] **5.34** Con tareas pendientes, abre Hoy por la mañana y por la tarde; marca una. Deja 3 vencidas y vuelve. Cierra el mensaje. Luego Ajustes › Ayuda › «Pregúntale a Hogarín»: busca «por qué me toca», «notificaciones», «subtareas» y «xilófono».
   - **Debe pasar:** Hogarín saluda según la hora con las tareas y los minutos que quedan; tras marcar una, anima. Con 3 vencidas propone la más corta y el botón la abre. «Cerrar» lo quita hasta mañana; con la mascota oculta no sale. En Ayuda, cada búsqueda da primero la respuesta que toca (reparto, avisos, pasos), con su botón; «xilófono» dice que no lo sabe y ofrece enviar una sugerencia.
@@ -542,6 +542,7 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 5. Ajustes › «Disfraces en fiestas ›»: «Festivos de España» (o tu país) marcado y ninguna fiesta elegida. Marca «Orgullo»: en junio Hogarín lleva el banderín en la app y en los widgets.
 6. Elige «Calendario de festivos del móvil»: pide permiso de calendario. Sin calendario de festivos, avisa y usa los del país.
 7. Enciende «Disfrazar también el icono» un día con disfraz y sal de la app: al rato el icono lleva el mismo objeto. Apágalo y sal: vuelve el de siempre. Los accesos del icono (mantener pulsado) siguen saliendo.
+8. Editar una tarea: no hay «Más opciones». En Frecuencia salen «Días concretos» y «Después de otra tarea»; debajo, «Temporada · Todo el año ›», que al tocarla enseña los meses. Más abajo, «Esfuerzo» (Baja, Media, Alta y la duración estimada) y «+ Añadir pasos». Una tarea con pasos o temporada los enseña abiertos.
 
 ### 5.122 · Reportar un error (0.100)
 
@@ -594,7 +595,7 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 
 ### 5.116 · Temporada, pausa, tope diario y accesos (0.94)
 
-1. Editar tarea › Más opciones › Temporada: elige abr–sep (fuera de ese tiempo). Sale «Solo toca de abril a septiembre…»; guarda. La tarea desaparece de Hoy; en Casa dice «Fuera de temporada · vuelve en abril» y el calendario la pone el 1 de abril. En el otro móvil del hogar, también.
+1. Editar tarea › «Temporada · Todo el año ›» (bajo Frecuencia): elige abr–sep (fuera de ese tiempo). Sale «Solo toca de abril a septiembre…»; guarda. La tarea desaparece de Hoy; en Casa dice «Fuera de temporada · vuelve en abril» y el calendario la pone el 1 de abril. En el otro móvil del hogar, también.
 2. En la ficha, «Pausar»: desaparece de Hoy y Casa dice «En pausa». «Reactivar»: vuelve a Hoy para hoy, sin salir como vencida.
 3. Ajustes › Mi día › Tope diario: 30 min, con más de 30 min para hoy. Hoy avisa «Hoy te tocan ~N min, más que tu tope de 30». «Así está bien» lo quita hasta mañana. «Pasar lo que sobra» lista qué se mueve y a qué día; «Mover N tareas» las aplaza; lo vencido y lo diario no se mueve.
 4. Mantén pulsado el icono: sale «Temporizador». Sin uno en marcha, deja elegir una tarea de hoy y empieza a contar.
@@ -603,7 +604,7 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 ### 5.115 · Duración estimada a mano (0.93)
 
 1. Abre una tarea: sale la fila «Duración · ~N min». Tócala, sube a 25 y «Guardar»: la fila y «Hecha, con tiempo…» dicen ~25 min y el pie, «puesta a mano». En el otro móvil del hogar, también.
-2. Cambia el nombre o la intensidad en Editar tarea: la duración sigue en 25. En Editar › Más opciones, «Duración» se cambia con −5 −1 +1 +5.
+2. Cambia el nombre o la intensidad en Editar tarea: la duración sigue en 25. En Editar › Esfuerzo, «Duración estimada» se cambia con −5 −1 +1 +5.
 3. Cronometra la tarea (o márcala con tiempo): la duración vuelve a la mediana de lo medido y desaparece «puesta a mano».
 4. Pon una a mano y pulsa «Que se calcule sola»: vuelve a la calculada.
 5. En una tarea de toda la casa, pon 60: la ficha dice ~60 min y cada habitación cuenta su parte.

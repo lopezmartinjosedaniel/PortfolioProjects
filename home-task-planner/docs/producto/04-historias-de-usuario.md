@@ -213,7 +213,10 @@ Como persona, quiero añadir una tarea escribiendo una frase.
 **HU4.8 · Formulario sencillo** — S · 0.33 · ✅
 Como persona, quiero un formulario de tarea sencillo.
 
-- A la vista: nombre, habitación y frecuencia. «Más opciones» despliega el resto.
+- A la vista: nombre, habitación y frecuencia. «Más opciones» despliega el resto. Desde 0.101
+  (lienzo 37) no hay «Más opciones»: todas las frecuencias a la vista, «Temporada · Todo el año ›»
+  bajo Frecuencia, «Esfuerzo» (intensidad y duración estimada) y «+ Añadir pasos»; temporada y
+  pasos se ven abiertos si la tarea ya los tiene.
 
 **HU4.9 · Evitar duplicados** — C · 0.37 · ✅
 Como hogar, no queremos la misma tarea dos veces en una habitación.
@@ -313,7 +316,7 @@ Como miembro, quiero cambiar los minutos que suele llevar una tarea desde su fic
 Como miembro, quiero que una tarea solo toque unos meses (regar la terraza de abril a septiembre)
 o dejarla en pausa sin fecha, para que no me salga ni cuente cuando no hace falta.
 
-- «Temporada» en Editar tarea › Más opciones (meses). Fuera de temporada no sale en Hoy, ni en el
+- «Temporada» en Editar tarea, bajo Frecuencia (meses; desde 0.101, una fila que se abre). Fuera de temporada no sale en Hoy, ni en el
   calendario, ni cuenta en el reparto; Casa dice «Fuera de temporada · vuelve en abril».
 - «Pausar» en la ficha. En pausa, igual; Casa dice «En pausa». «Reactivar» la hace tocar desde
   hoy, sin arrastrar como vencido el tiempo en pausa.

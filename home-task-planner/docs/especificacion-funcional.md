@@ -152,7 +152,7 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 **HU4.8** Como persona del hogar, quiero un formulario de tarea sencillo (0.33.0).
 
-- A la vista: nombre, habitación y frecuencia (una vez, diaria, cada 2 o 3 días, semanal, cada 2 semanas, mensual u otra). «Más opciones» despliega días concretos, después de otra tarea, intensidad y pasos; al editar se abre solo si la tarea ya usa algo de eso.
+- (Hasta 0.100; desde 0.101 todo está a la vista: frecuencias, «Temporada ›», «Esfuerzo» y «+ Añadir pasos».) A la vista: nombre, habitación y frecuencia (una vez, diaria, cada 2 o 3 días, semanal, cada 2 semanas, mensual u otra). «Más opciones» despliega días concretos, después de otra tarea, intensidad y pasos; al editar se abre solo si la tarea ya usa algo de eso.
 
 **HU4.9** Como hogar, no queremos la misma tarea dos veces en una habitación (0.37.0).
 
