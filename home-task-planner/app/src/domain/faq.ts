@@ -97,7 +97,7 @@ export const FAQ: Faq[] = [
   {
     id: 'reparto',
     q: '¿Por qué me toca a mí?',
-    a: 'Las tareas que rotan van a quien menos carga lleva en los últimos 14 días (minutos × intensidad). Las conjuntas cuentan enteras para cada uno. En Reparto de la semana ves quién hará qué y puedes cambiarlo.',
+    a: 'Las tareas que rotan van a quien menos carga lleva en los últimos 14 días (minutos × intensidad). Las conjuntas cuentan enteras para cada persona. En Reparto de la semana ves quién hará qué y puedes cambiarlo.',
     keys: ['toca', 'reparto', 'turno', 'quien', 'carga', 'justo', 'rotar', 'asignar'],
     action: { label: 'Ver el reparto', route: '/reparto' },
   },
@@ -188,7 +188,7 @@ export const FAQ: Faq[] = [
   {
     id: 'recalcular',
     q: '¿Y si esta semana uno ha hecho mucho más que otro?',
-    a: 'En Hogar › Reparto de la semana, pulsa «Recalcular reparto». Cuento lo que cada uno ha hecho desde el lunes y vuelvo a repartir lo pendiente para que la semana quede pareja. Antes de cambiar nada te enseño cómo quedaría; las fijas, las conjuntas, lo elegido a mano y lo pedido no se mueven.',
+    a: 'En Hogar › Reparto de la semana, pulsa «Recalcular reparto». Cuento lo que cada persona ha hecho desde el lunes y vuelvo a repartir lo pendiente para que la semana quede pareja. Antes de cambiar nada te enseño cómo quedaría; las fijas, las conjuntas, lo elegido a mano y lo pedido no se mueven.',
     keys: [
       'recalcular',
       'reparto',
@@ -231,7 +231,7 @@ export const FAQ: Faq[] = [
   {
     id: 'vacaciones',
     q: 'Me voy de viaje',
-    a: 'En Hogar, toca tu nombre › Ausencias y vacaciones: si te vas tú, no te toca nada nuevo; si os vais todos, no hay avisos y las tareas no se acumulan.',
+    a: 'En Hogar, toca tu nombre › Ausencias y vacaciones: si te vas tú, no te toca nada nuevo; si se va todo el hogar, no hay avisos y las tareas no se acumulan.',
     keys: ['vacaciones', 'viaje', 'ausencia', 'fuera', 'ausente'],
     action: { label: 'Ausencias y vacaciones', route: '/ausencias' },
   },

@@ -9,7 +9,7 @@ import { typicalMinutes } from './typicalMinutes';
 export type HouseholdKind = 'solo' | 'pareja' | 'familia' | 'piso';
 
 export const HOUSEHOLD_KINDS: { value: HouseholdKind; label: string; people: number }[] = [
-  { value: 'solo', label: 'Yo solo/a', people: 1 },
+  { value: 'solo', label: 'Solo yo', people: 1 },
   { value: 'pareja', label: 'En pareja', people: 2 },
   { value: 'familia', label: 'Familia con niños', people: 4 },
   { value: 'piso', label: 'Piso compartido', people: 3 },

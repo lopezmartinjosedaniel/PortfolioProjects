@@ -47,7 +47,7 @@ Como primera persona, quiero crear el hogar sin registrarme para empezar en meno
 - Entonces se genera un código de recuperación que puedo consultar en Ajustes.
 
 **HU1.2 · Invitar a otras personas** — M · MVP (enlace web 0.42.1) · ✅
-Como miembro, quiero invitar a mi pareja u otras personas con un enlace o QR.
+Como miembro, quiero invitar a las personas con las que vivo con un enlace o QR.
 
 - Dado que toco «Invitar», entonces obtengo un QR, un enlace web y un código, de un solo uso y
   válidos 48 h.
@@ -407,13 +407,13 @@ Como miembro, quiero que lo atrasado no me haga sentir culpable: verlo sin rojo 
 ## E6 · Reparto
 
 **HU6.1 · Reparto automático y justo** — M · MVP · ✅
-Como pareja, queremos que las tareas se repartan solas de forma justa.
+Como hogar, queremos que las tareas se repartan solas de forma justa.
 
 - Cada vez que toca, la tarea va a quien menos carga lleva en 14 días (con preferencias y
   desempates). Cualquiera puede reasignar o hacer una tarea ajena.
 
 **HU6.2 · Tareas conjuntas** — M · MVP · ✅
-Como pareja, queremos marcar tareas que hacemos juntos.
+Como hogar, queremos marcar las tareas que hacemos en común.
 
 - La carga cuenta entera para cada participante; «La hicimos juntos» al completar.
 
@@ -659,7 +659,7 @@ y vuelvo de unas vacaciones, para que no me toquen las tareas de ese rato.
 ## E11 · Estadísticas, resúmenes y logros
 
 **HU11.1 ★ · Estadísticas por persona y «Ambos»** — S · MVP · ✅
-Como pareja, queremos ver cuánto hace cada uno y lo que hacemos juntos.
+Como hogar, queremos ver cuánto hace cada persona y lo que hacemos en común.
 
 **HU11.4 · Resumen semanal** — S · 0.9 · ✅
 Como hogar, queremos un resumen de cada semana y lo que viene.
@@ -699,7 +699,7 @@ Como miembro, quiero fijar día, hora y responsable de una tarea.
 Como miembro, quiero mover una rutina «solo esta vez» o «toda la serie».
 
 **HU12.4 · Días sobrecargados** — C · MVP · ✅
-Como pareja, queremos ver si un día está sobrecargado y que se sugiera otro.
+Como hogar, queremos ver si un día está sobrecargado y que se sugiera otro.
 
 **HU12.7 ★ · Visitas en casa** — C · 0.63 · ✅
 Como hogar que espera visita, queremos repartir lo que hay que hacer en los días previos.

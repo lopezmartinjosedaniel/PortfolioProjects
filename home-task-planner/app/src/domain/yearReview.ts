@@ -182,7 +182,7 @@ export function yearCards(
       text:
         r.jointMinutes > 0
           ? `Y ${ctx.duration(r.jointMinutes)} haciendo cosas juntos.`
-          : 'Este año, cada uno por su lado.',
+          : 'Este año, cada persona por su lado.',
       footer,
       shares: shares.map(([id, share], i) => ({
         name: ctx.names.get(id)!,

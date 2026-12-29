@@ -123,7 +123,7 @@ Resumen por persona: SUS, la frase más reveladora y la cosa que cambiaría.
 
 1. Por tarea: tasa de éxito, tiempo mediano y SEQ medio. Una tarea **falla** si menos del 80 %
    la cumple, si el tiempo mediano pasa del objetivo o si el SEQ medio es menor que 5,5.
-2. Problemas: cada uno en una línea, con cuántas personas lo tuvieron y su gravedad:
+2. Problemas: uno por línea, con cuántas personas lo tuvieron y su gravedad:
    - **Crítica**: impide acabar la tarea.
    - **Grave**: la retrasa mucho o hace que se equivoque.
    - **Leve**: duda o comentario.

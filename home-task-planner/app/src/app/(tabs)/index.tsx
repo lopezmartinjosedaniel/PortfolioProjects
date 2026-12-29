@@ -239,7 +239,7 @@ export default function HoyScreen() {
   const byCategory = (list: TaskView[]) =>
     category === 'all' ? list : list.filter((t) => t.category === category);
   const categoryOptions = [
-    { value: 'all', label: 'Todos' },
+    { value: 'all', label: 'Todo el hogar' },
     ...CATEGORIES.filter((c) => views.some((v) => v.category === c.id)).map((c) => ({
       value: c.id,
       label: `${c.emoji} ${c.label}`,

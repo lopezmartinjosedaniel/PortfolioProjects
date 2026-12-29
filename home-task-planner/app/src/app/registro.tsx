@@ -191,7 +191,7 @@ function RecordForm({
 
       <Text style={styles.help}>
         {record
-          ? 'Cambia el historial, las estadísticas y la carga de cada uno.'
+          ? 'Cambia el historial, las estadísticas y la carga de cada persona.'
           : 'Si es la vez más reciente, la tarea sigue desde ese día, como si se hubiera marcado entonces.'}
       </Text>
 

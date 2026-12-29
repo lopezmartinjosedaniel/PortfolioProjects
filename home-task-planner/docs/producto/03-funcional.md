@@ -35,11 +35,11 @@ Desde la 0.70 se miden con el **análisis de uso** (solo con permiso).
 
 ## 2. Usuarios
 
-| Perfil             | Necesita                                       | Hogarín le da                                                            |
-| ------------------ | ---------------------------------------------- | ------------------------------------------------------------------------ |
-| Pareja que trabaja | Reparto justo; saber qué toca al llegar.       | Turnos por carga, peticiones, widget, aviso de la mañana.                |
-| Familia con niños  | Coordinar a 4; tareas fáciles para los peques. | Persona sin móvil, «Tengo X minutos», tareas pesadas espaciadas, logros. |
-| Piso compartido    | Turnos claros, gastos de la compra.            | Quién lo hizo visible, «Lo urgente», gastos, avisos sin culpa.           |
+| Perfil             | Necesita                                                                      | Hogarín le da                                                            |
+| ------------------ | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Pareja que trabaja | Reparto justo; saber qué toca al llegar.                                      | Turnos por carga, peticiones, widget, aviso de la mañana.                |
+| Familia con niños  | Coordinar a 4 sin que recaiga en una persona; tareas fáciles para los peques. | Persona sin móvil, «Tengo X minutos», tareas pesadas espaciadas, logros. |
+| Piso compartido    | Turnos claros, gastos de la compra.                                           | Quién lo hizo visible, «Lo urgente», gastos, avisos sin culpa.           |
 
 ### 2.1 Roles
 

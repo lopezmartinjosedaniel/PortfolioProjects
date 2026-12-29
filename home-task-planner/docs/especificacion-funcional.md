@@ -42,7 +42,7 @@ _Versión 0.3 · diciembre 2026 · basada en [benchmarking.md](benchmarking.md).
 - El hogar se crea solo con nombre del hogar y nombre/color propio; no se pide email ni contraseña.
 - Se genera un **código de recuperación** que se muestra una vez y se puede consultar en Ajustes.
 
-**HU1.2** Como miembro, quiero invitar a mi pareja (u otras personas) con un enlace o QR.
+**HU1.2** Como miembro, quiero invitar a las personas con las que vivo con un enlace o QR.
 
 - La invitación es de un solo uso y caduca a las 48 h.
 - Se pueden añadir personas en cualquier momento (Hogar › Invitar); la experiencia está optimizada para 2.
@@ -266,7 +266,7 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 **Densidad (0.60.0, segunda ronda de UX aprobada).** Benchmark y mockups en el lienzo de diseño (tableros 6–8). Hoy: `ListControls` en una fila: «Mías | Todas» (`Segmented`, solo en hogar compartido) y «Ver» (punto si hay otra persona, solo urgente u otro orden) que abre `ViewSheet` (De quién, «Solo lo urgente», Orden; cada cambio al momento, «Listo» cierra). Habitaciones: lista agrupada de filas de 56 px (anillo de 38, nombre y `roomLine`: «N vencidas · tarea, cuándo», «N para hoy · tarea» o «Al día · tarea, cuándo»), ▶ solo si hay algo pendiente, «Toda la casa» en una línea (`houseLine`) y «Habitaciones | Todas las tareas» segmentado en vez del interruptor. Pestaña «Casa». Títulos de pantalla a 26 (Nunito 800).
 
-**Densidad en el resto de la app (0.61.0).** Calendario: `Segmented` «Semana | Mes» y `ViewButton` con la persona (hoja «Ver las tareas de»: Todos, cada persona, Ambos), «Volver a hoy» como enlace bajo la fecha. Rutinas: grupos «Hoy» (activas hoy con algo pendiente o hecho; progreso y «Empezar»/«Seguir», `routineRow`) y «Otros días»; «+ Nueva» arriba; activar/desactivar pasa a la edición. Hogar: `ListGroup`/`ListRow`; personas con rol y carga en una línea y menú ⋯ (Hacer/Quitar admin solo quien creó el hogar; Nuevo móvil/Darle la app y Sacar según `canManageMember`), Invitar y Añadir persona sin móvil como filas; Tú y Organización en filas. Ficha de tarea: «Hecha» + Aplazar y Cronometrar como iconos; Calendario, Aviso diario (con menú si hay hora propia), «Hecha, con tiempo…» y compra en filas; «Editar» como texto arriba; «Más» queda para pedir y compartir.
+**Densidad en el resto de la app (0.61.0).** Calendario: `Segmented` «Semana | Mes» y `ViewButton` con la persona (hoja «Ver las tareas de»: Todo el hogar, cada persona, Ambos), «Volver a hoy» como enlace bajo la fecha. Rutinas: grupos «Hoy» (activas hoy con algo pendiente o hecho; progreso y «Empezar»/«Seguir», `routineRow`) y «Otros días»; «+ Nueva» arriba; activar/desactivar pasa a la edición. Hogar: `ListGroup`/`ListRow`; personas con rol y carga en una línea y menú ⋯ (Hacer/Quitar admin solo quien creó el hogar; Nuevo móvil/Darle la app y Sacar según `canManageMember`), Invitar y Añadir persona sin móvil como filas; Tú y Organización en filas. Ficha de tarea: «Hecha» + Aplazar y Cronometrar como iconos; Calendario, Aviso diario (con menú si hay hora propia), «Hecha, con tiempo…» y compra en filas; «Editar» como texto arriba; «Más» queda para pedir y compartir.
 
 **Límites del servidor (0.62.0).** Ver `docs/seguridad.md`, segunda fase: textos ≤ 4000 caracteres y filas ≤ 16 KB en todas las tablas que sincronizan; máximo por hogar de 3000 tareas, 200 habitaciones, 200 rutinas, 20000 pasos y 20000 gastos; 60 avisos push cada 10 minutos por persona (`avisar` responde 429). Campos de texto de la app a 120 caracteres por defecto. Acciones de la CI fijadas por SHA.
 
@@ -352,7 +352,7 @@ el lápiz del panel). Con el móvil bloqueado, Android pide desbloquear.
 
 ### M6 · Reparto y tareas conjuntas
 
-**HU6.1** Como pareja, queremos que las tareas se repartan solas de forma justa.
+**HU6.1** Como hogar, queremos que las tareas se repartan solas de forma justa.
 
 - Al crear la siguiente ocurrencia se asigna según la regla de rotación (§4).
 - Cualquiera puede **reasignar** una ocurrencia o **hacer una tarea ajena**; la carga cuenta para quien la hizo.
@@ -392,11 +392,11 @@ el lápiz del panel). Con el móvil bloqueado, Android pide desbloquear.
 - **Saldar**: en «Para quedar en paz», «Apuntar pago» registra que una persona pagó a otra (se puede cambiar el importe para un pago parcial), y «Saldar el mes» apunta todos los pagos que dejan los saldos a 0. Los pagos salen en la lista («Luis pagó a Ana») y no suman al total del mes.
 - Las versiones anteriores sincronizan igual, pero sin ver estos gastos.
 
-**HU6.2** Como pareja, queremos marcar tareas que hacemos juntos.
+**HU6.2** Como hogar, queremos marcar las tareas que hacemos en común.
 
 - Una tarea conjunta aparece en el «Hoy» de los participantes con sus avatares.
 - Cualquiera puede iniciar el temporizador o completarla; se registra para todos los participantes.
-- La carga cuenta **entera para cada participante** (si limpian juntos 40 min, cada uno suma 40 min).
+- La carga cuenta **entera para cada participante** (si dos personas limpian a la vez 40 min, cada una suma 40 min).
 - Una ocurrencia individual puede convertirse en conjunta al completarla («La hicimos juntos»).
 
 **HU6.5** Como persona del hogar, quiero pedir a otra que haga una tarea que me toca, para repartir mejor cuando no puedo, sin cambiar el reparto sin que la otra persona lo sepa.
@@ -456,7 +456,7 @@ el lápiz del panel). Con el móvil bloqueado, Android pide desbloquear.
 
 **HU8.1** Como persona, quiero agrupar tareas en rutinas para hacerlas seguidas.
 
-- Rutina = nombre, franja horaria, días de la semana, dueño (yo / pareja / hogar), lista ordenada de tareas.
+- Rutina = nombre, franja horaria, días de la semana, de quién es (mía, de otra persona o del hogar), lista ordenada de tareas.
 - Cada día la rutina muestra solo las tareas que tocan.
 - **Modo rutina**: recorre las tareas en orden con temporizador encadenado y resumen final.
 - Las tareas dentro de una rutina usan el aviso de la rutina en lugar del suyo.
@@ -472,7 +472,7 @@ el lápiz del panel). Con el móvil bloqueado, Android pide desbloquear.
 ### M10 · Ausencias y vacaciones
 
 - **Vacaciones del hogar** (fechas): se pausan avisos y se congela la urgencia; al volver todo sigue donde estaba.
-- **Ausencia individual** (fechas): la persona sale de la rotación; sus tareas del hogar se reasignan a la pareja y sus rutinas personales se pausan. La carga se normaliza por días presentes.
+- **Ausencia individual** (fechas): la persona sale de la rotación; sus tareas del hogar se reasignan a las demás personas y sus rutinas personales se pausan. La carga se normaliza por días presentes.
 - **Elegir los días en un calendario** (0.36.0): «Días sueltos» (cada toque marca o quita un día) o «Del… al…» (primer toque, inicio; segundo, fin). Se navega por meses. Los días que ya tienen ausencia de esa persona o vacaciones del hogar llevan una barra; los ya apuntados no se duplican. Al guardar, los días seguidos forman un tramo y cada tramo es una ausencia (en la lista se quitan por tramo). Desde Calendario › Mes › un día de hoy en adelante, «Apuntar ausencia o vacaciones» abre la pantalla con ese día marcado.
 
 ### M11 · Estadísticas
@@ -545,7 +545,7 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 - Vista **semana** (tira de 7 días) y vista **mes**; navegar a semanas y meses anteriores.
 - Cada día muestra puntos de color por persona (y color «Ambos» para conjuntas) con lo completado.
 - Al elegir un día pasado: lista de lo hecho con hora, persona(s), minutos y si se cronometró.
-- Filtro por persona: Todos · cada miembro · Ambos.
+- Filtro por persona: Todo el hogar · cada persona · Ambos.
 - **Vista mes**: cuadrícula del mes; los días pasados se colorean según los minutos dedicados (5 tonos, más oscuro = más tiempo) y los futuros se muestran con borde discontinuo y los minutos previstos.
   - Al tocar un día: resumen con minutos de cada persona y de «Ambos», número de tareas y, si es hoy, lo que queda.
   - «Ver el día en la semana» abre ese día en la vista semana para ver el detalle o planificar.
@@ -566,7 +566,7 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 - Al moverlas se elige **«Solo esta vez»** (cambia esa ocurrencia) o **«Toda la serie»** (cambia días/hora de la rutina).
 - Al mover una rutina se mueven con ella las tareas que contiene ese día.
 
-**HU12.4** Como pareja, queremos ver si un día está sobrecargado.
+**HU12.4** Como hogar, queremos ver si un día está sobrecargado.
 
 - Cada día futuro muestra los minutos previstos por persona; si una persona supera su tiempo libre declarado en el formulario inicial, se avisa y se sugiere otro día.
 

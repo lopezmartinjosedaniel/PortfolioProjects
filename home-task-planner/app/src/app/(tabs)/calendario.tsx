@@ -81,10 +81,10 @@ export default function CalendarioScreen() {
   const [picking, setPicking] = useState(false);
   const filterLabel =
     filter.kind === 'all'
-      ? 'Todos'
+      ? 'Todo el hogar'
       : filter.kind === 'joint'
         ? 'Ambos'
-        : (people.find((p) => p.id === filter.id)?.name ?? 'Todos');
+        : (people.find((p) => p.id === filter.id)?.name ?? 'Todo el hogar');
   const collapsedSetting = useLocalSetting(WEEK_COLLAPSED_KEY);
   const collapsed = parseCollapsed(collapsedSetting);
   const toggleSection = (key: string) =>
@@ -413,7 +413,7 @@ export default function CalendarioScreen() {
         visible={picking}
         title="Ver las tareas de"
         options={[
-          { value: 'all', label: 'Todos', hint: 'Lo de todo el hogar' },
+          { value: 'all', label: 'Todo el hogar', hint: 'Lo de todas las personas' },
           ...people.map((p) => ({ value: p.id, label: p.name, hint: `Lo que hizo o le toca` })),
           { value: 'joint', label: 'Ambos', hint: 'Solo las conjuntas' },
         ]}
