@@ -29,6 +29,7 @@ const base: TaskView = {
   pinnedDate: null,
   pinnedMinutes: null,
   openToAll: false,
+  eligibleMemberIds: null,
   afterTaskId: null,
   afterDays: 0,
   afterTitle: null,
@@ -123,13 +124,18 @@ describe('reparto en «Editar la tarea» (0.45)', () => {
   });
 
   it('solo guarda lo que cambia', () => {
-    expect(shareChanges(rotating, rotating)).toEqual({ mode: false, assignee: null });
+    expect(shareChanges(rotating, rotating)).toEqual({
+      mode: false,
+      assignee: null,
+      eligible: null,
+    });
     expect(shareChanges(rotating, { ...rotating, assignedMemberId: 'm' })).toEqual({
       mode: false,
       assignee: 'm',
+      eligible: null,
     });
     expect(
       shareChanges(rotating, { mode: 'fixed', fixedMemberId: 'm', assignedMemberId: 'm' }),
-    ).toEqual({ mode: true, assignee: null });
+    ).toEqual({ mode: true, assignee: null, eligible: null });
   });
 });

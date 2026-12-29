@@ -41,6 +41,8 @@ type Props = {
   onShare?: () => void;
   /** «La hago yo» (0.83): coger la tarea de otra persona, solo esta vez. */
   onTake?: () => void;
+  /** Priorizar o quitar la prioridad (0.101, lienzo 38): solo en Hoy. */
+  onPriority?: () => void;
   /** Quién la tiene (solo se muestra si el hogar es compartido). */
   assignee?: Assignee | null;
   /** Línea extra (p. ej. «Se la has pedido a Luis»). */
@@ -91,6 +93,7 @@ export function rowA11yLabel(
   const done = !!task.doneTodayId;
   const parts = [
     task.title,
+    !done && task.prioritized ? 'priorizada' : null,
     !done && task.pinnedDate === task.due ? 'planificada' : null,
     taskMeta(task).replace(/~/g, 'unos '),
     !done && steps && steps.total > 0
@@ -159,6 +162,7 @@ export function TaskRow({
   onUnpostpone,
   onShare,
   onTake,
+  onPriority,
   chain,
   assignee,
   note,
@@ -247,8 +251,17 @@ export function TaskRow({
 
   const overdue = !done && task.status === 'overdue';
   const calm = useCalm();
-  const extra = !done && (onTake || onTimer || onPostpone || onSkip || onUnpostpone || onShare);
+  const extra =
+    !done && (onPriority || onTake || onTimer || onPostpone || onSkip || onUnpostpone || onShare);
+  const prioritized = !done && task.prioritized === true;
+  const priorityLabel = prioritized ? 'Quitar prioridad' : 'Priorizar';
   const menuItems = [
+    // Lo primero del menú en Hoy (lienzo de UX 38, PR3 A).
+    onPriority && {
+      label: priorityLabel,
+      icon: (prioritized ? 'star' : 'star-outline') as 'star',
+      run: onPriority,
+    },
     // Lo primero en las tareas de otra persona (lienzo de UX 21, LH1).
     onTake && { label: 'La hago yo', icon: 'hand-left-outline' as const, run: onTake },
     onTimer && { label: 'Cronometrar', icon: 'stopwatch-outline' as const, run: onTimer },
@@ -268,6 +281,7 @@ export function TaskRow({
   ].filter((x) => !!x);
   const a11yActions = [
     { name: 'toggle', label: done ? 'Deshacer' : 'Marcar como hecha' },
+    ...(!done && onPriority ? [{ name: 'priority', label: priorityLabel }] : []),
     ...(!done && onTake ? [{ name: 'take', label: 'La hago yo' }] : []),
     ...(!done && onUnpostpone ? [{ name: 'unpostpone', label: 'Quitar aplazamiento' }] : []),
     ...(can.postpone
@@ -313,6 +327,8 @@ export function TaskRow({
         style={[
           styles.row,
           !comfy && (minimal ? styles.rowMinimal : styles.rowCompact),
+          // Priorizada (PR4 A): fondo suave además de la estrella.
+          prioritized && { backgroundColor: colors.warningSoft },
           { opacity: fade, transform: [{ translateX: Animated.add(shift, leave) }] },
         ]}
         {...pan.panHandlers}
@@ -340,6 +356,7 @@ export function TaskRow({
             else if (name === 'unpostpone') onUnpostpone?.();
             else if (name === 'share') onShare?.();
             else if (name === 'take') onTake?.();
+            else if (name === 'priority') onPriority?.();
           }}
           onPress={onOpen}
           // Sin «…» en compacta y mínima (0.77): el menú, con una pulsación larga.
@@ -351,6 +368,16 @@ export function TaskRow({
               style={[styles.title, done && styles.titleDone, { flex: 1 }]}
               numberOfLines={fitLines(comfy ? 2 : 1)}
             >
+              {/* Priorizada (0.101, PR4 A): estrella ámbar, forma además de color. */}
+              {prioritized && (
+                <Ionicons
+                  name="star"
+                  size={14}
+                  color={colors.warningText}
+                  accessibilityLabel="Priorizada"
+                />
+              )}
+              {prioritized ? ' ' : ''}
               {!done && task.pinnedDate === task.due && (
                 <Ionicons
                   name="pin"

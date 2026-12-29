@@ -13,11 +13,11 @@ contienen, para leerla sin abrir el lienzo.
 
 ## 1. Personas
 
-| Persona                           | Quiere                                                  | Le frustra                                          | Hogarín le da                                                            |
-| --------------------------------- | ------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------ |
-| Dani y María · pareja que trabaja | Reparto justo sin discutirlo; saber qué toca al llegar. | Uno lleva la cuenta de todo; listas que nadie mira. | Reparto por turnos y esfuerzo, peticiones, widget, aviso de la mañana.   |
-| Lucía · familia con niños         | Coordinar a 4; que los peques ayuden.                   | No llega a todo; las tareas grandes se olvidan.     | Persona sin móvil, «Tengo X minutos», tareas pesadas espaciadas, logros. |
-| Álex · piso compartido            | Turnos claros de baño, cocina y basura; gastos.         | Roces por quién hizo qué.                           | Quién lo hizo visible, «Lo urgente», gastos, avisos sin culpa.           |
+| Persona                            | Quiere                                                               | Le frustra                                                                      | Hogarín le da                                                            |
+| ---------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Dani y María · pareja que trabaja  | Reparto justo sin discutirlo; saber qué toca al llegar.              | Que una sola persona lleve la cuenta de todo; listas que nadie mira.            | Reparto por turnos y esfuerzo, peticiones, widget, aviso de la mañana.   |
+| Lucía y Marcos · familia con niños | Coordinar a 4 entre las dos personas adultas; que los peques ayuden. | Que la organización recaiga en una sola persona; las tareas grandes se olvidan. | Persona sin móvil, «Tengo X minutos», tareas pesadas espaciadas, logros. |
+| Álex · piso compartido             | Turnos claros de baño, cocina y basura; gastos.                      | Roces por quién hizo qué.                                                       | Quién lo hizo visible, «Lo urgente», gastos, avisos sin culpa.           |
 
 ## 2. Principios
 

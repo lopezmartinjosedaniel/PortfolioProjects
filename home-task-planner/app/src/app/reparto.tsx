@@ -295,7 +295,7 @@ export default function Reparto() {
                     accessibilityRole="button"
                     accessibilityState={{ disabled: !item.editable, expanded }}
                     accessibilityLabel={`${view?.title ?? 'Tarea'}: ${
-                      item.source === 'joint' ? 'todos' : who ? who.name : (tag ?? 'sin nadie')
+                      item.source === 'joint' ? 'en común' : who ? who.name : (tag ?? 'sin nadie')
                     }${item.editable ? '. Toca para cambiar quién la hace' : ''}`}
                     disabled={!item.editable}
                     onPress={() => setOpen(expanded ? null : key)}

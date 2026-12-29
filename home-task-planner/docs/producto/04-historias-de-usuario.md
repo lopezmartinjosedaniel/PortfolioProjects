@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.99.1 · diciembre de 2026._
+_Versión del producto: 0.101.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -17,7 +17,7 @@ Estado: ✅ hecho · ⏸ aplazado. «MVP» = versiones 0.1–0.18. Las historias
 
 | Épica                                  | Historias | Hechas |
 | -------------------------------------- | --------- | ------ |
-| E1 · Alta, invitación y recuperación   | 7         | 7      |
+| E1 · Alta, invitación y recuperación   | 8         | 7      |
 | E2 · Bienvenida y sugerencias          | 5         | 5      |
 | E3 · Habitaciones                      | 2         | 2      |
 | E4 · Tareas                            | 30        | 30     |
@@ -30,7 +30,7 @@ Estado: ✅ hecho · ⏸ aplazado. «MVP» = versiones 0.1–0.18. Las historias
 | E11 · Estadísticas, resúmenes y logros | 6         | 6      |
 | E12 · Calendario y planificación       | 8         | 8      |
 | E13 · Gastos (HU6.8 y HU6.9)           | 2         | 2      |
-| E14 · Experiencia y acompañamiento     | 28        | 27     |
+| E14 · Experiencia y acompañamiento     | 29        | 28     |
 | E15 · Privacidad y datos               | 6         | 6      |
 | E16 · Administración y diagnóstico     | 4         | 4      |
 | E17 · Análisis de uso                  | 5         | 5      |
@@ -47,7 +47,7 @@ Como primera persona, quiero crear el hogar sin registrarme para empezar en meno
 - Entonces se genera un código de recuperación que puedo consultar en Ajustes.
 
 **HU1.2 · Invitar a otras personas** — M · MVP (enlace web 0.42.1) · ✅
-Como miembro, quiero invitar a mi pareja u otras personas con un enlace o QR.
+Como miembro, quiero invitar a las personas con las que vivo con un enlace o QR.
 
 - Dado que toco «Invitar», entonces obtengo un QR, un enlace web y un código, de un solo uso y
   válidos 48 h.
@@ -92,6 +92,14 @@ Como miembro, quiero restaurar mi copia aunque el servidor ya no tenga mi hogar 
 
 - Si el hogar ya no está en el servidor, se vuelve a crear con lo de la copia; las demás personas vuelven con una invitación de «Nuevo móvil».
 - Si el hogar sigue, pido una invitación de «Nuevo móvil» y al unirme se añade lo que solo tenía la copia.
+
+**HU1.8 ★ · Usar Hogarín en varios dispositivos** — M · pendiente (aprobada, lienzo 35, MD1 A) · ⏳
+Como miembro, quiero usar Hogarín en el móvil y en la tablet a la vez como la misma persona.
+
+- Hoy una persona está en un solo dispositivo: «Nuevo móvil» y el código de recuperación la
+  mueven y el anterior pierde el acceso.
+- Propuesta aprobada: «Añadir otro dispositivo» con un QR de un solo uso desde «Lo tuyo», lista
+  de dispositivos con «Quitar», avisos a todos; lo hecho cuenta una sola vez.
 - Sin conexión se reintenta solo al sincronizar.
 
 ## E2 · Bienvenida y sugerencias
@@ -132,6 +140,15 @@ Como persona nueva, quiero saber qué hacer después de crear el hogar.
 - Cada paso se tacha solo al hacerlo; ✕ la oculta y Ajustes la recupera.
 - Cuando toco «Activa los avisos», entonces Hogarín explica para qué antes del permiso de Android;
   si lo deniego, me lleva a los ajustes del sistema.
+
+**HU2.6 ★ · Quién vive en casa, sin suponer** — S · 0.101 · ✅
+Como persona nueva, quiero decir cuántas personas vivimos sin tener que elegir un tipo de familia.
+
+- Paso 1: «¿Cuántas personas vivís?» con un contador de 1 a 8 (2 de entrada). «¿Cómo vivís?»
+  (Solo yo, Pareja, Familia, Piso compartido, Otra convivencia) es opcional y no viene marcado;
+  «Solo yo» y «Pareja» ponen el contador en 1 y 2.
+- «¿Hay mascotas?» (Perro, Gato, Otra mascota) también en el paso 1; «Otra mascota» sugiere
+  «Poner comida y agua» y «Limpiar su espacio».
 
 ## E3 · Habitaciones
 
@@ -196,7 +213,10 @@ Como persona, quiero añadir una tarea escribiendo una frase.
 **HU4.8 · Formulario sencillo** — S · 0.33 · ✅
 Como persona, quiero un formulario de tarea sencillo.
 
-- A la vista: nombre, habitación y frecuencia. «Más opciones» despliega el resto.
+- A la vista: nombre, habitación y frecuencia. «Más opciones» despliega el resto. Desde 0.101
+  (lienzo 37) no hay «Más opciones»: todas las frecuencias a la vista, «Temporada · Todo el año ›»
+  bajo Frecuencia, «Esfuerzo» (intensidad y duración estimada) y «+ Añadir pasos»; temporada y
+  pasos se ven abiertos si la tarea ya los tiene.
 
 **HU4.9 · Evitar duplicados** — C · 0.37 · ✅
 Como hogar, no queremos la misma tarea dos veces en una habitación.
@@ -296,7 +316,7 @@ Como miembro, quiero cambiar los minutos que suele llevar una tarea desde su fic
 Como miembro, quiero que una tarea solo toque unos meses (regar la terraza de abril a septiembre)
 o dejarla en pausa sin fecha, para que no me salga ni cuente cuando no hace falta.
 
-- «Temporada» en Editar tarea › Más opciones (meses). Fuera de temporada no sale en Hoy, ni en el
+- «Temporada» en Editar tarea, bajo Frecuencia (meses; desde 0.101, una fila que se abre). Fuera de temporada no sale en Hoy, ni en el
   calendario, ni cuenta en el reparto; Casa dice «Fuera de temporada · vuelve en abril».
 - «Pausar» en la ficha. En pausa, igual; Casa dice «En pausa». «Reactivar» la hace tocar desde
   hoy, sin arrastrar como vencido el tiempo en pausa.
@@ -399,13 +419,13 @@ Como miembro, quiero que lo atrasado no me haga sentir culpable: verlo sin rojo 
 ## E6 · Reparto
 
 **HU6.1 · Reparto automático y justo** — M · MVP · ✅
-Como pareja, queremos que las tareas se repartan solas de forma justa.
+Como hogar, queremos que las tareas se repartan solas de forma justa.
 
 - Cada vez que toca, la tarea va a quien menos carga lleva en 14 días (con preferencias y
   desempates). Cualquiera puede reasignar o hacer una tarea ajena.
 
 **HU6.2 · Tareas conjuntas** — M · MVP · ✅
-Como pareja, queremos marcar tareas que hacemos juntos.
+Como hogar, queremos marcar las tareas que hacemos en común.
 
 - La carga cuenta entera para cada participante; «La hicimos juntos» al completar.
 
@@ -537,6 +557,17 @@ trabaja a jornada completa y otra a tiempo parcial).
   Hoy avisa «X ha cambiado cómo repartís» hasta tocar «Ver» o «Vale».
 - Quien entra después cuenta como la media de los demás hasta que se cambie.
 
+**HU6.22 ★ · Quién puede hacerla** — S · 0.101 · ✅
+Como hogar, queremos que una tarea solo rote entre quienes pueden hacerla (por ejemplo, el coche
+entre quienes conducen).
+
+- Editar › Reparto › «Rota entre»: «Quién puede hacerla», con todas las personas marcadas de
+  entrada (las nuevas entran solas). Siempre queda al menos una; con una sola, la tarea es suya.
+- El reparto automático, el ajuste de cada día y el reparto de la semana solo la dan a quien puede.
+  Si nadie de quien puede está en casa, queda sin asignar y la ficha dice «Nadie de quien puede
+  hacerla está en casa».
+- La ficha dice «Rota entre Ana y Sam» o «Solo la puede hacer Sam».
+
 ## E7 · Temporizador
 
 **HU7.1 · Cronometrar una tarea** — S · MVP · ✅
@@ -651,7 +682,7 @@ y vuelvo de unas vacaciones, para que no me toquen las tareas de ese rato.
 ## E11 · Estadísticas, resúmenes y logros
 
 **HU11.1 ★ · Estadísticas por persona y «Ambos»** — S · MVP · ✅
-Como pareja, queremos ver cuánto hace cada uno y lo que hacemos juntos.
+Como hogar, queremos ver cuánto hace cada persona y lo que hacemos en común.
 
 **HU11.4 · Resumen semanal** — S · 0.9 · ✅
 Como hogar, queremos un resumen de cada semana y lo que viene.
@@ -691,7 +722,7 @@ Como miembro, quiero fijar día, hora y responsable de una tarea.
 Como miembro, quiero mover una rutina «solo esta vez» o «toda la serie».
 
 **HU12.4 · Días sobrecargados** — C · MVP · ✅
-Como pareja, queremos ver si un día está sobrecargado y que se sugiera otro.
+Como hogar, queremos ver si un día está sobrecargado y que se sugiera otro.
 
 **HU12.7 ★ · Visitas en casa** — C · 0.63 · ✅
 Como hogar que espera visita, queremos repartir lo que hay que hacer en los días previos.
@@ -841,6 +872,57 @@ Como miembro, quiero que Hogar muestre solo a las personas y que cada cosa esté
   estadísticas y logros del hogar.
 - Casa › ⋯: Gastos del hogar, Importar tareas, Bajar el ritmo y Eliminadas hace poco.
 
+**HU14.26 ★ · Reportar un error** — S · 0.100 · ✅
+Como miembro, quiero contar un fallo en pocos segundos y que llegue con lo necesario para
+arreglarlo.
+
+- Desde el menú de Hogarín (Hoy), Ajustes › Ayuda y la pregunta «¿Algo no funciona?».
+- Solo «¿Qué falla?» es obligatorio. Dónde (marcado con la pantalla de la que vengo), qué hacía,
+  qué esperaba, qué ha hecho la app (No hizo nada, Se cerró, Un mensaje de error, Se ve mal,
+  Datos raros, Va muy lento, Otra cosa) y dispositivo (Android con versión y modelo, iOS u Otro).
+- Se adjuntan siempre versión, sistema, modelo y pantalla; los últimos errores y pantallas, solo
+  si lo marco. Sin captura de pantalla.
+- Llega a quien hace Hogarín ordenado por apartados, y en el servidor cada apartado va aparte.
+
+**HU14.27 ★ · Disfraces en los festivos y en las fiestas que celebramos** — M · 0.101 · ✅
+Como miembro, quiero que Hogarín se vista en mis fiestas, no en las que la app supone.
+
+- Ajustes › «Disfraces en fiestas ›»: los festivos salen del calendario de festivos del móvil (con
+  permiso) o, sin él, de los festivos nacionales del país del móvil; también «Ninguno».
+- Otras fiestas, ninguna marcada de entrada: Año Nuevo, San Valentín, Carnaval, Halloween, Día de
+  Muertos, aniversario del hogar, 8M, Día de la Tierra, Orgullo (todo junio), Navidad, Reyes,
+  Navidad ortodoxa, Pascua, Ramadán, Eid al-Fitr, Eid al-Adha, Diwali, Holi, Año Nuevo lunar y
+  Nowruz.
+- Los disfraces son objetos de fiesta (farolillos, flores, luces, un banderín), nunca prendas ni
+  símbolos religiosos. Un festivo sin disfraz propio lleva el gorro de fiesta.
+- Lo lleva Hogarín en la app y en los tres widgets.
+
+**HU12.13 · Resumen y totales en la vista Semana** — S · 0.101 · ✅
+Como miembro, quiero ver en Calendario › Semana el resumen del día elegido, sus totales de la semana
+y apuntar una ausencia, sin tener que pasar a Mes.
+
+- Tarjeta del día arriba (las mismas líneas que en Mes) con «Apuntar ausencia o vacaciones» en hoy
+  y días futuros.
+- «Totales de la semana» al final: Hecho, Previsto (desde hoy), cada persona con conjuntas y %, y En
+  común. Todo sigue el filtro de persona.
+
+**HU14.29 · Priorizar en Hoy** — S · 0.101 · ✅
+Como miembro, quiero marcar algunas tareas de Hoy como prioritarias para que se vean, poder ver
+solo esas y ordenarlas arriba.
+
+- «Priorizar» / «Quitar prioridad», lo primero del menú ⋯ (y de las acciones de TalkBack).
+- Marca visible: ★ ámbar delante del nombre y fondo suave; TalkBack dice «priorizada».
+- La ve todo el hogar y se quita sola cuando alguien la hace.
+- Ver y ordenar: «Solo las priorizadas» (se combina con De quién y Tipo) y el orden «Prioridad»:
+  «Priorizadas» y «El resto», cada grupo por urgencia.
+
+**HU14.28 · Icono de la app en fiestas** — S · 0.101 · ✅
+Como miembro, quiero que el icono de la app también se disfrace, si lo pido.
+
+- Apagado de entrada; se ofrece al encender los disfraces (Ajustes › Disfraces en fiestas).
+- Lleva el mismo objeto que Hogarín ese día y cambia al salir de la app. Algunos lanzadores
+  tardan o quitan el icono de la pantalla de inicio; la app lo avisa.
+
 ## E15 · Privacidad y datos
 
 **HU15.1 ★ · Saber qué se guarda** — M · 0.66 · ✅
@@ -937,6 +1019,7 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | HU1.2        | `app/invitar.tsx`, `app/unirse.tsx`, `sync/invite.ts`                                                                                                                     | `sync/__tests__`, `tests.sql` (invitaciones)                                           |
 | HU2.4, HU2.5 | `app/bienvenida.tsx`, `ui/FirstStepsCard.tsx`                                                                                                                             | `domain/__tests__/onboarding.test.ts`                                                  |
+| HU2.6        | `domain/onboarding.ts`, `app/bienvenida.tsx`                                                                                                                              | `onboarding.test.ts`                                                                   |
 | HU4.19–20    | `domain/chainWarning.ts`, `ui/ChainSheet.tsx`                                                                                                                             | `chainWarning.test.ts`, `chain080.test.tsx`                                            |
 | HU4.30       | `db/trash.ts`, `app/eliminadas.tsx`, `ui/undoToast.tsx`                                                                                                                   | `trash092.test.ts`                                                                     |
 | HU4.31       | `db/bulk.ts`, `ui/BulkBar.tsx`, `ui/RoomTaskList.tsx`, `app/varias.tsx`                                                                                                   | `bulk092.test.ts`, `qb092.test.tsx`                                                    |
@@ -954,6 +1037,7 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | HU6.16–17    | `domain/rotation.ts`, `db/assignWorld.ts`, `db/rebalance.ts`, `db/assignWhy.ts`                                                                                           | `tiebreak084.test.ts`, `repartoAuto084.test.ts`                                        |
 | HU6.20       | `domain/extraWork.ts`, `db/extraWork.ts`, `app/ya-lo-hice.tsx`, `app/no-se-ve.tsx`, `app/resumen.tsx`                                                                     | `qe099.test.ts` (dominio y base de datos), `tests.sql` (lo que no se ve)               |
 | HU6.21       | `domain/loadShares.ts`, `db/loadShares.ts`, `app/como-repartimos.tsx`, `ui/LoadSharesCard.tsx`, `db/rebalance.ts`                                                         | `qe099.test.ts` (dominio y base de datos), `tests.sql` (reparto acordado)              |
+| HU6.22       | `domain/eligible.ts`, `db/sharing.ts` (`setTaskEligible`), `domain/weekPlan.ts`, `ui/ShareEditor.tsx`, `20270317000000_quien_puede.sql`                                   | `eligible0101.test.ts` (dominio y base de datos), `tests.sql` (quién puede hacerla)    |
 | HU6.40       | `domain/thanks.ts`, `db/thanks.ts`, `notifications/thanksNotices.ts`                                                                                                      | `thanks.test.ts`, `thanks092.test.ts`                                                  |
 | HU6.41       | `notifications/requestNotices.ts`, `app/ajustes.tsx`                                                                                                                      | `requestNotices094.test.ts`                                                            |
 | HU9.12       | `domain/mutedTasks.ts`, `notifications/reminderPlan.ts`, `ui/TaskDetail.tsx`                                                                                              | `qd095.test.ts`                                                                        |
@@ -968,6 +1052,11 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | HU14.23      | `domain/dayCap.ts`, `db/dayCapData.ts`, `app/aligerar.tsx`                                                                                                                | `dayCap.test.ts`                                                                       |
 | HU14.24      | `plugins/withShortcuts.js`, `app/temporizador.tsx`                                                                                                                        | `shortcuts.test.ts`                                                                    |
 | HU14.25      | `app/(tabs)/hogar.tsx`, `app/tu.tsx`, `app/progreso.tsx`, `app/(tabs)/habitaciones.tsx`                                                                                   | `hogar096.test.tsx`                                                                    |
+| HU14.26      | `domain/bugReport.ts`, `app/reportar.tsx`, `lib/screenTrail.ts`, `lib/feedback.ts`, `20270310000000_reportar_error.sql`                                                   | `bugReport0100.test.ts`, `reportar0100.test.tsx`, `tests.sql` (reportar un error)      |
+| HU14.27      | `domain/festive.ts`, `domain/holidayCalendar.ts`, `calendar/holidays.ts`, `db/festiveSettings.ts`, `app/fiestas.tsx`, `domain/mascot.ts`                                  | `festive.test.ts`, `widgetData.test.ts`                                                |
+| HU14.28      | `plugins/withFestiveIcons.js`, `scripts/iconos-fiesta.mjs`, `lib/festiveIcon.ts`, `modules/hogarin-android` (`LauncherIcon.kt`)                                           | `festiveIcons.test.ts`                                                                 |
+| HU14.29      | `db/repo.ts` (`setTaskPriority`), `db/views.ts`, `db/todaySort.ts`, `ui/TaskRow.tsx`, `ui/ListControls.tsx`, `20270318000000_priorizar.sql`                               | `priority0101.test.ts`, `TaskRow.test.tsx`, `tests.sql` (priorizar)                    |
+| HU12.13      | `app/(tabs)/calendario.tsx`, `ui/calendar/DayDetail.tsx` (`DaySummary`)                                                                                                   | `semana0101.test.tsx`                                                                  |
 | HU15.3       | `app/privacidad.tsx`, `forget_me()`                                                                                                                                       | `tests.sql` (borrado)                                                                  |
 | HU17.x       | `lib/usage.ts`, `app/analisis.tsx`, `record_usage`                                                                                                                        | `lib/__tests__/usage.test.ts`, `tests.sql`                                             |
 

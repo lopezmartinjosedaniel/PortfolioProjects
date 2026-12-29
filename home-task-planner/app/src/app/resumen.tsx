@@ -173,7 +173,7 @@ export default function Resumen() {
                 {s.joint.count > 0 && (
                   <Line
                     color={colors.both}
-                    label="Juntos"
+                    label="En común"
                     value={`${s.joint.minutes} min`}
                     hint={`${s.joint.count} ${s.joint.count === 1 ? 'tarea' : 'tareas'}, cuentan enteras para cada persona`}
                   />
@@ -245,7 +245,7 @@ export default function Resumen() {
                   />
                 ))}
                 {s.next.joint > 0 && (
-                  <Line color={colors.both} label="Juntos" value={`${s.next.joint} min`} />
+                  <Line color={colors.both} label="En común" value={`${s.next.joint} min`} />
                 )}
                 {s.next.rotation > 0 && (
                   <Line

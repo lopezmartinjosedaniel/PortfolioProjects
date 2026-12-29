@@ -42,7 +42,8 @@ describe('0.94 · temporada y pausa en pantalla', () => {
         onSubmit={onSubmit}
       />,
     );
-    await fireEvent.press(screen.getByText(/intensidad y pasos/));
+    // 0.101 (MO3 A): una fila «Temporada · Todo el año ›» que se abre con los meses.
+    await fireEvent.press(screen.getByRole('button', { name: 'Temporada: Todo el año. Cambiar' }));
     expect(screen.getByText(/Todo el año/)).toBeTruthy();
     for (const m of ['abr', 'may', 'jun']) await fireEvent.press(screen.getByText(m));
     expect(screen.getByText(/Solo toca de abril a junio/)).toBeTruthy();

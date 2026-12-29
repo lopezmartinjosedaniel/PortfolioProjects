@@ -81,10 +81,10 @@ export default function CalendarioScreen() {
   const [picking, setPicking] = useState(false);
   const filterLabel =
     filter.kind === 'all'
-      ? 'Todos'
+      ? 'Todo el hogar'
       : filter.kind === 'joint'
-        ? 'Ambos'
-        : (people.find((p) => p.id === filter.id)?.name ?? 'Todos');
+        ? 'En común'
+        : (people.find((p) => p.id === filter.id)?.name ?? 'Todo el hogar');
   const collapsedSetting = useLocalSetting(WEEK_COLLAPSED_KEY);
   const collapsed = parseCollapsed(collapsedSetting);
   const toggleSection = (key: string) =>
@@ -157,7 +157,7 @@ export default function CalendarioScreen() {
             color: p.color,
           });
         }
-        lines.push({ label: 'Ambos', value: `${split.joint} min`, color: 'joint' });
+        lines.push({ label: 'En común', value: `${split.joint} min`, color: 'joint' });
       }
       lines.push({ label: 'Tareas hechas', value: `${done.length} · ${sumMinutes(done)} min` });
     }
@@ -180,10 +180,38 @@ export default function CalendarioScreen() {
     return lines;
   };
 
-  // Totales del mes (vista mes).
-  const monthDone = monthDays.flatMap(doneOn);
-  const monthSplit = splitMinutes(monthDone, memberIds);
-  const monthPlanned = monthDays.filter((d) => d >= today).flatMap(plannedOn);
+  // Totales de un periodo: el mes, o la semana (0.101, lienzo 39, SR2). Siguen el filtro (SR4).
+  const totals = (days: ISODate[]) => {
+    const done = days.flatMap(doneOn);
+    const split = splitMinutes(done, memberIds);
+    const planned = days.filter((d) => d >= today).flatMap(plannedOn);
+    return [
+      { label: 'Hecho', value: `${done.length} tareas · ${sumMinutes(done)} min` },
+      ...(planned.length > 0
+        ? [{ label: 'Previsto (desde hoy)', value: `${sumMinutes(planned)} min` }]
+        : []),
+      ...(shared
+        ? [
+            ...people.map((p) => ({
+              label: `${p.name} (con conjuntas)`,
+              value: `${split.perMember.get(p.id) ?? 0} min · ${Math.round(
+                (split.share.get(p.id) ?? 0) * 100,
+              )} %`,
+              color: p.color,
+            })),
+            { label: 'En común', value: `${split.joint} min`, color: 'joint' as const },
+          ]
+        : []),
+    ];
+  };
+  const absenceButton = (day: ISODate) =>
+    day >= today && (
+      <Button
+        label="Apuntar ausencia o vacaciones"
+        variant="secondary"
+        onPress={() => router.push({ pathname: '/ausencias', params: { day } })}
+      />
+    );
 
   // Pantallas anchas (0.91, PA1): el día elegido, a la derecha.
   const weekDay = (
@@ -194,6 +222,8 @@ export default function CalendarioScreen() {
           <Text style={styles.legendText}>{awayOn(selected)}</Text>
         </View>
       )}
+      {/* Resumen del día, como en Mes (0.101, lienzo 39, SR1 y SR3). */}
+      <DaySummary lines={summary(selected)}>{absenceButton(selected)}</DaySummary>
       <DayDetail
         day={selected}
         today={today}
@@ -220,13 +250,7 @@ export default function CalendarioScreen() {
               setMode('week');
             }}
           />
-          {monthDay >= today && (
-            <Button
-              label="Apuntar ausencia o vacaciones"
-              variant="secondary"
-              onPress={() => router.push({ pathname: '/ausencias', params: { day: monthDay } })}
-            />
-          )}
+          {absenceButton(monthDay)}
         </DaySummary>
       )}
     </>
@@ -351,11 +375,20 @@ export default function CalendarioScreen() {
                   ))}
                   <View style={styles.legendItem}>
                     <View style={[styles.dot, { backgroundColor: colors.both }]} />
-                    <Text style={styles.legendText}>Ambos</Text>
+                    <Text style={styles.legendText}>En común</Text>
                   </View>
                 </View>
               )}
               {!panes && weekDay}
+              <Text
+                style={styles.section}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+              >
+                Totales de la semana
+              </Text>
+              <DaySummary lines={totals(week)} />
             </>
           ) : (
             <>
@@ -377,33 +410,7 @@ export default function CalendarioScreen() {
               >
                 Totales de {formatMonth(month)}
               </Text>
-              <DaySummary
-                lines={[
-                  {
-                    label: 'Hecho',
-                    value: `${monthDone.length} tareas · ${sumMinutes(monthDone)} min`,
-                  },
-                  ...(monthPlanned.length > 0
-                    ? [{ label: 'Previsto (desde hoy)', value: `${sumMinutes(monthPlanned)} min` }]
-                    : []),
-                  ...(shared
-                    ? [
-                        ...people.map((p) => ({
-                          label: `${p.name} (con conjuntas)`,
-                          value: `${monthSplit.perMember.get(p.id) ?? 0} min · ${Math.round(
-                            (monthSplit.share.get(p.id) ?? 0) * 100,
-                          )} %`,
-                          color: p.color,
-                        })),
-                        {
-                          label: 'Ambos',
-                          value: `${monthSplit.joint} min`,
-                          color: 'joint' as const,
-                        },
-                      ]
-                    : []),
-                ]}
-              />
+              <DaySummary lines={totals(monthDays)} />
             </>
           )}
         </ScrollView>
@@ -413,9 +420,9 @@ export default function CalendarioScreen() {
         visible={picking}
         title="Ver las tareas de"
         options={[
-          { value: 'all', label: 'Todos', hint: 'Lo de todo el hogar' },
+          { value: 'all', label: 'Todo el hogar', hint: 'Lo de todas las personas' },
           ...people.map((p) => ({ value: p.id, label: p.name, hint: `Lo que hizo o le toca` })),
-          { value: 'joint', label: 'Ambos', hint: 'Solo las conjuntas' },
+          { value: 'joint', label: 'En común', hint: 'Solo las de todo el hogar a la vez' },
         ]}
         value={filter.kind === 'member' ? filter.id : filter.kind}
         onPick={(v) => {

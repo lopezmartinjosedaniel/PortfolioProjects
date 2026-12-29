@@ -26,7 +26,7 @@ export function firstSteps(opts: {
       ? {
           key: 'people',
           label: 'Mira el reparto',
-          help: 'Lo que lleva cada uno esta semana',
+          help: 'Lo que lleva cada persona esta semana',
           done: d.people,
         }
       : {

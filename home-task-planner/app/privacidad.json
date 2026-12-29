@@ -7,6 +7,11 @@
       "detail": "Todo lo del hogar se guarda en este móvil, en la base de datos de la app. Si desinstalas Hogarín, se borra. La copia de seguridad, si la activas, va cifrada con tu código de recuperación."
     },
     {
+      "label": "Calendario del móvil",
+      "value": "no sale del móvil",
+      "detail": "Solo si lo activas. Hogarín escribe tus tareas en un calendario; con «Tener en cuenta mis citas» cuenta cuántas citas tienes cada día, sin guardarlas; con «Calendario de festivos del móvil» guarda las fechas y nombres de los festivos para los disfraces de Hogarín. Nada de eso sale del móvil."
+    },
+    {
       "label": "En el servidor (Supabase)",
       "value": "si compartís",
       "detail": "Si compartes el hogar, se sincroniza con un servidor de Supabase para que llegue a los demás móviles. Tu sesión es anónima: sin email, teléfono ni contraseña. Solo las personas del hogar ven sus datos."

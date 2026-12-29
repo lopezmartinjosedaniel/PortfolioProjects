@@ -57,6 +57,13 @@ export type TaskView = {
   pinnedMinutes: number | null;
   /** Pendiente del hogar: sin responsable tras una petición rechazada o caducada. */
   openToAll: boolean;
+  /** «Quién puede hacerla» (0.101, SB6): ids separados por comas; null = todas. */
+  eligibleMemberIds: string | null;
+  /**
+   * Priorizada en Hoy (0.101, lienzo 38, PR1 B y PR2 A): la ve todo el hogar y deja de estarlo
+   * en cuanto alguien la hace (deshacer la vuelve a dejar priorizada).
+   */
+  prioritized?: boolean;
   /** Encadenada: toca N días después de hacer otra tarea. */
   afterTaskId: string | null;
   afterDays: number;
@@ -93,7 +100,7 @@ export type TaskView = {
 type Input = {
   tasks: TaskRow[];
   rooms: RoomRow[];
-  lastDone: { taskId: string; lastDone: string | null }[];
+  lastDone: { taskId: string; lastDone: string | null; lastCompletedAt?: string | null }[];
   doneToday: { id: string; taskId: string; memberId?: string | null }[];
   /** Último día que se quitó cada tarea de hoy (0.44): la siguiente vez cuenta desde ahí. */
   skips?: { taskId: string; day: string | null }[];
@@ -101,6 +108,11 @@ type Input = {
   /** Vacaciones y ausencias: las del hogar congelan la urgencia (fase 5). */
   absences?: Absence[];
 };
+
+/** ¿Sigue priorizada? Sí, si nadie la ha hecho desde que se priorizó (0.101, PR2 A). */
+export function isPrioritized(prioritizedAt: string | null, lastCompletedAt: string | null) {
+  return prioritizedAt !== null && (lastCompletedAt === null || lastCompletedAt < prioritizedAt);
+}
 
 export function buildTaskViews({
   tasks,
@@ -114,6 +126,7 @@ export function buildTaskViews({
   const vacations = absences.filter((a) => a.memberId === null);
   const roomNames = new Map(rooms.map((r) => [r.id, r.name]));
   const last = new Map(lastDone.map((l) => [l.taskId, l.lastDone]));
+  const lastAt = new Map(lastDone.map((l) => [l.taskId, l.lastCompletedAt ?? null]));
   // Punto de partida de cada tarea: la última vez que se hizo o que se quitó de hoy (0.44). Una
   // tarea quitada vuelve en su siguiente vez, como si se hubiera hecho ese día, pero sin contar
   // como hecha (ni para «Última vez» ni para las encadenadas detrás de ella).
@@ -248,6 +261,8 @@ export function buildTaskViews({
           pinnedDate: pin,
           pinnedMinutes: pin ? t.pinnedMinutes : null,
           openToAll: t.openToAll === true,
+          eligibleMemberIds: t.eligibleMemberIds ?? null,
+          prioritized: isPrioritized(t.prioritizedAt ?? null, lastAt.get(t.id) ?? null),
           afterTaskId: chain ? chain.previous.id : null,
           afterDays: chain ? (t.afterDays ?? 0) : 0,
           afterTitle: chain ? chain.previous.title : null,

@@ -109,6 +109,8 @@ export function ViewSheet({
   onPerson,
   urgent,
   onUrgent,
+  prioritizedOnly,
+  onPrioritizedOnly,
   sorts,
   sort,
   onSort,
@@ -138,6 +140,9 @@ export function ViewSheet({
   onPerson: (value: string) => void;
   urgent: boolean;
   onUrgent: (on: boolean) => void;
+  /** «Solo las priorizadas» (0.101, lienzo 38): solo en Hoy. */
+  prioritizedOnly?: boolean;
+  onPrioritizedOnly?: (on: boolean) => void;
   sorts: PersonOption[];
   sort: string;
   onSort: (value: string) => void;
@@ -178,6 +183,19 @@ export function ViewSheet({
         </View>
         <Toggle accessibilityLabel="Solo lo urgente" value={urgent} onValueChange={onUrgent} />
       </View>
+      {onPrioritizedOnly && (
+        <View style={styles.switchRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.switchLabel}>Solo las priorizadas</Text>
+            <Text style={styles.switchHint}>Las marcadas con ★ en el hogar</Text>
+          </View>
+          <Toggle
+            accessibilityLabel="Solo las priorizadas"
+            value={!!prioritizedOnly}
+            onValueChange={onPrioritizedOnly}
+          />
+        </View>
+      )}
       {categories && categories.length > 2 && onCategory && (
         <View style={styles.group}>
           <Text

@@ -45,9 +45,9 @@ export function ShareCard({ task, doneToday, meId, onDone, guard }: Props) {
 
   return (
     <Card style={{ gap: spacing.md }}>
-      {!doneToday && <Button label="La hicimos juntos" variant="secondary" onPress={together} />}
+      {!doneToday && <Button label="La hicimos en común" variant="secondary" onPress={together} />}
       <Text style={{ fontSize: 13, color: colors.inkMuted }}>
-        Para cambiar quién la hace (rotar, siempre una persona o juntos), «Editar la tarea».
+        Para cambiar quién la hace (rotar, siempre una persona o en común), «Editar la tarea».
       </Text>
       {cost.sheet}
     </Card>

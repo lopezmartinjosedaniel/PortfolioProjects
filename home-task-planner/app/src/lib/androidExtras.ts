@@ -9,6 +9,7 @@ type Native = {
   setTileText(text: string): void;
   requestAddTile(): Promise<TileRequest>;
   powerSaveMode?(): boolean;
+  setLauncherIcon?(name: string): void;
 };
 export type TileRequest = 'added' | 'already' | 'dismissed' | 'unsupported';
 
@@ -57,5 +58,26 @@ export function powerSaveMode(): boolean {
     return native()?.powerSaveMode?.() ?? false;
   } catch {
     return false;
+  }
+}
+
+/** ¿Puede cambiar el icono de la app? (0.101, IC1): solo con el módulo nativo de esta versión. */
+export function canSetLauncherIcon(): boolean {
+  try {
+    return typeof native()?.setLauncherIcon === 'function';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Pide el icono de la app (0.101, IC1): «default» o el nombre de un disfraz. Android lo cambia
+ * al salir de la app, para no cerrarla mientras se usa.
+ */
+export function setLauncherIcon(name: string) {
+  try {
+    native()?.setLauncherIcon?.(name);
+  } catch {
+    // Si no se puede, el icono se queda como estaba.
   }
 }

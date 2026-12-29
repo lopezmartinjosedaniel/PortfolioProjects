@@ -50,7 +50,7 @@ describe('calendario del móvil (0.81)', () => {
     expect(ev[0].startMinutes).toBe(17 * 60 + 15);
     expect(ev[0].notes).toContain('Después va «Tender la ropa».');
     expect(ev[1].startMinutes).toBeNull();
-    expect(ev[1].notes).toContain('entre todos');
+    expect(ev[1].notes).toContain('en común');
   });
 
   it('en un hogar de una persona, todas', () => {

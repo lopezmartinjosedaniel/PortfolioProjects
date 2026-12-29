@@ -1,6 +1,6 @@
 # Documentación del producto — Hogarín
 
-_Versión del producto: 0.99.1 · diciembre de 2026._
+_Versión del producto: 0.101.0 · diciembre de 2026._
 
 Documentación de referencia de Hogarín, la app Android para repartir y llevar las tareas de casa.
 Describe el producto tal como está hoy; el histórico versión a versión sigue en `docs/`.
@@ -33,3 +33,6 @@ Los diagramas están en Mermaid: GitHub los dibuja al ver los archivos.
 **Mantenimiento**: con cada versión se actualizan la cabecera de versión, las historias
 nuevas (04), las pantallas o reglas que cambian (03), los componentes y secuencias afectados (02)
 y, si hay cambios de diseño aprobados, los tableros (05).
+
+**Ramas**: los cambios van por PR a `develop`; para sacar versión, PR de `develop` a `main`. Solo
+`main` publica (migraciones, APK y página de descarga).

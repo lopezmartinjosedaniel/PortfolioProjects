@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.101.0",
+    "cambios": [
+      "Bienvenida: dices cuántas personas vivís (de 1 a 8); cómo vivís es opcional y nada viene marcado. Las mascotas, también «Otra mascota», se eligen en el primer paso.",
+      "Quién puede hacerla: en Editar, una tarea que rota puede limitarse a algunas personas (todas, de entrada). Si nadie de ellas está en casa, queda sin asignar y la ficha lo dice.",
+      "Calendario › Semana: resumen del día, «Apuntar ausencia o vacaciones» y los totales de la semana, como en Mes.",
+      "Priorizar en Hoy: «Priorizar» en el menú ⋯ pone una ★ que ve todo el hogar y se quita al hacerla. En Ver y ordenar, «Solo las priorizadas» y el orden «Prioridad».",
+      "Editar la tarea, sin «Más opciones»: todas las frecuencias a la vista, «Temporada» bajo Frecuencia, «Esfuerzo» con intensidad y duración, y «+ Añadir pasos».",
+      "Disfraces en fiestas (Ajustes): Hogarín se viste en los festivos de tu calendario o de tu país y en las fiestas que elijas (Orgullo todo junio, Ramadán, Diwali, Año Nuevo lunar…). Si echas de menos la Navidad o Halloween de siempre, márcalas ahí.",
+      "Opcional: el icono de la app lleva el mismo disfraz que Hogarín.",
+      "«En común» en lugar de «Ambos» o «Juntos»; en el temporizador, «La hacemos a la vez»."
+    ]
+  },
+  {
+    "version": "0.100.0",
+    "cambios": [
+      "Reportar un error: en el menú de Hogarín, en Ajustes › Ayuda y en «Pregúntale a Hogarín». Solo hace falta decir qué falla; dónde estabas y tu móvil ya vienen puestos.",
+      "Ajustes › Ayuda: «Reportar un error» y «Enviar una sugerencia» por separado.",
+      "Textos sin género: «Todo el hogar», «cada persona», «Solo yo»."
+    ]
+  },
+  {
     "version": "0.99.1",
     "cambios": [
       "Ficha de la tarea: la frecuencia real es una fila más («Frecuencia real · Cada 3 días»); al tocarla explica la diferencia y deja cambiar la frecuencia.",

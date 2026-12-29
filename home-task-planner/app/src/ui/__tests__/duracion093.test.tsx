@@ -55,7 +55,6 @@ describe('duración estimada a mano (0.93)', () => {
         onSubmit={onSubmit}
       />,
     );
-    await fireEvent.press(screen.getByText(/duración y pasos/));
     expect(screen.getByLabelText('Duración estimada: 15 minutos')).toBeTruthy();
     await fireEvent.press(screen.getByText('+5'));
     await fireEvent.press(screen.getByText('-1'));

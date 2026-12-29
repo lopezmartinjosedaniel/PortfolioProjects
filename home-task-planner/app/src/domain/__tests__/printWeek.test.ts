@@ -41,7 +41,7 @@ describe('imprimir la semana (0.95, QD2)', () => {
     );
     expect(rows.map((r) => r.name)).toEqual(['Ana', 'Luis', 'Quien pueda']);
     expect(rows[0].days[0]).toEqual(['Fregar']);
-    expect(rows[1].days[5]).toEqual(['Compra (juntos)']);
+    expect(rows[1].days[5]).toEqual(['Compra (en común)']);
     const html = weekHtml({ householdName: 'Casa', monday: '2027-01-04', rows, checkboxes: true });
     expect(html).toContain('☐ Fregar');
     expect(html).toContain('Baño &lt;grande&gt;');

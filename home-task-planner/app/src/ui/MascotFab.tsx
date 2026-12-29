@@ -25,6 +25,7 @@ const ICONS: Record<FabAction, keyof typeof Ionicons.glyphMap> = {
   routine: 'play-outline',
   timer: 'stopwatch-outline',
   ask: 'chatbubble-ellipses-outline',
+  report: 'bug-outline',
 };
 
 /**

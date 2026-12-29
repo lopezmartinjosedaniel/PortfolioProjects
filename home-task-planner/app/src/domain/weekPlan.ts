@@ -1,6 +1,7 @@
 import { isAwayFor, taskWindow, type Absence } from './absences';
 import { addDays, diffDays, type ISODate } from './dates';
 import type { Occurrence } from './forecast';
+import { eligibleAmong } from './eligible';
 import { pickAssignee, recordLoad, type Preference } from './rotation';
 
 /** Días que cubre el reparto: hoy y los 6 siguientes. */
@@ -14,6 +15,8 @@ export type PlanTask = {
   fixedMemberId: string | null;
   /** Pendiente del hogar: sin responsable tras una petición rechazada o caducada. */
   openToAll: boolean;
+  /** «Quién puede hacerla» (0.101, SB6): ids separados por comas; null o ausente = todas. */
+  eligibleMemberIds?: string | null;
   /** Momento del día (0.96): con ausencias por horas, quién está a ese rato. */
   dayPart?: string | null;
 };
@@ -151,7 +154,9 @@ export function planWeek(input: PlanInput): WeekPlan {
       }
       continue;
     }
-    if (present.length === 0) {
+    // Quién puede hacerla (SB6): si no está nadie de esas personas, queda sin asignar.
+    const able = eligibleAmong(present, task.eligibleMemberIds);
+    if (able.length === 0) {
       items.push({ ...base, memberId: null, source: 'nobody', editable: false });
       unassigned += o.estMinutes;
       continue;
@@ -168,16 +173,12 @@ export function planWeek(input: PlanInput): WeekPlan {
     } else if (o.first && o.who.kind === 'member') {
       memberId = o.who.memberId;
       source = 'current';
-    } else if (
-      task.mode === 'fixed' &&
-      task.fixedMemberId &&
-      present.includes(task.fixedMemberId)
-    ) {
+    } else if (task.mode === 'fixed' && task.fixedMemberId && able.includes(task.fixedMemberId)) {
       memberId = task.fixedMemberId;
       source = 'fixed';
     } else {
       memberId = pickAssignee(
-        present,
+        able,
         loads,
         lastDone.get(o.taskId) ?? new Map(),
         preferences.get(o.taskId) ?? new Map(),

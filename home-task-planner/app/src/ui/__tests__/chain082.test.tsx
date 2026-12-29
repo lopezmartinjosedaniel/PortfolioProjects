@@ -33,7 +33,7 @@ describe('«La hicimos juntos» con encadenadas (0.82)', () => {
     await render(
       <ShareCard task={task} doneToday={false} meId="me" onDone={onDone} guard={guard} />,
     );
-    await fireEvent.press(screen.getByRole('button', { name: 'La hicimos juntos' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'La hicimos en común' }));
     expect(guard).toHaveBeenCalled();
     expect(mockComplete).not.toHaveBeenCalled();
     pending!();
@@ -46,7 +46,7 @@ describe('«La hicimos juntos» con encadenadas (0.82)', () => {
 
   it('sin aviso, marca al momento', async () => {
     await render(<ShareCard task={task} doneToday={false} meId="me" onDone={jest.fn()} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'La hicimos juntos' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'La hicimos en común' }));
     expect(mockComplete).toHaveBeenCalledTimes(1);
   });
 });

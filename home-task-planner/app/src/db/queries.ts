@@ -27,7 +27,11 @@ export const tasksQuery = (db: Db) =>
 
 export const lastDoneQuery = (db: Db) =>
   db
-    .select({ taskId: completions.taskId, lastDone: max(completions.doneOn) })
+    .select({
+      taskId: completions.taskId,
+      lastDone: max(completions.doneOn),
+      lastCompletedAt: max(completions.completedAt),
+    })
     .from(completions)
     .where(isNull(completions.deletedAt))
     .groupBy(completions.taskId);

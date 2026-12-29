@@ -2,7 +2,7 @@
   "expo": {
     "name": "Hogarín",
     "slug": "hogarin",
-    "version": "0.99.1",
+    "version": "0.101.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -69,6 +69,7 @@
       "./plugins/withBackupRules",
       "./plugins/withReleaseSigning",
       "./plugins/withShortcuts",
+      "./plugins/withFestiveIcons",
       "expo-sharing",
       [
         "react-native-android-widget",

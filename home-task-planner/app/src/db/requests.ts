@@ -81,7 +81,7 @@ export type NewRequest = { taskId: string; fromMemberId: string; today: ISODate;
 export function createRequest(db: Db, input: NewRequest): string {
   const task = db.select().from(tasks).where(eq(tasks.id, input.taskId)).get();
   if (!task || task.deletedAt) throw new Error('La tarea no existe');
-  if (task.mode === 'joint') throw new Error('Las tareas conjuntas son de todos');
+  if (task.mode === 'joint') throw new Error('Las tareas conjuntas son de todo el hogar');
   if (task.assignedMemberId !== input.fromMemberId) {
     throw new Error('Solo puedes pedir una tarea que te toca a ti');
   }
