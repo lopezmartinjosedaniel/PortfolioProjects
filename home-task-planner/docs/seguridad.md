@@ -110,8 +110,8 @@ enlaces de invitación y códigos de recuperación, con o sin guiones.
 
 `npm audit` (también con las de desarrollo) da 0 vulnerabilidades desde el 29-12-2026. Las
 versiones arregladas de `css-select` (7, con `css-what` 8 y `domutils` 4), `minimatch` (11),
-`glob` (14) y `parse5` (8) se fuerzan con `overrides` en `app/package.json`, porque Expo, Jest y
-`react-native-svg` aún piden las antiguas; `node-forge` se actualizó a la 1.5.0. Al actualizar
+`glob` (14) y `parse5` (8) se fuerzan con `overrides` por paquete en `app/package.json` (solo para quien
+pedía la versión vulnerable), porque Expo, Jest y `react-native-svg` aún piden las antiguas; `node-forge` se actualizó a la 1.5.0. Al actualizar
 Expo o Jest se revisa si los `overrides` siguen haciendo falta.
 
 ## Segunda fase (0.62.0)

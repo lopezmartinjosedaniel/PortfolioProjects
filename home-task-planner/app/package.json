@@ -83,10 +83,30 @@
     ]
   },
   "overrides": {
-    "css-select": "^7.0.0",
-    "minimatch@^9.0.0": "^11.0.8",
-    "minimatch@^10.0.0": "^11.0.8",
-    "glob": "^14.0.6",
-    "parse5": "^8.1.1"
+    "react-native-svg": {
+      "css-select": "^7.0.0"
+    },
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.8"
+    },
+    "test-exclude@^7.0.0": {
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.8"
+    },
+    "@jest/reporters": {
+      "glob": "^14.0.6"
+    },
+    "jest-config": {
+      "glob": "^14.0.6"
+    },
+    "jest-runtime": {
+      "glob": "^14.0.6"
+    },
+    "jsdom": {
+      "parse5": "^8.1.1"
+    },
+    "@types/jsdom": {
+      "parse5": "^8.1.1"
+    }
   }
 }
