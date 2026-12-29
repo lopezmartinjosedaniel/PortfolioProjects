@@ -41,7 +41,10 @@ export default function Ayuda() {
           body="Prueba con otras palabras o cuéntaselo a quien hace la app."
           actions={
             feedbackAvailable
-              ? [{ label: 'Enviar una sugerencia', onPress: () => router.push('/sugerencia') }]
+              ? [
+                  { label: 'Reportar un error', onPress: () => router.push('/reportar') },
+                  { label: 'Enviar una sugerencia', onPress: () => router.push('/sugerencia') },
+                ]
               : []
           }
         />
@@ -61,13 +64,15 @@ export default function Ayuda() {
               {expanded && (
                 <>
                   <Text style={styles.a}>{f.a}</Text>
-                  {f.action && (f.action.route !== '/sugerencia' || feedbackAvailable) && (
-                    <Button
-                      label={f.action.label}
-                      variant="secondary"
-                      onPress={() => router.push(f.action!.route as never)}
-                    />
-                  )}
+                  {f.action &&
+                    ((f.action.route !== '/sugerencia' && f.action.route !== '/reportar') ||
+                      feedbackAvailable) && (
+                      <Button
+                        label={f.action.label}
+                        variant="secondary"
+                        onPress={() => router.push(f.action!.route as never)}
+                      />
+                    )}
                 </>
               )}
             </Card>

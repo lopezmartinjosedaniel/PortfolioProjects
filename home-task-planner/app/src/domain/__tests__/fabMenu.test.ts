@@ -13,6 +13,7 @@ describe('menú de Hogarín (0.38)', () => {
       'Ya lo hice',
       'Cronometrar',
       'Pregúntale a Hogarín',
+      'Reportar un error',
     ]);
   });
 
@@ -23,7 +24,15 @@ describe('menú de Hogarín (0.38)', () => {
       routinesToday: 1,
       timerRunning: true,
     });
-    expect(items.map((i) => i.key)).toEqual(['new', 'extra', 'urgent', 'routine', 'timer', 'ask']);
+    expect(items.map((i) => i.key)).toEqual([
+      'new',
+      'extra',
+      'urgent',
+      'routine',
+      'timer',
+      'ask',
+      'report',
+    ]);
     expect(items[2].hint).toBe('2 habitaciones');
     expect(items[4].label).toBe('Ver el temporizador');
     expect(

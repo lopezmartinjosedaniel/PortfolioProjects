@@ -722,6 +722,7 @@ export default function HoyScreen() {
   const pickFab = (key: FabAction) => {
     if (key === 'new') router.push('/tarea/nueva');
     else if (key === 'extra') router.push('/ya-lo-hice');
+    else if (key === 'report') router.push('/reportar');
     else if (key === 'ask') router.push('/ayuda');
     else if (key === 'urgent') {
       if (urgentRooms.length === 1) runUrgent(urgentRooms[0].room.id);

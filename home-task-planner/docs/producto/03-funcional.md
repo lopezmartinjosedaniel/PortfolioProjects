@@ -1,6 +1,6 @@
 # Documento funcional — Hogarín
 
-_Versión del producto: 0.99.1 · diciembre de 2026._
+_Versión del producto: 0.100.0 · diciembre de 2026._
 
 Qué hace Hogarín, para quién, con qué reglas y en qué pantallas. Las historias de usuario con sus
 criterios de aceptación están en [04-historias-de-usuario.md](04-historias-de-usuario.md) y el
@@ -70,7 +70,7 @@ Desde la 0.70 se miden con el **análisis de uso** (solo con permiso).
 | M11 · Estadísticas y resúmenes       | Progreso: semana, mes y año; reparto por minutos, esfuerzo u organización; resúmenes (con lo que no se ve); «Tu año en casa»; logros y retos.                                                                                                                                                                            |
 | M12 · Calendario y planificación     | Historial y previsión; planificar día, hora y persona; visitas en casa; tareas en el calendario del móvil; días llenos; imprimir la semana.                                                                                                                                                                              |
 | M13 · Gastos                         | Coste de la compra, gastos del hogar, reparto en %, saldar.                                                                                                                                                                                                                                                              |
-| M14 · Experiencia                    | Mascota, celebraciones, consejos, ayuda, sugerencias, temas, accesibilidad, densidad, tablets.                                                                                                                                                                                                                           |
+| M14 · Experiencia                    | Mascota, celebraciones, consejos, ayuda, sugerencias, reportar un error, temas, accesibilidad, densidad, tablets.                                                                                                                                                                                                        |
 | M15 · Privacidad y datos             | Qué se guarda, exportar, borrar mis datos o el hogar, aviso de incidente.                                                                                                                                                                                                                                                |
 | M16 · Administración y diagnóstico   | Admins, modo de prueba, registro, avisos de versión.                                                                                                                                                                                                                                                                     |
 | M17 · Análisis de uso                | Consentimiento, eventos anónimos, panel del operador.                                                                                                                                                                                                                                                                    |
@@ -141,7 +141,7 @@ flowchart LR
   end
   hoy --> tarea[Ficha de tarea] --> editar[Editar]
   hoy --> buscar[Buscar] & peticiones[Peticiones] & tanda[Tengo X minutos] & temp[Temporizador]
-  hoy --> yalohice[Ya lo hice] & progreso[Progreso]
+  hoy --> yalohice[Ya lo hice] & progreso[Progreso] & reportar[Reportar un error]
   progreso --> stats[Estadísticas] & resumen[Resúmenes] & logros[Logros]
   resumen --> noseve[Lo que no se ve]
   cal --> planificar[Planificar] & ausencias[Ausencias]
@@ -156,23 +156,24 @@ flowchart LR
   ajustes --> pruebas[Modo de prueba · admins] --> registro[Registro]
 ```
 
-| Pantalla        | Propósito                                                                                                                                                                                                          |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Hoy             | Saludo, tarjeta del día, Primeros pasos, avisos, vencidas, para hoy, aplazadas, hechas.                                                                                                                            |
-| Calendario      | Semana y mes: lo hecho, lo previsto, ausencias; planificar.                                                                                                                                                        |
-| Rutinas         | Las de hoy con progreso; otros días; crear.                                                                                                                                                                        |
-| Casa            | Habitaciones con progreso o todas las tareas en lista; «Toda la casa».                                                                                                                                             |
-| Hogar           | Personas (tu fila abre lo tuyo: rutina, ausencias, sugerencias) y reparto. Desde la 0.96: resúmenes, estadísticas y logros en Progreso (trofeo de Hoy); gastos, importar, ritmo y eliminadas en el menú ⋯ de Casa. |
-| Ficha de tarea  | Estado, «Hecha», aplazar, cronometrar, quién la tiene, calendario, aviso, pasos, nota.                                                                                                                             |
-| Ajustes         | Avisos, aspecto, compra, seguridad, privacidad, sincronización, ayuda, versión.                                                                                                                                    |
-| Licencias       | Bibliotecas de terceros y el texto de su licencia, con buscador.                                                                                                                                                   |
-| Mi orden        | Las pendientes de hoy para ordenarlas a mano (asa ≡; con TalkBack, mover arriba/abajo).                                                                                                                            |
-| Eliminadas      | Tareas y habitaciones eliminadas en los últimos 30 días, con «Recuperar».                                                                                                                                          |
-| Elegir varias   | Tareas de una habitación con casillas y la barra «Cambiar…» para todas a la vez.                                                                                                                                   |
-| Ya lo hice      | Apuntar algo hecho que no era una tarea: qué, minutos, tipo y quién (0.99).                                                                                                                                        |
-| Lo que no se ve | Lo apuntado en 30 días por persona, con «Quitar» (0.99).                                                                                                                                                           |
-| Cómo repartimos | A partes iguales o un % por persona; guarda y recalcula la semana (0.99).                                                                                                                                          |
-| Análisis de uso | Solo operadores: Resumen, Journeys, Funnels, Logs.                                                                                                                                                                 |
+| Pantalla          | Propósito                                                                                                                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Hoy               | Saludo, tarjeta del día, Primeros pasos, avisos, vencidas, para hoy, aplazadas, hechas.                                                                                                                            |
+| Calendario        | Semana y mes: lo hecho, lo previsto, ausencias; planificar.                                                                                                                                                        |
+| Rutinas           | Las de hoy con progreso; otros días; crear.                                                                                                                                                                        |
+| Casa              | Habitaciones con progreso o todas las tareas en lista; «Toda la casa».                                                                                                                                             |
+| Hogar             | Personas (tu fila abre lo tuyo: rutina, ausencias, sugerencias) y reparto. Desde la 0.96: resúmenes, estadísticas y logros en Progreso (trofeo de Hoy); gastos, importar, ritmo y eliminadas en el menú ⋯ de Casa. |
+| Ficha de tarea    | Estado, «Hecha», aplazar, cronometrar, quién la tiene, calendario, aviso, pasos, nota.                                                                                                                             |
+| Ajustes           | Avisos, aspecto, compra, seguridad, privacidad, sincronización, ayuda, versión.                                                                                                                                    |
+| Licencias         | Bibliotecas de terceros y el texto de su licencia, con buscador.                                                                                                                                                   |
+| Mi orden          | Las pendientes de hoy para ordenarlas a mano (asa ≡; con TalkBack, mover arriba/abajo).                                                                                                                            |
+| Eliminadas        | Tareas y habitaciones eliminadas en los últimos 30 días, con «Recuperar».                                                                                                                                          |
+| Elegir varias     | Tareas de una habitación con casillas y la barra «Cambiar…» para todas a la vez.                                                                                                                                   |
+| Reportar un error | Solo «¿Qué falla?» obligatorio; dónde (con la pantalla de la que se viene), qué hacía, qué esperaba, qué hizo la app y dispositivo (0.100).                                                                        |
+| Ya lo hice        | Apuntar algo hecho que no era una tarea: qué, minutos, tipo y quién (0.99).                                                                                                                                        |
+| Lo que no se ve   | Lo apuntado en 30 días por persona, con «Quitar» (0.99).                                                                                                                                                           |
+| Cómo repartimos   | A partes iguales o un % por persona; guarda y recalcula la semana (0.99).                                                                                                                                          |
+| Análisis de uso   | Solo operadores: Resumen, Journeys, Funnels, Logs.                                                                                                                                                                 |
 
 En tablets (0.91): desde 600 dp el contenido va en una columna centrada; desde 840 dp, Hoy, Casa y
 Calendario enseñan la lista a la izquierda y la ficha (tarea, habitación o día) a la derecha.

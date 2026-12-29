@@ -3,7 +3,7 @@
  * y, al tocarla, despliega los atajos hacia arriba. Qué opciones salen, sin base de datos.
  */
 
-export type FabAction = 'new' | 'extra' | 'urgent' | 'routine' | 'timer' | 'ask';
+export type FabAction = 'new' | 'extra' | 'urgent' | 'routine' | 'timer' | 'ask' | 'report';
 
 export type FabItem = { key: FabAction; label: string; hint?: string };
 
@@ -44,5 +44,7 @@ export function fabItems(input: {
   }
   items.push({ key: 'timer', label: input.timerRunning ? 'Ver el temporizador' : 'Cronometrar' });
   items.push({ key: 'ask', label: 'Pregúntale a Hogarín' });
+  // Reportar un error (0.100, RE1): lo último, lejos del dedo.
+  items.push({ key: 'report', label: 'Reportar un error', hint: 'algo no va bien' });
   return items;
 }

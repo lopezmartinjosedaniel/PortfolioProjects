@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.99.1 · diciembre de 2026._
+_Versión del producto: 0.100.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -17,7 +17,7 @@ Estado: ✅ hecho · ⏸ aplazado. «MVP» = versiones 0.1–0.18. Las historias
 
 | Épica                                  | Historias | Hechas |
 | -------------------------------------- | --------- | ------ |
-| E1 · Alta, invitación y recuperación   | 7         | 7      |
+| E1 · Alta, invitación y recuperación   | 8         | 7      |
 | E2 · Bienvenida y sugerencias          | 5         | 5      |
 | E3 · Habitaciones                      | 2         | 2      |
 | E4 · Tareas                            | 30        | 30     |
@@ -30,7 +30,7 @@ Estado: ✅ hecho · ⏸ aplazado. «MVP» = versiones 0.1–0.18. Las historias
 | E11 · Estadísticas, resúmenes y logros | 6         | 6      |
 | E12 · Calendario y planificación       | 8         | 8      |
 | E13 · Gastos (HU6.8 y HU6.9)           | 2         | 2      |
-| E14 · Experiencia y acompañamiento     | 28        | 27     |
+| E14 · Experiencia y acompañamiento     | 29        | 28     |
 | E15 · Privacidad y datos               | 6         | 6      |
 | E16 · Administración y diagnóstico     | 4         | 4      |
 | E17 · Análisis de uso                  | 5         | 5      |
@@ -92,6 +92,14 @@ Como miembro, quiero restaurar mi copia aunque el servidor ya no tenga mi hogar 
 
 - Si el hogar ya no está en el servidor, se vuelve a crear con lo de la copia; las demás personas vuelven con una invitación de «Nuevo móvil».
 - Si el hogar sigue, pido una invitación de «Nuevo móvil» y al unirme se añade lo que solo tenía la copia.
+
+**HU1.8 ★ · Usar Hogarín en varios dispositivos** — M · pendiente (aprobada, lienzo 35, MD1 A) · ⏳
+Como miembro, quiero usar Hogarín en el móvil y en la tablet a la vez como la misma persona.
+
+- Hoy una persona está en un solo dispositivo: «Nuevo móvil» y el código de recuperación la
+  mueven y el anterior pierde el acceso.
+- Propuesta aprobada: «Añadir otro dispositivo» con un QR de un solo uso desde «Lo tuyo», lista
+  de dispositivos con «Quitar», avisos a todos; lo hecho cuenta una sola vez.
 - Sin conexión se reintenta solo al sincronizar.
 
 ## E2 · Bienvenida y sugerencias
@@ -841,6 +849,18 @@ Como miembro, quiero que Hogar muestre solo a las personas y que cada cosa esté
   estadísticas y logros del hogar.
 - Casa › ⋯: Gastos del hogar, Importar tareas, Bajar el ritmo y Eliminadas hace poco.
 
+**HU14.26 ★ · Reportar un error** — S · 0.100 · ✅
+Como miembro, quiero contar un fallo en pocos segundos y que llegue con lo necesario para
+arreglarlo.
+
+- Desde el menú de Hogarín (Hoy), Ajustes › Ayuda y la pregunta «¿Algo no funciona?».
+- Solo «¿Qué falla?» es obligatorio. Dónde (marcado con la pantalla de la que vengo), qué hacía,
+  qué esperaba, qué ha hecho la app (No hizo nada, Se cerró, Un mensaje de error, Se ve mal,
+  Datos raros, Va muy lento, Otra cosa) y dispositivo (Android con versión y modelo, iOS u Otro).
+- Se adjuntan siempre versión, sistema, modelo y pantalla; los últimos errores y pantallas, solo
+  si lo marco. Sin captura de pantalla.
+- Llega a quien hace Hogarín ordenado por apartados, y en el servidor cada apartado va aparte.
+
 ## E15 · Privacidad y datos
 
 **HU15.1 ★ · Saber qué se guarda** — M · 0.66 · ✅
@@ -968,6 +988,7 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | HU14.23      | `domain/dayCap.ts`, `db/dayCapData.ts`, `app/aligerar.tsx`                                                                                                                | `dayCap.test.ts`                                                                       |
 | HU14.24      | `plugins/withShortcuts.js`, `app/temporizador.tsx`                                                                                                                        | `shortcuts.test.ts`                                                                    |
 | HU14.25      | `app/(tabs)/hogar.tsx`, `app/tu.tsx`, `app/progreso.tsx`, `app/(tabs)/habitaciones.tsx`                                                                                   | `hogar096.test.tsx`                                                                    |
+| HU14.26      | `domain/bugReport.ts`, `app/reportar.tsx`, `lib/screenTrail.ts`, `lib/feedback.ts`, `20270310000000_reportar_error.sql`                                                   | `bugReport0100.test.ts`, `reportar0100.test.tsx`, `tests.sql` (reportar un error)      |
 | HU15.3       | `app/privacidad.tsx`, `forget_me()`                                                                                                                                       | `tests.sql` (borrado)                                                                  |
 | HU17.x       | `lib/usage.ts`, `app/analisis.tsx`, `record_usage`                                                                                                                        | `lib/__tests__/usage.test.ts`, `tests.sql`                                             |
 

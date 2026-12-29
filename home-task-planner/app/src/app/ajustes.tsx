@@ -713,7 +713,12 @@ export default function AjustesScreen() {
           {tipsReset && (
             <Text style={styles.help}>Hecho: Hogarín volverá a explicar cada pantalla.</Text>
           )}
-          <Button label="Enviar una sugerencia" onPress={() => router.push('/sugerencia')} />
+          <Button label="Reportar un error" onPress={() => router.push('/reportar')} />
+          <Button
+            label="Enviar una sugerencia"
+            variant="secondary"
+            onPress={() => router.push('/sugerencia')}
+          />
         </Card>
 
         <SectionTitle>Versión</SectionTitle>

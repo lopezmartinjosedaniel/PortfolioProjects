@@ -533,6 +533,13 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
+### 5.122 · Reportar un error (0.100)
+
+1. Abre la ficha de una tarea, vuelve a Hoy y toca Hogarín › «Reportar un error»: «¿Dónde?» viene marcado en «Hoy» y el dispositivo dice «Android … · tu modelo». «Enviar» está apagado hasta escribir qué falla.
+2. Escribe «Prueba de reporte», elige «No hizo nada» y envía: «¡Gracias por avisar!». En el correo de sugerencias llega «Hogarín · Algo no funciona: Prueba de reporte» con Dónde, Qué estaba haciendo, Qué esperaba, Qué ha hecho la app y Dispositivo.
+3. Sin conexión: dice que se enviará solo y llega al volver la conexión.
+4. Pregúntale a Hogarín › «no funciona»: sale «¿Algo no funciona?» con el botón «Reportar un error». En Ajustes › Ayuda también está.
+
 ### 5.121 · Lo que no se ve, modo calma y cómo repartimos (0.99)
 
 1. Hoy › Añadir › «Ya lo hice»: escribe «Pedir cita del pediatra»; el tipo se marca solo en «Gestiones y papeles». Elige 15 min y «Apuntar»: sale «Apuntado… · Deshacer». No aparece ninguna tarea nueva.

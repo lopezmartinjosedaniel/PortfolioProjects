@@ -1419,6 +1419,26 @@ end $$;
 reset role;
 select pg_temp.check((select 'extra_work' = any (public.household_tables())),
   'lo que no se ve se borra con el hogar');
+-- 0.100: reportar un error, con sus apartados aparte (feedback.report).
+update public.feedback set created_at = created_at - interval '2 days';
+select pg_temp.as_user(:ana);
+select public.send_feedback('h1', 'bug-00000001', 'fallo', 'Al marcar no se tacha', null, null,
+  '{"where":"Hoy","doing":"Marcar","expected":"Hecha","result":"nada","platform":"android","app":"0.100.0","os":"15","model":"Pixel 8"}');
+do $$ begin
+  perform public.send_feedback('h1', 'bug-00000002', 'idea', 'Una idea', null, null, '{"where":"Hoy"}');
+  raise exception 'FALLA: una idea lleva apartados de error';
+exception when sqlstate '22023' then raise notice 'ok · solo los fallos llevan apartados';
+end $$;
+do $$ begin
+  perform public.send_feedback('h1', 'bug-00000003', 'fallo', 'Raro', null, null, '{"nombre":"Ana"}');
+  raise exception 'FALLA: se aceptan apartados desconocidos';
+exception when check_violation then raise notice 'ok · el reporte solo admite sus apartados';
+end $$;
+select pg_temp.check(public.send_feedback('h1', 'bug-00000004', 'fallo', 'Desde una app antigua', null, null) is not null,
+  'las apps antiguas siguen mandando sugerencias');
+reset role;
+select pg_temp.check((select report ->> 'where' = 'Hoy' and report ->> 'platform' = 'android'
+  from public.feedback where client_id = 'bug-00000001'), 'el reporte guarda dónde y el dispositivo');
 reset role;
 reset role;
 reset role;

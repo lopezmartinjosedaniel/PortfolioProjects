@@ -13,6 +13,7 @@ import {
   type FeedbackKind,
 } from '@/domain/feedback';
 import { newId } from '@/lib/id';
+import { screenTrail } from '@/lib/screenTrail';
 import { log } from '@/lib/log';
 import { invokeFeedbackEmail, saveFeedback, syncConfigured } from '@/sync/supabase';
 import { desc, eq } from 'drizzle-orm';
@@ -24,6 +25,17 @@ import { desc, eq } from 'drizzle-orm';
 const QUEUE_KEY = 'sugerencias.cola';
 
 export const feedbackAvailable = syncConfigured;
+
+/** Lo que se adjunta siempre al reportar un error (RE3): versión, sistema y modelo. */
+export function deviceBasics(): { app: string; os: string; model: string; platform: string } {
+  const c = (Platform.constants ?? {}) as { Brand?: string; Model?: string; Release?: string };
+  return {
+    app: Constants.expoConfig?.version ?? '?',
+    os: String(c.Release ?? Platform.Version),
+    model: [c.Brand, c.Model].filter(Boolean).join(' ') || '?',
+    platform: Platform.OS,
+  };
+}
 
 /** Datos técnicos de este móvil para adjuntar (lo que se ve antes de enviar). */
 export function currentTechInfo() {
@@ -94,14 +106,18 @@ export function sendFeedback(input: {
   body: string;
   contact: string;
   withTech: boolean;
+  /** Reportar un error (0.100): campos estructurados, se guardan aparte en el servidor. */
+  report?: Record<string, unknown> | null;
 }): Promise<SendResult> {
+  const tech = input.withTech ? currentTechInfo() : null;
   const draft = cleanFeedback({
     clientId: newId(),
     householdId: input.householdId,
     kind: input.kind,
     body: input.body,
     contact: input.contact,
-    tech: input.withTech ? currentTechInfo() : null,
+    tech: tech && input.report ? { ...tech, pantallas: screenTrail() } : tech,
+    report: input.report ?? null,
   });
   if (!draft) return Promise.resolve({ error: 'Escribe algo antes de enviar.' });
   saveQueue([...queue(), draft]);
