@@ -58,6 +58,7 @@ export const REQUIRED_MIGRATIONS = [
   '20270310000000_reportar_error.sql',
   '20270317000000_quien_puede.sql',
   '20270318000000_priorizar.sql',
+  '20270325000000_pagos_compartidos.sql',
 ] as const;
 
 /** Lo que responde schema_status(); null si el servidor aún no tiene esa función. */

@@ -3,7 +3,7 @@ import { and, count, desc, eq, gt, isNull, max, ne } from 'drizzle-orm';
 import { formatSeason } from '@/domain/season';
 import type { TaskCategory } from '@/domain/categories';
 import { canChain, validAfterDays } from '@/domain/chains';
-import { MAX_COST_CENTS } from '@/domain/expenses';
+import { checkSplit, MAX_COST_CENTS } from '@/domain/expenses';
 import { isDayPart, type DayPart } from '@/domain/dayPart';
 import { parsePreferences } from '@/domain/profile';
 import { approxFrequency, formatRecurrence, parseRecurrence } from '@/domain/recurrence';
@@ -677,7 +677,7 @@ type CompleteInput = {
   /** «La hicimos juntos»: cuenta entera para todas las personas del hogar. */
   together?: boolean;
   /** Tarea de compra: lo que costó (céntimos) y quién lo pagó (HU6.8). */
-  cost?: { cents: number; paidBy: string } | null;
+  cost?: { cents: number; paidBy: string; paidSplit?: string | null } | null;
 };
 
 /** Marca la tarea como hecha hoy. Devuelve el id del registro, para poder deshacer. */
@@ -690,6 +690,7 @@ export function completeTask(db: Db, input: CompleteInput): string {
   if (input.cost && !validCost(input.cost.cents)) {
     throw new RangeError('El importe debe estar entre 0,01 y 10.000 €');
   }
+  if (input.cost) checkSplit(input.cost.cents, input.cost.paidBy, input.cost.paidSplit);
   const id = newId();
   const iso = input.now.toISOString();
   const joint = task.mode === 'joint' || input.together === true;
@@ -713,6 +714,7 @@ export function completeTask(db: Db, input: CompleteInput): string {
         prevAssignedMemberId: task.assignedMemberId,
         costCents: input.cost?.cents ?? null,
         paidBy: input.cost?.paidBy ?? null,
+        paidSplit: input.cost?.paidSplit ?? null,
         ...stamp(input.now),
       })
       .run();
@@ -742,16 +744,18 @@ const validCost = (cents: number) =>
 export function setPurchaseCost(
   db: Db,
   completionId: string,
-  cost: { cents: number; paidBy: string } | null,
+  cost: { cents: number; paidBy: string; paidSplit?: string | null } | null,
   now: Date,
 ) {
   if (cost && !validCost(cost.cents)) {
     throw new RangeError('El importe debe estar entre 0,01 y 10.000 €');
   }
+  if (cost) checkSplit(cost.cents, cost.paidBy, cost.paidSplit);
   db.update(completions)
     .set({
       costCents: cost?.cents ?? null,
       paidBy: cost?.paidBy ?? null,
+      paidSplit: cost?.paidSplit ?? null,
       updatedAt: now.toISOString(),
     })
     .where(eq(completions.id, completionId))

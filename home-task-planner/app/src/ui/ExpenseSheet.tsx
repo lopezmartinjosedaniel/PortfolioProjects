@@ -4,9 +4,12 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { ExpenseInput } from '@/db/expenses';
 import { addDays, formatRelativeDay, type ISODate } from '@/domain/dates';
 import { formatEuros, parseEuros } from '@/domain/expenses';
+import { payersResult } from '@/domain/jointAccounts';
 
 import { Button, Chip, TextField } from './components';
+import { PayerPicker } from './PayerPicker';
 import { pickDate } from './pickDate';
+import { usePayers } from './usePayers';
 import { BottomSheet } from './BottomSheet';
 import { colors, radius, spacing } from './theme';
 
@@ -18,6 +21,8 @@ export type ExpenseDraft = {
   concept: string;
   cents: number | null;
   paidBy: string;
+  /** Varias personas pagan (0.102): «id:céntimos,…». */
+  paidSplit?: string | null;
   toMemberId: string | null;
   spentOn: ISODate;
 };
@@ -49,10 +54,22 @@ function ExpenseSheetContent({ draft, members, today, onSave, onDelete, onClose 
     draft?.toMemberId ?? members.find((m) => m.id !== draft?.paidBy)?.id ?? null,
   );
   const [spentOn, setSpentOn] = useState<ISODate>(draft?.spentOn ?? today);
+  const payers = usePayers({
+    payer: draft?.paidBy ?? '',
+    split: draft?.paidSplit,
+    isNew: !draft?.id,
+    members,
+  });
   const cents = parseEuros(text);
+  const several = !transfer && members.length > 1;
+  const result = several
+    ? payersResult(payers.state, cents, payers.accounts)
+    : paidBy
+      ? { paidBy, paidSplit: null }
+      : null;
   const valid =
     cents !== null &&
-    paidBy !== '' &&
+    result !== null &&
     (transfer ? toMemberId !== null && toMemberId !== paidBy : concept.trim().length > 0);
   const yesterday = addDays(today, -1);
 
@@ -83,19 +100,31 @@ function ExpenseSheetContent({ draft, members, today, onSave, onDelete, onClose 
           />
           <Text style={styles.unit}>€</Text>
         </View>
-        <View style={{ gap: spacing.sm }}>
-          <Text style={styles.label}>{transfer ? '¿Quién paga?' : '¿Quién pagó?'}</Text>
-          <View style={styles.chips}>
-            {members.map((m) => (
-              <Chip
-                key={m.id}
-                label={m.name}
-                selected={paidBy === m.id}
-                onPress={() => setPaidBy(m.id)}
-              />
-            ))}
+        {several ? (
+          <PayerPicker
+            state={payers.state}
+            onChange={payers.setState}
+            cents={cents}
+            members={members}
+            accounts={payers.accounts}
+            onCreateAccount={payers.onCreateAccount}
+            canCreate={payers.canCreate}
+          />
+        ) : (
+          <View style={{ gap: spacing.sm }}>
+            <Text style={styles.label}>{transfer ? '¿Quién paga?' : '¿Quién pagó?'}</Text>
+            <View style={styles.chips}>
+              {members.map((m) => (
+                <Chip
+                  key={m.id}
+                  label={m.name}
+                  selected={paidBy === m.id}
+                  onPress={() => setPaidBy(m.id)}
+                />
+              ))}
+            </View>
           </View>
-        </View>
+        )}
         {transfer && (
           <View style={{ gap: spacing.sm }}>
             <Text style={styles.label}>¿A quién?</Text>
@@ -136,16 +165,18 @@ function ExpenseSheetContent({ draft, members, today, onSave, onDelete, onClose 
         <Button
           label={cents ? `Guardar · ${formatEuros(cents)}` : 'Guardar'}
           disabled={!valid}
-          onPress={() =>
-            valid &&
+          onPress={() => {
+            if (!valid || !result) return;
+            if (several) payers.remember();
             onSave({
               spentOn,
               concept: transfer ? 'Pago' : concept,
               cents: cents!,
-              paidBy,
+              paidBy: result.paidBy,
+              paidSplit: transfer ? null : result.paidSplit,
               toMemberId: transfer ? toMemberId : null,
-            })
-          }
+            });
+          }}
         />
         {draft?.id && onDelete && (
           <Button label="Eliminar" variant="secondary" onPress={onDelete} />

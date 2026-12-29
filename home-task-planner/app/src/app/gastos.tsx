@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -15,7 +16,7 @@ import {
   type ExpenseRow,
   type PurchaseRow,
 } from '@/db/expenses';
-import { useMascotOn, useMe, useMembers, usePurchases } from '@/db/hooks';
+import { useJointAccounts, useMascotOn, useMe, useMembers, usePurchases } from '@/db/hooks';
 import { setPurchaseCost } from '@/db/repo';
 import { formatRelativeDay } from '@/domain/dates';
 import {
@@ -24,6 +25,8 @@ import {
   monthBalances,
   monthLabel,
   monthOf,
+  payersOf,
+  payersText,
   settleUp,
   shiftMonth,
 } from '@/domain/expenses';
@@ -59,6 +62,7 @@ export default function Gastos() {
   const [month, setMonth] = useState(monthOf(today));
   const { purchases, expenses, shares } = usePurchases(month, today);
   const cost = useCostPrompt();
+  const accounts = useJointAccounts();
   const [draft, setDraft] = useState<ExpenseDraft | null>(null);
   const [editingShares, setEditingShares] = useState(false);
 
@@ -92,6 +96,7 @@ export default function Gastos() {
         title: p.title,
         payer: p.paidBy ?? creditedMember(db, p.completionId) ?? me?.id ?? '',
         initialCents: p.costCents,
+        initialSplit: p.paidSplit,
       },
       (paid) => setPurchaseCost(db, p.completionId, paid, new Date()),
     );
@@ -103,6 +108,7 @@ export default function Gastos() {
       concept: e.concept,
       cents: e.costCents,
       paidBy: e.paidBy,
+      paidSplit: e.paidSplit,
       toMemberId: e.toMemberId,
       spentOn: e.spentOn,
     });
@@ -248,6 +254,20 @@ export default function Gastos() {
           <Text style={styles.hint}>
             Positivo: ha pagado más de su parte y le deben. Negativo: debe.
           </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityHint="Ver, crear o cambiar las cuentas conjuntas"
+            onPress={() => router.push('/cuentas-conjuntas')}
+            style={styles.sharesRow}
+          >
+            <Ionicons name="wallet-outline" size={18} color={colors.textSecondary} />
+            <Text style={[styles.muted, { flex: 1 }]}>
+              {accounts.length === 0
+                ? 'Cuentas conjuntas: ninguna'
+                : `Cuentas conjuntas: ${accounts.map((a) => a.name).join(' · ')}`}
+            </Text>
+            <Text style={styles.link}>{accounts.length === 0 ? 'Crear' : 'Ver'}</Text>
+          </Pressable>
           {transfers.length > 0 ? (
             <Card style={{ gap: spacing.sm }}>
               <Text style={styles.strong}>Para quedar en paz</Text>
@@ -300,7 +320,7 @@ export default function Gastos() {
                   <Text style={styles.strong}>{p.title}</Text>
                   <Text style={styles.muted}>
                     {formatRelativeDay(p.doneOn, today)}
-                    {p.paidBy ? ` · pagó ${nameOf(p.paidBy)}` : ''}
+                    {p.paidBy ? ` · ${payersText(payersOf(p), nameOf)}` : ''}
                   </Text>
                 </View>
                 {p.costCents !== null ? (
@@ -332,7 +352,7 @@ export default function Gastos() {
                 </Text>
                 <Text style={styles.muted}>
                   {formatRelativeDay(x.spentOn, today)}
-                  {transfer ? ' · para saldar' : ` · pagó ${nameOf(x.paidBy)}`}
+                  {transfer ? ' · para saldar' : ` · ${payersText(payersOf(x), nameOf)}`}
                 </Text>
               </View>
               <Text style={[styles.amount, transfer && { color: colors.textSecondary }]}>

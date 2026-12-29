@@ -533,6 +533,17 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
+### 5.124 · Varias personas pagan y cuentas conjuntas (0.102)
+
+1. Con dos móviles en 0.101 y el servidor ya en 0.102: la app pide actualizar. Instala la 0.102 en los dos.
+2. Marca «Hacer la compra», escribe 40 y en «¿Quién pagó?» marca a dos personas: debajo sale lo de cada persona (20,00 € cada parte). Guarda. En Gastos: «pagaron … a partes iguales»; en el saldo, cada persona ha pagado 20,00 €.
+3. Abre esa compra en Gastos › «Ajustar importes»: pon 25 y 10. Dice «Suma 35,00 € de 40,00 €» y no deja guardar; con 25 y 15, «Cuadra». Guarda: «pagaron Ana (25,00 €) y Sam (15,00 €)».
+4. Con dos personas marcadas, «+ Cuenta conjunta»: propone «Cuenta de … y …». «Crear cuenta»: el chip de la cuenta sale el primero y queda elegido.
+5. Gastos › «Cuentas conjuntas · Ver»: la cuenta con sus titulares y «A partes iguales». Cámbiala a «Por porcentaje» 60/40 (con 60/30 avisa y no guarda). Una compra de 40 € con la cuenta: 24,00 € y 16,00 €. Las compras de antes no cambian.
+6. Desde el móvil de una persona que no administra el hogar ni es titular: la cuenta se ve pero no se puede cambiar, y «+ Cuenta conjunta» con otras dos personas dice que la crean sus titulares o quien administra el hogar.
+7. Marca la siguiente compra: propone lo último elegido en ese móvil (la cuenta).
+8. Saca del hogar a una de las dos personas titulares: la cuenta pasa a «Archivadas» y deja de salir en «¿Quién pagó?»; sus gastos siguen igual.
+
 ### 5.123 · Quién vive en casa, quién puede hacerla, fiestas y priorizar (0.101)
 
 1. Bienvenida: el paso 1 pide «¿Cuántas personas vivís?» (2 de entrada, de 1 a 8) y «¿Cómo vivís?» sin nada marcado. Toca «Solo yo»: el contador pasa a 1. Marca «Otra mascota»: el plan suma «Poner comida y agua».

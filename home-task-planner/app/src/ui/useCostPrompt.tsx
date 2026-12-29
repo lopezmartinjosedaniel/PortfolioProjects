@@ -9,6 +9,7 @@ type Pending = {
   title: string;
   payer: string;
   initialCents?: number | null;
+  initialSplit?: string | null;
   saveLabel?: string;
   run: (cost: Cost) => void;
 };
@@ -34,6 +35,7 @@ export function useCostPrompt() {
       members={members.map((m) => ({ id: m.id, name: m.name }))}
       payer={pending?.payer ?? ''}
       initialCents={pending?.initialCents}
+      initialSplit={pending?.initialSplit}
       saveLabel={pending?.saveLabel ?? 'Guardar'}
       onSave={(cost) => {
         const run = pending?.run;

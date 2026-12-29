@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.102.0",
+    "cambios": [
+      "¿Quién pagó? admite varias personas: el importe se reparte a partes iguales entre quienes pagaron y «Ajustar importes» permite poner lo de cada persona. Vale al marcar una compra, al añadir un gasto y al corregirlo en Gastos.",
+      "Cuentas conjuntas (Gastos › Cuentas conjuntas, o «+ Cuenta conjunta» en «¿Quién pagó?»): varias por hogar, cada una con sus titulares, a partes iguales o por porcentaje. Elegirla marca a sus titulares de un toque.",
+      "Gastos dice «pagaron Ana y Sam a partes iguales» o lo que puso cada persona, y el saldo del mes cuenta lo de cada persona.",
+      "La próxima compra propone lo último que elegiste en este móvil.",
+      "Hace falta esta versión en todos los móviles del hogar para que el saldo cuadre."
+    ]
+  },
+  {
     "version": "0.101.0",
     "cambios": [
       "Bienvenida: dices cuántas personas vivís (de 1 a 8); cómo vivís es opcional y nada viene marcado. Las mascotas, también «Otra mascota», se eligen en el primer paso.",
