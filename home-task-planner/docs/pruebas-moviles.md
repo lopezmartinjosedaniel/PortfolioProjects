@@ -533,6 +533,37 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
+### 5.126 · Mensajes del hogar (0.104)
+
+Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si falta) y dos móviles del mismo hogar.
+
+1. Ajustes del móvil que administra: «Mensajes del hogar» apagado. En el otro móvil dice «Lo enciende quien administra el hogar» y no hay interruptor. La campana de Peticiones no tiene pestañas.
+2. Enciéndelo: sale «Se borran solos a los» con 90 días marcado. En los dos móviles, Peticiones y avisos enseña «Peticiones | Mensajes».
+3. Escribe «¿Quién baja la basura?» y envía: sale a la derecha. En el otro móvil llega en segundos; la campana de Hoy suma 1 y la pestaña dice «Mensajes · 1». Al abrirla, el número se va.
+4. «+ Tarea», busca una tarea y envía con texto: el mensaje lleva su tarjeta; al tocarla abre la ficha. En esa ficha salen «1 mensaje sobre esta tarea» y «Hablar de esta tarea en el hogar», que abre el hilo con la tarea ya puesta.
+5. Escribe más de 400 caracteres: sale «Quedan N caracteres» y no deja pasar de 500.
+6. Mantén pulsado tu mensaje › «Borrar para todo el hogar»: queda «Mensaje borrado» en los dos móviles. Desde quien administra, mantén pulsado uno ajeno › «Ocultar»: «Mensaje oculto por quien administra». Quien no administra no puede borrar mensajes ajenos.
+7. Con la app cerrada en el segundo móvil, envía dos mensajes: llega un único aviso «2 mensajes nuevos del hogar». Pon en Tu rutina unas horas de sueño que incluyan ahora: el aviso no llega hasta la hora de despertar.
+8. Ajustes › «Avisarme de los mensajes» › «Solo lo mío»: un mensaje sin tu nombre no avisa; uno que te nombra («Sam, ¿puedes?») sí. «No»: no avisa. Oculta la pestaña: desaparece de Peticiones y la campana no los cuenta.
+9. Con el grupo de WhatsApp conectado, el hilo enseña «Abrir el grupo de WhatsApp» y «Enviar al grupo…» sigue en las tareas.
+10. Quien administra cambia a «30 días» y luego apaga: la pestaña desaparece en los dos móviles y no se puede escribir.
+
+### 5.125 · Herramientas de Casa y Hogarín menos a menudo (0.103)
+
+1. Casa: bajo «Toda la casa» sale «HERRAMIENTAS DE LA CASA» con Visitas, A fondo, Mantenimiento, Gastos y Bajar el ritmo, cada una con icono y nombre. La fila se desliza a los lados y las habitaciones solo bajan una línea. En la cabecera ya no está el ✨: quedan la lupa, «⋯» y «Seleccionar».
+2. Cada botón abre su pantalla. Con TalkBack dice el nombre, el aviso si lo hay y para qué sirve.
+3. Marca una compra sin poner el coste: «Gastos» lleva «1 sin coste», con borde verde, y pasa el primero. Apunta el coste: el aviso se va y vuelve a su sitio.
+4. Pon a un aparato una garantía que acabe dentro de 2 semanas: «Mantenimiento» lleva «1 garantía». En marzo u octubre, «A fondo» lleva «primavera» u «otoño»; con un plan en curso, «3 de 9».
+5. «⋯» abre «Más de la casa» con «Importar tareas · desde otra app o una lista» y «Eliminadas hace poco · recupera lo borrado».
+6. Con «Seleccionar» activo la fila no sale.
+7. Hogarín en Hoy: el saludo no sale todos los días (uno de cada tres). Ciérralo con ✕: no vuelve en tres días. Pregúntale «¿dónde está mantenimiento?»: responde con la fila de herramientas.
+8. Hogar › Ayuda › «Ver el tutorial»: en Casa habla de «Lo urgente» y de «Visitas» en «Herramientas de la casa».
+
+9. Hoy: en la cabecera, trofeo, lupa y campana; el carrito ya no está. Una tarea de compra sigue con su carrito, que abre Bring!.
+10. Cambia la vista de Hoy a «Compacta» y luego a «Mínima»: cada tarea tiene «⋯» y abre las mismas opciones que en «Cómoda»; mantener pulsada la fila también.
+11. Hogar: bajo las personas, «Ayuda · Preguntas, tutorial y sugerencias». Abajo de Ayuda, «Más ayuda»: tutorial, «Primeros pasos», consejos, «Reportar un error» y «Enviar una sugerencia». En Ajustes solo queda «Ayuda, tutorial y sugerencias».
+12. Mantén pulsados el trofeo, la lupa, la campana, el ⋯ de Casa, el engranaje de Hogar y la impresora del Calendario: cada uno enseña su nombre abajo; al soltar no se abre nada.
+
 ### 5.124 · Varias personas pagan y cuentas conjuntas (0.102)
 
 1. Con dos móviles en 0.101 y el servidor ya en 0.102: la app pide actualizar. Instala la 0.102 en los dos.
@@ -578,12 +609,12 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Con una tarea semanal hecha 4 veces o más cada unos 14 días: Hoy enseña «1 tarea se hace con otro ritmo». «Ahora no» la quita hasta el lunes.
 2. «Revisar»: sale «Lo hacéis cada 2 semanas · Semanal → cada 2 semanas». Con dos personas, «Cambiar y recalcular el reparto» enseña los minutos de cada una antes → después; «Deshacer» lo deja como estaba.
 3. La ficha de esa tarea tiene la fila «Frecuencia real · Cada 2 semanas» (0.99.1); al tocarla lo explica y ofrece «Cambiar frecuencia». Reparto de la semana y Sugerencias tienen «1 tarea con otro ritmo · Revisar».
-4. Casa › ⋯ › Mantenimiento › «+ Añadir aparato» › Lavavajillas: sale en Cocina con sus 2 tareas (tipo Mantenimiento). Pon marca y garantía hasta dentro de 3 semanas: Hoy avisa «La garantía de «Lavavajillas» acaba pronto»; «Vale» lo quita.
+4. Casa › Mantenimiento (en «⋯» hasta la 0.102) › «+ Añadir aparato» › Lavavajillas: sale en Cocina con sus 2 tareas (tipo Mantenimiento). Pon marca y garantía hasta dentro de 3 semanas: Hoy avisa «La garantía de «Lavavajillas» acaba pronto»; «Vale» lo quita.
 5. En otro móvil del hogar, el aparato y su ficha aparecen al sincronizar. «Quitar aparato › Dejar las tareas»: el aparato se va y las tareas siguen.
 
 ### 5.119 · Limpieza a fondo y días llenos (0.97)
 
-1. Casa › ⋯ › Limpieza a fondo: elige Cocina y Baño, 4 semanas. El plan sale por semanas con fechas. «Empezar el plan»: las tareas salen en Hoy el día que tocan, con tipo Limpieza.
+1. Casa › A fondo (en «⋯» hasta la 0.102): elige Cocina y Baño, 4 semanas. El plan sale por semanas con fechas. «Empezar el plan»: las tareas salen en Hoy el día que tocan, con tipo Limpieza.
 2. Hoy: tarjeta «🧽 Limpieza a fondo · 0 de N · semana 1 de 4» con lo de esta semana. Al tocarla, el avance y «Dejar el plan».
 3. Con la fecha del móvil en marzo u octubre y sin plan: «¿Limpieza a fondo de primavera?». «Ahora no» la quita hasta octubre.
 4. Haz todas las tareas del plan: la tarjeta desaparece y salta el logro «Una limpieza a fondo» (Progreso › Logros).
@@ -593,7 +624,7 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 
 1. Hogar: solo Personas y «Reparto de la semana». Toca tu fila: «Lo tuyo» con Mi rutina, Ausencias y Sugerencias.
 2. Hoy › trofeo: Progreso con los resúmenes, Estadísticas y los logros. Al acabar el día, «Ver los logros» abre Progreso.
-3. Casa › ⋯: Gastos del hogar, Importar tareas, Bajar el ritmo y Eliminadas hace poco abren su pantalla.
+3. (Hasta la 0.102; desde la 0.103, ver 5.125.) Casa › ⋯: Gastos del hogar, Importar tareas, Bajar el ritmo y Eliminadas hace poco abren su pantalla.
 4. Ausencias: quita «Todo el día», elige un día suelto de 9:00 a 14:00 para otra persona. Una tarea suya «por la mañana» pasa a ti; una «por la tarde» sigue siendo suya. El Calendario pone «Unas horas fuera».
 5. Con una ausencia tuya hoy de 9:00 a 14:00, un aviso a las 10:00 llega a las 14:00. Con tope diario, Hoy dice «(hoy menos: estarás fuera unas horas)».
 6. «Del… al…» sin «Todo el día»: la lista dice «(desde las 16:00) – … (vuelve a las 20:00)». Una hora de vuelta anterior a la de salida en el mismo día no deja añadir.

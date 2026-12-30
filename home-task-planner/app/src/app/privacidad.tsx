@@ -118,8 +118,11 @@ export default function Privacidad() {
         <Text style={styles.help}>
           También puedes corregir tus datos en cualquier momento (tu nombre, en Hogar) y pedir que
           no se usen para nada más. Lo que borras desaparece del servidor a los 90 días; las
-          sugerencias, a los 12 meses. Un hogar al que ningún móvil se conecta en 12 meses se borra
-          entero del servidor; si vuelves, se crea de nuevo con lo que guarda tu móvil.
+          sugerencias, a los 12 meses. Los mensajes del hogar (si el hogar los enciende) solo los ve
+          el hogar, con vuestros nombres de Hogarín y sin teléfonos; se borran solos al plazo que
+          elige quien administra (90 días si no elige) y al borrar tus datos se borran los tuyos. Un
+          hogar al que ningún móvil se conecta en 12 meses se borra entero del servidor; si vuelves,
+          se crea de nuevo con lo que guarda tu móvil.
         </Text>
       </ScrollView>
       <EraseSheet

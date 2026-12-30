@@ -10,6 +10,7 @@ diseñar la app de modo que cumplir sea fácil el día que haga falta.
 | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | --------------------- | ------------------------------------------- |
 | Nombre y color de cada persona (también sin móvil)                                                                                      | Móvil y Supabase           | El hogar              | Contrato (art. 6.1.b RGPD)                  |
 | Tareas, hechas, tiempos, notas, rutinas                                                                                                 | Móvil y Supabase           | El hogar              | Contrato                                    |
+| Mensajes del hogar (0.104; apagados de entrada, 30/90/365 días)                                                                         | Móvil y Supabase           | El hogar              | Contrato                                    |
 | Ausencias y vacaciones (fechas)                                                                                                         | Móvil y Supabase           | El hogar              | Contrato                                    |
 | Día de la última conexión de cada persona (0.89; ocultable)                                                                             | Móvil y Supabase           | El hogar              | Contrato                                    |
 | Gastos del hogar (importes, quién pagó)                                                                                                 | Móvil y Supabase           | El hogar              | Contrato                                    |
@@ -155,6 +156,8 @@ Hecho en la 0.65.0 (servidor y CI): los puntos 2 y 3 en el servidor (`forget_me(
 3. **Plazos de conservación en el servidor** (función programada o al sincronizar):
    - filas con `deleted_at` de más de 90 días: borrado definitivo;
    - sugerencias: 12 meses;
+   - mensajes del hogar (0.104): al plazo del hogar (30, 90 o 365 días; 90 si no se eligió) se
+     vacían y se marcan borrados; «Borrar mis datos» vacía los de esa persona;
    - invitaciones caducadas: 30 días;
    - `push_log`: 1 día (ya se hace).
 4. **Exportar mis datos** en un formato legible (JSON o CSV) desde Ajustes, aparte de la copia

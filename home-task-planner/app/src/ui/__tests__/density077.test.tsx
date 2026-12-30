@@ -71,7 +71,7 @@ describe('tareas compactas (0.77)', () => {
     expect(compactMeta(task)).toBe('Entrada y pasillo · puntual · 45 min');
   });
 
-  it('compacta: sin «…»; el menú sale con una pulsación larga', async () => {
+  it('compacta: con «…» desde 0.103 (UA2 A) y el menú también con una pulsación larga', async () => {
     await render(
       <TaskRow
         task={task}
@@ -82,9 +82,12 @@ describe('tareas compactas (0.77)', () => {
         note="Mañana"
       />,
     );
-    expect(screen.queryByRole('button', { name: /Más opciones/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /Más opciones/ })).toBeTruthy();
     expect(screen.getByText(/puntual/)).toBeTruthy();
-    await fireEvent(screen.getByRole('button', { name: /Llevar cosas/ }), 'longPress');
+    await fireEvent(
+      screen.getAllByRole('button', { name: /^(?!Más opciones).*Llevar cosas/ })[0],
+      'longPress',
+    );
     expect(screen.getByRole('button', { name: 'Aplazar' })).toBeTruthy();
   });
 

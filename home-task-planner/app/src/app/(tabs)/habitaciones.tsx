@@ -8,6 +8,8 @@ import { tabUsesTwoPanes, useLayoutClass } from '@/ui/layout';
 import { CasaPane, type CasaSelection } from '@/ui/PaneDetail';
 import { TwoPane } from '@/ui/TwoPane';
 import { BulkBar } from '@/ui/BulkBar';
+import { CasaTools } from '@/ui/CasaTools';
+import { showIconLabel } from '@/ui/iconLabel';
 
 import { db } from '@/db/client';
 import { useHousehold, useLocalSetting, useMascotOn, useMembers, useTaskViews } from '@/db/hooks';
@@ -80,15 +82,17 @@ export default function HabitacionesScreen() {
     setSelected(null);
   };
 
-  // Menú ⋯ (0.96, HG4 A): lo que actúa sobre las tareas y los gastos, antes en Hogar.
+  // Menú ⋯ (0.103, VC5): solo lo que se usa poco; lo demás está en la fila de herramientas.
   const openMore = () =>
-    alertSheet('Casa', undefined, [
-      { text: 'Mantenimiento', onPress: () => router.push('/mantenimiento') },
-      { text: 'Limpieza a fondo', onPress: () => router.push('/a-fondo') },
-      { text: 'Gastos del hogar', onPress: () => router.push('/gastos') },
-      { text: 'Importar tareas', onPress: () => router.push('/importar') },
-      { text: 'Bajar el ritmo', onPress: () => router.push('/ritmo') },
-      { text: 'Eliminadas hace poco', onPress: () => router.push('/eliminadas') },
+    alertSheet('Más de la casa', undefined, [
+      {
+        text: 'Importar tareas · desde otra app o una lista',
+        onPress: () => router.push('/importar'),
+      },
+      {
+        text: 'Eliminadas hace poco · recupera lo borrado',
+        onPress: () => router.push('/eliminadas'),
+      },
       { text: 'Cancelar', style: 'cancel' },
     ]);
 
@@ -112,34 +116,25 @@ export default function HabitacionesScreen() {
             {!selecting && (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Más: mantenimiento, limpieza a fondo, gastos, importar, bajar el ritmo y eliminadas"
-                onPress={openMore}
-                hitSlop={8}
-                style={styles.search}
-              >
-                <Ionicons name="ellipsis-horizontal" size={23} color={colors.ink} />
-              </Pressable>
-            )}
-            {!selecting && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Visitas en casa: preparar la casa para una fecha"
-                onPress={() => router.push('/visitas')}
-                hitSlop={8}
-                style={styles.search}
-              >
-                <Ionicons name="sparkles-outline" size={23} color={colors.ink} />
-              </Pressable>
-            )}
-            {!selecting && (
-              <Pressable
-                accessibilityRole="button"
                 accessibilityLabel="Buscar tareas"
+                onLongPress={() => showIconLabel('Buscar tareas')}
                 onPress={() => router.push('/buscar')}
                 hitSlop={8}
                 style={styles.search}
               >
                 <Ionicons name="search" size={23} color={colors.ink} />
+              </Pressable>
+            )}
+            {!selecting && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Más: importar tareas y eliminadas hace poco"
+                onLongPress={() => showIconLabel('Más: importar tareas y eliminadas hace poco')}
+                onPress={openMore}
+                hitSlop={8}
+                style={styles.search}
+              >
+                <Ionicons name="ellipsis-horizontal" size={23} color={colors.ink} />
               </Pressable>
             )}
             {roomViews.length > 1 && !asList && (
@@ -198,6 +193,8 @@ export default function HabitacionesScreen() {
               </Pressable>
             )}
           </View>
+
+          {!selecting && <CasaTools today={today} version={views} />}
 
           {!selecting && roomViews.length > 0 && (
             <View style={{ flexDirection: 'row' }}>

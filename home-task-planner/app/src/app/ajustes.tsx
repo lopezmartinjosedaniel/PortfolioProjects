@@ -47,9 +47,9 @@ import { OptionSheet } from '@/ui/OptionSheet';
 import { BRING_SHORTCUT_KEY } from '@/lib/bring';
 import { setLocal } from '@/db/personalRepo';
 import { Toggle } from '@/ui/Toggle';
+import { ChatSettings } from '@/ui/ChatSettings';
 import { CalendarSettings } from '@/ui/CalendarSettings';
 import { CONFETTI_KEY } from '@/ui/celebrations';
-import { FIRST_STEPS_KEY } from '@/ui/FirstStepsCard';
 import { currentAccountId, isOperator } from '@/sync/supabase';
 import { FESTIVE_KEY, festiveHelp } from '@/domain/festive';
 import { readFestiveSettings } from '@/db/festiveSettings';
@@ -81,7 +81,6 @@ import { pickTime } from '@/ui/pickTime';
 import { ErrorCard } from '@/ui/ErrorCard';
 import { RecoveryCard } from '@/ui/RecoveryCard';
 import { Mascot } from '@/ui/Mascot';
-import { resetTips } from '@/ui/useTip';
 import { setCalm, useCalm } from '@/ui/calm';
 import { colors, spacing } from '@/ui/theme';
 
@@ -190,7 +189,6 @@ export default function AjustesScreen() {
   }, [sync.phase]);
   const { status, refresh } = useNotificationStatus();
   const [testSent, setTestSent] = useState(false);
-  const [tipsReset, setTipsReset] = useState(false);
   const [tile, setTile] = useState<TileRequest | null>(null);
   if (!household || !me) return null;
 
@@ -623,6 +621,13 @@ export default function AjustesScreen() {
 
         {shared && (
           <>
+            <SectionTitle>Mensajes del hogar</SectionTitle>
+            <ChatSettings />
+          </>
+        )}
+
+        {shared && (
+          <>
             <SectionTitle>Grupo del hogar</SectionTitle>
             <Card style={{ gap: spacing.md }}>
               <Text style={styles.help}>
@@ -698,41 +703,11 @@ export default function AjustesScreen() {
 
         <SectionTitle>Ayuda</SectionTitle>
         <Card style={{ gap: spacing.sm }}>
+          {/* Ayuda en su pantalla (0.103, lienzo de UX 42, UA3 A): preguntas, tutorial y avisos. */}
           <Button
-            label="Pregúntale a Hogarín"
+            label="Ayuda, tutorial y sugerencias"
             variant="secondary"
             onPress={() => router.push('/ayuda')}
-          />
-          <Button
-            label="Ver el tutorial"
-            variant="secondary"
-            onPress={() => router.navigate({ pathname: '/', params: { tour: 'otra' } })}
-          />
-          <Button
-            label="Ver «Primeros pasos» en Hoy"
-            variant="secondary"
-            onPress={() => {
-              setLocal(db, FIRST_STEPS_KEY, 'nuevo');
-              router.navigate('/');
-            }}
-          />
-          <Button
-            label="Volver a ver los consejos"
-            variant="secondary"
-            onPress={() => {
-              resetTips();
-              setTipsReset(true);
-            }}
-            disabled={tipsReset}
-          />
-          {tipsReset && (
-            <Text style={styles.help}>Hecho: Hogarín volverá a explicar cada pantalla.</Text>
-          )}
-          <Button label="Reportar un error" onPress={() => router.push('/reportar')} />
-          <Button
-            label="Enviar una sugerencia"
-            variant="secondary"
-            onPress={() => router.push('/sugerencia')}
           />
         </Card>
 

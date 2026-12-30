@@ -8,6 +8,7 @@ import { colors } from '@/ui/theme';
 export const CHANNEL_REMINDERS = 'avisos';
 export const CHANNEL_TIMER = 'temporizador';
 export const CHANNEL_REQUESTS = 'peticiones';
+export const CHANNEL_MESSAGES = 'mensajes';
 
 export const CATEGORY_TASK = 'tarea';
 export const CATEGORY_ROUTINE = 'rutina';
@@ -38,6 +39,8 @@ export type NotificationData =
   | { kind: 'routine'; routineId: string }
   | { kind: 'timer'; stamp?: string }
   | { kind: 'requests' }
+  /** Mensajes del hogar (0.104): abre la pestaña «Mensajes». */
+  | { kind: 'messages' }
   | { kind: 'weekly'; week: string }
   /** Varias tareas a la vez o el resumen del día (0.73): abre Hoy. */
   | { kind: 'today'; day: string };
@@ -71,6 +74,12 @@ export function setupNotifications(): Promise<void> {
         id: CHANNEL_REQUESTS,
         name: 'Peticiones entre la casa',
         importance: AndroidImportance.HIGH,
+        lightColor: colors.primary,
+      },
+      {
+        id: CHANNEL_MESSAGES,
+        name: 'Mensajes del hogar',
+        importance: AndroidImportance.DEFAULT,
         lightColor: colors.primary,
       },
       {

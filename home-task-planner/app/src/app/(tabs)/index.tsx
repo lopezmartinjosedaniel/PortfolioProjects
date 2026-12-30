@@ -25,6 +25,7 @@ import { TwoPane } from '@/ui/TwoPane';
 
 import { db } from '@/db/client';
 import {
+  useChat,
   useGroupLink,
   useAbsences,
   useLocalSetting,
@@ -76,7 +77,8 @@ import { chainedAfter } from '@/domain/chains';
 import { splitByAssignee, todayLists, type TaskView } from '@/db/views';
 import { formatLongDate, formatRelativeDay, toISODate, type ISODate } from '@/domain/dates';
 import { formatEuros, monthOf } from '@/domain/expenses';
-import { coachMessage, COACH_HIDDEN_KEY } from '@/domain/coach';
+import { showIconLabel } from '@/ui/iconLabel';
+import { coachMessage, coachQuiet, COACH_HIDDEN_KEY } from '@/domain/coach';
 import { tourSteps, TOUR_KEY } from '@/domain/tour';
 import { achievementsData } from '@/db/achievementsData';
 import { hapticTick, hapticUndo } from '@/lib/haptics';
@@ -287,7 +289,10 @@ export default function HoyScreen() {
   );
   const calmCount = (key: string, n: number) =>
     calm && (key === 'overdue' || key === 'postponed') ? null : n;
-  const { unseen } = useInbox();
+  const { unseen: requestsUnseen } = useInbox();
+  // Mensajes del hogar sin leer (0.104, CH1): cuentan en la misma campana.
+  const chatUnread = useChat().unread;
+  const unseen = requestsUnseen + chatUnread;
   // Grupo del hogar (0.79, lienzo de UX 17): botón en la cabecera y «Enviar al grupo…».
   const group = useGroupLink();
   const groupCardClosed = useLocalSetting(GROUP_CARD_DISMISSED_KEY) === '1';
@@ -675,7 +680,7 @@ export default function HoyScreen() {
   // Hogarín anima (0.33): un mensaje, si no hay ya un consejo en pantalla.
   const routineViews = useRoutineViews(today, views);
   const routinesInUse = routineViews.length > 0;
-  const coachHidden = useLocalSetting(COACH_HIDDEN_KEY) === today;
+  const coachHidden = coachQuiet(useLocalSetting(COACH_HIDDEN_KEY), today);
   // «Primeros pasos» (0.69) ya incluye la rutina y el widget: sin sus consejos sueltos.
   const firstStepsState = useLocalSetting(FIRST_STEPS_KEY);
   const firstStepsOn = firstStepsState === 'nuevo' || firstStepsState === 'unido';
@@ -864,6 +869,7 @@ export default function HoyScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Progreso: resúmenes, estadísticas y logros"
+                onLongPress={() => showIconLabel('Progreso: resúmenes, estadísticas y logros')}
                 onPress={() => router.push('/progreso')}
                 style={styles.bell}
                 hitSlop={8}
@@ -873,30 +879,29 @@ export default function HoyScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Buscar tareas"
+                onLongPress={() => showIconLabel('Buscar tareas')}
                 onPress={() => router.push('/buscar')}
                 style={styles.bell}
                 hitSlop={8}
               >
                 <Ionicons name="search" size={22} color={colors.ink} />
               </Pressable>
-              {bringShortcut && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Lista de la compra (Bring!)"
-                  onPress={shop}
-                  style={styles.bell}
-                  hitSlop={8}
-                >
-                  <Ionicons name="cart-outline" size={23} color={colors.ink} />
-                </Pressable>
-              )}
               {shared && (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={
-                    unseen > 0 ? `Peticiones y avisos: ${unseen} sin ver` : 'Peticiones y avisos'
+                    unseen > 0
+                      ? `Peticiones y avisos: ${unseen} sin ver${chatUnread > 0 ? `, ${chatUnread} ${chatUnread === 1 ? 'mensaje' : 'mensajes'}` : ''}`
+                      : 'Peticiones y avisos'
                   }
-                  onPress={() => router.push('/peticiones')}
+                  onLongPress={() => showIconLabel('Peticiones y avisos')}
+                  onPress={() =>
+                    router.push(
+                      chatUnread > 0 && requestsUnseen === 0
+                        ? { pathname: '/peticiones', params: { tab: 'mensajes' } }
+                        : '/peticiones',
+                    )
+                  }
                   style={styles.bell}
                   hitSlop={8}
                 >

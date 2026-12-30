@@ -1,5 +1,15 @@
 import { and, desc, eq, gte, isNull, lte } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
+
+import {
+  CHAT_SEEN_KEY,
+  CHAT_TAB_KEY,
+  parseChatDays,
+  unreadMessages,
+  type ChatDays,
+} from '@/domain/chat';
+
+import { messagesQuery, taskMessagesQuery } from './messages';
 import { useMemo, useSyncExternalStore } from 'react';
 
 import type { ISODate } from '@/domain/dates';
@@ -33,6 +43,7 @@ import { parseAdminIds } from './admin';
 import {
   appliances,
   jointAccounts,
+  messages,
   completions,
   extraWork,
   expenses,
@@ -406,4 +417,45 @@ export function useDayThanks(day: ISODate) {
   );
   const rows = (data ?? []) as unknown as { id: string; thanks: string | null }[];
   return useMemo(() => new Map(rows.map((r) => [r.id, parseThanks(r.thanks)])), [rows]);
+}
+
+/** Mensajes del hogar (0.104): plazo de borrado, o null si están apagados. */
+export function useChatDays(): ChatDays | null {
+  const { data } = useLiveQuery(live(db.select().from(householdSettings)));
+  const rows = data as unknown as (typeof householdSettings.$inferSelect)[];
+  return parseChatDays(rows?.[0]?.chatDays);
+}
+
+/** El hilo del hogar, del más antiguo al más reciente. */
+export function useMessages() {
+  const { data } = useLiveQuery(live(messagesQuery(db)));
+  return (data ?? []) as unknown as (typeof messages.$inferSelect)[];
+}
+
+/** Mensajes sin borrar sobre una tarea. */
+export function useTaskMessages(taskId: string) {
+  const { data } = useLiveQuery(live(taskMessagesQuery(db, taskId)), [taskId]);
+  return (data ?? []) as unknown as (typeof messages.$inferSelect)[];
+}
+
+/**
+ * Estado de los mensajes en este móvil: si se ven (encendidos y con la pestaña a la vista) y
+ * cuántos hay sin leer.
+ */
+export function useChat() {
+  const days = useChatDays();
+  const me = useMe();
+  const list = useMessages();
+  const seenAt = useLocalSetting(CHAT_SEEN_KEY);
+  const tabHidden = useLocalSetting(CHAT_TAB_KEY) === 'hidden';
+  const on = days !== null;
+  const visible = on && !tabHidden;
+  const unread = visible && me ? unreadMessages(list, me.id, seenAt).length : 0;
+  return { on, visible, days, unread, list };
+}
+
+/** Todas las personas, también las que salieron (para los nombres del hilo). */
+export function useAllMembers() {
+  const { data } = useLiveQuery(live(db.select().from(members)));
+  return (data ?? []) as unknown as (typeof members.$inferSelect)[];
 }

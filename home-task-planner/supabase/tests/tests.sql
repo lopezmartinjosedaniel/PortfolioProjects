@@ -1508,6 +1508,87 @@ select pg_temp.check((select 'joint_accounts' = any (public.household_tables()))
   'las cuentas conjuntas se borran con el hogar');
 select pg_temp.check((select public.schema_status() ->> 'min_app' = '0.102.0'),
   'el servidor pide la 0.102 para no descuadrar el saldo');
+-- 0.104: mensajes del hogar (lienzo 43). Cambios con fechas pasadas: una del futuro se recorta
+-- a ahora y dos cambios seguidos empatarían (gana el más reciente).
+reset role;
+-- Apagados de entrada: no se aceptan mensajes.
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
+select public.sync_push('[{"table":"messages","row":{"id":"ms0","household_id":"h1","member_id":"m-pau","body":"Hola","created_at":"2027-04-01T10:00:00.000Z","updated_at":"2026-06-01T10:00:00.000Z"}}]');
+reset role;
+select pg_temp.check(not exists (select 1 from public.messages where id = 'ms0'),
+  'con los mensajes apagados no se aceptan mensajes');
+-- Pau no administra: no puede encenderlos.
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
+select pg_sleep(0.01);
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","chat_days":90,"created_at":"2027-04-01T10:00:00.000Z","updated_at":"2027-04-01T10:01:00.000Z"}}]');
+reset role;
+select pg_temp.check((select chat_days is null from public.household_settings where id = 'h1'),
+  'solo quien administra enciende los mensajes');
+-- Ana administra: los enciende con 90 días.
+select pg_temp.as_user(:ana);
+select pg_sleep(0.01);
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","chat_days":90,"created_at":"2027-04-01T10:00:00.000Z","updated_at":"2027-04-01T10:02:00.000Z"}}]');
+reset role;
+select pg_temp.check((select chat_days = 90 from public.household_settings where id = 'h1'),
+  'quien administra enciende los mensajes');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
+select pg_sleep(0.01);
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","chat_days":null,"created_at":"2027-04-01T10:00:00.000Z","updated_at":"2027-04-01T10:02:30.000Z"}}]');
+reset role;
+select pg_temp.check((select chat_days = 90 from public.household_settings where id = 'h1'),
+  'quien no administra no apaga los mensajes al cambiar otros ajustes');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
+select public.sync_push('[{"table":"messages","row":{"id":"ms1","household_id":"h1","member_id":"m-pau","body":"¿Bajas tú la basura?","created_at":"2027-04-01T10:03:00.000Z","updated_at":"2026-06-01T10:03:00.000Z"}}]');
+select public.sync_push('[{"table":"messages","row":{"id":"ms2","household_id":"h1","member_id":"m-ana","body":"Soy Ana, de verdad","created_at":"2027-04-01T10:03:00.000Z","updated_at":"2026-06-01T10:03:00.000Z"}}]');
+select pg_temp.check((select count(*) = 1 from public.sync_pull('h1', null) as p,
+  jsonb_array_elements(p -> 'rows') r where r ->> 'table' = 'messages'), 'los mensajes se sincronizan');
+reset role;
+select pg_temp.check(not exists (select 1 from public.messages where id = 'ms2'),
+  'nadie escribe en nombre de otra persona');
+do $$ begin
+  insert into public.messages (id, household_id, member_id, body, created_at, updated_at)
+  values ('ms3', 'h1', 'm-pau', repeat('a', 501), '2027-04-01T10:03:00.000Z', '2027-04-01T10:03:00.000Z');
+  raise exception 'FALLA: se acepta un mensaje de más de 500 caracteres';
+exception when check_violation then raise notice 'ok · un mensaje tiene 500 caracteres como mucho';
+end $$;
+-- Nadie edita: Ana (admin) intenta cambiar el texto de Pau y se queda como estaba.
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"messages","row":{"id":"ms1","household_id":"h1","member_id":"m-pau","body":"Texto cambiado","created_at":"2027-04-01T10:03:00.000Z","updated_at":"2026-06-01T10:04:00.000Z"}}]');
+reset role;
+select pg_temp.check((select body = '¿Bajas tú la basura?' from public.messages where id = 'ms1'),
+  'nadie edita un mensaje');
+-- Quien administra lo oculta: el texto se vacía.
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"messages","row":{"id":"ms1","household_id":"h1","member_id":"m-pau","body":"¿Bajas tú la basura?","created_at":"2027-04-01T10:03:00.000Z","updated_at":"2026-06-01T10:05:00.000Z","deleted_at":"2027-04-01T10:05:00.000Z"}}]');
+reset role;
+select pg_temp.check((select body = '' and deleted_at is not null and deleted_by = 'm-ana' from public.messages where id = 'ms1'),
+  'quien administra oculta un mensaje y su texto se borra');
+-- Pau borra el suyo; no puede borrar el de Ana.
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"messages","row":{"id":"ms4","household_id":"h1","member_id":"m-ana","body":"Hecho","created_at":"2027-04-01T10:06:00.000Z","updated_at":"2026-06-01T10:06:00.000Z"}}]');
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
+select public.sync_push('[{"table":"messages","row":{"id":"ms5","household_id":"h1","member_id":"m-pau","body":"Me equivoqué","created_at":"2027-04-01T10:06:00.000Z","updated_at":"2026-06-01T10:06:00.000Z"}}]');
+select public.sync_push('[{"table":"messages","row":{"id":"ms5","household_id":"h1","member_id":"m-pau","body":"Me equivoqué","created_at":"2027-04-01T10:06:00.000Z","updated_at":"2026-06-01T10:07:00.000Z","deleted_at":"2027-04-01T10:07:00.000Z"}}]');
+select public.sync_push('[{"table":"messages","row":{"id":"ms4","household_id":"h1","member_id":"m-ana","body":"Hecho","created_at":"2027-04-01T10:06:00.000Z","updated_at":"2026-06-01T10:07:00.000Z","deleted_at":"2027-04-01T10:07:00.000Z"}}]');
+reset role;
+select pg_temp.check((select body = '' and deleted_by = 'm-pau' from public.messages where id = 'ms5'),
+  'cada persona borra sus mensajes');
+select pg_temp.check((select deleted_at is null and body = 'Hecho' from public.messages where id = 'ms4'),
+  'quien no administra no borra mensajes ajenos');
+-- Plazo: lo de hace más de 90 días se vacía y se marca borrado (la tarea diaria, sin sesión).
+select set_config('request.jwt.claim.sub', '', false);
+insert into public.messages (id, household_id, member_id, body, created_at, updated_at)
+values ('ms6', 'h1', 'm-ana', 'Viejo', '2020-01-01T00:00:00.000Z', '2020-01-01T00:00:00.000Z');
+select public.purge_expired();
+select pg_temp.check((select body = '' and deleted_at is not null from public.messages where id = 'ms6'),
+  'los mensajes pasado el plazo del hogar se borran');
+select pg_temp.check((select deleted_at is null from public.messages where id = 'ms4'),
+  'los mensajes recientes se quedan');
+select pg_temp.check((select 'messages' = any (public.household_tables())),
+  'los mensajes se borran con el hogar');
+select pg_temp.check((select public.schema_status() ->> 'min_app' = '0.102.0'),
+  'los mensajes no suben la versión mínima');
 reset role;
 reset role;
 reset role;

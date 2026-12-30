@@ -387,7 +387,7 @@ el lápiz del panel). Con el móvil bloqueado, Android pide desbloquear.
 
 **HU6.9** Como hogar, queremos llevar todos los gastos compartidos, no solo la compra (0.26.0).
 
-- Casa › ⋯ › «Gastos del hogar» (en Hogar hasta la 0.95) › **Añadir gasto**: concepto (luz, farmacia…), importe, quién pagó y el día. Se puede corregir o eliminar tocándolo. En un mes pasado, el gasto nuevo va a ese mes.
+- Casa › Herramientas de la casa › «Gastos» (en «⋯» de Casa de la 0.96 a la 0.102; en Hogar hasta la 0.95) › **Añadir gasto**: concepto (luz, farmacia…), importe, quién pagó y el día. Se puede corregir o eliminar tocándolo. En un mes pasado, el gasto nuevo va a ese mes.
 - **Reparto en porcentajes** (solo admins, «Cambiar» junto al reparto): qué parte del gasto pone cada persona (deben sumar 100 %), o volver a partes iguales. Si alguien entra después en el hogar, su parte es 0 % hasta cambiar el reparto.
 - **Saldar**: en «Para quedar en paz», «Apuntar pago» registra que una persona pagó a otra (se puede cambiar el importe para un pago parcial), y «Saldar el mes» apunta todos los pagos que dejan los saldos a 0. Los pagos salen en la lista («Luis pagó a Ana») y no suman al total del mes.
 - Las versiones anteriores sincronizan igual, pero sin ver estos gastos.
@@ -410,6 +410,7 @@ el lápiz del panel). Con el móvil bloqueado, Android pide desbloquear.
 **HU6.5.1** Como persona del hogar, quiero quitar de en medio los avisos que ya he visto o que no puedo atender ahora, sin perderlos (0.78.0, lienzo de UX 16).
 
 - En **Peticiones y avisos**, cada aviso se desliza: **a la derecha se archiva** y **a la izquierda se aplaza** (el mismo sentido que en las tareas). Al pasar el punto de no retorno vibra.
+- **Mensajes del hogar** (0.104, opcional): si quien administra los enciende (Ajustes › Mensajes del hogar, con borrado a los 30, 90 o 365 días), Peticiones y avisos tiene la pestaña **«Mensajes»**: un hilo del hogar de texto (hasta 500 caracteres) con tarjetas de tarea («+ Tarea»). La campana suma los sin leer. En la ficha de una tarea, sus mensajes y **«Hablar de esta tarea en el hogar»**. Mantener pulsado un mensaje: borrarlo si es tuyo u ocultarlo si administras. Avisos agrupados, nunca en las horas de sueño; por móvil, «Todos», «Solo lo mío» o «No», y ocultar la pestaña.
 - **Mantener pulsado** un aviso lo selecciona; la cabecera pasa a verde con ✕, el número de seleccionados y los símbolos de **seleccionar todo**, **archivar**, **aplazar** y **eliminar**. Tocar otros los añade o los quita; ✕ o «atrás» cancela.
 - **Aplazar hasta**: en 1 hora, esta tarde (18:00, si aún no son las 17), mañana (9:00) o el lunes (9:00). Lo aplazado desaparece y vuelve a su hora como nuevo, sumando en la campana. Una petición que te hacen nunca se aplaza más allá de una hora antes de que caduque.
 - **Archivados**: sección plegada al final con «Devolver». Lo archivado o eliminado se olvida a los 14 días.
@@ -692,7 +693,7 @@ Tres apartados: **cada persona** y **«Ambos»** (con más de 2 miembros, «Junt
 
 ## 5. Fuera de alcance (MVP)
 
-Lista de la compra, gastos, recompensas con dinero, chat, cuentas infantiles, varios hogares por persona.
+Lista de la compra, gastos, recompensas con dinero, chat, cuentas infantiles, varios hogares por persona. (Desde la 0.104 hay mensajes del hogar opcionales, solo de texto y tareas.)
 
 ## 6. Decisiones cerradas en la v0.2 y v0.3
 
