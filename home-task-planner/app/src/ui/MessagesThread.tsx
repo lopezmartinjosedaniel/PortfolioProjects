@@ -11,6 +11,7 @@ import type { TaskView } from '@/db/views';
 import { authorName, deletedLabel, MESSAGE_MAX } from '@/domain/chat';
 import { GROUP_APP_NAME } from '@/domain/groupChat';
 import { hapticDone, hapticTick } from '@/lib/haptics';
+import { useKeyboardHeight } from '@/lib/useKeyboardHeight';
 import { syncSoon } from '@/sync/manager';
 
 import { BottomSheet } from './BottomSheet';
@@ -57,6 +58,8 @@ export function MessagesThread({
   const me = useMe();
   // Sin esto, la barra de navegación de Android tapa el cuadro de escribir (0.104.1).
   const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
+  // Con el teclado abierto, el cuadro sube su altura: la ventana no se encoge (0.104.2).
+  const keyboard = useKeyboardHeight();
   const people = useAllMembers();
   const group = useGroupLink();
   const [text, setText] = useState('');
@@ -203,7 +206,7 @@ export function MessagesThread({
         }}
       />
 
-      <View style={[styles.composer, { paddingBottom: spacing.sm + bottomInset }]}>
+      <View style={[styles.composer, { paddingBottom: spacing.sm + bottomInset + keyboard }]}>
         {taskId && (
           <View style={styles.attached}>
             <View style={{ flex: 1 }}>{card(taskId, false)}</View>

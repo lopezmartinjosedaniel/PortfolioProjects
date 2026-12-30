@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.104.2",
+    "cambios": [
+      "En el chat del hogar, al abrir el teclado el cuadro de escribir sube con él y ya no queda tapado."
+    ]
+  },
+  {
     "version": "0.104.1",
     "cambios": [
       "El bocadillo de la cabecera de Hoy abre el chat del hogar cuando el hogar tiene los mensajes encendidos, con su número de mensajes sin leer. La campana vuelve a contar solo peticiones y avisos. Mantenerlo pulsado conecta o cambia el grupo de WhatsApp, Telegram o Signal.",
