@@ -289,10 +289,11 @@ export default function HoyScreen() {
   );
   const calmCount = (key: string, n: number) =>
     calm && (key === 'overdue' || key === 'postponed') ? null : n;
-  const { unseen: requestsUnseen } = useInbox();
-  // Mensajes del hogar sin leer (0.104, CH1): cuentan en la misma campana.
-  const chatUnread = useChat().unread;
-  const unseen = requestsUnseen + chatUnread;
+  const { unseen } = useInbox();
+  // Mensajes del hogar (0.104.1): con ellos encendidos, el bocadillo de la cabecera abre el hilo
+  // y lleva sus sin leer; la campana cuenta solo peticiones y avisos.
+  const chat = useChat();
+  const chatUnread = chat.unread;
   // Grupo del hogar (0.79, lienzo de UX 17): botón en la cabecera y «Enviar al grupo…».
   const group = useGroupLink();
   const groupCardClosed = useLocalSetting(GROUP_CARD_DISMISSED_KEY) === '1';
@@ -890,18 +891,10 @@ export default function HoyScreen() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={
-                    unseen > 0
-                      ? `Peticiones y avisos: ${unseen} sin ver${chatUnread > 0 ? `, ${chatUnread} ${chatUnread === 1 ? 'mensaje' : 'mensajes'}` : ''}`
-                      : 'Peticiones y avisos'
+                    unseen > 0 ? `Peticiones y avisos: ${unseen} sin ver` : 'Peticiones y avisos'
                   }
                   onLongPress={() => showIconLabel('Peticiones y avisos')}
-                  onPress={() =>
-                    router.push(
-                      chatUnread > 0 && requestsUnseen === 0
-                        ? { pathname: '/peticiones', params: { tab: 'mensajes' } }
-                        : '/peticiones',
-                    )
-                  }
+                  onPress={() => router.push('/peticiones')}
                   style={styles.bell}
                   hitSlop={8}
                 >
@@ -921,21 +914,42 @@ export default function HoyScreen() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={
-                    group
-                      ? `Abrir el grupo del hogar en ${GROUP_APP_NAME[group.app]}`
-                      : 'Conectar el grupo del hogar'
+                    chat.visible
+                      ? chatUnread > 0
+                        ? `Mensajes del hogar: ${chatUnread} sin leer`
+                        : 'Mensajes del hogar'
+                      : group
+                        ? `Abrir el grupo del hogar en ${GROUP_APP_NAME[group.app]}`
+                        : 'Conectar el grupo del hogar'
                   }
-                  accessibilityHint={group ? 'Mantén pulsado para cambiarlo o quitarlo' : undefined}
-                  onPress={() => (group ? void openGroup(group) : setGroupSheet(true))}
+                  accessibilityHint={
+                    group
+                      ? 'Mantén pulsado para cambiar o quitar el grupo del hogar'
+                      : chat.visible
+                        ? 'Mantén pulsado para conectar el grupo del hogar'
+                        : undefined
+                  }
+                  onPress={() =>
+                    chat.visible
+                      ? router.push({ pathname: '/peticiones', params: { tab: 'mensajes' } })
+                      : group
+                        ? void openGroup(group)
+                        : setGroupSheet(true)
+                  }
                   onLongPress={() => setGroupSheet(true)}
                   style={styles.bell}
                   hitSlop={8}
                 >
                   <Ionicons
-                    name={group ? 'chatbubbles' : 'chatbubbles-outline'}
+                    name={chat.visible || group ? 'chatbubbles' : 'chatbubbles-outline'}
                     size={22}
-                    color={group ? colors.primaryDark : colors.ink}
+                    color={chat.visible || group ? colors.primaryDark : colors.ink}
                   />
+                  {chatUnread > 0 && (
+                    <View style={styles.badge}>
+                      <Text style={styles.badgeText}>{chatUnread > 9 ? '9+' : chatUnread}</Text>
+                    </View>
+                  )}
                 </Pressable>
               )}
             </View>

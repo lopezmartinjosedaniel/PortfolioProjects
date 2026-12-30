@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.104.1",
+    "cambios": [
+      "El bocadillo de la cabecera de Hoy abre el chat del hogar cuando el hogar tiene los mensajes encendidos, con su número de mensajes sin leer. La campana vuelve a contar solo peticiones y avisos. Mantenerlo pulsado conecta o cambia el grupo de WhatsApp, Telegram o Signal.",
+      "En el chat, el cuadro de escribir ya no queda tapado por los botones de Android.",
+      "Los menús de opciones, como «Más de la casa», ya no llevan «Cancelar»: se cierran tocando fuera, con «atrás» o deslizando hacia abajo, y las opciones salen en su orden. Lo que borra o quita algo sigue pidiendo confirmación con «Cancelar»."
+    ]
+  },
+  {
     "version": "0.104.0",
     "cambios": [
       "Mensajes del hogar, opcionales: un hilo para hablar de las tareas y del reparto sin daros el teléfono. Están apagados hasta que quien administra los enciende en Ajustes › Mensajes del hogar.",
