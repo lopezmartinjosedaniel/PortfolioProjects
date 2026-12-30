@@ -1,4 +1,4 @@
-import { coachMessage, type CoachInput } from '../coach';
+import { coachMessage, coachQuiet, type CoachInput } from '../coach';
 
 const base: CoachInput = {
   name: 'Ana',
@@ -44,16 +44,42 @@ describe('Hogarín anima', () => {
     expect(coachMessage({ ...base, vacation: true })).toBeNull();
   });
 
-  it('algún día enseña una función que no se usa', () => {
-    // 2026-12-15 está a 348 días del 1 de enero: 348 % 4 = 0; el 18 toca consejo.
-    const m = coachMessage({ ...base, today: '2026-12-18', usesSteps: false });
+  it('un día de cada diez enseña una función que no se usa', () => {
+    // 2026-12-15 está a 348 días del 1 de enero; el 20 (353, 353 % 10 = 3) toca consejo.
+    const m = coachMessage({ ...base, today: '2026-12-20', usesSteps: false });
     expect(m?.expression).toBe('thinking');
     expect(m?.action?.route).toBe('/ayuda?q=pasos');
-    expect(coachMessage({ ...base, today: '2026-12-18' })?.expression).toBe('happy');
+    expect(coachMessage({ ...base, today: '2026-12-20' })?.action?.route).toBe('/habitaciones');
   });
 
-  it('el mismo día dice lo mismo y cambia de un día a otro', () => {
+  it('menos a menudo (0.103): saludo uno de cada tres días y vencidas uno de cada dos', () => {
+    expect(coachMessage({ ...base, today: '2026-12-16' })).toBeNull();
+    expect(coachMessage({ ...base, today: '2026-12-17' })).toBeNull();
+    expect(coachMessage({ ...base, today: '2026-12-18' })?.expression).toBe('happy');
+    const overdue = [
+      { id: 'a', title: 'Horno', estMinutes: 45 },
+      { id: 'b', title: 'Plantas', estMinutes: 5 },
+      { id: 'c', title: 'Baño', estMinutes: 30 },
+    ];
+    // 2026-12-17 es el día 350 (par): toca; el 16 (349) calla.
+    expect(coachMessage({ ...base, overdue, today: '2026-12-17' })?.expression).toBe('worried');
+    expect(coachMessage({ ...base, overdue, today: '2026-12-16' })).toBeNull();
+    const days = Array.from({ length: 30 }, (_, i) =>
+      coachMessage({ ...base, today: `2027-01-${String(i + 1).padStart(2, '0')}` as never }),
+    );
+    expect(days.filter(Boolean).length).toBeLessThanOrEqual(13);
+  });
+
+  it('al cerrarlo calla tres días', () => {
+    expect(coachQuiet('2026-12-15', '2026-12-15')).toBe(true);
+    expect(coachQuiet('2026-12-15', '2026-12-17')).toBe(true);
+    expect(coachQuiet('2026-12-15', '2026-12-18')).toBe(false);
+    expect(coachQuiet(null, '2026-12-15')).toBe(false);
+    expect(coachQuiet('raro', '2026-12-15')).toBe(false);
+  });
+
+  it('el mismo día dice lo mismo y cambia de un día en que sale a otro', () => {
     expect(coachMessage(base)?.text).toBe(coachMessage(base)?.text);
-    expect(coachMessage({ ...base, today: '2026-12-16' })?.text).not.toBe(coachMessage(base)?.text);
+    expect(coachMessage({ ...base, today: '2026-12-18' })?.text).not.toBe(coachMessage(base)?.text);
   });
 });

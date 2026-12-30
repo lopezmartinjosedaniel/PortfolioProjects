@@ -24,7 +24,7 @@ export const FAQ: Faq[] = [
   {
     id: 'visitas',
     q: '¿Cómo preparo la casa para unas visitas?',
-    a: 'En Casa, toca las chispas de arriba («Visitas en casa»): elige el día y si solo las zonas comunes o toda la casa. Reparto lo que toca en los días anteriores (lo largo antes, lo rápido el mismo día) y «Fijar en el calendario» lo deja en su día. Se puede deshacer.',
+    a: 'En Casa, toca «Visitas» en «Herramientas de la casa»: elige el día y si solo las zonas comunes o toda la casa. Reparto lo que toca en los días anteriores (lo largo antes, lo rápido el mismo día) y «Fijar en el calendario» lo deja en su día. Se puede deshacer.',
     keys: ['visita', 'visitas', 'invitados', 'cena', 'preparar', 'fiesta', 'suegros'],
     action: { label: 'Visitas en casa', route: '/visitas' },
   },
@@ -110,7 +110,7 @@ export const FAQ: Faq[] = [
   {
     id: 'encadenada',
     q: '¿Puede una tarea ir después de otra?',
-    a: 'Sí: Editar › Más opciones › Después de otra tarea. Por ejemplo, «Recoger el tendedero» 2 días después de «Poner la lavadora»: espera hasta que alguien haga la primera.',
+    a: 'Sí: al editarla, en Frecuencia › «Después de otra tarea». Por ejemplo, «Recoger el tendedero» 2 días después de «Poner la lavadora»: espera hasta que alguien haga la primera.',
     keys: ['despues', 'encadenada', 'otra tarea', 'lavadora', 'cadena'],
   },
   {
@@ -137,8 +137,76 @@ export const FAQ: Faq[] = [
   {
     id: 'atajos',
     q: '¿Para qué sirve tocarme abajo a la derecha?',
-    a: 'En Hoy estoy donde antes estaba el +. Al tocarme salen mis atajos: «Nueva tarea», «Hacer lo urgente» y «Empezar una rutina» (si hay algo que hacer), «Cronometrar» y esta ayuda. Si me ocultas en Ajustes, vuelve el + con el mismo menú.',
+    a: 'En Hoy estoy donde antes estaba el +. Al tocarme salen mis atajos: «Nueva tarea», «Ya lo hice», «Hacer lo urgente» y «Empezar una rutina» (si hay algo que hacer), «Cronometrar», esta ayuda y «Reportar un error». Si me ocultas en Ajustes, vuelve el + con el mismo menú.',
     keys: ['mas', 'boton', 'atajos', 'menu', 'nueva tarea', 'crear', 'hogarin', 'mascota'],
+  },
+  {
+    id: 'tutorial',
+    q: '¿Cómo vuelvo a ver el tutorial o los consejos?',
+    a: 'En Hogar › «Ayuda», abajo: «Ver el tutorial», «Ver “Primeros pasos” en Hoy» y «Volver a ver los consejos». Ahí también puedes reportar un error o enviar una sugerencia.',
+    keys: ['tutorial', 'consejos', 'ayuda', 'primeros', 'pasos', 'otra', 'vez', 'explicar'],
+  },
+  {
+    id: 'iconos',
+    q: '¿Qué es este botón?',
+    a: 'Mantén pulsado cualquier botón que solo tenga un dibujo (la lupa, el trofeo, la campana, ⋯…) y te digo su nombre. Con TalkBack lo lee al tocarlo.',
+    keys: ['boton', 'icono', 'dibujo', 'significa', 'sirve', 'trofeo', 'campana'],
+  },
+  {
+    id: 'herramientas',
+    q: '¿Dónde están Mantenimiento, Limpieza a fondo o Bajar el ritmo?',
+    a: 'En Casa, bajo «Toda la casa», en la fila «Herramientas de la casa»: Visitas, A fondo, Mantenimiento, Gastos y Bajar el ritmo. Se desliza a los lados. Si alguna tiene algo pendiente (una garantía que acaba, compras sin coste…), lleva un aviso y pasa delante. «Importar tareas» y «Eliminadas hace poco» siguen en «⋯».',
+    keys: ['herramientas', 'mantenimiento', 'fondo', 'ritmo', 'donde', 'menu', 'esta', 'encuentro'],
+  },
+  {
+    id: 'mantenimiento',
+    q: '¿Cómo me acuerdo de revisar la caldera o cambiar filtros?',
+    a: 'En Casa › «Mantenimiento» añade el aparato (caldera, aire, lavadora…): pongo sus revisiones habituales como tareas y, si apuntas la garantía, te aviso un mes antes de que acabe.',
+    keys: [
+      'mantenimiento',
+      'caldera',
+      'filtro',
+      'aparato',
+      'garantia',
+      'revision',
+      'electrodomestico',
+    ],
+    action: { label: 'Mantenimiento', route: '/mantenimiento' },
+  },
+  {
+    id: 'a-fondo',
+    q: '¿Cómo organizo una limpieza a fondo?',
+    a: 'En Casa › «A fondo» elige qué habitaciones y en cuántas semanas: reparto lo que no está en el día a día (horno, juntas, cristales…) en los días con menos carga. En marzo y octubre te la propongo en Hoy.',
+    keys: ['fondo', 'limpieza', 'primavera', 'otono', 'general', 'temporada'],
+    action: { label: 'Limpieza a fondo', route: '/a-fondo' },
+  },
+  {
+    id: 'ritmo',
+    q: 'Son demasiadas tareas, ¿puedo hacer menos?',
+    a: 'En Casa › «Bajar el ritmo» espacio las tareas un 25 % o un 50 % (en toda la casa o en una habitación) y te digo cuánto tiempo ahorras a la semana. Al aplicarlo sale «Deshacer».',
+    keys: ['ritmo', 'menos', 'demasiadas', 'agobio', 'espaciar', 'frecuencia', 'muchas'],
+    action: { label: 'Bajar el ritmo', route: '/ritmo' },
+  },
+  {
+    id: 'recuperar-tarea',
+    q: 'He borrado una tarea sin querer',
+    a: 'En Casa › «⋯» › «Eliminadas hace poco» la recuperas con su historial durante 30 días.',
+    keys: ['borrado', 'borrada', 'recuperar', 'eliminada', 'papelera', 'querer'],
+    action: { label: 'Eliminadas hace poco', route: '/eliminadas' },
+  },
+  {
+    id: 'importar',
+    q: '¿Puedo traer las tareas de otra app?',
+    a: 'Sí: en Casa › «⋯» › «Importar tareas» pega una lista (una tarea por línea) o elige un archivo CSV; revisas lo que he entendido y se crean de una vez, con «Deshacer».',
+    keys: ['importar', 'otra', 'app', 'lista', 'traer', 'pasar'],
+    action: { label: 'Importar tareas', route: '/importar' },
+  },
+  {
+    id: 'cuenta-conjunta',
+    q: '¿Qué es una cuenta conjunta?',
+    a: 'La cuenta que compartís dos personas o más. Créala en Gastos › Cuentas conjuntas con sus titulares y cómo os la repartís (a partes iguales o por porcentaje). Al apuntar quién pagó, elígela de un toque. Pueden crearla o cambiarla sus titulares o quien administra el hogar.',
+    keys: ['cuenta', 'conjunta', 'comun', 'compartida', 'titulares', 'banco'],
+    action: { label: 'Cuentas conjuntas', route: '/cuentas-conjuntas' },
   },
   {
     id: 'varios-pagan',
@@ -274,7 +342,7 @@ export const FAQ: Faq[] = [
   {
     id: 'gastos',
     q: '¿Cómo llevamos los gastos?',
-    a: 'Al marcar una compra se apunta lo que costó y quién pagó. En Casa › ⋯ › Gastos del hogar añades luz, agua… y ves el saldo: quién debe a quién.',
+    a: 'Al marcar una compra se apunta lo que costó y quién pagó. En Casa › «Gastos» (en «Herramientas de la casa») añades luz, agua… y ves el saldo: quién debe a quién. Si falta el coste de alguna compra, el botón lo avisa.',
     keys: ['gastos', 'dinero', 'compra', 'pagar', 'saldo', 'cuentas', 'euros'],
     action: { label: 'Ver los gastos', route: '/gastos' },
   },
@@ -328,7 +396,7 @@ export const FAQ: Faq[] = [
   {
     id: 'error',
     q: '¿Algo no funciona?',
-    a: 'Cuéntamelo en «Reportar un error» (también en mi menú de Hoy): solo hace falta decir qué falla. Si puedes, añade dónde estabas, qué hacías, qué esperabas y qué ha hecho la app. Yo pongo la versión y el móvil.',
+    a: 'Cuéntamelo en «Reportar un error» (en Hogar › Ayuda o en mi menú de Hoy): solo hace falta decir qué falla. Si puedes, añade dónde estabas, qué hacías, qué esperabas y qué ha hecho la app. Yo pongo la versión y el móvil.',
     keys: [
       'error',
       'fallo',
@@ -346,7 +414,7 @@ export const FAQ: Faq[] = [
   {
     id: 'sugerencia',
     q: 'Echo algo en falta',
-    a: '¡Cuéntamelo! Le llega a quien hace la app.',
+    a: '¡Cuéntamelo en Hogar › Ayuda › «Enviar una sugerencia»! Le llega a quien hace la app.',
     keys: ['falta', 'sugerencia', 'idea', 'contacto'],
     action: { label: 'Enviar una sugerencia', route: '/sugerencia' },
   },

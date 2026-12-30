@@ -457,7 +457,7 @@ export function TaskRow({
         {assignee && density !== 'compacta' && (
           <MemberBadge who={assignee} size={minimal ? 20 : undefined} />
         )}
-        {!done && (onShop || (comfy && extra)) && (
+        {!done && (onShop || extra) && (
           <View style={styles.actions}>
             {onShop && (
               <IconButton
@@ -466,7 +466,7 @@ export function TaskRow({
                 onPress={onShop}
               />
             )}
-            {comfy && extra && (
+            {extra && (
               <IconButton
                 icon="ellipsis-horizontal"
                 label={`Más opciones de ${task.title}`}

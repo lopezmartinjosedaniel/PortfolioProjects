@@ -387,7 +387,7 @@ el lápiz del panel). Con el móvil bloqueado, Android pide desbloquear.
 
 **HU6.9** Como hogar, queremos llevar todos los gastos compartidos, no solo la compra (0.26.0).
 
-- Casa › ⋯ › «Gastos del hogar» (en Hogar hasta la 0.95) › **Añadir gasto**: concepto (luz, farmacia…), importe, quién pagó y el día. Se puede corregir o eliminar tocándolo. En un mes pasado, el gasto nuevo va a ese mes.
+- Casa › Herramientas de la casa › «Gastos» (en «⋯» de Casa de la 0.96 a la 0.102; en Hogar hasta la 0.95) › **Añadir gasto**: concepto (luz, farmacia…), importe, quién pagó y el día. Se puede corregir o eliminar tocándolo. En un mes pasado, el gasto nuevo va a ese mes.
 - **Reparto en porcentajes** (solo admins, «Cambiar» junto al reparto): qué parte del gasto pone cada persona (deben sumar 100 %), o volver a partes iguales. Si alguien entra después en el hogar, su parte es 0 % hasta cambiar el reparto.
 - **Saldar**: en «Para quedar en paz», «Apuntar pago» registra que una persona pagó a otra (se puede cambiar el importe para un pago parcial), y «Saldar el mes» apunta todos los pagos que dejan los saldos a 0. Los pagos salen en la lista («Luis pagó a Ana») y no suman al total del mes.
 - Las versiones anteriores sincronizan igual, pero sin ver estos gastos.

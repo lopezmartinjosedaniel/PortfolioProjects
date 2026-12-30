@@ -21,7 +21,7 @@ export function useTip(id: string): { show: boolean; dismiss: () => void } {
   };
 }
 
-/** Vuelve a enseñar todos los consejos de la primera vez (Ajustes › Ayuda). */
+/** Vuelve a enseñar todos los consejos de la primera vez (Hogar › Ayuda). */
 export function resetTips() {
   for (const id of [
     'perfil',
