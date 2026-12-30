@@ -22,7 +22,7 @@ import { colors, fonts, spacing, heading, fitLines } from '@/ui/theme';
 /**
  * Hogar (0.32, HU14.8): las personas del hogar y su reparto. Desde la 0.96 (HG) lo tuyo se abre
  * con tu fila, los resúmenes y logros están en Progreso (Hoy) y las herramientas de tareas y los
- * gastos, en el menú ⋯ de Casa. Los ajustes de este móvil están en Ajustes (el engranaje).
+ * gastos, en «Herramientas de la casa» (Casa). Los ajustes de este móvil están en Ajustes (el engranaje).
  */
 export default function HogarScreen() {
   const peopleAnchor = useTourAnchor('hogar.people');

@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.102.0 · diciembre de 2026._
+_Versión del producto: 0.103.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -30,7 +30,7 @@ Estado: ✅ hecho · ⏸ aplazado. «MVP» = versiones 0.1–0.18. Las historias
 | E11 · Estadísticas, resúmenes y logros | 6         | 6      |
 | E12 · Calendario y planificación       | 8         | 8      |
 | E13 · Gastos (HU6.8, 6.9, 6.22 y 6.23) | 4         | 4      |
-| E14 · Experiencia y acompañamiento     | 29        | 28     |
+| E14 · Experiencia y acompañamiento     | 30        | 29     |
 | E15 · Privacidad y datos               | 6         | 6      |
 | E16 · Administración y diagnóstico     | 4         | 4      |
 | E17 · Análisis de uso                  | 5         | 5      |
@@ -341,7 +341,7 @@ días concretos, encadenadas o de una vez no cambian.
 Como hogar, queremos un plan de unas semanas con lo que no está en el día a día (horno, juntas,
 cristales por fuera, colchones, armarios…), sin juntarlo todo un sábado.
 
-- Casa › ⋯ › Limpieza a fondo, o la tarjeta de Hoy en marzo («de primavera») y octubre («de
+- Casa › Herramientas de la casa › A fondo (en «⋯» hasta la 0.102), o la tarjeta de Hoy en marzo («de primavera») y octubre («de
   otoño»), que se quita con «Ahora no» hasta la próxima temporada.
 - Se eligen habitaciones y 2, 4 o 6 semanas; se ve el plan semana a semana. Las tareas son
   puntuales con fecha (tipo Limpieza), en los días con menos carga, sin vacaciones ni días llenos.
@@ -367,7 +367,7 @@ lo puesto y nos proponga cambiarlo, sin tener que mirar cada ficha.
 Como hogar, queremos apuntar los aparatos de casa y que Hogarín se acuerde de sus revisiones y
 de cuándo acaba la garantía.
 
-- Casa › ⋯ › Mantenimiento. Catálogo de 12 aparatos (caldera, aire, lavavajillas, lavadora,
+- Casa › Herramientas de la casa › Mantenimiento (en «⋯» hasta la 0.102). Catálogo de 12 aparatos (caldera, aire, lavavajillas, lavadora,
   secadora, nevera, campana, horno, cafetera, termo, purificador y detectores de humo) y «Otro».
 - Al añadir uno se crean sus tareas con la frecuencia recomendada, de tipo Mantenimiento y en la
   habitación donde suele estar. Son tareas normales: salen en Hoy y entran en el reparto.
@@ -815,6 +815,9 @@ Tipo, mensaje, correo opcional y datos técnicos visibles antes de enviar; sin c
 **HU14.10 · Ánimo de Hogarín** — C · 0.33 · ✅
 Un mensaje según cómo va el día, sin culpabilizar.
 
+- Desde 0.103, menos a menudo: el saludo, un día de cada tres; lo de las vencidas, uno de cada
+  dos; un «¿Sabías que…?», uno de cada diez. Al cerrarlo calla tres días.
+
 **HU14.11 · Pregúntale a Hogarín** — C · 0.33 · ✅
 Preguntas frecuentes buscables sin conexión.
 
@@ -887,7 +890,8 @@ Como miembro, quiero que Hogar muestre solo a las personas y que cada cosa esté
   abre «Lo tuyo».
 - Progreso (trofeo en la cabecera de Hoy y «Ver los logros»): resúmenes semanal y del mes,
   estadísticas y logros del hogar.
-- Casa › ⋯: Gastos del hogar, Importar tareas, Bajar el ritmo y Eliminadas hace poco.
+- Casa: desde 0.103, «Herramientas de la casa» (Visitas, A fondo, Mantenimiento, Gastos y Bajar
+  el ritmo) a la vista; en «⋯», solo Importar tareas y Eliminadas hace poco (HU14.30).
 
 **HU14.26 ★ · Reportar un error** — S · 0.100 · ✅
 Como miembro, quiero contar un fallo en pocos segundos y que llegue con lo necesario para
@@ -932,6 +936,17 @@ solo esas y ordenarlas arriba.
 - La ve todo el hogar y se quita sola cuando alguien la hace.
 - Ver y ordenar: «Solo las priorizadas» (se combina con De quién y Tipo) y el orden «Prioridad»:
   «Priorizadas» y «El resto», cada grupo por urgencia.
+
+**HU14.30 ★ · Herramientas de Casa a la vista** — S · 0.103 · ✅
+Como miembro, quiero ver con su nombre lo que puedo hacer con la casa (visitas, limpieza a fondo,
+mantenimiento, gastos, bajar el ritmo) sin buscarlo en un menú.
+
+- Casa, bajo «Toda la casa»: fila «Herramientas de la casa» con icono y nombre, en una línea que
+  se desliza. Sin el ✨ de Visitas en la cabecera.
+- Avisos solo cuando hay algo que hacer: «N sin coste» en Gastos, «N garantía(s)» en
+  Mantenimiento, la temporada o cómo va el plan en A fondo. Lo que tiene aviso pasa delante; si
+  no, orden fijo.
+- «⋯» se queda con Importar tareas y Eliminadas hace poco, cada una con una línea que la explica.
 
 **HU14.28 · Icono de la app en fiestas** — S · 0.101 · ✅
 Como miembro, quiero que el icono de la app también se disfrace, si lo pido.
@@ -1073,6 +1088,7 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | HU14.27      | `domain/festive.ts`, `domain/holidayCalendar.ts`, `calendar/holidays.ts`, `db/festiveSettings.ts`, `app/fiestas.tsx`, `domain/mascot.ts`                                                                                      | `festive.test.ts`, `widgetData.test.ts`                                                               |
 | HU14.28      | `plugins/withFestiveIcons.js`, `scripts/iconos-fiesta.mjs`, `lib/festiveIcon.ts`, `modules/hogarin-android` (`LauncherIcon.kt`)                                                                                               | `festiveIcons.test.ts`                                                                                |
 | HU14.29      | `db/repo.ts` (`setTaskPriority`), `db/views.ts`, `db/todaySort.ts`, `ui/TaskRow.tsx`, `ui/ListControls.tsx`, `20270318000000_priorizar.sql`                                                                                   | `priority0101.test.ts`, `TaskRow.test.tsx`, `tests.sql` (priorizar)                                   |
+| HU14.30      | `domain/casaTools.ts`, `ui/CasaTools.tsx`, `app/(tabs)/habitaciones.tsx`, `domain/coach.ts`                                                                                                                                   | `casaTools.test.ts`, `coach.test.ts`                                                                  |
 | HU6.22–23    | `domain/expenses.ts` (`payersOf`, `payersText`, `splitCents`), `domain/jointAccounts.ts`, `db/jointAccounts.ts`, `ui/PayerPicker.tsx`, `ui/usePayers.ts`, `app/cuentas-conjuntas.tsx`, `20270325000000_pagos_compartidos.sql` | `payers0102.test.ts`, `PayerPicker.test.tsx`, `tests.sql` (varias personas pagan y cuentas conjuntas) |
 | HU12.13      | `app/(tabs)/calendario.tsx`, `ui/calendar/DayDetail.tsx` (`DaySummary`)                                                                                                                                                       | `semana0101.test.tsx`                                                                                 |
 | HU15.3       | `app/privacidad.tsx`, `forget_me()`                                                                                                                                                                                           | `tests.sql` (borrado)                                                                                 |

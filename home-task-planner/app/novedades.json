@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.103.0",
+    "cambios": [
+      "Casa enseña sus herramientas a la vista: bajo «Toda la casa», una fila con Visitas, A fondo, Mantenimiento, Gastos y Bajar el ritmo, con icono y nombre. Antes estaban dentro de «⋯» o tras un ✨ sin texto.",
+      "La fila avisa solo cuando hay algo que hacer (compras sin coste, una garantía que acaba, la limpieza de temporada) y lo pone delante.",
+      "«⋯» de Casa se queda con Importar tareas y Eliminadas hace poco, con una línea que explica cada una.",
+      "Hogarín habla menos: el saludo sale un día de cada tres, los «¿Sabías que…?» uno de cada diez y, al cerrarlo, calla tres días.",
+      "Tutorial y preguntas al día: dónde está cada herramienta, mantenimiento, limpieza a fondo, bajar el ritmo, recuperar una tarea borrada, importar y cuentas conjuntas."
+    ]
+  },
+  {
     "version": "0.102.0",
     "cambios": [
       "¿Quién pagó? admite varias personas: el importe se reparte a partes iguales entre quienes pagaron y «Ajustar importes» permite poner lo de cada persona. Vale al marcar una compra, al añadir un gasto y al corregirlo en Gastos.",

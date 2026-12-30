@@ -76,7 +76,7 @@ import { chainedAfter } from '@/domain/chains';
 import { splitByAssignee, todayLists, type TaskView } from '@/db/views';
 import { formatLongDate, formatRelativeDay, toISODate, type ISODate } from '@/domain/dates';
 import { formatEuros, monthOf } from '@/domain/expenses';
-import { coachMessage, COACH_HIDDEN_KEY } from '@/domain/coach';
+import { coachMessage, coachQuiet, COACH_HIDDEN_KEY } from '@/domain/coach';
 import { tourSteps, TOUR_KEY } from '@/domain/tour';
 import { achievementsData } from '@/db/achievementsData';
 import { hapticTick, hapticUndo } from '@/lib/haptics';
@@ -675,7 +675,7 @@ export default function HoyScreen() {
   // Hogarín anima (0.33): un mensaje, si no hay ya un consejo en pantalla.
   const routineViews = useRoutineViews(today, views);
   const routinesInUse = routineViews.length > 0;
-  const coachHidden = useLocalSetting(COACH_HIDDEN_KEY) === today;
+  const coachHidden = coachQuiet(useLocalSetting(COACH_HIDDEN_KEY), today);
   // «Primeros pasos» (0.69) ya incluye la rutina y el widget: sin sus consejos sueltos.
   const firstStepsState = useLocalSetting(FIRST_STEPS_KEY);
   const firstStepsOn = firstStepsState === 'nuevo' || firstStepsState === 'unido';

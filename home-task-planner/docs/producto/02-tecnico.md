@@ -1,6 +1,6 @@
 # Documento técnico — Hogarín
 
-_Versión del producto: 0.102.0 · diciembre de 2026._
+_Versión del producto: 0.103.0 · diciembre de 2026._
 
 Componentes, modelo de datos, interfaces del servidor y **diagramas de secuencia** de los
 flujos principales. La visión general y las decisiones están en el
@@ -133,6 +133,7 @@ dominio; las pantallas nunca llaman a la red directamente salvo por `sync/*`.
 | Priorizar en Hoy (0.101)       | `db/repo.ts` (`setTaskPriority`), `db/views.ts` (`isPrioritized`), `db/todaySort.ts` (orden `priority`, `onlyPrioritized`), `ui/TaskRow.tsx`, `ui/ListControls.tsx`, `20270318000000_priorizar.sql` (`tasks.prioritized_at`)                                                      |
 | Fiestas e icono (0.101)        | `domain/festive.ts` (festivos, fiestas, hégira y tablas), `calendar/holidays.ts`, `db/festiveSettings.ts`, `app/fiestas.tsx`; icono: `plugins/withFestiveIcons.js` (alias de MainActivity), `LauncherIcon.kt`, `scripts/iconos-fiesta.mjs`                                        |
 | Varios pagan y cuentas (0.102) | `domain/expenses.ts` (`paid_split`: «id:céntimos,…», `payersOf`), `domain/jointAccounts.ts`, `db/jointAccounts.ts`, `ui/PayerPicker.tsx`, `app/cuentas-conjuntas.tsx`, `20270325000000_pagos_compartidos.sql` (`joint_accounts`, trigger `joint_accounts_who`, `min_app` 0.102.0) |
+| Herramientas de Casa (0.103)   | `domain/casaTools.ts` (orden y avisos), `ui/CasaTools.tsx`; Hogarín menos a menudo en `domain/coach.ts` (`COACH_EVERY`, `coachQuiet`).                                                                                                                                            |
 
 ### 2.3 Módulos de dominio (selección)
 
