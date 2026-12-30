@@ -189,7 +189,15 @@ export function MessagesThread({
               }
               style={[styles.row, mine && styles.rowMine]}
             >
-              <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleOther]}>
+              <View
+                style={[
+                  styles.bubble,
+                  mine ? styles.bubbleMine : styles.bubbleOther,
+                  // Con tarea, el bocadillo tiene ancho fijo: si no, se ajusta a un texto corto
+                  // y recorta la tarjeta (0.104.4).
+                  m.taskId && !m.deletedAt && styles.bubbleWithTask,
+                ]}
+              >
                 {!mine && <Text style={styles.author}>{nameOf(m.memberId)}</Text>}
                 {m.deletedAt ? (
                   <Text style={styles.deleted}>{deletedLabel(m)}</Text>
@@ -306,6 +314,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'flex-start' },
   rowMine: { justifyContent: 'flex-end' },
   bubble: { maxWidth: '85%', borderRadius: radius.lg, padding: spacing.md, gap: spacing.xs },
+  bubbleWithTask: { width: '85%' },
   bubbleMine: { backgroundColor: colors.primarySoft, borderBottomRightRadius: radius.sm },
   bubbleOther: {
     backgroundColor: colors.surface,

@@ -533,6 +533,15 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
+### 5.130 · Chat en su pantalla y tarjetas enteras (0.104.4)
+
+1. Hoy › bocadillo de la cabecera: abre la pantalla «Chat», con esa cabecera y la flecha para volver.
+2. La campana abre «Peticiones y avisos» sin pestañas: ahí ya no está el chat.
+3. Ficha de una tarea compartida: ya no salen sus mensajes ni «Hablar de esta tarea en el hogar».
+4. Envía «Prueba» con una tarea: el mensaje ocupa casi todo el ancho y la tarjeta enseña el nombre y la habitación enteros.
+5. Toca el aviso de un mensaje nuevo: abre la pantalla «Chat».
+6. Ajustes › Mensajes del hogar › «Ver el chat en este móvil» apagado: el bocadillo vuelve a abrir el grupo.
+
 ### 5.129 · Las hojas suben por encima del teclado (0.104.3)
 
 1. Chat del hogar › «+ Tarea» › escribe en «Buscar una tarea»: la hoja sube por encima del teclado y los resultados se ven (si son muchos, la lista se hace más corta y se desplaza).

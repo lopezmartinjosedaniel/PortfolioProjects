@@ -90,15 +90,6 @@ export function messagesQuery(db: Db) {
   return db.select().from(messages).orderBy(asc(messages.createdAt), asc(messages.id));
 }
 
-/** Mensajes sin borrar sobre una tarea. */
-export function taskMessagesQuery(db: Db, taskId: string) {
-  return db
-    .select()
-    .from(messages)
-    .where(and(eq(messages.taskId, taskId), isNull(messages.deletedAt)))
-    .orderBy(asc(messages.createdAt));
-}
-
 /** Mensajes sin borrar después de `since` (para los avisos). */
 export function messagesSince(db: Db, since: string) {
   return db

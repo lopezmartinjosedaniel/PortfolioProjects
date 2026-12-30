@@ -149,6 +149,7 @@ export default function RootLayout() {
         <Stack.Screen name="comprobar-avisos" options={{ title: 'Comprobar avisos' }} />
         <Stack.Screen name="exportar" options={{ title: 'Exportar mis datos' }} />
         <Stack.Screen name="peticiones" options={{ title: 'Peticiones y avisos' }} />
+        <Stack.Screen name="chat" options={{ title: 'Chat' }} />
         <Stack.Screen name="resumen" options={{ title: 'Resumen semanal' }} />
         <Stack.Screen name="resumen-mes" options={{ title: 'Resumen del mes' }} />
         <Stack.Screen name="reparto" options={{ title: 'Reparto de la semana' }} />

@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.104.3 · diciembre de 2026._
+_Versión del producto: 0.104.4 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -591,11 +591,13 @@ comparte piso conmigo.
 
 - Apagado de entrada: lo enciende quien administra en Ajustes › Mensajes del hogar y elige si se
   borran a los 30, 90 (por defecto) o 365 días (CH0, CH6).
-- Peticiones y avisos › «Mensajes»: un hilo del hogar (CH1). Desde la 0.104.1, el bocadillo de
-  la cabecera de Hoy lo abre directamente y lleva los sin leer; la campana, solo peticiones.
+- Un hilo del hogar en su propia pantalla «Chat» (CH1; desde la 0.104.4, antes una pestaña de
+  Peticiones y avisos). Solo se entra con el bocadillo de la cabecera de Hoy, que lleva los sin
+  leer, o tocando el aviso de un mensaje; la campana, solo peticiones.
 - Texto de hasta 500 caracteres y, si se quiere, una tarea («+ Tarea»), que sale como tarjeta y
   abre su ficha. Sin fotos ni mensajes automáticos (CH3, CH4).
-- La ficha de una tarea enseña sus últimos mensajes y «Hablar de esta tarea en el hogar» (CH2).
+- Desde la 0.104.4, la ficha de una tarea ya no enseña sus mensajes (CH2 retirado: al chat solo
+  se entra desde Hoy).
 - Solo se ve el nombre de Hogarín; quien sale aparece como «Persona que salió» y «Borrar mis
   datos» vacía sus mensajes (CH7).
 - Mantener pulsado: borrar el mío u ocultar uno ajeno si administro. Nadie edita (CH8).
@@ -1119,7 +1121,7 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | HU14.30      | `domain/casaTools.ts`, `ui/CasaTools.tsx`, `app/(tabs)/habitaciones.tsx`, `domain/coach.ts`                                                                                                                                   | `casaTools.test.ts`, `coach.test.ts`                                                                  |
 | HU14.31      | `app/(tabs)/index.tsx`, `ui/TaskRow.tsx`, `app/ayuda.tsx`, `app/(tabs)/hogar.tsx`, `ui/iconLabel.ts`                                                                                                                          | `iconLabel0103.test.tsx`, `density077.test.tsx`                                                       |
 | HU6.22–23    | `domain/expenses.ts` (`payersOf`, `payersText`, `splitCents`), `domain/jointAccounts.ts`, `db/jointAccounts.ts`, `ui/PayerPicker.tsx`, `ui/usePayers.ts`, `app/cuentas-conjuntas.tsx`, `20270325000000_pagos_compartidos.sql` | `payers0102.test.ts`, `PayerPicker.test.tsx`, `tests.sql` (varias personas pagan y cuentas conjuntas) |
-| HU6.42       | `domain/chat.ts`, `db/messages.ts`, `ui/MessagesThread.tsx`, `ui/TaskMessages.tsx`, `ui/ChatSettings.tsx`, `notifications/messageNotices.ts`, `20270401000000_mensajes.sql`                                                   | `chat.test.ts`, `messages0104.test.ts`, `tests.sql` (mensajes del hogar)                              |
+| HU6.42       | `domain/chat.ts`, `db/messages.ts`, `app/chat.tsx`, `ui/MessagesThread.tsx`, `ui/ChatSettings.tsx`, `notifications/messageNotices.ts`, `20270401000000_mensajes.sql`                                                   | `chat.test.ts`, `messages0104.test.ts`, `tests.sql` (mensajes del hogar)                              |
 | HU12.13      | `app/(tabs)/calendario.tsx`, `ui/calendar/DayDetail.tsx` (`DaySummary`)                                                                                                                                                       | `semana0101.test.tsx`                                                                                 |
 | HU15.3       | `app/privacidad.tsx`, `forget_me()`                                                                                                                                                                                           | `tests.sql` (borrado)                                                                                 |
 | HU17.x       | `lib/usage.ts`, `app/analisis.tsx`, `record_usage`                                                                                                                                                                            | `lib/__tests__/usage.test.ts`, `tests.sql`                                                            |

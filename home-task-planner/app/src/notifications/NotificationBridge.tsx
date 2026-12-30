@@ -171,7 +171,7 @@ function handleResponse(response: Notifications.NotificationResponse) {
     return;
   }
   if (data.kind === 'messages') {
-    router.navigate({ pathname: '/peticiones', params: { tab: 'mensajes' } });
+    router.navigate('/chat');
     return;
   }
   if (data.kind === 'routine') {
