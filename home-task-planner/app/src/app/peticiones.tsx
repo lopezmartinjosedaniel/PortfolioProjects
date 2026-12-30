@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   AccessibilityInfo,
   BackHandler,
-  KeyboardAvoidingView,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -496,14 +495,14 @@ export default function Peticiones() {
         </View>
       )}
       {inThread ? (
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior="height">
+        <View style={{ flex: 1 }}>
           <MessagesThread
             list={chat.list}
             views={views}
             days={chat.days ?? 90}
             initialTaskId={params.task ?? null}
           />
-        </KeyboardAvoidingView>
+        </View>
       ) : (
         <ScrollView contentContainerStyle={styles.content}>
           {liveAll.length === 0 && (
