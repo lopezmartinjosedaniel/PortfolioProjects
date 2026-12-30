@@ -533,6 +533,13 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
+### 5.128 · El teclado no tapa el chat (0.104.2)
+
+1. Abre el chat del hogar y toca el cuadro de escribir: al subir el teclado, «+ Tarea», el cuadro y «Enviar» suben con él y se ven justo encima.
+2. Elige una tarea con «+ Tarea» y vuelve a tocar el cuadro: la tarjeta de la tarea también queda a la vista.
+3. Cierra el teclado con «atrás»: el cuadro vuelve abajo, por encima de los botones de Android.
+4. Cambia al panel de emojis del teclado (más alto o más bajo): el cuadro se ajusta.
+
 ### 5.127 · Menús sin «Cancelar» y acceso al chat desde Hoy (0.104.1)
 
 1. Casa › «⋯»: «Más de la casa» enseña «Importar tareas…» arriba y «Eliminadas hace poco…» debajo, sin «Cancelar». Se cierra tocando fuera, con «atrás» o deslizando hacia abajo.
