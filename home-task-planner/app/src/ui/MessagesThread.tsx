@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
+import { useContext, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
 import { useAllMembers, useGroupLink, useMe } from '@/db/hooks';
@@ -54,6 +55,8 @@ export function MessagesThread({
   initialTaskId?: string | null;
 }) {
   const me = useMe();
+  // Sin esto, la barra de navegación de Android tapa el cuadro de escribir (0.104.1).
+  const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const people = useAllMembers();
   const group = useGroupLink();
   const [text, setText] = useState('');
@@ -200,7 +203,7 @@ export function MessagesThread({
         }}
       />
 
-      <View style={styles.composer}>
+      <View style={[styles.composer, { paddingBottom: spacing.sm + bottomInset }]}>
         {taskId && (
           <View style={styles.attached}>
             <View style={{ flex: 1 }}>{card(taskId, false)}</View>

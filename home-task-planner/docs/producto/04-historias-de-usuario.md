@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.104.0 · diciembre de 2026._
+_Versión del producto: 0.104.1 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -591,7 +591,8 @@ comparte piso conmigo.
 
 - Apagado de entrada: lo enciende quien administra en Ajustes › Mensajes del hogar y elige si se
   borran a los 30, 90 (por defecto) o 365 días (CH0, CH6).
-- Peticiones y avisos › «Mensajes»: un hilo del hogar; la campana de Hoy suma los sin leer (CH1).
+- Peticiones y avisos › «Mensajes»: un hilo del hogar (CH1). Desde la 0.104.1, el bocadillo de
+  la cabecera de Hoy lo abre directamente y lleva los sin leer; la campana, solo peticiones.
 - Texto de hasta 500 caracteres y, si se quiere, una tarea («+ Tarea»), que sale como tarjeta y
   abre su ficha. Sin fotos ni mensajes automáticos (CH3, CH4).
 - La ficha de una tarea enseña sus últimos mensajes y «Hablar de esta tarea en el hogar» (CH2).
