@@ -9,7 +9,7 @@ import {
   type ChatDays,
 } from '@/domain/chat';
 
-import { messagesQuery, taskMessagesQuery } from './messages';
+import { messagesQuery } from './messages';
 import { useMemo, useSyncExternalStore } from 'react';
 
 import type { ISODate } from '@/domain/dates';
@@ -432,14 +432,8 @@ export function useMessages() {
   return (data ?? []) as unknown as (typeof messages.$inferSelect)[];
 }
 
-/** Mensajes sin borrar sobre una tarea. */
-export function useTaskMessages(taskId: string) {
-  const { data } = useLiveQuery(live(taskMessagesQuery(db, taskId)), [taskId]);
-  return (data ?? []) as unknown as (typeof messages.$inferSelect)[];
-}
-
 /**
- * Estado de los mensajes en este móvil: si se ven (encendidos y con la pestaña a la vista) y
+ * Estado de los mensajes en este móvil: si se ven (encendidos y sin ocultar en este móvil) y
  * cuántos hay sin leer.
  */
 export function useChat() {

@@ -39,7 +39,7 @@ export type NotificationData =
   | { kind: 'routine'; routineId: string }
   | { kind: 'timer'; stamp?: string }
   | { kind: 'requests' }
-  /** Mensajes del hogar (0.104): abre la pestaña «Mensajes». */
+  /** Mensajes del hogar (0.104): abre el chat del hogar. */
   | { kind: 'messages' }
   | { kind: 'weekly'; week: string }
   /** Varias tareas a la vez o el resumen del día (0.73): abre Hoy. */

@@ -204,7 +204,7 @@ export const FAQ: Faq[] = [
   {
     id: 'mensajes',
     q: '¿Podemos hablar en Hogarín sin darnos el teléfono?',
-    a: 'Sí, con los mensajes del hogar, si quien administra los enciende en Ajustes › Mensajes del hogar. Se abren con el bocadillo de la cabecera de Hoy (o en la campana, pestaña «Mensajes»): texto y tareas, sin fotos. Solo los ve el hogar, con vuestros nombres de Hogarín, y se borran solos (30, 90 o 365 días). Si preferís vuestro grupo de WhatsApp, Telegram o Signal, sigue en Hogar.',
+    a: 'Sí, con los mensajes del hogar, si quien administra los enciende en Ajustes › Mensajes del hogar. Se abren con el bocadillo de la cabecera de Hoy, en la pantalla «Chat»: texto y tareas, sin fotos. Solo los ve el hogar, con vuestros nombres de Hogarín, y se borran solos (30, 90 o 365 días). Si preferís vuestro grupo de WhatsApp, Telegram o Signal, sigue en Hogar.',
     keys: [
       'mensaje',
       'mensajes',
@@ -220,7 +220,7 @@ export const FAQ: Faq[] = [
   {
     id: 'mensajes-avisos',
     q: '¿Cómo dejo de recibir avisos de los mensajes?',
-    a: 'En Ajustes › Mensajes del hogar, «Avisarme de los mensajes»: «Todos», «Solo lo mío» (si te nombran o hablan de una tarea tuya) o «No». También puedes ocultar la pestaña en este móvil. Los avisos nunca llegan en tus horas de sueño (Tu rutina).',
+    a: 'En Ajustes › Mensajes del hogar, «Avisarme de los mensajes»: «Todos», «Solo lo mío» (si te nombran o hablan de una tarea tuya) o «No». También puedes ocultar el chat en este móvil. Los avisos nunca llegan en tus horas de sueño (Tu rutina).',
     keys: ['mensaje', 'mensajes', 'silenciar', 'avisos', 'notificaciones', 'molestar', 'chat'],
     action: { label: 'Ajustes', route: '/ajustes' },
   },

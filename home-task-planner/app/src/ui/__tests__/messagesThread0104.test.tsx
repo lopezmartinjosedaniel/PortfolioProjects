@@ -67,4 +67,27 @@ describe('hilo del hogar (0.104.1)', () => {
     await act(async () => onHide?.());
     expect(padding()).toBe(56);
   });
+
+  it('un mensaje con tarea tiene ancho fijo y no recorta la tarjeta (0.104.4)', async () => {
+    const msg = {
+      id: 'm1',
+      householdId: 'h',
+      memberId: 'ana',
+      body: 'Prueba',
+      taskId: 't1',
+      deletedAt: null,
+      deletedBy: null,
+      createdAt: '2026-12-30T18:55:00.000Z',
+      updatedAt: '2026-12-30T18:55:00.000Z',
+    };
+    const view = { id: 't1', title: 'Hacer comida', roomName: 'Cocina' };
+    await render(<MessagesThread list={[msg] as never} views={[view] as never} days={30} />);
+    let node = screen.getByText('Hacer comida').parent;
+    let width: unknown;
+    while (node && width === undefined) {
+      width = (StyleSheet.flatten(node.props.style) as { width?: unknown } | undefined)?.width;
+      node = node.parent;
+    }
+    expect(width).toBe('85%');
+  });
 });
