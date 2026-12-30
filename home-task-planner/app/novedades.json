@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.104.3",
+    "cambios": [
+      "Las hojas que se abren desde abajo con algo que escribir (buscar una tarea en el chat, el coste, una nota, el enlace del grupo…) suben por encima del teclado: ya no tapa lo que escribes ni los resultados."
+    ]
+  },
+  {
     "version": "0.104.2",
     "cambios": [
       "En el chat del hogar, al abrir el teclado el cuadro de escribir sube con él y ya no queda tapado."

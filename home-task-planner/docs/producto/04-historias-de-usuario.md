@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.104.2 · diciembre de 2026._
+_Versión del producto: 0.104.3 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en

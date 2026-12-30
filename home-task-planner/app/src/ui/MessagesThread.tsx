@@ -259,7 +259,8 @@ export function MessagesThread({
       </View>
 
       <BottomSheet visible={picking} onClose={() => setPicking(false)}>
-        <View style={{ gap: spacing.sm }}>
+        {/* La lista encoge para que, con el teclado abierto, se vean los resultados (0.104.3). */}
+        <View style={{ gap: spacing.sm, flexShrink: 1 }}>
           <Text style={styles.sheetTitle} accessibilityRole="header">
             ¿De qué tarea quieres hablar?
           </Text>
@@ -274,7 +275,7 @@ export function MessagesThread({
           <FlatList
             data={matches}
             keyExtractor={(v) => v.id}
-            style={{ maxHeight: 360 }}
+            style={{ maxHeight: 360, flexShrink: 1 }}
             keyboardShouldPersistTaps="handled"
             renderItem={({ item: v }) => (
               <Pressable

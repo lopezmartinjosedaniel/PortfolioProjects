@@ -5,6 +5,7 @@ import {
   PanResponder,
   Pressable,
   StyleSheet,
+  useWindowDimensions,
   View,
   type StyleProp,
   type ViewStyle,
@@ -21,6 +22,8 @@ import {
   sheetDismiss,
   sheetOffset,
 } from '@/domain/swipe';
+
+import { useKeyboardHeight } from '@/lib/useKeyboardHeight';
 
 import { colors, spacing } from './theme';
 
@@ -40,7 +43,12 @@ export function BottomSheet({
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }) {
-  const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
+  const insets = useContext(SafeAreaInsetsContext);
+  const bottomInset = insets?.bottom ?? 0;
+  // Con el teclado abierto, la hoja sube por encima de él (0.104.3): la app va de borde a borde
+  // y la ventana no se encoge. Nunca pasa de la barra de estado.
+  const keyboard = useKeyboardHeight();
+  const windowHeight = useWindowDimensions().height;
   const still = useReduceMotion();
   const [drag] = useState(() => new Animated.Value(0));
   // Lo último que el gesto necesita leer, sin recrearlo en cada render.
@@ -110,8 +118,11 @@ export function BottomSheet({
         style={[
           styles.sheet,
           style,
-          // Por encima de los botones de Android (la app va de borde a borde).
-          { paddingBottom: spacing.xl + bottomInset },
+          // Por encima de los botones de Android (la app va de borde a borde) y del teclado.
+          {
+            paddingBottom: spacing.xl + bottomInset + keyboard,
+            maxHeight: windowHeight - (insets?.top ?? 0) - spacing.md,
+          },
           { transform: [{ translateY: drag }] },
         ]}
       >
