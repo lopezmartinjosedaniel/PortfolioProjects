@@ -1,6 +1,6 @@
 # Documento técnico — Hogarín
 
-_Versión del producto: 0.104.3 · diciembre de 2026._
+_Versión del producto: 0.104.4 · diciembre de 2026._
 
 Componentes, modelo de datos, interfaces del servidor y **diagramas de secuencia** de los
 flujos principales. La visión general y las decisiones están en el
@@ -135,7 +135,7 @@ dominio; las pantallas nunca llaman a la red directamente salvo por `sync/*`.
 | Varios pagan y cuentas (0.102) | `domain/expenses.ts` (`paid_split`: «id:céntimos,…», `payersOf`), `domain/jointAccounts.ts`, `db/jointAccounts.ts`, `ui/PayerPicker.tsx`, `app/cuentas-conjuntas.tsx`, `20270325000000_pagos_compartidos.sql` (`joint_accounts`, trigger `joint_accounts_who`, `min_app` 0.102.0) |
 | Herramientas de Casa (0.103)   | `domain/casaTools.ts` (orden y avisos), `ui/CasaTools.tsx`; Hogarín menos a menudo en `domain/coach.ts` (`COACH_EVERY`, `coachQuiet`).                                                                                                                                            |
 | Nada escondido (0.103)         | `ui/iconLabel.ts` (`showIconLabel`, `ToastAndroid`) en `IconButton` y en las cabeceras; `TaskRow` enseña «⋯» en todas las densidades; ayuda en `app/ayuda.tsx`.                                                                                                                   |
-| Mensajes del hogar (0.104)     | `domain/chat.ts` (límites, sin leer, «Solo lo mío», horas de sueño, aviso agrupado), `db/messages.ts`, `ui/MessagesThread.tsx`, `ui/TaskMessages.tsx`, `ui/ChatSettings.tsx`, `notifications/messageNotices.ts` y `MessagesBridge.tsx` (canal «mensajes»), `20270401000000_mensajes.sql` (`messages`, `household_settings.chat_days`, triggers `messages_who` y `household_settings_chat`, plazos en `purge_expired`, `forget_me`; sin subir `min_app`). Llegan por el mismo aviso en tiempo real (`sync_events`) y push «avisar»: sin conexiones nuevas. |
+| Mensajes del hogar (0.104)     | `domain/chat.ts` (límites, sin leer, «Solo lo mío», horas de sueño, aviso agrupado), `db/messages.ts`, `app/chat.tsx`, `ui/MessagesThread.tsx`, `ui/ChatSettings.tsx`, `notifications/messageNotices.ts` y `MessagesBridge.tsx` (canal «mensajes»), `20270401000000_mensajes.sql` (`messages`, `household_settings.chat_days`, triggers `messages_who` y `household_settings_chat`, plazos en `purge_expired`, `forget_me`; sin subir `min_app`). Llegan por el mismo aviso en tiempo real (`sync_events`) y push «avisar»: sin conexiones nuevas. |
 
 ### 2.3 Módulos de dominio (selección)
 

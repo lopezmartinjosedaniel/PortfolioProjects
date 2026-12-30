@@ -931,7 +931,7 @@ export default function HoyScreen() {
                   }
                   onPress={() =>
                     chat.visible
-                      ? router.push({ pathname: '/peticiones', params: { tab: 'mensajes' } })
+                      ? router.push('/chat')
                       : group
                         ? void openGroup(group)
                         : setGroupSheet(true)

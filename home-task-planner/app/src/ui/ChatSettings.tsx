@@ -75,11 +75,11 @@ export function ChatSettings() {
         <>
           <View style={styles.row}>
             <View style={{ flex: 1, gap: 2 }}>
-              <FieldLabel>Ver la pestaña «Mensajes»</FieldLabel>
+              <FieldLabel>Ver el chat en este móvil</FieldLabel>
               <Text style={styles.help}>Solo en este móvil. Sin ella no te llegan avisos.</Text>
             </View>
             <Toggle
-              accessibilityLabel="Ver la pestaña Mensajes"
+              accessibilityLabel="Ver el chat en este móvil"
               value={tabShown}
               onValueChange={(v) => setLocal(db, CHAT_TAB_KEY, v ? null : 'hidden')}
             />
