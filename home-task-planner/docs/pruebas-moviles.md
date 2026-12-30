@@ -533,11 +533,13 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
-### 5.127 · Menús sin «Cancelar» (0.104.1)
+### 5.127 · Menús sin «Cancelar» y acceso al chat desde Hoy (0.104.1)
 
 1. Casa › «⋯»: «Más de la casa» enseña «Importar tareas…» arriba y «Eliminadas hace poco…» debajo, sin «Cancelar». Se cierra tocando fuera, con «atrás» o deslizando hacia abajo.
 2. Ficha de un aparato › Quitar: sigue saliendo «Cancelar» junto a «Dejar las tareas» y «Quitar también las tareas».
 3. Cualquier «¿Seguro?» (eliminar una tarea, sacar a alguien del hogar): sigue con «Cancelar».
+4. Con los mensajes del hogar encendidos: el bocadillo de la cabecera de Hoy sale relleno y abre directamente la pestaña «Mensajes». Con un mensaje sin leer lleva un «1»; la campana ya no lo cuenta. Mantenerlo pulsado abre «Conectar el grupo del hogar» (o cambiarlo). Con los mensajes apagados, el bocadillo abre el grupo como antes.
+5. Dentro del hilo, con la barra de botones de Android: «+ Tarea», el cuadro de escribir y «Enviar» quedan por encima de los botones. Toca el cuadro: el teclado no los tapa y se puede escribir y enviar.
 
 ### 5.126 · Mensajes del hogar (0.104)
 

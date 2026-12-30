@@ -204,7 +204,7 @@ export const FAQ: Faq[] = [
   {
     id: 'mensajes',
     q: '¿Podemos hablar en Hogarín sin darnos el teléfono?',
-    a: 'Sí, con los mensajes del hogar, si quien administra los enciende en Ajustes › Mensajes del hogar. Están en la campana de Hoy, pestaña «Mensajes»: texto y tareas, sin fotos. Solo los ve el hogar, con vuestros nombres de Hogarín, y se borran solos (30, 90 o 365 días). Si preferís vuestro grupo de WhatsApp, Telegram o Signal, sigue en Hogar.',
+    a: 'Sí, con los mensajes del hogar, si quien administra los enciende en Ajustes › Mensajes del hogar. Se abren con el bocadillo de la cabecera de Hoy (o en la campana, pestaña «Mensajes»): texto y tareas, sin fotos. Solo los ve el hogar, con vuestros nombres de Hogarín, y se borran solos (30, 90 o 365 días). Si preferís vuestro grupo de WhatsApp, Telegram o Signal, sigue en Hogar.',
     keys: [
       'mensaje',
       'mensajes',
