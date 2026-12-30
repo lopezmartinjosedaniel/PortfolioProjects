@@ -30,4 +30,36 @@ describe('hojas propias en lugar de Alert', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Entendido' }));
     expect(screen.queryByText('Sin conexión')).toBeNull();
   });
+
+  it('un menú de varias opciones no lleva «Cancelar» y respeta el orden', async () => {
+    const onImport = jest.fn();
+    await render(<SheetHost />);
+    await act(async () =>
+      alertSheet('Más de la casa', undefined, [
+        { text: 'Importar tareas', onPress: onImport },
+        { text: 'Eliminadas hace poco' },
+        { text: 'Cancelar', style: 'cancel' },
+      ]),
+    );
+    expect(screen.queryByRole('button', { name: 'Cancelar' })).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(2);
+    expect(
+      screen.getAllByText(/Importar tareas|Eliminadas hace poco/).map((t) => t.props.children),
+    ).toEqual(['Importar tareas', 'Eliminadas hace poco']);
+    await fireEvent.press(screen.getByRole('button', { name: 'Importar tareas' }));
+    expect(onImport).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('header')).toBeNull();
+  });
+
+  it('si una opción borra, se queda «Cancelar»', async () => {
+    await render(<SheetHost />);
+    await act(async () =>
+      alertSheet('Quitar «Lavadora»', undefined, [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Dejar las tareas' },
+        { text: 'Quitar también las tareas', style: 'destructive' },
+      ]),
+    );
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toBeOnTheScreen();
+  });
 });

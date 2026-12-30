@@ -81,8 +81,13 @@ export function SheetHost() {
     close();
     a.onPress?.();
   };
-  // El principal, abajo del todo; «Cancelar» encima.
-  const ordered = [...sheet.actions].reverse();
+  // Un menú (dos opciones o más, ninguna que borre) no lleva «Cancelar»: se cierra tocando
+  // fuera, con «atrás» o deslizando hacia abajo, y las opciones van en el orden escrito, todas
+  // iguales. Una confirmación o algo que borra sí lo lleva: el principal, abajo del todo;
+  // «Cancelar» encima.
+  const options = sheet.actions.filter((a) => a.style !== 'cancel');
+  const menu = options.length >= 2 && !options.some((a) => a.style === 'danger');
+  const ordered = menu ? options : [...sheet.actions].reverse();
   return (
     <BottomSheet visible={true} onClose={close} style={styles.sheet}>
       <Text accessibilityRole="header" style={styles.title}>
@@ -97,7 +102,7 @@ export function SheetHost() {
             variant={
               a.style === 'danger'
                 ? 'danger'
-                : i === 0 && a.style !== 'cancel'
+                : i === 0 && !menu && a.style !== 'cancel'
                   ? 'primary'
                   : 'secondary'
             }

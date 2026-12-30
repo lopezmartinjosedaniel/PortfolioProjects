@@ -533,6 +533,12 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
+### 5.127 · Menús sin «Cancelar» (0.104.1)
+
+1. Casa › «⋯»: «Más de la casa» enseña «Importar tareas…» arriba y «Eliminadas hace poco…» debajo, sin «Cancelar». Se cierra tocando fuera, con «atrás» o deslizando hacia abajo.
+2. Ficha de un aparato › Quitar: sigue saliendo «Cancelar» junto a «Dejar las tareas» y «Quitar también las tareas».
+3. Cualquier «¿Seguro?» (eliminar una tarea, sacar a alguien del hogar): sigue con «Cancelar».
+
 ### 5.126 · Mensajes del hogar (0.104)
 
 Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si falta) y dos móviles del mismo hogar.
