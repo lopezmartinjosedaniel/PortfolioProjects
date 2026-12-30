@@ -1,3 +1,4 @@
+import { showIconLabel } from './iconLabel';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useContext, useState, type ComponentProps, type ReactNode } from 'react';
 import {
@@ -156,6 +157,7 @@ export function IconButton({
         accessibilityRole="button"
         accessibilityLabel={label}
         onPress={onPress}
+        onLongPress={() => showIconLabel(label)}
         onPressIn={press.onPressIn}
         onPressOut={press.onPressOut}
         hitSlop={4}

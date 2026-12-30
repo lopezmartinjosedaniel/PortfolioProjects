@@ -30,7 +30,7 @@ Estado: ✅ hecho · ⏸ aplazado. «MVP» = versiones 0.1–0.18. Las historias
 | E11 · Estadísticas, resúmenes y logros | 6         | 6      |
 | E12 · Calendario y planificación       | 8         | 8      |
 | E13 · Gastos (HU6.8, 6.9, 6.22 y 6.23) | 4         | 4      |
-| E14 · Experiencia y acompañamiento     | 30        | 29     |
+| E14 · Experiencia y acompañamiento     | 31        | 30     |
 | E15 · Privacidad y datos               | 6         | 6      |
 | E16 · Administración y diagnóstico     | 4         | 4      |
 | E17 · Análisis de uso                  | 5         | 5      |
@@ -897,7 +897,7 @@ Como miembro, quiero que Hogar muestre solo a las personas y que cada cosa esté
 Como miembro, quiero contar un fallo en pocos segundos y que llegue con lo necesario para
 arreglarlo.
 
-- Desde el menú de Hogarín (Hoy), Ajustes › Ayuda y la pregunta «¿Algo no funciona?».
+- Desde el menú de Hogarín (Hoy), Hogar › Ayuda (en Ajustes hasta la 0.102) y la pregunta «¿Algo no funciona?».
 - Solo «¿Qué falla?» es obligatorio. Dónde (marcado con la pantalla de la que vengo), qué hacía,
   qué esperaba, qué ha hecho la app (No hizo nada, Se cerró, Un mensaje de error, Se ve mal,
   Datos raros, Va muy lento, Otra cosa) y dispositivo (Android con versión y modelo, iOS u Otro).
@@ -947,6 +947,16 @@ mantenimiento, gastos, bajar el ritmo) sin buscarlo en un menú.
   Mantenimiento, la temporada o cómo va el plan en A fondo. Lo que tiene aviso pasa delante; si
   no, orden fijo.
 - «⋯» se queda con Importar tareas y Eliminadas hace poco, cada una con una línea que la explica.
+
+**HU14.31 ★ · Nada escondido en el resto de la app** — S · 0.103 · ✅
+Como miembro, quiero encontrar las opciones y la ayuda sin adivinar gestos ni iconos.
+
+- Hoy: sin el carrito en la cabecera (ya está en cada tarea de compra); se quedan el trofeo, la
+  lupa y la campana (lienzo 42, UA1 C).
+- «⋯» en cada tarea en todas las vistas, también compacta y mínima (UA2 A).
+- Hogar › «Ayuda»: preguntas, tutorial, «Primeros pasos», consejos, reportar y sugerencias, en
+  la pantalla Ayuda; Ajustes enlaza a ella (UA3 A).
+- Mantener pulsado un botón de solo icono enseña su nombre (UA4 A).
 
 **HU14.28 · Icono de la app en fiestas** — S · 0.101 · ✅
 Como miembro, quiero que el icono de la app también se disfrace, si lo pido.
@@ -1089,6 +1099,8 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | HU14.28      | `plugins/withFestiveIcons.js`, `scripts/iconos-fiesta.mjs`, `lib/festiveIcon.ts`, `modules/hogarin-android` (`LauncherIcon.kt`)                                                                                               | `festiveIcons.test.ts`                                                                                |
 | HU14.29      | `db/repo.ts` (`setTaskPriority`), `db/views.ts`, `db/todaySort.ts`, `ui/TaskRow.tsx`, `ui/ListControls.tsx`, `20270318000000_priorizar.sql`                                                                                   | `priority0101.test.ts`, `TaskRow.test.tsx`, `tests.sql` (priorizar)                                   |
 | HU14.30      | `domain/casaTools.ts`, `ui/CasaTools.tsx`, `app/(tabs)/habitaciones.tsx`, `domain/coach.ts`                                                                                                                                   | `casaTools.test.ts`, `coach.test.ts`                                                                  |
+| HU14.31      | `app/(tabs)/index.tsx`, `ui/TaskRow.tsx`, `app/ayuda.tsx`, `app/(tabs)/hogar.tsx`, `ui/iconLabel.ts`                                                                                                                          | `iconLabel0103.test.tsx`, `density077.test.tsx`                                                       |
+| HU14.31      | `app/(tabs)/index.tsx`, `ui/TaskRow.tsx`, `app/ayuda.tsx`, `app/(tabs)/hogar.tsx`, `ui/iconLabel.ts`                                                                                                                          | `iconLabel0103.test.tsx`, `density077.test.tsx`                                                       |
 | HU6.22–23    | `domain/expenses.ts` (`payersOf`, `payersText`, `splitCents`), `domain/jointAccounts.ts`, `db/jointAccounts.ts`, `ui/PayerPicker.tsx`, `ui/usePayers.ts`, `app/cuentas-conjuntas.tsx`, `20270325000000_pagos_compartidos.sql` | `payers0102.test.ts`, `PayerPicker.test.tsx`, `tests.sql` (varias personas pagan y cuentas conjuntas) |
 | HU12.13      | `app/(tabs)/calendario.tsx`, `ui/calendar/DayDetail.tsx` (`DaySummary`)                                                                                                                                                       | `semana0101.test.tsx`                                                                                 |
 | HU15.3       | `app/privacidad.tsx`, `forget_me()`                                                                                                                                                                                           | `tests.sql` (borrado)                                                                                 |

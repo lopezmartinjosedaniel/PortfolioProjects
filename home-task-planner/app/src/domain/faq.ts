@@ -141,6 +141,18 @@ export const FAQ: Faq[] = [
     keys: ['mas', 'boton', 'atajos', 'menu', 'nueva tarea', 'crear', 'hogarin', 'mascota'],
   },
   {
+    id: 'tutorial',
+    q: '¿Cómo vuelvo a ver el tutorial o los consejos?',
+    a: 'En Hogar › «Ayuda», abajo: «Ver el tutorial», «Ver “Primeros pasos” en Hoy» y «Volver a ver los consejos». Ahí también puedes reportar un error o enviar una sugerencia.',
+    keys: ['tutorial', 'consejos', 'ayuda', 'primeros', 'pasos', 'otra', 'vez', 'explicar'],
+  },
+  {
+    id: 'iconos',
+    q: '¿Qué es este botón?',
+    a: 'Mantén pulsado cualquier botón que solo tenga un dibujo (la lupa, el trofeo, la campana, ⋯…) y te digo su nombre. Con TalkBack lo lee al tocarlo.',
+    keys: ['boton', 'icono', 'dibujo', 'significa', 'sirve', 'trofeo', 'campana'],
+  },
+  {
     id: 'herramientas',
     q: '¿Dónde están Mantenimiento, Limpieza a fondo o Bajar el ritmo?',
     a: 'En Casa, bajo «Toda la casa», en la fila «Herramientas de la casa»: Visitas, A fondo, Mantenimiento, Gastos y Bajar el ritmo. Se desliza a los lados. Si alguna tiene algo pendiente (una garantía que acaba, compras sin coste…), lleva un aviso y pasa delante. «Importar tareas» y «Eliminadas hace poco» siguen en «⋯».',
@@ -384,7 +396,7 @@ export const FAQ: Faq[] = [
   {
     id: 'error',
     q: '¿Algo no funciona?',
-    a: 'Cuéntamelo en «Reportar un error» (también en mi menú de Hoy): solo hace falta decir qué falla. Si puedes, añade dónde estabas, qué hacías, qué esperabas y qué ha hecho la app. Yo pongo la versión y el móvil.',
+    a: 'Cuéntamelo en «Reportar un error» (en Hogar › Ayuda o en mi menú de Hoy): solo hace falta decir qué falla. Si puedes, añade dónde estabas, qué hacías, qué esperabas y qué ha hecho la app. Yo pongo la versión y el móvil.',
     keys: [
       'error',
       'fallo',
@@ -402,7 +414,7 @@ export const FAQ: Faq[] = [
   {
     id: 'sugerencia',
     q: 'Echo algo en falta',
-    a: '¡Cuéntamelo! Le llega a quien hace la app.',
+    a: '¡Cuéntamelo en Hogar › Ayuda › «Enviar una sugerencia»! Le llega a quien hace la app.',
     keys: ['falta', 'sugerencia', 'idea', 'contacto'],
     action: { label: 'Enviar una sugerencia', route: '/sugerencia' },
   },

@@ -542,7 +542,12 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 5. «⋯» abre «Más de la casa» con «Importar tareas · desde otra app o una lista» y «Eliminadas hace poco · recupera lo borrado».
 6. Con «Seleccionar» activo la fila no sale.
 7. Hogarín en Hoy: el saludo no sale todos los días (uno de cada tres). Ciérralo con ✕: no vuelve en tres días. Pregúntale «¿dónde está mantenimiento?»: responde con la fila de herramientas.
-8. Ajustes › «Ver el tutorial»: en Casa habla de «Lo urgente» y de «Visitas» en «Herramientas de la casa».
+8. Hogar › Ayuda › «Ver el tutorial»: en Casa habla de «Lo urgente» y de «Visitas» en «Herramientas de la casa».
+
+9. Hoy: en la cabecera, trofeo, lupa y campana; el carrito ya no está. Una tarea de compra sigue con su carrito, que abre Bring!.
+10. Cambia la vista de Hoy a «Compacta» y luego a «Mínima»: cada tarea tiene «⋯» y abre las mismas opciones que en «Cómoda»; mantener pulsada la fila también.
+11. Hogar: bajo las personas, «Ayuda · Preguntas, tutorial y sugerencias». Abajo de Ayuda, «Más ayuda»: tutorial, «Primeros pasos», consejos, «Reportar un error» y «Enviar una sugerencia». En Ajustes solo queda «Ayuda, tutorial y sugerencias».
+12. Mantén pulsados el trofeo, la lupa, la campana, el ⋯ de Casa, el engranaje de Hogar y la impresora del Calendario: cada uno enseña su nombre abajo; al soltar no se abre nada.
 
 ### 5.124 · Varias personas pagan y cuentas conjuntas (0.102)
 

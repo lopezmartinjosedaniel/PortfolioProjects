@@ -151,7 +151,7 @@ export function tourSteps(opts: {
       route: '/',
       target: null,
       title: '¡Listo!',
-      body: '¿Buscas una tarea? La lupa de arriba. Si me dices a qué hora te levantas y cuándo estás fuera (en Hogar, tocando tu nombre), aviso en mejores momentos. Este tutorial vuelve desde Ajustes, en Hogar.',
+      body: '¿Buscas una tarea? La lupa de arriba. Si me dices a qué hora te levantas y cuándo estás fuera (en Hogar, tocando tu nombre), aviso en mejores momentos. Este tutorial vuelve desde Hogar › Ayuda.',
       expression: 'celebrate',
     },
   );
@@ -163,7 +163,7 @@ export function tourSteps(opts: {
         st.key === 'listo'
           ? {
               ...st,
-              body: 'Lo demás, a tu ritmo: arriba en Hoy tienes «Primeros pasos». Este tutorial completo vuelve desde Ajustes, en Hogar.',
+              body: 'Lo demás, a tu ritmo: arriba en Hoy tienes «Primeros pasos». Este tutorial completo vuelve desde Hogar › Ayuda.',
             }
           : st.key === 'hola'
             ? {

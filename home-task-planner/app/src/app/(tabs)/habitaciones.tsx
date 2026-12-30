@@ -9,6 +9,7 @@ import { CasaPane, type CasaSelection } from '@/ui/PaneDetail';
 import { TwoPane } from '@/ui/TwoPane';
 import { BulkBar } from '@/ui/BulkBar';
 import { CasaTools } from '@/ui/CasaTools';
+import { showIconLabel } from '@/ui/iconLabel';
 
 import { db } from '@/db/client';
 import { useHousehold, useLocalSetting, useMascotOn, useMembers, useTaskViews } from '@/db/hooks';
@@ -116,6 +117,7 @@ export default function HabitacionesScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Buscar tareas"
+                onLongPress={() => showIconLabel('Buscar tareas')}
                 onPress={() => router.push('/buscar')}
                 hitSlop={8}
                 style={styles.search}
@@ -127,6 +129,7 @@ export default function HabitacionesScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Más: importar tareas y eliminadas hace poco"
+                onLongPress={() => showIconLabel('Más: importar tareas y eliminadas hace poco')}
                 onPress={openMore}
                 hitSlop={8}
                 style={styles.search}

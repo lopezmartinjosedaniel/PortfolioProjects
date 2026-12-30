@@ -194,15 +194,22 @@ export default function HogarScreen() {
           </Text>
         </View>
 
-        {people.length > 1 && (
-          <ListGroup>
+        <ListGroup>
+          {people.length > 1 && (
             <ListRow
               icon="git-compare-outline"
               label="Reparto de la semana"
               onPress={() => router.push('/reparto')}
             />
-          </ListGroup>
-        )}
+          )}
+          {/* Ayuda a la vista (0.103, lienzo de UX 42, UA3 A). */}
+          <ListRow
+            icon="help-circle-outline"
+            label="Ayuda"
+            value="Preguntas, tutorial y sugerencias"
+            onPress={() => router.push('/ayuda')}
+          />
+        </ListGroup>
       </ScrollView>
     </SafeAreaView>
   );

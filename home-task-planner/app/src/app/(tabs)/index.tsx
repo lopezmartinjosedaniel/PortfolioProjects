@@ -76,6 +76,7 @@ import { chainedAfter } from '@/domain/chains';
 import { splitByAssignee, todayLists, type TaskView } from '@/db/views';
 import { formatLongDate, formatRelativeDay, toISODate, type ISODate } from '@/domain/dates';
 import { formatEuros, monthOf } from '@/domain/expenses';
+import { showIconLabel } from '@/ui/iconLabel';
 import { coachMessage, coachQuiet, COACH_HIDDEN_KEY } from '@/domain/coach';
 import { tourSteps, TOUR_KEY } from '@/domain/tour';
 import { achievementsData } from '@/db/achievementsData';
@@ -864,6 +865,7 @@ export default function HoyScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Progreso: resúmenes, estadísticas y logros"
+                onLongPress={() => showIconLabel('Progreso: resúmenes, estadísticas y logros')}
                 onPress={() => router.push('/progreso')}
                 style={styles.bell}
                 hitSlop={8}
@@ -873,29 +875,20 @@ export default function HoyScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Buscar tareas"
+                onLongPress={() => showIconLabel('Buscar tareas')}
                 onPress={() => router.push('/buscar')}
                 style={styles.bell}
                 hitSlop={8}
               >
                 <Ionicons name="search" size={22} color={colors.ink} />
               </Pressable>
-              {bringShortcut && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Lista de la compra (Bring!)"
-                  onPress={shop}
-                  style={styles.bell}
-                  hitSlop={8}
-                >
-                  <Ionicons name="cart-outline" size={23} color={colors.ink} />
-                </Pressable>
-              )}
               {shared && (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={
                     unseen > 0 ? `Peticiones y avisos: ${unseen} sin ver` : 'Peticiones y avisos'
                   }
+                  onLongPress={() => showIconLabel('Peticiones y avisos')}
                   onPress={() => router.push('/peticiones')}
                   style={styles.bell}
                   hitSlop={8}

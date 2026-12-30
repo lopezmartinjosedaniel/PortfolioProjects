@@ -84,7 +84,10 @@ describe('grupo del hogar (0.79)', () => {
   it('el menú de la tarea ofrece «Enviar al grupo…»', async () => {
     const onShare = jest.fn();
     await render(<TaskRow task={task} onToggle={jest.fn()} onShare={onShare} density="compacta" />);
-    await fireEvent(screen.getByRole('button', { name: /Llevar cosas/ }), 'longPress');
+    await fireEvent(
+      screen.getAllByRole('button', { name: /^(?!Más opciones).*Llevar cosas/ })[0],
+      'longPress',
+    );
     await fireEvent.press(screen.getByRole('button', { name: 'Enviar al grupo…' }));
     expect(onShare).toHaveBeenCalled();
   });
