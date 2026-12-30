@@ -5,6 +5,7 @@ import { BackupBridge } from '@/backup/BackupBridge';
 import { db } from '@/db/client';
 import { loadCalm } from '@/ui/calm';
 import { NotificationBridge } from '@/notifications/NotificationBridge';
+import { MessagesBridge } from '@/notifications/MessagesBridge';
 import { RequestsBridge } from '@/notifications/RequestsBridge';
 import { ThanksBridge } from '@/notifications/ThanksBridge';
 import { CalendarBridge } from '@/calendar/CalendarBridge';
@@ -48,6 +49,7 @@ export default function RootLayout() {
       <UsageBridge />
       <NotificationBridge />
       <RequestsBridge />
+      <MessagesBridge />
       <ThanksBridge />
       <CalendarBridge />
       <SyncBridge />

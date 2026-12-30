@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.103.0 · diciembre de 2026._
+_Versión del producto: 0.104.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -22,7 +22,7 @@ Estado: ✅ hecho · ⏸ aplazado. «MVP» = versiones 0.1–0.18. Las historias
 | E3 · Habitaciones                      | 2         | 2      |
 | E4 · Tareas                            | 30        | 30     |
 | E5 · Hoy y vencidas                    | 5         | 5      |
-| E6 · Reparto                           | 22        | 22     |
+| E6 · Reparto                           | 23        | 23     |
 | E7 · Temporizador                      | 2         | 2      |
 | E8 · Rutinas                           | 1         | 1      |
 | E9 · Avisos y widgets                  | 12        | 12     |
@@ -585,6 +585,23 @@ entre quienes conducen).
   hacerla está en casa».
 - La ficha dice «Rota entre Ana y Sam» o «Solo la puede hacer Sam».
 
+**HU6.42 ★ · Mensajes del hogar** — M · 0.104 · ✅
+Como miembro, quiero hablar con el hogar de las tareas y del reparto sin dar mi teléfono a quien
+comparte piso conmigo.
+
+- Apagado de entrada: lo enciende quien administra en Ajustes › Mensajes del hogar y elige si se
+  borran a los 30, 90 (por defecto) o 365 días (CH0, CH6).
+- Peticiones y avisos › «Mensajes»: un hilo del hogar; la campana de Hoy suma los sin leer (CH1).
+- Texto de hasta 500 caracteres y, si se quiere, una tarea («+ Tarea»), que sale como tarjeta y
+  abre su ficha. Sin fotos ni mensajes automáticos (CH3, CH4).
+- La ficha de una tarea enseña sus últimos mensajes y «Hablar de esta tarea en el hogar» (CH2).
+- Solo se ve el nombre de Hogarín; quien sale aparece como «Persona que salió» y «Borrar mis
+  datos» vacía sus mensajes (CH7).
+- Mantener pulsado: borrar el mío u ocultar uno ajeno si administro. Nadie edita (CH8).
+- Avisos en uno solo y nunca en mis horas de sueño; por móvil: «Todos», «Solo lo mío» (si me
+  nombran o es una tarea mía) o «No», y ocultar la pestaña (CH5).
+- El grupo de WhatsApp, Telegram o Signal sigue disponible (CH10).
+
 ## E7 · Temporizador
 
 **HU7.1 · Cronometrar una tarea** — S · MVP · ✅
@@ -1100,8 +1117,8 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | HU14.29      | `db/repo.ts` (`setTaskPriority`), `db/views.ts`, `db/todaySort.ts`, `ui/TaskRow.tsx`, `ui/ListControls.tsx`, `20270318000000_priorizar.sql`                                                                                   | `priority0101.test.ts`, `TaskRow.test.tsx`, `tests.sql` (priorizar)                                   |
 | HU14.30      | `domain/casaTools.ts`, `ui/CasaTools.tsx`, `app/(tabs)/habitaciones.tsx`, `domain/coach.ts`                                                                                                                                   | `casaTools.test.ts`, `coach.test.ts`                                                                  |
 | HU14.31      | `app/(tabs)/index.tsx`, `ui/TaskRow.tsx`, `app/ayuda.tsx`, `app/(tabs)/hogar.tsx`, `ui/iconLabel.ts`                                                                                                                          | `iconLabel0103.test.tsx`, `density077.test.tsx`                                                       |
-| HU14.31      | `app/(tabs)/index.tsx`, `ui/TaskRow.tsx`, `app/ayuda.tsx`, `app/(tabs)/hogar.tsx`, `ui/iconLabel.ts`                                                                                                                          | `iconLabel0103.test.tsx`, `density077.test.tsx`                                                       |
 | HU6.22–23    | `domain/expenses.ts` (`payersOf`, `payersText`, `splitCents`), `domain/jointAccounts.ts`, `db/jointAccounts.ts`, `ui/PayerPicker.tsx`, `ui/usePayers.ts`, `app/cuentas-conjuntas.tsx`, `20270325000000_pagos_compartidos.sql` | `payers0102.test.ts`, `PayerPicker.test.tsx`, `tests.sql` (varias personas pagan y cuentas conjuntas) |
+| HU6.42       | `domain/chat.ts`, `db/messages.ts`, `ui/MessagesThread.tsx`, `ui/TaskMessages.tsx`, `ui/ChatSettings.tsx`, `notifications/messageNotices.ts`, `20270401000000_mensajes.sql`                                                   | `chat.test.ts`, `messages0104.test.ts`, `tests.sql` (mensajes del hogar)                              |
 | HU12.13      | `app/(tabs)/calendario.tsx`, `ui/calendar/DayDetail.tsx` (`DaySummary`)                                                                                                                                                       | `semana0101.test.tsx`                                                                                 |
 | HU15.3       | `app/privacidad.tsx`, `forget_me()`                                                                                                                                                                                           | `tests.sql` (borrado)                                                                                 |
 | HU17.x       | `lib/usage.ts`, `app/analisis.tsx`, `record_usage`                                                                                                                                                                            | `lib/__tests__/usage.test.ts`, `tests.sql`                                                            |

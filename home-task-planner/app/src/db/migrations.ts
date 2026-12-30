@@ -27,6 +27,7 @@ export const SYNCED_TABLES: { name: string; pk: string[] }[] = [
   { name: 'appliances', pk: ['id'] },
   { name: 'extra_work', pk: ['id'] },
   { name: 'joint_accounts', pk: ['id'] },
+  { name: 'messages', pk: ['id'] },
 ];
 
 function outboxTriggers({ name, pk }: { name: string; pk: string[] }): string[] {
@@ -217,6 +218,13 @@ export const MIGRATIONS: string[][] = [
     `ALTER TABLE expenses ADD COLUMN paid_split TEXT`,
     `CREATE TABLE joint_accounts (id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL REFERENCES households(id), name TEXT NOT NULL, member_ids TEXT NOT NULL, percents TEXT, ${sync})`,
     ...outboxTriggers({ name: 'joint_accounts', pk: ['id'] }),
+  ],
+  // 36 · Mensajes del hogar (0.104, lienzo 43): un hilo por hogar; `chat_days` null = apagados.
+  [
+    `CREATE TABLE messages (id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL REFERENCES households(id), member_id TEXT NOT NULL, body TEXT NOT NULL, task_id TEXT, deleted_by TEXT, ${sync})`,
+    `CREATE INDEX messages_by_task ON messages (task_id)`,
+    ...outboxTriggers({ name: 'messages', pk: ['id'] }),
+    `ALTER TABLE household_settings ADD COLUMN chat_days INTEGER`,
   ],
 ];
 

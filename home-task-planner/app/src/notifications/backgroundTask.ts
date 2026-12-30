@@ -7,6 +7,7 @@ import { syncNow } from '@/sync/manager';
 import { isSyncPush } from '@/domain/push';
 import { refreshWidget } from '@/widget/WidgetBridge';
 
+import { notifyNewMessages } from './messageNotices';
 import { notifyNewRequests } from './requestNotices';
 import { notifyNewThanks } from './thanksNotices';
 import type { NotificationData } from './setup';
@@ -47,6 +48,7 @@ async function syncFromPush() {
     await syncNow();
     notifyNewRequests();
     notifyNewThanks();
+    notifyNewMessages();
     refreshWidget(toISODate(new Date()));
   } catch (e) {
     log.warn('push', 'Error al sincronizar por un aviso', e);

@@ -533,6 +533,21 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
+### 5.126 · Mensajes del hogar (0.104)
+
+Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si falta) y dos móviles del mismo hogar.
+
+1. Ajustes del móvil que administra: «Mensajes del hogar» apagado. En el otro móvil dice «Lo enciende quien administra el hogar» y no hay interruptor. La campana de Peticiones no tiene pestañas.
+2. Enciéndelo: sale «Se borran solos a los» con 90 días marcado. En los dos móviles, Peticiones y avisos enseña «Peticiones | Mensajes».
+3. Escribe «¿Quién baja la basura?» y envía: sale a la derecha. En el otro móvil llega en segundos; la campana de Hoy suma 1 y la pestaña dice «Mensajes · 1». Al abrirla, el número se va.
+4. «+ Tarea», busca una tarea y envía con texto: el mensaje lleva su tarjeta; al tocarla abre la ficha. En esa ficha salen «1 mensaje sobre esta tarea» y «Hablar de esta tarea en el hogar», que abre el hilo con la tarea ya puesta.
+5. Escribe más de 400 caracteres: sale «Quedan N caracteres» y no deja pasar de 500.
+6. Mantén pulsado tu mensaje › «Borrar para todo el hogar»: queda «Mensaje borrado» en los dos móviles. Desde quien administra, mantén pulsado uno ajeno › «Ocultar»: «Mensaje oculto por quien administra». Quien no administra no puede borrar mensajes ajenos.
+7. Con la app cerrada en el segundo móvil, envía dos mensajes: llega un único aviso «2 mensajes nuevos del hogar». Pon en Tu rutina unas horas de sueño que incluyan ahora: el aviso no llega hasta la hora de despertar.
+8. Ajustes › «Avisarme de los mensajes» › «Solo lo mío»: un mensaje sin tu nombre no avisa; uno que te nombra («Sam, ¿puedes?») sí. «No»: no avisa. Oculta la pestaña: desaparece de Peticiones y la campana no los cuenta.
+9. Con el grupo de WhatsApp conectado, el hilo enseña «Abrir el grupo de WhatsApp» y «Enviar al grupo…» sigue en las tareas.
+10. Quien administra cambia a «30 días» y luego apaga: la pestaña desaparece en los dos móviles y no se puede escribir.
+
 ### 5.125 · Herramientas de Casa y Hogarín menos a menudo (0.103)
 
 1. Casa: bajo «Toda la casa» sale «HERRAMIENTAS DE LA CASA» con Visitas, A fondo, Mantenimiento, Gastos y Bajar el ritmo, cada una con icono y nombre. La fila se desliza a los lados y las habitaciones solo bajan una línea. En la cabecera ya no está el ✨: quedan la lupa, «⋯» y «Seleccionar».
