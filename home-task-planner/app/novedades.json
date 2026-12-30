@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.104.0",
+    "cambios": [
+      "Mensajes del hogar, opcionales: un hilo para hablar de las tareas y del reparto sin daros el teléfono. Están apagados hasta que quien administra los enciende en Ajustes › Mensajes del hogar.",
+      "Están en la campana de Hoy, pestaña «Mensajes», y la campana cuenta los que no has leído. Texto de hasta 500 caracteres y, con «+ Tarea», una tarjeta que abre la tarea. Sin fotos ni mensajes automáticos.",
+      "En la ficha de una tarea salen sus mensajes y «Hablar de esta tarea en el hogar».",
+      "Solo se ve vuestro nombre de Hogarín. Cada persona borra los suyos y quien administra puede ocultar cualquiera. Se borran solos a los 90 días (o 30, o un año, si se elige).",
+      "Avisos en uno solo y nunca en tus horas de sueño. En cada móvil: «Todos», «Solo lo mío» o «No», y se puede ocultar la pestaña. El grupo de WhatsApp, Telegram o Signal sigue como estaba."
+    ]
+  },
+  {
     "version": "0.103.0",
     "cambios": [
       "Casa enseña sus herramientas a la vista: bajo «Toda la casa», una fila con Visitas, A fondo, Mantenimiento, Gastos y Bajar el ritmo, con icono y nombre. Antes estaban dentro de «⋯» o tras un ✨ sin texto.",

@@ -48,7 +48,8 @@ export type NoticeKind =
   | 'timer-running'
   | 'timer-paused'
   | 'timer-done'
-  | 'thanks';
+  | 'thanks'
+  | 'messages';
 
 export type NoticeContent = { title: string; body: string; categoryIdentifier?: string };
 
@@ -81,5 +82,7 @@ export function lockContent(level: LockLevel, kind: NoticeKind, c: NoticeContent
       return { title: 'Tarea hecha', body: c.body };
     case 'thanks':
       return { title: 'Te han dado las gracias', body: 'Toca para verlo.' };
+    case 'messages':
+      return { title: 'Mensajes nuevos del hogar', body: 'Toca para verlos.' };
   }
 }

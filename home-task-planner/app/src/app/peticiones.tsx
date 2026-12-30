@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, Stack, useFocusEffect } from 'expo-router';
+import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
   BackHandler,
+  KeyboardAvoidingView,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,9 +13,11 @@ import {
 } from 'react-native';
 
 import { db } from '@/db/client';
-import { useMascotOn, useMembers, useTaskViews } from '@/db/hooks';
+import { useChat, useMascotOn, useMembers, useTaskViews } from '@/db/hooks';
+import { setLocal } from '@/db/personalRepo';
 import { acceptRequest, cancelRequest, claimTask, declineRequest } from '@/db/requests';
 import type { TaskView } from '@/db/views';
+import { CHAT_SEEN_KEY } from '@/domain/chat';
 import { formatRelativeDay } from '@/domain/dates';
 import {
   allowed,
@@ -33,11 +36,15 @@ import { hapticDone, hapticTick, hapticUndo } from '@/lib/haptics';
 import { markInboxSeen, saveInboxMarks, useInbox } from '@/lib/useInbox';
 import { useNow } from '@/lib/useNow';
 import { useToday } from '@/lib/useToday';
+import { clearMessagesNotice } from '@/notifications/messageNotices';
+import { setThreadOpen } from '@/notifications/MessagesBridge';
 import { syncSoon } from '@/sync/manager';
 import { BottomSheet } from '@/ui/BottomSheet';
 import { Button, Card, EmptyState, SectionTitle } from '@/ui/components';
 import { alertSheet } from '@/ui/confirm';
 import { MemberBadge } from '@/ui/MemberBadge';
+import { MessagesThread } from '@/ui/MessagesThread';
+import { Segmented } from '@/ui/Segmented';
 import { Snackbar } from '@/ui/Snackbar';
 import { SwipeNotice } from '@/ui/SwipeNotice';
 import { colors, spacing } from '@/ui/theme';
@@ -86,6 +93,29 @@ export default function Peticiones() {
   const personOf = (id: string) => people.find((p) => p.id === id);
   const now = useNow(60_000);
   const at = new Date(now);
+
+  // Mensajes del hogar (0.104, CH1): una pestaña aquí, si el hogar los tiene encendidos.
+  const params = useLocalSearchParams<{ tab?: string; task?: string }>();
+  const chat = useChat();
+  const [tab, setTab] = useState<'avisos' | 'mensajes'>(
+    params.tab === 'mensajes' ? 'mensajes' : 'avisos',
+  );
+  // Si se vuelve a abrir con «Hablar de esta tarea», se pasa a «Mensajes».
+  const asked = `${params.tab ?? ''}:${params.task ?? ''}`;
+  const [lastAsked, setLastAsked] = useState(asked);
+  if (asked !== lastAsked) {
+    setLastAsked(asked);
+    if (params.tab === 'mensajes') setTab('mensajes');
+  }
+  const inThread = chat.visible && tab === 'mensajes';
+  const lastMessage = chat.list.at(-1)?.createdAt ?? '';
+  useEffect(() => {
+    if (!inThread) return;
+    setThreadOpen(true);
+    clearMessagesNotice();
+    setLocal(db, CHAT_SEEN_KEY, new Date().toISOString());
+    return () => setThreadOpen(false);
+  }, [inThread, lastMessage]);
 
   const [selected, setSelected] = useState<string[]>([]);
   const [snoozing, setSnoozing] = useState<Notice[] | null>(null);
@@ -446,96 +476,128 @@ export default function Peticiones() {
               }
         }
       />
-      <ScrollView contentContainerStyle={styles.content}>
-        {liveAll.length === 0 && (
-          <EmptyState
-            mascot={mascot ? 'happy' : null}
-            title="Nada pendiente"
-            body={
-              snoozed
-                ? 'Lo que has aplazado volverá a su hora.'
-                : 'Aquí verás lo que te pidan, lo que pidas y las tareas que se quedan para quien pueda. Para pedir una tarea tuya, ábrela y toca «Pedir a otra persona».'
-            }
+      {chat.visible && !selecting && (
+        <View style={styles.tabs}>
+          <Segmented
+            label="Qué ver"
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: 'avisos', label: 'Peticiones' },
+              {
+                value: 'mensajes',
+                label:
+                  chat.unread > 0
+                    ? `Mensajes · ${chat.unread > 9 ? '9+' : chat.unread}`
+                    : 'Mensajes',
+              },
+            ]}
           />
-        )}
+        </View>
+      )}
+      {inThread ? (
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="height">
+          <MessagesThread
+            list={chat.list}
+            views={views}
+            days={chat.days ?? 90}
+            initialTaskId={params.task ?? null}
+          />
+        </KeyboardAvoidingView>
+      ) : (
+        <ScrollView contentContainerStyle={styles.content}>
+          {liveAll.length === 0 && (
+            <EmptyState
+              mascot={mascot ? 'happy' : null}
+              title="Nada pendiente"
+              body={
+                snoozed
+                  ? 'Lo que has aplazado volverá a su hora.'
+                  : 'Aquí verás lo que te pidan, lo que pidas y las tareas que se quedan para quien pueda. Para pedir una tarea tuya, ábrela y toca «Pedir a otra persona».'
+              }
+            />
+          )}
 
-        {liveAll.length > 0 && !selecting && (
-          <Text style={styles.help}>
-            Desliza un aviso a la derecha para archivarlo o a la izquierda para aplazarlo. Mantén
-            pulsado para elegir varios.
-          </Text>
-        )}
+          {liveAll.length > 0 && !selecting && (
+            <Text style={styles.help}>
+              Desliza un aviso a la derecha para archivarlo o a la izquierda para aplazarlo. Mantén
+              pulsado para elegir varios.
+            </Text>
+          )}
 
-        {sections.map((s) => {
-          const list = s.list.filter(live);
-          if (!list.length) return null;
-          return (
-            <View key={s.title} style={styles.section}>
-              <SectionTitle color={s.color}>
-                {s.title} · {list.length}
-              </SectionTitle>
-              {list.map((n) => (
-                <SwipeNotice
-                  key={n.key}
-                  label={n.label}
-                  canArchive={allowed(n.kind, 'archive')}
-                  canDelete={allowed(n.kind, 'delete')}
-                  onArchive={() => archive([n])}
-                  onSnooze={() => snooze([n])}
-                  onDelete={() => remove([n])}
-                  selecting={selecting}
-                  selected={selected.includes(n.key)}
-                  onSelect={() => toggle(n.key)}
-                >
-                  {n.body}
-                </SwipeNotice>
-              ))}
+          {sections.map((s) => {
+            const list = s.list.filter(live);
+            if (!list.length) return null;
+            return (
+              <View key={s.title} style={styles.section}>
+                <SectionTitle color={s.color}>
+                  {s.title} · {list.length}
+                </SectionTitle>
+                {list.map((n) => (
+                  <SwipeNotice
+                    key={n.key}
+                    label={n.label}
+                    canArchive={allowed(n.kind, 'archive')}
+                    canDelete={allowed(n.kind, 'delete')}
+                    onArchive={() => archive([n])}
+                    onSnooze={() => snooze([n])}
+                    onDelete={() => remove([n])}
+                    selecting={selecting}
+                    selected={selected.includes(n.key)}
+                    onSelect={() => toggle(n.key)}
+                  >
+                    {n.body}
+                  </SwipeNotice>
+                ))}
+              </View>
+            );
+          })}
+
+          {snoozed > 0 && (
+            <Text style={styles.help}>
+              {snoozed === 1 ? '1 aviso aplazado' : `${snoozed} avisos aplazados`}: volverán a su
+              hora y sonará la campana.
+            </Text>
+          )}
+
+          {archived.length > 0 && (
+            <View style={styles.section}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded: archOpen }}
+                onPress={() => setArchOpen((o) => !o)}
+                style={styles.archHead}
+              >
+                <SectionTitle>Archivados · {archived.length}</SectionTitle>
+                <Ionicons
+                  name={archOpen ? 'chevron-up' : 'chevron-down'}
+                  size={20}
+                  color={colors.inkMuted}
+                />
+              </Pressable>
+              {archOpen &&
+                archived.map((n) => (
+                  <Card key={n.key} style={styles.archived}>
+                    <Text style={[styles.body, { flex: 1 }]} numberOfLines={2}>
+                      {n.label}
+                    </Text>
+                    <Button
+                      label="Devolver"
+                      variant="secondary"
+                      onPress={() => {
+                        saveInboxMarks(unmark(marks, [n.key]));
+                        hapticUndo();
+                      }}
+                    />
+                  </Card>
+                ))}
+              {archOpen && (
+                <Text style={styles.help}>Lo archivado se borra solo a los 14 días.</Text>
+              )}
             </View>
-          );
-        })}
-
-        {snoozed > 0 && (
-          <Text style={styles.help}>
-            {snoozed === 1 ? '1 aviso aplazado' : `${snoozed} avisos aplazados`}: volverán a su hora
-            y sonará la campana.
-          </Text>
-        )}
-
-        {archived.length > 0 && (
-          <View style={styles.section}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: archOpen }}
-              onPress={() => setArchOpen((o) => !o)}
-              style={styles.archHead}
-            >
-              <SectionTitle>Archivados · {archived.length}</SectionTitle>
-              <Ionicons
-                name={archOpen ? 'chevron-up' : 'chevron-down'}
-                size={20}
-                color={colors.inkMuted}
-              />
-            </Pressable>
-            {archOpen &&
-              archived.map((n) => (
-                <Card key={n.key} style={styles.archived}>
-                  <Text style={[styles.body, { flex: 1 }]} numberOfLines={2}>
-                    {n.label}
-                  </Text>
-                  <Button
-                    label="Devolver"
-                    variant="secondary"
-                    onPress={() => {
-                      saveInboxMarks(unmark(marks, [n.key]));
-                      hapticUndo();
-                    }}
-                  />
-                </Card>
-              ))}
-            {archOpen && <Text style={styles.help}>Lo archivado se borra solo a los 14 días.</Text>}
-          </View>
-        )}
-      </ScrollView>
+          )}
+        </ScrollView>
+      )}
 
       <BottomSheet visible={!!snoozing} onClose={() => setSnoozing(null)}>
         <Text style={styles.sheetTitle} accessibilityRole="header">
@@ -582,6 +644,7 @@ export default function Peticiones() {
 }
 
 const styles = StyleSheet.create({
+  tabs: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 100 },
   section: { gap: spacing.sm },
   card: { gap: spacing.md, borderLeftWidth: 5, borderLeftColor: colors.primary },

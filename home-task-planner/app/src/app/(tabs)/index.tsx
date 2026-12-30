@@ -25,6 +25,7 @@ import { TwoPane } from '@/ui/TwoPane';
 
 import { db } from '@/db/client';
 import {
+  useChat,
   useGroupLink,
   useAbsences,
   useLocalSetting,
@@ -288,7 +289,10 @@ export default function HoyScreen() {
   );
   const calmCount = (key: string, n: number) =>
     calm && (key === 'overdue' || key === 'postponed') ? null : n;
-  const { unseen } = useInbox();
+  const { unseen: requestsUnseen } = useInbox();
+  // Mensajes del hogar sin leer (0.104, CH1): cuentan en la misma campana.
+  const chatUnread = useChat().unread;
+  const unseen = requestsUnseen + chatUnread;
   // Grupo del hogar (0.79, lienzo de UX 17): botón en la cabecera y «Enviar al grupo…».
   const group = useGroupLink();
   const groupCardClosed = useLocalSetting(GROUP_CARD_DISMISSED_KEY) === '1';
@@ -886,10 +890,18 @@ export default function HoyScreen() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={
-                    unseen > 0 ? `Peticiones y avisos: ${unseen} sin ver` : 'Peticiones y avisos'
+                    unseen > 0
+                      ? `Peticiones y avisos: ${unseen} sin ver${chatUnread > 0 ? `, ${chatUnread} ${chatUnread === 1 ? 'mensaje' : 'mensajes'}` : ''}`
+                      : 'Peticiones y avisos'
                   }
                   onLongPress={() => showIconLabel('Peticiones y avisos')}
-                  onPress={() => router.push('/peticiones')}
+                  onPress={() =>
+                    router.push(
+                      chatUnread > 0 && requestsUnseen === 0
+                        ? { pathname: '/peticiones', params: { tab: 'mensajes' } }
+                        : '/peticiones',
+                    )
+                  }
                   style={styles.bell}
                   hitSlop={8}
                 >

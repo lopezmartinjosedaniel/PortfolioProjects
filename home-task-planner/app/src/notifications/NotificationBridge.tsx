@@ -170,6 +170,10 @@ function handleResponse(response: Notifications.NotificationResponse) {
     router.navigate('/peticiones');
     return;
   }
+  if (data.kind === 'messages') {
+    router.navigate({ pathname: '/peticiones', params: { tab: 'mensajes' } });
+    return;
+  }
   if (data.kind === 'routine') {
     router.navigate({ pathname: '/rutina/recorrer', params: { id: data.routineId } });
     return;

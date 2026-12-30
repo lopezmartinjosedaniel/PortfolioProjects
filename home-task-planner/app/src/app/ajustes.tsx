@@ -47,6 +47,7 @@ import { OptionSheet } from '@/ui/OptionSheet';
 import { BRING_SHORTCUT_KEY } from '@/lib/bring';
 import { setLocal } from '@/db/personalRepo';
 import { Toggle } from '@/ui/Toggle';
+import { ChatSettings } from '@/ui/ChatSettings';
 import { CalendarSettings } from '@/ui/CalendarSettings';
 import { CONFETTI_KEY } from '@/ui/celebrations';
 import { currentAccountId, isOperator } from '@/sync/supabase';
@@ -617,6 +618,13 @@ export default function AjustesScreen() {
 
         <SectionTitle>Calendario del móvil</SectionTitle>
         <CalendarSettings />
+
+        {shared && (
+          <>
+            <SectionTitle>Mensajes del hogar</SectionTitle>
+            <ChatSettings />
+          </>
+        )}
 
         {shared && (
           <>

@@ -291,6 +291,8 @@ export const householdSettings = sqliteTable('household_settings', {
   deepClean: text('deep_clean'),
   /** Cómo repartimos (0.99, QE3): JSON {id de persona: porcentaje}; null = a partes iguales. */
   loadShares: text('load_shares'),
+  /** Mensajes del hogar (0.104, CH0/CH6): null = apagados; 30, 90 o 365 días de conservación. */
+  chatDays: integer('chat_days'),
   ...syncColumns,
 });
 
@@ -432,6 +434,22 @@ export const jointAccounts = sqliteTable('joint_accounts', {
   ...syncColumns,
 });
 
+/** Mensaje del hilo del hogar (0.104, lienzo 43). Nadie lo edita; borrarlo vacía el texto. */
+export const messages = sqliteTable('messages', {
+  id: text('id').primaryKey(),
+  householdId: text('household_id')
+    .notNull()
+    .references(() => households.id),
+  memberId: text('member_id').notNull(),
+  /** De 1 a 500 caracteres; vacío si se borró. */
+  body: text('body').notNull(),
+  /** Tarea de la que se habla (tarjeta en el mensaje); null = ninguna. */
+  taskId: text('task_id'),
+  /** Quién lo borró: su autor o quien administra (lo oculta). */
+  deletedBy: text('deleted_by'),
+  ...syncColumns,
+});
+
 /** Ajustes solo de este móvil. */
 export const localSettings = sqliteTable('local_settings', {
   key: text('key').primaryKey(),
@@ -451,6 +469,7 @@ export const appLog = sqliteTable('app_log', {
 export const schema = {
   appliances,
   jointAccounts,
+  messages,
   extraWork,
   taskRequests,
   planOverrides,

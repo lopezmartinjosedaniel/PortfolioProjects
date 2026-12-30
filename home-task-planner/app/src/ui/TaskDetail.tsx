@@ -27,6 +27,7 @@ import {
   useTaskViews,
 } from '@/db/hooks';
 import { completedBy } from '@/db/offline';
+import { TaskMessages } from '@/ui/TaskMessages';
 import {
   completeTask,
   measuredMinutes,
@@ -495,6 +496,8 @@ export function TaskDetail({
         {estimateLabel(totalMinutes, measured.length, !!row.estManualAt)}
         {routine ? ` ${reminderText}` : ''}
       </Text>
+
+      {shared && <TaskMessages taskId={row.id} />}
 
       <Disclosure
         title="Más"
