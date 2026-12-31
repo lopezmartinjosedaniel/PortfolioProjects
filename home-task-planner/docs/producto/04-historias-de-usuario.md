@@ -122,6 +122,19 @@ Como persona, quiero cambiar mis respuestas más adelante.
 
 - Desde Hogar › Mi rutina; al guardar, la app ofrece regenerar sugerencias sin tocar lo aceptado.
 
+**HU2.4b · Alta del hogar en 5 pasos** — M · 0.105 · ✅
+Como persona que crea un hogar, quiero incluir a quienes viven conmigo, los aparatos y solo las
+tareas que de verdad hacemos, en pocos pasos (lienzo de UX 46.2: AL1 C, AL2 A, AL3 A, AL4 A, AL5
+A).
+
+- Pasos: hogar y tu nombre; quién vive (contador, cómo vivís, nombres opcionales y mascotas);
+  habitaciones; aparatos (sin nada marcado) y plantas o coche; vuestras tareas por habitación con
+  interruptores, todo encendido, y la exigencia.
+- Cada nombre puesto crea una persona sin móvil; quien tenga móvil entra luego como esa persona
+  con «Darle la app». Los vacíos solo cuentan para repartir.
+- Cada aparato va a su habitación con su mantenimiento. «Crear ya con lo sugerido» en todos los
+  pasos.
+
 **HU2.4 ★ · Bienvenida en 4 pasos con plan previo** — M · 0.69 · ✅
 Como persona nueva, quiero contar cómo es mi casa en pocos pasos y ver el plan antes de crearlo.
 

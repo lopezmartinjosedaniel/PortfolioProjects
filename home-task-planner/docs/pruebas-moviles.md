@@ -285,7 +285,7 @@ Cómo usarla:
 
 ### 5.85 · Bienvenida y primeros pasos (0.69)
 
-1. Borra los datos (o instala limpia). La bienvenida tiene 4 pasos con puntos de progreso; «Siguiente» se activa al poner tu nombre.
+1. Borra los datos (o instala limpia). La bienvenida tiene 5 pasos (desde la 0.105) con puntos de progreso; «Siguiente» se activa al poner tu nombre.
 2. Paso 2: pon 2 baños y 0 lavaderos. Paso 3: activa Perro y Plantas. El plan («N tareas · ~M min al día») cambia con cada cambio y con la exigencia del paso 4.
 3. «Crear mi hogar»: en Casa salen «Baño 1», «Baño 2» y «Mascotas»; no hay lavadero.
 4. El tutorial tiene 4 pantallas (hola, marcar hecha, añadir, listo). Después, en Hoy, «Primeros pasos · 0/5».
@@ -746,3 +746,12 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 4. «No me interesa» en otra idea: pasa a Descartadas; «Recuperar» la devuelve.
 5. «Ajustar» abre el formulario con el nombre y la frecuencia puestos.
 6. Añade un lavavajillas en Mantenimiento: aparece «Vaciar el lavavajillas» como nueva.
+
+### 5.135 · Alta del hogar en 5 pasos (0.105)
+
+1. Instala limpia: la bienvenida tiene 5 puntos de progreso.
+2. Paso 2: con 3 personas salen «Persona 2» y «Persona 3». Escribe «Sam» y deja la otra vacía.
+3. Paso 4: marca Lavavajillas y Aire; el plan suma sus tareas de mantenimiento.
+4. Paso 5: abre Cocina y apaga «Limpiar la nevera»; el contador baja a «4 de 5».
+5. «Crear mi hogar»: en Hogar › Personas está Sam como persona sin móvil; en Casa › Mantenimiento, el lavavajillas en Cocina y el aire en el Salón; «Limpiar la nevera» no existe.
+6. «Crear ya con lo sugerido» desde el paso 2 sigue funcionando.

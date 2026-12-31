@@ -40,7 +40,7 @@ invitación y accesos directos. Mapa completo en el tablero 2.1.
 
 | #   | Journey              | Persona | Disparador                 | Pasos                                                                      | Métrica                         |
 | --- | -------------------- | ------- | -------------------------- | -------------------------------------------------------------------------- | ------------------------------- |
-| 1   | Primera vez          | Todas   | Instala la app             | Bienvenida 4 pasos → tutorial corto → Primeros pasos → primera tarea hecha | Marca 1 tarea el día 0          |
+| 1   | Primera vez          | Todas   | Instala la app             | Bienvenida 5 pasos → tutorial corto → Primeros pasos → primera tarea hecha | Marca 1 tarea el día 0          |
 | 2   | Día a día            | Dani    | Aviso o widget             | Hoy → marcar hecha → celebración → widget al día                           | Tareas hechas al día            |
 | 3   | Algo se queda atrás  | Lucía   | Tarea vencida              | Vencidas → aplazar · quitar de hoy · pedir → Lo urgente → al día           | % a tiempo                      |
 | 4   | Compartir la casa    | Álex    | Quiere repartir            | Invitar → se une → turnos automáticos → peticiones → reparto de la semana  | Hogares con 2+ activos          |

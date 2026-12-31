@@ -31,6 +31,7 @@ const EARLY_EVENTS: UsageEventName[] = [
   'bienvenida.paso2',
   'bienvenida.paso3',
   'bienvenida.paso4',
+  'bienvenida.paso5',
   'bienvenida.rapido',
   'hogar.creado',
   'hogar.unido',

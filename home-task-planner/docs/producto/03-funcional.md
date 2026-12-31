@@ -58,7 +58,7 @@ Desde la 0.70 se miden con el **análisis de uso** (solo con permiso).
 | Módulo                               | Resumen                                                                                                                                                                                                                                                                                                                  |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | M1 · Alta, invitación y recuperación | Crear hogar sin cuenta; invitar por QR, enlace o código; recuperar con código, copia o reingreso.                                                                                                                                                                                                                        |
-| M2 · Bienvenida y sugerencias        | 4 pasos con plan previo; tutorial corto; «Primeros pasos»; rutina y preferencias de cada persona.                                                                                                                                                                                                                        |
+| M2 · Bienvenida y sugerencias        | 5 pasos desde la 0.105 (hogar, quién vive con nombres opcionales, habitaciones, aparatos, tareas que se pueden quitar y exigencia) con plan previo; tutorial corto; «Primeros pasos»; rutina y preferencias de cada persona.                                                                                             |
 | M3 · Habitaciones                    | Habitaciones con plantillas, progreso del día, «Lo urgente», «Toda la casa».                                                                                                                                                                                                                                             |
 | M4 · Tareas                          | Frecuencias (cada N días, días concretos, después de otra, una vez, de temporada, en pausa), pasos, nota, momento del día, duración a mano, duplicados, búsqueda, añadir con una frase, importar, cambiar varias, recuperar lo eliminado, bajar el ritmo, frecuencia real, limpieza a fondo y mantenimiento de aparatos. |
 | M5 · Hoy y vencidas                  | Vencidas y de hoy, marcar en un toque o gesto, aplazar, quitar de hoy, filtros y orden (también «Mi orden»), ponerse al día, tope diario y modo calma.                                                                                                                                                                   |
@@ -139,7 +139,7 @@ varios hogares por persona, iOS, versión web. «Premios del hogar» está dise�
 
 ```mermaid
 flowchart LR
-  inicio{¿Hay hogar?} -- no --> bienvenida[Bienvenida 4 pasos] --> hoy
+  inicio{¿Hay hogar?} -- no --> bienvenida[Bienvenida 5 pasos] --> hoy
   inicio -- no --> unirse[Me han invitado] --> hoy
   inicio -- no --> recuperar[Recuperar mi hogar] --> hoy
   inicio -- sí --> hoy
