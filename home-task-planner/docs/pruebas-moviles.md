@@ -786,7 +786,7 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 ### 5.139 · Guirnalda en todos los widgets y vista previa de fiesta (0.105.1, lienzo de UX 44.5)
 
 1. En un día de fiesta (por ejemplo, Nochevieja), con «Disfraces en fiestas» encendido: «Racha» (2×1) y «Tiempo de hoy» (3×1) llevan la guirnalda arriba, a lo ancho; la cifra se lee entera y nada se corta. En claro, oscuro y negro.
-2. Encoge «Racha» al mínimo alto: la guirnalda desaparece antes que la cifra o la frase.
+2. Encoge «Racha», «Tiempo» y «Hoy» al mínimo: la guirnalda sigue, más fina, y Hogarín sale más pequeña; la cifra, la frase y «Hecha» se leen enteras.
 3. Android 15+: abre la app, sal y mantén pulsado el escritorio › Widgets › Hogarín: las tres vistas previas van de fiesta (Hogarín disfrazado, guirnalda y, en Hoy, el saludo).
 4. Día siguiente sin fiesta (o apaga «Disfraces en fiestas»): abre la app y vuelve al selector: vuelven las vistas previas de siempre.
 5. Android 14 o anterior: el selector enseña las de siempre y la app no da ningún error.

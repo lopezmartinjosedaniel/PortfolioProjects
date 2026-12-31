@@ -2,7 +2,8 @@
   {
     "version": "0.105.2",
     "cambios": [
-      "Arreglado: en los widgets, la guirnalda de fiesta salía diminuta y Hogarín más pequeña y sin llegar al borde de abajo. Ahora cada dibujo ocupa su sitio, como en el diseño."
+      "Arreglado: en los widgets, la guirnalda de fiesta salía diminuta y Hogarín más pequeña y sin llegar al borde de abajo. Ahora cada dibujo ocupa su sitio, como en el diseño.",
+      "Los dibujos salen siempre, pongas el widget del tamaño que lo pongas: en uno bajo, la guirnalda va más fina y Hogarín más pequeña, en vez de desaparecer."
     ]
   },
   {
