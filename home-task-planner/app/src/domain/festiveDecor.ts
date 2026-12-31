@@ -49,6 +49,17 @@ const lantern: Motif = (x, y, s, c) =>
 const GOLD = '#F2B632';
 const RAINBOW = ['#E8504A', '#F28C0F', '#F2D035', '#3BAE7C', '#3F8FD8', '#8E44AD'];
 
+/**
+ * Días de reivindicación: sin adornos ni guirnalda, solo el color de la fecha (0.105). El icono
+ * lleva su fondo liso y el widget, una línea de ese color.
+ */
+export const PLAIN_COSTUMES: ReadonlySet<Costume> = new Set<Costume>(['women', 'earth', 'pride']);
+const PLAIN_LINE: Partial<Record<Costume, string[]>> = {
+  women: ['#8E44AD'],
+  earth: ['#2E9E5B', '#3F8FD8'],
+  pride: RAINBOW,
+};
+
 /** Los adornos de cada fiesta: forma y colores, en el orden en que se reparten. */
 const MOTIFS: Record<Costume, [Motif, string[]][]> = {
   christmas: [
@@ -73,9 +84,9 @@ const MOTIFS: Record<Costume, [Motif, string[]][]> = {
     [sparkle, ['#FFD6E5']],
   ],
   halloween: [
-    [bat, ['#1E1730']],
-    [sparkle, ['#F28C0F', GOLD]],
-    [dot, ['#F28C0F']],
+    [bat, ['#2A1F3D']],
+    [sparkle, ['#FFE29A', '#FFFFFF']],
+    [dot, ['#3A2D52']],
   ],
   muertos: [
     [flower, ['#F28C0F', '#F7A21B']],
@@ -185,6 +196,7 @@ export function iconDecorSpots(costume: Costume, free: IsFree = roughlyFree): Pl
 
 /** Los adornos del fondo del icono (IC5), en el lienzo de 1024, para ir debajo del logo. */
 export function iconDecor(costume: Costume, free: IsFree = roughlyFree): string {
+  if (PLAIN_COSTUMES.has(costume)) return '';
   const kinds = MOTIFS[costume];
   return iconDecorSpots(costume, free)
     .map(({ x, y, s }, i) => {
@@ -211,6 +223,17 @@ export function widgetStripSvg(
 ): string {
   const w = Math.max(40, Math.round(width));
   const h = STRIP_HEIGHT;
+  const line = PLAIN_LINE[costume];
+  if (line) {
+    const seg = w / line.length;
+    const bars = line
+      .map(
+        (c, i) =>
+          `<rect x="${r1(i * seg)}" y="5.5" width="${r1(seg + (i < line.length - 1 ? 0.5 : 0))}" height="3" fill="${c}"/>`,
+      )
+      .join('');
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><clipPath id="r"><rect x="0" y="5.5" width="${w}" height="3" rx="1.5"/></clipPath><g clip-path="url(#r)">${bars}</g></svg>`;
+  }
   const gap = 24;
   const n = Math.max(2, Math.floor(w / gap));
   const kinds = MOTIFS[costume];

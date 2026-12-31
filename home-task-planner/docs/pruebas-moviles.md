@@ -547,6 +547,9 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 10. Haz que Hogarín celebre, se preocupe y duerma: el objeto salta, se ladea y se cae de lado; dormida no hay ambiente.
 11. Día de las Mujeres: el lazo violeta se reconoce. El widget de Hoy pone «8M · Día Internacional de las Mujeres», sin «Feliz».
 12. Widget de Hoy en 4×2 con Navidad: arriba «¡Felices fiestas!» y una guirnalda; en tema oscuro todos los adornos se ven. En 4×1 no sale la franja.
+13. Carnaval: los ojos se ven dentro del antifaz dorado, en Hogarín y en el icono. Halloween: el sombrero de bruja se distingue sobre el naranja del icono.
+14. 8M, Día de la Tierra y Orgullo: el icono tiene solo el color de la fecha, sin adornos, y el lazo o el banderín se ven. En el widget, en lugar de la guirnalda, una línea de color.
+15. Con un lanzador de iconos redondos, ningún objeto se sale del círculo (el banderín arcoíris, los farolillos, la nube de Holi, los brotes de Nowruz).
 
 ### 5.130 · Chat en su pantalla y tarjetas enteras (0.104.4)
 

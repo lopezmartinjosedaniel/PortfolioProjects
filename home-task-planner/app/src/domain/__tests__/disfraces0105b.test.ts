@@ -5,7 +5,13 @@ import {
   festiveGreeting,
   type FestivalId,
 } from '../festive';
-import { iconDecor, iconDecorSpots, roughlyFree, widgetStripSvg } from '../festiveDecor';
+import {
+  iconDecor,
+  iconDecorSpots,
+  PLAIN_COSTUMES,
+  roughlyFree,
+  widgetStripSvg,
+} from '../festiveDecor';
 import { costumeLayers, costumeMove, mascotSvg, outlined } from '../mascot';
 
 const only = (id: FestivalId) => ({ source: 'off' as const, festivals: new Set([id]) });
@@ -41,7 +47,7 @@ describe('segunda vuelta de disfraces (0.105, lienzo de UX 44.6)', () => {
   });
 
   it('el icono lleva muchos adornos repartidos y ninguno encima del logo (IC5)', () => {
-    for (const c of ALL_COSTUMES) {
+    for (const c of ALL_COSTUMES.filter((x) => !PLAIN_COSTUMES.has(x))) {
       const spots = iconDecorSpots(c);
       expect(spots.length).toBeGreaterThanOrEqual(30);
       for (const p of spots) expect(roughlyFree(p.x, p.y, p.s)).toBe(true);
@@ -60,7 +66,7 @@ describe('segunda vuelta de disfraces (0.105, lienzo de UX 44.6)', () => {
     expect(svg).toContain('viewBox="0 0 200 14"');
     // Lo que no se vería sobre el fondo va en el color del cordel.
     expect(svg).not.toContain('#FFFFFF');
-    expect(widgetStripSvg('halloween', 200, '#9AA6A0', '#1D2420')).not.toContain('#1E1730');
+    expect(widgetStripSvg('halloween', 200, '#9AA6A0', '#1D2420')).not.toContain('#2A1F3D');
   });
 
   it('saluda con cuidado: el 8M y los días de recuerdo no se felicitan (WG1 D)', () => {
@@ -81,5 +87,21 @@ describe('segunda vuelta de disfraces (0.105, lienzo de UX 44.6)', () => {
         festivals: new Set(),
       }),
     ).toBe('Fiesta del Trabajo');
+  });
+
+  it('los días de reivindicación llevan solo su color, sin adornos (0.105)', () => {
+    for (const c of ['women', 'earth', 'pride'] as const) {
+      expect(PLAIN_COSTUMES.has(c)).toBe(true);
+      expect(iconDecor(c)).toBe('');
+      expect(widgetStripSvg(c, 200)).not.toContain('<path');
+    }
+    expect(widgetStripSvg('women', 200)).toContain('#8E44AD');
+  });
+
+  it('el antifaz deja ver los ojos, en la mascota y en el icono', () => {
+    const layers = costumeLayers('carnival');
+    expect(layers.under).toContain('fill-rule="evenodd"');
+    expect(layers.icon?.under).toContain('fill-rule="evenodd"');
+    expect(layers.icon?.under).not.toBe(layers.under);
   });
 });

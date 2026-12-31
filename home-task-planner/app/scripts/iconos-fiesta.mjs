@@ -35,6 +35,10 @@ const SCALE = 2.26;
 const DX = 288;
 const DY = 316;
 const SIZE = 432;
+/** Hasta dónde puede llegar el dibujo desde el centro (zona visible 313, menos margen). */
+const SAFE_RADIUS = 300;
+/** Punto hacia el que se encoge el objeto (como ANCHOR_AT de domain/mascot). */
+const ANCHOR = { roof: [100, 20], chimney: [143, 22], eaves: [100, 40] };
 const logo = fs
   .readFileSync(path.join(root, 'assets/android-icon-foreground.png'))
   .toString('base64');
@@ -44,18 +48,52 @@ fs.mkdirSync(outDir, { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: SIZE, height: SIZE } });
 for (const costume of ALL_COSTUMES) {
-  const { under = '', over = '' } = costumeLayers(costume);
+  const layers = costumeLayers(costume);
+  const { under = '', over = '' } = { ...layers, ...layers.icon };
 
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 1024 1024">` +
-    // Lo de debajo (antifaz, manchas) queda bajo las líneas del logo, como en la mascota.
-    `<g transform="translate(${DX} ${DY}) scale(${SCALE})">${under}</g>` +
-    `<image href="data:image/png;base64,${logo}" width="1024" height="1024"/>` +
-    `<g transform="translate(${DX} ${DY}) scale(${SCALE})">${over}</g></svg>`;
-  await page.setContent(`<html><body style="margin:0;background:transparent">${svg}</body></html>`);
-  await page
-    .locator('svg')
-    .screenshot({ path: path.join(outDir, `${costume}.png`), omitBackground: true });
+  // El objeto tiene que caber en la zona visible del icono adaptable (círculo de 66 dp de 108,
+  // radio 313 en el lienzo de 1024, con margen): si se sale, se encoge hacia su anclaje.
+  const [ax, ay] = ANCHOR[layers.anchor];
+  let fit = 1;
+  let svg = '';
+  for (;;) {
+    const shrink = `translate(${ax} ${ay}) scale(${fit}) translate(${-ax} ${-ay})`;
+    svg =
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 1024 1024">` +
+      // Lo de debajo (antifaz, manchas) queda bajo las líneas del logo, como en la mascota.
+      `<g transform="translate(${DX} ${DY}) scale(${SCALE})">${under}</g>` +
+      `<image href="data:image/png;base64,${logo}" width="1024" height="1024"/>` +
+      `<g transform="translate(${DX} ${DY}) scale(${SCALE})"><g transform="${shrink}">${over}</g></g></svg>`;
+    await page.setContent(
+      `<html><body style="margin:0;background:transparent">${svg}</body></html>`,
+    );
+    await page
+      .locator('svg')
+      .screenshot({ path: path.join(outDir, `${costume}.png`), omitBackground: true });
+    const reach = await page.evaluate(
+      async (src) => {
+        const img = new Image();
+        img.src = src;
+        await img.decode();
+        const c = document.createElement('canvas');
+        c.width = c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, 256, 256);
+        const d = ctx.getImageData(0, 0, 256, 256).data;
+        let far = 0;
+        for (let i = 0; i < 256 * 256; i++)
+          if (d[i * 4 + 3] > 40)
+            far = Math.max(
+              far,
+              Math.hypot((i % 256) * 4 + 2 - 512, Math.floor(i / 256) * 4 + 2 - 512),
+            );
+        return far;
+      },
+      `data:image/png;base64,${fs.readFileSync(path.join(outDir, `${costume}.png`)).toString('base64')}`,
+    );
+    if (reach <= SAFE_RADIUS || fit <= 0.5) break;
+    fit = Math.round((fit - 0.04) * 100) / 100;
+  }
   // Lo que ocupan el logo y el objeto (rejilla de 8 en el lienzo de 1024): ahí no van adornos.
   const fgData = fs.readFileSync(path.join(outDir, `${costume}.png`)).toString('base64');
   const taken = await page.evaluate(async (src) => {
@@ -82,10 +120,13 @@ for (const costume of ALL_COSTUMES) {
     return true;
   };
   const decor = iconDecor(costume, free);
-  const [from, to] = COSTUME_ICON_BACKGROUND[costume];
+  const stops = COSTUME_ICON_BACKGROUND[costume];
   const gradient =
     `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
-    `<stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>`;
+    stops
+      .map((c, i) => `<stop offset="${i / Math.max(1, stops.length - 1)}" stop-color="${c}"/>`)
+      .join('') +
+    `</linearGradient></defs>`;
   const bg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 1024 1024">${gradient}<rect width="1024" height="1024" fill="url(#g)"/>${decor}</svg>`;
   await page.setContent(`<html><body style="margin:0">${bg}</body></html>`);
   await page.locator('svg').screenshot({ path: path.join(outDir, `bg-${costume}.png`) });

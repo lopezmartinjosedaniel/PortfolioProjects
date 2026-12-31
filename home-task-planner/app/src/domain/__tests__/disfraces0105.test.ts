@@ -62,9 +62,9 @@ describe('disfraces de la 0.105 (lienzo de UX 44)', () => {
 
   it('cada fiesta tiene su fondo para el icono (DF4 B)', () => {
     for (const c of ALL_COSTUMES) {
-      const [from, to] = COSTUME_ICON_BACKGROUND[c];
-      expect(from).toMatch(/^#[0-9A-F]{6}$/);
-      expect(to).toMatch(/^#[0-9A-F]{6}$/);
+      const stops = COSTUME_ICON_BACKGROUND[c];
+      expect(stops.length).toBeGreaterThanOrEqual(2);
+      for (const color of stops) expect(color).toMatch(/^#[0-9A-F]{6}$/);
     }
   });
 });

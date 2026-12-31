@@ -255,10 +255,58 @@ type CostumeLayers = {
   over: string;
   front?: (roof: string, deep: string, outline: number) => string;
   ambient?: string;
+  /** Lo que cambia en el icono de la app, donde el logo tiene otra forma. */
+  icon?: { under?: string; over?: string };
 };
 /** El borde de la chimenea, delante de lo que sale de ella. */
 const CHIMNEY_LIP = (roof: string, deep: string, o: number) =>
   `<rect x="127" y="16" width="32" height="12" rx="3" fill="${roof}" stroke="${deep}" stroke-width="${o}"/>`;
+
+/**
+ * Antifaz de carnaval alrededor de dos ojos en (lx, y) y (rx, y) de radio r: dorado, con borde
+ * oscuro y agujeros, para que los ojos se vean siempre y destaque con cualquier color de Hogarín.
+ */
+function domino(lx: number, rx: number, y: number, r: number): string {
+  const k = (n: number) => Math.round(n * 10) / 10;
+  const w = r * 1.75;
+  const hole = r + Math.max(3, r * 0.18);
+  const outer =
+    `M${k(lx - w - r * 0.7)} ${k(y - r * 0.9)} ` +
+    `Q${k(lx - w * 0.4)} ${k(y - w)} ${k((lx + rx) / 2)} ${k(y - r * 0.55)} ` +
+    `Q${k(rx + w * 0.4)} ${k(y - w)} ${k(rx + w + r * 0.7)} ${k(y - r * 0.9)} ` +
+    `Q${k(rx + w)} ${k(y + w)} ${k(rx)} ${k(y + w * 0.85)} ` +
+    `Q${k((lx + rx) / 2 + r * 0.6)} ${k(y + w * 0.8)} ${k((lx + rx) / 2)} ${k(y + r * 0.35)} ` +
+    `Q${k((lx + rx) / 2 - r * 0.6)} ${k(y + w * 0.8)} ${k(lx)} ${k(y + w * 0.85)} ` +
+    `Q${k(lx - w)} ${k(y + w)} ${k(lx - w - r * 0.7)} ${k(y - r * 0.9)} Z`;
+  const circle = (cx: number) =>
+    `M${k(cx - hole)} ${k(y)} a${k(hole)} ${k(hole)} 0 1 0 ${k(hole * 2)} 0 a${k(hole)} ${k(hole)} 0 1 0 ${k(-hole * 2)} 0 Z`;
+  return (
+    `<path d="${outer} ${circle(lx)} ${circle(rx)}" fill="${GOLD}" fill-rule="evenodd" stroke="#6B2C91" stroke-width="${k(Math.max(2, r * 0.18))}" stroke-linejoin="round"/>` +
+    `<circle cx="${k(lx - w - r * 0.5)}" cy="${k(y - r * 0.95)}" r="${k(r * 0.28)}" fill="#E8506E"/>` +
+    `<circle cx="${k(rx + w + r * 0.5)}" cy="${k(y - r * 0.95)}" r="${k(r * 0.28)}" fill="#3F8FD8"/>`
+  );
+}
+
+/** Formas que el contorno (EN2 B) copia en oscuro. */
+const SHAPE = /<(path|circle|ellipse|rect)\b([^>]*?)\/>/g;
+
+/** Lazo de solidaridad (8M): bucle arriba y puntas cruzadas, prendido en la chimenea. */
+const awarenessRibbon = (color: string, shine: string) =>
+  stroke(
+    'M120 44 L143 4 Q158 -20 154 -34 Q150 -46 143 -46 Q136 -46 132 -34 Q128 -20 143 4',
+    13,
+    color,
+  ) +
+  stroke('M143 4 L166 44', 13, color) +
+  stroke('M138 -34 Q140 -42 146 -40', 3, shine);
+
+/** Banderín arcoíris clavado en la chimenea. */
+const PRIDE_FLAG =
+  stroke('M143 26 L143 -46', 5, '#8A5A2B') +
+  ['#E8504A', '#F28C0F', '#F2D035', '#3BAE7C', '#3F8FD8', '#8E44AD']
+    .map((c, i) => `<rect x="146" y="${-44 + i * 7}" width="44" height="7" fill="${c}"/>`)
+    .join('') +
+  `<circle cx="143" cy="-47" r="5" fill="${GOLD}"/>`;
 
 const COSTUME_LAYERS: Record<Costume, CostumeLayers> = {
   // Gorro de Papá Noel sobre el pico del tejado, de una pieza: ribete recto de borreguito en el
@@ -297,8 +345,10 @@ const COSTUME_LAYERS: Record<Costume, CostumeLayers> = {
   },
   carnival: {
     anchor: 'chimney',
-    under:
-      '<path d="M30 100 Q66 74 100 92 Q134 74 170 100 Q168 136 132 132 Q112 130 100 118 Q88 130 68 132 Q32 136 30 100 Z" fill="#8E44AD"/>',
+    // Antifaz con agujeros: los ojos se ven siempre (0.105).
+    under: domino(68, 132, EYE_Y, EYE_R),
+    // En el icono, los ojos del logo están más juntos y más arriba.
+    icon: { under: domino(77.4, 120.4, 90.3, 11.5) },
     // Serpentinas que salen de la chimenea.
     over:
       stroke('M138 24 Q120 0 130 -16 Q140 -32 122 -44', 6, '#E8504A') +
@@ -367,14 +417,9 @@ const COSTUME_LAYERS: Record<Costume, CostumeLayers> = {
   // Lazo violeta de solidaridad, prendido en la chimenea (0.105: el de antes no se reconocía).
   women: {
     anchor: 'chimney',
-    over:
-      stroke(
-        'M120 44 L143 4 Q158 -20 154 -34 Q150 -46 143 -46 Q136 -46 132 -34 Q128 -20 143 4',
-        13,
-        '#8E44AD',
-      ) +
-      stroke('M143 4 L166 44', 13, '#8E44AD') +
-      stroke('M138 -34 Q140 -42 146 -40', 3, '#C9A2E6'),
+    over: awarenessRibbon('#8E44AD', '#C9A2E6'),
+    // En el icono, sobre el fondo violeta del 8M, el lazo va claro con borde violeta oscuro.
+    icon: { over: outlined(awarenessRibbon('#F1E4FA', '#FFFFFF'), '#3D1352', 6) },
     ambient: [
       [24, 22, 8],
       [194, 50, 6],
@@ -407,12 +452,9 @@ const COSTUME_LAYERS: Record<Costume, CostumeLayers> = {
   // Banderín clavado en la chimenea.
   pride: {
     anchor: 'chimney',
-    over:
-      stroke('M143 26 L143 -46', 5, '#8A5A2B') +
-      ['#E8504A', '#F28C0F', '#F2D035', '#3BAE7C', '#3F8FD8', '#8E44AD']
-        .map((c, i) => `<rect x="146" y="${-44 + i * 7}" width="44" height="7" fill="${c}"/>`)
-        .join('') +
-      `<circle cx="143" cy="-47" r="5" fill="${GOLD}"/>`,
+    over: PRIDE_FLAG,
+    // En el icono, sobre el fondo arcoíris, el banderín lleva borde blanco, como el logo.
+    icon: { over: outlined(PRIDE_FLAG, '#FFFFFF', 8) },
     front: CHIMNEY_LIP,
     ambient: ['#E8504A', '#F2D035', '#3F8FD8']
       .map((c, i) => sparkle([22, 44, 6][i], [26, -10, 64][i], [8, 6, 6][i], c))
@@ -529,7 +571,6 @@ const COSTUME_LAYERS: Record<Costume, CostumeLayers> = {
   },
 };
 
-const SHAPE = /<(path|circle|ellipse|rect)\b([^>]*?)\/>/g;
 /**
  * El contorno de Hogarín para un objeto (EN2 B): una copia de cada forma en su color oscuro, más
  * gruesa, debajo del objeto. Así el objeto se separa del cuerpo sea cual sea su color.
@@ -584,18 +625,20 @@ export function costumeMove(expression: Expression, anchor: CostumeAnchor): stri
  * Colores del fondo del icono de la app en cada fiesta (0.105, DF4 B): degradado de arriba a la
  * izquierda a abajo a la derecha. El logo blanco y el objeto van encima.
  */
-export const COSTUME_ICON_BACKGROUND: Record<Costume, [string, string]> = {
+export const COSTUME_ICON_BACKGROUND: Record<Costume, string[]> = {
   christmas: ['#2B4C7E', '#152844'],
   newYear: ['#3A2F6B', '#1C1640'],
   kings: ['#5B3A94', '#33205C'],
   carnival: ['#E0457B', '#8E44AD'],
   valentine: ['#9E2B54', '#5E1733'],
-  halloween: ['#4B3A6B', '#241B36'],
+  // Naranja de calabaza: el sombrero oscuro se distingue (en morado no se veía).
+  halloween: ['#F08A24', '#B4520C'],
   muertos: ['#B5179E', '#6A0F5C'],
   anniversary: ['#3F8FD8', '#1F5A8E'],
-  women: ['#5B2470', '#35123F'],
-  earth: ['#2F7FC0', '#1E5E42'],
-  pride: ['#2D2A4A', '#151327'],
+  // Días de reivindicación (8M, Tierra, Orgullo): solo su color, sin adornos.
+  women: ['#8E44AD', '#5B2470'],
+  earth: ['#2E9E5B', '#1E6B8E'],
+  pride: ['#E8504A', '#F28C0F', '#F2D035', '#3BAE7C', '#3F8FD8', '#8E44AD'],
   easter: ['#3F8FD8', '#24609E'],
   lantern: ['#1F3A5F', '#0F1F36'],
   lights: ['#2B2350', '#141029'],
