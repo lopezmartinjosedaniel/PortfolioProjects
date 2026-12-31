@@ -1,7 +1,9 @@
 import { isNull } from 'drizzle-orm';
 
 import { addOnboardingAppliances } from '../appliances';
+import { ownerMemberId } from '../admin';
 import { addOfflineMember } from '../offline';
+import { getMe } from '../repo';
 import { createHousehold } from '../repo';
 import { appliances, members, rooms, tasks } from '../schema';
 import {
@@ -78,5 +80,22 @@ describe('alta en 5 pasos (0.105, lienzo de UX 46.2)', () => {
       .all()
       .map((t) => t.title);
     expect(titles).toContain('Limpiar el filtro del lavavajillas');
+  });
+
+  it('quien crea el hogar sigue siendo la dueña aunque todo se cree en el mismo instante', () => {
+    // El desempate por id es aleatorio: se repite para cubrir los dos órdenes.
+    for (let i = 0; i < 30; i++) {
+      const db = createTestDb();
+      createHousehold(db, {
+        name: 'Casa',
+        myName: 'Ana',
+        roomTypes: ['cocina'],
+        today: TODAY,
+        now: NOW,
+      });
+      addOfflineMember(db, 'Sam', NOW);
+      addOfflineMember(db, 'Leo', NOW);
+      expect(ownerMemberId(db)).toBe(getMe(db)!.id);
+    }
   });
 });

@@ -71,7 +71,14 @@ export function addOfflineMember(db: Db, name: string, now: Date): string {
   const taken = new Set(people.map((p) => p.color));
   const color = MEMBER_COLORS.find((c) => !taken.has(c)) ?? MEMBER_COLORS[people.length % 5];
   const id = newId();
-  const iso = now.toISOString();
+  // Siempre después de la persona más antigua (quien creó el hogar es la dueña): si se crea en el
+  // mismo milisegundo, como en el alta en 5 pasos, el desempate por id podría cambiar la dueña.
+  const oldest = people.reduce<string | null>(
+    (min, p) => (min === null || p.createdAt < min ? p.createdAt : min),
+    null,
+  );
+  const at = oldest && now.toISOString() <= oldest ? new Date(Date.parse(oldest) + 1) : now;
+  const iso = at.toISOString();
   db.insert(members)
     .values({
       id,
