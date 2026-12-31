@@ -850,6 +850,11 @@ do $$ begin
   raise exception 'FALLA: el panel se abre sin ser operador';
 exception when insufficient_privilege then raise notice 'ok · el panel es solo para operadores';
 end $$;
+do $$ begin
+  perform public.server_health(7);
+  raise exception 'FALLA: la salud del servidor se ve sin ser operador';
+exception when insufficient_privilege then raise notice 'ok · la salud del servidor es solo para operadores';
+end $$;
 reset role;
 select pg_temp.check((select max(at) <= now() from public.usage_events), 'una hora del futuro se guarda como ahora');
 update public.usage_events set at = now() - case name
@@ -869,6 +874,12 @@ select pg_temp.check((select array_agg((x ->> 'n')::int order by ord) = '{1,0}'
   from jsonb_array_elements(public.usage_funnel('{tarea.hecha,bienvenida.paso1}', 7)) with ordinality as t(x, ord)),
   'el funnel respeta el orden');
 select pg_temp.check((public.usage_errors(7) -> 0 ->> 'message') = 'TypeError: x', 'los errores se agrupan por su primera línea');
+select pg_temp.check((public.server_health(7) ->> 'errors')::int >= 1
+  and (public.server_health(7) ->> 'sync_errors')::int = 0
+  and (public.server_health(7) ->> 'installs')::int >= 1
+  and public.server_health(7) ?& array['households', 'households_active', 'people_seen', 'pushes',
+    'feedback_unsent', 'error_installs', 'sync_error_installs', 'db_mb'],
+  'la salud del servidor cuenta errores e instalaciones, sin datos de los hogares');
 reset role;
 update public.usage_events set at = now() - interval '91 days';
 select public.purge_expired();
@@ -1183,7 +1194,7 @@ select pg_temp.check(coalesce((
       'current_notice', 'delete_household', 'forget_me', 'is_household_admin', 'is_member',
       'is_operator', 'record_usage', 'recover', 'register_household', 'restore_household',
       'schema_status', 'send_feedback', 'set_push_token', 'set_recovery', 'sync_pull', 'sync_pull_page', 'sync_push',
-      'usage_errors', 'usage_funnel', 'usage_journeys', 'usage_summary'])), '{}') = '{}',
+      'server_health', 'usage_errors', 'usage_funnel', 'usage_journeys', 'usage_summary'])), '{}') = '{}',
   'la app solo puede llamar a las funciones previstas');
 select pg_temp.as_user(:ana);
 do $$ begin
@@ -1409,6 +1420,18 @@ select public.sync_push('[{"table":"household_settings","row":{"id":"h1","househ
 reset role;
 select pg_temp.check((select load_shares like '%"m-ana":40%'
   from public.household_settings where id = 'h1'), 'el reparto acordado se guarda y una versión anterior no lo borra');
+-- Orden lógico (0.105, DL2/DL4): se guarda y una versión anterior (sin la columna) no lo borra.
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","task_order":"{\"off\":[\"t1>t2\"],\"own\":[]}","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-04-15T10:00:00.000Z"}}]');
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-04-15T11:00:00.000Z"}}]');
+reset role;
+select pg_temp.check((select task_order like '%t1>t2%'
+  from public.household_settings where id = 'h1'), 'el orden lógico se guarda y una versión anterior no lo borra');
+do $$ begin
+  update public.household_settings set task_order = 'no es json' where id = 'h1';
+  raise exception 'FALLA: se acepta un orden lógico que no es un objeto';
+exception when check_violation then raise notice 'ok · el orden lógico es un objeto JSON';
+end $$;
 select pg_temp.as_user(:eva);
 select pg_temp.check(not has_table_privilege('authenticated', 'public.extra_work', 'SELECT'), 'lo que no se ve no se lee directamente');
 do $$ begin

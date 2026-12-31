@@ -1,0 +1,54 @@
+name: Hogarín · Avisos de Supabase
+
+# 0.105 (lienzo de Arquitectura y seguridad 1.1, MO5 A): cada semana, los avisos de seguridad y de
+# rendimiento que Supabase da sobre el proyecto (los mismos que su panel, «Advisors»). Si hay alguno
+# de seguridad, o uno de rendimiento de nivel ERROR, el trabajo sale en rojo y GitHub avisa por
+# correo. Solo salen el nivel y el nombre de cada aviso: nada de datos.
+#
+# Secreto: SUPABASE_ACCESS_TOKEN (supabase.com › Account › Access Tokens). Variable: SUPABASE_URL
+# (la misma de la app). Variable opcional HOGARIN_AVISOS_ACEPTADOS: nombres de avisos que ya se
+# han revisado y aceptado, separados por comas.
+on:
+  schedule:
+    - cron: '23 6 * * 1' # los lunes, 06:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  avisos:
+    name: Avisos de Supabase
+    runs-on: ubuntu-latest
+    steps:
+      - name: Revisar
+        env:
+          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          ACEPTADOS: ${{ vars.HOGARIN_AVISOS_ACEPTADOS }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TOKEN" ] || [ -z "$SUPABASE_URL" ]; then
+            echo "Sin el secreto SUPABASE_ACCESS_TOKEN o la variable SUPABASE_URL: no se revisa."
+            exit 0
+          fi
+          ref="$(printf '%s' "$SUPABASE_URL" | sed -n 's#^https://\([a-z0-9]\{20\}\)\.supabase\.co/*$#\1#p')"
+          [ -n "$ref" ] || { echo "SUPABASE_URL no es la de un proyecto de Supabase"; exit 2; }
+          fail=0
+          for kind in security performance; do
+            body="$(curl -sS --fail --max-time 60 -H "Authorization: Bearer $TOKEN" \
+              "https://api.supabase.com/v1/projects/$ref/advisors/$kind")" || {
+              echo "::error::No se han podido leer los avisos de $kind"; fail=1; continue; }
+            lints="$(printf '%s' "$body" | jq -r --arg ok "${ACEPTADOS:-}" '
+              ($ok | split(",") | map(gsub("^\\s+|\\s+$"; ""))) as $acc
+              | [.lints[]? | select(.name as $n | $acc | index($n) | not)]
+              | group_by(.name) | map("\(.[0].level)|\(.[0].name)|\(length)") | .[]')"
+            if [ -z "$lints" ]; then echo "✅ $kind: sin avisos"; continue; fi
+            while IFS='|' read -r level name n; do
+              echo "⚠️ $kind · $level · $name ($n)"
+              if [ "$kind" = security ] || [ "$level" = ERROR ]; then
+                echo "::error::Supabase avisa ($kind): $name"; fail=1
+              fi
+            done <<< "$lints"
+          done
+          exit "$fail"

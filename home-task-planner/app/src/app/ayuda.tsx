@@ -92,6 +92,11 @@ export default function Ayuda() {
       </Text>
       <Card style={{ gap: spacing.sm }}>
         <Button
+          label="Cómo se hace cada tarea"
+          variant="secondary"
+          onPress={() => router.push('/guias')}
+        />
+        <Button
           label="Ver el tutorial"
           variant="secondary"
           onPress={() => router.navigate({ pathname: '/', params: { tour: 'otra' } })}

@@ -5,7 +5,8 @@ name: Hogarín · Vigilancia del servidor
 # salen los nombres de las comprobaciones: el repositorio es público.
 #
 # Secreto: SUPABASE_DB_URL. Variable opcional HOGARIN_LIMITE_MB: espacio del plan de Supabase
-# (500 en el gratuito, que es lo que se supone sin ella; 8192 en Pro).
+# (500 en el gratuito, que es lo que se supone sin ella; 8192 en Pro). Con la variable SUPABASE_URL
+# (la de la app) también comprueba que las funciones avisar y sugerencia responden (0.105, MO4).
 on:
   schedule:
     - cron: '41 5 * * *' # cada día, 05:41 UTC
@@ -31,6 +32,7 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
           LIMITE_MB: ${{ vars.HOGARIN_LIMITE_MB }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
         run: |
           if [ -z "$DATABASE_URL" ]; then
             echo "Sin el secreto SUPABASE_DB_URL: no hay servidor que vigilar."

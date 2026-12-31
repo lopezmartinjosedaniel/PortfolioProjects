@@ -13,7 +13,7 @@ import { newId } from '@/lib/id';
 
 import { getLocal, setLocal } from './personalRepo';
 import { createTask, deleteTask, getHousehold, setTaskCategory, setTaskMinutes } from './repo';
-import { appliances, tasks } from './schema';
+import { appliances, rooms, tasks } from './schema';
 import type { Db } from './types';
 
 export type ApplianceFields = {
@@ -144,4 +144,28 @@ export function applianceTasks(db: Db, id: string) {
 export function markWarrantySeen(db: Db, id: string, until: string) {
   const seen = parseSeen(getLocal(db, WARRANTY_SEEN_KEY));
   setLocal(db, WARRANTY_SEEN_KEY, JSON.stringify([...seen, `${id}:${until}`]));
+}
+
+/**
+ * Aparatos marcados en el alta (0.105, lienzo 46.2, AL2 A): cada uno en la primera habitación de
+ * las suyas que haya (o en la primera de la casa), con su mantenimiento.
+ */
+export function addOnboardingAppliances(
+  db: Db,
+  kinds: readonly string[],
+  today: ISODate,
+  now: Date,
+) {
+  const list = db
+    .select({ id: rooms.id, type: rooms.type })
+    .from(rooms)
+    .where(isNull(rooms.deletedAt))
+    .orderBy(rooms.sortOrder)
+    .all();
+  if (list.length === 0) return;
+  for (const id of kinds) {
+    const kind = kindOf(id);
+    const room = kind.rooms.map((t) => list.find((r) => r.type === t)).find(Boolean) ?? list[0];
+    addAppliance(db, { kind: kind.id, roomId: room.id, today, now });
+  }
 }

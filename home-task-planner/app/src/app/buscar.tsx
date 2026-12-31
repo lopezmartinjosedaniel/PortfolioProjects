@@ -10,6 +10,7 @@ import { overdueText } from '@/domain/calm';
 import { formatRelativeDay } from '@/domain/dates';
 import { fold } from '@/domain/quickAdd';
 import { searchTasks } from '@/domain/search';
+import { searchGuides } from '@/domain/taskGuides';
 import { useToday } from '@/lib/useToday';
 import { Card, Chip, EmptyState } from '@/ui/components';
 import { isCalm } from '@/ui/calm';
@@ -41,6 +42,8 @@ export default function Buscar() {
   ).slice(0, 50);
   const q = fold(query.trim());
   const roomHits = q ? rooms.filter((r) => fold(r.name).includes(q)) : [];
+  // Guías de tareas (0.105, lienzo 45.2, TG7 A): «fregar» también da «Cómo fregar el suelo».
+  const guideHits = q ? searchGuides(query).slice(0, 4) : [];
 
   const when = (v: (typeof views)[number]) => {
     if (v.doneTodayId) return 'hecha hoy';
@@ -95,7 +98,7 @@ export default function Buscar() {
           Escribe parte del nombre («nevera»), una habitación («baño») o un paso («espejo»). No
           importan las tildes.
         </Text>
-      ) : hits.length === 0 && roomHits.length === 0 ? (
+      ) : hits.length === 0 && roomHits.length === 0 && guideHits.length === 0 ? (
         <EmptyState
           mascot={mascot ? 'thinking' : null}
           title="No encuentro nada"
@@ -132,6 +135,22 @@ export default function Buscar() {
                 >
                   <Ionicons name="grid-outline" size={16} color={colors.primaryDark} />
                   <Text style={styles.roomText}>{r.name}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
+          {guideHits.length > 0 && (
+            <View style={styles.rooms}>
+              {guideHits.map((g) => (
+                <Pressable
+                  key={g.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Guía: ${g.title}`}
+                  onPress={() => router.push({ pathname: '/guias', params: { open: g.id } })}
+                  style={({ pressed }) => [styles.room, pressed && { opacity: 0.7 }]}
+                >
+                  <Ionicons name="help-buoy-outline" size={16} color={colors.primaryDark} />
+                  <Text style={styles.roomText}>{g.title}</Text>
                 </Pressable>
               ))}
             </View>

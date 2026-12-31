@@ -1,7 +1,9 @@
 import { router, useFocusEffect } from 'expo-router';
 import { requestPinWidget } from 'react-native-android-widget';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  type LayoutChangeEvent,
+  type ScrollViewInstance,
   AppState,
   Linking,
   Pressable,
@@ -152,6 +154,16 @@ export default function AjustesScreen() {
   const me = useMe();
   // Análisis de uso (0.70): la entrada solo sale si el servidor dice que eres operador.
   const [operator, setOperator] = useState(false);
+  // Índice de secciones (PP2 A): dónde empieza cada una dentro del desplazamiento.
+  const scroll = useRef<ScrollViewInstance>(null);
+  const [anchors, setAnchors] = useState<Record<string, number>>({});
+  const anchor = useCallback(
+    (name: string) => (e: LayoutChangeEvent) => {
+      const y = e.nativeEvent.layout.y;
+      setAnchors((a) => (a[name] === y ? a : { ...a, [name]: y }));
+    },
+    [],
+  );
   // Id de la cuenta anónima de este móvil: para darse de alta como operador.
   const [account, setAccount] = useState<string | null>(null);
   const weeklyOn = useLocalSetting(WEEKLY_NOTICE_KEY) !== 'off';
@@ -211,8 +223,23 @@ export default function AjustesScreen() {
 
   return (
     <View style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <SectionTitle>Avisos</SectionTitle>
+      <ScrollView ref={scroll} contentContainerStyle={styles.content}>
+        {/* Índice (0.105, lienzo de UX 46.3, PP2 A): salta a cada sección. */}
+        <View
+          style={styles.index}
+          accessibilityRole="toolbar"
+          accessibilityLabel="Ir a una sección"
+        >
+          {INDEX.filter((n) => anchors[n] !== undefined).map((n) => (
+            <Chip
+              key={n}
+              label={n}
+              selected={false}
+              onPress={() => scroll.current?.scrollTo({ y: Math.max(0, (anchors[n] ?? 0) - 8) })}
+            />
+          ))}
+        </View>
+        <SectionTitle onLayout={anchor('Avisos')}>Avisos</SectionTitle>
         <Card style={{ gap: spacing.md }}>
           <View style={styles.row}>
             <View style={{ flex: 1, gap: 2 }}>
@@ -386,7 +413,7 @@ export default function AjustesScreen() {
           />
         </Card>
 
-        <SectionTitle>Mi día</SectionTitle>
+        <SectionTitle onLayout={anchor('Mi día')}>Mi día</SectionTitle>
         <Card style={{ gap: spacing.md }}>
           <View style={styles.row}>
             <View style={{ flex: 1, gap: 2 }}>
@@ -417,7 +444,7 @@ export default function AjustesScreen() {
           onClose={() => setCapSheet(false)}
         />
 
-        <SectionTitle>Aspecto</SectionTitle>
+        <SectionTitle onLayout={anchor('Aspecto')}>Aspecto</SectionTitle>
         <Card style={{ gap: spacing.md }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
             {THEMES.map((t) => (
@@ -598,7 +625,7 @@ export default function AjustesScreen() {
           </View>
         </Card>
 
-        <SectionTitle>Lista de la compra</SectionTitle>
+        <SectionTitle onLayout={anchor('Lista de la compra')}>Lista de la compra</SectionTitle>
         <Card style={{ gap: spacing.md }}>
           <View style={styles.row}>
             <View style={{ flex: 1, gap: 2 }}>
@@ -616,19 +643,19 @@ export default function AjustesScreen() {
           </View>
         </Card>
 
-        <SectionTitle>Calendario del móvil</SectionTitle>
+        <SectionTitle onLayout={anchor('Calendario del móvil')}>Calendario del móvil</SectionTitle>
         <CalendarSettings />
 
         {shared && (
           <>
-            <SectionTitle>Mensajes del hogar</SectionTitle>
+            <SectionTitle onLayout={anchor('Mensajes del hogar')}>Mensajes del hogar</SectionTitle>
             <ChatSettings />
           </>
         )}
 
         {shared && (
           <>
-            <SectionTitle>Grupo del hogar</SectionTitle>
+            <SectionTitle onLayout={anchor('Grupo del hogar')}>Grupo del hogar</SectionTitle>
             <Card style={{ gap: spacing.md }}>
               <Text style={styles.help}>
                 {group
@@ -649,7 +676,7 @@ export default function AjustesScreen() {
           </>
         )}
 
-        <SectionTitle>Seguridad</SectionTitle>
+        <SectionTitle onLayout={anchor('Seguridad')}>Seguridad</SectionTitle>
         <RecoveryCard allowRegenerate />
         <Button
           label="Copia de seguridad"
@@ -669,7 +696,7 @@ export default function AjustesScreen() {
           />
         )}
 
-        <SectionTitle>Sincronización</SectionTitle>
+        <SectionTitle onLayout={anchor('Sincronización')}>Sincronización</SectionTitle>
         <Card style={{ gap: spacing.sm }}>
           {sync.configured ? (
             <>
@@ -701,8 +728,10 @@ export default function AjustesScreen() {
           )}
         </Card>
 
-        <SectionTitle>Ayuda</SectionTitle>
+        <SectionTitle onLayout={anchor('Ayuda')}>Ayuda</SectionTitle>
         <Card style={{ gap: spacing.sm }}>
+          {/* Reportar a la vista (0.105, lienzo de UX 46.3, PP1 A). */}
+          <Button label="Reportar un error" onPress={() => router.push('/reportar')} />
           {/* Ayuda en su pantalla (0.103, lienzo de UX 42, UA3 A): preguntas, tutorial y avisos. */}
           <Button
             label="Ayuda, tutorial y sugerencias"
@@ -711,12 +740,24 @@ export default function AjustesScreen() {
           />
         </Card>
 
-        <SectionTitle>Versión</SectionTitle>
+        <SectionTitle onLayout={anchor('Versión')}>Versión</SectionTitle>
         <VersionCard />
       </ScrollView>
     </View>
   );
 }
+
+/** Secciones del índice de arriba, en orden (las que no se ven no salen). */
+const INDEX = [
+  'Avisos',
+  'Mi día',
+  'Aspecto',
+  'Lista de la compra',
+  'Calendario del móvil',
+  'Seguridad',
+  'Sincronización',
+  'Ayuda',
+];
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
@@ -737,4 +778,5 @@ const styles = StyleSheet.create({
   adminRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   swatch: { width: 44, height: 44, borderRadius: 22, borderWidth: 4 },
+  index: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

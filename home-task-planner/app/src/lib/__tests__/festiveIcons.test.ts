@@ -45,9 +45,13 @@ describe('icono de la app en fiestas (0.101, IC1)', () => {
     for (const c of ALL_COSTUMES) {
       expect(fs.existsSync(path.join(dir, `${c}.png`))).toBe(true);
       expect(fs.existsSync(path.join(dir, `legacy-${c}.png`))).toBe(true);
+      // 0.105 (DF4 B): cada fiesta con su fondo de color.
+      expect(fs.existsSync(path.join(dir, `bg-${c}.png`))).toBe(true);
     }
     expect(plugin.resName('lunarLantern')).toBe('hogarin_icon_lunarlantern');
     expect(plugin.adaptiveXml('pride')).toContain('@drawable/hogarin_icon_pride_fg');
+    expect(plugin.adaptiveXml('pride')).toContain('@drawable/hogarin_icon_pride_bg');
+    expect(plugin.adaptiveXml('pride')).toContain('@mipmap/ic_launcher_monochrome');
   });
 
   it('la entrada del lanzador pasa a los alias; solo el de siempre activo', () => {

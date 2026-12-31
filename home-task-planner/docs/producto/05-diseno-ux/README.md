@@ -1,6 +1,6 @@
 # Diseño UX — Hogarín
 
-_Versión del producto: 0.82.0 · diciembre de 2026._
+_Versión del producto: 0.105.0 · diciembre de 2026._
 
 La definición UX vive en el **lienzo de diseño** (interactivo, con demos jugables):
 **[Hogarín · Definición UX](https://claude.ai/artifact/9vFTPMRhUR5PdZ8ccNtVHi)**. Esta carpeta
@@ -40,7 +40,7 @@ invitación y accesos directos. Mapa completo en el tablero 2.1.
 
 | #   | Journey              | Persona | Disparador                 | Pasos                                                                      | Métrica                         |
 | --- | -------------------- | ------- | -------------------------- | -------------------------------------------------------------------------- | ------------------------------- |
-| 1   | Primera vez          | Todas   | Instala la app             | Bienvenida 4 pasos → tutorial corto → Primeros pasos → primera tarea hecha | Marca 1 tarea el día 0          |
+| 1   | Primera vez          | Todas   | Instala la app             | Bienvenida 5 pasos → tutorial corto → Primeros pasos → primera tarea hecha | Marca 1 tarea el día 0          |
 | 2   | Día a día            | Dani    | Aviso o widget             | Hoy → marcar hecha → celebración → widget al día                           | Tareas hechas al día            |
 | 3   | Algo se queda atrás  | Lucía   | Tarea vencida              | Vencidas → aplazar · quitar de hoy · pedir → Lo urgente → al día           | % a tiempo                      |
 | 4   | Compartir la casa    | Álex    | Quiere repartir            | Invitar → se une → turnos automáticos → peticiones → reparto de la semana  | Hogares con 2+ activos          |
@@ -86,8 +86,10 @@ Benchmarks del lienzo (sección 7) y en el repositorio:
 
 ## 8. Tableros
 
-Copia estática del lienzo (versión 0.70). Las demos interactivas se ven aquí en su estado
-inicial; en el lienzo se pueden jugar.
+Copia estática del lienzo **hasta la sección 9 (versión 0.70)**. Las demos interactivas se ven
+aquí en su estado inicial; en el lienzo se pueden jugar.
+
+Las secciones 10 a 45 están solo en el lienzo, con su estado en el título: 10 · Ronda 5: funciones nuevas; 11 · Avisos e integración con Android; 12 · Logo L3 y mascota M3; 13–14 · Animaciones; 15 · Tareas más compactas; 16 · Gestos en los avisos; 17 · Chat del hogar; 18 · Fecha de la cabecera e idiomas; 19 · Tareas encadenadas; 20 · Calendario del móvil; 21 · «La hago yo»; 22 · Hogares sin uso; 23 · Reparto automático; 24 · Todo lo que afecta al reparto; 25 · Avisos con la pantalla bloqueada; 26, 28, 30, 31 y 34 · Quejas de apps parecidas; 27 · Licencias y pantallas anchas; 29 · Duración estimada; 32 · Limpieza a fondo, mantenimiento y días llenos; 33 · Frecuencia real, ausencias por horas y Hogar; 35 · Reportar un error y varios dispositivos; 36 · Revisión de sesgos; 37 · Editar sin «Más opciones»; 38 · Priorizar en Hoy; 39 · Totales en Semana; 40 · Varias personas pagan; 41 · Herramientas de Casa; 42 · Lo escondido en el resto de la app; 43 · Mensajes del hogar; 44 · Disfraces, iconos y días internacionales; 45 · Guías de tareas.
 
 ### 0 · Índice
 

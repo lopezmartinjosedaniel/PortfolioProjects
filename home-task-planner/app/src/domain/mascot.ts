@@ -4,6 +4,7 @@
  */
 
 import type { Costume } from './festive';
+import { INTL_DAYS, INTL_SYMBOLS, type IntlDayId } from './intlDays';
 
 /** Expresiones de Hogarín. */
 export type Expression =
@@ -199,177 +200,474 @@ function heart(cx: number, cy: number, size: number, color: string): string {
 
 const GOLD = '#F2B632';
 
-/** Agranda un objeto alrededor de un punto (los de la mano, 0.101). */
-const big = (svg: string, x: number, y: number, k = 1.4) =>
-  `<g transform="translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})">${svg}</g>`;
+/** Destello de cuatro puntas (ambiente de los disfraces, 0.105). */
+const sparkle = (x: number, y: number, r: number, color = GOLD) =>
+  `<path d="M${x} ${y - r} L${x + r * 0.3} ${y - r * 0.3} L${x + r} ${y} L${x + r * 0.3} ${y + r * 0.3} L${x} ${y + r} L${x - r * 0.3} ${y + r * 0.3} L${x - r} ${y} L${x - r * 0.3} ${y - r * 0.3} Z" fill="${color}"/>`;
+/** Copo de nieve. */
+const flake = (x: number, y: number, r: number) =>
+  stroke(
+    `M${x - r} ${y} L${x + r} ${y} M${x} ${y - r} L${x} ${y + r} M${x - r * 0.7} ${y - r * 0.7} L${x + r * 0.7} ${y + r * 0.7} M${x - r * 0.7} ${y + r * 0.7} L${x + r * 0.7} ${y - r * 0.7}`,
+    3,
+    FACE,
+  );
+const confetti = (items: [number, number, string][]) =>
+  items
+    .map(
+      ([x, y, c], i) =>
+        `<rect x="${x - 5}" y="${y - 3}" width="10" height="6" rx="2" fill="${c}" transform="rotate(${i % 2 ? -25 : 20} ${x} ${y})"/>`,
+    )
+    .join('');
+/** Farolillo redondo (Año Nuevo lunar), colgado de (x, y). */
+const roundLantern = (x: number, y: number) =>
+  stroke(`M${x} ${y} L${x} ${y + 8}`, 3, INK) +
+  `<rect x="${x - 11}" y="${y + 7}" width="22" height="6" rx="2" fill="${GOLD}"/>` +
+  `<ellipse cx="${x}" cy="${y + 30}" rx="25" ry="22" fill="#D7263D"/>` +
+  stroke(
+    `M${x} ${y + 9} L${x} ${y + 51} M${x - 15} ${y + 16} Q${x - 22} ${y + 30} ${x - 15} ${y + 44} M${x + 15} ${y + 16} Q${x + 22} ${y + 30} ${x + 15} ${y + 44}`,
+    2.5,
+    '#A51D2F',
+  ) +
+  `<rect x="${x - 11}" y="${y + 49}" width="22" height="6" rx="2" fill="${GOLD}"/>` +
+  stroke(`M${x} ${y + 55} L${x} ${y + 66}`, 3, GOLD);
+/** Flor de cempasúchil. */
+const marigold = (x: number, y: number, r: number, c: string) =>
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>` +
+  `<circle cx="${x}" cy="${y}" r="${r * 0.62}" fill="#F7B733"/>` +
+  `<circle cx="${x}" cy="${y}" r="${r * 0.3}" fill="#C2600A"/>`;
+/** Soporte que sale de la chimenea para colgar un farolillo en (188, -20). */
+const BRACKET = stroke('M146 30 L146 -22 L190 -22', 6, '#8A5A2B');
 
 /**
- * Disfraces de fiesta (0.47; redibujados en la 0.74). `under` va entre la casa y la cara
- * (antifaz); `over`, encima de todo (gorros y corona, sobre el tejado). En el lienzo de 200.
+ * Disfraces de fiesta (0.47; redibujados en la 0.74 y en la 0.105, lienzo de UX 44). En el
+ * lienzo de 200, y cada uno anclado a un sitio de Hogarín (EN1 B): el pico del tejado, la
+ * chimenea o el borde del tejado.
+ * - `under` va entre la casa y la cara (antifaz, manchas de color);
+ * - `over` es el objeto de la fiesta: grande, siempre arriba y fuera del brazo que saluda (DF1 A,
+ *   DF2 A). Lleva el contorno de Hogarín (EN2 B) y se mueve con su cara (EN3 B);
+ * - `front` va delante del objeto y no se mueve: el borde de la chimenea, para que lo que sale de
+ *   ella salga de dentro;
+ * - `ambient`, un toque de ambiente alrededor (DF3 B). El icono de la app no lo lleva.
+ * Regla de la 0.101 (SB5.3): objetos festivos, nunca prendas ni símbolos sagrados.
  */
-const COSTUME_LAYERS: Record<Costume, { under?: string; over?: string }> = {
+export type CostumeAnchor = 'roof' | 'chimney' | 'eaves';
+type CostumeLayers = {
+  anchor: CostumeAnchor;
+  under?: string;
+  over: string;
+  front?: (roof: string, deep: string, outline: number) => string;
+  ambient?: string;
+  /** Lo que cambia en el icono de la app, donde el logo tiene otra forma. */
+  icon?: { under?: string; over?: string };
+};
+/** El borde de la chimenea, delante de lo que sale de ella. */
+const CHIMNEY_LIP = (roof: string, deep: string, o: number) =>
+  `<rect x="127" y="16" width="32" height="12" rx="3" fill="${roof}" stroke="${deep}" stroke-width="${o}"/>`;
+
+/**
+ * Antifaz de carnaval alrededor de dos ojos en (lx, y) y (rx, y) de radio r: dorado, con borde
+ * oscuro y agujeros, para que los ojos se vean siempre y destaque con cualquier color de Hogarín.
+ */
+function domino(lx: number, rx: number, y: number, r: number): string {
+  const k = (n: number) => Math.round(n * 10) / 10;
+  const w = r * 1.75;
+  const hole = r + Math.max(3, r * 0.18);
+  const outer =
+    `M${k(lx - w - r * 0.7)} ${k(y - r * 0.9)} ` +
+    `Q${k(lx - w * 0.4)} ${k(y - w)} ${k((lx + rx) / 2)} ${k(y - r * 0.55)} ` +
+    `Q${k(rx + w * 0.4)} ${k(y - w)} ${k(rx + w + r * 0.7)} ${k(y - r * 0.9)} ` +
+    `Q${k(rx + w)} ${k(y + w)} ${k(rx)} ${k(y + w * 0.85)} ` +
+    `Q${k((lx + rx) / 2 + r * 0.6)} ${k(y + w * 0.8)} ${k((lx + rx) / 2)} ${k(y + r * 0.35)} ` +
+    `Q${k((lx + rx) / 2 - r * 0.6)} ${k(y + w * 0.8)} ${k(lx)} ${k(y + w * 0.85)} ` +
+    `Q${k(lx - w)} ${k(y + w)} ${k(lx - w - r * 0.7)} ${k(y - r * 0.9)} Z`;
+  const circle = (cx: number) =>
+    `M${k(cx - hole)} ${k(y)} a${k(hole)} ${k(hole)} 0 1 0 ${k(hole * 2)} 0 a${k(hole)} ${k(hole)} 0 1 0 ${k(-hole * 2)} 0 Z`;
+  return (
+    `<path d="${outer} ${circle(lx)} ${circle(rx)}" fill="${GOLD}" fill-rule="evenodd" stroke="#6B2C91" stroke-width="${k(Math.max(2, r * 0.18))}" stroke-linejoin="round"/>` +
+    `<circle cx="${k(lx - w - r * 0.5)}" cy="${k(y - r * 0.95)}" r="${k(r * 0.28)}" fill="#E8506E"/>` +
+    `<circle cx="${k(rx + w + r * 0.5)}" cy="${k(y - r * 0.95)}" r="${k(r * 0.28)}" fill="#3F8FD8"/>`
+  );
+}
+
+/** Formas que el contorno (EN2 B) copia en oscuro. */
+const SHAPE = /<(path|circle|ellipse|rect)\b([^>]*?)\/>/g;
+
+/** Lazo de solidaridad (8M): bucle arriba y puntas cruzadas, prendido en la chimenea. */
+const awarenessRibbon = (color: string, shine: string) =>
+  stroke(
+    'M120 44 L143 4 Q158 -20 154 -34 Q150 -46 143 -46 Q136 -46 132 -34 Q128 -20 143 4',
+    13,
+    color,
+  ) +
+  stroke('M143 4 L166 44', 13, color) +
+  stroke('M138 -34 Q140 -42 146 -40', 3, shine);
+
+/** Banderín arcoíris clavado en la chimenea. */
+const PRIDE_FLAG =
+  stroke('M143 26 L143 -46', 5, '#8A5A2B') +
+  ['#E8504A', '#F28C0F', '#F2D035', '#3BAE7C', '#3F8FD8', '#8E44AD']
+    .map((c, i) => `<rect x="146" y="${-44 + i * 7}" width="44" height="7" fill="${c}"/>`)
+    .join('') +
+  `<circle cx="143" cy="-47" r="5" fill="${GOLD}"/>`;
+
+const COSTUME_LAYERS: Record<Costume, CostumeLayers> = {
+  // Gorro de Papá Noel sobre el pico del tejado, de una pieza: ribete recto de borreguito en el
+  // borde y el cono que cae a un lado con su pompón.
   christmas: {
+    anchor: 'roof',
     over:
-      '<path d="M68 22 Q96 -26 134 0 Q150 12 156 28 L136 22 Q120 8 100 10 Z" fill="#D7263D"/>' +
-      stroke('M64 22 Q100 8 140 24', 12, FACE) +
-      `<circle cx="158" cy="30" r="9" fill="${FACE}"/>`,
+      '<path d="M60 30 Q60 -26 110 -38 Q156 -46 180 -6 Q168 4 156 0 Q146 -18 126 -16 Q140 4 140 30 Z" fill="#D7263D"/>' +
+      stroke('M126 -16 Q146 -18 156 0', 4, '#A51D2F') +
+      `<rect x="50" y="20" width="100" height="24" rx="12" fill="${FACE}"/>` +
+      `<circle cx="176" cy="-2" r="14" fill="${FACE}"/>`,
+    ambient: flake(14, 34, 8) + flake(196, 44, 6) + flake(24, -12, 6),
   },
   newYear: {
+    anchor: 'roof',
     over:
-      `<path d="M86 12 L114 12 L100 -24 Z" fill="${GOLD}"/>` +
-      `<path d="M90 2 L110 2 M94 -8 L106 -8" stroke="${INK}" stroke-width="3"/>` +
-      '<circle cx="100" cy="-24" r="5" fill="#8E7BD8"/>' +
-      stroke('M10 30 q8 -8 16 0 t16 0', 3, '#3F8FD8') +
-      stroke('M160 20 q8 -8 16 0 t16 0', 3, '#F27E6B'),
+      `<path d="M66 48 L100 19 L134 48 L100 -34 Z" fill="${GOLD}"/>` +
+      stroke('M84 8 L116 8 M91 -12 L109 -12', 5, '#8E7BD8') +
+      stroke('M66 48 L100 19 L134 48', 6, '#E8504A') +
+      '<circle cx="100" cy="-38" r="9" fill="#E8504A"/>',
+    ambient:
+      stroke('M4 40 q9 -10 18 0 t18 0', 4, '#3F8FD8') +
+      stroke('M160 4 q9 -10 18 0 t18 0', 4, '#F27E6B') +
+      confetti([
+        [30, 6, '#3BAE7C'],
+        [176, 40, GOLD],
+      ]),
   },
   kings: {
+    anchor: 'roof',
     over:
-      `<path d="M74 16 L80 -10 L92 6 L100 -14 L108 6 L120 -10 L126 16 Z" fill="${GOLD}" stroke="#C98F12" stroke-width="3" stroke-linejoin="round"/>` +
-      '<circle cx="100" cy="4" r="4" fill="#D7263D"/><circle cx="84" cy="8" r="3" fill="#3F8FD8"/><circle cx="116" cy="8" r="3" fill="#3BAE7C"/>',
+      `<path d="M60 52 L100 19 L140 52 L144 2 L122 20 L100 -26 L78 20 L56 2 Z" fill="${GOLD}"/>` +
+      '<circle cx="100" cy="4" r="7" fill="#D7263D"/><circle cx="78" cy="30" r="5" fill="#3F8FD8"/><circle cx="122" cy="30" r="5" fill="#3BAE7C"/>' +
+      '<circle cx="56" cy="0" r="5" fill="#C98F12"/><circle cx="100" cy="-28" r="5" fill="#C98F12"/><circle cx="144" cy="0" r="5" fill="#C98F12"/>',
+    ambient: sparkle(22, 20, 10) + sparkle(184, 30, 8) + sparkle(36, -14, 6),
   },
   carnival: {
-    under:
-      '<path d="M30 100 Q66 74 100 92 Q134 74 170 100 Q168 136 132 132 Q112 130 100 118 Q88 130 68 132 Q32 136 30 100 Z" fill="#8E44AD"/>' +
-      stroke('M160 96 L184 80', 4, GOLD) +
-      '<circle cx="186" cy="78" r="5" fill="#F27E6B"/>',
+    anchor: 'chimney',
+    // Antifaz con agujeros: los ojos se ven siempre (0.105).
+    under: domino(68, 132, EYE_Y, EYE_R),
+    // En el icono, los ojos del logo están más juntos y más arriba.
+    icon: { under: domino(77.4, 120.4, 90.3, 11.5) },
+    // Serpentinas que salen de la chimenea.
+    over:
+      stroke('M138 24 Q120 0 130 -16 Q140 -32 122 -44', 6, '#E8504A') +
+      stroke('M143 24 Q150 -4 144 -20 Q138 -36 156 -46', 6, GOLD) +
+      stroke('M148 24 Q170 4 172 -14 Q174 -30 190 -32', 6, '#3F8FD8'),
+    front: CHIMNEY_LIP,
+    ambient:
+      confetti([
+        [14, 30, '#E8504A'],
+        [30, -6, GOLD],
+        [62, -24, '#3BAE7C'],
+      ]) + stroke('M0 70 q8 -10 16 0 t16 0', 4, '#F27E6B'),
   },
   valentine: {
-    over: heart(178, 34, 9, '#E8506E') + heart(14, 54, 6, '#F59ABF'),
+    anchor: 'roof',
+    over: heart(100, -8, 22, '#E8506E') + heart(150, -24, 10, '#F59ABF'),
+    ambient: heart(20, 40, 9, '#F59ABF') + heart(194, 34, 7, '#E8506E'),
   },
   halloween: {
+    anchor: 'roof',
     over:
-      '<path d="M60 18 L140 18 L100 -30 Z" fill="#2A2238"/><ellipse cx="100" cy="18" rx="52" ry="8" fill="#2A2238"/>' +
-      `<rect x="86" y="6" width="28" height="7" fill="${GOLD}"/>`,
+      '<path d="M66 44 L100 22 L134 44 L120 -6 L132 -40 L94 -14 Z" fill="#3A2D52"/>' +
+      '<path d="M71 36 L100 18 L129 36 L126 26 L100 10 L74 26 Z" fill="#F28C0F"/>' +
+      '<path d="M26 64 L100 17 L174 64 Q172 72 162 70 L100 31 L38 70 Q28 72 26 64 Z" fill="#3A2D52"/>',
+    ambient:
+      '<ellipse cx="6" cy="186" rx="20" ry="16" fill="#F28C0F" stroke="#B8600A" stroke-width="3"/>' +
+      stroke('M6 170 L8 162', 4, '#3B7A3B') +
+      '<path d="M-2 182 L2 178 L6 182 M10 182 L14 178 L18 182" stroke="#3A2D52" stroke-width="3" fill="none"/>' +
+      '<path d="M164 -10 q8 -10 16 0 q8 -10 16 0 q-8 4 -16 10 q-8 -6 -16 -10 Z" fill="#3A2D52"/>',
   },
-  // 0.101 (SB5.3): objetos festivos, nunca prendas ni símbolos sagrados.
+  // Flores a lo largo del tejado, como una guirnalda.
   muertos: {
-    over: [70, 86, 100, 114, 130]
+    anchor: 'eaves',
+    over:
+      stroke('M36 70 L100 16 L164 70', 4, '#3B7A3B') +
+      [
+        [40, 62, 12, '#F28C0F'],
+        [62, 44, 14, '#F7A21B'],
+        [82, 26, 15, '#F28C0F'],
+        [100, 10, 16, '#F7A21B'],
+        [118, 26, 15, '#F28C0F'],
+        [138, 44, 14, '#F7A21B'],
+        [160, 62, 12, '#F28C0F'],
+      ]
+        .map(([x, y, r, c]) => marigold(Number(x), Number(y), Number(r), String(c)))
+        .join(''),
+    ambient:
+      '<ellipse cx="16" cy="40" rx="6" ry="4" fill="#F7A21B" transform="rotate(30 16 40)"/>' +
+      '<ellipse cx="190" cy="34" rx="6" ry="4" fill="#F28C0F" transform="rotate(-30 190 34)"/>' +
+      '<ellipse cx="30" cy="-10" rx="5" ry="3.5" fill="#F28C0F" transform="rotate(10 30 -10)"/>',
+  },
+  // Tarta sobre la chimenea.
+  anniversary: {
+    anchor: 'chimney',
+    over:
+      '<rect x="116" y="-6" width="54" height="28" rx="6" fill="#F59ABF"/>' +
+      `<path d="M116 2 Q123 10 130 2 Q137 10 143 2 Q150 10 157 2 Q164 10 170 2 L170 0 Q170 -6 164 -6 L122 -6 Q116 -6 116 0 Z" fill="${FACE}"/>` +
+      '<rect x="140" y="-26" width="6" height="20" rx="2" fill="#3F8FD8"/>' +
+      `<path d="M143 -28 Q135 -36 143 -46 Q151 -36 143 -28 Z" fill="${GOLD}"/>`,
+    ambient: confetti([
+      [20, 30, '#3F8FD8'],
+      [190, 46, '#F59ABF'],
+      [44, -8, GOLD],
+    ]),
+  },
+  // Lazo violeta de solidaridad, prendido en la chimenea (0.105: el de antes no se reconocía).
+  women: {
+    anchor: 'chimney',
+    over: awarenessRibbon('#8E44AD', '#C9A2E6'),
+    // En el icono, el lazo violeta lleva borde blanco, como el logo, sobre un lila más suave.
+    icon: { over: outlined(awarenessRibbon('#6E2A99', '#B98AD9'), '#FFFFFF', 7) },
+    ambient: [
+      [24, 22, 8],
+      [194, 50, 6],
+      [58, -16, 6],
+    ]
       .map(
-        (x, i) =>
-          `<circle cx="${x}" cy="${i % 2 ? 8 : 14}" r="9" fill="${i % 2 ? '#F7A21B' : '#F28C0F'}"/>` +
-          `<circle cx="${x}" cy="${i % 2 ? 8 : 14}" r="3" fill="#C2600A"/>`,
+        ([x, y, r]) =>
+          [0, 72, 144, 216, 288]
+            .map(
+              (a) =>
+                `<ellipse cx="${x}" cy="${y - r * 0.6}" rx="${r * 0.42}" ry="${r * 0.62}" fill="#B57EDC" transform="rotate(${a} ${x} ${y})"/>`,
+            )
+            .join('') + `<circle cx="${x}" cy="${y}" r="${r * 0.3}" fill="${GOLD}"/>`,
       )
       .join(''),
   },
-  anniversary: {
-    over: big(
-      '<rect x="164" y="40" width="34" height="20" rx="4" fill="#F59ABF" stroke="#D9668F" stroke-width="3"/>' +
-        `<rect x="164" y="40" width="34" height="6" rx="3" fill="${FACE}"/>` +
-        '<rect x="179" y="24" width="4" height="16" fill="#3F8FD8"/>' +
-        `<ellipse cx="181" cy="20" rx="4" ry="6" fill="${GOLD}"/>`,
-      181,
-      40,
-      1.5,
-    ),
-  },
-  women: {
-    over: big(
-      stroke('M168 74 L186 36 Q196 14 182 10 Q168 14 178 36 L196 74', 7, '#8E44AD'),
-      182,
-      40,
-      1.2,
-    ),
-  },
+  // Brote que sale de dentro de la chimenea.
   earth: {
+    anchor: 'chimney',
     over:
-      '<path d="M143 22 Q132 -4 150 -16 Q166 2 143 22 Z" fill="#3BAE7C" stroke="#2A8A5E" stroke-width="2"/>' +
-      stroke('M143 22 Q146 4 150 -12', 2, '#2A8A5E'),
+      stroke('M143 24 Q140 0 146 -22', 5, '#1E7A52') +
+      '<path d="M146 -18 Q120 -26 118 -48 Q146 -48 146 -18 Z" fill="#3BAE7C"/>' +
+      '<path d="M146 -12 Q170 -34 194 -24 Q180 4 146 -12 Z" fill="#6FCF97"/>',
+    front: CHIMNEY_LIP,
+    ambient:
+      '<circle cx="6" cy="184" r="18" fill="#5AA9E6" stroke="#1F5A8E" stroke-width="3"/>' +
+      '<path d="M-6 176 Q2 170 8 178 Q16 174 16 184 Q8 192 0 188 Z" fill="#3BAE7C"/>' +
+      sparkle(26, 24, 7, '#6FCF97'),
   },
+  // Banderín clavado en la chimenea.
   pride: {
-    over: big(
-      stroke('M184 80 L184 14', 4, '#8A5A2B') +
-        ['#E8504A', '#F28C0F', '#F2D035', '#3BAE7C', '#3F8FD8', '#8E44AD']
-          .map((c, i) => `<rect x="186" y="${16 + i * 5}" width="24" height="5" fill="${c}"/>`)
-          .join(''),
-      190,
-      40,
-      1.3,
-    ),
+    anchor: 'chimney',
+    over: PRIDE_FLAG,
+    // En el icono, sobre el fondo arcoíris, el banderín lleva borde blanco, como el logo.
+    icon: { over: outlined(PRIDE_FLAG, '#FFFFFF', 8) },
+    front: CHIMNEY_LIP,
+    ambient: ['#E8504A', '#F2D035', '#3F8FD8']
+      .map((c, i) => sparkle([22, 44, 6][i], [26, -10, 64][i], [8, 6, 6][i], c))
+      .join(''),
   },
+  // Huevo en un nido sobre el pico del tejado.
   easter: {
-    over: big(
-      '<ellipse cx="184" cy="54" rx="15" ry="20" fill="#9CCAF2" stroke="#5AA9E6" stroke-width="3"/>' +
-        stroke('M170 50 q7 -6 14 0 t14 0', 3, '#F59ABF') +
-        stroke('M171 62 q6 5 13 0 t13 0', 3, GOLD),
-      184,
-      54,
-      1.3,
-    ),
+    anchor: 'roof',
+    over:
+      '<ellipse cx="100" cy="-10" rx="22" ry="28" fill="#9CCAF2"/>' +
+      stroke('M80 -16 q7 -7 14 0 t14 0 t12 0', 4, '#F59ABF') +
+      stroke('M80 -2 q7 6 14 0 t14 0 t12 0', 4, GOLD) +
+      '<path d="M64 40 L100 12 L136 40 Q140 24 128 12 L100 2 L72 12 Q60 24 64 40 Z" fill="#C98F4A"/>' +
+      stroke('M74 18 L96 10 M104 10 L126 18', 3, '#8A5A2B'),
+    ambient:
+      '<ellipse cx="8" cy="186" rx="11" ry="14" fill="#F59ABF" stroke="#D9668F" stroke-width="3"/>' +
+      '<ellipse cx="192" cy="40" rx="8" ry="10" fill="#F2D035" stroke="#C9A812" stroke-width="3"/>' +
+      sparkle(24, 30, 7, '#9CCAF2'),
   },
+  // Farolillo colgado de un soporte que sale de la chimenea.
   lantern: {
-    over: big(
-      stroke('M184 4 L184 20', 3, INK) +
-        `<path d="M174 22 L194 22 L198 52 L170 52 Z" fill="${GOLD}" stroke="#C98F12" stroke-width="3" stroke-linejoin="round"/>` +
-        '<rect x="178" y="28" width="12" height="18" rx="3" fill="#FFF3C4"/>' +
-        `<path d="M172 52 L196 52 L190 60 L178 60 Z" fill="#C98F12"/>`,
-      184,
-      40,
-      1.35,
-    ),
+    anchor: 'chimney',
+    over:
+      BRACKET +
+      stroke('M188 -22 L188 -12', 3, INK) +
+      `<path d="M176 -12 L200 -12 L205 22 L171 22 Z" fill="${GOLD}"/>` +
+      '<rect x="181" y="-5" width="14" height="22" rx="3" fill="#FFF3C4"/>' +
+      '<path d="M173 22 L203 22 L196 31 L180 31 Z" fill="#C98F12"/>',
+    front: CHIMNEY_LIP,
+    ambient: sparkle(26, 20, 8) + sparkle(100, -26, 7) + sparkle(50, -18, 5),
   },
   lights: {
+    anchor: 'eaves',
     over:
-      stroke('M30 52 Q100 6 170 52', 3, '#3F6A4F') +
+      stroke(
+        'M14 90 Q14 74 22 82 Q36 74 44 64 Q58 56 66 46 Q80 38 88 28 Q100 34 112 28 Q120 38 134 46 Q142 56 156 64 Q164 74 178 82 Q186 74 188 90',
+        4,
+        '#3F6A4F',
+      ) +
       [
-        [46, 40, '#F2D035'],
-        [70, 28, '#E8504A'],
-        [100, 24, '#3F8FD8'],
-        [130, 28, '#3BAE7C'],
-        [154, 40, '#F28C0F'],
+        [22, 82, '#F2D035'],
+        [44, 64, '#E8504A'],
+        [66, 46, '#3F8FD8'],
+        [88, 28, '#3BAE7C'],
+        [112, 28, '#F28C0F'],
+        [134, 46, '#8E7BD8'],
+        [156, 64, '#E8504A'],
+        [178, 82, '#F2D035'],
       ]
-        .map(([x, y, c]) => `<ellipse cx="${x}" cy="${Number(y) + 6}" rx="5" ry="7" fill="${c}"/>`)
+        .map(
+          ([x, y, c]) =>
+            `<rect x="${Number(x) - 4}" y="${y}" width="8" height="6" rx="1" fill="#3F6A4F"/>` +
+            `<ellipse cx="${x}" cy="${Number(y) + 14}" rx="7" ry="10" fill="${c}"/>`,
+        )
         .join(''),
+    ambient: sparkle(16, 16, 7) + sparkle(190, 20, 7) + sparkle(100, -26, 6),
   },
+  // Lamparita sobre la chimenea.
   diya: {
-    over: big(
-      '<path d="M164 56 Q182 76 200 56 Z" fill="#C2600A" stroke="#8A4208" stroke-width="3" stroke-linejoin="round"/>' +
-        `<path d="M182 52 Q174 40 182 28 Q190 40 182 52 Z" fill="${GOLD}"/>` +
-        '<path d="M182 50 Q178 42 182 36 Q186 42 182 50 Z" fill="#F28C0F"/>',
-      182,
-      56,
-      1.4,
-    ),
-  },
-  holi: {
-    under:
-      '<circle cx="52" cy="140" r="9" fill="#E8506E" opacity="0.8"/>' +
-      '<circle cx="150" cy="132" r="7" fill="#3F8FD8" opacity="0.8"/>' +
-      '<circle cx="120" cy="164" r="6" fill="#F2D035" opacity="0.85"/>' +
-      '<circle cx="72" cy="168" r="5" fill="#3BAE7C" opacity="0.8"/>',
+    anchor: 'chimney',
     over:
-      '<circle cx="20" cy="40" r="7" fill="#8E44AD" opacity="0.8"/>' +
-      '<circle cx="186" cy="36" r="8" fill="#F28C0F" opacity="0.8"/>',
+      '<path d="M114 10 Q143 44 172 10 Z" fill="#C2600A"/>' +
+      `<path d="M143 4 Q128 -18 143 -42 Q158 -18 143 4 Z" fill="${GOLD}"/>` +
+      '<path d="M143 1 Q136 -12 143 -24 Q150 -12 143 1 Z" fill="#F28C0F"/>',
+    ambient: sparkle(24, 24, 8) + sparkle(194, 46, 7) + sparkle(70, -14, 6),
+  },
+  // Nube de colores que sale de la chimenea.
+  holi: {
+    anchor: 'chimney',
+    under:
+      '<circle cx="60" cy="140" r="14" fill="#E8506E" opacity="0.85"/>' +
+      '<circle cx="146" cy="134" r="12" fill="#3F8FD8" opacity="0.85"/>' +
+      '<circle cx="118" cy="168" r="10" fill="#F2D035" opacity="0.9"/>',
+    over:
+      '<circle cx="136" cy="0" r="16" fill="#8E44AD"/>' +
+      '<circle cx="158" cy="-14" r="18" fill="#E8506E"/>' +
+      '<circle cx="128" cy="-28" r="14" fill="#F2D035"/>' +
+      '<circle cx="180" cy="-34" r="11" fill="#3F8FD8"/>' +
+      '<circle cx="150" cy="-42" r="9" fill="#3BAE7C"/>',
+    front: CHIMNEY_LIP,
+    ambient:
+      '<circle cx="18" cy="58" r="8" fill="#3BAE7C" opacity="0.85"/>' +
+      '<circle cx="60" cy="-6" r="8" fill="#F28C0F" opacity="0.85"/>' +
+      '<circle cx="24" cy="18" r="6" fill="#E8506E" opacity="0.8"/>',
   },
   lunarLantern: {
-    over: big(
-      stroke('M184 2 L184 16', 3, INK) +
-        '<rect x="176" y="14" width="16" height="5" rx="2" fill="#F2B632"/>' +
-        '<ellipse cx="184" cy="36" rx="18" ry="18" fill="#D7263D"/>' +
-        stroke('M184 18 L184 54 M172 24 Q166 36 172 48 M196 24 Q202 36 196 48', 2, '#A51D2F') +
-        '<rect x="176" y="53" width="16" height="5" rx="2" fill="#F2B632"/>' +
-        stroke('M184 58 L184 70', 3, '#F2B632'),
-      184,
-      40,
-      1.3,
-    ),
+    anchor: 'chimney',
+    over: BRACKET + roundLantern(188, -22),
+    front: CHIMNEY_LIP,
+    ambient:
+      `<g transform="translate(22 10) scale(0.55) translate(-22 -10)">${roundLantern(22, 10)}</g>` +
+      sparkle(100, -30, 7) +
+      sparkle(60, -20, 6),
   },
+  // Plato de brotes sobre la chimenea.
   nowruz: {
-    over: big(
-      '<path d="M166 58 L200 58 L196 74 L170 74 Z" fill="#C98F4A" stroke="#8A5A2B" stroke-width="3" stroke-linejoin="round"/>' +
-        [170, 176, 183, 190, 196]
-          .map((x, i) =>
-            stroke(`M${x + 1} 58 L${x + (i - 2) * 2} ${36 - (i % 2) * 8}`, 3, '#3BAE7C'),
-          )
-          .join(''),
-      183,
-      62,
-      1.5,
-    ),
+    anchor: 'chimney',
+    over:
+      [118, 126, 135, 143, 151, 160, 168]
+        .map((x, i) =>
+          stroke(
+            `M${x} 8 L${x + (i - 3) * 3} ${-30 + (i % 2) * 12}`,
+            4,
+            i % 2 ? '#6FCF97' : '#3BAE7C',
+          ),
+        )
+        .join('') +
+      '<path d="M112 6 L174 6 L166 26 L120 26 Z" fill="#C98F4A"/>' +
+      stroke('M114 14 L172 14', 4, '#E8504A'),
+    ambient:
+      '<ellipse cx="22" cy="30" rx="8" ry="4" fill="#6FCF97" transform="rotate(-30 22 30)"/>' +
+      '<ellipse cx="192" cy="44" rx="7" ry="3.5" fill="#3BAE7C" transform="rotate(30 192 44)"/>' +
+      sparkle(56, -14, 6),
   },
+  // Días internacionales (0.105, ID2 B): un símbolo pequeño sobre la chimenea, sin ambiente. En el
+  // icono, más grande y con borde blanco, como el logo.
+  ...(Object.fromEntries(
+    INTL_DAYS.map((d): [IntlDayId, CostumeLayers] => [
+      d.id,
+      {
+        anchor: 'chimney',
+        over: INTL_SYMBOLS[d.id],
+        icon: {
+          over: `<g transform="translate(143 -4) scale(1.35) translate(-143 4)">${outlined(INTL_SYMBOLS[d.id], '#FFFFFF', 6)}</g>`,
+        },
+      },
+    ]),
+  ) as Record<IntlDayId, CostumeLayers>),
+};
+
+/**
+ * El contorno de Hogarín para un objeto (EN2 B): una copia de cada forma en su color oscuro, más
+ * gruesa, debajo del objeto. Así el objeto se separa del cuerpo sea cual sea su color.
+ */
+export function outlined(svg: string, deep: string, width: number): string {
+  const silhouette = svg.replace(SHAPE, (_m, tag: string, attrs: string) => {
+    const sw = Number(/stroke-width="([\d.]+)"/.exec(attrs)?.[1] ?? 0);
+    const stroked = /stroke="(?!none)/.test(attrs);
+    const filled = !/fill="none"/.test(attrs);
+    const rest = attrs.replace(
+      /\s(fill|stroke|stroke-width|opacity|stroke-linejoin|stroke-linecap)="[^"]*"/g,
+      '',
+    );
+    const w = Math.round(((stroked ? sw : 0) + width) * 10) / 10;
+    return `<${tag}${rest} fill="${filled ? deep : 'none'}" stroke="${deep}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  });
+  return silhouette + svg;
+}
+
+/** Centro sobre el que gira el objeto en cada anclaje. */
+const ANCHOR_AT: Record<CostumeAnchor, [number, number]> = {
+  roof: [100, 20],
+  chimney: [143, 22],
+  eaves: [100, 40],
+};
+/**
+ * Cómo se mueve el objeto con la cara (EN3 B): salta al celebrar, se cae de lado al dormir, se
+ * ladea si está preocupada y sube si se sorprende. Lo que va por el borde del tejado solo sube un
+ * poco.
+ */
+export function costumeMove(expression: Expression, anchor: CostumeAnchor): string {
+  const [x, y] = ANCHOR_AT[anchor];
+  if (anchor === 'eaves')
+    return expression === 'celebrate' || expression === 'surprised' ? 'translate(0 -4)' : '';
+  switch (expression) {
+    case 'celebrate':
+      return `translate(0 -6) rotate(-6 ${x} ${y})`;
+    case 'sleepy':
+      return `rotate(12 ${x} ${y}) translate(4 6)`;
+    case 'worried':
+      return `rotate(-7 ${x} ${y})`;
+    case 'surprised':
+      return 'translate(0 -6)';
+    case 'thinking':
+      return `rotate(5 ${x} ${y})`;
+    default:
+      return '';
+  }
+}
+
+/**
+ * Colores del fondo del icono de la app en cada fiesta (0.105, DF4 B): degradado de arriba a la
+ * izquierda a abajo a la derecha. El logo blanco y el objeto van encima.
+ */
+export const COSTUME_ICON_BACKGROUND: Record<Costume, string[]> = {
+  christmas: ['#2B4C7E', '#152844'],
+  newYear: ['#3A2F6B', '#1C1640'],
+  kings: ['#5B3A94', '#33205C'],
+  carnival: ['#E0457B', '#8E44AD'],
+  valentine: ['#9E2B54', '#5E1733'],
+  // Naranja de calabaza: el sombrero oscuro se distingue (en morado no se veía).
+  halloween: ['#F08A24', '#B4520C'],
+  muertos: ['#B5179E', '#6A0F5C'],
+  anniversary: ['#3F8FD8', '#1F5A8E'],
+  // Días de reivindicación (8M, Tierra, Orgullo): solo su color, sin adornos.
+  women: ['#B48AD3', '#9465BA'],
+  earth: ['#2E9E5B', '#1E6B8E'],
+  pride: ['#E8504A', '#F28C0F', '#F2D035', '#3BAE7C', '#3F8FD8', '#8E44AD'],
+  easter: ['#3F8FD8', '#24609E'],
+  lantern: ['#1F3A5F', '#0F1F36'],
+  lights: ['#2B2350', '#141029'],
+  diya: ['#7A1F5C', '#3E0F30'],
+  holi: ['#F28C0F', '#8E44AD'],
+  lunarLantern: ['#E8A317', '#B86E0A'],
+  nowruz: ['#2BA3A0', '#17706E'],
+  ...(Object.fromEntries(
+    INTL_DAYS.map((d): [IntlDayId, string[]] => [d.id, d.background]),
+  ) as Record<IntlDayId, string[]>),
 };
 
 /** Las capas de un disfraz, para los iconos de fiesta de la app (scripts/iconos-fiesta.mjs). */
-export function costumeLayers(costume: Costume): { under?: string; over?: string } {
+export function costumeLayers(costume: Costume): CostumeLayers {
   return COSTUME_LAYERS[costume];
 }
 
@@ -439,15 +737,22 @@ const square = (half: number) =>
  * Lienzo para meterla en un círculo (botón de Hoy): centrada en su centro visual y sin tocar el
  * borde, con `margin` del radio libre.
  */
-export function framedViewBox(margin = 1 / 12): string {
+export function framedViewBox(margin = 1 / 12, costume = false): string {
+  // Con disfraz, más sitio arriba para que el objeto de la fiesta no se corte (0.105).
+  if (costume) return square(HOUSE_CENTER.y + 27);
   return square(HOUSE_RADIUS * (1 + margin));
 }
 
+/** Lo que agranda el lienzo: un objeto en la mano (`true`) o un disfraz. */
+export type CanvasExtra = boolean | 'costume';
+
 /**
  * Lienzo normal: también centrada en su centro visual, con un pequeño margen (caben el confeti y
- * las «z»: todas las caras salen al mismo tamaño). Con disfraz u objeto, algo más grande.
+ * las «z»: todas las caras salen al mismo tamaño). Con objeto, algo más grande; con disfraz, más
+ * aún, para que quepa el objeto grande de la fiesta (0.105, DF2 A).
  */
-export function plainViewBox(margin = 0.08, extra = false): string {
+export function plainViewBox(margin = 0.08, extra: CanvasExtra = false): string {
+  if (extra === 'costume') return square(HOUSE_CENTER.y + 26);
   return square(extra ? HOUSE_CENTER.y + 16 : HALF_EXTENT * (1 + margin));
 }
 
@@ -455,7 +760,11 @@ export function plainViewBox(margin = 0.08, extra = false): string {
  * Dónde cae un punto del dibujo (en su espacio de 200 × 200) dentro del lienzo normal, de 0 a 1
  * (0.76): para poner encima lo que se anima aparte, como las zetas o el humo de la chimenea.
  */
-export function mascotPoint(x: number, y: number, extra = false): { x: number; y: number } {
+export function mascotPoint(
+  x: number,
+  y: number,
+  extra: CanvasExtra = false,
+): { x: number; y: number } {
   const [x0, y0, size] = plainViewBox(undefined, extra).split(' ').map(Number);
   return { x: (x / 2 - x0) / size, y: (y / 2 - y0) / size };
 }
@@ -482,16 +791,27 @@ function drawing(
   costume: Costume | null,
   { color = 'verde', prop = null, outline = OUTLINE, extras = true }: MascotOptions,
 ): string {
-  const layer = costume ? COSTUME_LAYERS[costume] : {};
+  const layer = costume ? COSTUME_LAYERS[costume] : null;
   const arms = prop ? PROP_ARMS[prop] : POSE[expression];
+  const { roof, deep } = PALETTE[color];
+  let dress = '';
+  if (layer) {
+    const move = costumeMove(expression, layer.anchor);
+    const object = outlined(layer.over, deep, Math.round(outline * 1.6));
+    dress =
+      // Dormida, sin ambiente; en el botón redondo tampoco (quedaría fuera del círculo).
+      (framed || expression === 'sleepy' ? '' : (layer.ambient ?? '')) +
+      (move ? `<g transform="${move}">${object}</g>` : object) +
+      (layer.front?.(roof, deep, outline) ?? '');
+  }
   return (
     '<g transform="scale(0.5)">' +
     body(color, arms, outline) +
-    (layer.under ?? '') +
-    face(expression, blink, PALETTE[color].deep) +
+    (layer?.under ?? '') +
+    face(expression, blink, deep) +
     (framed || !extras ? '' : (EXTRAS[expression] ?? '')) +
     (prop ? PROPS[prop] : '') +
-    (layer.over ?? '') +
+    dress +
     '</g>'
   );
 }
@@ -508,8 +828,10 @@ export function mascotSvg(
   costume: Costume | null = null,
   options: MascotOptions = {},
 ): string {
-  const extra = costume !== null || !!options.prop;
-  const viewBox = framed ? framedViewBox() : plainViewBox(undefined, extra);
+  const extra: CanvasExtra = costume !== null ? 'costume' : !!options.prop;
+  const viewBox = framed
+    ? framedViewBox(undefined, costume !== null)
+    : plainViewBox(undefined, extra);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${drawing(expression, blink, framed, costume, options)}</svg>`;
 }
 
@@ -525,5 +847,7 @@ export function mascotPeekSvg(
   costume: Costume | null = null,
   options: MascotOptions = {},
 ): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -14 116 98">${drawing(expression, false, false, costume, options)}</svg>`;
+  // Con disfraz, más sitio arriba para el objeto grande (0.105), con la misma proporción.
+  const viewBox = costume ? '-15.7 -27 131.4 111' : '-8 -14 116 98';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${drawing(expression, false, false, costume, options)}</svg>`;
 }

@@ -354,6 +354,24 @@ tareas, 200 rutinas y 100.000 registros); detalle en `docs/pruebas-de-requisitos
 | 58  | Registros, saltos, peticiones, planes, ausencias, avisos y tareas de rutinas no tenían máximo por hogar: una persona del hogar (o una sesión robada) podía llenar la base de datos                                                            | Media    | Corregido: máximos por hogar (p. ej. 200.000 registros, 2000 ausencias) comprobados una vez por envío (16 ms con 100.000 registros)                                                                         |
 | 59  | El máximo de 6 personas por hogar solo lo comprobaba la app                                                                                                                                                                                   | Baja     | Corregido: también el servidor                                                                                                                                                                              |
 
+## Decimosexta fase (0.105): monitorización para quien opera
+
+Decisiones MO1–MO5 (lienzo de Arquitectura y seguridad, 1.1); detalle en
+[monitorización](monitorizacion.md). SonarQube Cloud en cada cambio; `server_health()` solo para
+operadores y solo con cifras agregadas (prueba en `tests.sql`: sin ser operador, se rechaza); la
+vigilancia diaria avisa de picos de errores, sugerencias sin correo y funciones que no responden
+(pruebas en `vigilar.test.sh`); los avisos de Supabase, cada semana. Los registros públicos solo
+llevan nombres de comprobaciones y de avisos. El token de Supabase de la revisión semanal puede
+gestionar toda la cuenta: solo lo usa ese trabajo, sin código de terceros salvo `curl` y `jq`.
+
+### Orden lógico de las tareas (0.105, lienzo de UX 49.1)
+
+- `household_settings.task_order` (migración `20270415000000_orden_logico.sql`): solo ids de tareas
+  (órdenes incluidos quitados y órdenes propios), sin textos. Lo cambia cualquiera del hogar, como el
+  reparto acordado; RLS y `sync_push` como el resto de la fila. Restricción: un objeto JSON de 4000
+  caracteres como mucho (el máximo de un texto por `guard_row`); la app guarda como mucho 20 de cada.
+  Las versiones anteriores no envían la columna y no la borran (prueba SQL).
+
 ## Cobertura
 
 Repaso por las categorías de OWASP MASVS (app móvil) y OWASP API Security Top 10 (servidor), con

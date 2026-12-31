@@ -57,7 +57,7 @@ Lo que pediría un uso comercial:
 | S1  | **Auditoría o pentest externo**                                                                  | Todas las revisiones han sido internas                                                      | Sí (coste)                                                                                                                                                  |
 | S2  | **CAPTCHA invisible al crear la sesión anónima** (Turnstile o hCaptcha, que Supabase admite)     | Un bot puede crear miles de usuarios: cuentan como MAU y se pagan («denegación de cartera») | Decidido (CP1): solo si la vigilancia ve abuso. La vigilancia diaria avisa si se disparan las sesiones nuevas                                               |
 | S3  | **Informe de fallos**                                                                            | Enterarse de los cierres inesperados en móviles ajenos                                      | **Ya existía**: los errores y cierres de la app se envían con el permiso de «datos de uso» (0.70). Los cierres nativos los dará la consola de Play (gratis) |
-| S4  | **Alertas del servidor**                                                                         | Enterarse sin mirar                                                                         | **Hecho (0.90.5)**: `supabase/vigilar.sh` tras cada versión y cada día; en rojo, GitHub avisa por correo                                                    |
+| S4  | **Alertas del servidor**                                                                         | Enterarse sin mirar                                                                         | **Hecho (0.90.5, ampliado en 0.105)**: `supabase/vigilar.sh` cada día; en rojo, GitHub avisa por correo. Ver [monitorización](monitorizacion.md)            |
 | S5  | **Entorno de pruebas**                                                                           | La CI aplicaba las migraciones directamente en producción                                   | **Hecho (0.90.5) sin otro proyecto**: `supabase/ensayo.sh` las aplica antes en una copia local con los datos del servidor; si fallan, no se toca            |
 | S6  | Clave de firma propia y Play App Signing                                                         | Ya pendiente                                                                                | Sí                                                                                                                                                          |
 | S7  | 2FA en GitHub, Supabase, Google y Play; quién más tiene acceso si quien mantiene la app no puede | Una sola persona lo controla todo                                                           | Sí                                                                                                                                                          |
@@ -121,13 +121,18 @@ Lo que pediría un uso comercial:
   «todos los derechos reservados» (RP1). CAPTCHA (CP1): no por ahora; se añade si la vigilancia ve
   que se disparan las sesiones nuevas.
 
+- **0.105:** [monitorización para quien opera](monitorizacion.md): SonarQube Cloud en cada
+  cambio, salud del servidor en el panel, más comprobaciones diarias y avisos de Supabase cada
+  semana (MO1–MO5).
+
 **Ojo:** las tareas programadas de GitHub (copia semanal y vigilancia diaria) solo se ejecutan
 desde la rama principal (`main`). Hasta que esta rama se integre en `main`, la vigilancia se
 ejecuta con cada versión y la copia no se ejecuta sola.
 
 **Lo gratuito que necesita tu mano:** verificación en dos pasos en GitHub, Supabase y Google;
 aceptar los contratos de encargo; buscar «Hogarín» en la OEPM y la EUIPO; probar en un móvil real
-con TalkBack (D1, D2); el secreto `HOGARIN_COPIA_CLAVE`.
+con TalkBack (D1, D2); el secreto `HOGARIN_COPIA_CLAVE`; los secretos `SONAR_TOKEN` y
+`SUPABASE_ACCESS_TOKEN` ([monitorización](monitorizacion.md)).
 
 ## 8. Resumen por orden
 

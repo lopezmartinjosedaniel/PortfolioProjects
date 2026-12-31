@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.104.4 · diciembre de 2026._
+_Versión del producto: 0.105.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -122,6 +122,19 @@ Como persona, quiero cambiar mis respuestas más adelante.
 
 - Desde Hogar › Mi rutina; al guardar, la app ofrece regenerar sugerencias sin tocar lo aceptado.
 
+**HU2.4b · Alta del hogar en 5 pasos** — M · 0.105 · ✅
+Como persona que crea un hogar, quiero incluir a quienes viven conmigo, los aparatos y solo las
+tareas que de verdad hacemos, en pocos pasos (lienzo de UX 46.2: AL1 C, AL2 A, AL3 A, AL4 A, AL5
+A).
+
+- Pasos: hogar y tu nombre; quién vive (contador, cómo vivís, nombres opcionales y mascotas);
+  habitaciones; aparatos (sin nada marcado) y plantas o coche; vuestras tareas por habitación con
+  interruptores, todo encendido, y la exigencia.
+- Cada nombre puesto crea una persona sin móvil; quien tenga móvil entra luego como esa persona
+  con «Darle la app». Los vacíos solo cuentan para repartir.
+- Cada aparato va a su habitación con su mantenimiento. «Crear ya con lo sugerido» en todos los
+  pasos.
+
 **HU2.4 ★ · Bienvenida en 4 pasos con plan previo** — M · 0.69 · ✅
 Como persona nueva, quiero contar cómo es mi casa en pocos pasos y ver el plan antes de crearlo.
 
@@ -203,6 +216,33 @@ Como persona, quiero que una tarea tenga pasos para no olvidarme de nada.
 
 - Hasta 20 pasos; se marcan en la ficha y el temporizador y se sincronizan («2/5 pasos»).
 - Al marcar la tarea como hecha, los pasos se desmarcan para la próxima vez.
+
+**HU4.6c · Ideas para tu casa** — S · 0.105 · ✅
+Como hogar, quiero que Hogarín me sugiera tareas o mejoras que quizá no tenemos, sin que las
+añada por su cuenta (lienzo de UX 46.1: TR1 A, TR2 C, TR3 A, TR4 A, TR5 A).
+
+- Casa › «Ideas para tu casa», con el aviso «N nuevas» solo cuando hay ideas sin ver. Nunca en Hoy
+  ni como notificación.
+- Pestañas Tareas, Mejoras y Descartadas; cada idea dice dónde va, cada cuánto, cuánto lleva y por
+  qué se sugiere. Solo salen las que encajan (habitaciones, aparatos, temporada) y que ninguna
+  tarea cubre ya.
+- «Añadir» la crea con un toque y Deshacer; «Ajustar» abre el formulario; «No me interesa» la
+  lleva a Descartadas, de donde se recupera.
+
+**HU4.6b · Guía de una tarea** — S · 0.105 · ✅
+Como persona que hace una tarea por primera vez (por ejemplo, al independizarme), quiero ver cómo
+se hace sin tener que pedirlo ni buscar un ajuste (lienzo de UX 45: TG1 A, TG2 A + C, TG3 A, TG4
+A, TG5 A + C).
+
+- En la ficha, «ⓘ ¿Cómo se hace?» abre una guía: qué necesitas, de 3 a 6 pasos, un truco y, si
+  hay productos, un aviso de seguridad.
+- Hay guía para las tareas de las plantillas y para las propias con un título parecido.
+- «Usar como pasos de esta tarea» copia la guía a los pasos (si ya tenía, pregunta antes).
+- «Buscar un vídeo en YouTube» abre una búsqueda fuera de Hogarín, avisando antes.
+- La primera vez que me toca una tarea con guía, un aviso «¿Primera vez con esta tarea?» con «Ver
+  guía» y «No volver a mostrar». Sin juicio: nunca se da por hecho que alguien no sabe.
+- Todas las guías se consultan siempre en Casa › «Cómo se hace» y en Ayuda, por grupo y con
+  buscador; Buscar también las encuentra (lienzo 45.2: TG6 C, TG7 A, TG8 A).
 
 **HU4.7 · Añadir con una frase** — S · 0.33 · ✅
 Como persona, quiero añadir una tarea escribiendo una frase.
@@ -937,6 +977,24 @@ Como miembro, quiero que Hogarín se vista en mis fiestas, no en las que la app 
 - Los disfraces son objetos de fiesta (farolillos, flores, luces, un banderín), nunca prendas ni
   símbolos religiosos. Un festivo sin disfraz propio lleva el gorro de fiesta.
 - Lo lleva Hogarín en la app y en los tres widgets.
+- Desde la 0.105 (lienzo de UX 44): el objeto es grande y siempre arriba (tejado o chimenea),
+  sin que lo tape el brazo, con un toque de ambiente alrededor (DF1 A, DF2 A, DF3 B, DF5 A). En
+  el botón redondo de Hoy va sin el ambiente.
+- Segunda vuelta de la 0.105 (lienzo de UX 44.6): cada objeto encaja en su sitio (EN1 B: el
+  gorro se apoya en el pico, lo de la chimenea sale de dentro, las luces siguen el tejado), lleva
+  el contorno oscuro de Hogarín (EN2 B) y se mueve con su cara (EN3 B: salta, se ladea, se cae
+  dormida; dormida, sin ambiente). El lazo del 8M es el lazo violeta de solidaridad.
+- Días internacionales (0.105, lienzo de UX 44.7: ID1 A + C, ID2 B, ID3 A, ID4 A): una lista
+  cerrada de 13 días de la ONU y sus agencias ligados al hogar, los cuidados y las personas
+  (Agua, Cero Desechos, Salud, Familias, Medio Ambiente, Trabajo Doméstico, Paz, Alimentación,
+  Cuidados y Apoyo, Eliminación de la Violencia contra la Mujer, Personas con Discapacidad,
+  Voluntariado y Derechos Humanos). Vienen apagados; un interruptor los enciende y cada día se
+  puede quitar suelto. Se tratan como el 8M: símbolo pequeño sobre la chimenea sin ambiente,
+  icono con el color del día sin adornos, nombre en el widget sin felicitar y línea de color. Si
+  coinciden con una fiesta, manda la fiesta (pero van antes que el mes del Orgullo).
+- El widget de Hoy lleva arriba una franja con el saludo de la fiesta y una guirnalda de sus
+  adornos (WG1 B + D). Se felicitan las celebraciones; el 8M, el Día de la Tierra, el Orgullo y el
+  Día de Muertos solo se nombran, y un festivo del calendario se nombra tal cual. En 4×1 no sale.
 
 **HU12.13 · Resumen y totales en la vista Semana** — S · 0.101 · ✅
 Como miembro, quiero ver en Calendario › Semana el resumen del día elegido, sus totales de la semana
@@ -982,7 +1040,8 @@ Como miembro, quiero encontrar las opciones y la ayuda sin adivinar gestos ni ic
 Como miembro, quiero que el icono de la app también se disfrace, si lo pido.
 
 - Apagado de entrada; se ofrece al encender los disfraces (Ajustes › Disfraces en fiestas).
-- Lleva el mismo objeto que Hogarín ese día y cambia al salir de la app. Algunos lanzadores
+- Lleva el mismo objeto que Hogarín ese día (sin el ambiente), sobre un fondo con el color de la
+  fiesta (0.105, DF4 B) lleno de adornos repartidos que nunca tapan ni oscurecen el logo (IC5), y cambia al salir de la app. El icono monocromo no cambia. Algunos lanzadores
   tardan o quitan el icono de la pantalla de inicio; la app lo avisa.
 
 ## E15 · Privacidad y datos
@@ -1121,7 +1180,7 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | HU14.30      | `domain/casaTools.ts`, `ui/CasaTools.tsx`, `app/(tabs)/habitaciones.tsx`, `domain/coach.ts`                                                                                                                                   | `casaTools.test.ts`, `coach.test.ts`                                                                  |
 | HU14.31      | `app/(tabs)/index.tsx`, `ui/TaskRow.tsx`, `app/ayuda.tsx`, `app/(tabs)/hogar.tsx`, `ui/iconLabel.ts`                                                                                                                          | `iconLabel0103.test.tsx`, `density077.test.tsx`                                                       |
 | HU6.22–23    | `domain/expenses.ts` (`payersOf`, `payersText`, `splitCents`), `domain/jointAccounts.ts`, `db/jointAccounts.ts`, `ui/PayerPicker.tsx`, `ui/usePayers.ts`, `app/cuentas-conjuntas.tsx`, `20270325000000_pagos_compartidos.sql` | `payers0102.test.ts`, `PayerPicker.test.tsx`, `tests.sql` (varias personas pagan y cuentas conjuntas) |
-| HU6.42       | `domain/chat.ts`, `db/messages.ts`, `app/chat.tsx`, `ui/MessagesThread.tsx`, `ui/ChatSettings.tsx`, `notifications/messageNotices.ts`, `20270401000000_mensajes.sql`                                                   | `chat.test.ts`, `messages0104.test.ts`, `tests.sql` (mensajes del hogar)                              |
+| HU6.42       | `domain/chat.ts`, `db/messages.ts`, `app/chat.tsx`, `ui/MessagesThread.tsx`, `ui/ChatSettings.tsx`, `notifications/messageNotices.ts`, `20270401000000_mensajes.sql`                                                          | `chat.test.ts`, `messages0104.test.ts`, `tests.sql` (mensajes del hogar)                              |
 | HU12.13      | `app/(tabs)/calendario.tsx`, `ui/calendar/DayDetail.tsx` (`DaySummary`)                                                                                                                                                       | `semana0101.test.tsx`                                                                                 |
 | HU15.3       | `app/privacidad.tsx`, `forget_me()`                                                                                                                                                                                           | `tests.sql` (borrado)                                                                                 |
 | HU17.x       | `lib/usage.ts`, `app/analisis.tsx`, `record_usage`                                                                                                                                                                            | `lib/__tests__/usage.test.ts`, `tests.sql`                                                            |

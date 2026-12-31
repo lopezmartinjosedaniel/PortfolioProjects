@@ -2,10 +2,12 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { healthAlerts, type ServerHealth } from '@/domain/serverHealth';
 import { EVENT_LABELS, FUNNELS, type UsageEventName } from '@/domain/usage';
 import { changeLabel, percentChange } from '@/domain/statsPanel';
 import {
   isOperator,
+  serverHealth,
   usageErrors,
   usageFunnel,
   usageJourneys,
@@ -16,15 +18,16 @@ import {
 } from '@/sync/supabase';
 import { ChimneyLoader } from '@/ui/ChimneyLoader';
 import { Card, Chip, EmptyState, SectionTitle } from '@/ui/components';
-import { Segmented, type SegmentOption } from '@/ui/Segmented';
+import { type SegmentOption } from '@/ui/Segmented';
 import { colors, fonts, heading, radius, spacing } from '@/ui/theme';
 
-type Tab = 'summary' | 'journeys' | 'funnels' | 'logs';
+type Tab = 'summary' | 'journeys' | 'funnels' | 'logs' | 'server';
 const TABS: SegmentOption<Tab>[] = [
   { value: 'summary', label: 'Resumen' },
   { value: 'journeys', label: 'Journeys' },
   { value: 'funnels', label: 'Funnels' },
   { value: 'logs', label: 'Logs' },
+  { value: 'server', label: 'Servidor' },
 ];
 const RANGES = [7, 30, 90] as const;
 
@@ -33,6 +36,7 @@ type Data = {
   journeys?: UsageJourneys;
   funnel?: { step: string; n: number }[];
   errors?: UsageErrorGroup[];
+  health?: ServerHealth;
 };
 
 /**
@@ -71,6 +75,7 @@ export default function Analisis() {
         const f = FUNNELS.find((x) => x.key === funnel)!;
         return { funnel: await usageFunnel(f.steps, days) };
       }
+      if (tab === 'server') return { health: await serverHealth(days) };
       return { errors: await usageErrors(days) };
     };
     fetchData()
@@ -104,7 +109,17 @@ export default function Analisis() {
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <Segmented label="Vista" options={TABS} value={tab} onChange={setTab} />
+      {/* Cinco vistas (0.105): en chips que bajan de línea, que en un móvil estrecho no caben en fila. */}
+      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Vista">
+        {TABS.map((t) => (
+          <Chip
+            key={t.value}
+            label={t.label}
+            selected={tab === t.value}
+            onPress={() => setTab(t.value)}
+          />
+        ))}
+      </View>
       <View style={styles.chips}>
         {RANGES.map((d) => (
           <Chip key={d} label={`${d} días`} selected={days === d} onPress={() => setDays(d)} />
@@ -118,6 +133,8 @@ export default function Analisis() {
       )}
 
       {!loading && tab === 'summary' && data.summary && <Summary s={data.summary} />}
+
+      {!loading && tab === 'server' && data.health && <Health h={data.health} />}
 
       {!loading && tab === 'journeys' && data.journeys && (
         <>
@@ -278,6 +295,63 @@ function Summary({ s }: { s: UsageSummary }) {
           share={s.shared / Math.max(1, s.installs)}
         />
       </Card>
+    </>
+  );
+}
+
+/** Salud del servidor (0.105, MO2): hogares, avisos, sugerencias y errores, solo cifras. */
+function Health({ h }: { h: ServerHealth }) {
+  const tiles: [string, string, string | null][] = [
+    [`${h.households_active}`, `hogares activos de ${h.households}`, null],
+    [`${h.households_new}`, 'hogares nuevos', null],
+    [`${h.people_seen}`, 'personas conectadas', null],
+    [`${h.pushes}`, 'avisos enviados', null],
+    [`${h.errors}`, 'errores de la app', changeLabel(percentChange(h.errors, h.errors_prev))],
+    [`${h.sync_errors}`, 'errores al sincronizar', null],
+  ];
+  return (
+    <>
+      <Card style={{ gap: spacing.sm }}>
+        {healthAlerts(h).map((a) => (
+          <Text key={a.text} style={a.level === 'warn' ? styles.warn : styles.label}>
+            {a.level === 'warn' ? '⚠ ' : '✓ '}
+            {a.text}
+          </Text>
+        ))}
+      </Card>
+      <View style={styles.tiles}>
+        {tiles.map(([v, l, c]) => (
+          <View key={l} style={styles.tile}>
+            <Text style={styles.tileValue}>{v}</Text>
+            <Text style={styles.help}>{l}</Text>
+            {c && <Text style={styles.change}>{c}</Text>}
+          </View>
+        ))}
+      </View>
+      <SectionTitle>Detalle</SectionTitle>
+      <Card style={{ gap: spacing.sm }}>
+        <Bar
+          label="Instalaciones con errores"
+          value={`${h.error_installs} · ${pct(h.error_installs, h.installs)}`}
+          share={h.error_installs / Math.max(1, h.installs)}
+        />
+        <Bar
+          label="Instalaciones con errores al sincronizar"
+          value={`${h.sync_error_installs} · ${pct(h.sync_error_installs, h.installs)}`}
+          share={h.sync_error_installs / Math.max(1, h.installs)}
+        />
+        <Bar
+          label="Sugerencias sin salir por correo"
+          value={`${h.feedback_unsent} de ${h.feedback}`}
+          share={h.feedback_unsent / Math.max(1, h.feedback)}
+        />
+        <Bar label="Espacio de la base" value={`${h.db_mb} MB`} share={h.db_mb / 500} />
+      </Card>
+      <Text style={styles.help}>
+        {h.push_devices} móviles con avisos. Solo cifras: nada de lo que hay dentro de los hogares.
+        Los errores son de las instalaciones que han dado permiso al análisis de uso. La vigilancia
+        diaria avisa por correo con los mismos umbrales.
+      </Text>
     </>
   );
 }

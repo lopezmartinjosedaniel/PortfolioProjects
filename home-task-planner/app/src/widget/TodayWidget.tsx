@@ -2,6 +2,7 @@ import { FlexWidget, ListWidget, SvgWidget, TextWidget } from 'react-native-andr
 
 import type { WidgetData, WidgetItem } from '@/db/widgetData';
 import type { Costume } from '@/domain/festive';
+import { STRIP_HEIGHT, widgetStripSvg } from '@/domain/festiveDecor';
 import { durationLabel } from '@/domain/weekPlan';
 import { mascotSvg, outlineFor, type Expression, type MascotColor } from '@/domain/mascot';
 
@@ -223,6 +224,57 @@ const DEFAULT_SIZE: WidgetSize = { width: 260, height: 180 };
  * la cabecera con la barra del día y la siguiente destacada; si cabe, una línea más con
  * «+N más», y desde ~4×3, la lista con todas sus acciones.
  */
+/** La franja de fiesta: arriba del todo, con menos margen encima (dp). */
+const STRIP_PAD = 4;
+/** Alto que añade la franja: ella, su separación y lo que no se ahorra de margen. */
+export const STRIP_EXTRA = STRIP_HEIGHT + GAP - (PAD - STRIP_PAD);
+/** Por debajo de este alto (4×1), no hay franja. */
+const STRIP_MIN_HEIGHT = PAD * 2 + 22 + GAP + 52 + 4 + STRIP_EXTRA;
+
+/**
+ * Franja de fiesta (0.105, WG1 B + D): el saludo de la fiesta y, a su lado, un cordel con sus
+ * adornos. El saludo va en el color suave del tema y no felicita los días de reivindicación.
+ */
+export function FestiveStrip({
+  costume,
+  greeting,
+  width,
+}: {
+  costume: Costume;
+  greeting: string | null;
+  width: number;
+}) {
+  // Ancho aproximado del saludo (11 sp, ≈0,55 em por carácter).
+  const textW = greeting ? Math.min(width * 0.62, Math.ceil(greeting.length * 11 * 0.55) + 4) : 0;
+  const stripW = Math.max(40, Math.floor(width - textW - (greeting ? 8 : 0)));
+  return (
+    <FlexWidget
+      clickAction="OPEN_APP"
+      accessibilityLabel={greeting ?? 'Hogarín está de fiesta'}
+      style={{
+        width: 'match_parent',
+        height: STRIP_HEIGHT,
+        flexDirection: 'row',
+        alignItems: 'center',
+        flexGap: 8,
+      }}
+    >
+      {greeting && (
+        <TextWidget
+          text={greeting}
+          maxLines={1}
+          truncate="END"
+          style={{ fontSize: 11, fontWeight: '600', color: W.soft }}
+        />
+      )}
+      <SvgWidget
+        svg={widgetStripSvg(costume, stripW, W.soft, W.bg)}
+        style={{ width: stripW, height: STRIP_HEIGHT }}
+      />
+    </FlexWidget>
+  );
+}
+
 export function todayLayout(size: WidgetSize): {
   mode: 'compact' | 'summary' | 'list';
   extraLine: boolean;
@@ -373,7 +425,9 @@ export function TodayWidget({
   data: WidgetData;
   size?: WidgetSize;
 }) {
-  const layout = todayLayout(size);
+  // Franja de fiesta (0.105, WG1 B y D): solo si sobra sitio para ella sin apretar lo demás.
+  const festive = data.kind === 'ready' && !!data.costume && size.height >= STRIP_MIN_HEIGHT;
+  const layout = todayLayout(festive ? { ...size, height: size.height - STRIP_EXTRA } : size);
   const compact = layout.mode === 'compact';
   const pending = data.kind === 'ready' ? data.pending : [];
   const message = pending.length === 0;
@@ -485,9 +539,13 @@ export function TodayWidget({
         borderRadius: 22,
         paddingHorizontal: 14,
         paddingVertical: padY,
+        ...(festive && !compact ? { paddingTop: STRIP_PAD } : {}),
         flexGap: GAP,
       }}
     >
+      {festive && !compact && data.kind === 'ready' && data.costume && (
+        <FestiveStrip costume={data.costume} greeting={data.greeting ?? null} width={inner} />
+      )}
       {!compact && (
         <FlexWidget
           clickAction="OPEN_APP"

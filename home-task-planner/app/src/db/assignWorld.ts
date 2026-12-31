@@ -3,12 +3,21 @@ import { and, desc, eq, isNull } from 'drizzle-orm';
 import { guessCategory, isCategory } from '@/domain/categories';
 import { addDays, type ISODate } from '@/domain/dates';
 import { isDayPart, type DayPart } from '@/domain/dayPart';
+import { activePairs, orderNeighbours, parseTaskOrder } from '@/domain/logicalOrder';
 import { awayDuring } from '@/domain/profile';
 import { busyLimit, MAX_STREAK, recordLoad, type TieContext } from '@/domain/rotation';
 
 import { loadAbsences } from './personalRepo';
 import { doneOnQuery, lastDoneQuery, lastSkipQuery, roomsQuery, tasksQuery } from './queries';
-import { completionMembers, completions, profiles, routines, routineTasks, tasks } from './schema';
+import {
+  completionMembers,
+  completions,
+  householdSettings,
+  profiles,
+  routines,
+  routineTasks,
+  tasks,
+} from './schema';
 import type { Db } from './types';
 import { buildTaskViews, type TaskView } from './views';
 
@@ -142,6 +151,10 @@ export function buildAssignWorld(db: Db, today: ISODate): AssignWorld {
 
   const owners = routineOwners(db);
 
+  // Orden lógico (0.105, DL3 A): lo que va justo antes o después de cada tarea el mismo día.
+  const orderRaw = db.select({ v: householdSettings.taskOrder }).from(householdSettings).get();
+  const orderWith = orderNeighbours(activePairs(viewList, parseTaskOrder(orderRaw?.v ?? null)));
+
   // Responsable de cada tarea (no conjunta), también más allá de 7 días.
   const current = new Map<string, string>();
   for (const v of viewList) {
@@ -185,15 +198,25 @@ export function buildAssignWorld(db: Db, today: ISODate): AssignWorld {
       const sameDay = (x: TaskView) => x.id !== task.id && dayOf(x) === day;
       const chain = new Map<string, number>();
       const roomToday = new Map<string, number>();
+      // Encadenadas (0.105, RF2): cuenta la que va antes o después aunque no sea el mismo día
+      // (tender al día siguiente de poner la lavadora), dentro de los 7 días por delante.
+      const previousId = task.afterTaskId ?? v?.afterTaskId ?? null;
       for (const x of viewList) {
         const who = ahead.get(x.id);
-        if (!who || !sameDay(x)) continue;
-        if (x.afterTaskId === task.id || (v && v.afterTaskId === x.id)) {
+        if (!who || x.id === task.id) continue;
+        if (
+          x.afterTaskId === task.id ||
+          previousId === x.id ||
+          (sameDay(x) && orderWith.get(task.id)?.has(x.id))
+        ) {
           chain.set(who, (chain.get(who) ?? 0) + 1);
-        } else if (!task.wholeHouse && !x.wholeHouse && x.roomId === task.roomId) {
+        } else if (sameDay(x) && !task.wholeHouse && !x.wholeHouse && x.roomId === task.roomId) {
           roomToday.set(who, (roomToday.get(who) ?? 0) + 1);
         }
       }
+      // Y quien hizo la anterior la última vez: quien pone la lavadora, la tiende.
+      const previousDoer = previousId ? streakOf(db, previousId)?.memberId : null;
+      if (previousDoer) chain.set(previousDoer, (chain.get(previousDoer) ?? 0) + 1);
       let heavyMinutes: Map<string, number> | null = null;
       if (task.intensity === 3) {
         heavyMinutes = new Map(heavyDone);

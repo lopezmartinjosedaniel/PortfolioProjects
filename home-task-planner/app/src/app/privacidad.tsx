@@ -26,9 +26,11 @@ export default function Privacidad() {
   const me = useMe();
   const [erase, setErase] = useState<EraseMode | null>(null);
   const usageOn = useLocalSetting(USAGE_CONSENT_KEY) === 'si';
-  if (!household || !me) return null;
-  const owner = isOwner(db);
-  const shared = householdOnServer();
+  // 0.105 (lienzo de UX 48.1, DU3): también se abre desde el alta, antes de tener hogar; entonces
+  // enseña qué se guarda y el permiso de datos de uso, sin lo que necesita un hogar.
+  const ready = !!household && !!me;
+  const owner = ready && isOwner(db);
+  const shared = ready && householdOnServer();
   const toExport = () => {
     setErase(null);
     router.push('/exportar');
@@ -67,14 +69,16 @@ export default function Privacidad() {
           Para frenar abusos, el servidor solo cuenta cuántos envía cada cuenta al día, sin saber
           cuáles; ese contador se borra al día siguiente.
         </Text>
-        <ListGroup title="En este móvil">
-          <ListRow
-            label="Avisos con la pantalla bloqueada"
-            value={lockLevelLabel(lockLevel)}
-            onPress={() => router.push('/ajustes')}
-          />
-        </ListGroup>
-        {shared && (
+        {ready && (
+          <ListGroup title="En este móvil">
+            <ListRow
+              label="Avisos con la pantalla bloqueada"
+              value={lockLevelLabel(lockLevel)}
+              onPress={() => router.push('/ajustes')}
+            />
+          </ListGroup>
+        )}
+        {shared && me && (
           <ListGroup title="Tu conexión">
             <View style={styles.switchRow}>
               <View style={{ flex: 1 }}>
@@ -92,29 +96,31 @@ export default function Privacidad() {
             </View>
           </ListGroup>
         )}
-        <ListGroup title="Tus derechos">
-          <ListRow label="Exportar mis datos" onPress={() => router.push('/exportar')} />
-          <ListRow
-            label={shared ? 'Borrar mis datos y salir' : 'Borrar mis datos'}
-            danger
-            onPress={() => setErase('me')}
-          />
-          {shared && (
+        {ready && (
+          <ListGroup title="Tus derechos">
+            <ListRow label="Exportar mis datos" onPress={() => router.push('/exportar')} />
             <ListRow
-              label="Borrar el hogar entero"
-              value={owner ? undefined : 'solo quien lo creó'}
-              danger={owner}
-              onPress={() =>
-                owner
-                  ? setErase('household')
-                  : showSheet(
-                      'Borrar el hogar entero',
-                      'Solo lo puede borrar quien lo creó. Tú puedes borrar tus datos y salir.',
-                    )
-              }
+              label={shared ? 'Borrar mis datos y salir' : 'Borrar mis datos'}
+              danger
+              onPress={() => setErase('me')}
             />
-          )}
-        </ListGroup>
+            {shared && (
+              <ListRow
+                label="Borrar el hogar entero"
+                value={owner ? undefined : 'solo quien lo creó'}
+                danger={owner}
+                onPress={() =>
+                  owner
+                    ? setErase('household')
+                    : showSheet(
+                        'Borrar el hogar entero',
+                        'Solo lo puede borrar quien lo creó. Tú puedes borrar tus datos y salir.',
+                      )
+                }
+              />
+            )}
+          </ListGroup>
+        )}
         <Text style={styles.help}>
           También puedes corregir tus datos en cualquier momento (tu nombre, en Hogar) y pedir que
           no se usen para nada más. Lo que borras desaparece del servidor a los 90 días; las
@@ -125,12 +131,14 @@ export default function Privacidad() {
           se crea de nuevo con lo que guarda tu móvil.
         </Text>
       </ScrollView>
-      <EraseSheet
-        mode={erase}
-        householdName={household.name}
-        onClose={() => setErase(null)}
-        onExport={toExport}
-      />
+      {household && (
+        <EraseSheet
+          mode={erase}
+          householdName={household.name}
+          onClose={() => setErase(null)}
+          onExport={toExport}
+        />
+      )}
     </View>
   );
 }

@@ -3,6 +3,7 @@ import { Animated, StyleSheet, Text, View } from 'react-native';
 
 import { CHIMNEY_TOP, mascotPoint } from '@/domain/mascot';
 
+import { useCostume } from './costume';
 import { Mascot } from './Mascot';
 import { spring, useLoop, useLoops, useOnce } from './motion';
 import { colors } from './theme';
@@ -94,7 +95,7 @@ export function ChimneyLoader({
 
 function Puff({ size, delay }: { size: number; delay: number }) {
   const t = useLoop(true, PUFF_MS, delay);
-  const from = mascotPoint(CHIMNEY_TOP.x, CHIMNEY_TOP.y);
+  const from = mascotPoint(CHIMNEY_TOP.x, CHIMNEY_TOP.y, useCostume() ? 'costume' : false);
   const d = Math.max(8, size * 0.16);
   return (
     <Animated.View

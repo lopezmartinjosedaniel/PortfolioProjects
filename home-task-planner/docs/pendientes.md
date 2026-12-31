@@ -42,6 +42,8 @@ Revisión completa de huecos (0.81): [auditoria-gaps.md](auditoria-gaps.md).
 - **Clave de firma propia**: preparados el móvil y las cuentas; faltan crear la clave y los
   secretos de GitHub (ver «3 · Firma del APK» en [seguridad](seguridad.md)).
 - Avisos al momento (Firebase) y correo de sugerencias (Resend), opcionales.
+- Monitorización (0.105): secretos `SONAR_TOKEN` y `SUPABASE_ACCESS_TOKEN` (ver
+  [monitorización](monitorizacion.md)).
 - Fase 5 de [cumplimiento](cumplimiento.md), solo si se publica en Play.
 - **Traducciones (fase posterior)**: inventario y plan en [i18n/plan-traducciones.md](i18n/plan-traducciones.md); decisiones T1–T8 tomadas en la 0.80: se traduce después de publicar.
 
