@@ -4,8 +4,11 @@
 # comprobaciones: el repositorio es público y no se publican cifras ni datos.
 #
 # Uso:  DATABASE_URL=<servidor> supabase/vigilar.sh
-# Opcional: LIMITE_MB (espacio del plan; 500 en el gratuito, 8192 en Pro) y UMBRAL_SESIONES
-# (sesiones nuevas en 24 h a partir de las que avisa; 500).
+# Opcional: LIMITE_MB (espacio del plan; 500 en el gratuito, 8192 en Pro), UMBRAL_SESIONES
+# (sesiones nuevas en 24 h a partir de las que avisa; 500) y SUPABASE_URL (https://<ref>.supabase.co:
+# con ella también se comprueba que las funciones avisar y sugerencia están desplegadas).
+# 0.105 (lienzo de Arquitectura y seguridad 1.1, MO4): picos de errores de la app y de la
+# sincronización, y sugerencias que no salen por correo.
 set -euo pipefail
 url="${DATABASE_URL:?Define DATABASE_URL}"
 limit_mb="${LIMITE_MB:-500}"
@@ -74,12 +77,45 @@ checks(name, ok) as (values
   ('se borra lo caducado (plazos de conservación)',
     not exists (select 1 from public.households where deleted_at < $old)
     and not exists (select 1 from public.tasks where deleted_at < $old)),
-  ('sesiones nuevas en 24 h por debajo del umbral', $sessions_sql)
+  ('sesiones nuevas en 24 h por debajo del umbral', $sessions_sql),
+  -- Pico: más de 50 errores en 24 h y más del triple de la media diaria de la semana anterior.
+  ('sin pico de errores de la app en 24 h',
+    (select count(*) from public.usage_events where name = 'error' and at > now() - interval '1 day')
+      <= greatest(50, 3 * (select count(*) from public.usage_events where name = 'error'
+        and at > now() - interval '8 days' and at <= now() - interval '1 day') / 7)),
+  -- Más de 5 instalaciones y más del 20 % de las activas con errores al sincronizar en 24 h.
+  ('sin pico de errores al sincronizar en 24 h',
+    (select count(distinct install_id) * 5 <= greatest(25, (select count(distinct install_id)
+        from public.usage_events where at > now() - interval '1 day'))
+      from public.usage_events where name = 'error' and at > now() - interval '1 day'
+        and (detail like 'Error al sincronizar%' or detail like 'Error al recuperar%'))),
+  -- Solo cuando el correo ya ha funcionado alguna vez (sin la clave de Resend no sale ninguno).
+  ('las sugerencias salen por correo',
+    not exists (select 1 from public.feedback where emailed_at is not null)
+    or not exists (select 1 from public.feedback where emailed_at is null
+      and created_at > now() - interval '7 days' and created_at < now() - interval '1 hour'))
 )
 select case when ok then '✅' else '❌' end, name from checks order by ok, name;
 rollback;
 SQL
 )"
+# Funciones del servidor: sin sesión deben contestar «no» (401/400), nunca «no existe» ni un fallo.
+if [ -n "${SUPABASE_URL:-}" ]; then
+  case "$SUPABASE_URL" in
+    https://*.supabase.co | http://localhost:* | http://127.0.0.1:*) ;;
+    *) echo "SUPABASE_URL no es la de un proyecto de Supabase"; exit 2 ;;
+  esac
+  for fn in avisar sugerencia; do
+    code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -X POST \
+      -H 'Content-Type: application/json' --data '{}' "${SUPABASE_URL%/}/functions/v1/$fn" || true)"
+    case "$code" in
+      4[0-9][0-9]) [ "$code" != 404 ] && ok='✅' || ok='❌' ;;
+      *) ok='❌' ;;
+    esac
+    result="$result
+$ok|la función $fn está desplegada y responde"
+  done
+fi
 printf '%s\n' "$result" | sed 's/|/ /'
 if printf '%s\n' "$result" | grep -q '^❌'; then
   if [ "${GITHUB_ACTIONS:-}" = "true" ]; then

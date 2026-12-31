@@ -49,3 +49,4 @@ yarn-error.*
 
 # Firebase: lo escribe la CI desde la variable GOOGLE_SERVICES_JSON
 google-services.json
+coverage/

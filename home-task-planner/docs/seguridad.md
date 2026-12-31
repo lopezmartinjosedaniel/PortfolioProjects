@@ -354,6 +354,16 @@ tareas, 200 rutinas y 100.000 registros); detalle en `docs/pruebas-de-requisitos
 | 58  | Registros, saltos, peticiones, planes, ausencias, avisos y tareas de rutinas no tenían máximo por hogar: una persona del hogar (o una sesión robada) podía llenar la base de datos                                                            | Media    | Corregido: máximos por hogar (p. ej. 200.000 registros, 2000 ausencias) comprobados una vez por envío (16 ms con 100.000 registros)                                                                         |
 | 59  | El máximo de 6 personas por hogar solo lo comprobaba la app                                                                                                                                                                                   | Baja     | Corregido: también el servidor                                                                                                                                                                              |
 
+## Decimosexta fase (0.105): monitorización para quien opera
+
+Decisiones MO1–MO5 (lienzo de Arquitectura y seguridad, 1.1); detalle en
+[monitorización](monitorizacion.md). SonarQube Cloud en cada cambio; `server_health()` solo para
+operadores y solo con cifras agregadas (prueba en `tests.sql`: sin ser operador, se rechaza); la
+vigilancia diaria avisa de picos de errores, sugerencias sin correo y funciones que no responden
+(pruebas en `vigilar.test.sh`); los avisos de Supabase, cada semana. Los registros públicos solo
+llevan nombres de comprobaciones y de avisos. El token de Supabase de la revisión semanal puede
+gestionar toda la cuenta: solo lo usa ese trabajo, sin código de terceros salvo `curl` y `jq`.
+
 ## Cobertura
 
 Repaso por las categorías de OWASP MASVS (app móvil) y OWASP API Security Top 10 (servidor), con

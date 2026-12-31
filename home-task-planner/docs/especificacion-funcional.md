@@ -300,7 +300,10 @@ tramo de personas. Se envía tras sincronizar y al salir de la app, en lotes de 
 `is_operator()`) tiene Resumen (activos, sesiones, tareas, retención D1/D7/D30, versiones y
 ajustes), Journeys (recorridos de 3 pasos y pantallas), Funnels (Bienvenida, Invitar, Avisos y
 Activación) y Logs (errores agrupados por mensaje, versión y pantalla). Alta de operador: id de
-cuenta en Ajustes › Sincronización (0.70.1; también en el registro) y el workflow con la entrada «operador».
+cuenta en Ajustes › Sincronización (0.70.1; también en el registro) y el workflow con la entrada «operador». Desde la 0.105 (MO2) también tiene **Servidor** (`server_health()`): hogares activos y nuevos,
+personas conectadas, avisos enviados, sugerencias sin correo, errores de la app y al sincronizar y
+espacio, con los mismos avisos que la vigilancia diaria; las vistas pasan a chips que bajan de
+línea. Ver [monitorización](monitorizacion.md).
 
 **Mucho historial (0.71, D8).** Medido con tres años de un hogar de dos personas (unos 7.700
 registros, prueba `rendimiento.test.ts`): las cuentas con fechas van por número de día con caché,

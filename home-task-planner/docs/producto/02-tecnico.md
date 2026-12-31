@@ -26,13 +26,13 @@ home-task-planner/
 │       ├── lib/                # registro, análisis de uso, versión, privacidad, utilidades
 │       └── ui/                 # componentes, tema, mascota, tutorial, hojas
 ├── supabase/
-│   ├── migrations/             # 47 migraciones SQL (tablas, RLS, RPC)
+│   ├── migrations/             # 57 migraciones SQL (tablas, RLS, RPC)
 │   ├── functions/avisar        # Edge Function: push FCM solo de datos
 │   ├── functions/sugerencia    # Edge Function: correo de sugerencias (Resend)
 │   ├── tests/                  # pruebas SQL y de aplicación de migraciones
 │   ├── aplicar.sh              # aplica las migraciones pendientes
 │   ├── ensayo.sh               # las ensaya antes con una copia de los datos (0.90.5)
-│   ├── vigilar.sh              # comprobaciones diarias de solo lectura (0.90.5)
+│   ├── vigilar.sh              # comprobaciones diarias de solo lectura (0.90.5, 0.105)
 │   └── copia.sh                # copia cifrada y restauración
 ├── descarga/                   # página de descarga (plantilla y generador)
 ├── scripts/                    # búsqueda de secretos, auditoría, licencias
