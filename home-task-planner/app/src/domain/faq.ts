@@ -29,6 +29,13 @@ export const FAQ: Faq[] = [
     action: { label: 'Visitas en casa', route: '/visitas' },
   },
   {
+    id: 'guias',
+    q: '¿Cómo se hace una tarea que nunca he hecho?',
+    a: 'En la ficha de la tarea, «¿Cómo se hace?» abre una guía corta: qué necesitas, los pasos, un truco y avisos de seguridad. Todas las guías están también en Casa › «Cómo se hace», aunque la tarea no esté en tu hogar, y desde cada una puedes buscar un vídeo.',
+    keys: ['como', 'guia', 'guias', 'nunca', 'aprender', 'tutorial', 'video', 'pasos', 'hacer'],
+    action: { label: 'Cómo se hace', route: '/guias' },
+  },
+  {
     id: 'nota',
     q: '¿Puedo apuntar cómo se hace una tarea?',
     a: 'Sí: en la ficha de la tarea, «Nota». Escribe el producto, dónde está o cualquier truco (hasta 300 caracteres). Sale en la ficha y en el temporizador, y la ve todo el hogar.',

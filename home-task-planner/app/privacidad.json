@@ -40,6 +40,11 @@
       "label": "Datos de uso",
       "value": "solo si lo permites",
       "detail": "Si aceptas «Ayudar a mejorar Hogarín», el móvil envía qué pantallas abres, acciones como marcar una tarea, la versión, el tema y los errores técnicos, con un identificador aleatorio que cambia cada 90 días. Nunca nombres, títulos de tareas, notas, gastos ni tu cuenta. Solo lo ve quien mantiene la app, en conjunto, y se borra a los 90 días. Para frenar abusos, el servidor solo cuenta cuántos envía cada cuenta al día, sin saber cuáles, y ese contador se borra al día siguiente. Se quita en Privacidad y tus datos."
+    },
+    {
+      "label": "Enlaces a otras apps",
+      "value": "no les damos datos",
+      "detail": "Algunos botones abren otras apps o webs: el vídeo de una guía (YouTube), el grupo del hogar (WhatsApp, Telegram o Signal) y la lista de la compra (Bring!). Hogarín solo les pasa lo que se ve en el botón, como la búsqueda «cómo fregar el suelo» o el texto que eliges compartir. Lo que hagas allí se rige por su propia política de privacidad."
     }
   ]
 }

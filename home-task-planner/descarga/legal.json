@@ -1,5 +1,5 @@
 {
-  "actualizado": "27 de diciembre de 2026",
+  "actualizado": "31 de diciembre de 2026",
   "contactoPorDefecto": "desde la app, en Ajustes › Enviar una sugerencia (escribe «Privacidad» al principio)",
   "paginas": [
     {
@@ -26,7 +26,8 @@
         {
           "h": "Lo que no hacemos",
           "p": [
-            "Sin publicidad, sin vender ni ceder datos, sin perfiles, sin cookies y sin rastreo de terceros. No pedimos edad, email ni teléfono."
+            "Sin publicidad, sin vender ni ceder datos, sin perfiles, sin cookies y sin rastreo de terceros. No pedimos edad, email ni teléfono.",
+            "Algunos botones abren otras apps o webs (el vídeo de una guía en YouTube, el grupo del hogar en WhatsApp, Telegram o Signal, la lista de Bring!). Solo les pasamos lo que muestra el botón, como la búsqueda «cómo fregar el suelo»; lo que hagas allí se rige por su propia política."
           ]
         },
         {

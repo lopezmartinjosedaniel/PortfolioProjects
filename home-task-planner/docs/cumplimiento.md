@@ -46,6 +46,8 @@ operadores (`app_operators`, alta con el workflow). Antes de responder, los paso
 bienvenida esperan en el móvil y se borran si la respuesta es que no. Al quitar el permiso se
 borra lo pendiente de enviar.
 
+**Enlaces a otras apps (0.105).** El vídeo de una guía abre una búsqueda de YouTube en el navegador o su app, con solo el texto del botón («cómo fregar el suelo»), tras un aviso de que se sale de Hogarín. El grupo del hogar (WhatsApp, Telegram o Signal) y Bring! reciben solo lo que se elige compartir. Ninguno recibe ids ni datos de la cuenta. Explicado en Privacidad (app y web).
+
 ## Normas revisadas
 
 ### RGPD y LOPDGDD (España)
