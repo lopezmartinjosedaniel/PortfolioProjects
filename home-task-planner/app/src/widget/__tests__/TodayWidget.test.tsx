@@ -175,3 +175,41 @@ describe('widget Hoy adaptable (0.56)', () => {
     expect(t).toContain('Hoy se ha hecho 1 tarea.');
   });
 });
+
+describe('franja de fiesta (0.105, WG1 B + D)', () => {
+  const festive = (size: WidgetSize, greeting: string | null = '¡Felices fiestas!') =>
+    JSON.stringify(
+      buildWidgetTree(
+        <TodayWidget
+          data={{
+            kind: 'ready',
+            mascot: 'happy',
+            costume: 'christmas',
+            greeting,
+            pending: [item({})],
+            done: [],
+            vacation: false,
+            streak: 0,
+            pendingMinutes: 0,
+            doneMinutes: 0,
+          }}
+          size={size}
+        />,
+      ),
+    );
+
+  it('con disfraz y sitio, arriba van el saludo y el cordel con adornos', () => {
+    const t = festive(BIG);
+    expect(t).toContain('¡Felices fiestas!');
+    expect(t).toContain('viewBox=\\"0 0 ');
+    expect(t).not.toContain('¡Feliz 8M');
+  });
+
+  it('en 4×1 no hay franja: no se aprieta lo demás', () => {
+    expect(festive({ width: 300, height: 70 })).not.toContain('¡Felices fiestas!');
+  });
+
+  it('sin disfraz no hay franja', () => {
+    expect(tree([item({})])).not.toContain('Hogarín está de fiesta');
+  });
+});

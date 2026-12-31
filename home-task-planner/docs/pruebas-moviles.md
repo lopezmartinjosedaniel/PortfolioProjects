@@ -542,6 +542,11 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 5. Pon a dormir o a pensar a Hogarín con un disfraz: las zetas y las burbujas salen en su sitio, junto a la cabeza.
 6. Widgets «Hoy» y «Racha» con disfraz: el objeto cabe entero.
 7. Activa «Icono de la app en fiestas» y sal de la app: el icono lleva el fondo de color de la fiesta (azul noche en Navidad) y el objeto grande. Con iconos temáticos de Android, el icono monocromo es el de siempre.
+8. El fondo del icono está lleno de adornos de la fiesta (copos, bolas y estrellas en Navidad) por todos los lados; ninguno toca el logo ni el gorro.
+9. El gorro de Navidad se apoya en el pico del tejado: ribete blanco recto, cono rojo y pompón. Con el brote del Día de la Tierra, el tallo sale de dentro de la chimenea.
+10. Haz que Hogarín celebre, se preocupe y duerma: el objeto salta, se ladea y se cae de lado; dormida no hay ambiente.
+11. Día de las Mujeres: el lazo violeta se reconoce. El widget de Hoy pone «8M · Día Internacional de las Mujeres», sin «Feliz».
+12. Widget de Hoy en 4×2 con Navidad: arriba «¡Felices fiestas!» y una guirnalda; en tema oscuro todos los adornos se ven. En 4×1 no sale la franja.
 
 ### 5.130 · Chat en su pantalla y tarjetas enteras (0.104.4)
 

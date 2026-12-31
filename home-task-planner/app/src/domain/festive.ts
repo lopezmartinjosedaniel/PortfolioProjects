@@ -747,3 +747,45 @@ export function festiveHelp(today: ISODate, s: FestiveSettings): string {
   }
   return 'Se viste en los festivos de tu calendario y en las fiestas que elijas.';
 }
+
+/**
+ * Saludo del widget en cada fiesta (0.105, WG1 D). Se cuida qué se felicita: las fiestas de
+ * celebración llevan «¡Feliz…!», y los días de reivindicación o recuerdo (8M, Día de la Tierra,
+ * Orgullo, Día de Muertos) solo se nombran. Un festivo del calendario se nombra tal cual, sin
+ * felicitar, porque no sabemos qué se conmemora.
+ */
+export const FESTIVAL_GREETINGS: Record<FestivalId, string> = {
+  newYear: '¡Feliz Año Nuevo!',
+  valentine: '¡Feliz San Valentín!',
+  carnival: '¡Feliz Carnaval!',
+  halloween: '¡Feliz Halloween!',
+  muertos: 'Día de Muertos',
+  anniversary: '¡Feliz aniversario del hogar!',
+  women: '8M · Día Internacional de las Mujeres',
+  earth: 'Día de la Tierra',
+  pride: 'Mes del Orgullo',
+  christmas: '¡Felices fiestas!',
+  kings: '¡Feliz Día de Reyes!',
+  orthodoxChristmas: '¡Felices fiestas!',
+  easter: '¡Felices Pascuas!',
+  ramadan: 'Ramadán Kareem',
+  eidFitr: 'Eid Mubarak',
+  eidAdha: 'Eid Mubarak',
+  diwali: '¡Feliz Diwali!',
+  holi: '¡Feliz Holi!',
+  lunarNewYear: '¡Feliz Año Nuevo lunar!',
+  nowruz: '¡Feliz Nowruz!',
+};
+
+/** El saludo de hoy, o null si no toca disfraz (misma regla que {@link festiveCostume}). */
+export function festiveGreeting(date: ISODate, s: FestiveSettings): string | null {
+  const holiday = holidayOn(date, s);
+  if (holiday) return holiday;
+  const ctx = s.context ?? {};
+  for (const id of PRIORITY) {
+    if (!s.festivals.has(id)) continue;
+    const f = FESTIVALS.find((x) => x.id === id)!;
+    if (f.active(date, ctx)) return FESTIVAL_GREETINGS[id];
+  }
+  return null;
+}

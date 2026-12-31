@@ -2,7 +2,8 @@
 // con el objeto de cada disfraz de Hogarín encima (sin el ambiente) y un fondo con el color de la
 // fiesta. Genera en assets/festive-icons/, para que el plugin withFestiveIcons los copie a Android:
 // - <disfraz>.png: primer plano del icono adaptable (432 × 432, transparente);
-// - bg-<disfraz>.png: su fondo (432 × 432, degradado de COSTUME_ICON_BACKGROUND);
+// - bg-<disfraz>.png: su fondo (432 × 432, degradado de COSTUME_ICON_BACKGROUND), con los
+//   adornos de la fiesta repartidos alrededor del logo (IC5, domain/festiveDecor);
 // - legacy-<disfraz>.png: icono clásico (192 × 192).
 //
 // Solo hace falta al cambiar un disfraz o el logo: `node scripts/iconos-fiesta.mjs` desde app/.
@@ -18,7 +19,7 @@ const { chromium } = require('playwright');
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'iconos-'));
-for (const f of ['mascot', 'festive', 'dates', 'dateNames']) {
+for (const f of ['mascot', 'festive', 'festiveDecor', 'dates', 'dateNames']) {
   const code = fs.readFileSync(path.join(root, 'src/domain', `${f}.ts`), 'utf8');
   const out = ts.transpileModule(code, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
@@ -27,6 +28,7 @@ for (const f of ['mascot', 'festive', 'dates', 'dateNames']) {
 }
 const { costumeLayers, COSTUME_ICON_BACKGROUND } = require(path.join(tmp, 'mascot.js'));
 const { ALL_COSTUMES } = require(path.join(tmp, 'festive.js'));
+const { iconDecor } = require(path.join(tmp, 'festiveDecor.js'));
 
 // El dibujo de la mascota (lienzo de 200) puesto sobre la casa del logo (lienzo de 1024).
 const SCALE = 2.26;
@@ -43,13 +45,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: SIZE, height: SIZE } });
 for (const costume of ALL_COSTUMES) {
   const { under = '', over = '' } = costumeLayers(costume);
-  const [from, to] = COSTUME_ICON_BACKGROUND[costume];
-  const gradient =
-    `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
-    `<stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>`;
-  const bg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 1024 1024">${gradient}<rect width="1024" height="1024" fill="url(#g)"/></svg>`;
-  await page.setContent(`<html><body style="margin:0">${bg}</body></html>`);
-  await page.locator('svg').screenshot({ path: path.join(outDir, `bg-${costume}.png`) });
+
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 1024 1024">` +
     // Lo de debajo (antifaz, manchas) queda bajo las líneas del logo, como en la mascota.
@@ -60,12 +56,45 @@ for (const costume of ALL_COSTUMES) {
   await page
     .locator('svg')
     .screenshot({ path: path.join(outDir, `${costume}.png`), omitBackground: true });
+  // Lo que ocupan el logo y el objeto (rejilla de 8 en el lienzo de 1024): ahí no van adornos.
+  const fgData = fs.readFileSync(path.join(outDir, `${costume}.png`)).toString('base64');
+  const taken = await page.evaluate(async (src) => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, 128, 128);
+    const d = ctx.getImageData(0, 0, 128, 128).data;
+    const out = [];
+    for (let i = 0; i < 128 * 128; i++) out.push(d[i * 4 + 3] > 8 ? 1 : 0);
+    return out;
+  }, `data:image/png;base64,${fgData}`);
+  const free = (x, y, r) => {
+    const m = r + 18;
+    for (let gy = Math.floor((y - m) / 8); gy <= Math.floor((y + m) / 8); gy++)
+      for (let gx = Math.floor((x - m) / 8); gx <= Math.floor((x + m) / 8); gx++) {
+        if (gx < 0 || gy < 0 || gx > 127 || gy > 127) continue;
+        if (Math.hypot(gx * 8 + 4 - x, gy * 8 + 4 - y) > m) continue;
+        if (taken[gy * 128 + gx]) return false;
+      }
+    return true;
+  };
+  const decor = iconDecor(costume, free);
+  const [from, to] = COSTUME_ICON_BACKGROUND[costume];
+  const gradient =
+    `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
+    `<stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>`;
+  const bg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 1024 1024">${gradient}<rect width="1024" height="1024" fill="url(#g)"/>${decor}</svg>`;
+  await page.setContent(`<html><body style="margin:0">${bg}</body></html>`);
+  await page.locator('svg').screenshot({ path: path.join(outDir, `bg-${costume}.png`) });
   // Icono clásico (Android 7, sin iconos adaptables): fondo y logo, zona visible, esquinas redondas.
   const inner = svg.slice(svg.indexOf('>') + 1, svg.lastIndexOf('</svg>'));
   const legacy =
     `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="171 171 682 682">` +
     `${gradient.replace('</defs>', '')}<clipPath id="c"><rect x="171" y="171" width="682" height="682" rx="120"/></clipPath></defs>` +
-    `<g clip-path="url(#c)"><rect width="1024" height="1024" fill="url(#g)"/>` +
+    `<g clip-path="url(#c)"><rect width="1024" height="1024" fill="url(#g)"/>${decor}` +
     `${inner}</g></svg>`;
   await page.setViewportSize({ width: 192, height: 192 });
   await page.setContent(

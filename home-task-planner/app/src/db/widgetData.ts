@@ -2,7 +2,7 @@ import { isNull } from 'drizzle-orm';
 
 import { onVacation } from '@/domain/absences';
 import type { ISODate } from '@/domain/dates';
-import { FESTIVE_KEY, festiveCostume, type Costume } from '@/domain/festive';
+import { FESTIVE_KEY, festiveCostume, festiveGreeting, type Costume } from '@/domain/festive';
 import { readFestiveSettings } from './festiveSettings';
 import {
   MASCOT_COLOR_KEY,
@@ -52,6 +52,8 @@ export type WidgetData =
       kind: 'ready';
       /** Disfraz de fiesta de Hogarín (0.47), si toca y está activado. */
       costume?: Costume | null;
+      /** Saludo de la fiesta (0.105, WG1 D), si va disfrazado. */
+      greeting?: string | null;
       /** Color de Hogarín elegido en Ajustes (0.74). */
       color?: MascotColor;
       /** Cara de Hogarín según cómo va el día (0.38); null si está oculta en Ajustes. */
@@ -103,10 +105,11 @@ export function widgetExpression(
 export function widgetData(db: Db, today: ISODate): WidgetData {
   const me = getMe(db);
   const showMascot = getLocal(db, MASCOT_KEY) !== 'off';
-  const costume =
-    showMascot && getLocal(db, FESTIVE_KEY) !== 'off'
-      ? festiveCostume(today, readFestiveSettings(db))
-      : null;
+  const festive =
+    showMascot && getLocal(db, FESTIVE_KEY) !== 'off' ? readFestiveSettings(db) : null;
+  const costume = festive ? festiveCostume(today, festive) : null;
+  // Saludo de la fiesta (0.105, WG1 D), solo si Hogarín va disfrazado.
+  const greeting = festive && costume ? festiveGreeting(today, festive) : null;
   const color = parseMascotColor(getLocal(db, MASCOT_COLOR_KEY));
   if (!me) return { kind: 'no-home', mascot: showMascot ? 'thinking' : null, costume, color };
   const absences = loadAbsences(db);
@@ -153,6 +156,7 @@ export function widgetData(db: Db, today: ISODate): WidgetData {
     kind: 'ready',
     mascot: showMascot ? widgetExpression(pending, done.length, vacation) : null,
     costume,
+    greeting,
     color,
     pending,
     done,

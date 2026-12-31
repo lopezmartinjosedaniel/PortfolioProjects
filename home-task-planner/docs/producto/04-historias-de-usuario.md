@@ -940,6 +940,13 @@ Como miembro, quiero que Hogarín se vista en mis fiestas, no en las que la app 
 - Desde la 0.105 (lienzo de UX 44): el objeto es grande y siempre arriba (tejado o chimenea),
   sin que lo tape el brazo, con un toque de ambiente alrededor (DF1 A, DF2 A, DF3 B, DF5 A). En
   el botón redondo de Hoy va sin el ambiente.
+- Segunda vuelta de la 0.105 (lienzo de UX 44.6): cada objeto encaja en su sitio (EN1 B: el
+  gorro se apoya en el pico, lo de la chimenea sale de dentro, las luces siguen el tejado), lleva
+  el contorno oscuro de Hogarín (EN2 B) y se mueve con su cara (EN3 B: salta, se ladea, se cae
+  dormida; dormida, sin ambiente). El lazo del 8M es el lazo violeta de solidaridad.
+- El widget de Hoy lleva arriba una franja con el saludo de la fiesta y una guirnalda de sus
+  adornos (WG1 B + D). Se felicitan las celebraciones; el 8M, el Día de la Tierra, el Orgullo y el
+  Día de Muertos solo se nombran, y un festivo del calendario se nombra tal cual. En 4×1 no sale.
 
 **HU12.13 · Resumen y totales en la vista Semana** — S · 0.101 · ✅
 Como miembro, quiero ver en Calendario › Semana el resumen del día elegido, sus totales de la semana
@@ -986,7 +993,7 @@ Como miembro, quiero que el icono de la app también se disfrace, si lo pido.
 
 - Apagado de entrada; se ofrece al encender los disfraces (Ajustes › Disfraces en fiestas).
 - Lleva el mismo objeto que Hogarín ese día (sin el ambiente), sobre un fondo con el color de la
-  fiesta (0.105, DF4 B), y cambia al salir de la app. El icono monocromo no cambia. Algunos lanzadores
+  fiesta (0.105, DF4 B) lleno de adornos repartidos que nunca tapan ni oscurecen el logo (IC5), y cambia al salir de la app. El icono monocromo no cambia. Algunos lanzadores
   tardan o quitan el icono de la pantalla de inicio; la app lo avisa.
 
 ## E15 · Privacidad y datos
