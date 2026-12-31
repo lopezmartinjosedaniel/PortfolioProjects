@@ -84,9 +84,13 @@ describe('widgets «Racha» y «Tiempo de hoy» (0.50)', () => {
       [320, 320],
     ]) {
       const s = streakLayout({ width, height }, true, 'Te quedan 10');
-      const used = s.padTop + line(s.number) + line(s.text) * s.lines + s.mascotHeight;
-      expect(used).toBeLessThanOrEqual(height);
-      expect(s.mascotWidth).toBeLessThanOrEqual(width);
+      // Texto a la izquierda y Hogarín a la derecha: cada columna cabe en alto y en ancho.
+      expect(s.padTop + line(s.number) + line(s.text) * s.lines).toBeLessThanOrEqual(
+        Math.max(height, line(18) + line(10) + 4),
+      );
+      expect(s.padTop + s.mascotHeight).toBeLessThanOrEqual(height);
+      expect(s.mascotWidth).toBeLessThanOrEqual(width / 2);
+      expect(s.textWidth + s.mascotWidth).toBeLessThanOrEqual(width - 24 - 4);
       const t = timeLayout({ width, height }, '1 h 15 min', '4 tareas · llevas 35 min');
       expect(t.padY * 2 + line(t.title) + line(t.big) + line(t.small)).toBeLessThanOrEqual(
         Math.max(height, line(18) + 2 * line(11) + 8),

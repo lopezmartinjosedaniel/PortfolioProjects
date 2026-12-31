@@ -2,6 +2,7 @@
   {
     "version": "0.105.1",
     "cambios": [
+      "El widget «Racha» se ve como en el diseño: la llama, la cifra y la frase a la izquierda, y Hogarín más grande a la derecha, asomando por abajo.",
       "En fiestas, los widgets «Racha» y «Tiempo de hoy» también llevan la guirnalda arriba, como el de Hoy (salvo si los pones muy bajos, para no apretar la cifra).",
       "En Android 15 o posterior, al añadir un widget, su vista previa también va de fiesta: Hogarín disfrazado, con la guirnalda y el saludo del día. Al acabar la fiesta vuelve la de siempre."
     ]
