@@ -533,6 +533,15 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
+### 5.132 · Guías de tareas (0.105)
+
+1. Abre una tarea «Fregar el suelo» que te toque hoy: sale «¿Primera vez con esta tarea?». Toca «Ver guía»: se abre la guía con qué necesitas, 5 pasos y el aviso de la lejía. Al cerrar y volver, el aviso ya no sale.
+2. Abre otra tarea con guía que te toque (por ejemplo, «Limpiar el baño»): sale el aviso. Toca «No volver a mostrar»: no vuelve a salir en ninguna tarea; «ⓘ ¿Cómo se hace?» sigue ahí.
+3. En la guía, «Usar como pasos de esta tarea»: la ficha muestra los pasos para marcarlos. Repite: pregunta antes de cambiarlos.
+4. «Buscar un vídeo en YouTube»: avisa y abre YouTube (app o navegador) con «cómo fregar el suelo».
+5. Crea una tarea «Fregar suelo cocina»: tiene guía. Una tarea «Pagar el alquiler» no tiene el botón.
+6. Con TalkBack: el botón se lee «¿Cómo se hace? Guía de…», y los pasos se leen en orden.
+
 ### 5.131 · Disfraces renovados e icono con el color de la fiesta (0.105)
 
 1. Ajustes › Disfraces en fiestas: elige Navidad y abre Hoy. El gorro es grande y va sobre el tejado, con copos alrededor; el brazo que saluda no lo tapa.

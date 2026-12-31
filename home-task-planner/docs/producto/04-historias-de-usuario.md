@@ -204,6 +204,19 @@ Como persona, quiero que una tarea tenga pasos para no olvidarme de nada.
 - Hasta 20 pasos; se marcan en la ficha y el temporizador y se sincronizan («2/5 pasos»).
 - Al marcar la tarea como hecha, los pasos se desmarcan para la próxima vez.
 
+**HU4.6b · Guía de una tarea** — S · 0.105 · ✅
+Como persona que hace una tarea por primera vez (por ejemplo, al independizarme), quiero ver cómo
+se hace sin tener que pedirlo ni buscar un ajuste (lienzo de UX 45: TG1 A, TG2 A + C, TG3 A, TG4
+A, TG5 A + C).
+
+- En la ficha, «ⓘ ¿Cómo se hace?» abre una guía: qué necesitas, de 3 a 6 pasos, un truco y, si
+  hay productos, un aviso de seguridad.
+- Hay guía para las tareas de las plantillas y para las propias con un título parecido.
+- «Usar como pasos de esta tarea» copia la guía a los pasos (si ya tenía, pregunta antes).
+- «Buscar un vídeo en YouTube» abre una búsqueda fuera de Hogarín, avisando antes.
+- La primera vez que me toca una tarea con guía, un aviso «¿Primera vez con esta tarea?» con «Ver
+  guía» y «No volver a mostrar». Sin juicio: nunca se da por hecho que alguien no sabe.
+
 **HU4.7 · Añadir con una frase** — S · 0.33 · ✅
 Como persona, quiero añadir una tarea escribiendo una frase.
 
