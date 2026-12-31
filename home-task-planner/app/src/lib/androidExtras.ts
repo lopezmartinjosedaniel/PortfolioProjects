@@ -10,6 +10,8 @@ type Native = {
   requestAddTile(): Promise<TileRequest>;
   powerSaveMode?(): boolean;
   setLauncherIcon?(name: string): void;
+  setWidgetPreview?(widget: string, base64Png: string): boolean;
+  removeWidgetPreview?(widget: string): boolean;
 };
 export type TileRequest = 'added' | 'already' | 'dismissed' | 'unsupported';
 
@@ -79,5 +81,27 @@ export function setLauncherIcon(name: string) {
     native()?.setLauncherIcon?.(name);
   } catch {
     // Si no se puede, el icono se queda como estaba.
+  }
+}
+
+/**
+ * Previsualización de un widget en el lanzador (0.105.1, Android 15+). Devuelve false solo si
+ * Android la rechaza por cambiarla demasiado a menudo; sin módulo o en Android antiguo, true
+ * (no hay nada que hacer y se queda la imagen fija).
+ */
+export function setWidgetPreview(widget: string, base64Png: string): boolean {
+  try {
+    return native()?.setWidgetPreview?.(widget, base64Png) ?? true;
+  } catch {
+    return true;
+  }
+}
+
+/** Vuelve a la previsualización fija del widget (la de app.json). */
+export function removeWidgetPreview(widget: string): boolean {
+  try {
+    return native()?.removeWidgetPreview?.(widget) ?? true;
+  } catch {
+    return true;
   }
 }

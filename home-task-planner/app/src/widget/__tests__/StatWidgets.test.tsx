@@ -126,3 +126,38 @@ describe('widgets «Racha» y «Tiempo de hoy» (0.50)', () => {
     expect(timeLayout({ width: 225, height: 70 }, '1 h 15 min', '4 tareas').bar).toBe(false);
   });
 });
+
+describe('guirnalda de fiesta en «Racha» y «Tiempo de hoy» (0.105.1, lienzo 44.5)', () => {
+  const svgWidths = (name: string, data: WidgetData, size: { width: number; height: number }) => {
+    const out: number[] = [];
+    const walk = (n: { type: string; props: Record<string, unknown>; children?: unknown[] }) => {
+      if (n.type === 'SvgWidget' && String(n.props.svgString).includes('viewBox="0 0 ')) {
+        const h = Number(n.props.height);
+        if (h === 14) out.push(Number(n.props.width));
+      }
+      (n.children as (typeof n)[] | undefined)?.forEach(walk);
+    };
+    walk(buildWidgetTree(renderFor(name, data, size)) as never);
+    return out;
+  };
+
+  it('en fiestas, arriba del todo y a lo ancho; fuera de fiestas, nada', () => {
+    const size = { width: 150, height: 100 };
+    const fiesta = ready({ costume: 'christmas' });
+    for (const name of [STREAK_WIDGET, TIME_WIDGET]) {
+      const tree = buildWidgetTree(renderFor(name, fiesta, size)) as {
+        children: { type: string; props: { height: number } }[];
+      };
+      expect(tree.children[0].type).toBe('SvgWidget');
+      expect(tree.children[0].props.height).toBe(14);
+      expect(svgWidths(name, ready(), size)).toEqual([]);
+    }
+    expect(svgWidths(TIME_WIDGET, fiesta, size)).toEqual([size.width - 24]);
+  });
+
+  it('si el widget es muy bajo, sin guirnalda para no apretar la cifra', () => {
+    const low = { width: 150, height: 60 };
+    expect(svgWidths(STREAK_WIDGET, ready({ costume: 'christmas' }), low)).toEqual([]);
+    expect(svgWidths(TIME_WIDGET, ready({ costume: 'christmas' }), low)).toEqual([]);
+  });
+});
