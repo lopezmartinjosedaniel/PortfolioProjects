@@ -737,3 +737,12 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 3. En una tablet en horizontal (840 dp o más): en Hoy, toca una tarea; su ficha sale a la derecha y la fila queda marcada. «Editar» abre el formulario; «Hecha» la marca sin salir de Hoy.
 4. En Casa, toca una habitación: sale a la derecha; dentro, toca una tarea y «Habitación» vuelve atrás. En Calendario, el día elegido sale a la derecha (semana y mes).
 5. Gira la tablet a vertical: vuelve a una sola columna sin perder lo que estabas haciendo. En el móvil nada cambia.
+
+### 5.134 · Ideas para tu casa (0.105)
+
+1. Casa › herramientas: «Ideas para tu casa» lleva el aviso «N nuevas». Ábrela: el aviso desaparece.
+2. «Añadir» en «Limpiar el microondas»: sale «Deshacer»; la tarea está en Cocina y la idea ya no sale.
+3. «Deshacer»: la tarea desaparece y la idea vuelve.
+4. «No me interesa» en otra idea: pasa a Descartadas; «Recuperar» la devuelve.
+5. «Ajustar» abre el formulario con el nombre y la frecuencia puestos.
+6. Añade un lavavajillas en Mantenimiento: aparece «Vaciar el lavavajillas» como nueva.

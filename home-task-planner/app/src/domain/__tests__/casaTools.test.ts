@@ -11,6 +11,7 @@ describe('herramientas de Casa (0.103, VC1–VC4)', () => {
       'Mantenimiento',
       'Gastos',
       'Bajar el ritmo',
+      'Ideas para tu casa',
       'Cómo se hace',
     ]);
     expect(t.every((x) => x.badge === null)).toBe(true);
@@ -24,6 +25,7 @@ describe('herramientas de Casa (0.103, VC1–VC4)', () => {
       'visitas',
       'a-fondo',
       'ritmo',
+      'ideas',
       'guias',
     ]);
     expect(t[0].badge).toBe('1 garantía');

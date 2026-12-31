@@ -3,7 +3,8 @@
  * casa». El orden es fijo para que se aprenda; lo que tiene algo pendiente pasa delante y lleva
  * un aviso corto. Sin nada pendiente no hay avisos.
  */
-export type CasaToolId = 'visitas' | 'a-fondo' | 'mantenimiento' | 'gastos' | 'ritmo' | 'guias';
+export type CasaToolId =
+  'visitas' | 'a-fondo' | 'mantenimiento' | 'gastos' | 'ritmo' | 'guias' | 'ideas';
 
 export type CasaTool = {
   id: CasaToolId;
@@ -52,6 +53,14 @@ export const CASA_TOOLS: Omit<CasaTool, 'badge'>[] = [
     route: '/ritmo',
     hint: 'Menos tareas durante una temporada',
   },
+  // Ideas para tu casa (0.105, lienzo 46.1, TR1 A): aviso solo con ideas nuevas.
+  {
+    id: 'ideas',
+    label: 'Ideas para tu casa',
+    icon: 'bulb-outline',
+    route: '/ideas',
+    hint: 'Tareas y mejoras que podríais añadir, si os sirven',
+  },
   // Guías de tareas (0.105, lienzo 45.2, TG6 C): también desde Ayuda.
   {
     id: 'guias',
@@ -71,6 +80,8 @@ export type CasaToolSignals = {
   deep: { done: number; total: number } | null;
   /** Temporada en que se propone la limpieza a fondo («de primavera»), o null. */
   deepSeason: string | null;
+  /** Ideas para tu casa sin ver (TR1 A). */
+  ideas?: number;
 };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -85,6 +96,8 @@ export function casaTools(s: CasaToolSignals): CasaTool[] {
       case 'a-fondo':
         if (s.deep) return `${s.deep.done} de ${s.deep.total}`;
         return s.deepSeason ? s.deepSeason.replace(/^de /, '') : null;
+      case 'ideas':
+        return s.ideas ? plural(s.ideas, 'nueva', 'nuevas') : null;
       default:
         return null;
     }

@@ -204,6 +204,18 @@ Como persona, quiero que una tarea tenga pasos para no olvidarme de nada.
 - Hasta 20 pasos; se marcan en la ficha y el temporizador y se sincronizan («2/5 pasos»).
 - Al marcar la tarea como hecha, los pasos se desmarcan para la próxima vez.
 
+**HU4.6c · Ideas para tu casa** — S · 0.105 · ✅
+Como hogar, quiero que Hogarín me sugiera tareas o mejoras que quizá no tenemos, sin que las
+añada por su cuenta (lienzo de UX 46.1: TR1 A, TR2 C, TR3 A, TR4 A, TR5 A).
+
+- Casa › «Ideas para tu casa», con el aviso «N nuevas» solo cuando hay ideas sin ver. Nunca en Hoy
+  ni como notificación.
+- Pestañas Tareas, Mejoras y Descartadas; cada idea dice dónde va, cada cuánto, cuánto lleva y por
+  qué se sugiere. Solo salen las que encajan (habitaciones, aparatos, temporada) y que ninguna
+  tarea cubre ya.
+- «Añadir» la crea con un toque y Deshacer; «Ajustar» abre el formulario; «No me interesa» la
+  lleva a Descartadas, de donde se recupera.
+
 **HU4.6b · Guía de una tarea** — S · 0.105 · ✅
 Como persona que hace una tarea por primera vez (por ejemplo, al independizarme), quiero ver cómo
 se hace sin tener que pedirlo ni buscar un ajuste (lienzo de UX 45: TG1 A, TG2 A + C, TG3 A, TG4
