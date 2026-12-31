@@ -26,7 +26,7 @@ home-task-planner/
 │       ├── lib/                # registro, análisis de uso, versión, privacidad, utilidades
 │       └── ui/                 # componentes, tema, mascota, tutorial, hojas
 ├── supabase/
-│   ├── migrations/             # 57 migraciones SQL (tablas, RLS, RPC)
+│   ├── migrations/             # 58 migraciones SQL (tablas, RLS, RPC)
 │   ├── functions/avisar        # Edge Function: push FCM solo de datos
 │   ├── functions/sugerencia    # Edge Function: correo de sugerencias (Resend)
 │   ├── tests/                  # pruebas SQL y de aplicación de migraciones

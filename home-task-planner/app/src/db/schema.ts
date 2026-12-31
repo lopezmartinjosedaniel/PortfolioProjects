@@ -293,6 +293,8 @@ export const householdSettings = sqliteTable('household_settings', {
   loadShares: text('load_shares'),
   /** Mensajes del hogar (0.104, CH0/CH6): null = apagados; 30, 90 o 365 días de conservación. */
   chatDays: integer('chat_days'),
+  /** Orden lógico de las tareas (0.105, DL2 y DL4): JSON {off, own}, `domain/logicalOrder.ts`. */
+  taskOrder: text('task_order'),
   ...syncColumns,
 });
 

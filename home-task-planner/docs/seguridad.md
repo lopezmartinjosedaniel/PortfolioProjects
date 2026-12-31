@@ -364,6 +364,14 @@ vigilancia diaria avisa de picos de errores, sugerencias sin correo y funciones 
 llevan nombres de comprobaciones y de avisos. El token de Supabase de la revisión semanal puede
 gestionar toda la cuenta: solo lo usa ese trabajo, sin código de terceros salvo `curl` y `jq`.
 
+### Orden lógico de las tareas (0.105, lienzo de UX 49.1)
+
+- `household_settings.task_order` (migración `20270415000000_orden_logico.sql`): solo ids de tareas
+  (órdenes incluidos quitados y órdenes propios), sin textos. Lo cambia cualquiera del hogar, como el
+  reparto acordado; RLS y `sync_push` como el resto de la fila. Restricción: un objeto JSON de 4000
+  caracteres como mucho (el máximo de un texto por `guard_row`); la app guarda como mucho 20 de cada.
+  Las versiones anteriores no envían la columna y no la borran (prueba SQL).
+
 ## Cobertura
 
 Repaso por las categorías de OWASP MASVS (app móvil) y OWASP API Security Top 10 (servidor), con

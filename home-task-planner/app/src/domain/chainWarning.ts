@@ -26,7 +26,8 @@ export function blocks<T extends ChainView>(task: ChainView, views: T[]): T[] {
   return views.filter((v) => v.afterTaskId === task.id && v.id !== task.id && v.waiting);
 }
 
-export type ChainTag = { kind: 'wait' | 'block' | 'after'; text: string };
+/** `order` (0.105): orden lógico, no bloquea («Después de «Aspirar el salón»»). */
+export type ChainTag = { kind: 'wait' | 'block' | 'after' | 'order'; text: string };
 
 /**
  * La etiqueta de la fila: «Espera a «X»», «Bloquea «Y»» (o «Bloquea 2 tareas») o, si la

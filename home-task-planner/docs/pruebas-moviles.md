@@ -771,3 +771,14 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 3. Con mucha diferencia de carga, «Tender» va a quien menos lleva aunque no pusiera la lavadora.
 4. Casa › Reparto de la semana: «Lavadora» y «Tender» de días seguidos salen con la misma persona cuando van parejos.
 5. «Recalcular reparto» no separa una cadena de días distintos si van parejos.
+
+### 5.138 · Orden lógico de las tareas (0.105, lienzo de UX 49.1)
+
+1. En una habitación con «Recoger», «Quitar el polvo», «Aspirar» y «Fregar el suelo» para hoy: en Hoy salen en ese orden y «Fregar el suelo» dice «Después de «Aspirar…»».
+2. Marca «Fregar el suelo» antes de aspirar: se marca sin preguntar nada.
+3. Cambia el tamaño de las filas: en Compacta la línea va al principio de los datos (dos líneas, como siempre); en Mínima no sale texto y la fila sigue en una línea; en Cómoda, una píldora como la de las encadenadas.
+4. Con «Mi orden», el orden que pusiste no cambia; la línea «Después de…» sigue.
+5. Ficha de «Fregar el suelo» › Orden: «Después de «Aspirar…»» con «Lógico»; tócalo: pasa a «Quitado» y en Hoy desaparece la línea. Vuelve a tocarlo.
+6. «Hacer después de…» › elige «Regar las plantas»: sale como «Propio»; en otro móvil del hogar aparece tras sincronizar. Tócalo › Quitar.
+7. Con dos personas parejas en carga: aspirar y fregar del mismo día van a la misma persona; «¿Por qué a mí?» lo explica.
+8. TalkBack en Mínima: la fila lee «Después de «…»».

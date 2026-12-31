@@ -78,6 +78,7 @@ import { useCostPrompt } from '@/ui/useCostPrompt';
 import { afterLabel, taskMeta, waitLabel } from '@/ui/TaskRow';
 import { colors, fonts, radius, spacing, heading } from '@/ui/theme';
 import { useChainGuard } from '@/ui/ChainSheet';
+import { TaskOrderSection } from '@/ui/TaskOrder';
 
 /**
  * Ficha de una tarea (espec. HU14.6, 0.31): arriba lo que se hace con ella (hecha,
@@ -554,6 +555,9 @@ export function TaskDetail({
         {estimateLabel(totalMinutes, measured.length, !!row.estManualAt)}
         {routine ? ` ${reminderText}` : ''}
       </Text>
+
+      {/* Orden lógico (0.105, lienzo 49.1): no en las puntuales ya hechas ni en las eliminadas. */}
+      <TaskOrderSection taskId={row.id} tasks={views} />
 
       <Disclosure
         title="Más"

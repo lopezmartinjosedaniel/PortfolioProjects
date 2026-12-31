@@ -47,6 +47,8 @@ export type RebalanceTask = {
   roomId?: string;
   /** Tarea a la que sigue (encadenada). */
   afterTaskId?: string | null;
+  /** Orden lógico (0.105, DL3): tareas que van justo antes o después el mismo día. */
+  orderWith?: string[];
   /** Cuándo se hace ese día (0.96): con ausencias por horas, quién está a ese rato. */
   window?: TimeWindow | null;
 };
@@ -162,8 +164,9 @@ export function rebalanceWeek(input: RebalanceInput): Rebalance {
     list.push({ memberId, task: t });
     byDay.set(dayOf(t), list);
   };
-  const linked = (a: RebalanceTask, b: RebalanceTask): 'chain' | 'room' | null => {
+  const linked = (a: RebalanceTask, b: RebalanceTask): 'chain' | 'order' | 'room' | null => {
     if (a.afterTaskId === b.id || b.afterTaskId === a.id) return 'chain';
+    if (a.orderWith?.includes(b.id) || b.orderWith?.includes(a.id)) return 'order';
     if (a.roomId && a.roomId === b.roomId) return 'room';
     return null;
   };
@@ -180,9 +183,11 @@ export function rebalanceWeek(input: RebalanceInput): Rebalance {
       if (p.memberId !== memberId || p.task.id === t.id) continue;
       const kind = linked(t, p.task);
       if (!kind) continue;
-      if (kind === 'chain') chain++;
+      // El orden lógico (solo el mismo día) cuenta como una cadena.
+      const k = kind === 'order' ? 'chain' : kind;
+      if (k === 'chain') chain++;
       else room++;
-      if (!best || (kind === 'chain' && best.kind === 'room')) best = { kind, title: p.task.title };
+      if (!best || (k === 'chain' && best.kind === 'room')) best = { kind: k, title: p.task.title };
     }
     return { chain, room, best };
   };

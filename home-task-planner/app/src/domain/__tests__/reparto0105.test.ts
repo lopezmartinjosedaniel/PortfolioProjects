@@ -131,3 +131,82 @@ describe('RF2 · recalcular junta las encadenadas de días distintos', () => {
     ]);
   });
 });
+
+describe('DL3 · el orden lógico junta las tareas del mismo día', () => {
+  const task = (id: string, extra: Partial<PlanTask> = {}): PlanTask => ({
+    id,
+    intensity: 1,
+    frequencyDays: 7,
+    mode: 'rotating',
+    fixedMemberId: null,
+    openToAll: false,
+    ...extra,
+  });
+  const occ = (taskId: string, date: string) => ({
+    taskId,
+    date,
+    first: false,
+    overdue: false,
+    pinned: false,
+    timeMinutes: null,
+    estMinutes: 20,
+    who: { kind: 'rotation' as const },
+  });
+  const plan = (mopDate: string) =>
+    planWeek({
+      occurrences: [occ('aspirar', '2026-12-17'), occ('fregar', mopDate)],
+      tasks: new Map([
+        ['aspirar', task('aspirar', { orderWith: ['fregar'] })],
+        ['fregar', task('fregar', { orderWith: ['aspirar'] })],
+      ]),
+      memberIds: ['ana', 'sam'],
+      absences: [],
+      loads: new Map([
+        ['ana', 100],
+        ['sam', 95],
+      ]),
+      lastDoneBy: new Map(),
+      preferences: new Map(),
+      overrides: [],
+    });
+  const who = (p: ReturnType<typeof plan>) => new Map(p.items.map((i) => [i.taskId, i.memberId]));
+
+  it('en el reparto de la semana, el mismo día van a la misma persona', () => {
+    expect(who(plan('2026-12-17')).get('fregar')).toBe('sam');
+  });
+
+  it('otro día, el orden lógico no cuenta (no es una cadena)', () => {
+    // Sam ya lleva aspirar (+20): Ana va por debajo y friega.
+    expect(who(plan('2026-12-19')).get('fregar')).toBe('ana');
+  });
+
+  it('al recalcular, solo el mismo día', () => {
+    const t = (id: string, over: Partial<RebalanceTask> = {}): RebalanceTask => ({
+      id,
+      title: id,
+      due: TODAY,
+      estMinutes: 20,
+      intensity: 1,
+      memberId: 'm',
+      movable: true,
+      ...over,
+    });
+    const input = (mopDue: string) => ({
+      tasks: [
+        t('aspirar', { memberId: 'd', movable: false, orderWith: ['fregar'] }),
+        t('fregona', { memberId: 'm', movable: false }),
+        t('fregar', { due: mopDue, orderWith: ['aspirar'] }),
+      ],
+      memberIds: ['d', 'm'],
+      absences: [],
+      today: TODAY,
+      done: new Map(),
+      lastDoneBy: new Map(),
+      preferences: new Map(),
+    });
+    expect(rebalanceWeek(input(TODAY)).changes.map((c) => [c.taskId, c.to])).toEqual([
+      ['fregar', 'd'],
+    ]);
+    expect(rebalanceWeek(input('2026-12-18')).changes).toEqual([]);
+  });
+});

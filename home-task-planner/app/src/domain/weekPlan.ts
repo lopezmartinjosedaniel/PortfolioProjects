@@ -21,6 +21,8 @@ export type PlanTask = {
   dayPart?: string | null;
   /** Tarea a la que sigue (0.105, RF3): en un empate, quien hace la anterior hace esta. */
   afterTaskId?: string | null;
+  /** Orden lógico (0.105, DL3): las que van justo antes o después, si caen el mismo día. */
+  orderWith?: string[];
 };
 
 export type PlanOverride = { taskId: string; onDate: ISODate; memberId: string };
@@ -128,13 +130,16 @@ export function planWeek(input: PlanInput): WeekPlan {
   // Encadenadas (RF3): quién hace cada tarea la vez más reciente del reparto, para que en un
   // empate la siguiente de la cadena vaya a quien hace la anterior (o al revés).
   const latestDoer = new Map<string, string>();
-  const chainFor = (task: PlanTask): Map<string, number> => {
+  // Quién hace cada tarea cada día del reparto (para el orden lógico, que es del mismo día).
+  const doerOn = new Map<string, string>();
+  const chainFor = (task: PlanTask, date: ISODate): Map<string, number> => {
     const out = new Map<string, number>();
     const add = (id: string | undefined) => {
       if (id) out.set(id, (out.get(id) ?? 0) + 1);
     };
     if (task.afterTaskId) add(latestDoer.get(task.afterTaskId));
     for (const t of tasks.values()) if (t.afterTaskId === task.id) add(latestDoer.get(t.id));
+    for (const id of task.orderWith ?? []) add(doerOn.get(`${id}@${date}`));
     return out;
   };
   for (const [taskId, byMember] of lastDone) {
@@ -201,7 +206,7 @@ export function planWeek(input: PlanInput): WeekPlan {
         loads,
         lastDone.get(o.taskId) ?? new Map(),
         preferences.get(o.taskId) ?? new Map(),
-        { chain: chainFor(task) },
+        { chain: chainFor(task, o.date) },
       );
       source = 'proposed';
     }
@@ -214,6 +219,7 @@ export function planWeek(input: PlanInput): WeekPlan {
       byMember.set(memberId, o.date);
       lastDone.set(o.taskId, byMember);
       latestDoer.set(o.taskId, memberId);
+      doerOn.set(`${o.taskId}@${o.date}`, memberId);
     } else {
       unassigned += o.estMinutes;
     }

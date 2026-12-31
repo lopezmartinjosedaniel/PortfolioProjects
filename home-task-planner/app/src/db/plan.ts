@@ -2,6 +2,7 @@ import { and, eq } from 'drizzle-orm';
 
 import type { ISODate } from '@/domain/dates';
 import { forecastTasks } from '@/domain/forecast';
+import { activePairs, orderNeighbours, parseTaskOrder } from '@/domain/logicalOrder';
 import {
   overrideId,
   planEnd,
@@ -15,7 +16,7 @@ import { loadAbsences } from './personalRepo';
 import { activeOverrides } from './planOverrides';
 import { doneOnQuery, lastDoneQuery, lastSkipQuery, roomsQuery, tasksQuery } from './queries';
 import { getHousehold } from './repo';
-import { planOverrides } from './schema';
+import { householdSettings, planOverrides } from './schema';
 import {
   activeMembers,
   currentLoads,
@@ -64,6 +65,8 @@ export function weekPlanData(db: Db, today: ISODate): WeekPlanData {
     today,
     { absences, memberIds },
   );
+  const orderRaw = db.select({ v: householdSettings.taskOrder }).from(householdSettings).get();
+  const orderWith = orderNeighbours(activePairs(views, parseTaskOrder(orderRaw?.v ?? null)));
   const planTasks = new Map<string, PlanTask>(
     views.map((v) => [
       v.id,
@@ -77,6 +80,7 @@ export function weekPlanData(db: Db, today: ISODate): WeekPlanData {
         eligibleMemberIds: v.eligibleMemberIds,
         dayPart: v.dayPart,
         afterTaskId: v.afterTaskId,
+        orderWith: [...(orderWith.get(v.id) ?? [])],
       },
     ]),
   );

@@ -1420,6 +1420,18 @@ select public.sync_push('[{"table":"household_settings","row":{"id":"h1","househ
 reset role;
 select pg_temp.check((select load_shares like '%"m-ana":40%'
   from public.household_settings where id = 'h1'), 'el reparto acordado se guarda y una versión anterior no lo borra');
+-- Orden lógico (0.105, DL2/DL4): se guarda y una versión anterior (sin la columna) no lo borra.
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","task_order":"{\"off\":[\"t1>t2\"],\"own\":[]}","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-04-15T10:00:00.000Z"}}]');
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-04-15T11:00:00.000Z"}}]');
+reset role;
+select pg_temp.check((select task_order like '%t1>t2%'
+  from public.household_settings where id = 'h1'), 'el orden lógico se guarda y una versión anterior no lo borra');
+do $$ begin
+  update public.household_settings set task_order = 'no es json' where id = 'h1';
+  raise exception 'FALLA: se acepta un orden lógico que no es un objeto';
+exception when check_violation then raise notice 'ok · el orden lógico es un objeto JSON';
+end $$;
 select pg_temp.as_user(:eva);
 select pg_temp.check(not has_table_privilege('authenticated', 'public.extra_work', 'SELECT'), 'lo que no se ve no se lee directamente');
 do $$ begin

@@ -399,6 +399,15 @@ export function TaskRow({
               {overdue ? ' ' : ''}
               {task.title}
             </Text>
+            {/* Mínima (0.105): la cadena, solo con un icono; el texto lo lee TalkBack. */}
+            {minimal && !done && chain && chain.kind !== 'order' && chain.kind !== 'after' && (
+              <Ionicons
+                name="link"
+                size={13}
+                color={chain.kind === 'block' ? colors.warningText : colors.primaryDark}
+                importantForAccessibility="no"
+              />
+            )}
             {minimal && !done && (
               <Text style={styles.meta} numberOfLines={1}>
                 {task.estMinutes} min
@@ -418,6 +427,17 @@ export function TaskRow({
                 style={[styles.meta, { flex: 1 }, overdue && { color: colors.danger }]}
                 numberOfLines={1}
               >
+                {/* Compacta (0.105): la cadena o el orden, al principio de los datos, sin otra línea. */}
+                {!done && chain && (
+                  <Text
+                    style={[
+                      styles.chainText,
+                      { color: chain.kind === 'block' ? colors.warningText : colors.primaryDark },
+                    ]}
+                  >
+                    {chain.text} ·{' '}
+                  </Text>
+                )}
                 {note && <Text style={styles.note}>{note} · </Text>}
                 {compactMeta(task)}
                 {!done && steps && steps.total > 0 ? ` · ${stepsLabel(steps)}` : ''}
@@ -425,13 +445,13 @@ export function TaskRow({
             </View>
           )}
           {comfy && note && <Text style={styles.note}>{note}</Text>}
-          {!done && chain && (
+          {comfy && !done && chain && (
             <View
               style={[styles.chain, chain.kind !== 'block' ? styles.chainWait : styles.chainBlock]}
               importantForAccessibility="no-hide-descendants"
             >
               <Ionicons
-                name="link"
+                name={chain.kind === 'order' ? 'swap-vertical' : 'link'}
                 size={13}
                 color={chain.kind !== 'block' ? colors.primaryDark : colors.warningText}
               />
