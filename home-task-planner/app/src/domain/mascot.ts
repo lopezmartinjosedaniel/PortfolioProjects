@@ -418,8 +418,8 @@ const COSTUME_LAYERS: Record<Costume, CostumeLayers> = {
   women: {
     anchor: 'chimney',
     over: awarenessRibbon('#8E44AD', '#C9A2E6'),
-    // En el icono, sobre el fondo violeta del 8M, el lazo va claro con borde violeta oscuro.
-    icon: { over: outlined(awarenessRibbon('#F1E4FA', '#FFFFFF'), '#3D1352', 6) },
+    // En el icono, el lazo violeta lleva borde blanco, como el logo, sobre un lila más suave.
+    icon: { over: outlined(awarenessRibbon('#6E2A99', '#B98AD9'), '#FFFFFF', 7) },
     ambient: [
       [24, 22, 8],
       [194, 50, 6],
@@ -636,7 +636,7 @@ export const COSTUME_ICON_BACKGROUND: Record<Costume, string[]> = {
   muertos: ['#B5179E', '#6A0F5C'],
   anniversary: ['#3F8FD8', '#1F5A8E'],
   // Días de reivindicación (8M, Tierra, Orgullo): solo su color, sin adornos.
-  women: ['#8E44AD', '#5B2470'],
+  women: ['#B48AD3', '#9465BA'],
   earth: ['#2E9E5B', '#1E6B8E'],
   pride: ['#E8504A', '#F28C0F', '#F2D035', '#3BAE7C', '#3F8FD8', '#8E44AD'],
   easter: ['#3F8FD8', '#24609E'],
