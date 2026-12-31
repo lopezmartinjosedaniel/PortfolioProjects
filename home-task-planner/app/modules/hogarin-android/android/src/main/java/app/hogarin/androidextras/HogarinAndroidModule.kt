@@ -18,7 +18,9 @@ import expo.modules.kotlin.modules.ModuleDefinition
  * - requestAddTile(): pide a Android 13+ que ofrezca añadir la ficha;
  * - powerSaveMode(): si el ahorro de batería está activo (0.75: Hogarín deja de «respirar»);
  * - setLauncherIcon(nombre): icono de la app en fiestas (0.101, IC1). Se guarda y se aplica al
- *   salir de la app ([LauncherIcon]), porque cambiar de alias puede cerrar la actividad.
+ *   salir de la app ([LauncherIcon]), porque cambiar de alias puede cerrar la actividad;
+ * - setWidgetPreview(widget, png) / removeWidgetPreview(widget): previsualización de fiesta de
+ *   un widget en el lanzador (0.105.1, Android 15+, [WidgetPreview]).
  */
 class HogarinAndroidModule : Module() {
   private val context: Context
@@ -45,6 +47,14 @@ class HogarinAndroidModule : Module() {
 
     OnActivityEntersBackground {
       appContext.reactContext?.let { LauncherIcon.applyPending(it) }
+    }
+
+    Function("setWidgetPreview") { widget: String, base64Png: String ->
+      WidgetPreview.set(context, widget, base64Png)
+    }
+
+    Function("removeWidgetPreview") { widget: String ->
+      WidgetPreview.remove(context, widget)
     }
 
     Function("setTileText") { text: String ->

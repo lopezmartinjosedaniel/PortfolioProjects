@@ -9,6 +9,7 @@ import type { ISODate } from '@/domain/dates';
 import { MASCOT_COLOR_KEY } from '@/domain/mascot';
 import { useToday } from '@/lib/useToday';
 
+import { syncWidgetPreviews } from './festivePreview';
 import { renderFor, WIDGET_NAMES } from './render';
 
 /** Redibuja los tres widgets (Hoy, Racha y Tiempo de hoy) con los mismos datos. */
@@ -20,6 +21,8 @@ export function refreshWidget(today: ISODate) {
       renderWidget: (info) => renderFor(name, data, info),
     }).catch((e: unknown) => console.warn('[widget] no se pudo actualizar', e));
   }
+  // En fiestas, la previsualización del lanzador también va disfrazada (0.105.1).
+  void syncWidgetPreviews(data);
 }
 
 /** Redibuja el widget cuando cambian las tareas en la app y al salir de ella. */
