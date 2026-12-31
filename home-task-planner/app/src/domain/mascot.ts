@@ -203,173 +203,292 @@ const GOLD = '#F2B632';
 const big = (svg: string, x: number, y: number, k = 1.4) =>
   `<g transform="translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})">${svg}</g>`;
 
+/** Destello de cuatro puntas (ambiente de los disfraces, 0.105). */
+const sparkle = (x: number, y: number, r: number, color = GOLD) =>
+  `<path d="M${x} ${y - r} L${x + r * 0.3} ${y - r * 0.3} L${x + r} ${y} L${x + r * 0.3} ${y + r * 0.3} L${x} ${y + r} L${x - r * 0.3} ${y + r * 0.3} L${x - r} ${y} L${x - r * 0.3} ${y - r * 0.3} Z" fill="${color}"/>`;
+/** Copo de nieve. */
+const flake = (x: number, y: number, r: number) =>
+  stroke(
+    `M${x - r} ${y} L${x + r} ${y} M${x} ${y - r} L${x} ${y + r} M${x - r * 0.7} ${y - r * 0.7} L${x + r * 0.7} ${y + r * 0.7} M${x - r * 0.7} ${y + r * 0.7} L${x + r * 0.7} ${y - r * 0.7}`,
+    3,
+    FACE,
+  );
+/** Corazón con borde, para que se lea sobre cualquier color. */
+const bigHeart = (x: number, y: number, size: number, color: string) =>
+  heart(x, y, size, color).replace('/>', ' stroke="#9E2443" stroke-width="3"/>');
+/** Farolillo redondo (Año Nuevo lunar). */
+const roundLantern = (x: number, y: number, k: number) =>
+  big(
+    stroke(`M${x} ${y - 26} L${x} ${y - 16}`, 3, INK) +
+      `<rect x="${x - 9}" y="${y - 17}" width="18" height="5" rx="2" fill="${GOLD}"/>` +
+      `<ellipse cx="${x}" cy="${y + 2}" rx="20" ry="18" fill="#D7263D" stroke="#A51D2F" stroke-width="3"/>` +
+      stroke(
+        `M${x} ${y - 16} L${x} ${y + 20} M${x - 12} ${y - 9} Q${x - 18} ${y + 2} ${x - 12} ${y + 13} M${x + 12} ${y - 9} Q${x + 18} ${y + 2} ${x + 12} ${y + 13}`,
+        2,
+        '#A51D2F',
+      ) +
+      `<rect x="${x - 9}" y="${y + 18}" width="18" height="5" rx="2" fill="${GOLD}"/>` +
+      stroke(`M${x} ${y + 23} L${x} ${y + 34}`, 3, GOLD),
+    x,
+    y,
+    k,
+  );
+const confetti = (items: [number, number, string][]) =>
+  items
+    .map(
+      ([x, y, c], i) =>
+        `<rect x="${x - 5}" y="${y - 3}" width="10" height="6" rx="2" fill="${c}" transform="rotate(${i % 2 ? -25 : 20} ${x} ${y})"/>`,
+    )
+    .join('');
+
 /**
- * Disfraces de fiesta (0.47; redibujados en la 0.74). `under` va entre la casa y la cara
- * (antifaz); `over`, encima de todo (gorros y corona, sobre el tejado). En el lienzo de 200.
+ * Disfraces de fiesta (0.47; redibujados en la 0.74 y en la 0.105, lienzo de UX 44). En el
+ * lienzo de 200:
+ * - `under` va entre la casa y la cara (antifaz, manchas de color);
+ * - `over`, encima de todo: el objeto de la fiesta, grande y siempre arriba (sobre el tejado o la
+ *   chimenea), fuera del brazo que saluda (DF1 A, DF2 A);
+ * - `ambient`, un toque de ambiente alrededor (DF3 B). El icono de la app no lo lleva.
+ * Regla de la 0.101 (SB5.3): objetos festivos, nunca prendas ni símbolos sagrados.
  */
-const COSTUME_LAYERS: Record<Costume, { under?: string; over?: string }> = {
+type CostumeLayers = { under?: string; over?: string; ambient?: string };
+const COSTUME_LAYERS: Record<Costume, CostumeLayers> = {
   christmas: {
     over:
-      '<path d="M68 22 Q96 -26 134 0 Q150 12 156 28 L136 22 Q120 8 100 10 Z" fill="#D7263D"/>' +
-      stroke('M64 22 Q100 8 140 24', 12, FACE) +
-      `<circle cx="158" cy="30" r="9" fill="${FACE}"/>`,
+      '<path d="M46 40 Q70 -30 128 -26 Q166 -22 178 6 L156 14 Q140 -4 120 0 Q92 6 154 40 Z" fill="#D7263D" stroke="#9E1B2C" stroke-width="4" stroke-linejoin="round"/>' +
+      stroke('M40 40 Q100 20 160 40', 18, FACE) +
+      `<circle cx="178" cy="10" r="13" fill="${FACE}"/>`,
+    ambient: flake(14, 34, 8) + flake(196, 44, 6) + flake(24, -12, 6),
   },
   newYear: {
     over:
-      `<path d="M86 12 L114 12 L100 -24 Z" fill="${GOLD}"/>` +
-      `<path d="M90 2 L110 2 M94 -8 L106 -8" stroke="${INK}" stroke-width="3"/>` +
-      '<circle cx="100" cy="-24" r="5" fill="#8E7BD8"/>' +
-      stroke('M10 30 q8 -8 16 0 t16 0', 3, '#3F8FD8') +
-      stroke('M160 20 q8 -8 16 0 t16 0', 3, '#F27E6B'),
+      `<path d="M74 24 L126 24 L100 -42 Z" fill="${GOLD}" stroke="#C98F12" stroke-width="4" stroke-linejoin="round"/>` +
+      stroke('M84 0 L116 0 M90 -16 L110 -16', 5, '#8E7BD8') +
+      '<circle cx="100" cy="-44" r="9" fill="#E8504A"/>',
+    ambient:
+      stroke('M4 40 q9 -10 18 0 t18 0', 4, '#3F8FD8') +
+      stroke('M160 4 q9 -10 18 0 t18 0', 4, '#F27E6B') +
+      confetti([
+        [30, 6, '#3BAE7C'],
+        [176, 40, GOLD],
+      ]),
   },
   kings: {
     over:
-      `<path d="M74 16 L80 -10 L92 6 L100 -14 L108 6 L120 -10 L126 16 Z" fill="${GOLD}" stroke="#C98F12" stroke-width="3" stroke-linejoin="round"/>` +
-      '<circle cx="100" cy="4" r="4" fill="#D7263D"/><circle cx="84" cy="8" r="3" fill="#3F8FD8"/><circle cx="116" cy="8" r="3" fill="#3BAE7C"/>',
+      `<path d="M62 24 L70 -18 L88 6 L100 -30 L112 6 L130 -18 L138 24 Z" fill="${GOLD}" stroke="#C98F12" stroke-width="4" stroke-linejoin="round"/>` +
+      '<circle cx="100" cy="10" r="6" fill="#D7263D"/><circle cx="78" cy="14" r="5" fill="#3F8FD8"/><circle cx="122" cy="14" r="5" fill="#3BAE7C"/>' +
+      '<circle cx="70" cy="-20" r="4" fill="#C98F12"/><circle cx="100" cy="-32" r="4" fill="#C98F12"/><circle cx="130" cy="-20" r="4" fill="#C98F12"/>',
+    ambient: sparkle(22, 20, 10) + sparkle(184, 30, 8) + sparkle(36, -14, 6),
   },
   carnival: {
     under:
-      '<path d="M30 100 Q66 74 100 92 Q134 74 170 100 Q168 136 132 132 Q112 130 100 118 Q88 130 68 132 Q32 136 30 100 Z" fill="#8E44AD"/>' +
-      stroke('M160 96 L184 80', 4, GOLD) +
-      '<circle cx="186" cy="78" r="5" fill="#F27E6B"/>',
+      '<path d="M30 100 Q66 74 100 92 Q134 74 170 100 Q168 136 132 132 Q112 130 100 118 Q88 130 68 132 Q32 136 30 100 Z" fill="#8E44AD"/>',
+    over:
+      '<path d="M66 18 Q100 -34 134 18 Z" fill="#F2D035" stroke="#C9A812" stroke-width="4" stroke-linejoin="round"/>' +
+      stroke('M100 -8 Q94 -30 106 -46', 5, '#E8504A') +
+      stroke('M88 2 Q76 -18 70 -34', 4, '#3F8FD8') +
+      stroke('M112 2 Q124 -18 132 -32', 4, '#3BAE7C'),
+    ambient:
+      confetti([
+        [14, 30, '#E8504A'],
+        [190, 40, '#3F8FD8'],
+        [30, -6, GOLD],
+        [172, 0, '#3BAE7C'],
+      ]) + stroke('M0 70 q8 -10 16 0 t16 0', 4, '#F27E6B'),
   },
   valentine: {
-    over: heart(178, 34, 9, '#E8506E') + heart(14, 54, 6, '#F59ABF'),
+    over: bigHeart(100, -6, 22, '#E8506E') + bigHeart(150, -24, 10, '#F59ABF'),
+    ambient: bigHeart(20, 40, 9, '#F59ABF') + bigHeart(194, 34, 7, '#E8506E'),
   },
   halloween: {
     over:
-      '<path d="M60 18 L140 18 L100 -30 Z" fill="#2A2238"/><ellipse cx="100" cy="18" rx="52" ry="8" fill="#2A2238"/>' +
-      `<rect x="86" y="6" width="28" height="7" fill="${GOLD}"/>`,
+      '<path d="M62 22 L142 22 L122 -12 L132 -50 L96 -20 Z" fill="#3A2D52" stroke="#1E1730" stroke-width="4" stroke-linejoin="round"/>' +
+      '<ellipse cx="100" cy="24" rx="70" ry="11" fill="#3A2D52" stroke="#1E1730" stroke-width="4"/>' +
+      '<rect x="74" y="6" width="56" height="10" fill="#F28C0F"/>' +
+      `<rect x="96" y="4" width="12" height="14" rx="2" fill="none" stroke="${GOLD}" stroke-width="3"/>`,
+    ambient:
+      '<ellipse cx="6" cy="186" rx="20" ry="16" fill="#F28C0F" stroke="#B8600A" stroke-width="3"/>' +
+      stroke('M6 170 L8 162', 4, '#3B7A3B') +
+      '<path d="M-2 182 L2 178 L6 182 M10 182 L14 178 L18 182" stroke="#3A2D52" stroke-width="3" fill="none"/>' +
+      '<path d="M164 -10 q8 -10 16 0 q8 -10 16 0 q-8 4 -16 10 q-8 -6 -16 -10 Z" fill="#3A2D52"/>',
   },
-  // 0.101 (SB5.3): objetos festivos, nunca prendas ni símbolos sagrados.
   muertos: {
-    over: [70, 86, 100, 114, 130]
-      .map(
-        (x, i) =>
-          `<circle cx="${x}" cy="${i % 2 ? 8 : 14}" r="9" fill="${i % 2 ? '#F7A21B' : '#F28C0F'}"/>` +
-          `<circle cx="${x}" cy="${i % 2 ? 8 : 14}" r="3" fill="#C2600A"/>`,
-      )
+    over: [56, 78, 100, 122, 144]
+      .map((x, i) => {
+        const y = i % 2 ? 0 : 12;
+        const c = i % 2 ? '#F7A21B' : '#F28C0F';
+        return (
+          `<circle cx="${x}" cy="${y}" r="15" fill="${c}" stroke="#C2600A" stroke-width="3"/>` +
+          `<circle cx="${x}" cy="${y}" r="5" fill="#C2600A"/>`
+        );
+      })
       .join(''),
+    ambient:
+      '<ellipse cx="16" cy="40" rx="6" ry="4" fill="#F7A21B" transform="rotate(30 16 40)"/>' +
+      '<ellipse cx="190" cy="34" rx="6" ry="4" fill="#F28C0F" transform="rotate(-30 190 34)"/>' +
+      '<ellipse cx="30" cy="-10" rx="5" ry="3.5" fill="#F28C0F" transform="rotate(10 30 -10)"/>',
   },
   anniversary: {
-    over: big(
-      '<rect x="164" y="40" width="34" height="20" rx="4" fill="#F59ABF" stroke="#D9668F" stroke-width="3"/>' +
-        `<rect x="164" y="40" width="34" height="6" rx="3" fill="${FACE}"/>` +
-        '<rect x="179" y="24" width="4" height="16" fill="#3F8FD8"/>' +
-        `<ellipse cx="181" cy="20" rx="4" ry="6" fill="${GOLD}"/>`,
-      181,
-      40,
-      1.5,
-    ),
+    over:
+      '<rect x="114" y="-4" width="58" height="34" rx="6" fill="#F59ABF" stroke="#D9668F" stroke-width="4"/>' +
+      `<path d="M114 4 Q122 12 129 4 Q136 12 143 4 Q150 12 157 4 Q164 12 172 4 L172 2 Q172 -4 166 -4 L120 -4 Q114 -4 114 2 Z" fill="${FACE}"/>` +
+      '<rect x="140" y="-30" width="6" height="26" rx="2" fill="#3F8FD8"/>' +
+      `<path d="M143 -32 Q134 -42 143 -54 Q152 -42 143 -32 Z" fill="${GOLD}"/>`,
+    ambient: confetti([
+      [20, 30, '#3F8FD8'],
+      [190, 46, '#F59ABF'],
+      [44, -8, GOLD],
+    ]),
   },
   women: {
-    over: big(
-      stroke('M168 74 L186 36 Q196 14 182 10 Q168 14 178 36 L196 74', 7, '#8E44AD'),
-      182,
-      40,
-      1.2,
-    ),
+    over:
+      stroke('M143 -4 L126 34 M143 -4 L160 34', 9, '#8E44AD') +
+      '<path d="M143 -4 Q112 -34 106 -12 Q104 10 143 -4 Z" fill="#B57EDC" stroke="#6C2E96" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M143 -4 Q174 -34 180 -12 Q182 10 143 -4 Z" fill="#B57EDC" stroke="#6C2E96" stroke-width="4" stroke-linejoin="round"/>' +
+      '<circle cx="143" cy="-4" r="9" fill="#8E44AD" stroke="#6C2E96" stroke-width="3"/>',
+    ambient:
+      sparkle(26, 22, 9, '#B57EDC') + sparkle(196, 50, 7, '#B57EDC') + sparkle(60, -16, 6, GOLD),
   },
   earth: {
     over:
-      '<path d="M143 22 Q132 -4 150 -16 Q166 2 143 22 Z" fill="#3BAE7C" stroke="#2A8A5E" stroke-width="2"/>' +
-      stroke('M143 22 Q146 4 150 -12', 2, '#2A8A5E'),
+      '<path d="M143 22 Q118 -18 146 -42 Q172 -8 143 22 Z" fill="#3BAE7C" stroke="#1E7A52" stroke-width="3"/>' +
+      stroke('M143 22 Q146 -6 150 -34', 3, '#1E7A52') +
+      '<path d="M145 18 Q170 -6 192 2 Q180 30 145 18 Z" fill="#6FCF97" stroke="#1E7A52" stroke-width="3"/>',
+    ambient:
+      '<circle cx="6" cy="184" r="18" fill="#5AA9E6" stroke="#1F5A8E" stroke-width="3"/>' +
+      '<path d="M-6 176 Q2 170 8 178 Q16 174 16 184 Q8 192 0 188 Z" fill="#3BAE7C"/>' +
+      sparkle(26, 24, 7, '#6FCF97'),
   },
   pride: {
-    over: big(
-      stroke('M184 80 L184 14', 4, '#8A5A2B') +
-        ['#E8504A', '#F28C0F', '#F2D035', '#3BAE7C', '#3F8FD8', '#8E44AD']
-          .map((c, i) => `<rect x="186" y="${16 + i * 5}" width="24" height="5" fill="${c}"/>`)
-          .join(''),
-      190,
-      40,
-      1.3,
-    ),
+    over:
+      stroke('M143 22 L143 -50', 5, '#8A5A2B') +
+      ['#E8504A', '#F28C0F', '#F2D035', '#3BAE7C', '#3F8FD8', '#8E44AD']
+        .map((c, i) => `<rect x="146" y="${-48 + i * 8}" width="48" height="8" fill="${c}"/>`)
+        .join('') +
+      `<circle cx="143" cy="-52" r="5" fill="${GOLD}"/>`,
+    ambient: ['#E8504A', '#F2D035', '#3F8FD8']
+      .map((c, i) => sparkle([22, 44, 6][i], [26, -10, 64][i], [8, 6, 6][i], c))
+      .join(''),
   },
   easter: {
-    over: big(
-      '<ellipse cx="184" cy="54" rx="15" ry="20" fill="#9CCAF2" stroke="#5AA9E6" stroke-width="3"/>' +
-        stroke('M170 50 q7 -6 14 0 t14 0', 3, '#F59ABF') +
-        stroke('M171 62 q6 5 13 0 t13 0', 3, GOLD),
-      184,
-      54,
-      1.3,
-    ),
+    over:
+      '<ellipse cx="100" cy="-8" rx="24" ry="31" fill="#9CCAF2" stroke="#3F8FD8" stroke-width="4"/>' +
+      stroke('M78 -14 q8 -8 16 0 t16 0 t12 0', 4, '#F59ABF') +
+      stroke('M78 2 q7 6 14 0 t14 0 t14 0', 4, GOLD) +
+      '<circle cx="92" cy="-26" r="3" fill="#3BAE7C"/><circle cx="108" cy="-26" r="3" fill="#3BAE7C"/>',
+    ambient:
+      '<ellipse cx="8" cy="186" rx="11" ry="14" fill="#F59ABF" stroke="#D9668F" stroke-width="3"/>' +
+      '<ellipse cx="192" cy="40" rx="8" ry="10" fill="#F2D035" stroke="#C9A812" stroke-width="3"/>' +
+      sparkle(24, 30, 7, '#9CCAF2'),
   },
   lantern: {
     over: big(
-      stroke('M184 4 L184 20', 3, INK) +
-        `<path d="M174 22 L194 22 L198 52 L170 52 Z" fill="${GOLD}" stroke="#C98F12" stroke-width="3" stroke-linejoin="round"/>` +
-        '<rect x="178" y="28" width="12" height="18" rx="3" fill="#FFF3C4"/>' +
-        `<path d="M172 52 L196 52 L190 60 L178 60 Z" fill="#C98F12"/>`,
-      184,
-      40,
+      stroke('M143 -40 L143 -26', 3, INK) +
+        `<path d="M131 -24 L155 -24 L160 12 L126 12 Z" fill="${GOLD}" stroke="#C98F12" stroke-width="3" stroke-linejoin="round"/>` +
+        '<rect x="136" y="-17" width="14" height="22" rx="3" fill="#FFF3C4"/>' +
+        `<path d="M128 12 L158 12 L151 21 L135 21 Z" fill="#C98F12"/>`,
+      143,
+      -2,
       1.35,
     ),
+    ambient: sparkle(26, 20, 8) + sparkle(194, 30, 7) + sparkle(50, -18, 5),
   },
   lights: {
     over:
-      stroke('M30 52 Q100 6 170 52', 3, '#3F6A4F') +
+      stroke('M16 60 Q100 -40 184 60', 4, '#3F6A4F') +
       [
-        [46, 40, '#F2D035'],
-        [70, 28, '#E8504A'],
-        [100, 24, '#3F8FD8'],
-        [130, 28, '#3BAE7C'],
-        [154, 40, '#F28C0F'],
+        [34, 38, '#F2D035'],
+        [60, 18, '#E8504A'],
+        [86, 8, '#3F8FD8'],
+        [114, 8, '#3BAE7C'],
+        [140, 18, '#F28C0F'],
+        [166, 38, '#8E7BD8'],
       ]
-        .map(([x, y, c]) => `<ellipse cx="${x}" cy="${Number(y) + 6}" rx="5" ry="7" fill="${c}"/>`)
+        .map(
+          ([x, y, c]) =>
+            `<rect x="${Number(x) - 4}" y="${y}" width="8" height="6" rx="1" fill="#3F6A4F"/>` +
+            `<ellipse cx="${x}" cy="${Number(y) + 15}" rx="8" ry="11" fill="${c}"/>`,
+        )
         .join(''),
+    ambient: sparkle(16, 16, 7) + sparkle(190, 20, 7) + sparkle(100, -26, 6),
   },
   diya: {
     over: big(
-      '<path d="M164 56 Q182 76 200 56 Z" fill="#C2600A" stroke="#8A4208" stroke-width="3" stroke-linejoin="round"/>' +
-        `<path d="M182 52 Q174 40 182 28 Q190 40 182 52 Z" fill="${GOLD}"/>` +
-        '<path d="M182 50 Q178 42 182 36 Q186 42 182 50 Z" fill="#F28C0F"/>',
-      182,
-      56,
-      1.4,
+      '<path d="M122 10 Q143 36 164 10 Z" fill="#C2600A" stroke="#8A4208" stroke-width="3" stroke-linejoin="round"/>' +
+        `<path d="M143 6 Q133 -10 143 -26 Q153 -10 143 6 Z" fill="${GOLD}"/>` +
+        '<path d="M143 4 Q138 -6 143 -14 Q148 -6 143 4 Z" fill="#F28C0F"/>',
+      143,
+      10,
+      1.5,
     ),
+    ambient: sparkle(24, 24, 8) + sparkle(194, 46, 7) + sparkle(70, -14, 6),
   },
   holi: {
     under:
-      '<circle cx="52" cy="140" r="9" fill="#E8506E" opacity="0.8"/>' +
-      '<circle cx="150" cy="132" r="7" fill="#3F8FD8" opacity="0.8"/>' +
-      '<circle cx="120" cy="164" r="6" fill="#F2D035" opacity="0.85"/>' +
-      '<circle cx="72" cy="168" r="5" fill="#3BAE7C" opacity="0.8"/>',
+      '<circle cx="60" cy="140" r="14" fill="#E8506E" opacity="0.85"/>' +
+      '<circle cx="146" cy="134" r="12" fill="#3F8FD8" opacity="0.85"/>' +
+      '<circle cx="118" cy="168" r="10" fill="#F2D035" opacity="0.9"/>',
     over:
-      '<circle cx="20" cy="40" r="7" fill="#8E44AD" opacity="0.8"/>' +
-      '<circle cx="186" cy="36" r="8" fill="#F28C0F" opacity="0.8"/>',
+      '<circle cx="70" cy="-4" r="16" fill="#8E44AD" opacity="0.85"/>' +
+      '<circle cx="100" cy="-20" r="19" fill="#E8506E" opacity="0.85"/>' +
+      '<circle cx="132" cy="-6" r="15" fill="#F2D035" opacity="0.9"/>' +
+      '<circle cx="114" cy="-40" r="9" fill="#3F8FD8" opacity="0.85"/>' +
+      '<circle cx="82" cy="-34" r="7" fill="#3BAE7C" opacity="0.85"/>',
+    ambient:
+      '<circle cx="18" cy="58" r="8" fill="#3BAE7C" opacity="0.85"/>' +
+      '<circle cx="194" cy="40" r="8" fill="#F28C0F" opacity="0.85"/>' +
+      '<circle cx="24" cy="18" r="6" fill="#E8506E" opacity="0.8"/>',
   },
   lunarLantern: {
-    over: big(
-      stroke('M184 2 L184 16', 3, INK) +
-        '<rect x="176" y="14" width="16" height="5" rx="2" fill="#F2B632"/>' +
-        '<ellipse cx="184" cy="36" rx="18" ry="18" fill="#D7263D"/>' +
-        stroke('M184 18 L184 54 M172 24 Q166 36 172 48 M196 24 Q202 36 196 48', 2, '#A51D2F') +
-        '<rect x="176" y="53" width="16" height="5" rx="2" fill="#F2B632"/>' +
-        stroke('M184 58 L184 70', 3, '#F2B632'),
-      184,
-      40,
-      1.3,
-    ),
+    over: roundLantern(143, -14, 1.35),
+    ambient: roundLantern(22, 34, 0.85) + sparkle(194, 34, 8) + sparkle(60, -20, 6),
   },
   nowruz: {
-    over: big(
-      '<path d="M166 58 L200 58 L196 74 L170 74 Z" fill="#C98F4A" stroke="#8A5A2B" stroke-width="3" stroke-linejoin="round"/>' +
-        [170, 176, 183, 190, 196]
-          .map((x, i) =>
-            stroke(`M${x + 1} 58 L${x + (i - 2) * 2} ${36 - (i % 2) * 8}`, 3, '#3BAE7C'),
-          )
-          .join(''),
-      183,
-      62,
-      1.5,
-    ),
+    over:
+      '<path d="M118 6 L168 6 L162 28 L124 28 Z" fill="#C98F4A" stroke="#8A5A2B" stroke-width="3" stroke-linejoin="round"/>' +
+      [124, 132, 141, 150, 159]
+        .map((x, i) =>
+          stroke(
+            `M${x + 2} 6 L${x + (i - 2) * 3} ${-34 + (i % 2) * 12}`,
+            4,
+            i % 2 ? '#6FCF97' : '#3BAE7C',
+          ),
+        )
+        .join('') +
+      stroke('M120 14 L166 14', 3, '#E8504A'),
+    ambient:
+      '<ellipse cx="22" cy="30" rx="8" ry="4" fill="#6FCF97" transform="rotate(-30 22 30)"/>' +
+      '<ellipse cx="192" cy="44" rx="7" ry="3.5" fill="#3BAE7C" transform="rotate(30 192 44)"/>' +
+      sparkle(56, -14, 6),
   },
 };
 
+/**
+ * Colores del fondo del icono de la app en cada fiesta (0.105, DF4 B): degradado de arriba a la
+ * izquierda a abajo a la derecha. El logo blanco y el objeto van encima.
+ */
+export const COSTUME_ICON_BACKGROUND: Record<Costume, [string, string]> = {
+  christmas: ['#2B4C7E', '#152844'],
+  newYear: ['#3A2F6B', '#1C1640'],
+  kings: ['#5B3A94', '#33205C'],
+  carnival: ['#E0457B', '#8E44AD'],
+  valentine: ['#9E2B54', '#5E1733'],
+  halloween: ['#4B3A6B', '#241B36'],
+  muertos: ['#B5179E', '#6A0F5C'],
+  anniversary: ['#3F8FD8', '#1F5A8E'],
+  women: ['#5B2470', '#35123F'],
+  earth: ['#2F7FC0', '#1E5E42'],
+  pride: ['#2D2A4A', '#151327'],
+  easter: ['#3F8FD8', '#24609E'],
+  lantern: ['#1F3A5F', '#0F1F36'],
+  lights: ['#2B2350', '#141029'],
+  diya: ['#7A1F5C', '#3E0F30'],
+  holi: ['#F28C0F', '#8E44AD'],
+  lunarLantern: ['#E8A317', '#B86E0A'],
+  nowruz: ['#2BA3A0', '#17706E'],
+};
+
 /** Las capas de un disfraz, para los iconos de fiesta de la app (scripts/iconos-fiesta.mjs). */
-export function costumeLayers(costume: Costume): { under?: string; over?: string } {
+export function costumeLayers(costume: Costume): CostumeLayers {
   return COSTUME_LAYERS[costume];
 }
 
@@ -439,15 +558,22 @@ const square = (half: number) =>
  * Lienzo para meterla en un círculo (botón de Hoy): centrada en su centro visual y sin tocar el
  * borde, con `margin` del radio libre.
  */
-export function framedViewBox(margin = 1 / 12): string {
+export function framedViewBox(margin = 1 / 12, costume = false): string {
+  // Con disfraz, más sitio arriba para que el objeto de la fiesta no se corte (0.105).
+  if (costume) return square(HOUSE_CENTER.y + 27);
   return square(HOUSE_RADIUS * (1 + margin));
 }
 
+/** Lo que agranda el lienzo: un objeto en la mano (`true`) o un disfraz. */
+export type CanvasExtra = boolean | 'costume';
+
 /**
  * Lienzo normal: también centrada en su centro visual, con un pequeño margen (caben el confeti y
- * las «z»: todas las caras salen al mismo tamaño). Con disfraz u objeto, algo más grande.
+ * las «z»: todas las caras salen al mismo tamaño). Con objeto, algo más grande; con disfraz, más
+ * aún, para que quepa el objeto grande de la fiesta (0.105, DF2 A).
  */
-export function plainViewBox(margin = 0.08, extra = false): string {
+export function plainViewBox(margin = 0.08, extra: CanvasExtra = false): string {
+  if (extra === 'costume') return square(HOUSE_CENTER.y + 26);
   return square(extra ? HOUSE_CENTER.y + 16 : HALF_EXTENT * (1 + margin));
 }
 
@@ -455,7 +581,11 @@ export function plainViewBox(margin = 0.08, extra = false): string {
  * Dónde cae un punto del dibujo (en su espacio de 200 × 200) dentro del lienzo normal, de 0 a 1
  * (0.76): para poner encima lo que se anima aparte, como las zetas o el humo de la chimenea.
  */
-export function mascotPoint(x: number, y: number, extra = false): { x: number; y: number } {
+export function mascotPoint(
+  x: number,
+  y: number,
+  extra: CanvasExtra = false,
+): { x: number; y: number } {
   const [x0, y0, size] = plainViewBox(undefined, extra).split(' ').map(Number);
   return { x: (x / 2 - x0) / size, y: (y / 2 - y0) / size };
 }
@@ -482,7 +612,7 @@ function drawing(
   costume: Costume | null,
   { color = 'verde', prop = null, outline = OUTLINE, extras = true }: MascotOptions,
 ): string {
-  const layer = costume ? COSTUME_LAYERS[costume] : {};
+  const layer: CostumeLayers = costume ? COSTUME_LAYERS[costume] : {};
   const arms = prop ? PROP_ARMS[prop] : POSE[expression];
   return (
     '<g transform="scale(0.5)">' +
@@ -491,6 +621,7 @@ function drawing(
     face(expression, blink, PALETTE[color].deep) +
     (framed || !extras ? '' : (EXTRAS[expression] ?? '')) +
     (prop ? PROPS[prop] : '') +
+    (framed ? '' : (layer.ambient ?? '')) +
     (layer.over ?? '') +
     '</g>'
   );
@@ -508,8 +639,10 @@ export function mascotSvg(
   costume: Costume | null = null,
   options: MascotOptions = {},
 ): string {
-  const extra = costume !== null || !!options.prop;
-  const viewBox = framed ? framedViewBox() : plainViewBox(undefined, extra);
+  const extra: CanvasExtra = costume !== null ? 'costume' : !!options.prop;
+  const viewBox = framed
+    ? framedViewBox(undefined, costume !== null)
+    : plainViewBox(undefined, extra);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${drawing(expression, blink, framed, costume, options)}</svg>`;
 }
 
@@ -525,5 +658,7 @@ export function mascotPeekSvg(
   costume: Costume | null = null,
   options: MascotOptions = {},
 ): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -14 116 98">${drawing(expression, false, false, costume, options)}</svg>`;
+  // Con disfraz, más sitio arriba para el objeto grande (0.105), con la misma proporción.
+  const viewBox = costume ? '-15.7 -27 131.4 111' : '-8 -14 116 98';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${drawing(expression, false, false, costume, options)}</svg>`;
 }

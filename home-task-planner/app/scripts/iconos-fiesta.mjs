@@ -1,6 +1,9 @@
-// Iconos de fiesta de la app (0.101, lienzo de UX 36, IC1 A): el logo con el objeto de cada
-// disfraz de Hogarín encima. Genera assets/festive-icons/<disfraz>.png (primer plano del icono
-// adaptable, 432 × 432, transparente) y legacy-<disfraz>.png (icono clásico, 192 × 192), que el plugin withFestiveIcons copia a Android.
+// Iconos de fiesta de la app (0.101, lienzo de UX 36, IC1 A; 0.105, lienzo 44, DF4 B): el logo
+// con el objeto de cada disfraz de Hogarín encima (sin el ambiente) y un fondo con el color de la
+// fiesta. Genera en assets/festive-icons/, para que el plugin withFestiveIcons los copie a Android:
+// - <disfraz>.png: primer plano del icono adaptable (432 × 432, transparente);
+// - bg-<disfraz>.png: su fondo (432 × 432, degradado de COSTUME_ICON_BACKGROUND);
+// - legacy-<disfraz>.png: icono clásico (192 × 192).
 //
 // Solo hace falta al cambiar un disfraz o el logo: `node scripts/iconos-fiesta.mjs` desde app/.
 // Necesita Playwright con Chromium (no es dependencia de la app).
@@ -22,7 +25,7 @@ for (const f of ['mascot', 'festive', 'dates', 'dateNames']) {
   }).outputText;
   fs.writeFileSync(path.join(tmp, `${f}.js`), out);
 }
-const { costumeLayers } = require(path.join(tmp, 'mascot.js'));
+const { costumeLayers, COSTUME_ICON_BACKGROUND } = require(path.join(tmp, 'mascot.js'));
 const { ALL_COSTUMES } = require(path.join(tmp, 'festive.js'));
 
 // El dibujo de la mascota (lienzo de 200) puesto sobre la casa del logo (lienzo de 1024).
@@ -30,9 +33,6 @@ const SCALE = 2.26;
 const DX = 288;
 const DY = 316;
 const SIZE = 432;
-const back = fs
-  .readFileSync(path.join(root, 'assets/android-icon-background.png'))
-  .toString('base64');
 const logo = fs
   .readFileSync(path.join(root, 'assets/android-icon-foreground.png'))
   .toString('base64');
@@ -43,6 +43,13 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: SIZE, height: SIZE } });
 for (const costume of ALL_COSTUMES) {
   const { under = '', over = '' } = costumeLayers(costume);
+  const [from, to] = COSTUME_ICON_BACKGROUND[costume];
+  const gradient =
+    `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
+    `<stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>`;
+  const bg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 1024 1024">${gradient}<rect width="1024" height="1024" fill="url(#g)"/></svg>`;
+  await page.setContent(`<html><body style="margin:0">${bg}</body></html>`);
+  await page.locator('svg').screenshot({ path: path.join(outDir, `bg-${costume}.png`) });
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 1024 1024">` +
     // Lo de debajo (antifaz, manchas) queda bajo las líneas del logo, como en la mascota.
@@ -57,8 +64,8 @@ for (const costume of ALL_COSTUMES) {
   const inner = svg.slice(svg.indexOf('>') + 1, svg.lastIndexOf('</svg>'));
   const legacy =
     `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="171 171 682 682">` +
-    `<defs><clipPath id="c"><rect x="171" y="171" width="682" height="682" rx="120"/></clipPath></defs>` +
-    `<g clip-path="url(#c)"><image href="data:image/png;base64,${back}" width="1024" height="1024"/>` +
+    `${gradient.replace('</defs>', '')}<clipPath id="c"><rect x="171" y="171" width="682" height="682" rx="120"/></clipPath></defs>` +
+    `<g clip-path="url(#c)"><rect width="1024" height="1024" fill="url(#g)"/>` +
     `${inner}</g></svg>`;
   await page.setViewportSize({ width: 192, height: 192 });
   await page.setContent(

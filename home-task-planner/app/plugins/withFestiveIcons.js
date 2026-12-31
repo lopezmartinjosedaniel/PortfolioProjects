@@ -1,7 +1,8 @@
 // Icono de la app en fiestas (0.101, lienzo de UX 36, IC1 A e IC2 A). Android no deja cambiar el
 // icono de una actividad, pero sí activar y desactivar «alias» de la actividad principal, cada uno
 // con su icono. Este plugin:
-// - copia los iconos de assets/festive-icons (los genera scripts/iconos-fiesta.mjs) a res/;
+// - copia los iconos de assets/festive-icons (los genera scripts/iconos-fiesta.mjs) a res/, con
+//   el fondo de color de cada fiesta (0.105);
 // - quita la entrada del lanzador de MainActivity y la pone en el alias HogarinIcon_default
 //   (activo) y en uno por disfraz (inactivos), con los accesos directos del icono en todos;
 // - el módulo nativo (HogarinAndroidModule.setLauncherIcon) cambia de alias al salir de la app.
@@ -33,11 +34,11 @@ const COSTUMES = [
 /** Nombre de recurso de Android (minúsculas): «lunarLantern» → «hogarin_icon_lunarlantern». */
 const resName = (costume) => `hogarin_icon_${costume.toLowerCase()}`;
 
-/** Icono adaptable de un disfraz: el fondo y el monocromo de siempre, con su primer plano. */
+/** Icono adaptable de un disfraz: su fondo de color (0.105) y su primer plano; el monocromo de siempre. */
 function adaptiveXml(costume) {
   return `<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-  <background android:drawable="@mipmap/ic_launcher_background"/>
+  <background android:drawable="@drawable/${resName(costume)}_bg"/>
   <foreground android:drawable="@drawable/${resName(costume)}_fg"/>
   <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>
 </adaptive-icon>
@@ -110,6 +111,10 @@ function withFestiveIcons(config) {
         fs.copyFileSync(
           path.join(from, `${c}.png`),
           path.join(res, 'drawable-nodpi', `${resName(c)}_fg.png`),
+        );
+        fs.copyFileSync(
+          path.join(from, `bg-${c}.png`),
+          path.join(res, 'drawable-nodpi', `${resName(c)}_bg.png`),
         );
         fs.copyFileSync(
           path.join(from, `legacy-${c}.png`),

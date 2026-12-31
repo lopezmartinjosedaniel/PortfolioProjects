@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.104.4 · diciembre de 2026._
+_Versión del producto: 0.105.0 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -937,6 +937,9 @@ Como miembro, quiero que Hogarín se vista en mis fiestas, no en las que la app 
 - Los disfraces son objetos de fiesta (farolillos, flores, luces, un banderín), nunca prendas ni
   símbolos religiosos. Un festivo sin disfraz propio lleva el gorro de fiesta.
 - Lo lleva Hogarín en la app y en los tres widgets.
+- Desde la 0.105 (lienzo de UX 44): el objeto es grande y siempre arriba (tejado o chimenea),
+  sin que lo tape el brazo, con un toque de ambiente alrededor (DF1 A, DF2 A, DF3 B, DF5 A). En
+  el botón redondo de Hoy va sin el ambiente.
 
 **HU12.13 · Resumen y totales en la vista Semana** — S · 0.101 · ✅
 Como miembro, quiero ver en Calendario › Semana el resumen del día elegido, sus totales de la semana
@@ -982,7 +985,8 @@ Como miembro, quiero encontrar las opciones y la ayuda sin adivinar gestos ni ic
 Como miembro, quiero que el icono de la app también se disfrace, si lo pido.
 
 - Apagado de entrada; se ofrece al encender los disfraces (Ajustes › Disfraces en fiestas).
-- Lleva el mismo objeto que Hogarín ese día y cambia al salir de la app. Algunos lanzadores
+- Lleva el mismo objeto que Hogarín ese día (sin el ambiente), sobre un fondo con el color de la
+  fiesta (0.105, DF4 B), y cambia al salir de la app. El icono monocromo no cambia. Algunos lanzadores
   tardan o quitan el icono de la pantalla de inicio; la app lo avisa.
 
 ## E15 · Privacidad y datos
@@ -1121,7 +1125,7 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | HU14.30      | `domain/casaTools.ts`, `ui/CasaTools.tsx`, `app/(tabs)/habitaciones.tsx`, `domain/coach.ts`                                                                                                                                   | `casaTools.test.ts`, `coach.test.ts`                                                                  |
 | HU14.31      | `app/(tabs)/index.tsx`, `ui/TaskRow.tsx`, `app/ayuda.tsx`, `app/(tabs)/hogar.tsx`, `ui/iconLabel.ts`                                                                                                                          | `iconLabel0103.test.tsx`, `density077.test.tsx`                                                       |
 | HU6.22–23    | `domain/expenses.ts` (`payersOf`, `payersText`, `splitCents`), `domain/jointAccounts.ts`, `db/jointAccounts.ts`, `ui/PayerPicker.tsx`, `ui/usePayers.ts`, `app/cuentas-conjuntas.tsx`, `20270325000000_pagos_compartidos.sql` | `payers0102.test.ts`, `PayerPicker.test.tsx`, `tests.sql` (varias personas pagan y cuentas conjuntas) |
-| HU6.42       | `domain/chat.ts`, `db/messages.ts`, `app/chat.tsx`, `ui/MessagesThread.tsx`, `ui/ChatSettings.tsx`, `notifications/messageNotices.ts`, `20270401000000_mensajes.sql`                                                   | `chat.test.ts`, `messages0104.test.ts`, `tests.sql` (mensajes del hogar)                              |
+| HU6.42       | `domain/chat.ts`, `db/messages.ts`, `app/chat.tsx`, `ui/MessagesThread.tsx`, `ui/ChatSettings.tsx`, `notifications/messageNotices.ts`, `20270401000000_mensajes.sql`                                                          | `chat.test.ts`, `messages0104.test.ts`, `tests.sql` (mensajes del hogar)                              |
 | HU12.13      | `app/(tabs)/calendario.tsx`, `ui/calendar/DayDetail.tsx` (`DaySummary`)                                                                                                                                                       | `semana0101.test.tsx`                                                                                 |
 | HU15.3       | `app/privacidad.tsx`, `forget_me()`                                                                                                                                                                                           | `tests.sql` (borrado)                                                                                 |
 | HU17.x       | `lib/usage.ts`, `app/analisis.tsx`, `record_usage`                                                                                                                                                                            | `lib/__tests__/usage.test.ts`, `tests.sql`                                                            |

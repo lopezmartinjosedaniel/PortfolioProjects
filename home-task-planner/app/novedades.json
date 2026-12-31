@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.105.0",
+    "cambios": [
+      "Hogarín estrena disfraces: el objeto de cada fiesta es más grande y va siempre arriba, en el tejado o la chimenea, sin que lo tape el brazo. Además lleva un toque de ambiente: copos de nieve, una calabaza, corazones, destellos, farolillos…",
+      "Los 18 disfraces están redibujados; los que costaba reconocer (San Valentín, Holi, Día de la Tierra, Día de las Mujeres y Orgullo) ahora se distinguen a primera vista.",
+      "Si eliges que el icono de la app se disfrace, cada fiesta tiene su color de fondo y su objeto más grande."
+    ]
+  },
+  {
     "version": "0.104.4",
     "cambios": [
       "El chat del hogar tiene su propia pantalla, «Chat», y solo se abre con el bocadillo de la cabecera de Hoy (o tocando el aviso de un mensaje). Ya no es una pestaña de Peticiones y avisos ni se abre desde la ficha de una tarea.",

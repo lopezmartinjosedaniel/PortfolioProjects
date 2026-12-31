@@ -533,6 +533,16 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
+### 5.131 · Disfraces renovados e icono con el color de la fiesta (0.105)
+
+1. Ajustes › Disfraces en fiestas: elige Navidad y abre Hoy. El gorro es grande y va sobre el tejado, con copos alrededor; el brazo que saluda no lo tapa.
+2. Mira la cabecera de Hoy (Hogarín pequeño): el gorro se distingue.
+3. Prueba San Valentín, Holi, Día de la Tierra, Día de las Mujeres y Orgullo: cada objeto se reconoce de un vistazo (corazón grande, nube de colores, brote, lazo violeta, banderín arcoíris).
+4. Botón redondo de Hogarín en Hoy: el objeto se ve entero, sin cortarse por arriba, y sin el ambiente.
+5. Pon a dormir o a pensar a Hogarín con un disfraz: las zetas y las burbujas salen en su sitio, junto a la cabeza.
+6. Widgets «Hoy» y «Racha» con disfraz: el objeto cabe entero.
+7. Activa «Icono de la app en fiestas» y sal de la app: el icono lleva el fondo de color de la fiesta (azul noche en Navidad) y el objeto grande. Con iconos temáticos de Android, el icono monocromo es el de siempre.
+
 ### 5.130 · Chat en su pantalla y tarjetas enteras (0.104.4)
 
 1. Hoy › bocadillo de la cabecera: abre la pantalla «Chat», con esa cabecera y la flecha para volver.

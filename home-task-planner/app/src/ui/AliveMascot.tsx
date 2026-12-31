@@ -1,9 +1,9 @@
 import { Animated, Easing, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { mascotPoint, PALETTE, type Expression } from '@/domain/mascot';
+import { mascotPoint, PALETTE, type CanvasExtra, type Expression } from '@/domain/mascot';
 
-import { useMascotColor } from './costume';
+import { useCostume, useMascotColor } from './costume';
 import { Mascot } from './Mascot';
 import { useLoop, useLoops, useOnce } from './motion';
 
@@ -48,6 +48,8 @@ export function AliveMascot({ expression, size }: { expression: Expression; size
   const loops = useLoops();
   const life = lifeOf(expression);
   const deep = PALETTE[useMascotColor()].deep;
+  // Con disfraz el lienzo es más grande (0.105): las zetas y burbujas se recolocan.
+  const canvas = useCostume() ? 'costume' : false;
   const breath = useLoop(loops, 2600);
   const think = useLoop(loops && life === 'think', 2400);
   const tilt = useLoop(loops && life === 'think', 3000);
@@ -107,10 +109,10 @@ export function AliveMascot({ expression, size }: { expression: Expression; size
       <Animated.View style={{ width: size, height: size, transformOrigin: '50% 100%', transform }}>
         <Mascot expression={expression} size={size} extras={life !== 'sleep' && life !== 'think'} />
       </Animated.View>
-      {life === 'sleep' && ZS.map((z, i) => <Zed key={i} {...z} size={size} />)}
+      {life === 'sleep' && ZS.map((z, i) => <Zed key={i} {...z} size={size} canvas={canvas} />)}
       {life === 'think' &&
         BUBBLES.map((b, i) => {
-          const at = mascotPoint(b.x, b.y);
+          const at = mascotPoint(b.x, b.y, canvas);
           const r = (b.r / 200) * size * 1.2;
           const from = 0.1 + i * 0.08;
           const scale = think.interpolate({
@@ -145,7 +147,9 @@ function Zed({
   k,
   delay,
   size,
+  canvas,
 }: {
+  canvas: CanvasExtra;
   x: number;
   y: number;
   k: number;
@@ -153,7 +157,7 @@ function Zed({
   size: number;
 }) {
   const t = useLoop(true, 2400, delay);
-  const at = mascotPoint(x, y);
+  const at = mascotPoint(x, y, canvas);
   const w = size * k;
   return (
     <Animated.View

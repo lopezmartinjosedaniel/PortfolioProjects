@@ -228,6 +228,7 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 **HU14.12** Como miembro, quiero que Hogarín se vista para las fiestas (0.47.0).
 
 - Disfraces según el día: gorro de Navidad (15 dic – 5 ene), gorro de fiesta (31 dic y 1 ene), corona (6 ene), antifaz (Carnaval: del sábado al martes antes del Miércoles de Ceniza, según la Pascua de cada año), corazones (14 feb) y sombrero de bruja (25 oct – 1 nov).
+- **Disfraces renovados (0.105, lienzo de UX 44):** los 18 se redibujan con el objeto de la fiesta grande y siempre arriba (sombreros y coronas sobre el tejado; los demás objetos sobre la chimenea), fuera del brazo que saluda, y un toque de ambiente alrededor (copos, calabaza, corazones, destellos, confeti, farolillo pequeño). Con disfraz, el lienzo de la mascota es algo mayor para que quepa el objeto. En el botón redondo de Hoy sale sin el ambiente. El icono de fiesta de la app lleva el objeto (sin ambiente) sobre un degradado con el color de cada fiesta; el monocromo no cambia.
 - Se ve en toda la app y en el widget. Opcional: Ajustes › «Disfraces en fiestas», debajo del interruptor de Hogarín (solo sale si Hogarín está activado; por defecto, sí). El texto del ajuste dice qué lleva hoy.
 
 **HU4.17** Como miembro, quiero una tarea que afecte a toda la casa sin tener que repetirla en cada habitación (0.48.0).
