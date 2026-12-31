@@ -1,6 +1,8 @@
 import { FlexWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
 
 import { streakMessage, type WidgetData } from '@/db/widgetData';
+import type { Costume } from '@/domain/festive';
+import { STRIP_HEIGHT, widgetStripSvg } from '@/domain/festiveDecor';
 import { mascotPeekSvg, mascotSvg, PEEK_RATIO } from '@/domain/mascot';
 import { durationLabel } from '@/domain/weekPlan';
 import { WIDGET_DISPLAY } from './fonts';
@@ -36,32 +38,87 @@ const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, M
 /** Tamaño de letra para que `text` quepa en `width` dp (ancho medio de carácter ≈ 0,58 em). */
 const fitWidth = (text: string, width: number) => width / (Math.max(text.length, 1) * 0.58);
 
+/** Lo que ocupa la guirnalda de fiesta arriba: ella y su separación (dp). */
+export const STAT_STRIP_EXTRA = STRIP_HEIGHT + 2;
+/** Por debajo de este alto (2×1 muy bajo), los widgets pequeños no llevan guirnalda. */
+export const STAT_STRIP_MIN_HEIGHT = 80;
+
+/** El disfraz si toca guirnalda (0.105.1, WG1 B en Racha y Tiempo, como el lienzo 44.5). */
+export function statCostume(data: WidgetData, size: WidgetSize): Costume | null {
+  return data.kind === 'ready' && data.costume && size.height >= STAT_STRIP_MIN_HEIGHT
+    ? data.costume
+    : null;
+}
+
+/**
+ * Guirnalda de fiesta a lo ancho, arriba del todo (0.105.1). Sin saludo: en los widgets pequeños
+ * no cabe sin apretar la cifra; el saludo va en el de Hoy.
+ */
+function StatStrip({
+  costume,
+  width,
+  ink,
+  background,
+}: {
+  costume: Costume;
+  width: number;
+  ink: string;
+  background: string;
+}) {
+  const w = Math.max(40, Math.floor(width));
+  return (
+    <SvgWidget
+      svg={widgetStripSvg(costume, w, ink, background)}
+      style={{ width: w, height: STRIP_HEIGHT, marginBottom: 2 }}
+    />
+  );
+}
+
 /** Una llama sencilla (el widget no puede usar la fuente de iconos ni emojis de color fiables). */
 const flameSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2 C13 6 18 8.5 18 14 A6 6 0 0 1 6 14 C6 11 7.5 9.5 9 8 C9 10 10 11 11 11 C11 8 10.5 5 12 2 Z" fill="${FLAME}"/><path d="M12 12 C13.5 13.5 15 14.5 15 16.5 A3 3 0 0 1 9 16.5 C9 15 10.5 14 12 12 Z" fill="#FFD23F"/></svg>`;
 
+/** Separación entre el texto y Hogarín en «Racha» (dp). */
+const GAP_X = 6;
 /**
- * Cómo se reparte el widget «Racha» según su tamaño (0.54): arriba la llama y la cifra, debajo la
- * frase y, abajo del todo, Hogarín asomando por el borde (sin círculo: el fondo es un degradado
- * crema en el que la casa verde destaca). Si no cabe, Hogarín se esconde antes que el texto.
+ * Margen extra a la derecha de Hogarín (dp): con el de los lados, el brazo queda a ≥ 16 dp del
+ * borde y la esquina redondeada del widget (hasta 28 dp en algunos lanzadores) no lo corta.
  */
-export function streakLayout(size: WidgetSize, hasMascot: boolean, message: string) {
-  const padX = 10;
+export const MASCOT_EDGE = 4;
+
+/**
+ * Cómo se reparte el widget «Racha» (0.105.1, como el lienzo de UX 44.5): a la izquierda la llama
+ * con la cifra y, debajo, la frase; a la derecha, Hogarín grande asomando por el borde de abajo
+ * (sin círculo: el fondo es un degradado en el que la casa verde destaca). Si no cabe, Hogarín se
+ * esconde antes que el texto.
+ */
+export function streakLayout(size: WidgetSize, hasMascot: boolean, message: string, digits = 2) {
+  const padX = 12;
   const padTop = size.height < 90 ? 4 : 8;
-  const inner = size.width - padX * 2;
-  const number = clamp(size.height * 0.26, 18, 34);
-  const text = clamp(Math.min(13, fitWidth(message, inner)), 10, 13);
-  const lines = size.height >= 130 ? 2 : 1;
-  const used = padTop + line(number) + line(text) * lines + SAFETY;
-  const free = size.height - used;
-  // Ni más alta que el hueco ni más ancha que el widget.
-  const mascotHeight = hasMascot && free >= 26 ? Math.min(free, 110, (inner * 1) / PEEK_RATIO) : 0;
+  const inner = size.width - padX * 2 - MASCOT_EDGE;
+  // Hogarín: del margen de arriba al borde de abajo, como mucho la mitad del ancho.
+  let mascotHeight =
+    hasMascot && size.height >= 70
+      ? Math.min(size.height - padTop, 140, (inner * 0.5) / PEEK_RATIO)
+      : 0;
+  if (mascotHeight && inner - mascotHeight * PEEK_RATIO - GAP_X < 48) mascotHeight = 0;
+  const mascotWidth = Math.floor(mascotHeight * PEEK_RATIO);
+  const textWidth = inner - (mascotWidth ? mascotWidth + GAP_X : 0);
+  // La llama (tan alta como la cifra) y las cifras caben a lo ancho.
+  const number = clamp(
+    Math.min(size.height * 0.3, textWidth / (1.15 + Math.max(digits, 1) * 0.62)),
+    18,
+    34,
+  );
+  const lines = size.height >= 90 ? 2 : 1;
+  const text = clamp(Math.min(13, fitWidth(message, textWidth * lines * 0.9)), 10, 13);
   return {
     padX,
     padTop,
     number,
     text,
     lines,
-    mascotWidth: Math.floor(mascotHeight * PEEK_RATIO),
+    textWidth,
+    mascotWidth,
     mascotHeight: Math.floor(mascotHeight),
   };
 }
@@ -76,7 +133,10 @@ export function StreakWidget({
   const streak = data.kind === 'ready' ? data.streak : 0;
   const narrow = size.width < 200;
   const message = streakMessage(data, narrow);
-  const l = streakLayout(size, data.mascot !== null, message);
+  const costume = statCostume(data, size);
+  const room = costume ? { ...size, height: size.height - STAT_STRIP_EXTRA } : size;
+  const l = streakLayout(room, data.mascot !== null, message, String(streak).length);
+  const showMascot = !!data.mascot && l.mascotHeight > 0;
   return (
     <FlexWidget
       clickAction="OPEN_APP"
@@ -87,40 +147,61 @@ export function StreakWidget({
         borderRadius: 24,
         backgroundGradient: { from: W.streakFrom, to: W.streakTo, orientation: 'TOP_BOTTOM' },
         paddingHorizontal: l.padX,
-        paddingTop: l.padTop,
-        alignItems: 'center',
-        justifyContent: l.mascotHeight ? 'flex-start' : 'center',
+        paddingTop: costume ? 4 : l.padTop,
       }}
     >
-      <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 4 }}>
-        <SvgWidget svg={flameSvg} style={{ width: l.number, height: l.number }} />
-        <TextWidget
-          text={String(streak)}
-          style={{ fontSize: l.number, fontFamily: WIDGET_DISPLAY, color: W.streakInk }}
+      {costume && (
+        <StatStrip
+          costume={costume}
+          width={size.width - l.padX * 2}
+          ink={W.streakSoft}
+          background={W.streakFrom}
         />
-      </FlexWidget>
-      <TextWidget
-        text={message}
-        maxLines={l.lines}
-        truncate="END"
-        style={{ fontSize: l.text, color: W.streakSoft, textAlign: 'center' }}
-      />
-      {/* Con Hogarín oculta en Ajustes, solo la racha y la frase. Abajo, pegada al borde. */}
-      {data.mascot && l.mascotHeight > 0 && (
+      )}
+      <FlexWidget style={{ width: 'match_parent', flex: 1, flexDirection: 'row', flexGap: GAP_X }}>
         <FlexWidget
           style={{
-            width: 'match_parent',
             flex: 1,
-            alignItems: 'center',
-            justifyContent: 'flex-end',
+            height: 'match_parent',
+            justifyContent: 'center',
+            alignItems: showMascot ? 'flex-start' : 'center',
+            paddingBottom: costume ? 0 : l.padTop,
           }}
         >
-          <SvgWidget
-            svg={mascotPeekSvg(data.mascot, data.costume ?? null, { color: data.color })}
-            style={{ width: l.mascotWidth, height: l.mascotHeight }}
+          <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 4 }}>
+            <SvgWidget svg={flameSvg} style={{ width: l.number, height: l.number }} />
+            <TextWidget
+              text={String(streak)}
+              style={{ fontSize: l.number, fontFamily: WIDGET_DISPLAY, color: W.streakInk }}
+            />
+          </FlexWidget>
+          <TextWidget
+            text={message}
+            maxLines={l.lines}
+            truncate="END"
+            style={{
+              fontSize: l.text,
+              color: W.streakSoft,
+              textAlign: showMascot ? 'left' : 'center',
+            }}
           />
         </FlexWidget>
-      )}
+        {/* Con Hogarín oculta en Ajustes, solo la racha y la frase. Pegada al borde de abajo. */}
+        {showMascot && data.mascot && (
+          <FlexWidget
+            style={{
+              height: 'match_parent',
+              justifyContent: 'flex-end',
+              paddingRight: MASCOT_EDGE,
+            }}
+          >
+            <SvgWidget
+              svg={mascotPeekSvg(data.mascot, data.costume ?? null, { color: data.color })}
+              style={{ width: l.mascotWidth, height: l.mascotHeight }}
+            />
+          </FlexWidget>
+        )}
+      </FlexWidget>
     </FlexWidget>
   );
 }
@@ -173,7 +254,12 @@ export function TimeWidget({ data, size = DEFAULT_SIZE }: { data: WidgetData; si
   const { title, big, sub: full } = timeWidgetText(data);
   // Estrecho (2×1): solo «4 tareas», sin «· llevas …», para que no se corte (0.54).
   const sub = size.width < 200 ? full.split(' · ')[0] : full;
-  const l = timeLayout(size, big, sub);
+  const costume = statCostume(data, size);
+  const l = timeLayout(
+    costume ? { ...size, height: size.height - STAT_STRIP_EXTRA } : size,
+    big,
+    sub,
+  );
   const progress = timeProgress(data);
   return (
     <FlexWidget
@@ -185,10 +271,14 @@ export function TimeWidget({ data, size = DEFAULT_SIZE }: { data: WidgetData; si
         borderRadius: 24,
         backgroundColor: W.timeBg,
         paddingHorizontal: l.padX,
-        paddingVertical: l.padY,
-        justifyContent: 'center',
+        paddingTop: costume ? 4 : l.padY,
+        paddingBottom: l.padY,
+        justifyContent: costume ? 'flex-start' : 'center',
       }}
     >
+      {costume && (
+        <StatStrip costume={costume} width={l.inner} ink={W.timeSoft} background={W.timeBg} />
+      )}
       <FlexWidget style={{ width: 'match_parent', flexDirection: 'row', alignItems: 'center' }}>
         <TextWidget text={title} maxLines={1} style={{ fontSize: l.title, color: W.timeInk }} />
         <FlexWidget style={{ flex: 1 }} />

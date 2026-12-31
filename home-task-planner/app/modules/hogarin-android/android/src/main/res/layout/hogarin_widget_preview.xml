@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Previsualización de fiesta de un widget (0.105.1): la imagen dibujada por la app. -->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/hogarin_widget_preview_image"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:adjustViewBounds="true"
+    android:importantForAccessibility="no"
+    android:scaleType="fitCenter" />
