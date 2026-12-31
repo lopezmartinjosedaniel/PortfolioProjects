@@ -20,10 +20,12 @@ import {
   FESTIVE_KEY,
   HOLIDAY_CALENDAR_KEY,
   HOLIDAY_SOURCE_KEY,
+  anyIntlDay,
   festiveHelp,
   formatFestivals,
   parseFestivals,
   parseHolidaySource,
+  setIntlDays,
   type FestivalId,
   type HolidaySource,
 } from '@/domain/festive';
@@ -86,6 +88,8 @@ export default function Fiestas() {
     else next.add(id);
     setLocal(db, FESTIVALS_KEY, formatFestivals(next));
   };
+
+  const intlOn = anyIntlDay(festivals);
 
   return (
     <ScrollView contentContainerStyle={styles.page}>
@@ -169,6 +173,43 @@ export default function Fiestas() {
               </View>
             </View>
           ))}
+
+          <SectionTitle>Días internacionales</SectionTitle>
+          <Card>
+            <View style={styles.row}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <FieldLabel>Días internacionales de la ONU</FieldLabel>
+                <Text style={styles.help}>
+                  Días del agua, los cuidados, las familias… Hogarín lleva un símbolo pequeño y el
+                  widget muestra el nombre del día. Si coincide con una fiesta, manda la fiesta.
+                </Text>
+              </View>
+              <Toggle
+                accessibilityLabel="Días internacionales de la ONU"
+                value={intlOn}
+                onValueChange={(v) =>
+                  setLocal(db, FESTIVALS_KEY, formatFestivals(setIntlDays(festivals, v)))
+                }
+              />
+            </View>
+          </Card>
+          {intlOn && (
+            <>
+              <Text style={styles.help}>Quita los que no quieras ver.</Text>
+              <View style={styles.chips}>
+                {FESTIVALS.filter((f) => f.group === 'Días de la ONU').map((f) => (
+                  <Chip
+                    key={f.id}
+                    label={
+                      festivals.has(f.id) ? `✓ ${f.label} · ${f.when}` : `${f.label} · ${f.when}`
+                    }
+                    selected={festivals.has(f.id)}
+                    onPress={() => toggleFestival(f.id)}
+                  />
+                ))}
+              </View>
+            </>
+          )}
 
           {canSwitchIcon() && (
             <>

@@ -1,4 +1,5 @@
 import { ALL_COSTUMES } from '../festive';
+import { INTL_DAY_IDS, type IntlDayId } from '../intlDays';
 import {
   costumeLayers,
   COSTUME_ICON_BACKGROUND,
@@ -16,8 +17,8 @@ function minY(svg: string): number {
 }
 
 describe('disfraces de la 0.105 (lienzo de UX 44)', () => {
-  it('los 18 disfraces tienen objeto arriba y un toque de ambiente (DF5 A, DF3 B)', () => {
-    for (const c of ALL_COSTUMES) {
+  it('los 18 disfraces de fiesta tienen objeto arriba y un toque de ambiente (DF5 A, DF3 B)', () => {
+    for (const c of ALL_COSTUMES.filter((x) => !INTL_DAY_IDS.includes(x as IntlDayId))) {
       const layers = costumeLayers(c);
       expect(layers.over).toBeTruthy();
       expect(layers.ambient).toBeTruthy();

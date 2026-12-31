@@ -4,6 +4,7 @@
  */
 
 import type { Costume } from './festive';
+import { INTL_DAYS, INTL_SYMBOLS, type IntlDayId } from './intlDays';
 
 /** Expresiones de Hogarín. */
 export type Expression =
@@ -569,6 +570,20 @@ const COSTUME_LAYERS: Record<Costume, CostumeLayers> = {
       '<ellipse cx="192" cy="44" rx="7" ry="3.5" fill="#3BAE7C" transform="rotate(30 192 44)"/>' +
       sparkle(56, -14, 6),
   },
+  // Días internacionales (0.105, ID2 B): un símbolo pequeño sobre la chimenea, sin ambiente. En el
+  // icono, más grande y con borde blanco, como el logo.
+  ...(Object.fromEntries(
+    INTL_DAYS.map((d): [IntlDayId, CostumeLayers] => [
+      d.id,
+      {
+        anchor: 'chimney',
+        over: INTL_SYMBOLS[d.id],
+        icon: {
+          over: `<g transform="translate(143 -4) scale(1.35) translate(-143 4)">${outlined(INTL_SYMBOLS[d.id], '#FFFFFF', 6)}</g>`,
+        },
+      },
+    ]),
+  ) as Record<IntlDayId, CostumeLayers>),
 };
 
 /**
@@ -646,6 +661,9 @@ export const COSTUME_ICON_BACKGROUND: Record<Costume, string[]> = {
   holi: ['#F28C0F', '#8E44AD'],
   lunarLantern: ['#E8A317', '#B86E0A'],
   nowruz: ['#2BA3A0', '#17706E'],
+  ...(Object.fromEntries(
+    INTL_DAYS.map((d): [IntlDayId, string[]] => [d.id, d.background]),
+  ) as Record<IntlDayId, string[]>),
 };
 
 /** Las capas de un disfraz, para los iconos de fiesta de la app (scripts/iconos-fiesta.mjs). */

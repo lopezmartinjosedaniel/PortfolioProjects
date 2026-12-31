@@ -19,7 +19,7 @@ const { chromium } = require('playwright');
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'iconos-'));
-for (const f of ['mascot', 'festive', 'festiveDecor', 'dates', 'dateNames']) {
+for (const f of ['mascot', 'festive', 'festiveDecor', 'intlDays', 'dates', 'dateNames']) {
   const code = fs.readFileSync(path.join(root, 'src/domain', `${f}.ts`), 'utf8');
   const out = ts.transpileModule(code, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },

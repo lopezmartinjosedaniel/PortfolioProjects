@@ -29,6 +29,20 @@ const COSTUMES = [
   'holi',
   'lunarLantern',
   'nowruz',
+  // Días internacionales (0.105, lienzo 44.7): el color de la fecha con un símbolo pequeño.
+  'water',
+  'zeroWaste',
+  'health',
+  'families',
+  'environment',
+  'domesticWork',
+  'peace',
+  'food',
+  'care',
+  'endViolence',
+  'disability',
+  'volunteers',
+  'humanRights',
 ];
 
 /** Nombre de recurso de Android (minúsculas): «lunarLantern» → «hogarin_icon_lunarlantern». */

@@ -550,6 +550,10 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 13. Carnaval: los ojos se ven dentro del antifaz dorado, en Hogarín y en el icono. Halloween: el sombrero de bruja se distingue sobre el naranja del icono.
 14. 8M, Día de la Tierra y Orgullo: el icono tiene solo el color de la fecha, sin adornos, y el lazo o el banderín se ven. En el widget, en lugar de la guirnalda, una línea de color.
 15. Con un lanzador de iconos redondos, ningún objeto se sale del círculo (el banderín arcoíris, los farolillos, la nube de Holi, los brotes de Nowruz).
+16. Ajustes › Disfraces en fiestas: «Días internacionales de la ONU» está apagado. Enciéndelo: aparecen los 13 días, todos marcados. Quita uno y comprueba que se queda quitado al volver.
+17. Pon la fecha del móvil en el 22 de marzo: Hogarín lleva la gota de agua, sin ambiente; el widget dice «Día Mundial del Agua» (sin «¡Feliz!») con una línea azul; el icono (si se disfraza) es azul y sin adornos.
+18. Con Halloween elegido, pon el 29 de octubre: manda Halloween (sombrero), no el día de los Cuidados. Con el Orgullo elegido, el 5 de junio lleva la hoja y el 6 vuelve el banderín.
+19. Apaga el interruptor: ningún día internacional se muestra, y las demás fiestas elegidas siguen igual.
 
 ### 5.130 · Chat en su pantalla y tarjetas enteras (0.104.4)
 

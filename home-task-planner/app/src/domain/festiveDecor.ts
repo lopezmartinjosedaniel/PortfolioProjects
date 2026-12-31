@@ -7,6 +7,7 @@
  */
 
 import type { Costume } from './festive';
+import { INTL_DAY_IDS, INTL_DAYS, type IntlDayId } from './intlDays';
 
 type Motif = (x: number, y: number, s: number, color: string) => string;
 
@@ -53,11 +54,17 @@ const RAINBOW = ['#E8504A', '#F28C0F', '#F2D035', '#3BAE7C', '#3F8FD8', '#8E44AD
  * Días de reivindicación: sin adornos ni guirnalda, solo el color de la fecha (0.105). El icono
  * lleva su fondo liso y el widget, una línea de ese color.
  */
-export const PLAIN_COSTUMES: ReadonlySet<Costume> = new Set<Costume>(['women', 'earth', 'pride']);
+export const PLAIN_COSTUMES: ReadonlySet<Costume> = new Set<Costume>([
+  'women',
+  'earth',
+  'pride',
+  ...INTL_DAY_IDS,
+]);
 const PLAIN_LINE: Partial<Record<Costume, string[]>> = {
   women: ['#8E44AD'],
   earth: ['#2E9E5B', '#3F8FD8'],
   pride: RAINBOW,
+  ...(Object.fromEntries(INTL_DAYS.map((d) => [d.id, [d.color]])) as Record<IntlDayId, string[]>),
 };
 
 /** Los adornos de cada fiesta: forma y colores, en el orden en que se reparten. */
@@ -135,6 +142,10 @@ const MOTIFS: Record<Costume, [Motif, string[]][]> = {
     [leaf, ['#6FCF97', '#3BAE7C']],
     [flower, ['#F59ABF', '#C9A2E6']],
   ],
+  // Días internacionales: sin adornos (PLAIN_COSTUMES).
+  ...(Object.fromEntries(
+    INTL_DAY_IDS.map((id): [IntlDayId, [Motif, string[]][]] => [id, []]),
+  ) as Record<IntlDayId, [Motif, string[]][]>),
 };
 
 /** Números pseudoaleatorios fijos por fiesta: el icono sale siempre igual. */

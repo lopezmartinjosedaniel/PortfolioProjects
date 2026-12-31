@@ -944,6 +944,14 @@ Como miembro, quiero que Hogarín se vista en mis fiestas, no en las que la app 
   gorro se apoya en el pico, lo de la chimenea sale de dentro, las luces siguen el tejado), lleva
   el contorno oscuro de Hogarín (EN2 B) y se mueve con su cara (EN3 B: salta, se ladea, se cae
   dormida; dormida, sin ambiente). El lazo del 8M es el lazo violeta de solidaridad.
+- Días internacionales (0.105, lienzo de UX 44.7: ID1 A + C, ID2 B, ID3 A, ID4 A): una lista
+  cerrada de 13 días de la ONU y sus agencias ligados al hogar, los cuidados y las personas
+  (Agua, Cero Desechos, Salud, Familias, Medio Ambiente, Trabajo Doméstico, Paz, Alimentación,
+  Cuidados y Apoyo, Eliminación de la Violencia contra la Mujer, Personas con Discapacidad,
+  Voluntariado y Derechos Humanos). Vienen apagados; un interruptor los enciende y cada día se
+  puede quitar suelto. Se tratan como el 8M: símbolo pequeño sobre la chimenea sin ambiente,
+  icono con el color del día sin adornos, nombre en el widget sin felicitar y línea de color. Si
+  coinciden con una fiesta, manda la fiesta (pero van antes que el mes del Orgullo).
 - El widget de Hoy lleva arriba una franja con el saludo de la fiesta y una guirnalda de sus
   adornos (WG1 B + D). Se felicitan las celebraciones; el 8M, el Día de la Tierra, el Orgullo y el
   Día de Muertos solo se nombran, y un festivo del calendario se nombra tal cual. En 4×1 no sale.
