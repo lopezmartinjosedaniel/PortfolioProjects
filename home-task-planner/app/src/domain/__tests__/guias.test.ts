@@ -1,6 +1,10 @@
 import { MAX_STEP_LENGTH } from '../steps';
+import { CASA_TOOLS } from '../casaTools';
 import {
+  GUIDE_GROUPS,
   GUIDE_IDS,
+  allGuides,
+  searchGuides,
   guideAsSteps,
   guideFor,
   guideVideoUrl,
@@ -60,5 +64,27 @@ describe('guías de tareas (0.105, lienzo de UX 45)', () => {
     expect(showGuideHint({ ...base, seenRaw: markSeen(null, 'mop') })).toBe(false);
     expect(showGuideHint({ ...base, guide: null })).toBe(false);
     expect([...parseSeen(markSeen('dishes', 'mop'))]).toEqual(['dishes', 'mop']);
+  });
+});
+
+describe('apartado «Cómo se hace» (0.105, lienzo de UX 45.2)', () => {
+  it('lista todas las guías, cada una en un grupo conocido (TG8 A)', () => {
+    const all = allGuides();
+    expect(all.map((g) => g.id)).toEqual(GUIDE_IDS);
+    for (const g of all) expect(GUIDE_GROUPS).toContain(g.group);
+  });
+
+  it('busca sin tildes ni mayúsculas, en el título y los pasos (TG7 A)', () => {
+    expect(searchGuides('FREGAR').map((g) => g.id)).toEqual(
+      expect.arrayContaining(['dishes', 'mop']),
+    );
+    expect(searchGuides('cajetin').map((g) => g.id)).toContain('laundry');
+    expect(searchGuides('alquiler')).toEqual([]);
+    expect(searchGuides('  ')).toHaveLength(GUIDE_IDS.length);
+  });
+
+  it('Casa tiene la herramienta «Cómo se hace» (TG6 C)', () => {
+    const tool = CASA_TOOLS.find((t) => t.id === 'guias');
+    expect(tool?.route).toBe('/guias');
   });
 });

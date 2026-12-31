@@ -21,11 +21,13 @@ export function GuideSheet({
   visible: boolean;
   guide: TaskGuide;
   /** La tarea ya tiene pasos: copiar la guía los sustituye, así que se pregunta antes. */
-  hasSteps: boolean;
-  onUseAsSteps: () => void;
+  hasSteps?: boolean;
+  /** Sin tarea (apartado «Cómo se hace»), no se ofrece copiar como pasos. */
+  onUseAsSteps?: () => void;
   onClose: () => void;
 }) {
   const useAsSteps = () => {
+    if (!onUseAsSteps) return;
     if (!hasSteps) return onUseAsSteps();
     alertSheet(
       '¿Cambiar los pasos?',
@@ -68,7 +70,9 @@ export function GuideSheet({
           </View>
         ) : null}
       </ScrollView>
-      <Button label="Usar como pasos de esta tarea" variant="secondary" onPress={useAsSteps} />
+      {onUseAsSteps && (
+        <Button label="Usar como pasos de esta tarea" variant="secondary" onPress={useAsSteps} />
+      )}
       <Button label="Buscar un vídeo en YouTube ↗" variant="secondary" onPress={video} />
       <Text style={styles.small}>Guía escrita por Hogarín. El vídeo se abre fuera de la app.</Text>
     </BottomSheet>

@@ -107,6 +107,7 @@ export default function RootLayout() {
         <Stack.Screen name="tu-ano" options={{ headerShown: false, title: 'Tu año en casa' }} />
         <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
         <Stack.Screen name="ayuda" options={{ title: 'Pregúntale a Hogarín' }} />
+        <Stack.Screen name="guias" options={{ title: 'Cómo se hace' }} />
         <Stack.Screen name="duplicados" options={{ title: 'Tareas repetidas' }} />
         <Stack.Screen name="buscar" options={{ title: 'Buscar' }} />
         <Stack.Screen name="importar" options={{ title: 'Importar tareas' }} />

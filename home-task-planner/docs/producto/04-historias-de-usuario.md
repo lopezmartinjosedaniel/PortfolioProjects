@@ -216,6 +216,8 @@ A, TG5 A + C).
 - «Buscar un vídeo en YouTube» abre una búsqueda fuera de Hogarín, avisando antes.
 - La primera vez que me toca una tarea con guía, un aviso «¿Primera vez con esta tarea?» con «Ver
   guía» y «No volver a mostrar». Sin juicio: nunca se da por hecho que alguien no sabe.
+- Todas las guías se consultan siempre en Casa › «Cómo se hace» y en Ayuda, por grupo y con
+  buscador; Buscar también las encuentra (lienzo 45.2: TG6 C, TG7 A, TG8 A).
 
 **HU4.7 · Añadir con una frase** — S · 0.33 · ✅
 Como persona, quiero añadir una tarea escribiendo una frase.

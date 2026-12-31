@@ -313,6 +313,62 @@ export function guideFor(title: string): TaskGuide | null {
   return guide;
 }
 
+/** Grupos de la lista de guías (TG8 A), en este orden. */
+export const GUIDE_GROUPS = [
+  'Cocina',
+  'Baño',
+  'Ropa y cama',
+  'Toda la casa',
+  'Fuera y plantas',
+] as const;
+export type GuideGroup = (typeof GUIDE_GROUPS)[number];
+
+const GROUP_OF: Record<string, GuideGroup> = {
+  dishes: 'Cocina',
+  trash: 'Cocina',
+  fridge: 'Cocina',
+  counter: 'Cocina',
+  bathroom: 'Baño',
+  towels: 'Baño',
+  mirror: 'Baño',
+  bed: 'Ropa y cama',
+  sheets: 'Ropa y cama',
+  laundry: 'Ropa y cama',
+  hang: 'Ropa y cama',
+  iron: 'Ropa y cama',
+  mop: 'Toda la casa',
+  vacuum: 'Toda la casa',
+  dust: 'Toda la casa',
+  tidy: 'Toda la casa',
+  shoes: 'Toda la casa',
+  plants: 'Fuera y plantas',
+  sweep: 'Fuera y plantas',
+};
+
+/** Todas las guías (para el apartado «Cómo se hace», TG6), con su grupo. */
+export function allGuides(): (TaskGuide & { group: GuideGroup })[] {
+  return GUIDES.map(({ match: _match, ...g }) => ({
+    ...g,
+    group: GROUP_OF[g.id] ?? 'Toda la casa',
+  }));
+}
+
+function fold(s: string): string {
+  return normalize(s).trim();
+}
+
+/** Guías cuyo título o pasos contienen el texto (sin tildes ni mayúsculas): TG7 A y TG8 A. */
+export function searchGuides(query: string): (TaskGuide & { group: GuideGroup })[] {
+  const q = fold(query);
+  if (!q) return allGuides();
+  return allGuides().filter(
+    (g) =>
+      fold(g.title).includes(q) ||
+      fold(g.video).includes(q) ||
+      g.steps.some((s) => fold(s).includes(q)),
+  );
+}
+
 export const GUIDE_IDS: string[] = GUIDES.map((g) => g.id);
 
 /** Búsqueda de vídeos en YouTube (TG4 A): se abre fuera de Hogarín. */

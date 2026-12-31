@@ -541,6 +541,9 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 4. «Buscar un vídeo en YouTube»: avisa y abre YouTube (app o navegador) con «cómo fregar el suelo».
 5. Crea una tarea «Fregar suelo cocina»: tiene guía. Una tarea «Pagar el alquiler» no tiene el botón.
 6. Con TalkBack: el botón se lee «¿Cómo se hace? Guía de…», y los pasos se leen en orden.
+7. Casa › herramientas: «Cómo se hace» abre la lista por grupos. Busca «plancha»: queda solo la guía de planchar. Ábrela: no ofrece «Usar como pasos».
+8. Ayuda › «Cómo se hace cada tarea» abre la misma lista.
+9. Buscar «fregar»: aparecen las tareas y, arriba, las guías de fregar; al tocar una se abre la guía.
 
 ### 5.131 · Disfraces renovados e icono con el color de la fiesta (0.105)
 

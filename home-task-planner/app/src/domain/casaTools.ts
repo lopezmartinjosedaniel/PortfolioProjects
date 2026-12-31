@@ -3,7 +3,7 @@
  * casa». El orden es fijo para que se aprenda; lo que tiene algo pendiente pasa delante y lleva
  * un aviso corto. Sin nada pendiente no hay avisos.
  */
-export type CasaToolId = 'visitas' | 'a-fondo' | 'mantenimiento' | 'gastos' | 'ritmo';
+export type CasaToolId = 'visitas' | 'a-fondo' | 'mantenimiento' | 'gastos' | 'ritmo' | 'guias';
 
 export type CasaTool = {
   id: CasaToolId;
@@ -51,6 +51,14 @@ export const CASA_TOOLS: Omit<CasaTool, 'badge'>[] = [
     icon: 'trending-down-outline',
     route: '/ritmo',
     hint: 'Menos tareas durante una temporada',
+  },
+  // Guías de tareas (0.105, lienzo 45.2, TG6 C): también desde Ayuda.
+  {
+    id: 'guias',
+    label: 'Cómo se hace',
+    icon: 'help-buoy-outline',
+    route: '/guias',
+    hint: 'Guías cortas de cada tarea, con pasos y vídeo',
   },
 ];
 
