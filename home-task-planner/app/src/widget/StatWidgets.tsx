@@ -1,4 +1,4 @@
-import { FlexWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
+import { FlexWidget, TextWidget } from 'react-native-android-widget';
 
 import { streakMessage, type WidgetData } from '@/db/widgetData';
 import type { Costume } from '@/domain/festive';
@@ -6,6 +6,7 @@ import { STRIP_HEIGHT, widgetStripSvg } from '@/domain/festiveDecor';
 import { mascotPeekSvg, mascotSvg, PEEK_RATIO } from '@/domain/mascot';
 import { durationLabel } from '@/domain/weekPlan';
 import { WIDGET_DISPLAY } from './fonts';
+import { WidgetSvg } from './svg';
 import { W } from './theme';
 
 /**
@@ -67,7 +68,7 @@ function StatStrip({
 }) {
   const w = Math.max(40, Math.floor(width));
   return (
-    <SvgWidget
+    <WidgetSvg
       svg={widgetStripSvg(costume, w, ink, background)}
       style={{ width: w, height: STRIP_HEIGHT, marginBottom: 2 }}
     />
@@ -169,7 +170,7 @@ export function StreakWidget({
           }}
         >
           <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 4 }}>
-            <SvgWidget svg={flameSvg} style={{ width: l.number, height: l.number }} />
+            <WidgetSvg svg={flameSvg} style={{ width: l.number, height: l.number }} />
             <TextWidget
               text={String(streak)}
               style={{ fontSize: l.number, fontFamily: WIDGET_DISPLAY, color: W.streakInk }}
@@ -195,7 +196,7 @@ export function StreakWidget({
               paddingRight: MASCOT_EDGE,
             }}
           >
-            <SvgWidget
+            <WidgetSvg
               svg={mascotPeekSvg(data.mascot, data.costume ?? null, { color: data.color })}
               style={{ width: l.mascotWidth, height: l.mascotHeight }}
             />
@@ -283,7 +284,7 @@ export function TimeWidget({ data, size = DEFAULT_SIZE }: { data: WidgetData; si
         <TextWidget text={title} maxLines={1} style={{ fontSize: l.title, color: W.timeInk }} />
         <FlexWidget style={{ flex: 1 }} />
         {data.mascot && (
-          <SvgWidget
+          <WidgetSvg
             svg={mascotSvg(data.mascot, false, false, data.costume ?? null, { color: data.color })}
             style={{ width: l.icon, height: l.icon }}
           />

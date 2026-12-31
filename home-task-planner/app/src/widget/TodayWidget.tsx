@@ -1,4 +1,4 @@
-import { FlexWidget, ListWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
+import { FlexWidget, ListWidget, TextWidget } from 'react-native-android-widget';
 
 import type { WidgetData, WidgetItem } from '@/db/widgetData';
 import type { Costume } from '@/domain/festive';
@@ -9,6 +9,7 @@ import { mascotSvg, outlineFor, type Expression, type MascotColor } from '@/doma
 import { calendarIcon, cartIcon, stopwatchIcon } from './icons';
 import { line, type WidgetSize } from './StatWidgets';
 import { WIDGET_HEADING } from './fonts';
+import { WidgetSvg } from './svg';
 import { W } from './theme';
 
 /** Color de cada estado en la paleta del widget. */
@@ -81,7 +82,7 @@ function ActionButton({ svg, uri, label }: { svg: string; uri: string; label: st
         justifyContent: 'center',
       }}
     >
-      <SvgWidget svg={svg} style={{ width: 20, height: 20 }} />
+      <WidgetSvg svg={svg} style={{ width: 20, height: 20 }} />
     </FlexWidget>
   );
 }
@@ -173,7 +174,7 @@ function MascotWidget({
   color?: MascotColor;
 }) {
   return (
-    <SvgWidget
+    <WidgetSvg
       svg={mascotSvg(expression, false, false, costume, { color, outline: outlineFor(size) })}
       style={{ width: size, height: size }}
     />
@@ -267,7 +268,7 @@ export function FestiveStrip({
           style={{ fontSize: 11, fontWeight: '600', color: W.soft }}
         />
       )}
-      <SvgWidget
+      <WidgetSvg
         svg={widgetStripSvg(costume, stripW, W.soft, W.bg)}
         style={{ width: stripW, height: STRIP_HEIGHT }}
       />

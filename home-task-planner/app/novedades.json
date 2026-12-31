@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.105.2",
+    "cambios": [
+      "Arreglado: en los widgets, la guirnalda de fiesta salía diminuta y Hogarín más pequeña y sin llegar al borde de abajo. Ahora cada dibujo ocupa su sitio, como en el diseño."
+    ]
+  },
+  {
     "version": "0.105.1",
     "cambios": [
       "El widget «Racha» se ve como en el diseño: la llama, la cifra y la frase a la izquierda, y Hogarín más grande a la derecha, asomando por abajo.",
