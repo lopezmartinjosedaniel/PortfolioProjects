@@ -105,6 +105,66 @@
           ]
         }
       ]
+    },
+    {
+      "ruta": "probar",
+      "titulo": "Probar Hogarín",
+      "secciones": [
+        {
+          "h": "Gracias por probarla",
+          "p": [
+            "Hogarín es una app para repartir y llevar las tareas de casa. Está en pruebas: puede tener fallos, y justo eso es lo que buscamos. Lo que se prueba es la app, no a ti: si algo cuesta, es un fallo de la app."
+          ]
+        },
+        {
+          "h": "Qué necesitas",
+          "l": [
+            "Un móvil Android 10 o superior (de 64 bits).",
+            "Unos minutos para instalarla. No pide email, teléfono ni contraseña.",
+            "Si compartes casa, que las demás personas la instalen también (o añadirlas como «persona sin móvil»)."
+          ]
+        },
+        {
+          "h": "Cómo instalarla",
+          "l": [
+            "Abre en el móvil la página de descarga de Hogarín (la anterior a esta) y toca **Descargar para Android**.",
+            "Abre **hogarin.apk** desde Descargas. Si Android lo pide, permite **instalar apps de este origen**.",
+            "Si aparece Play Protect, toca **Más detalles › Instalar de todas formas**: la app aún no está en Google Play.",
+            "Para actualizar, vuelve a la página y vuelve a instalar encima: no se pierde nada. La app avisa cuando hay versión nueva."
+          ]
+        },
+        {
+          "h": "Qué probar (unas dos semanas)",
+          "l": [
+            "**El primer día:** crea tu hogar, añade tus tareas habituales y marca las que hagas. Si compartís casa, invita a las demás personas desde **Hogar**.",
+            "**Cada día:** marca lo que hagas, desde la app o desde el widget **Hoy** de la pantalla de inicio. Aplaza lo que no te dé tiempo.",
+            "**Alguna vez:** mira cómo va el reparto, corrige quién hizo una tarea, apunta un gasto compartido o abre «¿Cómo se hace?» en una tarea que no hayas hecho nunca.",
+            "**Los avisos:** comprueba que te llega el aviso del día, también con la app cerrada."
+          ]
+        },
+        {
+          "h": "Cómo contar lo que encuentres",
+          "l": [
+            "**Algo falla:** Ajustes › Ayuda, tutorial y sugerencias › **Reportar un error**. Di qué hacías, qué esperabas y qué pasó.",
+            "**Ideas o cosas que confunden:** Ajustes › Ayuda, tutorial y sugerencias › **Enviar una sugerencia**.",
+            "Cuanto más concreto, mejor: «al aplazar la colada desapareció de Hoy y no la encuentro» ayuda más que «no va»."
+          ]
+        },
+        {
+          "h": "Tus datos durante la prueba",
+          "l": [
+            "Haz de vez en cuando una copia: Ajustes › **Copia de seguridad**. Así no pierdes nada si hay que reinstalar.",
+            "Si al actualizar Android dice que la app «no se ha instalado» o que entra en conflicto, avisa antes de desinstalar: desinstalar borra lo que hay en el móvil.",
+            "Lo que se recoge y para qué está en la [política de privacidad](../privacidad/). Puedes borrar tus datos cuando quieras: [Borrar tus datos](../borrar-datos/)."
+          ]
+        },
+        {
+          "h": "Al terminar",
+          "p": [
+            "Puedes seguir usándola o desinstalarla. Si te apetece, cuéntanos en una sugerencia qué te ha gustado más, qué te ha sobrado y si la usarías en tu casa."
+          ]
+        }
+      ]
     }
   ]
 }
