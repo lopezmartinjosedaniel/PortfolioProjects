@@ -76,6 +76,7 @@ export function weekPlanData(db: Db, today: ISODate): WeekPlanData {
         openToAll: v.openToAll,
         eligibleMemberIds: v.eligibleMemberIds,
         dayPart: v.dayPart,
+        afterTaskId: v.afterTaskId,
       },
     ]),
   );

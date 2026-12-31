@@ -185,15 +185,21 @@ export function buildAssignWorld(db: Db, today: ISODate): AssignWorld {
       const sameDay = (x: TaskView) => x.id !== task.id && dayOf(x) === day;
       const chain = new Map<string, number>();
       const roomToday = new Map<string, number>();
+      // Encadenadas (0.105, RF2): cuenta la que va antes o después aunque no sea el mismo día
+      // (tender al día siguiente de poner la lavadora), dentro de los 7 días por delante.
+      const previousId = task.afterTaskId ?? v?.afterTaskId ?? null;
       for (const x of viewList) {
         const who = ahead.get(x.id);
-        if (!who || !sameDay(x)) continue;
-        if (x.afterTaskId === task.id || (v && v.afterTaskId === x.id)) {
+        if (!who || x.id === task.id) continue;
+        if (x.afterTaskId === task.id || previousId === x.id) {
           chain.set(who, (chain.get(who) ?? 0) + 1);
-        } else if (!task.wholeHouse && !x.wholeHouse && x.roomId === task.roomId) {
+        } else if (sameDay(x) && !task.wholeHouse && !x.wholeHouse && x.roomId === task.roomId) {
           roomToday.set(who, (roomToday.get(who) ?? 0) + 1);
         }
       }
+      // Y quien hizo la anterior la última vez: quien pone la lavadora, la tiende.
+      const previousDoer = previousId ? streakOf(db, previousId)?.memberId : null;
+      if (previousDoer) chain.set(previousDoer, (chain.get(previousDoer) ?? 0) + 1);
       let heavyMinutes: Map<string, number> | null = null;
       if (task.intensity === 3) {
         heavyMinutes = new Map(heavyDone);

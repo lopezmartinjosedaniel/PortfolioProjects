@@ -763,3 +763,11 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 3. Atrás: vuelves al primer paso con lo escrito.
 4. Crea el hogar sin responder a los datos de uso: en Hoy, «Primeros pasos» sigue preguntando «¿Ayudas a mejorar Hogarín?».
 5. Con TalkBack: la nota se lee entera y el enlace se anuncia como enlace.
+
+### 5.137 · Frecuencia y cadenas en el reparto (0.105, RF1–RF3)
+
+1. Con dos personas, una hace una tarea de cada 60 días de 2 h (p. ej. limpieza a fondo). Pasados 15 días, en Casa › Reparto su carga sigue siendo algo mayor que la de la otra (antes volvía a cero).
+2. Encadena «Tender» 1 día después de «Lavadora». Quien completa «Lavadora»: con cargas parecidas, «Tender» le toca a esa persona; «¿Por qué a mí?» dice «Haces la tarea encadenada con esta».
+3. Con mucha diferencia de carga, «Tender» va a quien menos lleva aunque no pusiera la lavadora.
+4. Casa › Reparto de la semana: «Lavadora» y «Tender» de días seguidos salen con la misma persona cuando van parejos.
+5. «Recalcular reparto» no separa una cadena de días distintos si van parejos.

@@ -172,7 +172,11 @@ export function rebalanceWeek(input: RebalanceInput): Rebalance {
     let chain = 0;
     let room = 0;
     let best: RebalanceChange['with'];
-    for (const p of byDay.get(dayOf(t)) ?? []) {
+    // Encadenadas (0.105, RF2): cuentan aunque se hagan otro día de la semana.
+    const all = [...byDay.entries()].flatMap(([day, list]) =>
+      list.filter((p) => day === dayOf(t) || linked(t, p.task) === 'chain'),
+    );
+    for (const p of all) {
       if (p.memberId !== memberId || p.task.id === t.id) continue;
       const kind = linked(t, p.task);
       if (!kind) continue;

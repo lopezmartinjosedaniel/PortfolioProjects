@@ -67,8 +67,8 @@ export function assignWhyText(why: AssignWhy, mine: boolean): string {
       return mine ? 'Está en tu rutina.' : 'Está en su rutina.';
     case 'chain':
       return mine
-        ? 'Ese día ya tienes una tarea encadenada con esta.'
-        : 'Ese día ya tiene una tarea encadenada con esta.';
+        ? 'Haces la tarea encadenada con esta: se hacen seguidas.'
+        : 'Hace la tarea encadenada con esta: se hacen seguidas.';
     case 'room':
       return mine ? 'Ese día ya estás en esa habitación.' : 'Ese día ya está en esa habitación.';
     case 'habit':
