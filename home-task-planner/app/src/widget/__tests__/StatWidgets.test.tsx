@@ -102,7 +102,10 @@ describe('widgets «Racha» y «Tiempo de hoy» (0.50)', () => {
     expect(
       streakLayout({ width: 150, height: 100 }, true, 'Te quedan 10').mascotHeight,
     ).toBeGreaterThan(30);
-    expect(streakLayout({ width: 110, height: 60 }, true, 'Te quedan 10').mascotHeight).toBe(0);
+    // En uno muy pequeño sigue saliendo, más pequeña (0.105.2), sin quitarle sitio al texto.
+    const small = streakLayout({ width: 110, height: 60 }, true, 'Te quedan 10');
+    expect(small.mascotHeight).toBeGreaterThanOrEqual(12);
+    expect(small.textWidth).toBeGreaterThanOrEqual(48);
   });
 
   it('en un widget estrecho, la frase corta (sin «para seguir la racha»)', () => {
@@ -159,9 +162,14 @@ describe('guirnalda de fiesta en «Racha» y «Tiempo de hoy» (0.105.1, lienzo 
     expect(svgWidths(TIME_WIDGET, fiesta, size)).toEqual([size.width - 24]);
   });
 
-  it('si el widget es muy bajo, sin guirnalda para no apretar la cifra', () => {
+  it('si el widget es muy bajo, la guirnalda sigue, más fina (0.105.2)', () => {
     const low = { width: 150, height: 60 };
-    expect(svgWidths(STREAK_WIDGET, ready({ costume: 'christmas' }), low)).toEqual([]);
-    expect(svgWidths(TIME_WIDGET, ready({ costume: 'christmas' }), low)).toEqual([]);
+    for (const name of [STREAK_WIDGET, TIME_WIDGET]) {
+      const tree = buildWidgetTree(renderFor(name, ready({ costume: 'christmas' }), low)) as {
+        children: { type: string; props: { height: number } }[];
+      };
+      expect(tree.children[0].type).toBe('SvgWidget');
+      expect(tree.children[0].props.height).toBe(8);
+    }
   });
 });

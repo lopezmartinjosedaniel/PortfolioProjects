@@ -205,8 +205,11 @@ describe('franja de fiesta (0.105, WG1 B + D)', () => {
     expect(t).not.toContain('¡Feliz 8M');
   });
 
-  it('en 4×1 no hay franja: no se aprieta lo demás', () => {
-    expect(festive({ width: 300, height: 70 })).not.toContain('¡Felices fiestas!');
+  it('en 4×1, guirnalda fina sin saludo: el dibujo sale sin apretar lo demás (0.105.2)', () => {
+    const t = festive({ width: 300, height: 70 });
+    expect(t).not.toContain('"text":"¡Felices fiestas!"');
+    expect(t).toContain('"height":8,"width":272');
+    expect(t).toContain('"text":"Hecha"');
   });
 
   it('sin disfraz no hay franja', () => {
