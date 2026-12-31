@@ -285,7 +285,7 @@ Cómo usarla:
 
 ### 5.85 · Bienvenida y primeros pasos (0.69)
 
-1. Borra los datos (o instala limpia). La bienvenida tiene 4 pasos con puntos de progreso; «Siguiente» se activa al poner tu nombre.
+1. Borra los datos (o instala limpia). La bienvenida tiene 5 pasos (desde la 0.105) con puntos de progreso; «Siguiente» se activa al poner tu nombre.
 2. Paso 2: pon 2 baños y 0 lavaderos. Paso 3: activa Perro y Plantas. El plan («N tareas · ~M min al día») cambia con cada cambio y con la exigencia del paso 4.
 3. «Crear mi hogar»: en Casa salen «Baño 1», «Baño 2» y «Mascotas»; no hay lavadero.
 4. El tutorial tiene 4 pantallas (hola, marcar hecha, añadir, listo). Después, en Hoy, «Primeros pasos · 0/5».
@@ -533,6 +533,45 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 1. Hoy › Ver y ordenar › Orden: elige «Tipo». Las tareas salen agrupadas por tipo (🍳 Cocina, 👕 Ropa…) y las que no tienen tipo, en «Sin tipo» al final; cada grupo se pliega.
 2. Elige «Más largas primero»: la de más minutos arriba. Elige «Más intensas primero»: la que más cansa arriba; entre dos igual de intensas, la más larga.
 
+### 5.132 · Guías de tareas (0.105)
+
+1. Abre una tarea «Fregar el suelo» que te toque hoy: sale «¿Primera vez con esta tarea?». Toca «Ver guía»: se abre la guía con qué necesitas, 5 pasos y el aviso de la lejía. Al cerrar y volver, el aviso ya no sale.
+2. Abre otra tarea con guía que te toque (por ejemplo, «Limpiar el baño»): sale el aviso. Toca «No volver a mostrar»: no vuelve a salir en ninguna tarea; «ⓘ ¿Cómo se hace?» sigue ahí.
+3. En la guía, «Usar como pasos de esta tarea»: la ficha muestra los pasos para marcarlos. Repite: pregunta antes de cambiarlos.
+4. «Buscar un vídeo en YouTube»: avisa y abre YouTube (app o navegador) con «cómo fregar el suelo».
+5. Crea una tarea «Fregar suelo cocina»: tiene guía. Una tarea «Pagar el alquiler» no tiene el botón.
+6. Con TalkBack: el botón se lee «¿Cómo se hace? Guía de…», y los pasos se leen en orden.
+7. Casa › herramientas: «Cómo se hace» abre la lista por grupos. Busca «plancha»: queda solo la guía de planchar. Ábrela: no ofrece «Usar como pasos».
+8. Ayuda › «Cómo se hace cada tarea» abre la misma lista.
+9. Buscar «fregar»: aparecen las tareas y, arriba, las guías de fregar; al tocar una se abre la guía.
+
+### 5.133 · Ajustes: índice y «Reportar un error» (0.105)
+
+1. Ajustes: arriba hay chips (Avisos, Mi día, Aspecto…); cada uno lleva a su sección.
+2. Ajustes › Ayuda: «Reportar un error» está a la vista, sin entrar en «Ayuda, tutorial y sugerencias».
+
+### 5.131 · Disfraces renovados e icono con el color de la fiesta (0.105)
+
+1. Ajustes › Disfraces en fiestas: elige Navidad y abre Hoy. El gorro es grande y va sobre el tejado, con copos alrededor; el brazo que saluda no lo tapa.
+2. Mira la cabecera de Hoy (Hogarín pequeño): el gorro se distingue.
+3. Prueba San Valentín, Holi, Día de la Tierra, Día de las Mujeres y Orgullo: cada objeto se reconoce de un vistazo (corazón grande, nube de colores, brote, lazo violeta, banderín arcoíris).
+4. Botón redondo de Hogarín en Hoy: el objeto se ve entero, sin cortarse por arriba, y sin el ambiente.
+5. Pon a dormir o a pensar a Hogarín con un disfraz: las zetas y las burbujas salen en su sitio, junto a la cabeza.
+6. Widgets «Hoy» y «Racha» con disfraz: el objeto cabe entero.
+7. Activa «Icono de la app en fiestas» y sal de la app: el icono lleva el fondo de color de la fiesta (azul noche en Navidad) y el objeto grande. Con iconos temáticos de Android, el icono monocromo es el de siempre.
+8. El fondo del icono está lleno de adornos de la fiesta (copos, bolas y estrellas en Navidad) por todos los lados; ninguno toca el logo ni el gorro.
+9. El gorro de Navidad se apoya en el pico del tejado: ribete blanco recto, cono rojo y pompón. Con el brote del Día de la Tierra, el tallo sale de dentro de la chimenea.
+10. Haz que Hogarín celebre, se preocupe y duerma: el objeto salta, se ladea y se cae de lado; dormida no hay ambiente.
+11. Día de las Mujeres: el lazo violeta se reconoce. El widget de Hoy pone «8M · Día Internacional de las Mujeres», sin «Feliz».
+12. Widget de Hoy en 4×2 con Navidad: arriba «¡Felices fiestas!» y una guirnalda; en tema oscuro todos los adornos se ven. En 4×1 no sale la franja.
+13. Carnaval: los ojos se ven dentro del antifaz dorado, en Hogarín y en el icono. Halloween: el sombrero de bruja se distingue sobre el naranja del icono.
+14. 8M, Día de la Tierra y Orgullo: el icono tiene solo el color de la fecha, sin adornos, y el lazo o el banderín se ven. En el widget, en lugar de la guirnalda, una línea de color.
+15. Con un lanzador de iconos redondos, ningún objeto se sale del círculo (el banderín arcoíris, los farolillos, la nube de Holi, los brotes de Nowruz).
+16. Ajustes › Disfraces en fiestas: «Días internacionales de la ONU» está apagado. Enciéndelo: aparecen los 13 días, todos marcados. Quita uno y comprueba que se queda quitado al volver.
+17. Pon la fecha del móvil en el 22 de marzo: Hogarín lleva la gota de agua, sin ambiente; el widget dice «Día Mundial del Agua» (sin «¡Feliz!») con una línea azul; el icono (si se disfraza) es azul y sin adornos.
+18. Con Halloween elegido, pon el 29 de octubre: manda Halloween (sombrero), no el día de los Cuidados. Con el Orgullo elegido, el 5 de junio lleva la hoja y el 6 vuelve el banderín.
+19. Apaga el interruptor: ningún día internacional se muestra, y las demás fiestas elegidas siguen igual.
+
 ### 5.130 · Chat en su pantalla y tarjetas enteras (0.104.4)
 
 1. Hoy › bocadillo de la cabecera: abre la pantalla «Chat», con esa cabecera y la flecha para volver.
@@ -698,3 +737,48 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 3. En una tablet en horizontal (840 dp o más): en Hoy, toca una tarea; su ficha sale a la derecha y la fila queda marcada. «Editar» abre el formulario; «Hecha» la marca sin salir de Hoy.
 4. En Casa, toca una habitación: sale a la derecha; dentro, toca una tarea y «Habitación» vuelve atrás. En Calendario, el día elegido sale a la derecha (semana y mes).
 5. Gira la tablet a vertical: vuelve a una sola columna sin perder lo que estabas haciendo. En el móvil nada cambia.
+
+### 5.134 · Ideas para tu casa (0.105)
+
+1. Casa › herramientas: «Ideas para tu casa» lleva el aviso «N nuevas». Ábrela: el aviso desaparece.
+2. «Añadir» en «Limpiar el microondas»: sale «Deshacer»; la tarea está en Cocina y la idea ya no sale.
+3. «Deshacer»: la tarea desaparece y la idea vuelve.
+4. «No me interesa» en otra idea: pasa a Descartadas; «Recuperar» la devuelve.
+5. «Ajustar» abre el formulario con el nombre y la frecuencia puestos.
+6. Añade un lavavajillas en Mantenimiento: aparece «Vaciar el lavavajillas» como nueva.
+
+### 5.135 · Alta del hogar en 5 pasos (0.105)
+
+1. Instala limpia: la bienvenida tiene 5 puntos de progreso.
+2. Paso 2: con 3 personas salen «Persona 2» y «Persona 3». Escribe «Sam» y deja la otra vacía.
+3. Paso 4: marca Lavavajillas y Aire; el plan suma sus tareas de mantenimiento.
+4. Paso 5: abre Cocina y apaga «Limpiar la nevera»; el contador baja a «4 de 5».
+5. «Crear mi hogar»: en Hogar › Personas está Sam como persona sin móvil; en Casa › Mantenimiento, el lavavajillas en Cocina y el aire en el Salón; «Limpiar la nevera» no existe.
+6. «Crear ya con lo sugerido» desde el paso 2 sigue funcionando.
+
+### 5.136 · Datos de uso explicados en el alta (0.105, lienzo de UX 48.1)
+
+1. Instala limpia: en el primer paso, bajo «Tu nombre», sale la nota del candado sobre los datos.
+2. Escribe el nombre del hogar y toca «Privacidad y tus datos»: se abre la pantalla con «Qué se guarda y dónde» y el interruptor de datos de uso, sin «Tus derechos» (aún no hay hogar).
+3. Atrás: vuelves al primer paso con lo escrito.
+4. Crea el hogar sin responder a los datos de uso: en Hoy, «Primeros pasos» sigue preguntando «¿Ayudas a mejorar Hogarín?».
+5. Con TalkBack: la nota se lee entera y el enlace se anuncia como enlace.
+
+### 5.137 · Frecuencia y cadenas en el reparto (0.105, RF1–RF3)
+
+1. Con dos personas, una hace una tarea de cada 60 días de 2 h (p. ej. limpieza a fondo). Pasados 15 días, en Casa › Reparto su carga sigue siendo algo mayor que la de la otra (antes volvía a cero).
+2. Encadena «Tender» 1 día después de «Lavadora». Quien completa «Lavadora»: con cargas parecidas, «Tender» le toca a esa persona; «¿Por qué a mí?» dice «Haces la tarea encadenada con esta».
+3. Con mucha diferencia de carga, «Tender» va a quien menos lleva aunque no pusiera la lavadora.
+4. Casa › Reparto de la semana: «Lavadora» y «Tender» de días seguidos salen con la misma persona cuando van parejos.
+5. «Recalcular reparto» no separa una cadena de días distintos si van parejos.
+
+### 5.138 · Orden lógico de las tareas (0.105, lienzo de UX 49.1)
+
+1. En una habitación con «Recoger», «Quitar el polvo», «Aspirar» y «Fregar el suelo» para hoy: en Hoy salen en ese orden y «Fregar el suelo» dice «Después de «Aspirar…»».
+2. Marca «Fregar el suelo» antes de aspirar: se marca sin preguntar nada.
+3. Cambia el tamaño de las filas: en Compacta la línea va al principio de los datos (dos líneas, como siempre); en Mínima no sale texto y la fila sigue en una línea; en Cómoda, una píldora como la de las encadenadas.
+4. Con «Mi orden», el orden que pusiste no cambia; la línea «Después de…» sigue.
+5. Ficha de «Fregar el suelo» › Orden: «Después de «Aspirar…»» con «Lógico»; tócalo: pasa a «Quitado» y en Hoy desaparece la línea. Vuelve a tocarlo.
+6. «Hacer después de…» › elige «Regar las plantas»: sale como «Propio»; en otro móvil del hogar aparece tras sincronizar. Tócalo › Quitar.
+7. Con dos personas parejas en carga: aspirar y fregar del mismo día van a la misma persona; «¿Por qué a mí?» lo explica.
+8. TalkBack en Mínima: la fila lee «Después de «…»».

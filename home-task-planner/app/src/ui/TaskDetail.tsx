@@ -24,6 +24,7 @@ import {
   useMembers,
   useReminders,
   useRoutineViews,
+  useTaskSteps,
   useTaskViews,
 } from '@/db/hooks';
 import { completedBy } from '@/db/offline';
@@ -62,10 +63,22 @@ import { PostponeSheet } from '@/ui/PostponeSheet';
 import { RequestCard } from '@/ui/RequestCard';
 import { ShareCard } from '@/ui/ShareCard';
 import { StepsChecklist } from '@/ui/StepsChecklist';
+import { GuideSheet } from '@/ui/GuideSheet';
+import { setTaskSteps } from '@/db/steps';
+import { MAX_STEP_LENGTH } from '@/domain/steps';
+import {
+  GUIDE_HINTS_OFF_KEY,
+  GUIDES_SEEN_KEY,
+  guideAsSteps,
+  guideFor,
+  markSeen,
+  showGuideHint,
+} from '@/domain/taskGuides';
 import { useCostPrompt } from '@/ui/useCostPrompt';
 import { afterLabel, taskMeta, waitLabel } from '@/ui/TaskRow';
 import { colors, fonts, radius, spacing, heading } from '@/ui/theme';
 import { useChainGuard } from '@/ui/ChainSheet';
+import { TaskOrderSection } from '@/ui/TaskOrder';
 
 /**
  * Ficha de una tarea (espec. HU14.6, 0.31): arriba lo que se hace con ella (hecha,
@@ -106,6 +119,11 @@ export function TaskDetail({
   const view = views.find((v) => v.id === id);
   const next = chainedAfter(views, id);
   const mutedRaw = useLocalSetting(MUTED_TASKS_KEY);
+  // Guías de tareas (0.105, lienzo 45): botón «¿Cómo se hace?» y aviso la primera vez.
+  const [guiding, setGuiding] = useState(false);
+  const guidesSeen = useLocalSetting(GUIDES_SEEN_KEY);
+  const hintsOff = useLocalSetting(GUIDE_HINTS_OFF_KEY) === '1';
+  const steps = useTaskSteps(id);
   const row = db.select().from(tasks).where(eq(tasks.id, id)).get();
   // Frecuencia real (0.98, FR): solo se enseña; el cambio se propone en Hoy.
   const real = useMemo(() => realIntervalOf(db, id), [views, id]);
@@ -128,6 +146,19 @@ export function TaskDetail({
 
   const muted = parseMuted(mutedRaw).includes(row.id);
   const done = view?.doneTodayId != null;
+  const guide = guideFor(row.title);
+  const guideHint = showGuideHint({
+    guide,
+    mine: !!me && view?.assignedMemberId === me.id,
+    done,
+    seenRaw: guidesSeen,
+    hintsOff,
+  });
+  const openGuide = () => {
+    if (!guide) return;
+    setLocal(db, GUIDES_SEEN_KEY, markSeen(guidesSeen, guide.id));
+    setGuiding(true);
+  };
   // En las de toda la casa, la ficha y la hoja hablan del total (0.93, DE3 A).
   const totalMinutes = view?.estMinutes ?? row.estMinutes;
   const measured = measuredMinutes(db, row.id);
@@ -300,6 +331,35 @@ export function TaskDetail({
                 : 'Sin tipo · elegir'}
             </Text>
           </Pressable>
+        )}
+        {guide && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`¿Cómo se hace? Guía de «${row.title}»`}
+            onPress={openGuide}
+            hitSlop={6}
+            style={styles.category}
+          >
+            <Text style={styles.categoryText}>ⓘ ¿Cómo se hace?</Text>
+          </Pressable>
+        )}
+        {guideHint && (
+          <View style={styles.hint}>
+            <Text style={styles.hintTitle}>¿Primera vez con esta tarea?</Text>
+            <Text style={styles.hintText}>Hay una guía corta con los pasos y un vídeo.</Text>
+            <View style={styles.hintActions}>
+              <Pressable accessibilityRole="button" onPress={openGuide} hitSlop={8}>
+                <Text style={styles.hintLink}>Ver guía</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setLocal(db, GUIDE_HINTS_OFF_KEY, '1')}
+                hitSlop={8}
+              >
+                <Text style={styles.hintMuted}>No volver a mostrar</Text>
+              </Pressable>
+            </View>
+          </View>
         )}
         {row.note?.trim() ? (
           <Pressable
@@ -496,6 +556,9 @@ export function TaskDetail({
         {routine ? ` ${reminderText}` : ''}
       </Text>
 
+      {/* Orden lógico (0.105, lienzo 49.1): no en las puntuales ya hechas ni en las eliminadas. */}
+      <TaskOrderSection taskId={row.id} tasks={views} />
+
       <Disclosure
         title="Más"
         summary="Pedírsela a alguien y compartir"
@@ -529,6 +592,23 @@ export function TaskDetail({
           setPickingCategory(false);
         }}
       />
+      {guide && (
+        <GuideSheet
+          visible={guiding}
+          guide={guide}
+          hasSteps={steps.length > 0}
+          onClose={() => setGuiding(false)}
+          onUseAsSteps={() => {
+            setTaskSteps(
+              db,
+              row.id,
+              guideAsSteps(guide, MAX_STEP_LENGTH).map((title) => ({ id: null, title })),
+              new Date(),
+            );
+            setGuiding(false);
+          }}
+        />
+      )}
       <NoteSheet
         visible={noting}
         title={row.title}
@@ -648,6 +728,18 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     backgroundColor: colors.primarySoft,
   },
+  hint: {
+    backgroundColor: colors.warningSoft,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    gap: 2,
+    marginTop: spacing.xs,
+  },
+  hintTitle: { fontSize: 14, fontWeight: '700', color: colors.ink },
+  hintText: { fontSize: 14, lineHeight: 20, color: colors.ink },
+  hintActions: { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.xs },
+  hintLink: { fontSize: 14, fontWeight: '700', color: colors.primaryDark },
+  hintMuted: { fontSize: 14, fontWeight: '600', color: colors.textSecondary },
   categoryText: { fontSize: 13, fontWeight: '700', color: colors.primaryDark },
   body: { fontSize: 14, color: colors.ink },
   small: { fontSize: 13, color: colors.textSecondary },

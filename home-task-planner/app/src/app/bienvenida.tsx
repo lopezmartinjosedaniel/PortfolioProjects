@@ -7,6 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
 import { setLocal, setStrictness } from '@/db/personalRepo';
+import { addOnboardingAppliances } from '@/db/appliances';
+import { addOfflineMember } from '@/db/offline';
 import { createHousehold } from '@/db/repo';
 import { toISODate } from '@/domain/dates';
 import {
@@ -18,7 +20,12 @@ import {
   MAX_PEOPLE,
   MAX_PER_ROOM,
   MIN_PEOPLE,
+  ONBOARDING_APPLIANCES,
+  applianceTemplates,
+  otherNames,
   PETS,
+  taskKey,
+  withoutOff,
   planPreview,
   planRooms,
   type Extra,
@@ -35,19 +42,27 @@ import { Button, Chip, FieldLabel, TextField } from '@/ui/components';
 import { Logo } from '@/ui/Logo';
 import { colors, fonts, heading, radius, spacing } from '@/ui/theme';
 
+// Alta en 5 pasos (0.105, lienzo de UX 46.2: AL1 C, AL2 A, AL3 A, AL4 A, AL5 A).
 const STEPS = [
   {
     title: '¿Cómo se llama tu hogar?',
-    say: '¡Hola! Soy Hogarín. Cuatro preguntas rápidas y te preparo las tareas.',
+    say: '¡Hola! Soy Hogarín. Cinco pasos rápidos y te preparo las tareas. Todo viene relleno.',
+  },
+  {
+    title: '¿Quién vive en casa?',
+    say: 'Los nombres ayudan a repartir, pero no hace falta ponerlos.',
   },
   {
     title: '¿Qué habitaciones hay?',
     say: 'Cuenta cada baño y dormitorio: cada uno lleva sus tareas.',
   },
-  { title: '¿Algo más que cuidar?', say: 'Así añado las tareas que suelen olvidarse.' },
   {
-    title: '¿Cómo de exigentes sois?',
-    say: 'Puedes cambiarlo cuando quieras en Hogar, tocando tu nombre.',
+    title: '¿Qué aparatos tenéis?',
+    say: 'Marca lo que tengáis y añado su mantenimiento, que es lo que más se olvida.',
+  },
+  {
+    title: 'Vuestras tareas',
+    say: 'Quita lo que no hagáis. Todo se puede cambiar después.',
   },
 ];
 
@@ -68,7 +83,7 @@ const ROOM_ICONS: Record<keyof RoomCounts, keyof typeof Ionicons.glyphMap> = {
 };
 
 /**
- * Bienvenida en 4 pasos (0.69, aprobada en el lienzo, tablero 21). Todo viene relleno: «Crear ya
+ * Bienvenida (0.69, tablero 21; en 5 pasos desde la 0.105, lienzo 46.2). Todo viene relleno: «Crear ya
  * con lo sugerido» se salta lo que quede. Unirse y recuperar siguen en el primer paso.
  */
 export default function Bienvenida() {
@@ -80,9 +95,35 @@ export default function Bienvenida() {
   const [counts, setCounts] = useState<RoomCounts>(DEFAULT_COUNTS);
   const [extras, setExtras] = useState<Extra[]>([]);
   const [strictness, setLevel] = useState<Strictness>('normal');
+  // Nombres de las demás personas (AL1 C, opcionales), aparatos (AL2 A) y tareas apagadas (AL3 A).
+  const [names, setNames] = useState<string[]>([]);
+  const [kinds, setKinds] = useState<string[]>([]);
+  const [off, setOff] = useState<Set<string>>(() => new Set());
+  const [openRoom, setOpenRoom] = useState<string | null>(null);
 
-  const plan = planRooms(counts, extras, strictness, people);
-  const preview = planPreview(plan, people);
+  const fullPlan = planRooms(counts, extras, strictness, people);
+  const plan = withoutOff(fullPlan, off);
+  const maintenance = applianceTemplates(kinds);
+  const preview = planPreview(
+    maintenance.length ? [...plan, { type: 'otra', name: 'Aparatos', tasks: maintenance }] : plan,
+    people,
+  );
+  const others = otherNames(names.slice(0, people - 1), name);
+  const toggleKind = (k: string) =>
+    setKinds((x) => (x.includes(k) ? x.filter((v) => v !== k) : [...x, k]));
+  const toggleTask = (key: string) =>
+    setOff((o) => {
+      const n = new Set(o);
+      if (n.has(key)) n.delete(key);
+      else n.add(key);
+      return n;
+    });
+  const setNameAt = (i: number, v: string) =>
+    setNames((x) => {
+      const n = [...x];
+      n[i] = v;
+      return n;
+    });
   const named = home.trim().length > 0 && name.trim().length > 0;
   const canCreate = named && plan.length > 0;
 
@@ -111,6 +152,16 @@ export default function Bienvenida() {
       now,
     });
     if (strictness !== 'normal') setStrictness(db, strictness, now);
+    // Las demás personas con nombre entran como personas sin móvil; con «Darle la app» (Hogar ›
+    // Personas) cada una entra luego con su móvil como esa persona (AL1 C).
+    for (const n of others) {
+      try {
+        addOfflineMember(db, n, now);
+      } catch {
+        // Un nombre que no se puede añadir no impide crear el hogar.
+      }
+    }
+    if (kinds.length) addOnboardingAppliances(db, kinds, toISODate(now), now);
     track('hogar.creado');
     // Tutorial corto y «Primeros pasos» en Hoy (0.69).
     setLocal(db, TOUR_KEY, null);
@@ -169,6 +220,29 @@ export default function Bienvenida() {
               onChangeText={setName}
               placeholder="Por ejemplo, Ana"
             />
+            {/* 0.105 (lienzo de UX 48.1, DU1 A y DU3 A): qué pasa con los datos, desde el principio. */}
+            <View style={styles.privacy}>
+              <Ionicons name="lock-closed-outline" size={18} color={colors.primaryDark} />
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={styles.privacyText}>
+                  Lo que apuntes solo lo ve tu hogar. Más adelante te preguntaré si quieres ayudar a
+                  mejorar Hogarín con datos de uso anónimos; hasta que digas que sí, no se envía
+                  ninguno.
+                </Text>
+                <Pressable
+                  accessibilityRole="link"
+                  hitSlop={8}
+                  onPress={() => router.push('/privacidad')}
+                >
+                  <Text style={styles.privacyLink}>Privacidad y tus datos</Text>
+                </Pressable>
+              </View>
+            </View>
+          </>
+        )}
+
+        {step === 1 && (
+          <>
             <View style={styles.counter}>
               <Ionicons name="people-outline" size={22} color={colors.textSecondary} />
               <Text style={styles.counterName}>¿Cuántas personas vivís?</Text>
@@ -222,6 +296,24 @@ export default function Bienvenida() {
                 ))}
               </View>
             </View>
+            {people > 1 && (
+              <View style={{ gap: spacing.sm }}>
+                <FieldLabel>¿Cómo se llaman? (opcional)</FieldLabel>
+                {Array.from({ length: people - 1 }, (_, i) => (
+                  <TextField
+                    key={i}
+                    label={`Persona ${i + 2}`}
+                    value={names[i] ?? ''}
+                    onChangeText={(v) => setNameAt(i, v)}
+                    placeholder="Si lo dejas vacío, solo cuenta para repartir"
+                  />
+                ))}
+                <Text style={styles.hint}>
+                  Quien tenga móvil podrá entrar como esa persona: en Hogar › Personas, «Darle la
+                  app».
+                </Text>
+              </View>
+            )}
             <View style={{ gap: spacing.sm }}>
               <FieldLabel>¿Hay mascotas? (opcional)</FieldLabel>
               <View style={styles.chips}>
@@ -242,7 +334,7 @@ export default function Bienvenida() {
           </>
         )}
 
-        {step === 1 &&
+        {step === 2 &&
           (Object.keys(DEFAULT_COUNTS) as (keyof RoomCounts)[]).map((type) => {
             const n = counts[type] ?? 0;
             const label = roomTemplate(type).name;
@@ -288,7 +380,26 @@ export default function Bienvenida() {
             );
           })}
 
-        {step === 2 &&
+        {step === 3 && (
+          <View style={{ gap: spacing.sm }}>
+            <View style={styles.chips}>
+              {ONBOARDING_APPLIANCES.map((k) => (
+                <Chip
+                  key={k.id}
+                  label={`${k.icon} ${k.name}`}
+                  selected={kinds.includes(k.id)}
+                  onPress={() => toggleKind(k.id)}
+                />
+              ))}
+            </View>
+            <Text style={styles.hint}>
+              La marca, el modelo y la garantía se añaden después en Casa › Mantenimiento.
+            </Text>
+            <FieldLabel>¿Algo más que cuidar?</FieldLabel>
+          </View>
+        )}
+
+        {step === 3 &&
           EXTRAS.filter((e) => !PETS.includes(e.value)).map((e) => {
             const on = extras.includes(e.value);
             return (
@@ -314,8 +425,67 @@ export default function Bienvenida() {
             );
           })}
 
-        {step === 3 && (
+        {step === 4 && (
           <>
+            {fullPlan.map((room) => {
+              const on = room.tasks.filter((t) => !off.has(taskKey(room.name, t.title))).length;
+              const opened = openRoom === room.name;
+              return (
+                <View key={room.name} style={styles.roomCard}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: opened }}
+                    accessibilityLabel={`${room.name}: ${on} de ${room.tasks.length} tareas`}
+                    onPress={() => setOpenRoom(opened ? null : room.name)}
+                    style={styles.roomHead}
+                  >
+                    <Text style={styles.optionTitle}>{room.name}</Text>
+                    <Text style={styles.hint}>
+                      {on} de {room.tasks.length}
+                    </Text>
+                    <Ionicons
+                      name={opened ? 'chevron-up' : 'chevron-down'}
+                      size={18}
+                      color={colors.textSecondary}
+                    />
+                  </Pressable>
+                  {opened &&
+                    room.tasks.map((t) => {
+                      const key = taskKey(room.name, t.title);
+                      const checked = !off.has(key);
+                      return (
+                        <Pressable
+                          key={key}
+                          accessibilityRole="switch"
+                          accessibilityState={{ checked }}
+                          accessibilityLabel={`${t.title}, cada ${t.frequencyDays} ${t.frequencyDays === 1 ? 'día' : 'días'}`}
+                          onPress={() => toggleTask(key)}
+                          style={styles.taskRow}
+                        >
+                          <Text
+                            style={[styles.taskText, !checked && { color: colors.textSecondary }]}
+                          >
+                            {t.title} ·{' '}
+                            {t.frequencyDays === 1 ? 'cada día' : `cada ${t.frequencyDays} días`}
+                          </Text>
+                          <Toggle
+                            value={checked}
+                            onValueChange={() => toggleTask(key)}
+                            importantForAccessibility="no"
+                          />
+                        </Pressable>
+                      );
+                    })}
+                </View>
+              );
+            })}
+            {maintenance.length > 0 && (
+              <Text style={styles.hint}>
+                Y {maintenance.length} de mantenimiento de los aparatos: se ajustan en Casa ›
+                Mantenimiento.
+              </Text>
+            )}
+            <FieldLabel>¿Cómo de exigentes sois?</FieldLabel>
             <View accessibilityRole="radiogroup" style={{ gap: spacing.sm }}>
               {LEVELS.map((l) => (
                 <Pressable
@@ -430,6 +600,21 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   hint: { fontSize: 13, color: colors.textSecondary },
+  privacy: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.md,
+    padding: spacing.md,
+  },
+  privacyText: { fontSize: 13, lineHeight: 19, color: colors.ink },
+  privacyLink: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.primaryDark,
+    textDecorationLine: 'underline',
+    paddingVertical: 4,
+  },
   counter: {
     minHeight: 52,
     flexDirection: 'row',
@@ -477,4 +662,21 @@ const styles = StyleSheet.create({
     borderTopColor: colors.divider,
   },
   row: { flexDirection: 'row', gap: spacing.sm },
+  roomCard: {
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.divider,
+    backgroundColor: colors.surface,
+    paddingHorizontal: spacing.md,
+  },
+  roomHead: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  taskRow: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.divider,
+  },
+  taskText: { flex: 1, fontSize: 14, color: colors.ink },
 });

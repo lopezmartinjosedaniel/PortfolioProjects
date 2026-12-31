@@ -266,6 +266,13 @@ export function useExtraWork(from: ISODate, to: ISODate) {
   return (data ?? []) as unknown as (typeof extraWork.$inferSelect)[];
 }
 
+/** Orden lógico de las tareas (0.105, DL2 y DL4): lo guardado en task_order, en vivo. */
+export function useTaskOrderRaw(): string | null {
+  const { data } = useLiveQuery(live(db.select().from(householdSettings)));
+  const rows = data as unknown as (typeof householdSettings.$inferSelect)[];
+  return rows?.[0]?.taskOrder ?? null;
+}
+
 /** Cómo repartimos (0.99, QE3): lo guardado en household_settings.load_shares, en vivo. */
 export function useLoadSharesRaw(): string | null {
   const { data } = useLiveQuery(live(db.select().from(householdSettings)));

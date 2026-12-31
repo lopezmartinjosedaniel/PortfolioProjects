@@ -4,6 +4,8 @@ import 'expo-sqlite/localStorage/install';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 
+import type { ServerHealth } from '@/domain/serverHealth';
+
 import type { SyncRow, SyncTransport } from './engine';
 import type { SchemaStatus } from './serverSchema';
 
@@ -301,3 +303,5 @@ export const usageFunnel = (steps: string[], days: number) =>
   rpc<{ step: string; n: number }[]>('usage_funnel', { p_steps: steps, p_days: days });
 export const usageErrors = (days: number) =>
   rpc<UsageErrorGroup[]>('usage_errors', { p_days: days });
+/** Salud del servidor (0.105, MO2): solo operadores; cifras agregadas. */
+export const serverHealth = (days: number) => rpc<ServerHealth>('server_health', { p_days: days });

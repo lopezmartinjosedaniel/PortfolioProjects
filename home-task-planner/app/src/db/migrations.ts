@@ -226,6 +226,8 @@ export const MIGRATIONS: string[][] = [
     ...outboxTriggers({ name: 'messages', pk: ['id'] }),
     `ALTER TABLE household_settings ADD COLUMN chat_days INTEGER`,
   ],
+  // 37 · Orden lógico de las tareas (0.105, lienzo 49.1): órdenes quitados y propios del hogar.
+  [`ALTER TABLE household_settings ADD COLUMN task_order TEXT`],
 ];
 
 export type SqlRunner = {

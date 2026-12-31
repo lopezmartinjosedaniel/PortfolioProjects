@@ -22,7 +22,37 @@ export type LoadRecord = {
   intensity: 1 | 2 | 3;
   /** Quién la hizo; en una conjunta, todos los participantes. */
   memberIds: string[];
+  /**
+   * Cada cuántos días toca la tarea (0.105, RF1). Si es más que la ventana, su esfuerzo se
+   * reparte a lo largo de su frecuencia en vez de contar entero 14 días y desaparecer.
+   */
+  frequencyDays?: number;
 };
+
+/** Frecuencia máxima con la que se reparte el esfuerzo de una tarea (RF1). */
+export const MAX_SPREAD_DAYS = 365;
+
+/**
+ * Parte de la carga de un registro que cae en la ventana [from, today] (0.105, RF1). Las tareas
+ * que tocan cada más días que la ventana reparten su esfuerzo por igual entre los días que
+ * cubren: 2 h cada 60 días cuentan 2 min al día durante 60 días. Las demás, enteras si se
+ * hicieron dentro de la ventana.
+ */
+export function loadShare(
+  r: Pick<LoadRecord, 'doneOn' | 'frequencyDays'>,
+  from: ISODate,
+  today: ISODate,
+  windowDays: number,
+): number {
+  if (r.doneOn > today) return 0;
+  const freq = Math.min(MAX_SPREAD_DAYS, Math.max(1, Math.round(r.frequencyDays ?? 1)));
+  if (freq <= windowDays) return r.doneOn >= from ? 1 : 0;
+  const end = addDays(r.doneOn, freq - 1);
+  const start = r.doneOn > from ? r.doneOn : from;
+  const stop = end < today ? end : today;
+  if (start > stop) return 0;
+  return (diffDays(start, stop) + 1) / freq;
+}
 
 /** Carga de un registro: minutos × factor de intensidad. */
 export function recordLoad(r: Pick<LoadRecord, 'minutes' | 'intensity'>): number {
@@ -44,8 +74,9 @@ export function memberLoads(
   const from = addDays(today, -(windowDays - 1));
   const totals = new Map(members.map((m) => [m.id, 0]));
   for (const r of records) {
-    if (r.doneOn < from || r.doneOn > today) continue;
-    const load = recordLoad(r);
+    const share = loadShare(r, from, today, windowDays);
+    if (share === 0) continue;
+    const load = recordLoad(r) * share;
     for (const id of r.memberIds) {
       if (totals.has(id)) totals.set(id, totals.get(id)! + load);
     }
@@ -67,7 +98,8 @@ export function memberLoads(
  * 2. quien ese día está en casa según su rutina, antes que quien está fuera (RA6); en las de
  *    mañana, tarde o noche, según su horario a esa hora (0.86, RV3);
  * 2b. quien ese día no pasaría del doble de la media diaria por persona (0.86, RV5);
- * 3. quien ese día ya tiene una tarea encadenada con ella (se hacen seguidas);
+ * 3. quien hace una tarea encadenada con ella (se hacen seguidas): ese día, en los 7 días por
+ *    delante o, la anterior, la última vez que se hizo (0.105, RF2 y RF3);
  * 4. quien ese día ya está en esa habitación (menos idas y venidas);
  * 5. quien más tareas tiene en esa habitación y, después, de ese tipo (RA4, RA5);
  * 6. en las intensas, quien menos minutos intensos lleva en la semana (RA3);

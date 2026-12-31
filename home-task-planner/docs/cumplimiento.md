@@ -44,7 +44,11 @@ de instalación que cambia cada 90 días, y los eventos se borran a los 90 días
 (`purge_expired`). Nadie puede leer la tabla directamente: solo funciones de resumen, y solo los
 operadores (`app_operators`, alta con el workflow). Antes de responder, los pasos de la
 bienvenida esperan en el móvil y se borran si la respuesta es que no. Al quitar el permiso se
-borra lo pendiente de enviar.
+borra lo pendiente de enviar. Desde la 0.105 (lienzo de UX 48.1) el primer paso del alta lo
+avisa («hasta que digas que sí, no se envía ninguno») con enlace a Privacidad, que ya se abre sin
+hogar.
+
+**Enlaces a otras apps (0.105).** El vídeo de una guía abre una búsqueda de YouTube en el navegador o su app, con solo el texto del botón («cómo fregar el suelo»), tras un aviso de que se sale de Hogarín. El grupo del hogar (WhatsApp, Telegram o Signal) y Bring! reciben solo lo que se elige compartir. Ninguno recibe ids ni datos de la cuenta. Explicado en Privacidad (app y web).
 
 ## Normas revisadas
 

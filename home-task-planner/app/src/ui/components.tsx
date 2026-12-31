@@ -2,6 +2,7 @@ import { showIconLabel } from './iconLabel';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useContext, useState, type ComponentProps, type ReactNode } from 'react';
 import {
+  type LayoutChangeEvent,
   Animated,
   Pressable,
   StyleSheet,
@@ -225,12 +226,16 @@ export function Card({ children, style }: { children: ReactNode; style?: ViewSty
 export function SectionTitle({
   children,
   color = colors.textSecondary,
+  onLayout,
 }: {
   children: ReactNode;
   color?: string;
+  /** Para saltar a la sección (índice de Ajustes). */
+  onLayout?: (e: LayoutChangeEvent) => void;
 }) {
   return (
     <Text
+      onLayout={onLayout}
       accessibilityRole="header"
       style={[styles.section, { color }]}
       numberOfLines={1}

@@ -1,5 +1,6 @@
 import { suggestedFrequency, type Strictness } from './suggestions';
 import { roomTemplate, type RoomType, type TaskTemplate } from './templates';
+import { APPLIANCE_CATALOG } from './appliances';
 import { typicalMinutes } from './typicalMinutes';
 
 /**
@@ -185,4 +186,45 @@ export function planPreview(rooms: PlannedRoom[], peopleCount: number): PlanPrev
   const people = clampPeople(peopleCount);
   const total = Math.round(perDay);
   return { tasks, perDay: total, perPerson: Math.round(total / people), people };
+}
+
+/**
+ * Alta en 5 pasos (0.105, lienzo de UX 46.2): personas con nombre opcional (AL1 C), aparatos
+ * (AL2 A) y la lista de tareas con interruptores (AL3 A).
+ */
+
+/** Aparatos que se pueden marcar en el alta (todos menos «Otro aparato»). */
+export const ONBOARDING_APPLIANCES = APPLIANCE_CATALOG.filter((k) => k.id !== 'otro');
+
+/** Clave de una tarea del plan, para apagarla en «Vuestras tareas». */
+export const taskKey = (room: string, title: string) => `${room}|${title}`;
+
+/** El plan sin las tareas apagadas (las habitaciones se quedan aunque se queden vacías). */
+export function withoutOff(plan: PlannedRoom[], off: ReadonlySet<string>): PlannedRoom[] {
+  return plan.map((r) => ({
+    ...r,
+    tasks: r.tasks.filter((t) => !off.has(taskKey(r.name, t.title))),
+  }));
+}
+
+/** Tareas de mantenimiento de los aparatos marcados, como plantillas (para la vista previa). */
+export function applianceTemplates(kinds: readonly string[]): TaskTemplate[] {
+  return ONBOARDING_APPLIANCES.filter((k) => kinds.includes(k.id)).flatMap((k) =>
+    k.tasks.map((t) => ({ title: t.title, frequencyDays: t.frequencyDays, intensity: 1 as const })),
+  );
+}
+
+/** Nombres de las demás personas: sin vacíos, sin repetir y sin el tuyo. */
+export function otherNames(names: readonly string[], myName: string): string[] {
+  const me = myName.trim().toLowerCase();
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of names) {
+    const n = raw.trim();
+    const key = n.toLowerCase();
+    if (!n || key === me || seen.has(key)) continue;
+    seen.add(key);
+    out.push(n);
+  }
+  return out;
 }

@@ -1,0 +1,77 @@
+name: Hogarín · Calidad del código (SonarQube Cloud)
+
+# 0.105 (lienzo de Arquitectura y seguridad 1.1, MO1 A): análisis de SonarQube Cloud en cada cambio
+# (deuda técnica, duplicados, puntos débiles y cobertura de los tests). Gratis para código
+# abierto; como el repositorio es público, el informe también lo es (no lleva datos de nadie).
+#
+# Secreto: SONAR_TOKEN (sonarcloud.io › My Account › Security). Sin él, el trabajo no hace nada.
+# Variables opcionales: SONAR_ORGANIZATION y SONAR_PROJECT_KEY, si no son las que pone
+# sonar-project.properties.
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'home-task-planner/app/**'
+      - 'home-task-planner/supabase/**'
+      - 'home-task-planner/sonar-project.properties'
+      - '.github/workflows/hogarin-sonar.yml'
+  pull_request:
+    paths:
+      - 'home-task-planner/app/**'
+      - 'home-task-planner/supabase/**'
+      - 'home-task-planner/sonar-project.properties'
+      - '.github/workflows/hogarin-sonar.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: hogarin-sonar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sonar:
+    name: SonarQube Cloud
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: home-task-planner/app
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - name: ¿Hay cuenta de SonarQube Cloud?
+        id: token
+        working-directory: .
+        run: |
+          if [ -z "$SONAR_TOKEN" ]; then
+            echo "Sin el secreto SONAR_TOKEN: no se analiza (o es un cambio desde un fork)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: steps.token.outputs.ok == 'true'
+        with:
+          fetch-depth: 0 # Sonar necesita la historia para saber qué es nuevo
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: steps.token.outputs.ok == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: home-task-planner/app/package-lock.json
+      - if: steps.token.outputs.ok == 'true'
+        run: npm ci --ignore-scripts
+      - name: Tests con cobertura
+        if: steps.token.outputs.ok == 'true'
+        run: npx jest --coverage --coverageReporters=lcov --silent
+      - name: Análisis
+        if: steps.token.outputs.ok == 'true'
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        with:
+          projectBaseDir: home-task-planner
+          args: >
+            ${{ vars.SONAR_ORGANIZATION && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
+            ${{ vars.SONAR_PROJECT_KEY && format('-Dsonar.projectKey={0}', vars.SONAR_PROJECT_KEY) || '' }}

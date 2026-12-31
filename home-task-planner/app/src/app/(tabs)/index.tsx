@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { tabUsesTwoPanes, useLayoutClass } from '@/ui/layout';
 import { parseOrder, TODAY_ORDER_KEY } from '@/domain/manualOrder';
+import { activePairs, orderLogically, orderTag, parseTaskOrder } from '@/domain/logicalOrder';
 import { canThank } from '@/domain/thanks';
 import { capForDay, DAY_CAP_KEY, DAY_CAP_SEEN_KEY, parseDayCap } from '@/domain/dayCap';
 import { myCapState } from '@/db/dayCapData';
@@ -29,6 +30,7 @@ import {
   useGroupLink,
   useAbsences,
   useLocalSetting,
+  useTaskOrderRaw,
   useMe,
   useMembers,
   usePurchases,
@@ -277,6 +279,13 @@ export default function HoyScreen() {
   const clock = new Date();
   // Modo calma (0.99, QE2): las vencidas, «De otros días», sin rojo ni recuento.
   const calm = useCalm();
+  // Orden lógico (0.105, lienzo 49.1): de arriba abajo y de seco a mojado, sin bloquear nada.
+  const taskOrderRaw = useTaskOrderRaw();
+  const orderPairsNow = useMemo(
+    () => activePairs(views, parseTaskOrder(taskOrderRaw)),
+    [views, taskOrderRaw],
+  );
+  const pendingToday = [...all.overdue, ...all.today];
   const groups = groupToday(
     shown.overdue,
     shown.today,
@@ -284,9 +293,13 @@ export default function HoyScreen() {
     roomOrder,
     clock.getHours() * 60 + clock.getMinutes(),
     parseOrder(useLocalSetting(TODAY_ORDER_KEY)),
-  ).map((g) =>
-    calm && g.key === 'overdue' ? { ...g, title: CALM_OVERDUE_TITLE, danger: false } : g,
-  );
+  ).map((g) => {
+    // Con «Mi orden» manda el de cada persona (DL5 A); el orden lógico solo pone la línea.
+    const items = sort === 'manual' ? g.items : orderLogically(g.items, orderPairsNow);
+    return calm && g.key === 'overdue'
+      ? { ...g, items, title: CALM_OVERDUE_TITLE, danger: false }
+      : { ...g, items };
+  });
   const calmCount = (key: string, n: number) =>
     calm && (key === 'overdue' || key === 'postponed') ? null : n;
   const { unseen } = useInbox();
@@ -797,7 +810,7 @@ export default function HoyScreen() {
         onPriority={
           !t.doneTodayId ? () => setTaskPriority(db, t.id, !t.prioritized, new Date()) : undefined
         }
-        chain={chainTag(t, views)}
+        chain={chainTag(t, views) ?? orderTag(t.id, pendingToday, orderPairsNow)}
         assignee={assigneeOf(t)}
         note={noteOf(t)}
         onShop={bringShortcut && isShoppingTask(t.title) ? shop : undefined}

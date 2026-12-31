@@ -1,4 +1,5 @@
 import { addDays, type ISODate } from './dates';
+import { INTL_DAY_IDS, INTL_DAYS, type IntlDayId } from './intlDays';
 
 /**
  * Disfraces de Hogarín según las fiestas (0.47). Desde la 0.101 (lienzo 36, SB5):
@@ -27,7 +28,9 @@ export type Costume =
   | 'diya'
   | 'holi'
   | 'lunarLantern'
-  | 'nowruz';
+  | 'nowruz'
+  // Días internacionales (0.105, lienzo 44.7): un símbolo pequeño, sin ambiente.
+  | IntlDayId;
 
 /** Todos los disfraces, en el orden de los iconos de fiesta (plugin withFestiveIcons). */
 export const ALL_COSTUMES: Costume[] = [
@@ -49,6 +52,7 @@ export const ALL_COSTUMES: Costume[] = [
   'holi',
   'lunarLantern',
   'nowruz',
+  ...INTL_DAY_IDS,
 ];
 
 /** Ajuste de este móvil: «off» quita los disfraces. */
@@ -206,6 +210,7 @@ function nearLunisolar(
 export type FestivalGroup =
   | 'Civiles e internacionales'
   | 'Días internacionales'
+  | 'Días de la ONU'
   | 'Cristianas'
   | 'Islámicas'
   | 'Hindúes'
@@ -231,7 +236,8 @@ export type FestivalId =
   | 'diwali'
   | 'holi'
   | 'lunarNewYear'
-  | 'nowruz';
+  | 'nowruz'
+  | IntlDayId;
 
 export type FestiveContext = {
   /** Mes y día en que se creó el hogar («MM-DD»), para el aniversario. */
@@ -337,6 +343,16 @@ export const FESTIVALS: Festival[] = [
     costumeLabel: 'banderín arcoíris',
     active: (d) => md(d) >= '06-01' && md(d) <= '06-30',
   },
+  // Días internacionales de la ONU y sus agencias (0.105, lienzo 44.7, ID1 A).
+  ...INTL_DAYS.map((day): Festival => ({
+    id: day.id,
+    group: 'Días de la ONU',
+    label: day.label,
+    when: day.when,
+    costume: day.id,
+    costumeLabel: day.symbolLabel,
+    active: (d) => md(d) === day.md,
+  })),
   {
     id: 'christmas',
     group: 'Cristianas',
@@ -468,6 +484,8 @@ const PRIORITY: FestivalId[] = [
   'halloween',
   'christmas',
   'ramadan',
+  // Un día internacional cede ante cualquier fiesta (ID4 A), pero va antes que el mes del Orgullo.
+  ...INTL_DAY_IDS,
   'pride',
 ];
 
@@ -734,6 +752,7 @@ export const COSTUME_LABELS: Record<Costume, string> = {
   holi: 'manchas de colores',
   lunarLantern: 'farolillo rojo',
   nowruz: 'brotes verdes',
+  ...(Object.fromEntries(INTL_DAYS.map((d) => [d.id, d.symbolLabel])) as Record<IntlDayId, string>),
 };
 
 /** Texto del ajuste: qué lleva hoy o de dónde salen las fiestas. */
@@ -746,4 +765,62 @@ export function festiveHelp(today: ISODate, s: FestiveSettings): string {
       : `Hoy lleva ${COSTUME_LABELS[now]}.`;
   }
   return 'Se viste en los festivos de tu calendario y en las fiestas que elijas.';
+}
+
+/**
+ * Saludo del widget en cada fiesta (0.105, WG1 D). Se cuida qué se felicita: las fiestas de
+ * celebración llevan «¡Feliz…!», y los días de reivindicación o recuerdo (8M, Día de la Tierra,
+ * Orgullo, Día de Muertos) solo se nombran. Un festivo del calendario se nombra tal cual, sin
+ * felicitar, porque no sabemos qué se conmemora.
+ */
+export const FESTIVAL_GREETINGS: Record<FestivalId, string> = {
+  newYear: '¡Feliz Año Nuevo!',
+  valentine: '¡Feliz San Valentín!',
+  carnival: '¡Feliz Carnaval!',
+  halloween: '¡Feliz Halloween!',
+  muertos: 'Día de Muertos',
+  anniversary: '¡Feliz aniversario del hogar!',
+  women: '8M · Día Internacional de las Mujeres',
+  earth: 'Día de la Tierra',
+  pride: 'Mes del Orgullo',
+  christmas: '¡Felices fiestas!',
+  kings: '¡Feliz Día de Reyes!',
+  orthodoxChristmas: '¡Felices fiestas!',
+  easter: '¡Felices Pascuas!',
+  ramadan: 'Ramadán Kareem',
+  eidFitr: 'Eid Mubarak',
+  eidAdha: 'Eid Mubarak',
+  diwali: '¡Feliz Diwali!',
+  holi: '¡Feliz Holi!',
+  lunarNewYear: '¡Feliz Año Nuevo lunar!',
+  nowruz: '¡Feliz Nowruz!',
+  // Los días internacionales se nombran, sin felicitar.
+  ...(Object.fromEntries(INTL_DAYS.map((d) => [d.id, d.label])) as Record<IntlDayId, string>),
+};
+
+/** El saludo de hoy, o null si no toca disfraz (misma regla que {@link festiveCostume}). */
+export function festiveGreeting(date: ISODate, s: FestiveSettings): string | null {
+  const holiday = holidayOn(date, s);
+  if (holiday) return holiday;
+  const ctx = s.context ?? {};
+  for (const id of PRIORITY) {
+    if (!s.festivals.has(id)) continue;
+    const f = FESTIVALS.find((x) => x.id === id)!;
+    if (f.active(date, ctx)) return FESTIVAL_GREETINGS[id];
+  }
+  return null;
+}
+
+/** Ajustes › Días internacionales (ID3 A): apagados de entrada; el interruptor los enciende todos. */
+export function setIntlDays(set: Set<FestivalId>, on: boolean): Set<FestivalId> {
+  const next = new Set(set);
+  for (const id of INTL_DAY_IDS) {
+    if (on) next.add(id);
+    else next.delete(id);
+  }
+  return next;
+}
+
+export function anyIntlDay(set: Set<FestivalId>): boolean {
+  return INTL_DAY_IDS.some((id) => set.has(id));
 }

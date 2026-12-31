@@ -12,6 +12,7 @@ import type { ISODate } from '@/domain/dates';
 import { deepSeason } from '@/domain/deepClean';
 
 import { colors, radius, spacing } from './theme';
+import { useIdeas } from './useIdeas';
 
 /**
  * Fila «Herramientas de la casa» (0.103, VC1–VC4): Visitas, A fondo, Mantenimiento, Gastos y
@@ -23,11 +24,13 @@ export function CasaTools({ today, version }: { today: ISODate; version: unknown
   const appliances = useAppliances();
   const seen = parseSeen(useLocalSetting(WARRANTY_SEEN_KEY));
   const deep = useMemo(() => deepProgress(db, today), [today, version]);
+  const { fresh } = useIdeas(today);
   const tools = casaTools({
     missingCosts: missing.length,
     warranties: warrantyAlerts(appliances, today, seen).length,
     deep: deep ? { done: deep.done, total: deep.total } : null,
     deepSeason: deepSeason(today)?.label ?? null,
+    ideas: fresh,
   });
   return (
     <View style={styles.wrap}>

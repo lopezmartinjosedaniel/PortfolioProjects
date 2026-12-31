@@ -10,6 +10,7 @@ import {
   type RebalanceChange,
   type RebalanceTask,
 } from '@/domain/rebalance';
+import { activePairs, orderNeighbours, parseTaskOrder } from '@/domain/logicalOrder';
 import { recordLoad, type TieContext } from '@/domain/rotation';
 import { planEnd } from '@/domain/weekPlan';
 
@@ -65,6 +66,8 @@ export function weekRebalance(db: Db, today: ISODate, options: RebalanceOptions 
   });
   const end = planEnd(today);
   const owners = routineOwners(db);
+  const orderRaw = db.select({ v: householdSettings.taskOrder }).from(householdSettings).get();
+  const orderWith = orderNeighbours(activePairs(views, parseTaskOrder(orderRaw?.v ?? null)));
   const tasks: RebalanceTask[] = [];
   for (const v of views) {
     const row = rows.get(v.id);
@@ -80,6 +83,7 @@ export function weekRebalance(db: Db, today: ISODate, options: RebalanceOptions 
       memberId: v.assignedMemberId,
       roomId: v.wholeHouse ? undefined : v.roomId,
       afterTaskId: v.afterTaskId,
+      orderWith: [...(orderWith.get(v.id) ?? [])],
       // Ausencias por horas (0.96): a la hora fijada ese día o en su momento del día.
       window: taskWindow({
         pinnedMinutes: v.pinnedDate === v.due ? v.pinnedMinutes : null,

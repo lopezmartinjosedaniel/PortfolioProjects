@@ -104,6 +104,24 @@ describe('tareas compactas (0.77)', () => {
     expect(CHECK_SIZE.minima).toBeLessThan(CHECK_SIZE.comoda);
   });
 
+  it('el orden y la cadena no añaden líneas en compacta ni mínima (0.105)', async () => {
+    const order = { kind: 'order' as const, text: 'Después de «Aspirar el salón»' };
+    const { rerender, toJSON } = await render(
+      <TaskRow task={task} onToggle={jest.fn()} density="compacta" chain={order} />,
+    );
+    // Compacta: va al principio de la línea de datos, no en una píldora aparte.
+    expect(screen.getByText(/Después de «Aspirar el salón» ·/)).toBeTruthy();
+    expect(JSON.stringify(toJSON())).not.toContain('"name":"swap-vertical"');
+    await rerender(<TaskRow task={task} onToggle={jest.fn()} density="minima" chain={order} />);
+    // Mínima: sin texto (lo lee TalkBack).
+    expect(screen.queryByText(/Después de/)).toBeNull();
+    expect(screen.getByLabelText(/Después de «Aspirar el salón»/, { exact: false })).toBeTruthy();
+    await rerender(<TaskRow task={task} onToggle={jest.fn()} density="comoda" chain={order} />);
+    expect(
+      screen.getByText('Después de «Aspirar el salón»', { includeHiddenElements: true }),
+    ).toBeTruthy();
+  });
+
   it('las secciones plegadas van en chips y se despliegan al tocarlas', async () => {
     const onOpen = jest.fn();
     await render(

@@ -11,13 +11,23 @@ describe('herramientas de Casa (0.103, VC1–VC4)', () => {
       'Mantenimiento',
       'Gastos',
       'Bajar el ritmo',
+      'Ideas para tu casa',
+      'Cómo se hace',
     ]);
     expect(t.every((x) => x.badge === null)).toBe(true);
   });
 
   it('lo que tiene aviso pasa delante, en el orden fijo', () => {
     const t = casaTools({ ...none, missingCosts: 2, warranties: 1 });
-    expect(t.map((x) => x.id)).toEqual(['mantenimiento', 'gastos', 'visitas', 'a-fondo', 'ritmo']);
+    expect(t.map((x) => x.id)).toEqual([
+      'mantenimiento',
+      'gastos',
+      'visitas',
+      'a-fondo',
+      'ritmo',
+      'ideas',
+      'guias',
+    ]);
     expect(t[0].badge).toBe('1 garantía');
     expect(t[1].badge).toBe('2 sin coste');
   });

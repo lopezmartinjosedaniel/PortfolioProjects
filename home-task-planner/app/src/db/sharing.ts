@@ -1,5 +1,5 @@
 import { eligibleAmong } from '@/domain/eligible';
-import { and, eq, gte, isNull, max } from 'drizzle-orm';
+import { and, eq, gt, gte, isNull, max, or } from 'drizzle-orm';
 
 import {
   awayDays,
@@ -14,6 +14,7 @@ import { addDays, type ISODate } from '@/domain/dates';
 import { parsePreferences } from '@/domain/profile';
 import {
   LOAD_WINDOW_DAYS,
+  MAX_SPREAD_DAYS,
   memberLoads,
   pickAssignee,
   recordLoad,
@@ -42,21 +43,35 @@ export function activeMembers(db: Db) {
     .all();
 }
 
-/** Registros de los últimos 14 días con quién los hizo, para calcular la carga. */
+/**
+ * Registros de los últimos 14 días con quién los hizo, para calcular la carga. También los de
+ * hasta un año de las tareas que tocan cada más de 14 días (0.105, RF1): su esfuerzo se reparte
+ * a lo largo de su frecuencia (`loadShare`).
+ */
 export function loadRecords(db: Db, today: ISODate): LoadRecord[] {
   const from = addDays(today, -(LOAD_WINDOW_DAYS - 1));
+  const yearAgo = addDays(today, -(MAX_SPREAD_DAYS - 1));
   const rows = db
     .select({
       id: completions.id,
       doneOn: completions.doneOn,
       minutes: completions.minutes,
       intensity: tasks.intensity,
+      frequencyDays: tasks.frequencyDays,
       memberId: completionMembers.memberId,
     })
     .from(completions)
     .innerJoin(tasks, eq(tasks.id, completions.taskId))
     .innerJoin(completionMembers, eq(completionMembers.completionId, completions.id))
-    .where(and(isNull(completions.deletedAt), gte(completions.doneOn, from)))
+    .where(
+      and(
+        isNull(completions.deletedAt),
+        or(
+          gte(completions.doneOn, from),
+          and(gt(tasks.frequencyDays, LOAD_WINDOW_DAYS), gte(completions.doneOn, yearAgo)),
+        ),
+      ),
+    )
     .all();
   const byId = new Map<string, LoadRecord>();
   for (const r of rows) {
@@ -64,6 +79,7 @@ export function loadRecords(db: Db, today: ISODate): LoadRecord[] {
       doneOn: r.doneOn,
       minutes: r.minutes,
       intensity: r.intensity as 1 | 2 | 3,
+      frequencyDays: r.frequencyDays,
       memberIds: [],
     };
     rec.memberIds.push(r.memberId);

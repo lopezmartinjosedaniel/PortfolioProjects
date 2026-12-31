@@ -2,7 +2,7 @@
 
 Propuesta 15 del [benchmark de UX](benchmark-ux.md). Es una prueba moderada, en persona y con
 el móvil de cada participante, en la que se piensa en voz alta. Dura unos 40 minutos por persona.
-Se hace dos veces con el mismo guion: ahora (versión 0.42.0) y otra vez después de corregir lo que salga.
+Se hace dos veces con el mismo guion: con la versión que se dé a probar (al día con la 0.105) y otra vez después de corregir lo que salga. Para una prueba más larga, sin moderar, con personas conocidas, ver [prueba-con-conocidos.md](prueba-con-conocidos.md).
 
 ## 1. Qué queremos saber
 
@@ -27,10 +27,10 @@ Se hace dos veces con el mismo guion: ahora (versión 0.42.0) y otra vez despué
   instalada. Las tareas 4 a 9 necesitan un hogar con historia, así que se hacen en un **móvil de
   prueba** que quien modera prepara antes de cada sesión:
   1. Instala la APK y crea el hogar «Casa de prueba» con tu nombre.
-  2. En Hogar, añade a «Luis» como persona sin móvil.
-  3. Deja pendientes para hoy «Poner la colada» y «Limpiar la cocina», con «Limpiar el baño» con el
+  2. En Hogar, añade a «Sam» como persona sin móvil.
+  3. Deja pendientes para hoy «Poner la colada», «Limpiar la cocina» y «Fregar el suelo», con «Limpiar el baño» con el
      paso «Espejo» y que toque otro día. Marca hechas como tuyas 4 o 5 tareas de esta semana y
-     ninguna de Luis, para que el reparto quede desequilibrado.
+     ninguna de Sam, para que el reparto quede desequilibrado.
   4. Marca «Limpiar la cocina» como hecha por ti y no añadas el widget.
 - **Grabación**: solo si la persona da su permiso por escrito. Se graba la pantalla con la
   grabación del propio móvil y el audio; nunca la cara.
@@ -61,17 +61,18 @@ Cada tarea se lee en voz alta y se da también por escrito. **No se nombran boto
 Se cronometra desde que la persona termina de leer hasta que dice «ya» o se cumple el tiempo
 máximo. Si se atasca, no se ayuda; al llegar al máximo, se pasa a la siguiente.
 
-| #   | Lo que se lee                                                                                      | Se cumple si…                                                          | Máx.  | Objetivo  |
-| --- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----- | --------- |
-| 1   | «Acabas de instalar la app. Prepárala para tu casa.»                                               | Ha creado el hogar y está en Hoy (el recorrido se puede saltar o ver)  | 4 min | < 2 min   |
-| 2   | «Cada semana hay que regar las plantas del salón. Añádelo.»                                        | Hay una tarea en Salón (o en la habitación que elija) cada 7 días      | 3 min | < 1 min   |
-| 3   | «Ya has limpiado el baño hoy. Apúntalo.»                                                           | La tarea del baño queda hecha hoy (con el ✓, deslizando o en la ficha) | 2 min | < 30 s    |
-| 4   | «Pon en la pantalla de inicio lo que toca hoy y marca una tarea desde ahí, sin abrir la app.»      | Widget añadido y una tarea marcada desde él                            | 5 min | < 3 min   |
-| 5   | «Hoy no te da tiempo a hacer la colada. Déjala para el sábado.»                                    | La colada aparece en «Aplazadas» hasta el sábado                       | 2 min | < 45 s    |
-| 6   | «En realidad, la cocina de hoy la limpió Luis, no tú. Corrígelo.»                                  | La tarea hecha queda a nombre de Luis (icono de Luis en la fila)       | 3 min | < 1 min   |
-| 7   | «¿Cuándo toca limpiar el espejo?»                                                                  | Dice cuándo toca (buscándolo, por la habitación o por el calendario)   | 2 min | < 45 s    |
-| 8   | «Esta semana tú has hecho mucho más que Luis. Haz que lo que queda se reparta mejor.»              | Ha aplicado «Recalcular reparto»                                       | 3 min | < 1,5 min |
-| 9   | «Has pagado 40 € de la compra y Luis te ha hecho un Bizum de 20 €. Apúntalo y deja el mes en paz.» | Gasto y pago apuntados y mes saldado                                   | 5 min | < 3 min   |
+| #   | Lo que se lee                                                                                     | Se cumple si…                                                          | Máx.  | Objetivo  |
+| --- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----- | --------- |
+| 1   | «Acabas de instalar la app. Prepárala para tu casa.»                                              | Ha creado el hogar y está en Hoy (el recorrido se puede saltar o ver)  | 4 min | < 2 min   |
+| 2   | «Cada semana hay que regar las plantas del salón. Añádelo.»                                       | Hay una tarea en Salón (o en la habitación que elija) cada 7 días      | 3 min | < 1 min   |
+| 3   | «Ya has limpiado el baño hoy. Apúntalo.»                                                          | La tarea del baño queda hecha hoy (con el ✓, deslizando o en la ficha) | 2 min | < 30 s    |
+| 4   | «Pon en la pantalla de inicio lo que toca hoy y marca una tarea desde ahí, sin abrir la app.»     | Widget añadido y una tarea marcada desde él                            | 5 min | < 3 min   |
+| 5   | «Hoy no te da tiempo a hacer la colada. Déjala para el sábado.»                                   | La colada aparece en «Aplazadas» hasta el sábado                       | 2 min | < 45 s    |
+| 6   | «En realidad, la cocina de hoy la limpió Sam, no tú. Corrígelo.»                                  | La tarea hecha queda a nombre de Sam (icono de Sam en la fila)         | 3 min | < 1 min   |
+| 7   | «¿Cuándo toca limpiar el espejo?»                                                                 | Dice cuándo toca (buscándolo, por la habitación o por el calendario)   | 2 min | < 45 s    |
+| 8   | «Esta semana tú has hecho mucho más que Sam. Haz que lo que queda se reparta mejor.»              | Ha aplicado «Recalcular reparto»                                       | 3 min | < 1,5 min |
+| 9   | «Has pagado 40 € de la compra y Sam te ha hecho un Bizum de 20 €. Apúntalo y deja el mes en paz.» | Gasto y pago apuntados y mes saldado                                   | 5 min | < 3 min   |
+| 10  | «Nunca has fregado el suelo con fregona. Averigua cómo se hace sin salir de la app.»              | Ha abierto la guía «¿Cómo se hace?» de una tarea de fregar el suelo    | 2 min | < 45 s    |
 
 Después de cada tarea, una sola pregunta (SEQ): **«Del 1 al 7, ¿cómo de fácil ha sido?»** (1 muy
 difícil, 7 muy fácil). Si dice 4 o menos: «¿Qué lo ha hecho difícil?».
