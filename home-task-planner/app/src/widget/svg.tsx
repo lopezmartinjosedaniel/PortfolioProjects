@@ -44,3 +44,49 @@ export function stripSvg(
   const w = Math.max(40, Math.floor(width));
   return sizedSvg(widgetStripSvg(costume, (w * STRIP_HEIGHT) / height, ink, background), w, height);
 }
+
+/** Margen de arriba de la guirnalda de borde a borde (dp). */
+export const EDGE_STRIP_TOP = 6;
+
+/**
+ * Guirnalda de borde a borde (0.105.3, lienzo 50.3): el hilo nace y acaba justo donde la esquina
+ * redondeada del widget lo toca, así parece colgada del marco y no se sale de la esquina. Da el
+ * margen a cada lado y el ancho para un widget de `width` dp con esquinas de `radius` dp y la
+ * guirnalda de `height` dp a `top` dp del borde de arriba.
+ */
+export function edgeStrip(width: number, radius: number, height: number, top = EDGE_STRIP_TOP) {
+  // El hilo empieza a 2/14 del alto de la guirnalda (ver widgetStripSvg).
+  const y = top + (2 * height) / STRIP_HEIGHT;
+  const dy = Math.max(0, radius - y);
+  const inset = radius - Math.sqrt(Math.max(0, radius * radius - dy * dy));
+  const margin = Math.ceil(inset) + 1;
+  return { margin, width: Math.max(40, Math.floor(width - margin * 2)) };
+}
+
+/** La guirnalda de borde a borde, lista para ponerla arriba del widget. */
+export function EdgeStrip({
+  costume,
+  width,
+  radius,
+  height,
+  ink,
+  background,
+  label,
+}: {
+  costume: Costume;
+  width: number;
+  radius: number;
+  height: number;
+  ink: string;
+  background: string;
+  label?: string;
+}) {
+  const e = edgeStrip(width, radius, height);
+  return (
+    <SvgWidget
+      accessibilityLabel={label}
+      svg={stripSvg(costume, e.width, height, ink, background)}
+      style={{ width: e.width, height, marginLeft: e.margin }}
+    />
+  );
+}

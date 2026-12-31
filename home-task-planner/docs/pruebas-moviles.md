@@ -790,3 +790,11 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 3. Android 15+: abre la app, sal y mantén pulsado el escritorio › Widgets › Hogarín: las tres vistas previas van de fiesta (Hogarín disfrazado, guirnalda y, en Hoy, el saludo).
 4. Día siguiente sin fiesta (o apaga «Disfraces en fiestas»): abre la app y vuelve al selector: vuelven las vistas previas de siempre.
 5. Android 14 o anterior: el selector enseña las de siempre y la app no da ningún error.
+
+### 5.140 · Widgets rehechos: Racha centrada, Hogarín más grande y tamaño mínimo (0.105.3, lienzo de UX 50.1–50.3)
+
+1. «Racha» en 2×1: la llama y la cifra centradas en una línea, la frase debajo en una línea entera (sin «…») y Hogarín asomando abajo en el centro. En 3×1 la frase va completa; en 2×2 Hogarín sale grande.
+2. «Tiempo de hoy» en 3×1: la cifra a la izquierda y Hogarín asomando abajo a la derecha, con el brazo dentro del cuadro. Ponlo más alto que ancho: todo centrado y Hogarín debajo.
+3. «Hoy» en 4×2: Hogarín de 40 dp junto a «Hoy»; si sobra sitio bajo la tarea destacada, salen más tareas en filas de una línea y la última dice «+N más».
+4. En fiestas: la guirnalda va de borde a borde en los tres widgets y no se sale por las esquinas; en «Hoy», el saludo va en su línea debajo.
+5. Intenta encoger cada widget al mínimo: Racha no baja de 120 × 80 dp, Tiempo de 180 × 70 dp y Hoy de 300 × 56 dp (4 columnas en la mayoría de móviles); en el mínimo nada se corta. Un widget que ya estuviera más pequeño se redibuja sin errores.

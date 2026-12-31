@@ -1,15 +1,15 @@
-import { FlexWidget, ListWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
+import { FlexWidget, ListWidget, TextWidget } from 'react-native-android-widget';
 
 import type { WidgetData, WidgetItem } from '@/db/widgetData';
 import type { Costume } from '@/domain/festive';
-import { STRIP_HEIGHT, widgetStripSvg } from '@/domain/festiveDecor';
+import { STRIP_HEIGHT } from '@/domain/festiveDecor';
 import { durationLabel } from '@/domain/weekPlan';
 import { mascotSvg, outlineFor, type Expression, type MascotColor } from '@/domain/mascot';
 
 import { calendarIcon, cartIcon, stopwatchIcon } from './icons';
 import { line, type WidgetSize } from './StatWidgets';
 import { WIDGET_HEADING } from './fonts';
-import { stripSvg, THIN_STRIP, WidgetSvg } from './svg';
+import { EDGE_STRIP_TOP, EdgeStrip, THIN_STRIP, WidgetSvg } from './svg';
 import { W } from './theme';
 
 /** Color de cada estado en la paleta del widget. */
@@ -214,9 +214,15 @@ function DoneButton({
 
 /** Tamaño de cada parte del widget, para elegir qué cabe (0.56). */
 const PAD = 10;
-const HEADER = Math.max(28, line(16) + 4 + 6);
+/** Hogarín junto a «Hoy» (0.105.3, lienzo 50.2 WG4 B: de 28 a 40 dp, como el lienzo 44.5). */
+const HEADER_MASCOT = 40;
+const HEADER = Math.max(HEADER_MASCOT, line(16) + 4 + 6);
 const FEATURED = 8 * 2 + line(15) + line(12);
 const EXTRA = line(14) + 2;
+/** Separación entre las filas de una línea (dp). */
+const EXTRA_GAP = 6;
+/** Radio de las esquinas del widget (dp). */
+const RADIUS = 22;
 const GAP = 8;
 const DEFAULT_SIZE: WidgetSize = { width: 260, height: 180 };
 
@@ -225,68 +231,31 @@ const DEFAULT_SIZE: WidgetSize = { width: 260, height: 180 };
  * la cabecera con la barra del día y la siguiente destacada; si cabe, una línea más con
  * «+N más», y desde ~4×3, la lista con todas sus acciones.
  */
-/** La franja de fiesta: arriba del todo, con menos margen encima (dp). */
-const STRIP_PAD = 4;
-/** Alto que añade la franja: ella, su separación y lo que no se ahorra de margen. */
-export const STRIP_EXTRA = STRIP_HEIGHT + GAP - (PAD - STRIP_PAD);
-/** Por debajo de este alto (4×1), no hay franja. */
-const STRIP_MIN_HEIGHT = PAD * 2 + 22 + GAP + 52 + 4 + STRIP_EXTRA;
-
+/** Saludo de la fiesta, debajo de la guirnalda (0.105.3, lienzo 50.3 WG7 A). */
+const GREETING = line(11);
 /**
- * Franja de fiesta (0.105, WG1 B + D): el saludo de la fiesta y, a su lado, un cordel con sus
- * adornos. El saludo va en el color suave del tema y no felicita los días de reivindicación.
+ * Alto que añade la franja de fiesta (0.105.3): su margen de arriba, la guirnalda de borde a borde,
+ * el saludo en su línea y la separación, menos el margen de arriba que ya no hace falta.
  */
-export function FestiveStrip({
-  costume,
-  greeting,
-  width,
-}: {
-  costume: Costume;
-  greeting: string | null;
-  width: number;
-}) {
-  // Ancho aproximado del saludo (11 sp, ≈0,55 em por carácter).
-  const textW = greeting ? Math.min(width * 0.62, Math.ceil(greeting.length * 11 * 0.55) + 4) : 0;
-  const stripW = Math.max(40, Math.floor(width - textW - (greeting ? 8 : 0)));
-  return (
-    <FlexWidget
-      clickAction="OPEN_APP"
-      accessibilityLabel={greeting ?? 'Hogarín está de fiesta'}
-      style={{
-        width: 'match_parent',
-        height: STRIP_HEIGHT,
-        flexDirection: 'row',
-        alignItems: 'center',
-        flexGap: 8,
-      }}
-    >
-      {greeting && (
-        <TextWidget
-          text={greeting}
-          maxLines={1}
-          truncate="END"
-          style={{ fontSize: 11, fontWeight: '600', color: W.soft }}
-        />
-      )}
-      <WidgetSvg
-        svg={widgetStripSvg(costume, stripW, W.soft, W.bg)}
-        style={{ width: stripW, height: STRIP_HEIGHT }}
-      />
-    </FlexWidget>
-  );
-}
+export const STRIP_EXTRA = EDGE_STRIP_TOP + STRIP_HEIGHT + GREETING + GAP - PAD;
+/** Por debajo de este alto (4×1), la guirnalda va fina y sin saludo. */
+const STRIP_MIN_HEIGHT = PAD * 2 + 22 + GAP + 52 + 4 + STRIP_EXTRA;
 
 export function todayLayout(size: WidgetSize): {
   mode: 'compact' | 'summary' | 'list';
   extraLine: boolean;
+  /** Filas de una línea bajo la destacada (0.105.3, lienzo 50.2 WG5 A: llenan el hueco). */
+  extraLines: number;
 } {
   const h = size.height;
   const withHeader = PAD * 2 + HEADER + GAP + FEATURED;
-  if (h < withHeader + 4) return { mode: 'compact', extraLine: false };
+  if (h < withHeader + 4) return { mode: 'compact', extraLine: false, extraLines: 0 };
   const listRoom = h - withHeader - GAP;
-  // La lista necesita sitio para dos filas (46 dp cada una); si no, una línea de resumen.
-  if (listRoom >= 46 * 2) return { mode: 'list', extraLine: false };
-  return { mode: 'summary', extraLine: listRoom >= EXTRA + 4 };
+  // La lista necesita sitio para dos filas (46 dp cada una); si no, filas de una línea, tantas
+  // como quepan, y la última con «+N más».
+  if (listRoom >= 46 * 2) return { mode: 'list', extraLine: false, extraLines: 0 };
+  const extraLines = Math.max(0, Math.floor((listRoom - 4 + EXTRA_GAP) / (EXTRA + EXTRA_GAP)));
+  return { mode: 'summary', extraLine: extraLines > 0, extraLines };
 }
 
 /** Margen arriba y abajo en 4×1: de 2 a 10 dp, lo que deje libre el botón de 36. */
@@ -426,32 +395,33 @@ export function TodayWidget({
   data: WidgetData;
   size?: WidgetSize;
 }) {
-  // Franja de fiesta (0.105, WG1 B y D): con saludo si sobra sitio; si no (0.105.2), una
-  // guirnalda fina arriba, para que los dibujos salgan con cualquier tamaño.
+  // Franja de fiesta (0.105, WG1 B y D; 0.105.3, lienzo 50.3): la guirnalda de borde a borde y,
+  // si sobra sitio, el saludo en su línea debajo; si no (0.105.2), una guirnalda fina sin saludo,
+  // para que los dibujos salgan con cualquier tamaño.
   const costume = data.kind === 'ready' ? (data.costume ?? null) : null;
+  const greeting = data.kind === 'ready' ? (data.greeting ?? null) : null;
   const festive = !!costume && size.height >= STRIP_MIN_HEIGHT;
   const thin = !!costume && !festive;
+  const festiveExtra = STRIP_EXTRA - (greeting ? 0 : GREETING);
   const layout = todayLayout(
     festive
-      ? { ...size, height: size.height - STRIP_EXTRA }
+      ? { ...size, height: size.height - festiveExtra }
       : thin
-        ? { ...size, height: size.height - THIN_STRIP - GAP }
+        ? { ...size, height: size.height - (EDGE_STRIP_TOP + THIN_STRIP + GAP - PAD) }
         : size,
   );
   const compact = layout.mode === 'compact';
   // En 4×1, la guirnalda fina va pegada: solo 2 dp de separación.
   const gap = thin && compact ? 2 : GAP;
-  const usable = size.height - (thin ? THIN_STRIP + gap : 0);
+  const usable = size.height - (thin ? EDGE_STRIP_TOP + THIN_STRIP + gap : 0);
   const pending = data.kind === 'ready' ? data.pending : [];
   const message = pending.length === 0;
   const header = todayHeader(data);
   const [first, ...others] = pending;
   const inner = Math.max(0, size.width - PAD * 2);
-  // Ancho real de dentro: el widget tiene 14 dp de margen a cada lado.
-  const stripWidth = Math.max(40, Math.floor(size.width - 28));
   // En 4×1 muy bajo, menos margen para que «Hecha» quepa entero.
   const padY = compact ? compactPad(usable) : PAD;
-  const button = compact ? Math.min(36, usable - padY * 2) : 36;
+  const button = compact ? Math.min(36, usable - padY * (thin ? 1 : 2)) : 36;
 
   const body = message ? (
     <Message
@@ -511,33 +481,38 @@ export function TodayWidget({
             <Row key={item.id} item={item} />
           ))}
         </ListWidget>
-      ) : layout.extraLine && others.length > 0 ? (
-        <FlexWidget
-          clickAction="OPEN_APP"
-          style={{
-            width: 'match_parent',
-            flexDirection: 'row',
-            alignItems: 'center',
-            flexGap: 10,
-            paddingLeft: 12,
-            paddingRight: 4,
-          }}
-        >
-          <StatusDot status={others[0].status} size={14} />
-          <FlexWidget style={{ flex: 1 }}>
-            <TextWidget
-              text={others[0].title}
-              maxLines={1}
-              truncate="END"
-              style={{ fontSize: 14, fontWeight: '600', color: W.ink }}
-            />
-          </FlexWidget>
-          {others.length > 1 && (
-            <TextWidget
-              text={`+${others.length - 1} más`}
-              style={{ fontSize: 13, color: W.soft }}
-            />
-          )}
+      ) : layout.extraLines > 0 && others.length > 0 ? (
+        <FlexWidget style={{ width: 'match_parent', flexDirection: 'column', flexGap: EXTRA_GAP }}>
+          {others.slice(0, layout.extraLines).map((o, i, shown) => (
+            <FlexWidget
+              key={o.id}
+              clickAction="OPEN_APP"
+              style={{
+                width: 'match_parent',
+                flexDirection: 'row',
+                alignItems: 'center',
+                flexGap: 10,
+                paddingLeft: 12,
+                paddingRight: 4,
+              }}
+            >
+              <StatusDot status={o.status} size={14} />
+              <FlexWidget style={{ flex: 1 }}>
+                <TextWidget
+                  text={o.title}
+                  maxLines={1}
+                  truncate="END"
+                  style={{ fontSize: 14, fontWeight: '600', color: W.ink }}
+                />
+              </FlexWidget>
+              {i === shown.length - 1 && others.length > shown.length && (
+                <TextWidget
+                  text={`+${others.length - shown.length} más`}
+                  style={{ fontSize: 13, color: W.soft }}
+                />
+              )}
+            </FlexWidget>
+          ))}
         </FlexWidget>
       ) : null}
     </FlexWidget>
@@ -551,101 +526,125 @@ export function TodayWidget({
         height: 'match_parent',
         flexDirection: 'column',
         backgroundColor: W.bg,
-        borderRadius: 22,
-        paddingHorizontal: 14,
-        paddingVertical: padY,
-        ...(festive && !compact ? { paddingTop: STRIP_PAD } : thin ? { paddingTop: 2 } : {}),
-        flexGap: gap,
+        borderRadius: RADIUS,
+        paddingTop: costume ? EDGE_STRIP_TOP : padY,
+        paddingBottom: padY,
       }}
     >
-      {thin && costume && (
-        <SvgWidget
-          accessibilityLabel={data.kind === 'ready' ? (data.greeting ?? undefined) : undefined}
-          svg={stripSvg(costume, stripWidth, THIN_STRIP, W.soft, W.bg)}
-          style={{ width: stripWidth, height: THIN_STRIP }}
+      {costume && (
+        <EdgeStrip
+          costume={costume}
+          width={size.width}
+          radius={RADIUS}
+          height={festive ? STRIP_HEIGHT : THIN_STRIP}
+          ink={W.soft}
+          background={W.bg}
+          label={greeting ?? 'Hogarín está de fiesta'}
         />
       )}
-      {festive && !compact && data.kind === 'ready' && data.costume && (
-        <FestiveStrip costume={data.costume} greeting={data.greeting ?? null} width={stripWidth} />
+      {festive && greeting && (
+        <TextWidget
+          text={greeting}
+          maxLines={1}
+          truncate="END"
+          style={{ fontSize: 11, fontWeight: '600', color: W.soft, paddingHorizontal: 14 }}
+        />
       )}
-      {!compact && (
-        <FlexWidget
-          clickAction="OPEN_APP"
-          style={{ width: 'match_parent', flexDirection: 'row', alignItems: 'center', flexGap: 8 }}
-        >
-          {/* Con mensaje, Hogarín sale grande en el centro; si no, junto a «Hoy». */}
-          {data.mascot && !message && (
-            <MascotWidget
-              expression={data.mascot}
-              size={28}
-              costume={data.costume}
-              color={data.color}
-            />
-          )}
-          <FlexWidget style={{ flex: 1, flexDirection: 'column', flexGap: 4 }}>
-            <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 8 }}>
-              <TextWidget
-                text="Hoy"
-                style={{ fontSize: 17, fontFamily: WIDGET_HEADING, color: W.title }}
+      {costume && <FlexWidget style={{ height: gap }} />}
+      <FlexWidget
+        style={{
+          width: 'match_parent',
+          flex: 1,
+          flexDirection: 'column',
+          justifyContent: compact ? 'center' : 'flex-start',
+          paddingHorizontal: 14,
+          flexGap: GAP,
+        }}
+      >
+        {!compact && (
+          <FlexWidget
+            clickAction="OPEN_APP"
+            style={{
+              width: 'match_parent',
+              flexDirection: 'row',
+              alignItems: 'center',
+              flexGap: 8,
+            }}
+          >
+            {/* Con mensaje, Hogarín sale grande en el centro; si no, junto a «Hoy». */}
+            {data.mascot && !message && (
+              <MascotWidget
+                expression={data.mascot}
+                size={HEADER_MASCOT}
+                costume={data.costume}
+                color={data.color}
               />
-              {header.text !== '' && (
+            )}
+            <FlexWidget style={{ flex: 1, flexDirection: 'column', flexGap: 4 }}>
+              <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 8 }}>
                 <TextWidget
-                  text={header.text}
-                  maxLines={1}
-                  truncate="END"
-                  style={{ fontSize: 13, color: W.soft }}
+                  text="Hoy"
+                  style={{ fontSize: 17, fontFamily: WIDGET_HEADING, color: W.title }}
                 />
-              )}
-            </FlexWidget>
-            {data.kind === 'ready' && (
-              <FlexWidget
-                style={{
-                  width: 'match_parent',
-                  height: 6,
-                  borderRadius: 3,
-                  backgroundColor: W.track,
-                }}
-              >
+                {header.text !== '' && (
+                  <TextWidget
+                    text={header.text}
+                    maxLines={1}
+                    truncate="END"
+                    style={{ fontSize: 13, color: W.soft }}
+                  />
+                )}
+              </FlexWidget>
+              {data.kind === 'ready' && (
                 <FlexWidget
                   style={{
-                    width: Math.max(
-                      6,
-                      Math.round(
-                        (inner -
-                          (data.mascot && !message ? 36 : 0) -
-                          (message ? 0 : BUDGET_W + 8)) *
-                          header.progress,
-                      ),
-                    ),
+                    width: 'match_parent',
                     height: 6,
                     borderRadius: 3,
-                    backgroundColor: W.green,
+                    backgroundColor: W.track,
                   }}
-                />
+                >
+                  <FlexWidget
+                    style={{
+                      width: Math.max(
+                        6,
+                        Math.round(
+                          (inner -
+                            (data.mascot && !message ? HEADER_MASCOT + 8 : 0) -
+                            (message ? 0 : BUDGET_W + 8)) *
+                            header.progress,
+                        ),
+                      ),
+                      height: 6,
+                      borderRadius: 3,
+                      backgroundColor: W.green,
+                    }}
+                  />
+                </FlexWidget>
+              )}
+            </FlexWidget>
+            {/* «Tengo 15 minutos» (0.63): abre la tanda con lo más urgente que cabe. */}
+            {!message && (
+              <FlexWidget
+                clickAction="OPEN_URI"
+                clickActionData={{ uri: BUDGET_LINK }}
+                accessibilityLabel="Tengo 15 minutos: hacer una tanda"
+                style={{
+                  width: BUDGET_W,
+                  height: 32,
+                  borderRadius: 16,
+                  backgroundColor: W.button,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <TextWidget text="15′" style={{ fontSize: 14, fontWeight: '700', color: W.ink }} />
               </FlexWidget>
             )}
           </FlexWidget>
-          {/* «Tengo 15 minutos» (0.63): abre la tanda con lo más urgente que cabe. */}
-          {!message && (
-            <FlexWidget
-              clickAction="OPEN_URI"
-              clickActionData={{ uri: BUDGET_LINK }}
-              accessibilityLabel="Tengo 15 minutos: hacer una tanda"
-              style={{
-                width: BUDGET_W,
-                height: 32,
-                borderRadius: 16,
-                backgroundColor: W.button,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <TextWidget text="15′" style={{ fontSize: 14, fontWeight: '700', color: W.ink }} />
-            </FlexWidget>
-          )}
-        </FlexWidget>
-      )}
-      {body}
+        )}
+        {body}
+      </FlexWidget>
     </FlexWidget>
   );
 }

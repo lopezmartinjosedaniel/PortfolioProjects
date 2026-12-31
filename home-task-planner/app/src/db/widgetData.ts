@@ -76,12 +76,14 @@ export type WidgetData =
 /** La frase de Hogarín en el widget «Racha»; `short` quita la coletilla (widget estrecho, 0.54). */
 export function streakMessage(data: WidgetData, short = false): string {
   if (data.kind === 'no-home') return 'Abre Hogarín para empezar';
-  if (data.vacation) return 'De vacaciones: la racha espera';
+  // En estrecho (0.105.3), cada frase cabe en una línea centrada.
+  if (data.vacation) return short ? 'De vacaciones' : 'De vacaciones: la racha espera';
   const overdue = data.pending.filter((p) => p.status === 'overdue').length;
   if (data.pending.length === 0) {
-    return data.done.length > 0 ? '¡Todo hecho por hoy!' : 'Hoy no toca nada';
+    if (data.done.length === 0) return 'Hoy no toca nada';
+    return short ? '¡Todo hecho!' : '¡Todo hecho por hoy!';
   }
-  if (overdue >= 3) return `Hay ${overdue} vencidas: ¡vamos!`;
+  if (overdue >= 3) return short ? `${overdue} vencidas` : `Hay ${overdue} vencidas: ¡vamos!`;
   const left = data.pending.length === 1 ? 'Te queda 1 tarea' : `Te quedan ${data.pending.length}`;
   return data.streak > 0 && !short ? `${left} para seguir la racha` : left;
 }
