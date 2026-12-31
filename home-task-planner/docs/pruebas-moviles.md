@@ -545,6 +545,11 @@ Con dos móviles (Ana creó el hogar, Luis se unió):
 8. Ayuda › «Cómo se hace cada tarea» abre la misma lista.
 9. Buscar «fregar»: aparecen las tareas y, arriba, las guías de fregar; al tocar una se abre la guía.
 
+### 5.133 · Ajustes: índice y «Reportar un error» (0.105)
+
+1. Ajustes: arriba hay chips (Avisos, Mi día, Aspecto…); cada uno lleva a su sección.
+2. Ajustes › Ayuda: «Reportar un error» está a la vista, sin entrar en «Ayuda, tutorial y sugerencias».
+
 ### 5.131 · Disfraces renovados e icono con el color de la fiesta (0.105)
 
 1. Ajustes › Disfraces en fiestas: elige Navidad y abre Hoy. El gorro es grande y va sobre el tejado, con copos alrededor; el brazo que saluda no lo tapa.
