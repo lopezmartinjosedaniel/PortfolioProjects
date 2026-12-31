@@ -9,6 +9,7 @@ import { mascotSvg, outlineFor, type Expression, type MascotColor } from '@/doma
 import { calendarIcon, cartIcon, stopwatchIcon } from './icons';
 import { line, type WidgetSize } from './StatWidgets';
 import { WIDGET_HEADING } from './fonts';
+import { stripSvg, THIN_STRIP, WidgetSvg } from './svg';
 import { W } from './theme';
 
 /** Color de cada estado en la paleta del widget. */
@@ -81,7 +82,7 @@ function ActionButton({ svg, uri, label }: { svg: string; uri: string; label: st
         justifyContent: 'center',
       }}
     >
-      <SvgWidget svg={svg} style={{ width: 20, height: 20 }} />
+      <WidgetSvg svg={svg} style={{ width: 20, height: 20 }} />
     </FlexWidget>
   );
 }
@@ -173,7 +174,7 @@ function MascotWidget({
   color?: MascotColor;
 }) {
   return (
-    <SvgWidget
+    <WidgetSvg
       svg={mascotSvg(expression, false, false, costume, { color, outline: outlineFor(size) })}
       style={{ width: size, height: size }}
     />
@@ -267,7 +268,7 @@ export function FestiveStrip({
           style={{ fontSize: 11, fontWeight: '600', color: W.soft }}
         />
       )}
-      <SvgWidget
+      <WidgetSvg
         svg={widgetStripSvg(costume, stripW, W.soft, W.bg)}
         style={{ width: stripW, height: STRIP_HEIGHT }}
       />
@@ -425,18 +426,32 @@ export function TodayWidget({
   data: WidgetData;
   size?: WidgetSize;
 }) {
-  // Franja de fiesta (0.105, WG1 B y D): solo si sobra sitio para ella sin apretar lo demás.
-  const festive = data.kind === 'ready' && !!data.costume && size.height >= STRIP_MIN_HEIGHT;
-  const layout = todayLayout(festive ? { ...size, height: size.height - STRIP_EXTRA } : size);
+  // Franja de fiesta (0.105, WG1 B y D): con saludo si sobra sitio; si no (0.105.2), una
+  // guirnalda fina arriba, para que los dibujos salgan con cualquier tamaño.
+  const costume = data.kind === 'ready' ? (data.costume ?? null) : null;
+  const festive = !!costume && size.height >= STRIP_MIN_HEIGHT;
+  const thin = !!costume && !festive;
+  const layout = todayLayout(
+    festive
+      ? { ...size, height: size.height - STRIP_EXTRA }
+      : thin
+        ? { ...size, height: size.height - THIN_STRIP - GAP }
+        : size,
+  );
   const compact = layout.mode === 'compact';
+  // En 4×1, la guirnalda fina va pegada: solo 2 dp de separación.
+  const gap = thin && compact ? 2 : GAP;
+  const usable = size.height - (thin ? THIN_STRIP + gap : 0);
   const pending = data.kind === 'ready' ? data.pending : [];
   const message = pending.length === 0;
   const header = todayHeader(data);
   const [first, ...others] = pending;
   const inner = Math.max(0, size.width - PAD * 2);
+  // Ancho real de dentro: el widget tiene 14 dp de margen a cada lado.
+  const stripWidth = Math.max(40, Math.floor(size.width - 28));
   // En 4×1 muy bajo, menos margen para que «Hecha» quepa entero.
-  const padY = compact ? compactPad(size.height) : PAD;
-  const button = compact ? Math.min(36, size.height - padY * 2) : 36;
+  const padY = compact ? compactPad(usable) : PAD;
+  const button = compact ? Math.min(36, usable - padY * 2) : 36;
 
   const body = message ? (
     <Message
@@ -539,12 +554,19 @@ export function TodayWidget({
         borderRadius: 22,
         paddingHorizontal: 14,
         paddingVertical: padY,
-        ...(festive && !compact ? { paddingTop: STRIP_PAD } : {}),
-        flexGap: GAP,
+        ...(festive && !compact ? { paddingTop: STRIP_PAD } : thin ? { paddingTop: 2 } : {}),
+        flexGap: gap,
       }}
     >
+      {thin && costume && (
+        <SvgWidget
+          accessibilityLabel={data.kind === 'ready' ? (data.greeting ?? undefined) : undefined}
+          svg={stripSvg(costume, stripWidth, THIN_STRIP, W.soft, W.bg)}
+          style={{ width: stripWidth, height: THIN_STRIP }}
+        />
+      )}
       {festive && !compact && data.kind === 'ready' && data.costume && (
-        <FestiveStrip costume={data.costume} greeting={data.greeting ?? null} width={inner} />
+        <FestiveStrip costume={data.costume} greeting={data.greeting ?? null} width={stripWidth} />
       )}
       {!compact && (
         <FlexWidget

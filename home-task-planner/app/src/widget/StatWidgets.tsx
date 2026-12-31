@@ -2,10 +2,11 @@ import { FlexWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
 
 import { streakMessage, type WidgetData } from '@/db/widgetData';
 import type { Costume } from '@/domain/festive';
-import { STRIP_HEIGHT, widgetStripSvg } from '@/domain/festiveDecor';
+import { STRIP_HEIGHT } from '@/domain/festiveDecor';
 import { mascotPeekSvg, mascotSvg, PEEK_RATIO } from '@/domain/mascot';
 import { durationLabel } from '@/domain/weekPlan';
 import { WIDGET_DISPLAY } from './fonts';
+import { stripSvg, THIN_STRIP, WidgetSvg } from './svg';
 import { W } from './theme';
 
 /**
@@ -38,38 +39,44 @@ const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, M
 /** Tamaño de letra para que `text` quepa en `width` dp (ancho medio de carácter ≈ 0,58 em). */
 const fitWidth = (text: string, width: number) => width / (Math.max(text.length, 1) * 0.58);
 
-/** Lo que ocupa la guirnalda de fiesta arriba: ella y su separación (dp). */
-export const STAT_STRIP_EXTRA = STRIP_HEIGHT + 2;
-/** Por debajo de este alto (2×1 muy bajo), los widgets pequeños no llevan guirnalda. */
-export const STAT_STRIP_MIN_HEIGHT = 80;
+/** Por debajo de este alto (2×1 muy bajo), la guirnalda va fina (THIN_STRIP) en vez de 14 dp. */
+export const STAT_STRIP_FULL_HEIGHT = 80;
+
+/** Alto de la guirnalda según el alto del widget: siempre sale, fina si el widget es bajo. */
+export const statStripHeight = (height: number) =>
+  height >= STAT_STRIP_FULL_HEIGHT ? STRIP_HEIGHT : THIN_STRIP;
+
+/** Lo que ocupa la guirnalda arriba: ella y su separación (dp). */
+export const statStripExtra = (height: number) => statStripHeight(height) + 2;
 
 /** El disfraz si toca guirnalda (0.105.1, WG1 B en Racha y Tiempo, como el lienzo 44.5). */
-export function statCostume(data: WidgetData, size: WidgetSize): Costume | null {
-  return data.kind === 'ready' && data.costume && size.height >= STAT_STRIP_MIN_HEIGHT
-    ? data.costume
-    : null;
+export function statCostume(data: WidgetData): Costume | null {
+  return data.kind === 'ready' && data.costume ? data.costume : null;
 }
 
 /**
  * Guirnalda de fiesta a lo ancho, arriba del todo (0.105.1). Sin saludo: en los widgets pequeños
- * no cabe sin apretar la cifra; el saludo va en el de Hoy.
+ * no cabe sin apretar la cifra; el saludo va en el de Hoy. Desde la 0.105.2 sale siempre: en un
+ * widget bajo, más fina.
  */
 function StatStrip({
   costume,
   width,
+  height,
   ink,
   background,
 }: {
   costume: Costume;
   width: number;
+  height: number;
   ink: string;
   background: string;
 }) {
   const w = Math.max(40, Math.floor(width));
   return (
     <SvgWidget
-      svg={widgetStripSvg(costume, w, ink, background)}
-      style={{ width: w, height: STRIP_HEIGHT, marginBottom: 2 }}
+      svg={stripSvg(costume, w, height, ink, background)}
+      style={{ width: w, height, marginBottom: 2 }}
     />
   );
 }
@@ -96,11 +103,18 @@ export function streakLayout(size: WidgetSize, hasMascot: boolean, message: stri
   const padTop = size.height < 90 ? 4 : 8;
   const inner = size.width - padX * 2 - MASCOT_EDGE;
   // Hogarín: del margen de arriba al borde de abajo, como mucho la mitad del ancho.
-  let mascotHeight =
-    hasMascot && size.height >= 70
-      ? Math.min(size.height - padTop, 140, (inner * 0.5) / PEEK_RATIO)
-      : 0;
-  if (mascotHeight && inner - mascotHeight * PEEK_RATIO - GAP_X < 48) mascotHeight = 0;
+  // Siempre sale (0.105.2): en un widget pequeño, más pequeña, dejando al texto ≥ 48 dp.
+  const mascotHeight = hasMascot
+    ? Math.max(
+        0,
+        Math.min(
+          size.height - padTop,
+          140,
+          (inner * 0.5) / PEEK_RATIO,
+          (inner - GAP_X - 48) / PEEK_RATIO,
+        ),
+      )
+    : 0;
   const mascotWidth = Math.floor(mascotHeight * PEEK_RATIO);
   const textWidth = inner - (mascotWidth ? mascotWidth + GAP_X : 0);
   // La llama (tan alta como la cifra) y las cifras caben a lo ancho.
@@ -133,10 +147,11 @@ export function StreakWidget({
   const streak = data.kind === 'ready' ? data.streak : 0;
   const narrow = size.width < 200;
   const message = streakMessage(data, narrow);
-  const costume = statCostume(data, size);
-  const room = costume ? { ...size, height: size.height - STAT_STRIP_EXTRA } : size;
+  const costume = statCostume(data);
+  const stripH = statStripHeight(size.height);
+  const room = costume ? { ...size, height: size.height - statStripExtra(size.height) } : size;
   const l = streakLayout(room, data.mascot !== null, message, String(streak).length);
-  const showMascot = !!data.mascot && l.mascotHeight > 0;
+  const showMascot = !!data.mascot && l.mascotHeight >= 12;
   return (
     <FlexWidget
       clickAction="OPEN_APP"
@@ -154,6 +169,7 @@ export function StreakWidget({
         <StatStrip
           costume={costume}
           width={size.width - l.padX * 2}
+          height={stripH}
           ink={W.streakSoft}
           background={W.streakFrom}
         />
@@ -169,7 +185,7 @@ export function StreakWidget({
           }}
         >
           <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 4 }}>
-            <SvgWidget svg={flameSvg} style={{ width: l.number, height: l.number }} />
+            <WidgetSvg svg={flameSvg} style={{ width: l.number, height: l.number }} />
             <TextWidget
               text={String(streak)}
               style={{ fontSize: l.number, fontFamily: WIDGET_DISPLAY, color: W.streakInk }}
@@ -195,7 +211,7 @@ export function StreakWidget({
               paddingRight: MASCOT_EDGE,
             }}
           >
-            <SvgWidget
+            <WidgetSvg
               svg={mascotPeekSvg(data.mascot, data.costume ?? null, { color: data.color })}
               style={{ width: l.mascotWidth, height: l.mascotHeight }}
             />
@@ -254,9 +270,10 @@ export function TimeWidget({ data, size = DEFAULT_SIZE }: { data: WidgetData; si
   const { title, big, sub: full } = timeWidgetText(data);
   // Estrecho (2×1): solo «4 tareas», sin «· llevas …», para que no se corte (0.54).
   const sub = size.width < 200 ? full.split(' · ')[0] : full;
-  const costume = statCostume(data, size);
+  const costume = statCostume(data);
+  const stripH = statStripHeight(size.height);
   const l = timeLayout(
-    costume ? { ...size, height: size.height - STAT_STRIP_EXTRA } : size,
+    costume ? { ...size, height: size.height - statStripExtra(size.height) } : size,
     big,
     sub,
   );
@@ -277,13 +294,19 @@ export function TimeWidget({ data, size = DEFAULT_SIZE }: { data: WidgetData; si
       }}
     >
       {costume && (
-        <StatStrip costume={costume} width={l.inner} ink={W.timeSoft} background={W.timeBg} />
+        <StatStrip
+          costume={costume}
+          width={l.inner}
+          height={stripH}
+          ink={W.timeSoft}
+          background={W.timeBg}
+        />
       )}
       <FlexWidget style={{ width: 'match_parent', flexDirection: 'row', alignItems: 'center' }}>
         <TextWidget text={title} maxLines={1} style={{ fontSize: l.title, color: W.timeInk }} />
         <FlexWidget style={{ flex: 1 }} />
         {data.mascot && (
-          <SvgWidget
+          <WidgetSvg
             svg={mascotSvg(data.mascot, false, false, data.costume ?? null, { color: data.color })}
             style={{ width: l.icon, height: l.icon }}
           />
