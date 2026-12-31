@@ -755,3 +755,11 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 4. Paso 5: abre Cocina y apaga «Limpiar la nevera»; el contador baja a «4 de 5».
 5. «Crear mi hogar»: en Hogar › Personas está Sam como persona sin móvil; en Casa › Mantenimiento, el lavavajillas en Cocina y el aire en el Salón; «Limpiar la nevera» no existe.
 6. «Crear ya con lo sugerido» desde el paso 2 sigue funcionando.
+
+### 5.136 · Datos de uso explicados en el alta (0.105, lienzo de UX 48.1)
+
+1. Instala limpia: en el primer paso, bajo «Tu nombre», sale la nota del candado sobre los datos.
+2. Escribe el nombre del hogar y toca «Privacidad y tus datos»: se abre la pantalla con «Qué se guarda y dónde» y el interruptor de datos de uso, sin «Tus derechos» (aún no hay hogar).
+3. Atrás: vuelves al primer paso con lo escrito.
+4. Crea el hogar sin responder a los datos de uso: en Hoy, «Primeros pasos» sigue preguntando «¿Ayudas a mejorar Hogarín?».
+5. Con TalkBack: la nota se lee entera y el enlace se anuncia como enlace.

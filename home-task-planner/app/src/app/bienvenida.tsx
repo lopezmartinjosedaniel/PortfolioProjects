@@ -220,6 +220,24 @@ export default function Bienvenida() {
               onChangeText={setName}
               placeholder="Por ejemplo, Ana"
             />
+            {/* 0.105 (lienzo de UX 48.1, DU1 A y DU3 A): qué pasa con los datos, desde el principio. */}
+            <View style={styles.privacy}>
+              <Ionicons name="lock-closed-outline" size={18} color={colors.primaryDark} />
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={styles.privacyText}>
+                  Lo que apuntes solo lo ve tu hogar. Más adelante te preguntaré si quieres ayudar a
+                  mejorar Hogarín con datos de uso anónimos; hasta que digas que sí, no se envía
+                  ninguno.
+                </Text>
+                <Pressable
+                  accessibilityRole="link"
+                  hitSlop={8}
+                  onPress={() => router.push('/privacidad')}
+                >
+                  <Text style={styles.privacyLink}>Privacidad y tus datos</Text>
+                </Pressable>
+              </View>
+            </View>
           </>
         )}
 
@@ -582,6 +600,21 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   hint: { fontSize: 13, color: colors.textSecondary },
+  privacy: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.md,
+    padding: spacing.md,
+  },
+  privacyText: { fontSize: 13, lineHeight: 19, color: colors.ink },
+  privacyLink: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.primaryDark,
+    textDecorationLine: 'underline',
+    paddingVertical: 4,
+  },
   counter: {
     minHeight: 52,
     flexDirection: 'row',
