@@ -16,4 +16,6 @@ Lo que se puede preparar sin tus cuentas ya está hecho (0.82). Lo que queda nec
 
 El contacto no se guarda en el repositorio: la CI lo pone al generar las páginas.
 
+Todos los pasos con cada clic: [guía paso a paso](guia-paso-a-paso.md).
+
 Antes de dar la app a probar a personas conocidas (con o sin Play): [prueba con conocidos](../prueba-con-conocidos.md). La página para quien prueba es `…/hogarin/probar/`.
