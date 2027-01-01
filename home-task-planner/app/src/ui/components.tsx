@@ -174,10 +174,13 @@ export function Chip({
   label,
   selected,
   onPress,
+  icon,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
+  /** Icono de línea delante del texto (0.108, RV4 A). */
+  icon?: string;
 }) {
   const press = usePress();
   return (
@@ -192,9 +195,22 @@ export function Chip({
         hitSlop={{ top: 4, bottom: 4 }}
         style={[styles.chip, selected ? styles.chipOn : styles.chipOff]}
       >
-        <Text style={[styles.chipLabel, { color: selected ? colors.surface : colors.ink }]}>
-          {label}
-        </Text>
+        {icon ? (
+          <View style={styles.chipRow}>
+            <Ionicons
+              name={icon as keyof typeof Ionicons.glyphMap}
+              size={16}
+              color={selected ? colors.surface : colors.textSecondary}
+            />
+            <Text style={[styles.chipLabel, { color: selected ? colors.surface : colors.ink }]}>
+              {label}
+            </Text>
+          </View>
+        ) : (
+          <Text style={[styles.chipLabel, { color: selected ? colors.surface : colors.ink }]}>
+            {label}
+          </Text>
+        )}
       </Pressable>
     </Animated.View>
   );
@@ -574,6 +590,7 @@ const styles = StyleSheet.create({
   disclosureSummary: { fontSize: 13, color: colors.textSecondary },
   disclosureBody: { gap: spacing.md, paddingBottom: spacing.sm },
   chipLabel: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
+  chipRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md },
   collapsible: { gap: spacing.sm },
   collapsibleHeader: { flexDirection: 'row', alignItems: 'center', minHeight: 36 },

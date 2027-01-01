@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -19,6 +20,8 @@ import { ApplianceForm, type ApplianceDraft } from '@/ui/ApplianceForm';
 import { Button, Card, EmptyState } from '@/ui/components';
 import { colors, radius, spacing } from '@/ui/theme';
 
+type IconName = keyof typeof Ionicons.glyphMap;
+
 /**
  * Mantenimiento (0.98, lienzo de UX 32, MA1 A): los aparatos de la casa con sus revisiones. Se
  * añade uno del catálogo y Hogarín crea sus tareas; la ficha (marca, garantía…) es opcional.
@@ -36,9 +39,10 @@ export default function Mantenimiento() {
   if (adding && kind && draft) {
     return (
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={styles.kicker}>
-          {kind.icon} {kind.name}
-        </Text>
+        <View style={styles.kickerRow}>
+          <Ionicons name={kind.icon as IconName} size={16} color={colors.textSecondary} />
+          <Text style={styles.kicker}>{kind.name}</Text>
+        </View>
         {kind.tasks.length > 0 && (
           <Card style={{ gap: spacing.xs }}>
             <Text style={styles.label}>CREA ESTAS TAREAS</Text>
@@ -97,7 +101,7 @@ export default function Mantenimiento() {
               }}
               style={({ pressed }) => [styles.tile, pressed && { opacity: 0.7 }]}
             >
-              <Text style={styles.icon}>{k.icon}</Text>
+              <Ionicons name={k.icon as IconName} size={26} color={colors.primaryDark} />
               <Text style={styles.tileText}>{k.name}</Text>
             </Pressable>
           ))}
@@ -131,7 +135,7 @@ export default function Mantenimiento() {
             style={({ pressed }) => [styles.card, pressed && { opacity: 0.8 }]}
           >
             <View style={styles.head}>
-              <Text style={styles.icon}>{k.icon}</Text>
+              <Ionicons name={k.icon as IconName} size={26} color={colors.primaryDark} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.strong}>{a.name}</Text>
                 {(a.brand || a.model) && (
@@ -174,7 +178,7 @@ const styles = StyleSheet.create({
   warn: { fontSize: 13, fontWeight: '700', color: colors.warningText },
   taskRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 28 },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  icon: { fontSize: 26 },
+  kickerRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,

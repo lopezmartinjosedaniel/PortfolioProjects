@@ -16,12 +16,12 @@ import {
   useTaskViews,
 } from '@/db/hooks';
 import { setLocal } from '@/db/personalRepo';
-import { currentLoads, removeMember } from '@/db/sharing';
+import { recentMinutes, removeMember } from '@/db/sharing';
 import { DAY_CAP_KEY, DAY_CAP_OPTIONS, parseDayCap } from '@/domain/dayCap';
 import { toISODate } from '@/domain/dates';
 import { balanceLine, monthBalances, monthOf, settleUp } from '@/domain/expenses';
 import { NUDGE_MESSAGE, staleDays, staleLabel } from '@/domain/presence';
-import { loadPoints } from '@/domain/rotation';
+import { formatDuration } from '@/domain/monthly';
 import { useToday } from '@/lib/useToday';
 import { useSyncStatus } from '@/sync/manager';
 import { IconButton } from '@/ui/components';
@@ -63,7 +63,7 @@ export default function HogarScreen() {
   const owner = people.length ? ownerMemberId(db) : null;
   // Suscribe la pantalla a los cambios de tareas para que la carga se recalcule al completar.
   useTaskViews(today);
-  const loads = currentLoads(db, today);
+  const minutes = recentMinutes(db, today);
   const sync = useSyncStatus();
   if (!household || !me) return null;
   const admin = isAdmin(db);
@@ -143,7 +143,8 @@ export default function HogarScreen() {
                     : isOffline(p)
                       ? 'Sin móvil · lo gestiona un admin'
                       : null;
-              const points = `${loadPoints(loads.get(p.id) ?? 0)} puntos de carga`;
+              // En minutos, no en puntos (0.108, tablero 54, RV3 A).
+              const points = `${formatDuration(minutes.get(p.id) ?? 0)} en 14 días`;
               return (
                 <View key={p.id} style={styles.person}>
                   <MemberBadge who={{ name: p.name, color: p.color }} size={34} />

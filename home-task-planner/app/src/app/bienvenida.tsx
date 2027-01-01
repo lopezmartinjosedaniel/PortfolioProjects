@@ -9,6 +9,7 @@ import { db } from '@/db/client';
 import { setLocal, setStrictness } from '@/db/personalRepo';
 import { addOnboardingAppliances } from '@/db/appliances';
 import { addOfflineMember } from '@/db/offline';
+import { spreadFirstDays } from '@/db/firstDays';
 import { createHousehold } from '@/db/repo';
 import { toISODate } from '@/domain/dates';
 import {
@@ -162,6 +163,8 @@ export default function Bienvenida() {
       }
     }
     if (kinds.length) addOnboardingAppliances(db, kinds, toISODate(now), now);
+    // Que el primer día no toque todo (0.108, RV1 A): cada tarea cae dentro de su primer ciclo.
+    spreadFirstDays(db, toISODate(now), now);
     track('hogar.creado');
     // Tutorial corto y «Primeros pasos» en Hoy (0.69).
     setLocal(db, TOUR_KEY, null);
@@ -320,7 +323,8 @@ export default function Bienvenida() {
                 {EXTRAS.filter((e) => PETS.includes(e.value)).map((e) => (
                   <Chip
                     key={e.value}
-                    label={`${e.icon} ${e.label}`}
+                    label={e.label}
+                    icon={e.icon}
                     selected={extras.includes(e.value)}
                     onPress={() => toggleExtra(e.value)}
                   />
@@ -386,7 +390,8 @@ export default function Bienvenida() {
               {ONBOARDING_APPLIANCES.map((k) => (
                 <Chip
                   key={k.id}
-                  label={`${k.icon} ${k.name}`}
+                  label={k.name}
+                  icon={k.icon}
                   selected={kinds.includes(k.id)}
                   onPress={() => toggleKind(k.id)}
                 />
@@ -411,7 +416,11 @@ export default function Bienvenida() {
                 onPress={() => toggleExtra(e.value)}
                 style={[styles.option, on && styles.optionOn]}
               >
-                <Text style={styles.optionIcon}>{e.icon}</Text>
+                <Ionicons
+                  name={e.icon as keyof typeof Ionicons.glyphMap}
+                  size={24}
+                  color={on ? colors.primaryDark : colors.textSecondary}
+                />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.optionTitle}>{e.label}</Text>
                   <Text style={styles.hint}>{e.adds}</Text>
@@ -648,7 +657,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   optionOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-  optionIcon: { fontSize: 24 },
   optionTitle: { fontSize: 15, fontWeight: '700', color: colors.ink },
   plan: { backgroundColor: colors.heroBg, borderRadius: radius.lg, padding: spacing.md, gap: 2 },
   planKicker: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, color: colors.heroText },
