@@ -92,6 +92,18 @@
         padding: 1rem;
         border-radius: 14px;
       }
+      .web {
+        display: block;
+        text-align: center;
+        text-decoration: none;
+        border: 2px solid var(--primary);
+        color: var(--primary);
+        font-weight: 700;
+        padding: 0.8rem;
+        border-radius: 12px;
+        margin-top: 1rem;
+      }
+      .web:focus-visible,
       .download:focus-visible {
         outline: 3px solid var(--ink);
         outline-offset: 3px;
@@ -247,6 +259,11 @@
         >Descargar para Android</a
       >
       <p class="meta">Versión {{VERSION}}{{TAMANO}} · {{FECHA}}</p>
+      <a class="web" id="web" href="app/">Usar en el navegador</a>
+      <p class="meta">
+        En el ordenador o en el iPhone, sin instalar nada. Sin widgets ni
+        avisos.
+      </p>
 
       <section>
         <h2>Cómo instalarla</h2>
@@ -320,6 +337,8 @@
           "S.browser_fallback_url=" +
           encodeURIComponent(page + "#t=" + t + d + "&instalar") +
           ";end";
+        // Versión web (0.112): la invitación también sirve en el navegador.
+        document.getElementById("web").href = "app/?ruta=unirse&t=" + t + d;
         var copy = document.getElementById("copiar");
         copy.addEventListener("click", function () {
           var done = function () {

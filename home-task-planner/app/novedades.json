@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.112.0",
+    "cambios": [
+      "Hogarín también en el navegador: en la página de descarga, «Usar en el navegador». Sirve en el ordenador y en el iPhone, sin instalar nada, con tus datos guardados en ese navegador.",
+      "En el navegador no hay widgets ni avisos; el resto funciona igual y se sincroniza con el hogar.",
+      "Las invitaciones se pueden abrir también en el navegador."
+    ]
+  },
+  {
     "version": "0.111.0",
     "cambios": [
       "Usa Hogarín en el móvil y en la tablet a la vez como la misma persona: en tu fila de Hogar › «Tus dispositivos» › «Añadir otro dispositivo», escanea el QR desde el otro dispositivo. Vale 10 minutos y una sola vez.",

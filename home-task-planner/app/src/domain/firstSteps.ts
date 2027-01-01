@@ -7,9 +7,11 @@ export function firstSteps(opts: {
   /** Se ha unido a un hogar que ya existía: «Mira el reparto» en vez de «Invita». */
   joined: boolean;
   done: Record<FirstStepKey, boolean>;
+  /** En el navegador no hay avisos ni widget (versión web, 0.112). */
+  web?: boolean;
 }): FirstStep[] {
   const d = opts.done;
-  return [
+  const steps: FirstStep[] = [
     {
       key: 'task',
       label: 'Marca tu primera tarea',
@@ -48,4 +50,5 @@ export function firstSteps(opts: {
       done: d.widget,
     },
   ];
+  return opts.web ? steps.filter((s) => s.key !== 'notify' && s.key !== 'widget') : steps;
 }

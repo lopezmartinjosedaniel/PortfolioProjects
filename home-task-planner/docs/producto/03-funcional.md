@@ -1,6 +1,6 @@
 # Documento funcional — Hogarín
 
-_Versión del producto: 0.111.0 · enero de 2027._
+_Versión del producto: 0.112.0 · enero de 2027._
 
 Qué hace Hogarín, para quién, con qué reglas y en qué pantallas. Las historias de usuario con sus
 criterios de aceptación están en [04-historias-de-usuario.md](04-historias-de-usuario.md) y el
@@ -195,6 +195,11 @@ desde 840 dp Hogar y Ajustes también van en dos paneles: Gastos, Reparto de la 
 tuyo, Privacidad, Copia, Análisis, Comprobar avisos y Disfraces se abren a la derecha. Lo que
 vuelve atrás al guardar (Reportar, Bajar el ritmo, Invitar…) sigue a pantalla completa.
 
+En el navegador (0.112, lienzo de UX 53, PL3 A y PL4 A): la misma app en
+`…github.io/PortfolioProjects/hogarin/app/`, enlazada desde la página de descarga. En pantallas
+anchas se ve como en la tablet. No tiene widgets, avisos, calendario del móvil ni ficha de Ajustes
+rápidos, y Ajustes no los enseña; Primeros pasos son tres.
+
 Entradas externas: widgets, avisos (con acciones), enlace de invitación, accesos directos de
 Android («Añadir tarea», «Tengo 15 minutos», «Lo urgente»).
 
@@ -254,16 +259,16 @@ El grupo del hogar (0.79) sí se comparte: lo ve todo el hogar.
 
 ## 10. Requisitos no funcionales
 
-| Requisito      | Criterio                                                                                                                |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Sin conexión   | Todas las funciones salvo invitar, unirse, recuperar y el panel de análisis.                                            |
-| Rendimiento    | Hoy visible al abrir sin esperar a la red; marcar una tarea responde al instante (solo SQLite).                         |
-| Sincronización | Cambios en los demás móviles en segundos con push o Realtime; si no, al abrir.                                          |
-| Accesibilidad  | WCAG 2.1 AA: contraste 4,5:1 (3:1 en marcas), 48 dp, TalkBack, letra hasta 1,5× en títulos, sin animaciones si se pide. |
-| Idioma         | Español.                                                                                                                |
-| Compatibilidad | Android 7.0 o superior (API 24); versiones distintas de la app conviven. Móviles, tablets y plegables (0.91).           |
-| Límites        | Hasta 6 personas, 3000 tareas, 200 habitaciones, 200 rutinas por hogar (pruebas: `docs/pruebas-de-requisitos.md`).      |
-| Seguridad      | Ver [`docs/seguridad.md`](../seguridad.md).                                                                             |
+| Requisito      | Criterio                                                                                                                                  |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Sin conexión   | Todas las funciones salvo invitar, unirse, recuperar y el panel de análisis.                                                              |
+| Rendimiento    | Hoy visible al abrir sin esperar a la red; marcar una tarea responde al instante (solo SQLite).                                           |
+| Sincronización | Cambios en los demás móviles en segundos con push o Realtime; si no, al abrir.                                                            |
+| Accesibilidad  | WCAG 2.1 AA: contraste 4,5:1 (3:1 en marcas), 48 dp, TalkBack, letra hasta 1,5× en títulos, sin animaciones si se pide.                   |
+| Idioma         | Español.                                                                                                                                  |
+| Compatibilidad | Android 7.0 o superior (API 24); versiones distintas de la app conviven. Móviles, tablets y plegables (0.91); navegador reciente (0.112). |
+| Límites        | Hasta 6 personas, 3000 tareas, 200 habitaciones, 200 rutinas por hogar (pruebas: `docs/pruebas-de-requisitos.md`).                        |
+| Seguridad      | Ver [`docs/seguridad.md`](../seguridad.md).                                                                                               |
 
 ## 11. Glosario
 

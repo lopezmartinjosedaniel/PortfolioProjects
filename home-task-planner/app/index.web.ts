@@ -1,0 +1,16 @@
+// Entrada de la versión web (0.112, tablero 53, PL3 A). Sin widgets, avisos exactos ni tareas en
+// segundo plano (son de Android). Antes de nada, la página se aísla (COOP/COEP) con el service
+// worker: SQLite en el navegador lo necesita.
+import { isolateOrigin, restoreRoute } from './src/web/isolate';
+
+void (async () => {
+  if (!(await isolateOrigin())) return;
+  // Dirección interna que llegó por el 404 de GitHub Pages (descarga/generar.mjs).
+  restoreRoute();
+  // SQLite en el navegador se abre de forma asíncrona antes de cargar nada.
+  const { openDatabaseAsync } = await import('expo-sqlite');
+  await openDatabaseAsync('hogarin.db');
+  require('expo-sqlite/localStorage/install');
+  require('./src/lib/installLog');
+  require('expo-router/entry');
+})();

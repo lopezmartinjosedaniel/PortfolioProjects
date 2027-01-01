@@ -1,5 +1,5 @@
 import Constants from 'expo-constants';
-import { Linking } from 'react-native';
+import { Linking, Platform } from 'react-native';
 
 import { db } from '@/db/client';
 import { getLocal, setLocal } from '@/db/personalRepo';
@@ -28,6 +28,8 @@ export function installedVersion(): string {
 
 /** Pregunta a la página qué versión es la última y la guarda. Devuelve null si no se pudo. */
 export async function checkLatest(now = new Date(), force = false): Promise<string | null> {
+  // La versión web (0.112) siempre es la última publicada: no hay APK que actualizar.
+  if (Platform.OS === 'web') return installedVersion();
   if (!force && !shouldCheck(getLocal(db, UPDATE_CHECKED_KEY), now)) {
     return getLocal(db, UPDATE_LATEST_KEY);
   }

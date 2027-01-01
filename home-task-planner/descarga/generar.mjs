@@ -166,3 +166,40 @@ writeFileSync(
 );
 writeFileSync(join(out, ".nojekyll"), "");
 console.log(`Página de Hogarín ${version} en ${out}/hogarin/`);
+
+// Versión web (0.112): GitHub Pages no sabe que /hogarin/app/loquesea es la app, y responde con
+// este 404. Si la dirección es de la app, vuelve a su inicio con la ruta en «?ruta=», que la
+// app abre (index.web.ts). El resto de direcciones ven un «no existe» sin más.
+const script404 = `(function () {
+  var base = "/PortfolioProjects/hogarin/app/";
+  var p = location.pathname;
+  if (p.indexOf(base) === 0 && p.length > base.length) {
+    var q = location.search ? "&" + location.search.slice(1) : "";
+    location.replace(
+      base + "?ruta=" + encodeURIComponent(p.slice(base.length)) + q + location.hash,
+    );
+  }
+})();`;
+const csp404 = [
+  "default-src 'none'",
+  `script-src 'sha256-${createHash("sha256").update(script404).digest("base64")}'`,
+  "base-uri 'none'",
+  "form-action 'none'",
+].join("; ");
+writeFileSync(
+  join(out, "404.html"),
+  `<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="${esc(csp404)}" />
+    <meta name="robots" content="noindex" />
+    <title>No existe · Hogarín</title>
+    <script>${script404}</script>
+  </head>
+  <body>
+    <p>Esta página no existe. <a href="/PortfolioProjects/hogarin/">Ir a Hogarín</a></p>
+  </body>
+</html>
+`,
+);

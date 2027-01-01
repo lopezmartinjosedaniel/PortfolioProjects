@@ -1,3 +1,4 @@
+import { IS_WEB } from '@/lib/platform';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -61,6 +62,7 @@ export function FirstStepsCard({
   const joined = state === 'unido';
   const steps = firstSteps({
     joined,
+    web: IS_WEB,
     done: {
       task: anyDone,
       notify,
@@ -242,7 +244,7 @@ export function FirstStepsCard({
 }
 
 const CHEERS = [
-  'Cinco cosas para empezar con buen pie.',
+  IS_WEB ? 'Tres cosas para empezar con buen pie.' : 'Cinco cosas para empezar con buen pie.',
   '¡Primera hecha! Vas muy bien.',
   'Ya llevas dos.',
   'Más de la mitad.',

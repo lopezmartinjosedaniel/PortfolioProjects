@@ -1,6 +1,6 @@
 # Diseño UX — Hogarín
 
-_Versión del producto: 0.111.0 · enero de 2027._
+_Versión del producto: 0.112.0 · enero de 2027._
 
 La definición UX vive en el **lienzo de diseño** (interactivo, con demos jugables):
 **[Hogarín · Definición UX](https://claude.ai/artifact/9vFTPMRhUR5PdZ8ccNtVHi)**. Esta carpeta

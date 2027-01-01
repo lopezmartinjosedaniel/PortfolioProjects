@@ -26,6 +26,7 @@ import {
   useMascotOn,
 } from '@/db/hooks';
 import { GROUP_APP_NAME } from '@/domain/groupChat';
+import { IS_WEB } from '@/lib/platform';
 import { useLayoutClass } from '@/ui/layout';
 import { RoutePane, usePaneNav } from '@/ui/RoutePane';
 import { TwoPane } from '@/ui/TwoPane';
@@ -243,181 +244,186 @@ export default function AjustesScreen() {
               />
             ))}
           </View>
-          <SectionTitle onLayout={anchor('Avisos')}>Avisos</SectionTitle>
-          <Card style={{ gap: spacing.md }}>
-            <View style={styles.row}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <FieldLabel>Hora por defecto</FieldLabel>
-                <Text style={styles.help}>
-                  {defaultTime === null
-                    ? 'Solo avisan las tareas con hora propia y las rutinas.'
-                    : `Cada tarea pendiente sin hora propia avisa a las ${formatTime(defaultTime)}.`}
-                </Text>
-              </View>
-              {defaultTime !== null && (
-                <Button
-                  label={formatTime(defaultTime)}
-                  variant="secondary"
-                  onPress={() => pickTime(defaultTime, setDefault)}
-                />
-              )}
-              <Toggle
-                accessibilityLabel="Aviso por defecto"
-                value={defaultTime !== null}
-                onValueChange={(on) => setDefault(on ? 9 * 60 : null)}
-              />
-            </View>
-            <Text style={styles.help}>
-              Una tarea vencida vuelve a avisar cada día (una vez). Puedes fijar otra hora en cada
-              tarea, y las tareas de una rutina usan el aviso de la rutina.
-            </Text>
-            <View style={{ gap: spacing.sm }}>
-              <FieldLabel>Cómo te aviso</FieldLabel>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-                {MODES.map((m) => (
-                  <Chip
-                    key={m.value}
-                    label={m.label}
-                    selected={mode === m.value}
-                    onPress={() => setReminderMode(m.value)}
+          {/* En el navegador no hay avisos locales (versión web, 0.112). */}
+          {!IS_WEB && (
+            <>
+              <SectionTitle onLayout={anchor('Avisos')}>Avisos</SectionTitle>
+              <Card style={{ gap: spacing.md }}>
+                <View style={styles.row}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <FieldLabel>Hora por defecto</FieldLabel>
+                    <Text style={styles.help}>
+                      {defaultTime === null
+                        ? 'Solo avisan las tareas con hora propia y las rutinas.'
+                        : `Cada tarea pendiente sin hora propia avisa a las ${formatTime(defaultTime)}.`}
+                    </Text>
+                  </View>
+                  {defaultTime !== null && (
+                    <Button
+                      label={formatTime(defaultTime)}
+                      variant="secondary"
+                      onPress={() => pickTime(defaultTime, setDefault)}
+                    />
+                  )}
+                  <Toggle
+                    accessibilityLabel="Aviso por defecto"
+                    value={defaultTime !== null}
+                    onValueChange={(on) => setDefault(on ? 9 * 60 : null)}
                   />
-                ))}
-              </View>
-              <Text style={styles.help}>{MODE_HELP[mode]}</Text>
-            </View>
-            {mode !== 'each' && (
-              <View style={styles.row}>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <FieldLabel>Hora del resumen</FieldLabel>
-                  <Text style={styles.help}>
-                    Si no hay nada para hoy, no avisa. Se aparta de tus horas de dormir.
-                  </Text>
                 </View>
-                <Button
-                  label={formatTime(digestTime)}
-                  variant="secondary"
-                  onPress={() => pickTime(digestTime, setDigestMinutes)}
-                />
-              </View>
-            )}
-            <View style={styles.row}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <FieldLabel>Resumen semanal</FieldLabel>
                 <Text style={styles.help}>
-                  El domingo a las 19:00, lo hecho en la semana y lo que viene.
+                  Una tarea vencida vuelve a avisar cada día (una vez). Puedes fijar otra hora en
+                  cada tarea, y las tareas de una rutina usan el aviso de la rutina.
                 </Text>
-              </View>
-              <Toggle
-                accessibilityLabel="Aviso del resumen semanal"
-                value={weeklyOn}
-                onValueChange={setWeeklyNotice}
+                <View style={{ gap: spacing.sm }}>
+                  <FieldLabel>Cómo te aviso</FieldLabel>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+                    {MODES.map((m) => (
+                      <Chip
+                        key={m.value}
+                        label={m.label}
+                        selected={mode === m.value}
+                        onPress={() => setReminderMode(m.value)}
+                      />
+                    ))}
+                  </View>
+                  <Text style={styles.help}>{MODE_HELP[mode]}</Text>
+                </View>
+                {mode !== 'each' && (
+                  <View style={styles.row}>
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <FieldLabel>Hora del resumen</FieldLabel>
+                      <Text style={styles.help}>
+                        Si no hay nada para hoy, no avisa. Se aparta de tus horas de dormir.
+                      </Text>
+                    </View>
+                    <Button
+                      label={formatTime(digestTime)}
+                      variant="secondary"
+                      onPress={() => pickTime(digestTime, setDigestMinutes)}
+                    />
+                  </View>
+                )}
+                <View style={styles.row}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <FieldLabel>Resumen semanal</FieldLabel>
+                    <Text style={styles.help}>
+                      El domingo a las 19:00, lo hecho en la semana y lo que viene.
+                    </Text>
+                  </View>
+                  <Toggle
+                    accessibilityLabel="Aviso del resumen semanal"
+                    value={weeklyOn}
+                    onValueChange={setWeeklyNotice}
+                  />
+                </View>
+                <View style={styles.row}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <FieldLabel>Peticiones</FieldLabel>
+                    <Text style={styles.help}>
+                      Cuando te piden algo o te contestan a lo que pediste.
+                    </Text>
+                  </View>
+                  <Toggle
+                    accessibilityLabel="Aviso de las peticiones"
+                    value={requestsOn}
+                    onValueChange={(on) => setLocal(db, REQUEST_NOTICES_KEY, on ? null : 'off')}
+                  />
+                </View>
+                <View style={styles.row}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <FieldLabel>Gracias</FieldLabel>
+                    <Text style={styles.help}>
+                      Cuando alguien te da las gracias por algo que hiciste.
+                    </Text>
+                  </View>
+                  <Toggle
+                    accessibilityLabel="Aviso de las gracias"
+                    value={thanksOn}
+                    onValueChange={(on) => setLocal(db, THANKS_NOTICES_KEY, on ? null : 'off')}
+                  />
+                </View>
+                <View style={styles.row}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <FieldLabel>En la pantalla bloqueada</FieldLabel>
+                    <Text style={styles.help}>
+                      {LOCK_LEVELS.find((l) => l.value === lockLevel)!.help}
+                    </Text>
+                  </View>
+                  <Button
+                    label={lockLevelLabel(lockLevel)}
+                    variant="secondary"
+                    onPress={() => setLockSheet(true)}
+                  />
+                </View>
+              </Card>
+              <OptionSheet<LockLevel>
+                visible={lockSheet}
+                title="En la pantalla bloqueada"
+                options={LOCK_LEVELS.map((l) => ({ value: l.value, label: l.label, hint: l.help }))}
+                value={lockLevel}
+                onPick={(level) => {
+                  // Ajuste de este móvil (0.88, PB1–PB5): los avisos pendientes se vuelven a programar.
+                  setLocal(db, LOCK_SCREEN_KEY, level === 'all' ? null : level);
+                  setLockSheet(false);
+                  refreshTimerNotification().catch(() => undefined);
+                }}
+                onClose={() => setLockSheet(false)}
               />
-            </View>
-            <View style={styles.row}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <FieldLabel>Peticiones</FieldLabel>
-                <Text style={styles.help}>
-                  Cuando te piden algo o te contestan a lo que pediste.
-                </Text>
-              </View>
-              <Toggle
-                accessibilityLabel="Aviso de las peticiones"
-                value={requestsOn}
-                onValueChange={(on) => setLocal(db, REQUEST_NOTICES_KEY, on ? null : 'off')}
-              />
-            </View>
-            <View style={styles.row}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <FieldLabel>Gracias</FieldLabel>
-                <Text style={styles.help}>
-                  Cuando alguien te da las gracias por algo que hiciste.
-                </Text>
-              </View>
-              <Toggle
-                accessibilityLabel="Aviso de las gracias"
-                value={thanksOn}
-                onValueChange={(on) => setLocal(db, THANKS_NOTICES_KEY, on ? null : 'off')}
-              />
-            </View>
-            <View style={styles.row}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <FieldLabel>En la pantalla bloqueada</FieldLabel>
-                <Text style={styles.help}>
-                  {LOCK_LEVELS.find((l) => l.value === lockLevel)!.help}
-                </Text>
-              </View>
-              <Button
-                label={lockLevelLabel(lockLevel)}
-                variant="secondary"
-                onPress={() => setLockSheet(true)}
-              />
-            </View>
-          </Card>
-          <OptionSheet<LockLevel>
-            visible={lockSheet}
-            title="En la pantalla bloqueada"
-            options={LOCK_LEVELS.map((l) => ({ value: l.value, label: l.label, hint: l.help }))}
-            value={lockLevel}
-            onPick={(level) => {
-              // Ajuste de este móvil (0.88, PB1–PB5): los avisos pendientes se vuelven a programar.
-              setLocal(db, LOCK_SCREEN_KEY, level === 'all' ? null : level);
-              setLockSheet(false);
-              refreshTimerNotification().catch(() => undefined);
-            }}
-            onClose={() => setLockSheet(false)}
-          />
 
-          <Card style={{ gap: spacing.md }}>
-            <FieldLabel>Permisos de Android</FieldLabel>
-            <Text style={styles.help}>
-              Notificaciones:{' '}
-              <Text style={styles.strong}>
-                {status?.permission === 'granted' ? 'permitidas' : 'sin permiso'}
-              </Text>
-              {'\n'}Hora exacta:{' '}
-              <Text style={styles.strong}>
-                {status?.exact ? 'permitida' : 'no (pueden llegar unos minutos tarde)'}
-              </Text>
-              {'\n'}Avisos programados (próximos 7 días):{' '}
-              <Text style={styles.strong}>{status?.scheduled ?? '—'}</Text>
-            </Text>
-            {status?.permission !== 'granted' && (
-              <Button label="Permitir notificaciones" onPress={allow} />
-            )}
-            {status && !status.exact && (
-              <Button
-                label="Permitir avisos a la hora exacta"
-                variant="secondary"
-                onPress={() =>
-                  requestExactAlarmPermission()
-                    .then(refresh)
-                    .catch(() => undefined)
-                }
-              />
-            )}
-            <Button
-              label={testSent ? 'Enviado: llega en 5 segundos' : 'Probar un aviso'}
-              variant="secondary"
-              disabled={testSent}
-              onPress={async () => {
-                await ensureNotificationPermission();
-                await sendTestReminder(5);
-                setTestSent(true);
-                setTimeout(() => setTestSent(false), 6000);
-                refresh();
-              }}
-            />
-            <Button label="Comprobar avisos" onPress={() => open('/comprobar-avisos')} />
-            <Text style={styles.help}>
-              Si un aviso no llega con la app cerrada, «Comprobar avisos» mira el permiso, la hora
-              exacta, el ahorro de batería y los tipos de aviso, y te lleva a cada ajuste.
-            </Text>
-            <Button
-              label="Abrir ajustes de la app"
-              variant="secondary"
-              onPress={() => Linking.openSettings()}
-            />
-          </Card>
+              <Card style={{ gap: spacing.md }}>
+                <FieldLabel>Permisos de Android</FieldLabel>
+                <Text style={styles.help}>
+                  Notificaciones:{' '}
+                  <Text style={styles.strong}>
+                    {status?.permission === 'granted' ? 'permitidas' : 'sin permiso'}
+                  </Text>
+                  {'\n'}Hora exacta:{' '}
+                  <Text style={styles.strong}>
+                    {status?.exact ? 'permitida' : 'no (pueden llegar unos minutos tarde)'}
+                  </Text>
+                  {'\n'}Avisos programados (próximos 7 días):{' '}
+                  <Text style={styles.strong}>{status?.scheduled ?? '—'}</Text>
+                </Text>
+                {status?.permission !== 'granted' && (
+                  <Button label="Permitir notificaciones" onPress={allow} />
+                )}
+                {status && !status.exact && (
+                  <Button
+                    label="Permitir avisos a la hora exacta"
+                    variant="secondary"
+                    onPress={() =>
+                      requestExactAlarmPermission()
+                        .then(refresh)
+                        .catch(() => undefined)
+                    }
+                  />
+                )}
+                <Button
+                  label={testSent ? 'Enviado: llega en 5 segundos' : 'Probar un aviso'}
+                  variant="secondary"
+                  disabled={testSent}
+                  onPress={async () => {
+                    await ensureNotificationPermission();
+                    await sendTestReminder(5);
+                    setTestSent(true);
+                    setTimeout(() => setTestSent(false), 6000);
+                    refresh();
+                  }}
+                />
+                <Button label="Comprobar avisos" onPress={() => open('/comprobar-avisos')} />
+                <Text style={styles.help}>
+                  Si un aviso no llega con la app cerrada, «Comprobar avisos» mira el permiso, la
+                  hora exacta, el ahorro de batería y los tipos de aviso, y te lleva a cada ajuste.
+                </Text>
+                <Button
+                  label="Abrir ajustes de la app"
+                  variant="secondary"
+                  onPress={() => Linking.openSettings()}
+                />
+              </Card>
+            </>
+          )}
 
           <SectionTitle onLayout={anchor('Aspecto')}>Aspecto</SectionTitle>
           <Card style={{ gap: spacing.md }}>
@@ -547,42 +553,46 @@ export default function AjustesScreen() {
                 </View>
               </View>
             )}
-            <View style={{ gap: spacing.sm }}>
-              <FieldLabel>Widgets en la pantalla de inicio</FieldLabel>
-              <Text style={styles.help}>
-                «Hoy» con tus tareas; «Racha», Hogarín con los días seguidos al día; «Tiempo de
-                hoy», lo que te queda en minutos. Toca uno para ponerlo.
-              </Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-                {WIDGET_CHOICES.map((w) => (
-                  <Chip
-                    key={w.name}
-                    label={w.label}
-                    selected={false}
-                    onPress={() =>
-                      void requestPinWidget({ widgetName: w.name }).catch(() => undefined)
-                    }
-                  />
-                ))}
-              </View>
-            </View>
-            <View style={{ gap: spacing.sm }}>
-              <FieldLabel>Ficha de Ajustes rápidos</FieldLabel>
-              <Text style={styles.help}>
-                {tile === 'unsupported'
-                  ? 'Desliza dos veces desde arriba, toca el lápiz y arrastra «Hogarín» a tus fichas.'
-                  : tile === 'added' || tile === 'already'
-                    ? 'Ya la tienes: desliza dos veces desde arriba y toca «Hogarín».'
-                    : 'En el panel de Android, «Hogarín» dice cuántas te quedan hoy y te deja apuntar algo hecho o añadir una tarea sin abrir la app.'}
-              </Text>
-              {tile !== 'unsupported' && tile !== 'added' && tile !== 'already' && (
-                <Button
-                  label="Añadir la ficha"
-                  variant="secondary"
-                  onPress={() => void requestAddTile().then(setTile)}
-                />
-              )}
-            </View>
+            {!IS_WEB && (
+              <>
+                <View style={{ gap: spacing.sm }}>
+                  <FieldLabel>Widgets en la pantalla de inicio</FieldLabel>
+                  <Text style={styles.help}>
+                    «Hoy» con tus tareas; «Racha», Hogarín con los días seguidos al día; «Tiempo de
+                    hoy», lo que te queda en minutos. Toca uno para ponerlo.
+                  </Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+                    {WIDGET_CHOICES.map((w) => (
+                      <Chip
+                        key={w.name}
+                        label={w.label}
+                        selected={false}
+                        onPress={() =>
+                          void requestPinWidget({ widgetName: w.name }).catch(() => undefined)
+                        }
+                      />
+                    ))}
+                  </View>
+                </View>
+                <View style={{ gap: spacing.sm }}>
+                  <FieldLabel>Ficha de Ajustes rápidos</FieldLabel>
+                  <Text style={styles.help}>
+                    {tile === 'unsupported'
+                      ? 'Desliza dos veces desde arriba, toca el lápiz y arrastra «Hogarín» a tus fichas.'
+                      : tile === 'added' || tile === 'already'
+                        ? 'Ya la tienes: desliza dos veces desde arriba y toca «Hogarín».'
+                        : 'En el panel de Android, «Hogarín» dice cuántas te quedan hoy y te deja apuntar algo hecho o añadir una tarea sin abrir la app.'}
+                  </Text>
+                  {tile !== 'unsupported' && tile !== 'added' && tile !== 'already' && (
+                    <Button
+                      label="Añadir la ficha"
+                      variant="secondary"
+                      onPress={() => void requestAddTile().then(setTile)}
+                    />
+                  )}
+                </View>
+              </>
+            )}
             <View style={{ gap: spacing.sm }}>
               <FieldLabel>Confeti</FieldLabel>
               <Text style={styles.help}>
@@ -621,10 +631,14 @@ export default function AjustesScreen() {
             </View>
           </Card>
 
-          <SectionTitle onLayout={anchor('Calendario del móvil')}>
-            Calendario del móvil
-          </SectionTitle>
-          <CalendarSettings />
+          {!IS_WEB && (
+            <>
+              <SectionTitle onLayout={anchor('Calendario del móvil')}>
+                Calendario del móvil
+              </SectionTitle>
+              <CalendarSettings />
+            </>
+          )}
 
           {shared && (
             <>

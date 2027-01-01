@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.111.0 · enero de 2027._
+_Versión del producto: 0.112.0 · enero de 2027._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -106,6 +106,18 @@ Como miembro, quiero usar Hogarín en el móvil y en la tablet a la vez como la 
   dispositivos, menos al que hizo el cambio.
 - «Nuevo móvil» y el código de recuperación siguen moviendo el dispositivo principal.
 - Sin conexión se reintenta solo al sincronizar.
+
+**HU1.9 · Usar Hogarín en el navegador** — M · 0.112 (lienzo 53, PL3 A y PL4 A) · ✅
+Como miembro sin Android (ordenador o iPhone), quiero usar Hogarín en el navegador.
+
+- La misma app, compilada para el navegador y publicada junto a la página de descarga
+  («Usar en el navegador»). Los datos se guardan en ese navegador y se sincronizan igual.
+- Se crea un hogar, se une con una invitación (también «Añadir otro dispositivo») o se recupera
+  con el código, como en el móvil.
+- Sin widgets, avisos, calendario del móvil ni ficha de Ajustes rápidos: no se ofrecen. En
+  Primeros pasos quedan tres.
+- Dado un navegador que no puede guardar la base de datos (modo privado o muy antiguo), cuando se
+  abre, entonces explica qué navegadores sirven.
 
 ## E2 · Bienvenida y sugerencias
 
