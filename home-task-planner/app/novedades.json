@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.114.0",
+    "cambios": [
+      "Avisos en el navegador: en Ajustes › «Avisos en este navegador», Hogarín te avisa cuando alguien del hogar marca o cambia algo, aunque la tengas cerrada.",
+      "En el iPhone funcionan con Hogarín añadida a la pantalla de inicio.",
+      "El aviso no dice qué ha pasado: lo ves al abrirla."
+    ]
+  },
+  {
+    "version": "0.113.0",
+    "cambios": [
+      "En el iPhone y el iPad, la página de descarga lleva directa a la versión web, con los pasos para añadirla a la pantalla de inicio.",
+      "En Safari, Hoy recuerda añadir Hogarín a la pantalla de inicio: así se abre como una app y Safari no borra tus datos si pasas unos días sin entrar."
+    ]
+  },
+  {
+    "version": "0.112.0",
+    "cambios": [
+      "Hogarín también en el navegador: en la página de descarga, «Usar en el navegador». Sirve en el ordenador y en el iPhone, sin instalar nada, con tus datos guardados en ese navegador.",
+      "En el navegador no hay widgets ni avisos; el resto funciona igual y se sincroniza con el hogar.",
+      "Las invitaciones se pueden abrir también en el navegador."
+    ]
+  },
+  {
     "version": "0.111.0",
     "cambios": [
       "Usa Hogarín en el móvil y en la tablet a la vez como la misma persona: en tu fila de Hogar › «Tus dispositivos» › «Añadir otro dispositivo», escanea el QR desde el otro dispositivo. Vale 10 minutos y una sola vez.",

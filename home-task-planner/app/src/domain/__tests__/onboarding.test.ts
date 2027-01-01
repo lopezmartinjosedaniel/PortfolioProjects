@@ -68,6 +68,11 @@ describe('primeros pasos', () => {
     expect(firstSteps({ joined: false, done: none })[2].label).toBe('Invita a quien vive contigo');
     expect(firstSteps({ joined: true, done: none })[2].label).toBe('Mira el reparto');
   });
+
+  it('en el navegador no pide avisos ni widget (versión web, 0.112)', () => {
+    const keys = firstSteps({ joined: false, done: none, web: true }).map((s) => s.key);
+    expect(keys).toEqual(['task', 'people', 'routine']);
+  });
 });
 
 describe('habitaciones propias en el alta (0.109, tablero 55, PA1 A)', () => {

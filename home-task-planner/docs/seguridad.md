@@ -426,6 +426,35 @@ principal y los demás van en `member_devices`.
 El identificador de sesión de la tablet solo lo recibe ella en su propia fila; las demás personas
 siguen viendo el del principal (riesgo aceptado de la 0.88).
 
+## Decimonovena fase (0.112): versión web
+
+La misma app en el navegador (lienzo de UX 53, PL3 A y PL4 A), en GitHub Pages junto a la página
+de descarga.
+
+| #   | Riesgo revisado                            | Cómo queda                                                                                                                                                                                                                                   |
+| --- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 70  | Scripts de fuera o inyectados en la página | Política de contenido en `index.html` y, como cabecera, desde el service worker: solo scripts propios (y WebAssembly para SQLite), conexiones solo a la propia web y a Supabase, sin formularios, sin `base` ni marcos. Sin scripts en línea |
+| 71  | Cabeceras que GitHub Pages no deja poner   | `public/coi-sw.js` añade COOP, COEP, CORP y `nosniff` a lo que sirve la propia web, sin caché y sin tocar otras peticiones. El 404 de Pages conserva su propia política                                                                      |
+| 72  | Redirecciones abiertas con «?ruta=»        | Solo se aceptan rutas de la app (letras, números, guiones y barras; nada de `//` ni de otro sitio), con `history.replaceState` en el mismo origen. Prueba en `src/web/__tests__`                                                             |
+| 73  | Sin almacén cifrado en el navegador        | El código de recuperación y la sesión van en el almacenamiento local de la web, que solo lee este origen. Riesgo aceptado (abajo)                                                                                                            |
+| 74  | Claves en la web                           | Solo la URL y la clave pública de Supabase, como en el APK; el servidor aplica las mismas reglas. Ningún secreto se compila en la web                                                                                                        |
+
+### iOS (0.113)
+
+- **Compilación en macOS** (`hogarin-ios.yml`): solo permiso de lectura, acciones fijadas por
+  commit, sin secretos ni firma y sin scripts de instalación. No publica nada.
+- **Web en el iPhone**: la misma que en el navegador (decimonovena fase). Al abrirse pide al
+  navegador que no borre sus datos (`navigator.storage.persist`).
+
+### Avisos web (0.114)
+
+| #   | Riesgo revisado                                            | Cómo queda                                                                                                                                                                                                 |
+| --- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 75  | Que «avisar» mande peticiones a cualquier dirección (SSRF) | El servidor solo guarda direcciones https de Google, Mozilla, Apple y Microsoft (`web_push_endpoint_ok`) y la función lo vuelve a comprobar antes de enviar; las demás se borran. Pruebas en los dos lados |
+| 76  | Contenido del hogar en servicios de avisos de terceros     | Los avisos van sin cuerpo: el servicio solo sabe que hay un aviso. El navegador enseña un texto fijo                                                                                                       |
+| 77  | Clave privada VAPID                                        | Solo como secreto de la función en Supabase; se crea con `scripts/vapid.mjs` en el ordenador de quien opera. En la web y en el repositorio solo va la pública                                              |
+| 78  | Leer las suscripciones de otras personas                   | Como los tokens de Android: `push_tokens` sin permisos para la app; cada dispositivo guarda solo el suyo con `set_push_token`                                                                              |
+
 ## Cobertura
 
 Repaso por las categorías de OWASP MASVS (app móvil) y OWASP API Security Top 10 (servidor), con
@@ -465,6 +494,11 @@ dónde está cada cosa. Sirve para ver qué falta en cada fase.
   `overrides` (ver §13); ya no hay ninguna aceptada y la CI se para con cualquier alta.
 - **Identificador de sesión de cada persona** (0.88): las demás personas del hogar lo ven en su
   fila. No sirve para entrar como ella, y quitarlo cambiaría cómo se sincroniza.
+- **Datos en el navegador** (0.112): la base de datos, la sesión y el código de recuperación de
+  la versión web van sin cifrar en el almacenamiento del navegador, que solo lee este origen
+  (`lopezmartinjosedaniel.github.io`, compartido con otras páginas de la misma cuenta de GitHub,
+  todas propias). Quien use el ordenador con la misma cuenta del sistema podría leerlos. Se
+  explica en la ayuda; para un ordenador compartido, mejor no usar la web.
 - **Capturas de pantalla**: la app no las bloquea (tampoco en el código de recuperación), porque
   guardar una captura del código es una forma legítima de no perderlo.
 - **Móviles sin conexión más de 90 días.** Lo que se borró definitivamente en el servidor

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Hogarín",
     "slug": "hogarin",
-    "version": "0.111.0",
+    "version": "0.114.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -129,9 +129,24 @@
       ]
     ],
     "scheme": "hogarin",
-    "platforms": ["android"],
+    "platforms": ["android", "ios", "web"],
     "updates": {
       "enabled": false
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
+    "experiments": {
+      "baseUrl": "/PortfolioProjects/hogarin/app"
+    },
+    "ios": {
+      "bundleIdentifier": "app.hogarin",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     }
   }
 }

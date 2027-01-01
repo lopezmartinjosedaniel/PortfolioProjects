@@ -1,0 +1,73 @@
+name: Hogarín · iOS (compila)
+
+# 0.113 (tablero 53, PL6 A): la app nativa de iOS se compila en las máquinas macOS de GitHub
+# Actions, gratis en repositorios públicos. Por ahora solo para el simulador y sin firmar: el
+# iPhone usa la web instalada (PL5 B) y la firma con la cuenta de Apple (TestFlight) llegará
+# cuando haya quien la pruebe. Se lanza a mano o cuando cambia lo que afecta a iOS.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/hogarin-ios.yml'
+      - 'home-task-planner/app/app.json'
+      - 'home-task-planner/app/package.json'
+      - 'home-task-planner/app/package-lock.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hogarin-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: home-task-planner/app
+
+jobs:
+  ios:
+    name: Compilar para iOS (simulador, sin firmar)
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: home-task-planner/app/package-lock.json
+      # Sin scripts de instalación, como en Android (0.88.1).
+      - run: npm ci --ignore-scripts
+      - name: Xcode para Expo SDK 58
+        # El Xcode más reciente de la imagen (Expo SDK 58 apunta a Xcode 27, que aún no está).
+        working-directory: .
+        run: |
+          ls -d /Applications/Xcode_*.app
+          XCODE=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XCODE" ]; then echo "::error::No hay Xcode 26 o posterior en la imagen"; exit 1; fi
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+      - name: Generar proyecto iOS (prebuild)
+        env:
+          CI: 1
+          EXPO_NO_TELEMETRY: 1
+        run: npx expo prebuild --platform ios --no-install
+      - name: Dependencias nativas (CocoaPods)
+        run: cd ios && pod install
+      - name: Compilar (Release, simulador, sin firma)
+        # Release para que también se empaquete el JavaScript de iOS.
+        run: |
+          WS=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          # Swift en modo 5: con Xcode 26, expo-modules-jsi 58.0.24 en modo 6 falla con «sending
+          # 'slot' risks causing data races» (en modo 5 es un aviso). Quitarlo con Xcode 27.
+          if ! xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO SWIFT_VERSION=5.0 build > "$RUNNER_TEMP/xcodebuild.log" 2>&1; then
+            # Solo los errores y lo que falló, sin las miles de líneas de variables.
+            grep -E "error:|\*\* BUILD FAILED|The following build commands failed" -A3 "$RUNNER_TEMP/xcodebuild.log" | head -n 150
+            exit 1
+          fi
+          tail -n 5 "$RUNNER_TEMP/xcodebuild.log"

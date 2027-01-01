@@ -23,8 +23,8 @@ export const pushConfigured = Boolean(
 let tokenChecked = false;
 
 /** Registra el token de este móvil en el servidor (una vez por arranque, si cambió). */
-export async function registerPushToken(householdId: string, memberId: string) {
-  if (!pushConfigured || tokenChecked) return;
+export async function registerPushToken(householdId: string, memberId: string, force = false) {
+  if (!pushConfigured || (tokenChecked && !force)) return;
   tokenChecked = true;
   try {
     const { data: token } = await Notifications.getDevicePushTokenAsync();
