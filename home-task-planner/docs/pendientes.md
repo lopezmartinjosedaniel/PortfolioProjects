@@ -41,8 +41,7 @@ Revisión completa de huecos (0.81): [auditoria-gaps.md](auditoria-gaps.md).
 
 ## Configuración manual aplazada
 
-- **Clave de firma propia**: preparados el móvil y las cuentas; faltan crear la clave y los
-  secretos de GitHub (ver «3 · Firma del APK» en [seguridad](seguridad.md)).
+- ~~**Clave de firma propia**~~: hecha el 01-01-2027 (el APK sale con la clave propia).
 - Avisos al momento (Firebase) y correo de sugerencias (Resend), opcionales.
 - Monitorización (0.105): secretos `SONAR_TOKEN` y `SUPABASE_ACCESS_TOKEN` (ver
   [monitorización](monitorizacion.md)).
