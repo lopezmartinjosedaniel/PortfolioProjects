@@ -268,7 +268,7 @@ export default function LogrosScreen() {
                 on={p.reached !== null}
                 progress={p.next ? p.value / p.next : null}
               />
-              <Text style={styles.medalTitle} numberOfLines={1}>
+              <Text style={styles.medalTitle} numberOfLines={2}>
                 {p.family.title}
               </Text>
               <Stars n={reachedCount(p)} of={p.family.levels.length} />
@@ -662,8 +662,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   medals: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.md },
-  medalCell: { width: '33.33%', alignItems: 'center', gap: 2 },
-  medalTitle: { fontSize: 13, fontWeight: '700', color: colors.ink },
+  medalCell: { width: '33.33%', alignItems: 'center', gap: 2, paddingHorizontal: 4 },
+  // Dos líneas: «Horas cuidando la casa» no cabe en una (revisión visual, tablero 54).
+  medalTitle: { fontSize: 13, fontWeight: '700', color: colors.ink, textAlign: 'center' },
   stars: { fontSize: 12, letterSpacing: 1 },
   linkRow: {
     flexDirection: 'row',
