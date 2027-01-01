@@ -1,4 +1,5 @@
 import { onVacation, type Absence } from './absences';
+import { startOfWeek } from './calendar';
 import { addDays, type ISODate } from './dates';
 import { dueDate } from './schedule';
 
@@ -85,29 +86,79 @@ export type Runs = {
   total: number;
   /** Semanas (lunes a domingo) con todos sus días al día. */
   perfectWeeks: number;
+  /**
+   * Días de respiro (0.107, GM1 A): el primer día con vencidas de cada semana no rompe una racha
+   * que ya había empezado. No cuenta como día al día.
+   */
+  rests?: ISODate[];
 };
 
-export function runs(states: Map<ISODate, DayState>): Runs {
+/**
+ * Racha de cada día medido (con los días de respiro), en orden: sirve para la racha de hoy y para
+ * saber qué día se llegó a cada nivel de «Al día».
+ */
+export function runSeries(states: Map<ISODate, DayState>): {
+  series: [ISODate, number][];
+  rests: ISODate[];
+} {
   const days = [...states.keys()].sort();
+  const usedWeeks = new Set<ISODate>();
+  const rests: ISODate[] = [];
+  const series: [ISODate, number][] = [];
   let run = 0;
-  let best = 0;
-  let total = 0;
   for (const d of days) {
     const s = states.get(d);
     if (s === 'off') continue;
-    if (s === 'ok') {
-      run++;
-      total++;
-      best = Math.max(best, run);
-    } else run = 0;
+    if (s === 'ok') run++;
+    else {
+      const week = startOfWeek(d);
+      if (run > 0 && !usedWeeks.has(week)) {
+        usedWeeks.add(week);
+        rests.push(d);
+      } else run = 0;
+    }
+    series.push([d, run]);
   }
-  let perfectWeeks = 0;
-  for (const d of days) {
+  return { series, rests };
+}
+
+/** Domingo de cada semana perfecta, en orden (para saber cuándo se llegó a cada nivel). */
+export function perfectWeekEnds(states: Map<ISODate, DayState>): ISODate[] {
+  const out: ISODate[] = [];
+  for (const d of [...states.keys()].sort()) {
     if (new Date(`${d}T12:00:00Z`).getUTCDay() !== 1) continue;
     const week = Array.from({ length: 7 }, (_, i) => states.get(addDays(d, i)));
-    if (week.every((s) => s === 'ok' || s === 'off') && week.includes('ok')) perfectWeeks++;
+    if (week.every((s) => s === 'ok' || s === 'off') && week.includes('ok'))
+      out.push(addDays(d, 6));
   }
-  return { current: run, best, total, perfectWeeks };
+  return out;
+}
+
+export function runs(states: Map<ISODate, DayState>): Runs {
+  const { series, rests } = runSeries(states);
+  let best = 0;
+  for (const [, r] of series) best = Math.max(best, r);
+  const total = [...states.values()].filter((s) => s === 'ok').length;
+  const current = series.length ? series[series.length - 1][1] : 0;
+  return { current, best, total, perfectWeeks: perfectWeekEnds(states).length, rests };
+}
+
+/** Estado de cada día de la semana de hoy, para los puntos de la racha (0.107, LG1 A). */
+export type WeekDot = 'ok' | 'late' | 'rest' | 'off' | 'today' | 'future';
+
+export function weekDots(
+  states: Map<ISODate, DayState>,
+  rests: ISODate[],
+  today: ISODate,
+): { day: ISODate; dot: WeekDot }[] {
+  const monday = startOfWeek(today);
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = addDays(monday, i);
+    if (day === today) return { day, dot: 'today' as const };
+    if (day > today) return { day, dot: 'future' as const };
+    if (rests.includes(day)) return { day, dot: 'rest' as const };
+    return { day, dot: states.get(day) ?? 'off' };
+  });
 }
 
 /** Días seguidos con alguna tarea hecha (hasta ayer, o hasta hoy si hoy ya se hizo algo). */
@@ -130,6 +181,8 @@ export type Family = {
   /** Texto de un nivel: «7 días al día seguidos». */
   label: (n: number) => string;
   levels: number[];
+  /** Solo tiene sentido con más de una persona en el hogar (0.107). */
+  shared?: boolean;
 };
 
 export const FAMILIES: Family[] = [
@@ -170,6 +223,45 @@ export const FAMILIES: Family[] = [
     label: (n) => (n === 1 ? 'Una limpieza a fondo' : `${n} limpiezas a fondo`),
     levels: [1, 2, 4, 8],
   },
+  // Logros nuevos (0.107, GM5 A): premian ayudarse y cuidar de toda la casa.
+  {
+    id: 'mano',
+    title: 'Echar una mano',
+    label: (n) =>
+      n === 1
+        ? 'Una tarea hecha por quien no le tocaba'
+        : `${n} tareas hechas por quien no le tocaba`,
+    levels: [5, 25, 100, 250],
+    shared: true,
+  },
+  {
+    id: 'gracias',
+    title: 'Gracias',
+    label: (n) => (n === 1 ? 'Un «gracias» en el hogar' : `${n} «gracias» en el hogar`),
+    levels: [5, 25, 100, 250],
+    shared: true,
+  },
+  {
+    id: 'casa',
+    title: 'Toda la casa',
+    label: (n) =>
+      n === 1
+        ? 'Una semana con algo hecho en cada habitación'
+        : `${n} semanas con algo hecho en cada habitación`,
+    levels: [1, 4, 12, 26],
+  },
+  {
+    id: 'cuidar',
+    title: 'Cuidar la casa',
+    label: (n) => (n === 1 ? 'Una revisión de mantenimiento' : `${n} revisiones de mantenimiento`),
+    levels: [1, 5, 15, 40],
+  },
+  {
+    id: 'rutinas',
+    title: 'Rutinas',
+    label: (n) => (n === 1 ? 'Una rutina acabada' : `${n} rutinas acabadas`),
+    levels: [5, 25, 100, 250],
+  },
 ];
 
 export type Totals = {
@@ -179,6 +271,13 @@ export type Totals = {
   minutes: number;
   /** Limpiezas a fondo acabadas (0.97). */
   deepCleans?: number;
+  /** 0.107 (GM5 A): tareas hechas por quien no le tocaba, «gracias», semanas con toda la casa,
+   * revisiones de mantenimiento y rutinas acabadas. */
+  helped?: number;
+  thanks?: number;
+  houseWeeks?: number;
+  care?: number;
+  routines?: number;
 };
 
 export function familyValue(id: string, totals: Totals): number {
@@ -195,6 +294,16 @@ export function familyValue(id: string, totals: Totals): number {
       return Math.floor(totals.minutes / 60);
     case 'afondo':
       return totals.deepCleans ?? 0;
+    case 'mano':
+      return totals.helped ?? 0;
+    case 'gracias':
+      return totals.thanks ?? 0;
+    case 'casa':
+      return totals.houseWeeks ?? 0;
+    case 'cuidar':
+      return totals.care ?? 0;
+    case 'rutinas':
+      return totals.routines ?? 0;
     default:
       return 0;
   }
@@ -208,8 +317,9 @@ export type FamilyProgress = {
   next: number | null;
 };
 
-export function progress(totals: Totals): FamilyProgress[] {
-  return FAMILIES.map((family) => {
+/** Progreso de cada familia. Con una sola persona no salen las que necesitan a varias. */
+export function progress(totals: Totals, shared = true): FamilyProgress[] {
+  return FAMILIES.filter((f) => shared || !f.shared).map((family) => {
     const value = familyValue(family.id, totals);
     const reached = [...family.levels].reverse().find((l) => value >= l) ?? null;
     const next = family.levels.find((l) => value < l) ?? null;
@@ -247,6 +357,11 @@ export function demoTotals(v: DemoValues): Totals {
     completions: n('tareas'),
     minutes: n('horas') * 60,
     deepCleans: n('afondo'),
+    helped: n('mano'),
+    thanks: n('gracias'),
+    houseWeeks: n('casa'),
+    care: n('cuidar'),
+    routines: n('rutinas'),
   };
 }
 
@@ -270,4 +385,75 @@ export function stepValue(levels: number[], value: number, dir: 1 | -1): number 
   if (dir === 1) return levels.find((l) => l > value) ?? value;
   const below = [...levels].reverse().find((l) => l <= value);
   return below === undefined ? 0 : below - 1;
+}
+
+/**
+ * Día en que se llegó a cada nivel (0.107, LG2 A y GM4 A) a partir de una serie (día, valor)
+ * en orden: el primer día con valor ≥ nivel. null si no se llegó (o si pasó antes de lo medido).
+ */
+export function levelDates(levels: number[], series: [ISODate, number][]): (ISODate | null)[] {
+  return levels.map((l) => series.find(([, v]) => v >= l)?.[0] ?? null);
+}
+
+/** Serie acumulada de sucesos con fecha y cantidad (p. ej. registros o minutos por día). */
+export function cumulative(events: [ISODate, number][]): [ISODate, number][] {
+  const sorted = [...events].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  let sum = 0;
+  return sorted.map(([d, n]) => [d, (sum += n)]);
+}
+
+/** Días seguidos con algo hecho, día a día (para «Constancia»). */
+export function activitySeries(doneDays: ISODate[]): [ISODate, number][] {
+  const days = [...new Set(doneDays)].sort();
+  const out: [ISODate, number][] = [];
+  let run = 0;
+  let prev: ISODate | null = null;
+  for (const d of days) {
+    run = prev && addDays(prev, 1) === d ? run + 1 : 1;
+    out.push([d, run]);
+    prev = d;
+  }
+  return out;
+}
+
+/**
+ * Semanas ya acabadas (lunes a domingo) con algo hecho en cada habitación que tiene tareas que
+ * se repiten (GM5 A): devuelve el domingo de cada una, en orden.
+ */
+export function houseWeekEnds(
+  records: { doneOn: ISODate; roomId: string }[],
+  rooms: string[],
+  today: ISODate,
+): ISODate[] {
+  if (rooms.length === 0) return [];
+  const byWeek = new Map<ISODate, Set<string>>();
+  for (const r of records) {
+    const w = startOfWeek(r.doneOn);
+    if (!byWeek.has(w)) byWeek.set(w, new Set());
+    byWeek.get(w)!.add(r.roomId);
+  }
+  const thisWeek = startOfWeek(today);
+  return [...byWeek.entries()]
+    .filter(([w, set]) => w < thisWeek && rooms.every((room) => set.has(room)))
+    .map(([w]) => addDays(w, 6))
+    .sort();
+}
+
+/**
+ * Rutinas acabadas (GM5 A): días en que se hicieron todas las tareas de una rutina. Devuelve un
+ * día por rutina acabada, en orden.
+ */
+export function routineDays(
+  routines: { taskIds: string[] }[],
+  doneByTask: Map<string, Set<ISODate>>,
+): ISODate[] {
+  const out: ISODate[] = [];
+  for (const r of routines) {
+    if (r.taskIds.length < 2) continue;
+    const [first, ...rest] = r.taskIds;
+    for (const d of doneByTask.get(first) ?? []) {
+      if (rest.every((t) => doneByTask.get(t)?.has(d))) out.push(d);
+    }
+  }
+  return out.sort();
 }

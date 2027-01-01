@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.107.0",
+    "cambios": [
+      "Logros del hogar, rehechos: la racha con los días de esta semana, lo siguiente que está a punto de caer, los retos en tres anillos (hoy bronce, semana plata, mes oro) y los logros como medallas de platino. Toca cualquiera para ver sus niveles, con la fecha de cada uno.",
+      "Vitrina de trofeos: cuántos lleváis de bronce, plata, oro y platino. Toca uno para ver cuándo fue el último.",
+      "Un día de respiro por semana: el primer fallo de la semana no rompe la racha (sale en amarillo).",
+      "Reto del hogar: elegid uno juntos (toda la casa en una semana, cambio de temporada o puesta a punto). Cuenta lo que haga cualquiera y da un trofeo de oro.",
+      "El armario de Hogarín: bufanda, gafas, pajarita, maceta, gorro de chef y corona, que se desbloquean con los logros. Cada móvil elige uno y se ve también en los widgets.",
+      "Más confeti: corazones cuando te dan las gracias, casitas con la semana o el mes al día, estrellas de platino con cada logro y copos, calabazas, hojas o corazones en las fiestas. En Ajustes › Aspecto eliges Nada, Poco, Normal o Mucho.",
+      "Logros nuevos: Echar una mano, Gracias, Toda la casa, Cuidar la casa y Rutinas. Y «Vuestra historia», con vuestros hitos y su fecha."
+    ]
+  },
+  {
+    "version": "0.106.1",
+    "cambios": [
+      "El tope diario pasa a Hogar, en «Juntos», junto a Reparto de la semana: lo tienes a mano sin entrar en Ajustes.",
+      "Revisión de seguridad: dependencias al día (sin vulnerabilidades conocidas) y dos ajustes en el servidor. Nada cambia en cómo usas la app."
+    ]
+  },
+  {
     "version": "0.106.0",
     "cambios": [
       "Cada herramienta, donde la buscas: «¿Viene alguien?» (Visitas) está en Calendario, junto a las ausencias, y se abre en el día que elijas.",

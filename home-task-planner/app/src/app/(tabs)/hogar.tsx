@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,12 +9,15 @@ import { isOffline, MAX_MEMBERS } from '@/db/offline';
 import {
   useChosenAdmins,
   useHousehold,
+  useLocalSetting,
   useMe,
   useMembers,
   usePurchases,
   useTaskViews,
 } from '@/db/hooks';
+import { setLocal } from '@/db/personalRepo';
 import { currentLoads, removeMember } from '@/db/sharing';
+import { DAY_CAP_KEY, DAY_CAP_OPTIONS, parseDayCap } from '@/domain/dayCap';
 import { toISODate } from '@/domain/dates';
 import { balanceLine, monthBalances, monthOf, settleUp } from '@/domain/expenses';
 import { NUDGE_MESSAGE, staleDays, staleLabel } from '@/domain/presence';
@@ -22,6 +26,7 @@ import { useToday } from '@/lib/useToday';
 import { useSyncStatus } from '@/sync/manager';
 import { IconButton } from '@/ui/components';
 import { ListGroup, ListRow } from '@/ui/ListGroup';
+import { OptionSheet } from '@/ui/OptionSheet';
 import { alertSheet } from '@/ui/confirm';
 import { MemberBadge } from '@/ui/MemberBadge';
 import { useTourAnchor } from '@/ui/tourTargets';
@@ -33,6 +38,8 @@ import { colors, fonts, spacing, heading, fitLines } from '@/ui/theme';
  * gastos, en Hogar › «Dinero» (0.106). Los ajustes de este móvil están en Ajustes (el engranaje).
  */
 export default function HogarScreen() {
+  const dayCap = parseDayCap(useLocalSetting(DAY_CAP_KEY));
+  const [capSheet, setCapSheet] = useState(false);
   const peopleAnchor = useTourAnchor('hogar.people');
   const { household } = useHousehold();
   const me = useMe();
@@ -224,6 +231,14 @@ export default function HogarScreen() {
               onPress={() => router.push('/reparto')}
             />
           )}
+          {/* Tope diario (0.94, QC2), de este móvil; desde la 0.106.1 aquí y no en Ajustes. */}
+          <ListRow
+            icon="speedometer-outline"
+            label="Tope diario"
+            value={dayCap ? `${dayCap} min` : 'Sin tope'}
+            hint="Si hoy te toca más, Hoy te avisa y te propone pasar lo que sobra a otros días. Solo en este móvil"
+            onPress={() => setCapSheet(true)}
+          />
           <ListRow
             icon="trending-down-outline"
             label="Bajar el ritmo"
@@ -254,6 +269,20 @@ export default function HogarScreen() {
           />
         </ListGroup>
       </ScrollView>
+      <OptionSheet<string>
+        visible={capSheet}
+        title="Tope diario"
+        options={[
+          { value: '', label: 'Sin tope', hint: 'Hoy no avisa por los minutos' },
+          ...DAY_CAP_OPTIONS.map((m) => ({ value: String(m), label: `${m} min` })),
+        ]}
+        value={dayCap ? String(dayCap) : ''}
+        onPick={(v) => {
+          setLocal(db, DAY_CAP_KEY, v || null);
+          setCapSheet(false);
+        }}
+        onClose={() => setCapSheet(false)}
+      />
     </SafeAreaView>
   );
 }

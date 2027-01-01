@@ -16,20 +16,9 @@ import { useLocalSetting, useTaskViews } from '@/db/hooks';
 import { demoFrom, shortNumber, stepValue } from '@/domain/achievements';
 import type { ISODate } from '@/domain/dates';
 
+import { ACHIEVEMENT_ICONS as ICONS } from './achievementIcons';
 import { Button } from './components';
 import { colors, radius, spacing } from './theme';
-
-type IconName = keyof typeof Ionicons.glyphMap;
-
-/** Icono de cada familia de logros, en el orden de FAMILIES. */
-const ICONS: Record<string, IconName> = {
-  aldia: 'checkmark-done',
-  semanas: 'calendar',
-  constancia: 'flame',
-  tareas: 'list',
-  horas: 'time',
-  afondo: 'sparkles',
-};
 
 /**
  * Progreso › Logros (Hogar hasta la 0.95): una insignia por nivel, gris hasta conseguirla y a color después.

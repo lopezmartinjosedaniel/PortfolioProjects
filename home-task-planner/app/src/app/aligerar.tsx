@@ -54,7 +54,7 @@ export default function Aligerar() {
           body={
             cap
               ? 'Lo de hoy cabe en tu tope, o lo que sobra no se puede mover sin que se te venza (lo vencido, lo diario y lo fijado para hoy se quedan).'
-              : 'Pon tu tope en Ajustes › Mi día › Tope diario.'
+              : 'Pon tu tope en Hogar › Tope diario.'
           }
         />
         <Button label="Volver" variant="secondary" onPress={() => router.back()} />

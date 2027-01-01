@@ -228,6 +228,8 @@ export const MIGRATIONS: string[][] = [
   ],
   // 37 · Orden lógico de las tareas (0.105, lienzo 49.1): órdenes quitados y propios del hogar.
   [`ALTER TABLE household_settings ADD COLUMN task_order TEXT`],
+  // 38 · Reto del hogar (0.107, lienzo 52.1, GM3 B): {id, start} del reto elegido.
+  [`ALTER TABLE household_settings ADD COLUMN house_challenge TEXT`],
 ];
 
 export type SqlRunner = {

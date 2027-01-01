@@ -29,7 +29,10 @@ export function TrophyToast() {
 
   useEffect(() => {
     if (!trophy) return;
-    celebrate('trophy');
+    // 0.107 (CF1 A): el logro cae en platino con estrellas; semana o mes al día, con casitas; los
+    // demás retos, en su metal.
+    const house = /^(semana|mes):aldia/.test(trophy.key);
+    celebrate(trophy.tier === 'platino' ? 'medal' : house ? 'house' : 'trophy', null, trophy.tier);
     y.setValue(-160);
     shine.setValue(0);
     flip.setValue(0);

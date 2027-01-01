@@ -13,25 +13,32 @@ import { useLocalSetting } from '@/db/hooks';
 import {
   confetti,
   confettiPalette,
+  DRAWN,
   flutter,
-  MAX_MS,
+  maxMs,
+  parseAmount,
+  seasonFor,
   trajectory,
+  type Amount,
   type ConfettiColor,
   type Piece,
+  type Season,
 } from '@/domain/confetti';
 import { PALETTE } from '@/domain/mascot';
 
 import { CONFETTI_KEY, endBurst, useBursts, type Burst } from './celebrations';
-import { useMascotColor } from './costume';
+import { useCostume, useMascotColor } from './costume';
 
 /**
  * Capa del confeti (0.41; al estilo de Hogarín desde la 0.75), encima de todo y sin recoger
- * toques. No sale con «Quitar animaciones» del móvil ni con «Confeti al terminar» apagado en
+ * toques. No sale con «Quitar animaciones» del móvil ni con «Confeti» en Nada en
  * Ajustes.
  */
 export function Confetti() {
   const bursts = useBursts();
-  const off = useLocalSetting(CONFETTI_KEY) === 'off';
+  const amount = parseAmount(useLocalSetting(CONFETTI_KEY));
+  const season = seasonFor(useCostume());
+  const off = amount === 'nada';
   const accent = PALETTE[useMascotColor()];
   const [reduce, setReduce] = useState(false);
   useEffect(() => {
@@ -56,7 +63,14 @@ export function Confetti() {
       style={StyleSheet.absoluteFill}
     >
       {bursts.map((b) => (
-        <BurstLayer key={b.id} burst={b} palette={palette} ring={accent} />
+        <BurstLayer
+          key={b.id}
+          burst={b}
+          palette={palette}
+          ring={accent}
+          amount={amount}
+          season={season}
+        />
       ))}
     </View>
   );
@@ -66,14 +80,22 @@ function BurstLayer({
   burst,
   palette,
   ring,
+  amount,
+  season,
 }: {
   burst: Burst;
   palette: ConfettiColor[];
   ring: { body: string; deep: string };
+  amount: Amount;
+  season: Season | null;
 }) {
   const screen = useWindowDimensions();
   const [pieces] = useState(() =>
-    confetti(burst.kind, screen, burst.origin).map((p) => ({ p, t: new Animated.Value(0) })),
+    confetti(burst.kind, screen, burst.origin, Math.random, {
+      amount,
+      season,
+      metal: burst.metal ?? null,
+    }).map((p) => ({ p, t: new Animated.Value(0) })),
   );
   const [wave] = useState(() => new Animated.Value(0));
   // Anillo que se abre desde el ✓ (tarea hecha) o la llama (racha).
@@ -97,12 +119,12 @@ function BurstLayer({
       }),
     ]);
     all.start();
-    const end = setTimeout(() => endBurst(burst.id), MAX_MS[burst.kind] + 100);
+    const end = setTimeout(() => endBurst(burst.id), maxMs(burst.kind, amount) + 100);
     return () => {
       all.stop();
       clearTimeout(end);
     };
-  }, [pieces, wave, burst]);
+  }, [pieces, wave, burst, amount]);
   return (
     <>
       {showRing && burst.origin && <Ring at={burst.origin} wave={wave} color={ring} />}
@@ -146,6 +168,19 @@ function Ring({
 
 const CHECK = 'M1.5 5.5 L4 8 L8.5 2';
 const STAR = 'M5 0 L6.2 3.8 L10 5 L6.2 6.2 L5 10 L3.8 6.2 L0 5 L3.8 3.8 Z';
+/** Piezas de la 0.107 (CF1 A y CF2 A), en la caja de 0 a 10. */
+const HEART =
+  'M5 9 C1 6.2 0 4.4 0 3 C0 1.3 1.3 0.2 2.7 0.2 C3.7 0.2 4.5 0.8 5 1.7 C5.5 0.8 6.3 0.2 7.3 0.2 C8.7 0.2 10 1.3 10 3 C10 4.4 9 6.2 5 9 Z';
+const HOUSE = 'M5 0.6 L9.6 4.6 L8.4 4.6 L8.4 9.4 L1.6 9.4 L1.6 4.6 L0.4 4.6 Z';
+const HOUSE_CHECK = 'M3.3 6.6 L4.6 7.8 L6.9 5.3';
+const FLAKE =
+  'M5 0.5 L5 9.5 M1.1 2.75 L8.9 7.25 M1.1 7.25 L8.9 2.75 M3.8 1.2 L5 2.3 L6.2 1.2 M3.8 8.8 L5 7.7 L6.2 8.8';
+const PUMPKIN =
+  'M5 2.4 C8.6 2.4 10 4.2 10 6.2 C10 8.4 8 9.6 5 9.6 C2 9.6 0 8.4 0 6.2 C0 4.2 1.4 2.4 5 2.4 Z';
+const PUMPKIN_LINES = 'M5 2.6 L5 9.4 M2.6 3 C1.8 5 1.8 7.6 2.8 9.2 M7.4 3 C8.2 5 8.2 7.6 7.2 9.2';
+const STEM = 'M4.6 2.6 C4.6 1.6 5 0.8 6 0.4';
+const LEAF = 'M1 9 C1 4 4 1 9.2 0.8 C9 6 6 9 1 9 Z';
+const LEAF_VEIN = 'M1.4 8.6 L7.2 2.8';
 
 function PieceView({ p, t, color }: { p: Piece; t: Animated.Value; color: ConfettiColor }) {
   // Estallido: sube en arco (lift) y cae frenada; lluvia: cae y se mece.
@@ -169,6 +204,15 @@ function PieceView({ p, t, color }: { p: Piece; t: Animated.Value; color: Confet
     opacity,
     transform,
   };
+  if (DRAWN.has(p.shape) && p.shape !== 'check' && p.shape !== 'star') {
+    return (
+      <Animated.View style={box}>
+        <Svg width={p.width} height={p.height} viewBox="-1 -1 12 12">
+          <Drawn shape={p.shape} color={color} />
+        </Svg>
+      </Animated.View>
+    );
+  }
   if (p.shape === 'check' || p.shape === 'star') {
     return (
       <Animated.View style={box}>
@@ -218,6 +262,64 @@ function PieceView({ p, t, color }: { p: Piece; t: Animated.Value; color: Confet
       ]}
     />
   );
+}
+
+/** Corazón, casita con ✓, copo, calabaza u hoja: planos y con contorno, como la mascota. */
+function Drawn({ shape, color }: { shape: Piece['shape']; color: ConfettiColor }) {
+  const line = {
+    stroke: color.deep,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+  };
+  switch (shape) {
+    case 'heart':
+      return <Path d={HEART} fill={color.fill} strokeWidth={1.2} {...line} />;
+    case 'house':
+      return (
+        <>
+          <Path d={HOUSE} fill={color.fill} strokeWidth={1.2} {...line} />
+          <Path
+            d={HOUSE_CHECK}
+            fill="none"
+            strokeWidth={1.4}
+            stroke="#FFFFFF"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </>
+      );
+    case 'flake':
+      return (
+        <>
+          <Path d={FLAKE} fill="none" strokeWidth={2.6} {...line} />
+          <Path
+            d={FLAKE}
+            fill="none"
+            strokeWidth={1.2}
+            stroke={color.fill}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </>
+      );
+    case 'pumpkin':
+      return (
+        <>
+          <Path d={STEM} fill="none" strokeWidth={1.6} stroke="#1E5E42" strokeLinecap="round" />
+          <Path d={PUMPKIN} fill={color.fill} strokeWidth={1.1} {...line} />
+          <Path d={PUMPKIN_LINES} fill="none" strokeWidth={0.8} {...line} />
+        </>
+      );
+    case 'leaf':
+      return (
+        <>
+          <Path d={LEAF} fill={color.fill} strokeWidth={1.1} {...line} />
+          <Path d={LEAF_VEIN} fill="none" strokeWidth={0.8} {...line} />
+        </>
+      );
+    default:
+      return null;
+  }
 }
 
 const styles = StyleSheet.create({

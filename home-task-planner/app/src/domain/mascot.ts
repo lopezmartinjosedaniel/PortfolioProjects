@@ -3,6 +3,7 @@
  * widget de la pantalla de inicio (0.38), que no puede usar componentes de react-native-svg.
  */
 
+import { accessoryDef, type Accessory } from './accessories';
 import type { Costume } from './festive';
 import { INTL_DAYS, INTL_SYMBOLS, type IntlDayId } from './intlDays';
 
@@ -782,6 +783,8 @@ export type MascotOptions = {
    * para animarlos (0.76). El lienzo no cambia.
    */
   extras?: boolean;
+  /** Accesorio del armario (0.107, GM2 A). Con disfraz de fiesta no se pone. */
+  accessory?: Accessory | null;
 };
 
 function drawing(
@@ -789,9 +792,19 @@ function drawing(
   blink: boolean,
   framed: boolean,
   costume: Costume | null,
-  { color = 'verde', prop = null, outline = OUTLINE, extras = true }: MascotOptions,
+  {
+    color = 'verde',
+    prop = null,
+    outline = OUTLINE,
+    extras = true,
+    accessory = null,
+  }: MascotOptions,
 ): string {
-  const layer = costume ? COSTUME_LAYERS[costume] : null;
+  const layer = costume
+    ? COSTUME_LAYERS[costume]
+    : accessory
+      ? { anchor: accessoryDef(accessory).anchor, over: accessoryDef(accessory).over }
+      : null;
   const arms = prop ? PROP_ARMS[prop] : POSE[expression];
   const { roof, deep } = PALETTE[color];
   let dress = '';
@@ -800,14 +813,14 @@ function drawing(
     const object = outlined(layer.over, deep, Math.round(outline * 1.6));
     dress =
       // Dormida, sin ambiente; en el botón redondo tampoco (quedaría fuera del círculo).
-      (framed || expression === 'sleepy' ? '' : (layer.ambient ?? '')) +
+      (framed || expression === 'sleepy' || !('ambient' in layer) ? '' : (layer.ambient ?? '')) +
       (move ? `<g transform="${move}">${object}</g>` : object) +
-      (layer.front?.(roof, deep, outline) ?? '');
+      ('front' in layer ? (layer.front?.(roof, deep, outline) ?? '') : '');
   }
   return (
     '<g transform="scale(0.5)">' +
     body(color, arms, outline) +
-    (layer?.under ?? '') +
+    (layer && 'under' in layer ? (layer.under ?? '') : '') +
     face(expression, blink, deep) +
     (framed || !extras ? '' : (EXTRAS[expression] ?? '')) +
     (prop ? PROPS[prop] : '') +
@@ -828,12 +841,13 @@ export function mascotSvg(
   costume: Costume | null = null,
   options: MascotOptions = {},
 ): string {
-  const extra: CanvasExtra = costume !== null ? 'costume' : !!options.prop;
-  const viewBox = framed
-    ? framedViewBox(undefined, costume !== null)
-    : plainViewBox(undefined, extra);
+  const tall = costume !== null || tallAccessory(options.accessory);
+  const extra: CanvasExtra = tall ? 'costume' : !!options.prop;
+  const viewBox = framed ? framedViewBox(undefined, tall) : plainViewBox(undefined, extra);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${drawing(expression, blink, framed, costume, options)}</svg>`;
 }
+
+const tallAccessory = (a: Accessory | null | undefined) => !!a && accessoryDef(a).tall;
 
 /** Ancho / alto del lienzo de {@link mascotPeekSvg}. */
 export const PEEK_RATIO = 116 / 98;
@@ -848,6 +862,7 @@ export function mascotPeekSvg(
   options: MascotOptions = {},
 ): string {
   // Con disfraz, más sitio arriba para el objeto grande (0.105), con la misma proporción.
-  const viewBox = costume ? '-15.7 -27 131.4 111' : '-8 -14 116 98';
+  const viewBox =
+    costume || tallAccessory(options.accessory) ? '-15.7 -27 131.4 111' : '-8 -14 116 98';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${drawing(expression, false, false, costume, options)}</svg>`;
 }
