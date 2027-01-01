@@ -397,7 +397,7 @@ el lápiz del panel). Con el móvil bloqueado, Android pide desbloquear.
 
 **HU6.9** Como hogar, queremos llevar todos los gastos compartidos, no solo la compra (0.26.0).
 
-- Casa › Herramientas de la casa › «Gastos» (en «⋯» de Casa de la 0.96 a la 0.102; en Hogar hasta la 0.95) › **Añadir gasto**: concepto (luz, farmacia…), importe, quién pagó y el día. Se puede corregir o eliminar tocándolo. En un mes pasado, el gasto nuevo va a ese mes.
+- Hogar › Dinero › «Gastos» (desde la 0.106, con el saldo del mes en la fila; en Casa › Herramientas de la casa de la 0.103 a la 0.105, en «⋯» de Casa de la 0.96 a la 0.102 y en Hogar hasta la 0.95) › **Añadir gasto**: concepto (luz, farmacia…), importe, quién pagó y el día. Se puede corregir o eliminar tocándolo. En un mes pasado, el gasto nuevo va a ese mes.
 - **Reparto en porcentajes** (solo admins, «Cambiar» junto al reparto): qué parte del gasto pone cada persona (deben sumar 100 %), o volver a partes iguales. Si alguien entra después en el hogar, su parte es 0 % hasta cambiar el reparto.
 - **Saldar**: en «Para quedar en paz», «Apuntar pago» registra que una persona pagó a otra (se puede cambiar el importe para un pago parcial), y «Saldar el mes» apunta todos los pagos que dejan los saldos a 0. Los pagos salen en la lista («Luis pagó a Ana») y no suman al total del mes.
 - Las versiones anteriores sincronizan igual, pero sin ver estos gastos.
@@ -712,3 +712,5 @@ Lista de la compra, gastos, recompensas con dinero, chat, cuentas infantiles, va
 3. Sin cuenta: código de recuperación + copia de seguridad opcional.
 4. Se pueden añadir personas; la experiencia está optimizada para parejas.
 5. Calendario con historial diario por persona y planificación manual de tareas y rutinas (v0.3).
+
+**Herramientas repartidas (0.106, lienzo de UX 51.2, MV1–MV6).** Cada herramienta, donde se busca. Casa, bajo «Toda la casa»: «Para la casa» con A fondo, Mantenimiento e Ideas para tu casa en filas de lista (MV5 B); cada fila lleva su aviso en una píldora («invierno», «1 garantía», «3 nuevas») o, sin aviso, para qué sirve; lo que tiene aviso pasa delante. Calendario: «¿Viene alguien?» junto a «Apuntar ausencia o vacaciones» (día elegido de hoy en adelante), que abre Visitas en ese día si cae en los próximos 7 (si no, pasado mañana, como antes) (MV1). Hogar: grupo «Juntos» con «Reparto de la semana» (con más de una persona) y «Bajar el ritmo» (MV3); grupo «Dinero» con «Gastos», el aviso «N sin coste» y el saldo del mes visto desde quien mira: «Sam te debe 12,00 €», «Debes 4,50 € a Sam», «Te deben 15,00 €», el primer pago entre otras personas o «Cuentas al día» (MV2). Las guías dejan Casa y siguen en cada tarea («¿Cómo se hace?»), Ayuda y el buscador (MV4). Tras actualizar, Casa enseña una vez «Hemos ordenado las herramientas» con dónde está cada una y ✕ para cerrarlo; en una instalación nueva no sale (MV6). Preguntas frecuentes, tutorial y consejos dicen los sitios nuevos.

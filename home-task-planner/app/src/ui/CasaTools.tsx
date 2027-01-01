@@ -1,32 +1,34 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import { deepProgress } from '@/db/deepClean';
-import { useAppliances, useLocalSetting, usePurchases } from '@/db/hooks';
+import { useAppliances, useLocalSetting } from '@/db/hooks';
 import { parseSeen, warrantyAlerts, WARRANTY_SEEN_KEY } from '@/domain/appliances';
-import { casaTools } from '@/domain/casaTools';
+import { casaTools, MOVED_TOOLS_NOTICE } from '@/domain/casaTools';
 import type { ISODate } from '@/domain/dates';
 import { deepSeason } from '@/domain/deepClean';
+import { MOVED_TOOLS_TIP } from '@/lib/UpdateBridge';
 
+import { ListGroup, ListRow } from './ListGroup';
 import { colors, radius, spacing } from './theme';
 import { useIdeas } from './useIdeas';
+import { useTip } from './useTip';
 
 /**
- * Fila «Herramientas de la casa» (0.103, VC1–VC4): Visitas, A fondo, Mantenimiento, Gastos y
- * Bajar el ritmo con icono y nombre, en una línea que se desliza. Solo llevan aviso cuando hay
- * algo que hacer.
+ * «Para la casa» (0.106, lienzo de UX 51.2, MV5 B): A fondo, Mantenimiento e Ideas para tu casa
+ * en filas de lista, todas a la vista. Con algo pendiente, la fila lleva el aviso; si no, para qué
+ * sirve. Tras actualizar, un aviso de una vez dice dónde están las que salieron de Casa (MV6 A).
  */
 export function CasaTools({ today, version }: { today: ISODate; version: unknown }) {
-  const { missing } = usePurchases(today.slice(0, 7), today);
   const appliances = useAppliances();
   const seen = parseSeen(useLocalSetting(WARRANTY_SEEN_KEY));
   const deep = useMemo(() => deepProgress(db, today), [today, version]);
   const { fresh } = useIdeas(today);
+  const moved = useTip(MOVED_TOOLS_TIP);
   const tools = casaTools({
-    missingCosts: missing.length,
     warranties: warrantyAlerts(appliances, today, seen).length,
     deep: deep ? { done: deep.done, total: deep.total } : null,
     deepSeason: deepSeason(today)?.label ?? null,
@@ -34,68 +36,50 @@ export function CasaTools({ today, version }: { today: ISODate; version: unknown
   });
   return (
     <View style={styles.wrap}>
-      <Text accessibilityRole="header" style={styles.label}>
-        HERRAMIENTAS DE LA CASA
-      </Text>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.row}
-      >
-        {tools.map((t) => (
+      {moved.show && (
+        <View style={styles.notice}>
+          <Ionicons name="grid-outline" size={20} color={colors.primary} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.noticeTitle}>Hemos ordenado las herramientas</Text>
+            <Text style={styles.noticeBody}>{MOVED_TOOLS_NOTICE}</Text>
+          </View>
           <Pressable
-            key={t.id}
             accessibilityRole="button"
-            accessibilityLabel={t.badge ? `${t.label}, ${t.badge}` : t.label}
-            accessibilityHint={t.hint}
-            onPress={() => router.push(t.route as never)}
-            style={({ pressed }) => [
-              styles.chip,
-              t.badge && styles.chipOn,
-              pressed && { opacity: 0.75 },
-            ]}
+            accessibilityLabel="Cerrar el aviso"
+            hitSlop={12}
+            onPress={moved.dismiss}
           >
-            <Ionicons name={t.icon as never} size={17} color={colors.ink} />
-            <Text style={styles.chipText}>{t.label}</Text>
-            {t.badge && (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{t.badge}</Text>
-              </View>
-            )}
+            <Ionicons name="close" size={20} color={colors.textSecondary} />
           </Pressable>
+        </View>
+      )}
+      <ListGroup title="Para la casa">
+        {tools.map((t) => (
+          <ListRow
+            key={t.id}
+            icon={t.icon as never}
+            label={t.label}
+            badge={t.badge}
+            value={t.badge ? undefined : t.hint}
+            hint={t.hint}
+            onPress={() => router.push(t.route as never)}
+          />
         ))}
-      </ScrollView>
+      </ListGroup>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: spacing.xs },
-  label: {
-    fontSize: 12,
-    fontWeight: '800',
-    letterSpacing: 0.6,
-    color: colors.textSecondary,
-  },
-  row: { gap: spacing.sm, paddingRight: spacing.md },
-  chip: {
+  wrap: { gap: spacing.sm },
+  notice: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    minHeight: 44,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius.xl,
+    backgroundColor: colors.primarySoft,
   },
-  chipOn: { borderColor: colors.primary },
-  chipText: { fontSize: 15, fontWeight: '700', color: colors.ink },
-  badge: {
-    backgroundColor: colors.warningSoft,
-    borderRadius: radius.pill,
-    paddingHorizontal: 7,
-    paddingVertical: 1,
-  },
-  badgeText: { fontSize: 12, fontWeight: '800', color: colors.warningText },
+  noticeTitle: { fontSize: 14, fontWeight: '800', color: colors.ink },
+  noticeBody: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
 });

@@ -5,9 +5,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { db } from '@/db/client';
 import { canManageMember, isAdmin, ownerMemberId, setAdmin } from '@/db/admin';
 import { isOffline, MAX_MEMBERS } from '@/db/offline';
-import { useChosenAdmins, useHousehold, useMe, useMembers, useTaskViews } from '@/db/hooks';
+import {
+  useChosenAdmins,
+  useHousehold,
+  useMe,
+  useMembers,
+  usePurchases,
+  useTaskViews,
+} from '@/db/hooks';
 import { currentLoads, removeMember } from '@/db/sharing';
 import { toISODate } from '@/domain/dates';
+import { balanceLine, monthBalances, monthOf, settleUp } from '@/domain/expenses';
 import { NUDGE_MESSAGE, staleDays, staleLabel } from '@/domain/presence';
 import { loadPoints } from '@/domain/rotation';
 import { useToday } from '@/lib/useToday';
@@ -22,17 +30,30 @@ import { colors, fonts, spacing, heading, fitLines } from '@/ui/theme';
 /**
  * Hogar (0.32, HU14.8): las personas del hogar y su reparto. Desde la 0.96 (HG) lo tuyo se abre
  * con tu fila, los resúmenes y logros están en Progreso (Hoy) y las herramientas de tareas y los
- * gastos, en «Herramientas de la casa» (Casa). Los ajustes de este móvil están en Ajustes (el engranaje).
+ * gastos, en Hogar › «Dinero» (0.106). Los ajustes de este móvil están en Ajustes (el engranaje).
  */
 export default function HogarScreen() {
   const peopleAnchor = useTourAnchor('hogar.people');
   const { household } = useHousehold();
   const me = useMe();
   const people = useMembers();
+  const today = useToday();
+  const { purchases, expenses, shares, missing } = usePurchases(monthOf(today), today);
+  const missingCosts = missing.length;
+  const balance = balanceLine(
+    settleUp(
+      monthBalances(
+        [...purchases, ...expenses],
+        people.map((p) => p.id),
+        shares,
+      ),
+    ),
+    me?.id ?? null,
+    (id) => people.find((p) => p.id === id)?.name ?? 'Alguien',
+  );
   const chosenAdmins = useChosenAdmins();
   // Quien creó el hogar: la persona más antigua (useMembers ya refresca al cambiar).
   const owner = people.length ? ownerMemberId(db) : null;
-  const today = useToday();
   // Suscribe la pantalla a los cambios de tareas para que la carga se recalcule al completar.
   useTaskViews(today);
   const loads = currentLoads(db, today);
@@ -194,7 +215,8 @@ export default function HogarScreen() {
           </Text>
         </View>
 
-        <ListGroup>
+        {/* Herramientas del hogar (0.106, lienzo de UX 51.2, MV2 A y MV3 A). */}
+        <ListGroup title="Juntos">
           {people.length > 1 && (
             <ListRow
               icon="git-compare-outline"
@@ -202,6 +224,27 @@ export default function HogarScreen() {
               onPress={() => router.push('/reparto')}
             />
           )}
+          <ListRow
+            icon="trending-down-outline"
+            label="Bajar el ritmo"
+            value="Menos tareas un tiempo"
+            hint="Espacia las tareas durante una temporada"
+            onPress={() => router.push('/ritmo')}
+          />
+        </ListGroup>
+
+        <ListGroup title="Dinero">
+          <ListRow
+            icon="wallet-outline"
+            label="Gastos"
+            badge={missingCosts > 0 ? `${missingCosts} sin coste` : null}
+            value={balance}
+            hint="Quién pagó, quién debe y cómo va el mes"
+            onPress={() => router.push('/gastos')}
+          />
+        </ListGroup>
+
+        <ListGroup>
           {/* Ayuda a la vista (0.103, lienzo de UX 42, UA3 A). */}
           <ListRow
             icon="help-circle-outline"

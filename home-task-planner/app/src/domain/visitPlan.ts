@@ -76,3 +76,13 @@ export function visitPlan<T extends VisitCandidate>(input: {
   days.forEach((d) => d.items.sort((a, b) => a.task.title.localeCompare(b.task.title)));
   return days.filter((d) => d.items.length > 0);
 }
+
+/**
+ * Día con el que se abre Visitas (0.106, MV1 A): el día elegido en el calendario si cae dentro
+ * de los próximos `VISIT_MAX_DAYS`; si no (o sin día), pasado mañana, como siempre.
+ */
+export function initialVisitOffset(day: string | undefined, today: ISODate): number {
+  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return 2;
+  const d = diffDays(today, day as ISODate);
+  return d >= 0 && d < VISIT_MAX_DAYS ? d : 2;
+}

@@ -1,4 +1,5 @@
-import { visitPlan, type VisitCandidate } from '../visitPlan';
+import type { ISODate } from '../dates';
+import { initialVisitOffset, VISIT_MAX_DAYS, visitPlan, type VisitCandidate } from '../visitPlan';
 
 const t = (id: string, over: Partial<VisitCandidate> = {}): VisitCandidate => ({
   id,
@@ -48,5 +49,22 @@ describe('Visitas en casa', () => {
     const all = visitPlan({ ...base, scope: 'toda' });
     expect(all).toHaveLength(1);
     expect(all[0].items).toHaveLength(2);
+  });
+});
+
+describe('Visitas desde Calendario (0.106, MV1 A)', () => {
+  const today = '2027-01-04' as ISODate;
+  it('abre en el día elegido si cae en los próximos días', () => {
+    expect(initialVisitOffset('2027-01-04', today)).toBe(0);
+    expect(initialVisitOffset('2027-01-07', today)).toBe(3);
+    expect(
+      initialVisitOffset(`2027-01-${String(3 + VISIT_MAX_DAYS).padStart(2, '0')}`, today),
+    ).toBe(VISIT_MAX_DAYS - 1);
+  });
+  it('fuera de rango, pasado o sin día: pasado mañana', () => {
+    expect(initialVisitOffset(undefined, today)).toBe(2);
+    expect(initialVisitOffset('2027-01-03', today)).toBe(2);
+    expect(initialVisitOffset('2027-02-20', today)).toBe(2);
+    expect(initialVisitOffset('mañana', today)).toBe(2);
   });
 });

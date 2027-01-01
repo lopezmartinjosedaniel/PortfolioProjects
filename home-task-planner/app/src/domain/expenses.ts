@@ -269,3 +269,25 @@ export function settleUp(balances: Balance[]): Transfer[] {
   }
   return out;
 }
+
+/**
+ * Lo que dice la fila «Gastos» de Hogar (0.106, lienzo de UX 51.2, MV2 A): el saldo del mes visto
+ * desde quien mira («Sam te debe 12 €», «Debes 12 € a Sam»); si no le toca, el primer pago
+ * pendiente entre otras personas; sin pagos pendientes, «Cuentas al día».
+ */
+export function balanceLine(
+  transfers: Transfer[],
+  meId: string | null,
+  nameOf: (id: string) => string,
+): string {
+  const owedToMe = transfers.filter((t) => t.to === meId);
+  const iOwe = transfers.filter((t) => t.from === meId);
+  const sum = (ts: Transfer[]) => ts.reduce((s, t) => s + t.cents, 0);
+  if (owedToMe.length === 1)
+    return `${nameOf(owedToMe[0].from)} te debe ${formatEuros(owedToMe[0].cents)}`;
+  if (owedToMe.length > 1) return `Te deben ${formatEuros(sum(owedToMe))}`;
+  if (iOwe.length === 1) return `Debes ${formatEuros(iOwe[0].cents)} a ${nameOf(iOwe[0].to)}`;
+  if (iOwe.length > 1) return `Debes ${formatEuros(sum(iOwe))}`;
+  const t = transfers[0];
+  return t ? `${nameOf(t.from)} debe ${formatEuros(t.cents)} a ${nameOf(t.to)}` : 'Cuentas al día';
+}
