@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
+import { DevicesCard } from '@/ui/DevicesCard';
 import { ListGroup, ListRow } from '@/ui/ListGroup';
 import { colors, spacing } from '@/ui/theme';
 
@@ -32,6 +33,7 @@ export default function TuScreen() {
         Tu rutina sirve para avisarte en buenos momentos; las ausencias, para no darte tareas cuando
         no estás.
       </Text>
+      <DevicesCard />
     </ScrollView>
   );
 }

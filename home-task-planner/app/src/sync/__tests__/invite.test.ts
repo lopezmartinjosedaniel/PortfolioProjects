@@ -1,4 +1,11 @@
-import { appInviteLink, formatInviteCode, inviteLink, parseInvite } from '../invite';
+import {
+  appInviteLink,
+  deviceInviteLink,
+  formatInviteCode,
+  inviteLink,
+  isDeviceInvite,
+  parseInvite,
+} from '../invite';
 
 const TOKEN = '0123456789abcdef0123456789abcdef';
 
@@ -29,5 +36,14 @@ describe('invitaciones', () => {
 
   it('agrupa el código de 4 en 4', () => {
     expect(formatInviteCode(TOKEN)).toBe('0123 4567 89ab cdef 0123 4567 89ab cdef');
+  });
+
+  it('el enlace de otro dispositivo lleva «d=1» y se lee igual (0.111, MD1)', () => {
+    const link = deviceInviteLink(TOKEN);
+    expect(parseInvite(link)).toBe(TOKEN);
+    expect(isDeviceInvite(link)).toBe(true);
+    expect(isDeviceInvite(`hogarin://unirse?t=${TOKEN}&d=1`)).toBe(true);
+    expect(isDeviceInvite(inviteLink(TOKEN))).toBe(false);
+    expect(isDeviceInvite(TOKEN)).toBe(false);
   });
 });

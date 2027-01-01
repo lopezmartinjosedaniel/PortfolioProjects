@@ -1,6 +1,6 @@
 # Documento técnico — Hogarín
 
-_Versión del producto: 0.110.0 · enero de 2027._
+_Versión del producto: 0.111.0 · enero de 2027._
 
 Componentes, modelo de datos, interfaces del servidor y **diagramas de secuencia** de los
 flujos principales. La visión general y las decisiones están en el
@@ -201,15 +201,16 @@ del servidor, para el cursor) y `deleted_at` (borrado lógico).
 
 ### 3.3 Tablas solo del servidor
 
-| Tabla                                  | Uso                                                         |
-| -------------------------------------- | ----------------------------------------------------------- |
-| `invites`                              | Hash del token, caducidad, uso, persona de reingreso.       |
-| `member_recovery`, `recovery_attempts` | Hash del código de recuperación y límite de intentos.       |
-| `sync_events`                          | Una fila por subida: dispara Realtime en los demás móviles. |
-| `push_tokens`, `push_log`              | Tokens FCM y límite de avisos.                              |
-| `feedback`                             | Sugerencias.                                                |
-| `app_notices`                          | Avisos de incidente para los hogares.                       |
-| `usage_events`, `app_operators`        | Análisis de uso y operadores.                               |
+| Tabla                                  | Uso                                                                              |
+| -------------------------------------- | -------------------------------------------------------------------------------- |
+| `invites`                              | Hash del token, caducidad, uso, persona de reingreso.                            |
+| `member_recovery`, `recovery_attempts` | Hash del código de recuperación y límite de intentos.                            |
+| `member_devices`, `device_info`        | Otros dispositivos de cada persona (0.111) y su nombre y último día de conexión. |
+| `sync_events`                          | Una fila por subida: dispara Realtime en los demás móviles.                      |
+| `push_tokens`, `push_log`              | Tokens FCM y límite de avisos.                                                   |
+| `feedback`                             | Sugerencias.                                                                     |
+| `app_notices`                          | Avisos de incidente para los hogares.                                            |
+| `usage_events`, `app_operators`        | Análisis de uso y operadores.                                                    |
 
 ## 4. Interfaz del servidor (RPC)
 

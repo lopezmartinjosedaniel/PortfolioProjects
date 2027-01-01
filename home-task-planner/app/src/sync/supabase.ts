@@ -140,6 +140,34 @@ export function createInvite(householdId: string, memberId: string | null = null
   return rpc<string>('create_invite', { p_household: householdId, p_member: memberId });
 }
 
+/** Un dispositivo de la lista «Tus dispositivos» (0.111, MD1). */
+export type Device = {
+  id: string;
+  label: string | null;
+  seen_on: string | null;
+  since: string | null;
+  main: boolean;
+  this: boolean;
+};
+
+/** Invitación de 10 minutos y un solo uso para añadir otro dispositivo de la misma persona. */
+export function createDeviceInvite(householdId: string) {
+  return rpc<string>('create_device_invite', { p_household: householdId });
+}
+
+export function myDevices(householdId: string) {
+  return rpc<Device[]>('my_devices', { p_household: householdId });
+}
+
+/** Quita un dispositivo propio; si es el principal, este pasa a serlo. */
+export function removeDevice(householdId: string, deviceId: string) {
+  return rpc<null>('remove_device', { p_household: householdId, p_device: deviceId });
+}
+
+export function setDeviceLabel(label: string) {
+  return rpc<null>('set_device_label', { p_label: label });
+}
+
 export function setRecovery(memberId: string, code: string) {
   return rpc<null>('set_recovery', { p_member: memberId, p_code: code });
 }
