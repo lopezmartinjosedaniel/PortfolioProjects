@@ -40,6 +40,13 @@ jobs:
           cache-dependency-path: home-task-planner/app/package-lock.json
       # Sin scripts de instalación, como en Android (0.88.1).
       - run: npm ci --ignore-scripts
+      - name: Xcode más reciente de la máquina
+        # La imagen trae varias versiones y la de por defecto puede ser antigua para Expo SDK 58.
+        working-directory: .
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
       - name: Generar proyecto iOS (prebuild)
         env:
           CI: 1
@@ -52,7 +59,11 @@ jobs:
         run: |
           WS=$(ls -d ios/*.xcworkspace | head -1)
           SCHEME=$(basename "$WS" .xcworkspace)
-          set -o pipefail
-          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
+          if ! xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tail -n 200
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/xcodebuild.log" 2>&1; then
+            # Solo los errores y lo que falló, sin las miles de líneas de variables.
+            grep -E "error:|\*\* BUILD FAILED|The following build commands failed" -A3 "$RUNNER_TEMP/xcodebuild.log" | head -n 150
+            exit 1
+          fi
+          tail -n 5 "$RUNNER_TEMP/xcodebuild.log"
