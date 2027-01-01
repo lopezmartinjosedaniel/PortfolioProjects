@@ -219,16 +219,19 @@ select pg_temp.check(jsonb_array_length(public.sync_pull('h1', :'cur'::timestamp
 
 -- Admins: solo quien creó el hogar (Ana) elige a los admins.
 select pg_temp.as_user(:luis);
+select pg_sleep(0.002);
 select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","admin_member_ids":"[\"m-luis\"]","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T01:00:00.000Z"}}]');
 select pg_temp.check((select admin_member_ids = '[]' from public.household_settings where id = 'h1'),
   'otra persona no se hace admin a sí misma');
 reset role;
 select pg_temp.check(public.household_owner('h1') = 'm-ana', 'quien creó el hogar es la persona más antigua');
 select pg_temp.as_user(:ana);
+select pg_sleep(0.002);
 select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","admin_member_ids":"[\"m-luis\"]","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T02:00:00.000Z"}}]');
 select pg_temp.check((select admin_member_ids = '["m-luis"]' from public.household_settings where id = 'h1'),
   'quien creó el hogar elige admins');
 select pg_temp.as_user(:luis);
+select pg_sleep(0.002);
 select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"relaxed","admin_member_ids":"[]","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2026-12-08T03:00:00.000Z"}}]');
 select pg_temp.check((select admin_member_ids = '["m-luis"]' and strictness = 'relaxed' from public.household_settings where id = 'h1'),
   'otra persona cambia ajustes pero no la lista de admins');
@@ -597,6 +600,7 @@ select pg_temp.check(public.create_invite('hs', 'm-x') is not null, 'cada cual s
 
 -- Olga hace admin a Xavi: ya puede sacar a Yago, pero no a Olga ni pasarla a otro móvil.
 select pg_temp.as_user(:o);
+select pg_sleep(0.002);
 select public.sync_push('[{"table":"household_settings","row":{"id":"hs","household_id":"hs","strictness":"normal","admin_member_ids":"[\"m-x\"]","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2026-12-11T00:00:00.000Z"}}]');
 select pg_temp.as_user(:x);
 select pg_temp.check(public.create_invite('hs', 'm-y') is not null, 'un admin pasa a otra persona a un móvil nuevo');
@@ -708,6 +712,7 @@ rollback;
 -- Grupo del hogar (0.79): el enlace sincroniza y solo se aceptan los de WhatsApp, Telegram o Signal.
 begin;
 select pg_temp.as_user(:ana);
+select pg_sleep(0.002);
 select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","created_at":"2026-12-08T00:00:00.000Z","updated_at":"2027-01-08T00:00:00.000Z","group_link":"https://chat.whatsapp.com/AbCdEf1234567890XyZ"}}]');
 select pg_temp.check((select r -> 'row' ->> 'group_link' = 'https://chat.whatsapp.com/AbCdEf1234567890XyZ'
   from public.sync_pull('h1', null) as p, jsonb_array_elements(p -> 'rows') r
@@ -1360,7 +1365,9 @@ end $$;
 reset role;
 -- 0.97: limpieza a fondo.
 select pg_temp.as_user(:ana);
+select pg_sleep(0.002);
 select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","deep_clean":"{\"plan\":null,\"done\":1}","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-02-17T10:00:00.000Z"}}]');
+select pg_sleep(0.002);
 select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-02-17T11:00:00.000Z"}}]');
 reset role;
 select pg_temp.check((select deep_clean like '%"done":1%'
@@ -1423,14 +1430,18 @@ do $$ begin
   raise exception 'FALLA: se acepta un día mal escrito';
 exception when check_violation then raise notice 'ok · lo que no se ve lleva un día AAAA-MM-DD';
 end $$;
+select pg_sleep(0.002);
 select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","load_shares":"{\"m-ana\":40,\"_by\":\"m-ana\"}","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-03-03T10:00:00.000Z"}}]');
+select pg_sleep(0.002);
 select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-03-03T11:00:00.000Z"}}]');
 reset role;
 select pg_temp.check((select load_shares like '%"m-ana":40%'
   from public.household_settings where id = 'h1'), 'el reparto acordado se guarda y una versión anterior no lo borra');
 -- Orden lógico (0.105, DL2/DL4): se guarda y una versión anterior (sin la columna) no lo borra.
 select pg_temp.as_user(:ana);
+select pg_sleep(0.002);
 select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","task_order":"{\"off\":[\"t1>t2\"],\"own\":[]}","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-04-15T10:00:00.000Z"}}]');
+select pg_sleep(0.002);
 select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-04-15T11:00:00.000Z"}}]');
 reset role;
 select pg_temp.check((select task_order like '%t1>t2%'
@@ -1442,7 +1453,9 @@ exception when check_violation then raise notice 'ok · el orden lógico es un o
 end $$;
 -- Reto del hogar (0.107, GM3 B): se guarda y una versión anterior (sin la columna) no lo borra.
 select pg_temp.as_user(:ana);
+select pg_sleep(0.002);
 select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","house_challenge":"{\"id\":\"casa\",\"start\":\"2027-04-29\"}","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-04-29T10:00:00.000Z"}}]');
+select pg_sleep(0.002);
 select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-04-29T11:00:00.000Z"}}]');
 reset role;
 select pg_temp.check((select count(*) = 11 from pg_indexes where schemaname = 'public'
