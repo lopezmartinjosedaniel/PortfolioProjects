@@ -862,3 +862,31 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 5. Vuelve a añadirla. Desde la tablet, «Quitar» el móvil: la tablet pasa a ser «principal» y en Ajustes › Copia de seguridad enseña su código de recuperación; el móvil pierde el acceso.
 6. En la tablet (antes de ser principal), Ajustes › Copia de seguridad dice que el código está en el dispositivo principal.
 7. Espera más de 10 minutos con el QR abierto e intenta usarlo: dice que la invitación ha caducado. Úsalo dos veces: la segunda dice que ya se ha usado.
+
+### 5.147 · Versión web (0.112, lienzo de UX 53, PL3 A y PL4 A)
+
+1. En el ordenador (Chrome, Edge o Firefox), abre la página de descarga y toca «Usar en el navegador». La primera vez la página se recarga sola una vez; sale la bienvenida.
+2. Crea un hogar. Marca una tarea, recarga la página: sigue marcada. Cierra el navegador y vuelve: sigue todo.
+3. Ajustes: no salen Avisos, Widgets, Ficha de Ajustes rápidos ni Calendario del móvil. Primeros pasos tiene tres.
+4. Desde el móvil, «Tus dispositivos» › «Añadir otro dispositivo». En el ordenador, abre el enlace del QR: «Usar en el navegador» entra directo en «Añadir este dispositivo». Lo que marques en uno sale en el otro.
+5. En el iPhone (Safari), abre «Usar en el navegador» y «Compartir › Añadir a pantalla de inicio»: se abre como app, con el icono de Hogarín.
+6. Escribe a mano una dirección interna (…/hogarin/app/ayuda): abre la Ayuda. Una inventada fuera de la app dice que no existe.
+7. En una ventana privada de Firefox o un navegador antiguo: explica que ese navegador no puede abrir Hogarín.
+
+### 5.148 · iPhone con la web (0.113, lienzo de UX 53, PL5 B)
+
+1. En el iPhone, abre la página de descarga en Safari: no sale «Descargar para Android»; sale «Usar en el navegador» como botón principal y los pasos «En el iPhone o el iPad».
+2. Toca «Usar en el navegador» y crea un hogar. En Hoy sale «Añade Hogarín a la pantalla de inicio»; «Entendido» la quita y no vuelve.
+3. Compartir › «Añadir a pantalla de inicio». Ábrela desde el icono: se ve a pantalla completa, sin la barra de Safari, y la tarjeta no sale.
+4. Lo mismo en un iPad (que se presenta como un Mac): también reconoce que es un iPad.
+5. Una semana sin abrirla desde el icono: los datos siguen ahí.
+
+### 5.149 · Avisos en el navegador (0.114, lienzo de UX 53, PL7 A)
+
+Antes: claves VAPID creadas con `node scripts/vapid.mjs`, `VAPID_PUBLIC_KEY` como variable del repositorio, las dos claves como secretos de la función «avisar» y la función desplegada.
+
+1. En el ordenador, Ajustes › «Avisos en este navegador» › «Activar avisos»: el navegador pide permiso; al aceptarlo, la tarjeta dice «Activados».
+2. Con la pestaña cerrada, otra persona marca una tarea en su móvil: llega «Hay novedades en tu hogar». Al tocarlo se abre Hogarín con el cambio.
+3. Con Hogarín abierta y a la vista, no sale aviso pero el cambio aparece solo.
+4. En el iPhone, sin añadirla a la pantalla de inicio, la tarjeta explica que primero hay que añadirla. Desde el icono, «Activar avisos» y repite el paso 2 con el iPhone bloqueado.
+5. Bloquea los avisos en los ajustes del sitio: la tarjeta explica cómo volver a permitirlos.

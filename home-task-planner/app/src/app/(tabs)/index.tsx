@@ -153,6 +153,7 @@ import { UpdateCards } from '@/ui/UpdateCards';
 import { NoticeCard, RecreatedCard } from '@/ui/NoticeCard';
 import { YearReviewCard } from '@/ui/YearReviewCard';
 import { FIRST_STEPS_KEY, FirstStepsCard } from '@/ui/FirstStepsCard';
+import { InstallHint } from '@/ui/InstallHint';
 import { LostAccessCard } from '@/ui/LostAccessCard';
 import { colors, fonts, radius, spacing, heading } from '@/ui/theme';
 
@@ -1020,6 +1021,7 @@ export default function HoyScreen() {
               />
             )}
             <UpdateCards />
+            {!touring && <InstallHint />}
             {!touring && !noticeOn && (
               <FirstStepsCard
                 anyDone={anyDone}

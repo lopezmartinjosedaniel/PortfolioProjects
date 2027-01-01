@@ -54,10 +54,19 @@ jobs:
       - run: npm run check
       - name: Función «avisar» (Firebase, sin red)
         run: node --experimental-strip-types ../supabase/functions/avisar/fcm.test.mjs
+      - name: Función «avisar», avisos web (VAPID, sin red)
+        run: node --experimental-strip-types ../supabase/functions/avisar/webpush.test.mjs
       - name: Función «sugerencia» (correo, sin red)
         run: node --experimental-strip-types ../supabase/functions/sugerencia/email.test.mjs
       - name: Página de descarga (novedades al día con la versión)
         run: node ../descarga/generar.mjs "$RUNNER_TEMP/pagina" https://example.invalid/hogarin.apk
+      - name: Versión web (compila)
+        # 0.112 (tablero 53, PL3 A): la misma app para el navegador. Aquí solo se comprueba que
+        # compila; la que se publica se compila con la configuración del servidor en «apk».
+        env:
+          CI: 1
+          EXPO_NO_TELEMETRY: 1
+        run: npx expo export --platform web --output-dir "$RUNNER_TEMP/web"
       - name: Licencias de las dependencias
         # 0.90.5: ninguna con copyleft fuerte (GPL, AGPL…) ni sin licencia (docs/uso-comercial.md).
         run: node ../scripts/licencias.mjs
@@ -384,6 +393,21 @@ jobs:
           node ../descarga/generar.mjs "$RUNNER_TEMP/pagina" \
             "https://github.com/${{ github.repository }}/releases/download/hogarin-latest/hogarin.apk" \
             "$(stat -c %s hogarin.apk)" "${{ github.sha }}" "$(sha256sum hogarin.apk | cut -d' ' -f1)"
+      - name: Versión web junto a la página (hogarin/app/)
+        # 0.112 (tablero 53, PL4 A): GitHub Pages, con el service worker de public/coi-sw.js para
+        # las cabeceras que pide SQLite en el navegador.
+        if: github.ref == 'refs/heads/main'
+        env:
+          CI: 1
+          EXPO_NO_TELEMETRY: 1
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          # Avisos web (0.114): la clave pública VAPID (variable, no secreto). Sin ella, la web
+          # funciona igual pero sin avisos.
+          EXPO_PUBLIC_VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+        run: |
+          npx expo export --platform web --output-dir "$RUNNER_TEMP/pagina/hogarin/app"
+          test -f "$RUNNER_TEMP/pagina/hogarin/app/coi-sw.js"
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         if: github.ref == 'refs/heads/main'
         with:

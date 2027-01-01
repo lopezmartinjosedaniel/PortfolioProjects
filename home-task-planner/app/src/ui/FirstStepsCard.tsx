@@ -5,6 +5,7 @@ import { AppState, Linking, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { db } from '@/db/client';
 import { useLocalSetting } from '@/db/hooks';
+import { IS_WEB } from '@/lib/platform';
 import { setUsageConsent, track, USAGE_CONSENT_KEY } from '@/lib/usage';
 import { setLocal } from '@/db/personalRepo';
 import { firstSteps, type FirstStepKey } from '@/domain/firstSteps';
@@ -61,6 +62,7 @@ export function FirstStepsCard({
   const joined = state === 'unido';
   const steps = firstSteps({
     joined,
+    web: IS_WEB,
     done: {
       task: anyDone,
       notify,
@@ -242,7 +244,7 @@ export function FirstStepsCard({
 }
 
 const CHEERS = [
-  'Cinco cosas para empezar con buen pie.',
+  IS_WEB ? 'Tres cosas para empezar con buen pie.' : 'Cinco cosas para empezar con buen pie.',
   '¡Primera hecha! Vas muy bien.',
   'Ya llevas dos.',
   'Más de la mitad.',

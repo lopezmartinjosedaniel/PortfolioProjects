@@ -437,6 +437,28 @@ export const FAQ: Faq[] = [
     action: { label: 'Abrir Ajustes', route: '/ajustes' },
   },
   {
+    id: 'dispositivos',
+    q: '¿Puedo usar Hogarín en la tablet y en el móvil a la vez?',
+    a: 'Sí, como la misma persona: en Hogar, toca tu fila › «Tus dispositivos» › «Añadir otro dispositivo» y escanea el QR desde el otro. Lo que marques cuenta una vez y los avisos llegan a todos. Desde ahí también quitas los que ya no uses.',
+    keys: [
+      'tablet',
+      'dispositivo',
+      'dispositivos',
+      'otro',
+      'varios',
+      'misma',
+      'persona',
+      'ordenador',
+    ],
+    action: { label: 'Tus dispositivos', route: '/tu' },
+  },
+  {
+    id: 'navegador',
+    q: '¿Hay Hogarín para el ordenador o el iPhone?',
+    a: 'Sí, en el navegador: en la página de descarga, «Usar en el navegador». Funciona igual pero sin widgets ni avisos. Tus datos se guardan sin cifrar en ese navegador: en un ordenador que usan otras personas con tu misma sesión, mejor no usarlo.',
+    keys: ['navegador', 'web', 'ordenador', 'iphone', 'ipad', 'mac', 'pc', 'windows', 'ios'],
+  },
+  {
     id: 'widget',
     q: '¿Cómo pongo el widget?',
     a: 'Hay tres: «Hoy» (lo vencido y lo pendiente, para marcarlo sin abrir la app), «Racha» (Hogarín con los días seguidos al día) y «Tiempo de hoy» (lo que te queda, en minutos). Ponlos desde Ajustes › Widgets o manteniendo pulsado un hueco de la pantalla de inicio › Widgets › Hogarín.',

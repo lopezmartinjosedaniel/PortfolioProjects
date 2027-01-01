@@ -24,7 +24,8 @@ async function reload() {
 
 function applyNative(preference: ThemePreference) {
   // Diálogos y selectores nativos con el mismo tema que la app.
-  Appearance.setColorScheme(
+  // En el navegador no existe (versión web, tablero 53).
+  Appearance.setColorScheme?.(
     preference === 'auto' ? 'unspecified' : preference === 'black' ? 'dark' : preference,
   );
 }
