@@ -33,7 +33,7 @@ página para borrar los datos.
   que acabe de independizarse, alguien de más de 55 años y, si se puede, alguien que use TalkBack o
   la letra grande.
 - Mejor hogares enteros que personas sueltas: el reparto solo se prueba de verdad entre varias.
-- Android 10 o superior. En iPhone no funciona.
+- Android 10 o superior con el APK. En iPhone, iPad u ordenador, con la versión web desde la página de descarga (en el iPhone, añadida a la pantalla de inicio).
 
 ## 3. Mensaje para enviar
 
