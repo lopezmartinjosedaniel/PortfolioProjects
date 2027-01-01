@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.109.0",
+    "cambios": [
+      "Al crear el hogar puedes añadir habitaciones que no están en la lista (estudio, garaje, trastero…) con «+ Otra habitación». Cada una empieza con quitar el polvo y aspirar cada semana, y las cambias en el último paso.",
+      "En el paso de aparatos, si falta alguno, te decimos dónde añadirlo después: Casa › Mantenimiento › «Otro aparato»."
+    ]
+  },
+  {
     "version": "0.108.0",
     "cambios": [
       "Un primer día más ligero: al crear el hogar, las tareas ya no tocan todas a la vez. Las diarias empiezan hoy y las demás se reparten por su primera semana o su primer mes, con los días equilibrados.",
