@@ -45,3 +45,11 @@ export const TIER_COLOR: Record<Tier, string> = {
   oro: '#F2C14E',
   platino: '#A9D6F0',
 };
+
+/** Contorno oscuro de cada metal (medallas y anillos, 0.107). */
+export const TIER_DEEP: Record<Tier, string> = {
+  bronce: '#7A4A1E',
+  plata: '#56616D',
+  oro: '#9C6F0A',
+  platino: '#2F6F93',
+};

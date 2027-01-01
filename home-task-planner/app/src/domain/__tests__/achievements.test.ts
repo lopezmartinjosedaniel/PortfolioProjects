@@ -1,6 +1,13 @@
 import {
   activityBest,
+  activitySeries,
+  cumulative,
   dayStates,
+  houseWeekEnds,
+  levelDates,
+  routineDays,
+  runSeries,
+  weekDots,
   progress,
   runs,
   shortNumber,
@@ -70,7 +77,114 @@ describe('logros del hogar', () => {
       return d.toISOString().slice(0, 10);
     });
     days.forEach((d, i) => states.set(d, i === 9 ? 'late' : 'ok'));
-    expect(runs(states)).toEqual({ current: 4, best: 9, total: 13, perfectWeeks: 1 });
+    // 0.107 (GM1 A): el primer fallo de la semana es un día de respiro y no rompe la racha.
+    expect(runs(states)).toEqual({
+      current: 13,
+      best: 13,
+      total: 13,
+      perfectWeeks: 1,
+      rests: ['2026-12-09'],
+    });
+    // Un segundo fallo en la misma semana sí la rompe.
+    states.set(days[11], 'late');
+    expect(runs(states)).toMatchObject({ current: 2, best: 10, total: 12, rests: ['2026-12-09'] });
+  });
+
+  it('el respiro no empieza una racha ni sirve dos veces por semana (GM1 A)', () => {
+    const states = new Map<string, 'ok' | 'late' | 'off'>([
+      ['2026-12-07', 'late'],
+      ['2026-12-08', 'ok'],
+      ['2026-12-09', 'late'],
+      ['2026-12-10', 'ok'],
+      ['2026-12-14', 'late'],
+      ['2026-12-15', 'ok'],
+    ]);
+    const { series, rests } = runSeries(states);
+    expect(rests).toEqual(['2026-12-09', '2026-12-14']);
+    expect(series.map(([, r]) => r)).toEqual([0, 1, 1, 2, 2, 3]);
+  });
+
+  it('puntos de la semana de la racha (LG1 A)', () => {
+    const states = new Map<string, 'ok' | 'late' | 'off'>([
+      ['2026-12-07', 'ok'],
+      ['2026-12-08', 'late'],
+      ['2026-12-09', 'off'],
+    ]);
+    expect(weekDots(states, ['2026-12-08'], '2026-12-10').map((d) => d.dot)).toEqual([
+      'ok',
+      'rest',
+      'off',
+      'today',
+      'future',
+      'future',
+      'future',
+    ]);
+  });
+
+  it('día de cada nivel y series (LG2 A, GM4 A)', () => {
+    const line = cumulative([
+      ['2026-12-03', 2],
+      ['2026-12-01', 3],
+      ['2026-12-05', 5],
+    ]);
+    expect(line).toEqual([
+      ['2026-12-01', 3],
+      ['2026-12-03', 5],
+      ['2026-12-05', 10],
+    ]);
+    expect(levelDates([1, 5, 10, 20], line)).toEqual([
+      '2026-12-01',
+      '2026-12-03',
+      '2026-12-05',
+      null,
+    ]);
+    expect(activitySeries(['2026-12-01', '2026-12-02', '2026-12-04'])).toEqual([
+      ['2026-12-01', 1],
+      ['2026-12-02', 2],
+      ['2026-12-04', 1],
+    ]);
+  });
+
+  it('semanas con toda la casa y rutinas acabadas (GM5 A)', () => {
+    const recs = [
+      { doneOn: '2026-11-30', roomId: 'a' },
+      { doneOn: '2026-12-02', roomId: 'b' },
+      { doneOn: '2026-12-08', roomId: 'a' },
+      { doneOn: '2026-12-15', roomId: 'a' },
+      { doneOn: '2026-12-16', roomId: 'b' },
+    ];
+    // La semana de hoy aún no cuenta.
+    expect(houseWeekEnds(recs, ['a', 'b'], '2026-12-17')).toEqual(['2026-12-06']);
+    expect(houseWeekEnds(recs, [], '2026-12-17')).toEqual([]);
+    const done = new Map([
+      ['t1', new Set(['2026-12-01', '2026-12-02'])],
+      ['t2', new Set(['2026-12-02'])],
+    ]);
+    expect(routineDays([{ taskIds: ['t1', 't2'] }, { taskIds: ['t1'] }], done)).toEqual([
+      '2026-12-02',
+    ]);
+  });
+
+  it('los logros de varias personas no salen con una sola (GM5 A)', () => {
+    const totals = {
+      runs: { current: 0, best: 0, total: 0, perfectWeeks: 0 },
+      activityBest: 0,
+      completions: 0,
+      minutes: 0,
+      helped: 6,
+      thanks: 30,
+    };
+    const ids = (shared: boolean) => progress(totals, shared).map((p) => p.family.id);
+    expect(ids(true)).toEqual(
+      expect.arrayContaining(['mano', 'gracias', 'casa', 'cuidar', 'rutinas']),
+    );
+    expect(ids(false)).not.toContain('mano');
+    expect(ids(false)).not.toContain('gracias');
+    expect(progress(totals).find((p) => p.family.id === 'gracias')).toMatchObject({
+      value: 30,
+      reached: 25,
+      next: 100,
+    });
   });
 
   it('constancia: días seguidos con algo hecho', () => {

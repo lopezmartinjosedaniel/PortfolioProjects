@@ -372,6 +372,15 @@ gestionar toda la cuenta: solo lo usa ese trabajo, sin código de terceros salvo
   caracteres como mucho (el máximo de un texto por `guard_row`); la app guarda como mucho 20 de cada.
   Las versiones anteriores no envían la columna y no la borran (prueba SQL).
 
+### Reto del hogar y juego (0.107, lienzo de UX 52.1)
+
+- `household_settings.house_challenge` (migración `20270429000000_reto_hogar.sql`): solo
+  `{"id","start"}` de un catálogo fijo, sin textos libres; la app descarta cualquier otro valor. Lo
+  cambia cualquiera del hogar; RLS y `sync_push` como el resto de la fila. Restricción: objeto JSON
+  de 200 caracteres como mucho. Las versiones anteriores no la borran (prueba SQL).
+- La vitrina de trofeos, las fechas de los logros y el accesorio de Hogarín se guardan solo en el
+  móvil (`local_settings`), no se sincronizan y no llevan datos de personas.
+
 ## Decimoséptima fase (0.106.1, sin pasos manuales)
 
 Repaso de lo que ha cambiado desde la decimosexta (mensajes del hogar, pagos compartidos, reportar

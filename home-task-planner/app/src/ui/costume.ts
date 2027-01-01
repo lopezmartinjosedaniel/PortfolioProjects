@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
+import type { Accessory } from '@/domain/accessories';
 import type { Costume } from '@/domain/festive';
 import type { MascotColor } from '@/domain/mascot';
 
@@ -43,5 +44,25 @@ export function useMascotColor(): MascotColor {
       return () => colorListeners.delete(l);
     },
     () => color,
+  );
+}
+
+/** Accesorio del armario que lleva Hogarín en este móvil (0.107). Lo fija `CostumeBridge`. */
+let accessory: Accessory | null = null;
+const accessoryListeners = new Set<() => void>();
+
+export function setAccessory(next: Accessory | null) {
+  if (next === accessory) return;
+  accessory = next;
+  accessoryListeners.forEach((l) => l());
+}
+
+export function useAccessory(): Accessory | null {
+  return useSyncExternalStore(
+    (l) => {
+      accessoryListeners.add(l);
+      return () => accessoryListeners.delete(l);
+    },
+    () => accessory,
   );
 }

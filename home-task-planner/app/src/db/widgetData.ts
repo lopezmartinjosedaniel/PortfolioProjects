@@ -1,3 +1,5 @@
+import { ACCESSORY_KEY, parseAccessory, wornAccessory, type Accessory } from '@/domain/accessories';
+import { unlockedIds } from '@/domain/achievements';
 import { isNull } from 'drizzle-orm';
 
 import { onVacation } from '@/domain/absences';
@@ -56,6 +58,8 @@ export type WidgetData =
       greeting?: string | null;
       /** Color de Hogarín elegido en Ajustes (0.74). */
       color?: MascotColor;
+      /** Accesorio del armario (0.107, GM2 A), sin disfraz de fiesta. */
+      accessory?: Accessory | null;
       /** Cara de Hogarín según cómo va el día (0.38); null si está oculta en Ajustes. */
       mascot: Expression | null;
       /** Pendientes mías (y conjuntas o sin nadie), las vencidas primero. */
@@ -152,7 +156,12 @@ export function widgetData(db: Db, today: ISODate): WidgetData {
     .filter((v) => !shared || v.doneTodayBy.includes(me.id))
     .reduce((s, v) => s + v.estMinutes, 0);
   // La racha de «al día» hasta ayer; hoy suma cuando ya no queda nada hecho algo.
-  const runs = achievementsData(db, today).totals.runs.current;
+  const achievements = achievementsData(db, today);
+  const runs = achievements.totals.runs.current;
+  const accessory =
+    showMascot && !costume
+      ? wornAccessory(parseAccessory(getLocal(db, ACCESSORY_KEY)), unlockedIds(achievements.list))
+      : null;
   const streak = runs + (pending.length === 0 && done.length > 0 && !vacation ? 1 : 0);
   return {
     kind: 'ready',
@@ -160,6 +169,7 @@ export function widgetData(db: Db, today: ISODate): WidgetData {
     costume,
     greeting,
     color,
+    accessory,
     pending,
     done,
     vacation,

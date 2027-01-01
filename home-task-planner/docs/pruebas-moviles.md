@@ -199,7 +199,7 @@ Cómo usarla:
 - [ ] **5.50** En Hoy, toca la lupa. Escribe «NEVERA», «baño» (sin y con tilde), «espejo» (un paso del baño) y «limpiar cocina»: comprueba el orden, «Paso: Espejo» y la habitación como botón arriba. Abre un resultado y vuelve. Escribe algo que no exista y pulsa «Crear «…»». Repite desde la lupa de Habitaciones. Con TalkBack, cada resultado lee nombre, habitación y cuándo toca.
 
 - [ ] **5.51** Marca una tarea con el ✓: el confeti sale del ✓ y no tapa nada (puedes tocar otra fila mientras cae). Desliza otra a la derecha: sale de donde soltaste. Márcala desde su ficha: sale del centro. Haz lo último de hoy: llueve confeti con «¡Todo hecho por hoy!». Cierra y abre la app: no vuelve a llover. Acaba una rutina en el modo rutina: llueve. Consigue un logro: estallido dorado bajo el aviso.
-- [ ] **5.52** Apaga Ajustes › «Confeti al terminar» y marca una tarea: sin confeti (sí vibra y sale el ✓). Vuelve a encenderlo, activa «Quitar animaciones» en Accesibilidad del móvil y marca otra: sin confeti. Con TalkBack, el confeti no se lee.
+- [ ] **5.52** Pon Ajustes › Aspecto › «Confeti» en Nada y marca una tarea: sin confeti (sí vibra y sale el ✓). Vuelve a Normal, activa «Quitar animaciones» en Accesibilidad del móvil y marca otra: sin confeti. Con TalkBack, el confeti no se lee.
 
 - [ ] **5.53** Con TalkBack, en Hoy: cada tarea lee «Nombre. Vencida hace N días, Habitación. N de M pasos. Nota» y ofrece «Marcar como hecha» y «Aplazar» en las acciones. Las cabeceras plegables dicen si están abiertas. En Logros, «N de M niveles». En Estadísticas, «Aviso: reparto desequilibrado». Repite en Habitaciones, una habitación, la ficha, Nueva tarea, Calendario, Rutinas, Hogar, Buscar y Ajustes, y apunta en `docs/auditoria-accesibilidad.md` lo que no se entienda.
 - [ ] **5.54** Con el tema claro y luego el oscuro y la letra del móvil al máximo, recorre esas mismas pantallas: ningún texto cortado ni solapado, «Ambos» y las iniciales de las personas se leen bien, y las casillas sin marcar se distinguen.
@@ -809,3 +809,16 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 5. La ficha de una tarea con guía sigue teniendo «¿Cómo se hace?», y Ayuda › «Cómo se hace cada tarea» abre todas las guías.
 6. TalkBack: cada fila lee el nombre, el aviso o el valor y para qué sirve.
 7. (0.106.1) Hogar › Juntos: «Tope diario» debajo de «Reparto de la semana», con el valor («Sin tope» o «N min»); al tocarlo se elige y Hoy avisa con el tope nuevo. Ajustes ya no tiene «Mi día».
+
+### 5.142 · Logros, confeti y juego sin presión (0.107, lienzo de UX 52.1)
+
+1. Logros del hogar: la racha con los 7 días de la semana, la vitrina (4 copas con su número), «Lo siguiente», los tres anillos (Hoy bronce, Semana plata, Mes oro) y las medallas de platino con estrellas. Nada se corta con la letra grande.
+2. Toca una copa de la vitrina: dice qué la da y cuándo fue la última. Consigue un reto de hoy: el bronce sube en 1.
+3. Toca un anillo: hoja con sus tres retos y lo que falta. Toca «ⓘ Cómo funciona»: racha, retos, logros y los cuatro metales.
+4. Toca una medalla: hoja con sus niveles; los conseguidos con fecha.
+5. Deja una tarea vencida un día de la semana con racha: el día sale en amarillo y la racha sigue. Un segundo día con vencidas esa semana sí la rompe.
+6. «Un reto para todo el hogar»: elige «Toda la casa en una semana» y haz algo en cada habitación (desde dos móviles): trofeo de oro y confeti dorado. En el otro móvil se ve el mismo reto. «Dejar el reto» lo quita en los dos.
+7. El armario de Hogarín: los bloqueados dicen con qué logro se abren; elige uno desbloqueado y Hogarín lo lleva en Hoy y en los tres widgets. Con un disfraz de fiesta, manda el disfraz.
+8. Confeti: al recibir unas gracias con la app abierta, corazones; con un logro (modo de prueba, «+»), estrellas de platino. Ajustes › Aspecto › Confeti: Nada no saca nada, Mucho saca más. Quien lo tenía apagado ve «Nada» marcado.
+9. Vuestra historia: los hitos del hogar con su fecha, el último arriba y «Creasteis el hogar» al final.
+10. TalkBack: la racha dice los días de la semana; cada copa, anillo y medalla dice su número y su metal.

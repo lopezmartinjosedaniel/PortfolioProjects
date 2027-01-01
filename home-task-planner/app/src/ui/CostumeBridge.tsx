@@ -14,13 +14,16 @@ import {
   festiveCostume,
 } from '@/domain/festive';
 import { MASCOT_COLOR_KEY, parseMascotColor } from '@/domain/mascot';
+import { ACCESSORY_KEY, parseAccessory, wornAccessory } from '@/domain/accessories';
+import { unlockedIds } from '@/domain/achievements';
+import { achievementsData } from '@/db/achievementsData';
 import { useToday } from '@/lib/useToday';
 
-import { setCostume, setMascotColor } from './costume';
+import { setAccessory, setCostume, setMascotColor } from './costume';
 
 /**
  * Pone a Hogarín el disfraz del día (0.47), salvo con «Disfraces en fiestas» apagado, y el color
- * elegido en Ajustes (0.74).
+ * elegido en Ajustes (0.74), y el accesorio del armario (0.107).
  */
 export function CostumeBridge() {
   const today = useToday();
@@ -32,9 +35,20 @@ export function CostumeBridge() {
   const holidays = useLocalSetting(HOLIDAYS_KEY);
   const icon = useLocalSetting(FESTIVE_ICON_KEY) === '1';
   const color = parseMascotColor(useLocalSetting(MASCOT_COLOR_KEY));
+  const chosen = parseAccessory(useLocalSetting(ACCESSORY_KEY));
   useEffect(() => {
     setMascotColor(color);
   }, [color]);
+  useEffect(() => {
+    // El accesorio del armario (0.107), si sigue desbloqueado.
+    let worn = null;
+    try {
+      worn = chosen ? wornAccessory(chosen, unlockedIds(achievementsData(db, today).list)) : null;
+    } catch {
+      worn = null;
+    }
+    setAccessory(mascotOn ? worn : null);
+  }, [chosen, mascotOn, today]);
   useEffect(() => {
     const costume = festive ? festiveCostume(today, readFestiveSettings(db)) : null;
     setCostume(mascotOn ? costume : null);

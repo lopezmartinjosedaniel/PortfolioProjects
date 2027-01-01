@@ -4,7 +4,7 @@ import { SvgXml } from 'react-native-svg';
 
 import { mascotSvg, outlineFor, type Expression, type MascotProp } from '@/domain/mascot';
 
-import { useCostume, useMascotColor } from './costume';
+import { useAccessory, useCostume, useMascotColor } from './costume';
 
 export { EXPRESSIONS, type Expression, type MascotProp } from '@/domain/mascot';
 
@@ -35,6 +35,7 @@ export function Mascot({
   const [blink, setBlink] = useState(false);
   const costume = useCostume();
   const color = useMascotColor();
+  const accessory = useAccessory();
   useEffect(() => {
     if (!blinks) return;
     let close: ReturnType<typeof setTimeout> | null = null;
@@ -63,6 +64,7 @@ export function Mascot({
           prop,
           outline: outlineFor(size),
           extras,
+          accessory,
         })}
         width={size}
         height={size}

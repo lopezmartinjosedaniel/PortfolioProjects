@@ -52,6 +52,7 @@ import { Toggle } from '@/ui/Toggle';
 import { ChatSettings } from '@/ui/ChatSettings';
 import { CalendarSettings } from '@/ui/CalendarSettings';
 import { CONFETTI_KEY } from '@/ui/celebrations';
+import { AMOUNT_LABEL, AMOUNTS, parseAmount } from '@/domain/confetti';
 import { currentAccountId, isOperator } from '@/sync/supabase';
 import { FESTIVE_KEY, festiveHelp } from '@/domain/festive';
 import { readFestiveSettings } from '@/db/festiveSettings';
@@ -182,7 +183,7 @@ export default function AjustesScreen() {
   const festiveOn = useLocalSetting(FESTIVE_KEY) !== 'off';
   const mascotColor = parseMascotColor(useLocalSetting(MASCOT_COLOR_KEY));
   const today = useToday();
-  const confettiOn = useLocalSetting(CONFETTI_KEY) !== 'off';
+  const confettiAmount = parseAmount(useLocalSetting(CONFETTI_KEY));
   const [theme, setTheme] = useState<ThemePreference>(readThemePreference);
   const sync = useSyncStatus();
   // Se vuelve a mirar tras cada sincronización: la cuenta se crea en la primera.
@@ -573,20 +574,22 @@ export default function AjustesScreen() {
               />
             )}
           </View>
-          <View style={styles.row}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <FieldLabel>Confeti al terminar</FieldLabel>
-              <Text style={styles.help}>
-                Un poco de confeti al marcar una tarea, una lluvia al acabar lo de hoy o una rutina
-                y un estallido dorado con cada logro. Si tienes «Quitar animaciones» en el móvil, no
-                sale.
-              </Text>
+          <View style={{ gap: spacing.sm }}>
+            <FieldLabel>Confeti</FieldLabel>
+            <Text style={styles.help}>
+              Al marcar una tarea, al acabar lo de hoy o una rutina, con cada trofeo (en su metal),
+              con las gracias y en las fiestas. Si tienes «Quitar animaciones» en el móvil, no sale.
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+              {AMOUNTS.map((a) => (
+                <Chip
+                  key={a}
+                  label={AMOUNT_LABEL[a]}
+                  selected={confettiAmount === a}
+                  onPress={() => setLocal(db, CONFETTI_KEY, a === 'normal' ? null : a)}
+                />
+              ))}
             </View>
-            <Toggle
-              accessibilityLabel="Confeti al terminar"
-              value={confettiOn}
-              onValueChange={(on) => setLocal(db, CONFETTI_KEY, on ? null : 'off')}
-            />
           </View>
         </Card>
 

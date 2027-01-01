@@ -1,3 +1,4 @@
+import type { Accessory } from '@/domain/accessories';
 import { FlexWidget, ListWidget, TextWidget } from 'react-native-android-widget';
 
 import type { WidgetData, WidgetItem } from '@/db/widgetData';
@@ -167,15 +168,21 @@ function MascotWidget({
   size,
   costume = null,
   color = 'verde',
+  accessory = null,
 }: {
   expression: Expression;
   size: number;
   costume?: Costume | null;
   color?: MascotColor;
+  accessory?: Accessory | null;
 }) {
   return (
     <WidgetSvg
-      svg={mascotSvg(expression, false, false, costume, { color, outline: outlineFor(size) })}
+      svg={mascotSvg(expression, false, false, costume, {
+        color,
+        outline: outlineFor(size),
+        accessory,
+      })}
       style={{ width: size, height: size }}
     />
   );
@@ -279,6 +286,7 @@ function Message({
   mascot,
   costume = null,
   color,
+  accessory = null,
   compact,
   mascotSize = compact ? 44 : 52,
 }: {
@@ -288,6 +296,7 @@ function Message({
   mascot: Expression | null;
   costume?: Costume | null;
   color?: MascotColor;
+  accessory?: Accessory | null;
   compact: boolean;
 }) {
   const texts = (
@@ -324,7 +333,13 @@ function Message({
       }}
     >
       {mascot && (
-        <MascotWidget expression={mascot} size={mascotSize} costume={costume} color={color} />
+        <MascotWidget
+          expression={mascot}
+          size={mascotSize}
+          costume={costume}
+          color={color}
+          accessory={accessory}
+        />
       )}
       {texts}
     </FlexWidget>
@@ -425,6 +440,7 @@ export function TodayWidget({
       mascot={data.mascot}
       costume={data.costume}
       color={data.color}
+      accessory={data.kind === 'ready' ? data.accessory : null}
       compact={compact}
       mascotSize={compact ? Math.max(20, Math.min(44, usable - padY * (thin ? 1 : 2))) : 52}
       {...messageFor(data)}
@@ -445,6 +461,7 @@ export function TodayWidget({
           size={Math.max(20, Math.min(44, usable - padY * (thin ? 1 : 2)))}
           costume={data.costume}
           color={data.color}
+          accessory={data.kind === 'ready' ? data.accessory : null}
         />
       )}
       <FlexWidget clickAction="OPEN_APP" style={{ flex: 1, flexDirection: 'column' }}>
@@ -576,6 +593,7 @@ export function TodayWidget({
                 size={HEADER_MASCOT}
                 costume={data.costume}
                 color={data.color}
+                accessory={data.kind === 'ready' ? data.accessory : null}
               />
             )}
             <FlexWidget style={{ flex: 1, flexDirection: 'column', flexGap: 4 }}>
