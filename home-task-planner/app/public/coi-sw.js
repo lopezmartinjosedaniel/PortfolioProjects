@@ -40,3 +40,35 @@ self.addEventListener('fetch', (event) => {
     }),
   );
 });
+
+/*
+ * Avisos web (0.114, tablero 53, PL7 A). Llegan sin contenido: solo dicen que hay novedades en
+ * el hogar. Si Hogarín está abierta y a la vista, sincroniza sin enseñar nada; si no, un aviso
+ * genérico (el iPhone exige enseñar uno por cada aviso que llega).
+ */
+self.addEventListener('push', (event) => {
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      clients.forEach((c) => c.postMessage({ hogarin: 'sync' }));
+      if (clients.some((c) => c.visibilityState === 'visible' && c.focused)) return undefined;
+      return self.registration.showNotification('Hogarín', {
+        body: 'Hay novedades en tu hogar. Toca para verlas.',
+        icon: new URL('icono-192.png', self.registration.scope).href,
+        badge: new URL('icono-192.png', self.registration.scope).href,
+        tag: 'sync',
+        lang: 'es',
+      });
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      const open = clients.find((c) => c.url.startsWith(self.registration.scope));
+      if (open) return open.focus();
+      return self.clients.openWindow(self.registration.scope);
+    }),
+  );
+});

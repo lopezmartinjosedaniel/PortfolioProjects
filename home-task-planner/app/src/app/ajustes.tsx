@@ -27,6 +27,7 @@ import {
 } from '@/db/hooks';
 import { GROUP_APP_NAME } from '@/domain/groupChat';
 import { IS_WEB } from '@/lib/platform';
+import { WebNoticesCard } from '@/ui/WebNoticesCard';
 import { useLayoutClass } from '@/ui/layout';
 import { RoutePane, usePaneNav } from '@/ui/RoutePane';
 import { TwoPane } from '@/ui/TwoPane';
@@ -424,6 +425,8 @@ export default function AjustesScreen() {
               </Card>
             </>
           )}
+
+          {IS_WEB && <WebNoticesCard />}
 
           <SectionTitle onLayout={anchor('Aspecto')}>Aspecto</SectionTitle>
           <Card style={{ gap: spacing.md }}>

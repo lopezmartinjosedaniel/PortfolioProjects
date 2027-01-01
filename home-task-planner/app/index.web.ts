@@ -15,4 +15,9 @@ void (async () => {
   require('expo-sqlite/localStorage/install');
   require('./src/lib/installLog');
   require('expo-router/entry');
+  // Avisos web (0.114): el service worker pide sincronizar cuando llega uno.
+  navigator.serviceWorker?.addEventListener('message', (event: MessageEvent) => {
+    if ((event.data as { hogarin?: string } | null)?.hogarin !== 'sync') return;
+    void import('./src/sync/manager').then((m) => m.syncNow()).catch(() => undefined);
+  });
 })();

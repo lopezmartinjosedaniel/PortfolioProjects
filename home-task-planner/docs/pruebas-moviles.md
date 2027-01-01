@@ -880,3 +880,13 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 3. Compartir › «Añadir a pantalla de inicio». Ábrela desde el icono: se ve a pantalla completa, sin la barra de Safari, y la tarjeta no sale.
 4. Lo mismo en un iPad (que se presenta como un Mac): también reconoce que es un iPad.
 5. Una semana sin abrirla desde el icono: los datos siguen ahí.
+
+### 5.149 · Avisos en el navegador (0.114, lienzo de UX 53, PL7 A)
+
+Antes: claves VAPID creadas con `node scripts/vapid.mjs`, `VAPID_PUBLIC_KEY` como variable del repositorio, las dos claves como secretos de la función «avisar» y la función desplegada.
+
+1. En el ordenador, Ajustes › «Avisos en este navegador» › «Activar avisos»: el navegador pide permiso; al aceptarlo, la tarjeta dice «Activados».
+2. Con la pestaña cerrada, otra persona marca una tarea en su móvil: llega «Hay novedades en tu hogar». Al tocarlo se abre Hogarín con el cambio.
+3. Con Hogarín abierta y a la vista, no sale aviso pero el cambio aparece solo.
+4. En el iPhone, sin añadirla a la pantalla de inicio, la tarjeta explica que primero hay que añadirla. Desde el icono, «Activar avisos» y repite el paso 2 con el iPhone bloqueado.
+5. Bloquea los avisos en los ajustes del sitio: la tarjeta explica cómo volver a permitirlos.

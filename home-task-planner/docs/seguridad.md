@@ -446,6 +446,15 @@ de descarga.
 - **Web en el iPhone**: la misma que en el navegador (decimonovena fase). Al abrirse pide al
   navegador que no borre sus datos (`navigator.storage.persist`).
 
+### Avisos web (0.114)
+
+| #   | Riesgo revisado                                            | Cómo queda                                                                                                                                                                                                 |
+| --- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 75  | Que «avisar» mande peticiones a cualquier dirección (SSRF) | El servidor solo guarda direcciones https de Google, Mozilla, Apple y Microsoft (`web_push_endpoint_ok`) y la función lo vuelve a comprobar antes de enviar; las demás se borran. Pruebas en los dos lados |
+| 76  | Contenido del hogar en servicios de avisos de terceros     | Los avisos van sin cuerpo: el servicio solo sabe que hay un aviso. El navegador enseña un texto fijo                                                                                                       |
+| 77  | Clave privada VAPID                                        | Solo como secreto de la función en Supabase; se crea con `scripts/vapid.mjs` en el ordenador de quien opera. En la web y en el repositorio solo va la pública                                              |
+| 78  | Leer las suscripciones de otras personas                   | Como los tokens de Android: `push_tokens` sin permisos para la app; cada dispositivo guarda solo el suyo con `set_push_token`                                                                              |
+
 ## Cobertura
 
 Repaso por las categorías de OWASP MASVS (app móvil) y OWASP API Security Top 10 (servidor), con

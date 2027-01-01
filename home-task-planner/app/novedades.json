@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.114.0",
+    "cambios": [
+      "Avisos en el navegador: en Ajustes › «Avisos en este navegador», Hogarín te avisa cuando alguien del hogar marca o cambia algo, aunque la tengas cerrada.",
+      "En el iPhone funcionan con Hogarín añadida a la pantalla de inicio.",
+      "El aviso no dice qué ha pasado: lo ves al abrirla."
+    ]
+  },
+  {
     "version": "0.113.0",
     "cambios": [
       "En el iPhone y el iPad, la página de descarga lleva directa a la versión web, con los pasos para añadirla a la pantalla de inicio.",

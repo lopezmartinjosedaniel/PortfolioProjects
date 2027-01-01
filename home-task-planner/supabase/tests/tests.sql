@@ -1741,5 +1741,35 @@ select pg_temp.check((select user_id = '00000000-0000-0000-0000-000000000de1' fr
 select pg_temp.as_user(:ana);
 select pg_temp.check(not public.is_member('h1'), 'el móvil quitado pierde el acceso');
 reset role;
+-- Avisos web (0.114): solo servicios de avisos conocidos, por https.
+select pg_temp.as_user(:pau);
+select public.set_push_token('h1', 'webpush:https://fcm.googleapis.com/fcm/send/abcDEF123_-:APA91b');
+reset role;
+select pg_temp.check(exists (select 1 from public.push_tokens
+  where token = 'webpush:https://fcm.googleapis.com/fcm/send/abcDEF123_-:APA91b'),
+  'se guarda un aviso web de un servicio conocido');
+select pg_temp.as_user(:pau);
+do $$
+declare e text;
+begin
+  foreach e in array array[
+    'webpush:https://evil.example/fcm/send/abcdefghijklmnop',
+    'webpush:http://fcm.googleapis.com/fcm/send/abcdefghijk',
+    'webpush:https://fcm.googleapis.com.evil.example/x/abcdefg',
+    'webpush:https://web.push.apple.com/a b c d e f g h i j']
+  loop
+    begin
+      perform public.set_push_token('h1', e);
+      raise exception 'FALLA: se aceptó %', e;
+    exception when invalid_parameter_value then null;
+    end;
+  end loop;
+  raise notice 'ok · los avisos web de otros sitios o sin https no se aceptan';
+end $$;
+reset role;
+select pg_temp.check(public.web_push_endpoint_ok('https://web.push.apple.com/QGuQyavXutnMH')
+  and public.web_push_endpoint_ok('https://wns2-db5p.notify.windows.com/w/?token=BQYAAAB')
+  and public.web_push_endpoint_ok('https://updates.push.services.mozilla.com/wpush/v2/gAAAA'),
+  'Apple, Microsoft y Mozilla son servicios de avisos web conocidos');
 \o
 \echo 'Todas las pruebas del servidor han pasado'

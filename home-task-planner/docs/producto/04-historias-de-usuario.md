@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.113.0 · enero de 2027._
+_Versión del producto: 0.114.0 · enero de 2027._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -129,8 +129,20 @@ Como miembro con iPhone o iPad, quiero usar Hogarín como una app.
   «Entendido» la quita.
 - La app nativa de iOS se compila en las máquinas macOS de GitHub Actions (simulador, sin
   firmar), para tenerla lista. Repartirla por TestFlight necesita la cuenta de Apple (99 $ al
-  año) y se hará cuando haya quien la pruebe. Los avisos en el iPhone llegarán con los avisos
-  web (PL7 A).
+  año) y se hará cuando haya quien la pruebe. Los avisos en el iPhone llegan con los avisos
+  web (HU1.11).
+
+**HU1.11 · Avisos en el navegador** — M · 0.114 (lienzo 53, PL7 A) · ✅
+Como miembro que usa la web (o el iPhone con la web), quiero enterarme cuando alguien del hogar
+cambia algo.
+
+- Ajustes › «Avisos en este navegador» › «Activar avisos» pide permiso al navegador. En el iPhone
+  y el iPad, primero hay que añadirla a la pantalla de inicio; la tarjeta lo explica.
+- Dado el permiso, cuando otra persona del hogar sube un cambio, entonces llega un aviso
+  «Hay novedades en tu hogar» (sin decir qué) y, si Hogarín está abierta y a la vista, solo
+  sincroniza. Tocar el aviso abre Hogarín.
+- Los recordatorios a una hora siguen siendo de la app de Android: la web no puede programarlos.
+- Con el permiso bloqueado, la tarjeta dice cómo permitirlo en los ajustes del sitio.
 
 ## E2 · Bienvenida y sugerencias
 

@@ -54,6 +54,8 @@ jobs:
       - run: npm run check
       - name: Función «avisar» (Firebase, sin red)
         run: node --experimental-strip-types ../supabase/functions/avisar/fcm.test.mjs
+      - name: Función «avisar», avisos web (VAPID, sin red)
+        run: node --experimental-strip-types ../supabase/functions/avisar/webpush.test.mjs
       - name: Función «sugerencia» (correo, sin red)
         run: node --experimental-strip-types ../supabase/functions/sugerencia/email.test.mjs
       - name: Página de descarga (novedades al día con la versión)
@@ -400,6 +402,9 @@ jobs:
           EXPO_NO_TELEMETRY: 1
           EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          # Avisos web (0.114): la clave pública VAPID (variable, no secreto). Sin ella, la web
+          # funciona igual pero sin avisos.
+          EXPO_PUBLIC_VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
         run: |
           npx expo export --platform web --output-dir "$RUNNER_TEMP/pagina/hogarin/app"
           test -f "$RUNNER_TEMP/pagina/hogarin/app/coi-sw.js"

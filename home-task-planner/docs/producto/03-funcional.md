@@ -1,6 +1,6 @@
 # Documento funcional — Hogarín
 
-_Versión del producto: 0.113.0 · enero de 2027._
+_Versión del producto: 0.114.0 · enero de 2027._
 
 Qué hace Hogarín, para quién, con qué reglas y en qué pantallas. Las historias de usuario con sus
 criterios de aceptación están en [04-historias-de-usuario.md](04-historias-de-usuario.md) y el
@@ -203,6 +203,9 @@ rápidos, y Ajustes no los enseña; Primeros pasos son tres.
 En el iPhone y el iPad (0.113, PL5 B): la página de descarga lleva a la web y explica cómo ponerla
 en la pantalla de inicio; en Safari sin instalar, Hoy lo recuerda una vez. La app nativa de iOS
 solo se compila, para el simulador (PL6 A).
+
+Avisos en el navegador (0.114, PL7 A): Ajustes › «Avisos en este navegador». Solo avisan de lo
+que cambian los demás, sin contenido; los recordatorios a una hora son de Android.
 
 Entradas externas: widgets, avisos (con acciones), enlace de invitación, accesos directos de
 Android («Añadir tarea», «Tengo 15 minutos», «Lo urgente»).
