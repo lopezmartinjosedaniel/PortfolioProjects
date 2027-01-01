@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Stack } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -7,7 +7,7 @@ import { db } from '@/db/client';
 import { useMembers, useTaskViews } from '@/db/hooks';
 import { pinPlan, restorePins, type PinBackup } from '@/db/planning';
 import { addDays, formatLongDate, formatRelativeDay } from '@/domain/dates';
-import { VISIT_MAX_DAYS, visitPlan, type VisitScope } from '@/domain/visitPlan';
+import { initialVisitOffset, VISIT_MAX_DAYS, visitPlan, type VisitScope } from '@/domain/visitPlan';
 import { useToday } from '@/lib/useToday';
 import { Button, EmptyState } from '@/ui/components';
 import { MemberBadge, rowBadge } from '@/ui/MemberBadge';
@@ -22,7 +22,9 @@ export default function Visitas() {
   const today = useToday();
   const people = useMembers();
   const { views, roomViews } = useTaskViews(today);
-  const [offset, setOffset] = useState(2);
+  // Desde Calendario › «¿Viene alguien?» (0.106, MV1 A) llega el día elegido.
+  const { day } = useLocalSearchParams<{ day?: string }>();
+  const [offset, setOffset] = useState(() => initialVisitOffset(day, today));
   const [scope, setScope] = useState<VisitScope>('comunes');
   const [saved, setSaved] = useState<PinBackup[] | null>(null);
   const visit = addDays(today, offset);

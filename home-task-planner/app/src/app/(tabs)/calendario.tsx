@@ -204,13 +204,21 @@ export default function CalendarioScreen() {
         : []),
     ];
   };
+  // «¿Viene alguien?» (0.106, lienzo de UX 51.2, MV1 A): Visitas, junto a las ausencias.
   const absenceButton = (day: ISODate) =>
     day >= today && (
-      <Button
-        label="Apuntar ausencia o vacaciones"
-        variant="secondary"
-        onPress={() => router.push({ pathname: '/ausencias', params: { day } })}
-      />
+      <>
+        <Button
+          label="¿Viene alguien?"
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/visitas', params: { day } })}
+        />
+        <Button
+          label="Apuntar ausencia o vacaciones"
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/ausencias', params: { day } })}
+        />
+      </>
     );
 
   // Pantallas anchas (0.91, PA1): el día elegido, a la derecha.

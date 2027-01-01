@@ -58,7 +58,7 @@ describe('Ideas para tu casa (0.105, lienzo de UX 46.1)', () => {
 
   it('Casa: «Ideas para tu casa» con aviso solo si hay nuevas (TR1 A)', () => {
     expect(CASA_TOOLS.find((t) => t.id === 'ideas')?.route).toBe('/ideas');
-    const none = { missingCosts: 0, warranties: 0, deep: null, deepSeason: null };
+    const none = { warranties: 0, deep: null, deepSeason: null };
     expect(casaTools(none).find((t) => t.id === 'ideas')?.badge).toBeNull();
     expect(casaTools({ ...none, ideas: 3 })[0]).toMatchObject({ id: 'ideas', badge: '3 nuevas' });
   });

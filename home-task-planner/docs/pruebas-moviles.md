@@ -799,3 +799,12 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 4. En fiestas: la guirnalda va de borde a borde en los tres widgets y no se sale por las esquinas; en «Hoy», el saludo va en su línea debajo.
 5. Intenta encoger cada widget al mínimo: de ancho, Racha no baja de 120 dp, Tiempo de 180 dp y Hoy de 300 dp (4 columnas en la mayoría de móviles); en el mínimo nada se corta.
 6. (0.105.4) Amplía cada widget a dos filas y vuelve a reducirlo: los tres vuelven a una fila. En una fila, la cifra, la frase y «Hecha» se leen enteras.
+
+### 5.141 · Herramientas repartidas (0.106, lienzo de UX 51.2, MV1–MV6)
+
+1. Actualiza desde la 0.105.4: en Casa sale una vez «Hemos ordenado las herramientas» con dónde está cada una; ciérralo con ✕ y no vuelve. En una instalación nueva no sale.
+2. Casa: bajo «Toda la casa», «Para la casa» con A fondo, Mantenimiento e Ideas para tu casa en filas; sin aviso, cada una dice para qué sirve; con aviso (temporada, garantía, ideas nuevas), la píldora y pasa arriba. No hay nada que deslizar a los lados.
+3. Calendario: toca un día de hoy en adelante; «¿Viene alguien?» abre Visitas con ese día elegido (si es dentro de los próximos 7). En un día pasado no sale.
+4. Hogar: «Juntos» con «Reparto de la semana» (si hay más de una persona) y «Bajar el ritmo»; «Dinero» con «Gastos», «N sin coste» si falta algún coste y el saldo del mes («Sam te debe…», «Debes… a…» o «Cuentas al día»), que coincide con el de la pantalla de Gastos.
+5. La ficha de una tarea con guía sigue teniendo «¿Cómo se hace?», y Ayuda › «Cómo se hace cada tarea» abre todas las guías.
+6. TalkBack: cada fila lee el nombre, el aviso o el valor y para qué sirve.
