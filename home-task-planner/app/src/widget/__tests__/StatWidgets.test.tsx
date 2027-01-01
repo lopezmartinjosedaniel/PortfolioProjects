@@ -215,3 +215,27 @@ describe('guirnalda de fiesta en «Racha» y «Tiempo de hoy» (0.105.1, lienzo 
     expect(racha.children[0].props.height).toBe(8);
   });
 });
+
+describe('tamaños mínimos de los widgets (0.105.4)', () => {
+  // Android cuenta las filas con la celda en horizontal (la más baja, a veces < 60 dp): un alto
+  // mínimo mayor obliga a dos filas y, una vez ampliado, el widget ya no se puede reducir.
+  const providers = (
+    require('../../../app.json') as {
+      expo: {
+        plugins: (
+          string | [string, { widgets?: { name: string; minWidth: string; minHeight: string }[] }]
+        )[];
+      };
+    }
+  ).expo.plugins.flatMap((p) => (Array.isArray(p) && p[1].widgets ? p[1].widgets : []));
+
+  it('caben en una fila de alto en cualquier lanzador', () => {
+    expect(providers.map((w) => w.name).sort()).toEqual(['Hoy', 'Racha', 'Tiempo']);
+    for (const w of providers) expect(parseInt(w.minHeight, 10)).toBeLessThanOrEqual(50);
+  });
+
+  it('el ancho mínimo deja leer todo (Racha 120, Tiempo 180, Hoy 300 dp)', () => {
+    const width = Object.fromEntries(providers.map((w) => [w.name, parseInt(w.minWidth, 10)]));
+    expect(width).toEqual({ Hoy: 300, Racha: 120, Tiempo: 180 });
+  });
+});

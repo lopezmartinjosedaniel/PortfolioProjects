@@ -797,4 +797,5 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 2. «Tiempo de hoy» en 3×1: la cifra a la izquierda y Hogarín asomando abajo a la derecha, con el brazo dentro del cuadro. Ponlo más alto que ancho: todo centrado y Hogarín debajo.
 3. «Hoy» en 4×2: Hogarín de 40 dp junto a «Hoy»; si sobra sitio bajo la tarea destacada, salen más tareas en filas de una línea y la última dice «+N más».
 4. En fiestas: la guirnalda va de borde a borde en los tres widgets y no se sale por las esquinas; en «Hoy», el saludo va en su línea debajo.
-5. Intenta encoger cada widget al mínimo: Racha no baja de 120 × 80 dp, Tiempo de 180 × 70 dp y Hoy de 300 × 56 dp (4 columnas en la mayoría de móviles); en el mínimo nada se corta. Un widget que ya estuviera más pequeño se redibuja sin errores.
+5. Intenta encoger cada widget al mínimo: de ancho, Racha no baja de 120 dp, Tiempo de 180 dp y Hoy de 300 dp (4 columnas en la mayoría de móviles); en el mínimo nada se corta.
+6. (0.105.4) Amplía cada widget a dos filas y vuelve a reducirlo: los tres vuelven a una fila. En una fila, la cifra, la frase y «Hecha» se leen enteras.

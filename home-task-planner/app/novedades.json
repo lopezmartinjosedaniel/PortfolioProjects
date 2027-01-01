@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.105.4",
+    "cambios": [
+      "Arreglado: después de ampliar un widget de Hogarín, no se podía volver a hacer pequeño. Ahora los tres se pueden reducir otra vez a una fila de alto; si es muy baja, la cifra y Hogarín se encogen para que todo quepa."
+    ]
+  },
+  {
     "version": "0.105.3",
     "cambios": [
       "El widget «Racha» va todo centrado: la llama y la cifra en una línea, la frase debajo y Hogarín asomando abajo. En un widget estrecho la frase es corta («¡Todo hecho!», «3 vencidas», «De vacaciones») para que se lea entera.",
