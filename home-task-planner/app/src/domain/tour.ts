@@ -110,7 +110,7 @@ export function tourSteps(opts: {
       route: '/habitaciones',
       target: 'habitaciones.room',
       title: 'Viene visita y la casa está manga por hombro',
-      body: 'Aquí ves cómo va cada habitación hoy. «Lo urgente» te lleva por lo vencido con el cronómetro, y «Visitas», en «Herramientas de la casa», reparte lo que falta antes de la fecha. Ahí también están Mantenimiento, Gastos y la limpieza a fondo.',
+      body: 'Aquí ves cómo va cada habitación hoy. «Lo urgente» te lleva por lo vencido con el cronómetro, y en «Para la casa» tienes la limpieza a fondo, Mantenimiento e ideas. Si viene visita, en Calendario «¿Viene alguien?» reparte lo que falta antes de la fecha.',
       expression: 'worried',
     },
     {

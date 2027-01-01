@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.105.4 · diciembre de 2026._
+_Versión del producto: 0.106.0 · enero de 2027._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -381,7 +381,7 @@ días concretos, encadenadas o de una vez no cambian.
 Como hogar, queremos un plan de unas semanas con lo que no está en el día a día (horno, juntas,
 cristales por fuera, colchones, armarios…), sin juntarlo todo un sábado.
 
-- Casa › Herramientas de la casa › A fondo (en «⋯» hasta la 0.102), o la tarjeta de Hoy en marzo («de primavera») y octubre («de
+- Casa › Para la casa › A fondo (en «⋯» hasta la 0.102), o la tarjeta de Hoy en marzo («de primavera») y octubre («de
   otoño»), que se quita con «Ahora no» hasta la próxima temporada.
 - Se eligen habitaciones y 2, 4 o 6 semanas; se ve el plan semana a semana. Las tareas son
   puntuales con fecha (tipo Limpieza), en los días con menos carga, sin vacaciones ni días llenos.
@@ -407,7 +407,7 @@ lo puesto y nos proponga cambiarlo, sin tener que mirar cada ficha.
 Como hogar, queremos apuntar los aparatos de casa y que Hogarín se acuerde de sus revisiones y
 de cuándo acaba la garantía.
 
-- Casa › Herramientas de la casa › Mantenimiento (en «⋯» hasta la 0.102). Catálogo de 12 aparatos (caldera, aire, lavavajillas, lavadora,
+- Casa › Para la casa › Mantenimiento (en «⋯» hasta la 0.102). Catálogo de 12 aparatos (caldera, aire, lavavajillas, lavadora,
   secadora, nevera, campana, horno, cafetera, termo, purificador y detectores de humo) y «Otro».
 - Al añadir uno se crean sus tareas con la frecuencia recomendada, de tipo Mantenimiento y en la
   habitación donde suele estar. Son tareas normales: salen en Hoy y entran en el reparto.
@@ -950,8 +950,9 @@ Como miembro, quiero que Hogar muestre solo a las personas y que cada cosa esté
   abre «Lo tuyo».
 - Progreso (trofeo en la cabecera de Hoy y «Ver los logros»): resúmenes semanal y del mes,
   estadísticas y logros del hogar.
-- Casa: desde 0.103, «Herramientas de la casa» (Visitas, A fondo, Mantenimiento, Gastos y Bajar
-  el ritmo) a la vista; en «⋯», solo Importar tareas y Eliminadas hace poco (HU14.30).
+- Casa: desde 0.103, «Herramientas de la casa» a la vista; desde la 0.106, «Para la casa» (A
+  fondo, Mantenimiento e Ideas), con Visitas en Calendario y Gastos y Bajar el ritmo en Hogar; en
+  «⋯», solo Importar tareas y Eliminadas hace poco (HU14.30).
 
 **HU14.26 ★ · Reportar un error** — S · 0.100 · ✅
 Como miembro, quiero contar un fallo en pocos segundos y que llegue con lo necesario para
@@ -1029,6 +1030,14 @@ mantenimiento, gastos, bajar el ritmo) sin buscarlo en un menú.
   Mantenimiento, la temporada o cómo va el plan en A fondo. Lo que tiene aviso pasa delante; si
   no, orden fijo.
 - «⋯» se queda con Importar tareas y Eliminadas hace poco, cada una con una línea que la explica.
+- Desde la 0.106 (lienzo de UX 51.2, MV1–MV6), cada herramienta está donde se busca: en Casa,
+  «Para la casa» con A fondo, Mantenimiento e Ideas para tu casa en filas de lista (MV5 B), con
+  su aviso o para qué sirven; Visitas en Calendario como «¿Viene alguien?», junto a «Apuntar
+  ausencia o vacaciones», y se abre en el día elegido (MV1); Gastos en Hogar › «Dinero», con el
+  saldo a la vista («Sam te debe 12,00 €») y el aviso de compras sin coste (MV2); Bajar el ritmo
+  en Hogar › «Juntos», con «Reparto de la semana» (MV3); las guías, en cada tarea, Ayuda y el
+  buscador (MV4). Quien actualiza ve una vez en Casa «Hemos ordenado las herramientas» con dónde
+  está cada una (MV6); en una instalación nueva no sale.
 
 **HU14.31 ★ · Nada escondido en el resto de la app** — S · 0.103 · ✅
 Como miembro, quiero encontrar las opciones y la ayuda sin adivinar gestos ni iconos.

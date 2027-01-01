@@ -1,57 +1,37 @@
 /**
- * Herramientas de Casa a la vista (0.103, VC1–VC4): una fila con icono y nombre bajo «Toda la
- * casa». El orden es fijo para que se aprenda; lo que tiene algo pendiente pasa delante y lleva
- * un aviso corto. Sin nada pendiente no hay avisos.
+ * Herramientas de la casa (0.103, VC1–VC4; 0.106, lienzo de UX 51.2, MV1–MV6): en Casa, bajo
+ * «Toda la casa», solo las que son de la casa (A fondo, Mantenimiento e Ideas para tu casa), en
+ * filas de lista (MV5 B). Visitas está en Calendario (MV1), Gastos y Bajar el ritmo en Hogar
+ * (MV2, MV3) y las guías en cada tarea, Ayuda y el buscador (MV4). Lo que tiene algo pendiente
+ * pasa delante y lleva un aviso corto; sin nada pendiente no hay avisos.
  */
-export type CasaToolId =
-  'visitas' | 'a-fondo' | 'mantenimiento' | 'gastos' | 'ritmo' | 'guias' | 'ideas';
+export type CasaToolId = 'a-fondo' | 'mantenimiento' | 'ideas';
 
 export type CasaTool = {
   id: CasaToolId;
   label: string;
   icon: string;
   route: string;
-  /** Por qué conviene entrar ahora («2 sin coste»); null si no hay nada pendiente. */
+  /** Por qué conviene entrar ahora («2 garantías»); null si no hay nada pendiente. */
   badge: string | null;
-  /** Lo que lee el lector de pantalla además del nombre. */
+  /** Para qué sirve: se ve a la derecha si no hay aviso y lo lee el lector de pantalla. */
   hint: string;
 };
 
 export const CASA_TOOLS: Omit<CasaTool, 'badge'>[] = [
   {
-    id: 'visitas',
-    label: 'Visitas',
-    icon: 'people-outline',
-    route: '/visitas',
-    hint: 'Prepara la casa para una fecha',
-  },
-  {
     id: 'a-fondo',
     label: 'A fondo',
     icon: 'brush-outline',
     route: '/a-fondo',
-    hint: 'Limpieza a fondo de temporada, por partes',
+    hint: 'Limpieza de temporada',
   },
   {
     id: 'mantenimiento',
     label: 'Mantenimiento',
     icon: 'construct-outline',
     route: '/mantenimiento',
-    hint: 'Revisiones de aparatos y garantías',
-  },
-  {
-    id: 'gastos',
-    label: 'Gastos',
-    icon: 'wallet-outline',
-    route: '/gastos',
-    hint: 'Quién pagó y cómo va el mes',
-  },
-  {
-    id: 'ritmo',
-    label: 'Bajar el ritmo',
-    icon: 'trending-down-outline',
-    route: '/ritmo',
-    hint: 'Menos tareas durante una temporada',
+    hint: 'Revisiones y garantías',
   },
   // Ideas para tu casa (0.105, lienzo 46.1, TR1 A): aviso solo con ideas nuevas.
   {
@@ -59,21 +39,18 @@ export const CASA_TOOLS: Omit<CasaTool, 'badge'>[] = [
     label: 'Ideas para tu casa',
     icon: 'bulb-outline',
     route: '/ideas',
-    hint: 'Tareas y mejoras que podríais añadir, si os sirven',
-  },
-  // Guías de tareas (0.105, lienzo 45.2, TG6 C): también desde Ayuda.
-  {
-    id: 'guias',
-    label: 'Cómo se hace',
-    icon: 'help-buoy-outline',
-    route: '/guias',
-    hint: 'Guías cortas de cada tarea, con pasos y vídeo',
+    hint: 'Tareas que os sirvan',
   },
 ];
 
+/**
+ * Dónde están ahora las herramientas que salieron de Casa (0.106, MV6 A): el aviso de una vez en
+ * Casa, las preguntas frecuentes y el tutorial usan este texto.
+ */
+export const MOVED_TOOLS_NOTICE =
+  'Visitas está en Calendario («¿Viene alguien?»); Gastos y Bajar el ritmo, en Hogar; las guías, en cada tarea y en Ayuda.';
+
 export type CasaToolSignals = {
-  /** Compras recientes sin coste apuntado. */
-  missingCosts: number;
   /** Garantías que acaban en el próximo mes (sin marcar como vistas). */
   warranties: number;
   /** Plan de limpieza a fondo en curso: hechas y total. */
@@ -89,8 +66,6 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 export function casaTools(s: CasaToolSignals): CasaTool[] {
   const badge = (id: CasaToolId): string | null => {
     switch (id) {
-      case 'gastos':
-        return s.missingCosts > 0 ? plural(s.missingCosts, 'sin coste', 'sin coste') : null;
       case 'mantenimiento':
         return s.warranties > 0 ? plural(s.warranties, 'garantía', 'garantías') : null;
       case 'a-fondo':
@@ -98,8 +73,6 @@ export function casaTools(s: CasaToolSignals): CasaTool[] {
         return s.deepSeason ? s.deepSeason.replace(/^de /, '') : null;
       case 'ideas':
         return s.ideas ? plural(s.ideas, 'nueva', 'nuevas') : null;
-      default:
-        return null;
     }
   };
   const list = CASA_TOOLS.map((t) => ({ ...t, badge: badge(t.id) }));

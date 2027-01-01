@@ -37,9 +37,15 @@ export function ListRow({
   accent,
   danger,
   icon,
+  badge,
+  hint,
 }: {
   label: string;
   value?: string;
+  /** Aviso corto de algo pendiente («2 sin coste»), en una píldora antes del valor (0.106). */
+  badge?: string | null;
+  /** Lo que lee el lector de pantalla además de la etiqueta. */
+  hint?: string;
   onPress: () => void;
   accent?: boolean;
   /** Acción que borra algo (0.66): en el color de peligro. */
@@ -49,7 +55,8 @@ export function ListRow({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={value ? `${label}: ${value}` : label}
+      accessibilityLabel={[label, badge, value].filter(Boolean).join(', ')}
+      accessibilityHint={hint}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
     >
@@ -60,6 +67,13 @@ export function ListRow({
       >
         {label}
       </Text>
+      {badge ? (
+        <View style={styles.badge}>
+          <Text style={styles.badgeText} numberOfLines={1}>
+            {badge}
+          </Text>
+        </View>
+      ) : null}
       {value !== undefined && (
         <Text style={styles.value} numberOfLines={fitLines(1)}>
           {value}
@@ -90,4 +104,11 @@ const styles = StyleSheet.create({
   label: { flex: 1, fontSize: 15, color: colors.ink },
   accent: { fontWeight: '700', color: colors.primary },
   value: { maxWidth: '50%', fontSize: 14, color: colors.textSecondary },
+  badge: {
+    backgroundColor: colors.warningSoft,
+    borderRadius: radius.pill,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  badgeText: { fontSize: 12, fontWeight: '800', color: colors.warningText },
 });

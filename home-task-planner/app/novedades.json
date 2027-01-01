@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.106.0",
+    "cambios": [
+      "Cada herramienta, donde la buscas: «¿Viene alguien?» (Visitas) está en Calendario, junto a las ausencias, y se abre en el día que elijas.",
+      "Gastos y Bajar el ritmo pasan a Hogar: Gastos, en «Dinero», con el saldo del mes a la vista («Sam te debe 12,00 €»).",
+      "En Casa, «Para la casa» con la limpieza a fondo, Mantenimiento e Ideas para tu casa, todo a la vista y sin deslizar. Las guías siguen en cada tarea y en Ayuda."
+    ]
+  },
+  {
     "version": "0.105.4",
     "cambios": [
       "Arreglado: después de ampliar un widget de Hogarín, no se podía volver a hacer pequeño. Ahora los tres se pueden reducir otra vez a una fila de alto; si es muy baja, la cifra y Hogarín se encogen para que todo quepa.",

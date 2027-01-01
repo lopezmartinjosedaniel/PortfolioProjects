@@ -76,7 +76,7 @@ export function coachMessage(c: CoachInput): CoachMessage | null {
     }
     return {
       expression: 'thinking',
-      text: '¿Sabías que en Casa, bajo «Toda la casa», tienes Visitas, A fondo, Mantenimiento y Gastos? Si algo está pendiente, el botón lo avisa.',
+      text: '¿Sabías que en Casa, bajo «Toda la casa», tienes la limpieza a fondo, Mantenimiento e ideas para tu casa? Si algo está pendiente, la fila lo avisa.',
       action: { label: 'Ver Casa', route: '/habitaciones' },
     };
   }

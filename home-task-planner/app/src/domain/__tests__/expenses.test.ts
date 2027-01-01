@@ -1,4 +1,5 @@
 import {
+  balanceLine,
   formatEuros,
   monthBalances,
   monthLabel,
@@ -92,5 +93,36 @@ describe('saldo del mes', () => {
     expect(effectiveShares(['c'], { a: 100 })).toEqual([100]);
     expect(parseShares('{"a":60,"b":40}')).toEqual({ a: 60, b: 40 });
     for (const bad of [null, '', 'x', '[]', '{"a":-1}', '{}']) expect(parseShares(bad)).toBeNull();
+  });
+});
+
+describe('fila «Gastos» de Hogar (0.106, MV2 A)', () => {
+  const names: Record<string, string> = { ana: 'Ana', sam: 'Sam', leo: 'Leo' };
+  const nameOf = (id: string) => names[id];
+
+  it('lo que me deben o debo, visto desde quien mira', () => {
+    expect(balanceLine([{ from: 'sam', to: 'ana', cents: 1200 }], 'ana', nameOf)).toBe(
+      'Sam te debe 12,00 €',
+    );
+    expect(balanceLine([{ from: 'ana', to: 'sam', cents: 450 }], 'ana', nameOf)).toBe(
+      'Debes 4,50 € a Sam',
+    );
+    expect(
+      balanceLine(
+        [
+          { from: 'sam', to: 'ana', cents: 1000 },
+          { from: 'leo', to: 'ana', cents: 500 },
+        ],
+        'ana',
+        nameOf,
+      ),
+    ).toBe('Te deben 15,00 €');
+  });
+
+  it('si no me toca, el primer pago entre otras personas; si no hay, al día', () => {
+    expect(balanceLine([{ from: 'leo', to: 'sam', cents: 300 }], 'ana', nameOf)).toBe(
+      'Leo debe 3,00 € a Sam',
+    );
+    expect(balanceLine([], 'ana', nameOf)).toBe('Cuentas al día');
   });
 });

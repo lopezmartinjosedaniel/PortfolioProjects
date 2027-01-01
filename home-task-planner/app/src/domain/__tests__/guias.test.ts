@@ -83,8 +83,7 @@ describe('apartado «Cómo se hace» (0.105, lienzo de UX 45.2)', () => {
     expect(searchGuides('  ')).toHaveLength(GUIDE_IDS.length);
   });
 
-  it('Casa tiene la herramienta «Cómo se hace» (TG6 C)', () => {
-    const tool = CASA_TOOLS.find((t) => t.id === 'guias');
-    expect(tool?.route).toBe('/guias');
+  it('«Cómo se hace» sale de Casa: queda en cada tarea y en Ayuda (0.106, MV4 A)', () => {
+    expect(CASA_TOOLS.map((t) => t.route)).not.toContain('/guias');
   });
 });
