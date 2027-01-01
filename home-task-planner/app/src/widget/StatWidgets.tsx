@@ -92,7 +92,7 @@ export function streakLayout(
   const inner = size.width - padX * 2;
   // En 2×1 la cifra mide un cuarto del alto (de 20 a 30 sp): en el mínimo (80 dp) deja sitio
   // a Hogarín.
-  const number = clamp(
+  let number = clamp(
     Math.min(size.height * 0.25, 30, inner / (1.15 + Math.max(digits, 1) * 0.62)),
     18,
     34,
@@ -102,6 +102,10 @@ export function streakLayout(
     10,
     13,
   );
+  // Muy bajo (algunos lanzadores dan ~40–60 dp a una fila): la cifra se encoge para que la frase
+  // quepa entera debajo; Hogarín solo sale si sobra sitio.
+  const room = Math.floor((size.height - top - line(text) - 2) / LINE_FACTOR);
+  if (room < number) number = Math.max(12, room);
   const left = size.height - top - line(number) - line(text) - 2;
   const fit = hasMascot ? Math.max(0, Math.min(left, (inner * 0.75) / PEEK_RATIO, 140)) : 0;
   const mascotHeight = fit >= MIN_MASCOT ? Math.floor(fit) : 0;

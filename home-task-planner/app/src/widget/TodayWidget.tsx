@@ -280,7 +280,9 @@ function Message({
   costume = null,
   color,
   compact,
+  mascotSize = compact ? 44 : 52,
 }: {
+  mascotSize?: number;
   title: string;
   body: string;
   mascot: Expression | null;
@@ -322,12 +324,7 @@ function Message({
       }}
     >
       {mascot && (
-        <MascotWidget
-          expression={mascot}
-          size={compact ? 44 : 52}
-          costume={costume}
-          color={color}
-        />
+        <MascotWidget expression={mascot} size={mascotSize} costume={costume} color={color} />
       )}
       {texts}
     </FlexWidget>
@@ -429,6 +426,7 @@ export function TodayWidget({
       costume={data.costume}
       color={data.color}
       compact={compact}
+      mascotSize={compact ? Math.max(20, Math.min(44, usable - padY * (thin ? 1 : 2))) : 52}
       {...messageFor(data)}
     />
   ) : compact ? (
@@ -444,7 +442,7 @@ export function TodayWidget({
       {data.mascot && (
         <MascotWidget
           expression={data.mascot}
-          size={Math.max(24, Math.min(44, size.height - padY * 2))}
+          size={Math.max(20, Math.min(44, usable - padY * (thin ? 1 : 2)))}
           costume={data.costume}
           color={data.color}
         />
