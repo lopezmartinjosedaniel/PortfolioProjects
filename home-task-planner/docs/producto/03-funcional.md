@@ -1,6 +1,6 @@
 # Documento funcional — Hogarín
 
-_Versión del producto: 0.109.0 · enero de 2027._
+_Versión del producto: 0.110.0 · enero de 2027._
 
 Qué hace Hogarín, para quién, con qué reglas y en qué pantallas. Las historias de usuario con sus
 criterios de aceptación están en [04-historias-de-usuario.md](04-historias-de-usuario.md) y el
@@ -189,6 +189,11 @@ flowchart LR
 
 En tablets (0.91): desde 600 dp el contenido va en una columna centrada; desde 840 dp, Hoy, Casa y
 Calendario enseñan la lista a la izquierda y la ficha (tarea, habitación o día) a la derecha.
+Desde la 0.110 (lienzo de UX 53, PL2 A): la app gira con la pantalla si su lado corto mide 600 dp
+o más (en el móvil sigue en vertical); desde 600 dp las pestañas van en un riel a la izquierda; y
+desde 840 dp Hogar y Ajustes también van en dos paneles: Gastos, Reparto de la semana, Ayuda, Lo
+tuyo, Privacidad, Copia, Análisis, Comprobar avisos y Disfraces se abren a la derecha. Lo que
+vuelve atrás al guardar (Reportar, Bajar el ritmo, Invitar…) sigue a pantalla completa.
 
 Entradas externas: widgets, avisos (con acciones), enlace de invitación, accesos directos de
 Android («Añadir tarea», «Tengo 15 minutos», «Lo urgente»).

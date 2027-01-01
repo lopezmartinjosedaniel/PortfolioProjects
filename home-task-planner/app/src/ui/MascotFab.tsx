@@ -301,17 +301,16 @@ const styles = StyleSheet.create({
   },
   iconMain: { backgroundColor: colors.primary },
   fabSlot: { position: 'absolute', right: spacing.xl, bottom: spacing.xl },
+  // El ancho va en cada variante: `width: undefined` no deshace un ancho anterior en la web.
   fab: {
-    width: 60,
     height: 60,
     borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 4,
   },
-  fabPlain: { backgroundColor: colors.primary },
+  fabPlain: { width: 60, backgroundColor: colors.primary },
   fabExtended: {
-    width: undefined,
     flexDirection: 'row',
     gap: spacing.sm,
     paddingLeft: 8,
@@ -329,6 +328,7 @@ const styles = StyleSheet.create({
   },
   fabLabel: { fontFamily: fonts.heading, fontSize: heading(17), color: colors.surface },
   fabMascot: {
+    width: 60,
     backgroundColor: colors.surface,
     borderWidth: 2,
     borderColor: colors.primary,

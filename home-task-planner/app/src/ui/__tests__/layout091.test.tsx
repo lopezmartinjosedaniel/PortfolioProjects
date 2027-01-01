@@ -19,12 +19,11 @@ describe('pantallas anchas (0.91, PA1)', () => {
     expect(centeredStyle('medium')).toMatchObject({ maxWidth: 640, alignSelf: 'center' });
   });
 
-  it('dos paneles solo en Hoy, Casa y Calendario, y solo en pantallas expandidas', () => {
-    for (const tab of ['index', 'habitaciones', 'calendario']) {
+  it('dos paneles solo en Hoy, Casa, Calendario y Hogar (0.110), y solo en pantallas expandidas', () => {
+    for (const tab of ['index', 'habitaciones', 'calendario', 'hogar']) {
       expect(tabUsesTwoPanes('expanded', tab)).toBe(true);
       expect(tabUsesTwoPanes('medium', tab)).toBe(false);
     }
-    expect(tabUsesTwoPanes('expanded', 'hogar')).toBe(false);
     expect(tabUsesTwoPanes('expanded', 'rutinas')).toBe(false);
   });
 

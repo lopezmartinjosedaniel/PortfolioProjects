@@ -22,6 +22,9 @@ import { toISODate } from '@/domain/dates';
 import { balanceLine, monthBalances, monthOf, settleUp } from '@/domain/expenses';
 import { NUDGE_MESSAGE, staleDays, staleLabel } from '@/domain/presence';
 import { formatDuration } from '@/domain/monthly';
+import { tabUsesTwoPanes, useLayoutClass } from '@/ui/layout';
+import { RoutePane, usePaneNav } from '@/ui/RoutePane';
+import { TwoPane } from '@/ui/TwoPane';
 import { useToday } from '@/lib/useToday';
 import { useSyncStatus } from '@/sync/manager';
 import { IconButton } from '@/ui/components';
@@ -63,6 +66,9 @@ export default function HogarScreen() {
   const owner = people.length ? ownerMemberId(db) : null;
   // Suscribe la pantalla a los cambios de tareas para que la carga se recalcule al completar.
   useTaskViews(today);
+  // Tablet (0.110, PL2 A): lista a la izquierda y lo elegido a la derecha.
+  const panes = tabUsesTwoPanes(useLayoutClass(), 'hogar');
+  const { route: paneRoute, open } = usePaneNav(panes);
   const minutes = recentMinutes(db, today);
   const sync = useSyncStatus();
   if (!household || !me) return null;
@@ -110,166 +116,168 @@ export default function HogarScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.row}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.subtitle}>{household.name}</Text>
-            <Text
-              accessibilityRole="header"
-              style={styles.title}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.75}
-            >
-              Hogar
+      <TwoPane enabled={panes} detail={<RoutePane route={paneRoute} />}>
+        <ScrollView contentContainerStyle={styles.content}>
+          <View style={styles.row}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.subtitle}>{household.name}</Text>
+              <Text
+                accessibilityRole="header"
+                style={styles.title}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+              >
+                Hogar
+              </Text>
+            </View>
+            <IconButton
+              icon="settings-outline"
+              label="Ajustes"
+              onPress={() => router.push('/ajustes')}
+            />
+          </View>
+
+          <View ref={peopleAnchor} collapsable={false}>
+            <ListGroup title={`Personas · ${people.length}`}>
+              {people.map((p) => {
+                const actions = memberActions(p);
+                const role =
+                  p.id === owner
+                    ? 'Admin · creó el hogar'
+                    : chosenAdmins.includes(p.id)
+                      ? 'Admin'
+                      : isOffline(p)
+                        ? 'Sin móvil · lo gestiona un admin'
+                        : null;
+                // En minutos, no en puntos (0.108, tablero 54, RV3 A).
+                const points = `${formatDuration(minutes.get(p.id) ?? 0)} en 14 días`;
+                return (
+                  <View key={p.id} style={styles.person}>
+                    <MemberBadge who={{ name: p.name, color: p.color }} size={34} />
+                    <Pressable
+                      disabled={p.id !== me.id}
+                      accessibilityRole={p.id === me.id ? 'button' : undefined}
+                      accessibilityHint={
+                        p.id === me.id ? 'Tu rutina, ausencias y sugerencias' : undefined
+                      }
+                      onPress={() => open('/tu')}
+                      style={{ flex: 1, minWidth: 0, minHeight: 48, justifyContent: 'center' }}
+                    >
+                      <Text style={styles.strong} numberOfLines={fitLines(1)}>
+                        {p.name}
+                        {p.id === me.id ? ' (tú)' : ''}
+                      </Text>
+                      <Text style={styles.help} numberOfLines={fitLines(1)}>
+                        {role ? `${role} · ${points}` : points}
+                      </Text>
+                      {staleDays(p, me.id, me.seenHidden === true, today) !== null && (
+                        <Text style={styles.stale} numberOfLines={fitLines(2)}>
+                          {staleLabel(p.seenOn!, today)}: no ve lo de estos días
+                        </Text>
+                      )}
+                      {p.id === me.id && (
+                        <Text style={styles.nudge} numberOfLines={fitLines(1)}>
+                          Tu rutina, ausencias y sugerencias ›
+                        </Text>
+                      )}
+                    </Pressable>
+                    {staleDays(p, me.id, me.seenHidden === true, today) !== null && (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`Avisar a ${p.name}`}
+                        hitSlop={8}
+                        onPress={() => void Share.share({ message: NUDGE_MESSAGE })}
+                      >
+                        <Text style={styles.nudge}>Avisarle</Text>
+                      </Pressable>
+                    )}
+                    {actions.length > 0 && (
+                      <IconButton
+                        icon="ellipsis-horizontal"
+                        label={`Opciones de ${p.name}`}
+                        onPress={() =>
+                          alertSheet(p.name, undefined, [
+                            { text: 'Cancelar', style: 'cancel' },
+                            ...actions,
+                          ])
+                        }
+                      />
+                    )}
+                  </View>
+                );
+              })}
+              {sync.configured && people.length < MAX_MEMBERS && (
+                <ListRow
+                  accent
+                  icon="person-add-outline"
+                  label="Invitar a alguien"
+                  onPress={() => router.push('/invitar')}
+                />
+              )}
+              {admin && people.length < MAX_MEMBERS && (
+                <ListRow
+                  accent
+                  icon="add"
+                  label="Añadir persona sin móvil"
+                  onPress={() => router.push('/persona-sin-movil')}
+                />
+              )}
+            </ListGroup>
+            <Text style={[styles.help, { marginTop: spacing.sm }]}>
+              Las tareas que rotan van a quien menos carga lleva (minutos × intensidad, últimos 14
+              días). Las conjuntas cuentan enteras para cada persona.
             </Text>
           </View>
-          <IconButton
-            icon="settings-outline"
-            label="Ajustes"
-            onPress={() => router.push('/ajustes')}
-          />
-        </View>
 
-        <View ref={peopleAnchor} collapsable={false}>
-          <ListGroup title={`Personas · ${people.length}`}>
-            {people.map((p) => {
-              const actions = memberActions(p);
-              const role =
-                p.id === owner
-                  ? 'Admin · creó el hogar'
-                  : chosenAdmins.includes(p.id)
-                    ? 'Admin'
-                    : isOffline(p)
-                      ? 'Sin móvil · lo gestiona un admin'
-                      : null;
-              // En minutos, no en puntos (0.108, tablero 54, RV3 A).
-              const points = `${formatDuration(minutes.get(p.id) ?? 0)} en 14 días`;
-              return (
-                <View key={p.id} style={styles.person}>
-                  <MemberBadge who={{ name: p.name, color: p.color }} size={34} />
-                  <Pressable
-                    disabled={p.id !== me.id}
-                    accessibilityRole={p.id === me.id ? 'button' : undefined}
-                    accessibilityHint={
-                      p.id === me.id ? 'Tu rutina, ausencias y sugerencias' : undefined
-                    }
-                    onPress={() => router.push('/tu')}
-                    style={{ flex: 1, minWidth: 0, minHeight: 48, justifyContent: 'center' }}
-                  >
-                    <Text style={styles.strong} numberOfLines={fitLines(1)}>
-                      {p.name}
-                      {p.id === me.id ? ' (tú)' : ''}
-                    </Text>
-                    <Text style={styles.help} numberOfLines={fitLines(1)}>
-                      {role ? `${role} · ${points}` : points}
-                    </Text>
-                    {staleDays(p, me.id, me.seenHidden === true, today) !== null && (
-                      <Text style={styles.stale} numberOfLines={fitLines(2)}>
-                        {staleLabel(p.seenOn!, today)}: no ve lo de estos días
-                      </Text>
-                    )}
-                    {p.id === me.id && (
-                      <Text style={styles.nudge} numberOfLines={fitLines(1)}>
-                        Tu rutina, ausencias y sugerencias ›
-                      </Text>
-                    )}
-                  </Pressable>
-                  {staleDays(p, me.id, me.seenHidden === true, today) !== null && (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`Avisar a ${p.name}`}
-                      hitSlop={8}
-                      onPress={() => void Share.share({ message: NUDGE_MESSAGE })}
-                    >
-                      <Text style={styles.nudge}>Avisarle</Text>
-                    </Pressable>
-                  )}
-                  {actions.length > 0 && (
-                    <IconButton
-                      icon="ellipsis-horizontal"
-                      label={`Opciones de ${p.name}`}
-                      onPress={() =>
-                        alertSheet(p.name, undefined, [
-                          { text: 'Cancelar', style: 'cancel' },
-                          ...actions,
-                        ])
-                      }
-                    />
-                  )}
-                </View>
-              );
-            })}
-            {sync.configured && people.length < MAX_MEMBERS && (
+          {/* Herramientas del hogar (0.106, lienzo de UX 51.2, MV2 A y MV3 A). */}
+          <ListGroup title="Juntos">
+            {people.length > 1 && (
               <ListRow
-                accent
-                icon="person-add-outline"
-                label="Invitar a alguien"
-                onPress={() => router.push('/invitar')}
+                icon="git-compare-outline"
+                label="Reparto de la semana"
+                onPress={() => open('/reparto')}
               />
             )}
-            {admin && people.length < MAX_MEMBERS && (
-              <ListRow
-                accent
-                icon="add"
-                label="Añadir persona sin móvil"
-                onPress={() => router.push('/persona-sin-movil')}
-              />
-            )}
-          </ListGroup>
-          <Text style={[styles.help, { marginTop: spacing.sm }]}>
-            Las tareas que rotan van a quien menos carga lleva (minutos × intensidad, últimos 14
-            días). Las conjuntas cuentan enteras para cada persona.
-          </Text>
-        </View>
-
-        {/* Herramientas del hogar (0.106, lienzo de UX 51.2, MV2 A y MV3 A). */}
-        <ListGroup title="Juntos">
-          {people.length > 1 && (
+            {/* Tope diario (0.94, QC2), de este móvil; desde la 0.106.1 aquí y no en Ajustes. */}
             <ListRow
-              icon="git-compare-outline"
-              label="Reparto de la semana"
-              onPress={() => router.push('/reparto')}
+              icon="speedometer-outline"
+              label="Tope diario"
+              value={dayCap ? `${dayCap} min` : 'Sin tope'}
+              hint="Si hoy te toca más, Hoy te avisa y te propone pasar lo que sobra a otros días. Solo en este móvil"
+              onPress={() => setCapSheet(true)}
             />
-          )}
-          {/* Tope diario (0.94, QC2), de este móvil; desde la 0.106.1 aquí y no en Ajustes. */}
-          <ListRow
-            icon="speedometer-outline"
-            label="Tope diario"
-            value={dayCap ? `${dayCap} min` : 'Sin tope'}
-            hint="Si hoy te toca más, Hoy te avisa y te propone pasar lo que sobra a otros días. Solo en este móvil"
-            onPress={() => setCapSheet(true)}
-          />
-          <ListRow
-            icon="trending-down-outline"
-            label="Bajar el ritmo"
-            value="Menos tareas un tiempo"
-            hint="Espacia las tareas durante una temporada"
-            onPress={() => router.push('/ritmo')}
-          />
-        </ListGroup>
+            <ListRow
+              icon="trending-down-outline"
+              label="Bajar el ritmo"
+              value="Menos tareas un tiempo"
+              hint="Espacia las tareas durante una temporada"
+              onPress={() => router.push('/ritmo')}
+            />
+          </ListGroup>
 
-        <ListGroup title="Dinero">
-          <ListRow
-            icon="wallet-outline"
-            label="Gastos"
-            badge={missingCosts > 0 ? `${missingCosts} sin coste` : null}
-            value={balance}
-            hint="Quién pagó, quién debe y cómo va el mes"
-            onPress={() => router.push('/gastos')}
-          />
-        </ListGroup>
+          <ListGroup title="Dinero">
+            <ListRow
+              icon="wallet-outline"
+              label="Gastos"
+              badge={missingCosts > 0 ? `${missingCosts} sin coste` : null}
+              value={balance}
+              hint="Quién pagó, quién debe y cómo va el mes"
+              onPress={() => open('/gastos')}
+            />
+          </ListGroup>
 
-        <ListGroup>
-          {/* Ayuda a la vista (0.103, lienzo de UX 42, UA3 A). */}
-          <ListRow
-            icon="help-circle-outline"
-            label="Ayuda"
-            value="Preguntas, tutorial y sugerencias"
-            onPress={() => router.push('/ayuda')}
-          />
-        </ListGroup>
-      </ScrollView>
+          <ListGroup>
+            {/* Ayuda a la vista (0.103, lienzo de UX 42, UA3 A). */}
+            <ListRow
+              icon="help-circle-outline"
+              label="Ayuda"
+              value="Preguntas, tutorial y sugerencias"
+              onPress={() => open('/ayuda')}
+            />
+          </ListGroup>
+        </ScrollView>
+      </TwoPane>
       <OptionSheet<string>
         visible={capSheet}
         title="Tope diario"
