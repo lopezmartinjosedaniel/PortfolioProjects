@@ -1,6 +1,6 @@
 # Documento funcional — Hogarín
 
-_Versión del producto: 0.106.0 · enero de 2027._
+_Versión del producto: 0.107.0 · enero de 2027._
 
 Qué hace Hogarín, para quién, con qué reglas y en qué pantallas. Las historias de usuario con sus
 criterios de aceptación están en [04-historias-de-usuario.md](04-historias-de-usuario.md) y el

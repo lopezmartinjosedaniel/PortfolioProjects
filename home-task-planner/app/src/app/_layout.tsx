@@ -124,6 +124,8 @@ export default function RootLayout() {
           options={{ title: 'Enviar una sugerencia', presentation: 'modal' }}
         />
         <Stack.Screen name="logros" options={{ title: 'Logros del hogar' }} />
+        <Stack.Screen name="historia" options={{ title: 'Vuestra historia' }} />
+        <Stack.Screen name="armario" options={{ title: 'El armario de Hogarín' }} />
         <Stack.Screen name="pruebas" options={{ title: 'Modo de prueba' }} />
         <Stack.Screen name="diagnostico" options={{ title: 'Registro' }} />
         <Stack.Screen name="unirse" options={{ title: 'Unirme a un hogar' }} />

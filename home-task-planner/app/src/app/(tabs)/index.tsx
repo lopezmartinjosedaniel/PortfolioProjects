@@ -82,7 +82,6 @@ import { formatEuros, monthOf } from '@/domain/expenses';
 import { showIconLabel } from '@/ui/iconLabel';
 import { coachMessage, coachQuiet, COACH_HIDDEN_KEY } from '@/domain/coach';
 import { tourSteps, TOUR_KEY } from '@/domain/tour';
-import { achievementsData } from '@/db/achievementsData';
 import { hapticTick, hapticUndo } from '@/lib/haptics';
 import { giveBackTask, takeTask } from '@/db/requests';
 import { openToHousehold } from '@/db/sharing';
@@ -112,6 +111,7 @@ import { Enter, useScreenStart } from '@/ui/Enter';
 import { usePullRefresh } from '@/ui/PullRefresh';
 import { fabItems, type FabAction } from '@/domain/fabMenu';
 import { urgentSummary, urgentTasks } from '@/domain/urgentRun';
+import { useAchievements } from '@/ui/useAchievements';
 import { useCompleting } from '@/ui/useCompleting';
 import { CostSheet, type Cost } from '@/ui/CostSheet';
 import { rowBadge, type Assignee } from '@/ui/MemberBadge';
@@ -619,17 +619,11 @@ export default function HoyScreen() {
   const todayRecords = useHistory(today, today);
   const todayMinutes = todayRecords.reduce((sum, r) => sum + r.minutes, 0);
   // Racha para la tarjeta del día: los días seguidos al día, y hoy si ya no queda nada (0.57).
-  const heroStreak = useMemo(
-    () => (total > 0 ? achievementsData(db, today).totals.runs.current + (celebrate ? 1 : 0) : 0),
-    // Se recalcula al marcar o desmarcar algo.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [today, celebrate, lists.done.length, total],
-  );
-  const streak = useMemo(
-    // Días seguidos al día hasta ayer, más hoy (ya está todo hecho).
-    () => (celebrate ? achievementsData(db, today).totals.runs.current + 1 : 0),
-    [celebrate, today],
-  );
+  // Se recalcula tras la animación del check, para que el toque responda al momento (RN3 A).
+  const runs = useAchievements(today, [lists.done.length, total]).totals.runs.current;
+  const heroStreak = total > 0 ? runs + (celebrate ? 1 : 0) : 0;
+  // Días seguidos al día hasta ayer, más hoy (ya está todo hecho).
+  const streak = celebrate ? runs + 1 : 0;
 
   // La primera fila visible es la que enseña el tutorial.
   const firstRowId = groups.find((g) => !collapsed.has(g.key) && g.items.length > 0)?.items[0]?.id;

@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.106.0 · enero de 2027._
+_Versión del producto: 0.107.0 · enero de 2027._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -279,7 +279,7 @@ Como persona, quiero buscar una tarea sin recorrer las habitaciones.
 **HU4.12 · Celebrar lo hecho** — C · 0.41 · ✅
 Como persona, quiero que hacer las cosas se celebre.
 
-- Confeti al marcar; lluvia de confeti al terminar el día o una rutina; dorado con cada logro.
+- Confeti al marcar; lluvia de confeti al terminar el día o una rutina; en su metal con cada trofeo, platino con cada logro, corazones con las gracias y de temporada en fiestas (0.107); Nada, Poco, Normal o Mucho.
 - Se apaga en Ajustes y no sale con «Quitar animaciones».
 
 **HU4.13 · Accesibilidad** — M · 0.42 / 0.67 · ✅
@@ -768,9 +768,24 @@ Como hogar, queremos un resumen de cada semana y lo que viene.
 Como hogar, queremos logros que nos animen sin competir entre nosotros.
 
 - Siempre del hogar entero: al día, semanas impecables, constancia, tareas y horas, con niveles.
+- 0.107: una pantalla con la racha y su semana, la vitrina de trofeos por metal, «Lo siguiente»,
+  los retos en anillos y los logros como medallas de platino con sus niveles y fechas; un día de
+  respiro por semana; logros de echar una mano, gracias, toda la casa, cuidar la casa y rutinas.
 
 **HU11.6 · Retos** — C · 0.16 · ✅
 Como hogar, queremos retos de cada día, semana y mes ajustados a nuestra casa.
+
+**HU11.9 ★ · Reto del hogar** — C · 0.107 · ✅
+Como hogar, queremos elegir juntos un reto de vez en cuando, sin presión.
+
+- Catálogo corto (toda la casa en una semana, cambio de temporada, puesta a punto); cuenta lo de
+  cualquiera, sin nombres; trofeo de oro; si no se llega, no pasa nada.
+
+**HU11.10 · El armario de Hogarín y vuestra historia** — C · 0.107 · ✅
+Como hogar, queremos que lo conseguido se note sin comprar nada.
+
+- Seis accesorios que se desbloquean con logros; cada móvil elige uno (app y widgets).
+- «Vuestra historia»: los hitos del hogar con su fecha.
 
 **HU11.7 ★ · Estadísticas en una pantalla** — S · 0.68 · ✅
 Como hogar, queremos entender cómo vamos sin tablas.
@@ -933,7 +948,7 @@ lo nuevo sale al final.
 Como miembro, quiero ponerme un tope de minutos al día y que Hoy me avise si me toca más, para
 repartir lo que sobra en días más ligeros.
 
-- Ajustes › Mi día › Tope diario (de este móvil). Hoy: «Hoy te tocan ~110 min, más que tu tope
+- Hogar › Juntos › Tope diario (de este móvil; hasta la 0.106 estaba en Ajustes › Mi día). Hoy: «Hoy te tocan ~110 min, más que tu tope
   de 60» con «Pasar lo que sobra» y «Así está bien» (no vuelve a avisar ese día).
 - «Pasar lo que sobra» propone mover lo que menos urge al día con menos carga mía, sin pasar de
   su siguiente vez (nada vence por esto). No se mueve nada hasta «Mover N tareas». Lo vencido, lo
@@ -1177,6 +1192,8 @@ Como operador, quiero darme de alta sin poner secretos en ningún sitio.
 | HU9.12       | `domain/mutedTasks.ts`, `notifications/reminderPlan.ts`, `ui/TaskDetail.tsx`                                                                                                                                                  | `qd095.test.ts`                                                                                       |
 | HU10.3       | `domain/absences.ts`, `domain/absenceLabel.ts`, `db/personalRepo.ts`, `db/sharing.ts`, `app/ausencias.tsx`                                                                                                                    | `absenceHours.test.ts`, `absenceHours096.test.ts`, `tests.sql`                                        |
 | HU11.7       | `app/estadisticas.tsx`, `domain/statsPanel.ts`                                                                                                                                                                                | `domain/__tests__/statsPanel.test.ts`                                                                 |
+| HU11.9       | `domain/houseChallenge.ts`, `db/houseChallenge.ts`, `app/logros.tsx`                                                                                                                                                          | `juego0107.test.ts` (dominio y base de datos)                                                         |
+| HU11.10      | `domain/accessories.ts`, `app/armario.tsx`, `domain/history.ts`, `app/historia.tsx`                                                                                                                                           | `juego0107.test.ts`, `ui/__tests__/logros0107.test.tsx`                                               |
 | HU12.9       | `domain/calendarSync.ts`, `calendar/`                                                                                                                                                                                         | `calendarSync.test.ts`, `calendar081.test.tsx`                                                        |
 | HU12.10      | `app/licencias.tsx`, `domain/licenses.ts`, `scripts/licencias.mjs`                                                                                                                                                            | `licenses.test.ts`                                                                                    |
 | HU12.11      | `domain/printWeek.ts`, `lib/printWeek.ts`, `app/(tabs)/calendario.tsx`                                                                                                                                                        | `printWeek.test.ts`                                                                                   |

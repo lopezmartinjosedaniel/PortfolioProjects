@@ -25,9 +25,9 @@ const warn = (error: unknown) => console.warn('[gracias]', error);
  * por «Fregar los platos»»). Lo usan la app abierta y el aviso push con la app cerrada. La
  * primera vez solo apunta lo que ya hay.
  */
-export function notifyNewThanks(now = new Date()) {
+export function notifyNewThanks(now = new Date()): number {
   const me = getMe(db);
-  if (!me) return;
+  if (!me) return 0;
   const today = toISODate(now);
   const records = thankedRecords(db, me.id, addDays(today, -DAYS), today);
   const raw = getLocal(db, NOTIFIED_KEY);
@@ -43,8 +43,8 @@ export function notifyNewThanks(now = new Date()) {
     const next = [...new Set([...(notified ?? []), ...all])].slice(-KEEP);
     setLocal(db, NOTIFIED_KEY, JSON.stringify(next));
   }
-  if (notified === null || fresh.length === 0) return;
-  if (getLocal(db, THANKS_NOTICES_KEY) === 'off') return;
+  if (notified === null || fresh.length === 0) return 0;
+  if (getLocal(db, THANKS_NOTICES_KEY) === 'off') return fresh.length;
   const names = new Map(
     db
       .select({ id: members.id, name: members.name })
@@ -67,4 +67,5 @@ export function notifyNewThanks(now = new Date()) {
       trigger: { channelId: lockChannel(CHANNEL_REQUESTS, level) },
     }).catch(warn);
   }
+  return fresh.length;
 }

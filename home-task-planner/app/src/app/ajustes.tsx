@@ -52,6 +52,7 @@ import { Toggle } from '@/ui/Toggle';
 import { ChatSettings } from '@/ui/ChatSettings';
 import { CalendarSettings } from '@/ui/CalendarSettings';
 import { CONFETTI_KEY } from '@/ui/celebrations';
+import { AMOUNT_LABEL, AMOUNTS, parseAmount } from '@/domain/confetti';
 import { currentAccountId, isOperator } from '@/sync/supabase';
 import { FESTIVE_KEY, festiveHelp } from '@/domain/festive';
 import { readFestiveSettings } from '@/db/festiveSettings';
@@ -73,7 +74,6 @@ import { syncNow, useSyncStatus, type SyncStatus } from '@/sync/manager';
 import { Button, Card, Chip, FieldLabel, SectionTitle } from '@/ui/components';
 import { VersionCard } from '@/ui/VersionCard';
 import { REQUEST_NOTICES_KEY } from '@/notifications/requestNotices';
-import { DAY_CAP_KEY, DAY_CAP_OPTIONS, parseDayCap } from '@/domain/dayCap';
 import { THANKS_NOTICES_KEY } from '@/notifications/thanksNotices';
 import { setColorSource, setThemePreference } from '@/ui/ThemeBridge';
 import { validTones } from '@/ui/dynamicColor';
@@ -173,9 +173,6 @@ export default function AjustesScreen() {
   const digestSaved = parseDigestMinutes(useLocalSetting(DIGEST_TIME_KEY));
   const lockLevel = parseLockLevel(useLocalSetting(LOCK_SCREEN_KEY));
   const [lockSheet, setLockSheet] = useState(false);
-  // Día ligero (0.94, QC2): tope de minutos al día, de este móvil.
-  const dayCap = parseDayCap(useLocalSetting(DAY_CAP_KEY));
-  const [capSheet, setCapSheet] = useState(false);
   const bringOn = useLocalSetting(BRING_SHORTCUT_KEY) !== 'off';
   // Grupo del hogar (0.79): cambiar o quitar el enlace, solo en un hogar compartido.
   const shared = useMembers().length > 1;
@@ -186,7 +183,7 @@ export default function AjustesScreen() {
   const festiveOn = useLocalSetting(FESTIVE_KEY) !== 'off';
   const mascotColor = parseMascotColor(useLocalSetting(MASCOT_COLOR_KEY));
   const today = useToday();
-  const confettiOn = useLocalSetting(CONFETTI_KEY) !== 'off';
+  const confettiAmount = parseAmount(useLocalSetting(CONFETTI_KEY));
   const [theme, setTheme] = useState<ThemePreference>(readThemePreference);
   const sync = useSyncStatus();
   // Se vuelve a mirar tras cada sincronización: la cuenta se crea en la primera.
@@ -413,37 +410,6 @@ export default function AjustesScreen() {
           />
         </Card>
 
-        <SectionTitle onLayout={anchor('Mi día')}>Mi día</SectionTitle>
-        <Card style={{ gap: spacing.md }}>
-          <View style={styles.row}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <FieldLabel>Tope diario</FieldLabel>
-              <Text style={styles.help}>
-                Si hoy te toca más, Hoy te avisa y te propone pasar lo que sobra a otros días.
-              </Text>
-            </View>
-            <Button
-              label={dayCap ? `${dayCap} min` : 'Sin tope'}
-              variant="secondary"
-              onPress={() => setCapSheet(true)}
-            />
-          </View>
-        </Card>
-        <OptionSheet<string>
-          visible={capSheet}
-          title="Tope diario"
-          options={[
-            { value: '', label: 'Sin tope', hint: 'Hoy no avisa por los minutos' },
-            ...DAY_CAP_OPTIONS.map((m) => ({ value: String(m), label: `${m} min` })),
-          ]}
-          value={dayCap ? String(dayCap) : ''}
-          onPick={(v) => {
-            setLocal(db, DAY_CAP_KEY, v || null);
-            setCapSheet(false);
-          }}
-          onClose={() => setCapSheet(false)}
-        />
-
         <SectionTitle onLayout={anchor('Aspecto')}>Aspecto</SectionTitle>
         <Card style={{ gap: spacing.md }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
@@ -608,20 +574,22 @@ export default function AjustesScreen() {
               />
             )}
           </View>
-          <View style={styles.row}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <FieldLabel>Confeti al terminar</FieldLabel>
-              <Text style={styles.help}>
-                Un poco de confeti al marcar una tarea, una lluvia al acabar lo de hoy o una rutina
-                y un estallido dorado con cada logro. Si tienes «Quitar animaciones» en el móvil, no
-                sale.
-              </Text>
+          <View style={{ gap: spacing.sm }}>
+            <FieldLabel>Confeti</FieldLabel>
+            <Text style={styles.help}>
+              Al marcar una tarea, al acabar lo de hoy o una rutina, con cada trofeo (en su metal),
+              con las gracias y en las fiestas. Si tienes «Quitar animaciones» en el móvil, no sale.
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+              {AMOUNTS.map((a) => (
+                <Chip
+                  key={a}
+                  label={AMOUNT_LABEL[a]}
+                  selected={confettiAmount === a}
+                  onPress={() => setLocal(db, CONFETTI_KEY, a === 'normal' ? null : a)}
+                />
+              ))}
             </View>
-            <Toggle
-              accessibilityLabel="Confeti al terminar"
-              value={confettiOn}
-              onValueChange={(on) => setLocal(db, CONFETTI_KEY, on ? null : 'off')}
-            />
           </View>
         </Card>
 
@@ -750,7 +718,6 @@ export default function AjustesScreen() {
 /** Secciones del índice de arriba, en orden (las que no se ven no salen). */
 const INDEX = [
   'Avisos',
-  'Mi día',
   'Aspecto',
   'Lista de la compra',
   'Calendario del móvil',

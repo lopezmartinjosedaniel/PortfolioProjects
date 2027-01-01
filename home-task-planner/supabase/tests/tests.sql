@@ -635,6 +635,13 @@ select pg_temp.check(not exists (
   'todas las funciones del dueño acaban su search_path en pg_temp');
 select pg_temp.check(not exists (
   select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.prokind = 'f' and p.proconfig is null
+    and p.prorettype <> 'trigger'::regtype
+    and not exists (select 1 from pg_depend d join pg_extension e on e.oid = d.refobjid
+      where d.objid = p.oid and d.deptype = 'e')),
+  'todas las funciones fijan su search_path (seguridad 13)');
+select pg_temp.check(not exists (
+  select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')),
   'ninguna función se puede llamar sin sesión');
 select pg_temp.check(not exists (
@@ -1431,6 +1438,20 @@ do $$ begin
   update public.household_settings set task_order = 'no es json' where id = 'h1';
   raise exception 'FALLA: se acepta un orden lógico que no es un objeto';
 exception when check_violation then raise notice 'ok · el orden lógico es un objeto JSON';
+end $$;
+-- Reto del hogar (0.107, GM3 B): se guarda y una versión anterior (sin la columna) no lo borra.
+select pg_temp.as_user(:ana);
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","house_challenge":"{\"id\":\"casa\",\"start\":\"2027-04-29\"}","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-04-29T10:00:00.000Z"}}]');
+select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-04-29T11:00:00.000Z"}}]');
+reset role;
+select pg_temp.check((select count(*) = 11 from pg_indexes where schemaname = 'public'
+  and indexname like '%\_fk' escape '\'), 'las claves foráneas de las tablas que crecen tienen índice');
+select pg_temp.check((select house_challenge like '%casa%'
+  from public.household_settings where id = 'h1'), 'el reto del hogar se guarda y una versión anterior no lo borra');
+do $$ begin
+  update public.household_settings set house_challenge = repeat('x', 300) where id = 'h1';
+  raise exception 'FALLA: se acepta un reto del hogar que no es un objeto corto';
+exception when check_violation then raise notice 'ok · el reto del hogar es un objeto JSON corto';
 end $$;
 select pg_temp.as_user(:eva);
 select pg_temp.check(not has_table_privilege('authenticated', 'public.extra_work', 'SELECT'), 'lo que no se ve no se lee directamente');

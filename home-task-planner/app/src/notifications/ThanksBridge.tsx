@@ -4,10 +4,11 @@ import { useEffect } from 'react';
 
 import { db } from '@/db/client';
 import { completions } from '@/db/schema';
+import { celebrate } from '@/ui/celebrations';
 
 import { notifyNewThanks } from './thanksNotices';
 
-/** Con la app abierta, avisa de las gracias que llegan con la sincronización (0.92, QB4). */
+/** Con la app abierta, avisa (y celebra) las gracias que llegan con la sincronización (0.92, QB4). */
 export function ThanksBridge() {
   const { data } = useLiveQuery(
     db
@@ -19,7 +20,8 @@ export function ThanksBridge() {
   const signature = rows.map((r) => `${r.id}=${r.thanks}`).join('|');
   useEffect(() => {
     try {
-      notifyNewThanks();
+      // 0.107 (CF1 A): con la app abierta, unos corazones cuando te dan las gracias.
+      if (notifyNewThanks() > 0) celebrate('thanks');
     } catch (e) {
       console.warn('[gracias]', e);
     }

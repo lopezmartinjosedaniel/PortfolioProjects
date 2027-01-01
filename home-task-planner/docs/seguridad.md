@@ -109,8 +109,8 @@ enlaces de invitación y códigos de recuperación, con o sin guiones.
 ### 13 · Dependencias
 
 `npm audit` (también con las de desarrollo) da 0 vulnerabilidades desde el 29-12-2026. Las
-versiones arregladas de `css-select` (7, con `css-what` 8 y `domutils` 4), `minimatch` (11),
-`glob` (14) y `parse5` (8) se fuerzan con `overrides` por paquete en `app/package.json` (solo para quien
+versiones arregladas de `css-select` (7, con `css-what` 8 y `domutils` 4), `minimatch` (11.0.33 o posterior desde la 0.106.1),
+`glob` (15.0.14 o posterior desde la 0.106.1) y `parse5` (8) se fuerzan con `overrides` por paquete en `app/package.json` (solo para quien
 pedía la versión vulnerable), porque Expo, Jest y `react-native-svg` aún piden las antiguas; `node-forge` se actualizó a la 1.5.0. Al actualizar
 Expo o Jest se revisa si los `overrides` siguen haciendo falta.
 
@@ -371,6 +371,41 @@ gestionar toda la cuenta: solo lo usa ese trabajo, sin código de terceros salvo
   reparto acordado; RLS y `sync_push` como el resto de la fila. Restricción: un objeto JSON de 4000
   caracteres como mucho (el máximo de un texto por `guard_row`); la app guarda como mucho 20 de cada.
   Las versiones anteriores no envían la columna y no la borran (prueba SQL).
+
+### Reto del hogar y juego (0.107, lienzo de UX 52.1)
+
+- `household_settings.house_challenge` (migración `20270429000000_reto_hogar.sql`): solo
+  `{"id","start"}` de un catálogo fijo, sin textos libres; la app descarta cualquier otro valor. Lo
+  cambia cualquiera del hogar; RLS y `sync_push` como el resto de la fila. Restricción: objeto JSON
+  de 200 caracteres como mucho. Las versiones anteriores no la borran (prueba SQL).
+- La vitrina de trofeos, las fechas de los logros y el accesorio de Hogarín se guardan solo en el
+  móvil (`local_settings`), no se sincronizan y no llevan datos de personas.
+- Revisión de la 0.107 (RN1 B): la misma migración añade índices a las claves foráneas de las tablas
+  que crecen (mensajes, peticiones, pasos, saltos, cambios del plan, gastos y avisos push; aviso 0001
+  de Supabase). Los demás avisos de Supabase siguen siendo por diseño (tablas sin políticas a las
+  que solo se llega por funciones, acceso anónimo) o se corrigen con `seguridad_13`. Dependencias:
+  parches de Expo 58 y supabase-js (DP1 A), `npm audit` sin vulnerabilidades; las 5 alertas de
+  Dependabot (`glob`, `minimatch`) son de la versión de `main` y ya están corregidas en esta.
+
+## Decimoséptima fase (0.106.1, sin pasos manuales)
+
+Repaso de lo que ha cambiado desde la decimosexta (mensajes del hogar, pagos compartidos, reportar
+un error, orden lógico, herramientas repartidas), de las dependencias y de los avisos de seguridad
+de Supabase.
+
+| #   | Hallazgo                                                                                                                                                                                                                                | Gravedad | Estado                                                                                                     |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------- |
+| 60  | Cinco avisos nuevos de Dependabot y `npm audit` en `glob` (< 15.0.14) y `minimatch` (< 11.0.25): coincidencias de rutas mal filtradas y consumo de CPU con patrones preparados. Solo los usan Jest y Expo al compilar; no van en el APK | Baja     | Corregido: `overrides` a `glob` ^15.0.14 y `minimatch` ^11.0.33. `npm audit` vuelve a 0                    |
+| 61  | `recovery_hash`, `require_user` y `synced_tables` no fijaban su `search_path` (aviso 0011 de Supabase). Nadie de fuera puede llamarlas, pero las usan funciones con permisos del dueño                                                  | Baja     | Corregido (migración `seguridad_13`). Prueba nueva: todas las funciones de `public` fijan su `search_path` |
+| 62  | `rls_auto_enable()`, que crea Supabase para activar RLS en las tablas nuevas, tenía permisos del dueño y se podía llamar desde la API con sesión (aviso 0029). Fuera de su disparador falla sin hacer nada                              | Baja     | Corregido: sin permiso de ejecución para `anon` ni `authenticated`; el disparador sigue funcionando        |
+
+Revisado sin cambios:
+
+- **Resto de avisos de Supabase, esperados.** Son las tablas con RLS y sin políticas (sin acceso directo, solo por funciones), las funciones con permisos del dueño que llama la app (la lista permitida la vigilan las pruebas) y las políticas de lectura «para anónimos», que en realidad son para `authenticated` con `is_member()`, porque las sesiones de la app son anónimas. También las tablas de `cron`, que gestiona Supabase y no tienen permisos para `anon`, y la protección de contraseñas filtradas, que no aplica porque la app no usa contraseñas.
+- **Mensajes del hogar.** Cada persona escribe solo como ella, nadie edita, se aceptan como mucho 20 por minuto y, con los mensajes apagados, no entra ninguno. Solo quien administra los enciende.
+- **Enlaces que se abren.** El grupo del hogar solo con WhatsApp, Telegram o Signal por https, comprobado otra vez al leerlo. Los avisos de la app, solo https. Las guías abren una búsqueda de YouTube que monta la app.
+- **Funciones de Edge.** Comprueban la sesión.
+- **CI.** Todas las acciones fijadas por commit y con permisos mínimos.
 
 ## Cobertura
 

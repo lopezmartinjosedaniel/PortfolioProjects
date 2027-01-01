@@ -295,6 +295,8 @@ export const householdSettings = sqliteTable('household_settings', {
   chatDays: integer('chat_days'),
   /** Orden lógico de las tareas (0.105, DL2 y DL4): JSON {off, own}, `domain/logicalOrder.ts`. */
   taskOrder: text('task_order'),
+  /** Reto del hogar (0.107, GM3 B): JSON {id, start}, `domain/houseChallenge.ts`. */
+  houseChallenge: text('house_challenge'),
   ...syncColumns,
 });
 
