@@ -61,9 +61,10 @@ Sin esto todo funciona; con esto, las peticiones y los cambios llegan en segundo
 1. En [console.firebase.google.com](https://console.firebase.google.com) crea un proyecto (sin Analytics) y añade una app **Android** con el paquete `app.hogarin`. Descarga `google-services.json`.
 2. En GitHub › Settings › Secrets and variables › Actions › **Variables**, crea `GOOGLE_SERVICES_JSON` y pega el contenido entero del archivo (no es secreto: va dentro del APK).
 3. En Firebase › Configuración del proyecto › **Cuentas de servicio** › «Generar nueva clave privada». Se descarga un JSON: **es secreto**, no lo subas a GitHub ni lo pegues en ningún chat.
-4. En Supabase › **Edge Functions** › «Deploy a new function» › «Via Editor», llámala `avisar` y pega `supabase/functions/avisar/index.ts` y `fcm.ts` (dos archivos). Déjala con «Verify JWT» activado.
+4. En Supabase › **Edge Functions** › «Deploy a new function» › «Via Editor», llámala `avisar` y pega `supabase/functions/avisar/index.ts`, `fcm.ts` y `webpush.ts` (tres archivos). Déjala con «Verify JWT» activado.
 5. En Supabase › Edge Functions › **Secrets**, añade `FIREBASE_SERVICE_ACCOUNT` con el contenido entero del JSON del paso 3.
-6. Ejecuta en SQL Editor `supabase/migrations/20261216000000_avisos_push.sql` (si no lo has hecho) e instala el APK nuevo en todos los móviles. Al abrir la app, cada móvil registra su token; desde ese momento los avisos llegan solos.
+6. Las migraciones las aplica la CI al publicar. Instala el APK nuevo en todos los móviles: al abrir la app, cada móvil registra su token y desde ese momento los avisos llegan solos.
+7. Avisos en la versión web (0.114, opcional): en tu ordenador, `node scripts/vapid.mjs`. Guarda `VAPID_PUBLIC_KEY` como variable del repositorio en GitHub y las dos claves (`VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`) como secretos de Edge Functions en Supabase. La opción aparece en Ajustes de la web en la siguiente publicación.
 
 En Xiaomi, si no llegan con la app cerrada: Ajustes › Apps › Hogarín › «Inicio automático» activado y ahorro de batería «Sin restricciones».
 
