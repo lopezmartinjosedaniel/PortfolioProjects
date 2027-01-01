@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.105.3 · diciembre de 2026._
+_Versión del producto: 0.105.4 · diciembre de 2026._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -965,7 +965,7 @@ arreglarlo.
   si lo marco. Sin captura de pantalla.
 - Llega a quien hace Hogarín ordenado por apartados, y en el servidor cada apartado va aparte.
 
-**HU14.27 ★ · Disfraces en los festivos y en las fiestas que celebramos** — M · 0.101 · ✅
+**HU14.27 ★ · Disfraces en los festivos y en las fiestas que celebramos** — M · 0.101–0.105.4 · ✅
 Como miembro, quiero que Hogarín se vista en mis fiestas, no en las que la app supone.
 
 - Ajustes › «Disfraces en fiestas ›»: los festivos salen del calendario de festivos del móvil (con
@@ -995,6 +995,10 @@ Como miembro, quiero que Hogarín se vista en mis fiestas, no en las que la app 
 - El widget de Hoy lleva arriba una franja con el saludo de la fiesta y una guirnalda de sus
   adornos (WG1 B + D). Se felicitan las celebraciones; el 8M, el Día de la Tierra, el Orgullo y el
   Día de Muertos solo se nombran, y un festivo del calendario se nombra tal cual. En 4×1 no sale.
+- «Racha» y «Tiempo de hoy» también llevan la guirnalda (0.105.1, WG1 B), de borde a borde en
+  los tres widgets (0.105.3, lienzo de UX 50.1–50.3). Los widgets se pueden reducir hasta una fila
+  de alto sin que se corte nada (0.105.4). Con esto queda cerrada la segunda vuelta de disfraces
+  (EN1–EN3, IC5, WG1); falta solo verlo en un móvil real (pruebas 5.136–5.140).
 
 **HU12.13 · Resumen y totales en la vista Semana** — S · 0.101 · ✅
 Como miembro, quiero ver en Calendario › Semana el resumen del día elegido, sus totales de la semana
