@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.105.3",
+    "cambios": [
+      "El widget «Racha» va todo centrado: la llama y la cifra en una línea, la frase debajo y Hogarín asomando abajo. En un widget estrecho la frase es corta («¡Todo hecho!», «3 vencidas», «De vacaciones») para que se lea entera.",
+      "En «Tiempo de hoy», Hogarín sale grande, asomando abajo a la derecha como en «Racha». Si lo pones más alto que ancho, se coloca debajo de la cifra.",
+      "En el widget de Hoy, Hogarín es más grande y, si sobra sitio, salen más tareas en filas de una línea con «+N más» en la última.",
+      "En fiestas, la guirnalda va de borde a borde en los tres widgets, colgada del marco. En el de Hoy, el saludo va en su línea, debajo de la guirnalda.",
+      "Los widgets ya no se pueden encoger hasta que se corte algo: Racha llega como mínimo a 120 × 80 dp, Tiempo a 180 × 70 dp y Hoy a 300 × 56 dp (en la mayoría de móviles, 4 columnas)."
+    ]
+  },
+  {
     "version": "0.105.2",
     "cambios": [
       "Arreglado: en los widgets, la guirnalda de fiesta salía diminuta y Hogarín más pequeña y sin llegar al borde de abajo. Ahora cada dibujo ocupa su sitio, como en el diseño.",
