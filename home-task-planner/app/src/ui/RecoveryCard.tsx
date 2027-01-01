@@ -4,7 +4,7 @@ import { AppState, Share, StyleSheet, Text, View } from 'react-native';
 import { formatRecoveryCode } from '@/domain/recovery';
 import { ensureRecoveryCode, newRecoveryCode } from '@/lib/secrets';
 import { useSecureScreen } from '@/lib/secureScreen';
-import { syncNow } from '@/sync/manager';
+import { isExtraDevice, syncNow } from '@/sync/manager';
 
 import { Button, Card, FieldLabel } from './components';
 import { colors, spacing } from './theme';
@@ -15,6 +15,22 @@ import { alertSheet } from './confirm';
  * móvil y descifra las copias de seguridad. Se muestra a petición.
  */
 export function RecoveryCard({ allowRegenerate = false }: { allowRegenerate?: boolean }) {
+  // Otro dispositivo de la misma persona (0.111, MD1): el código está en el principal.
+  if (isExtraDevice()) {
+    return (
+      <Card style={{ gap: spacing.xs }}>
+        <FieldLabel>Código de recuperación</FieldLabel>
+        <Text style={{ fontSize: 14, lineHeight: 20, color: colors.ink }}>
+          Este dispositivo es uno más de tu persona: el código de recuperación está en tu
+          dispositivo principal (Hogar › tu fila › Tus dispositivos).
+        </Text>
+      </Card>
+    );
+  }
+  return <OwnRecoveryCard allowRegenerate={allowRegenerate} />;
+}
+
+function OwnRecoveryCard({ allowRegenerate }: { allowRegenerate: boolean }) {
   const [code, setCode] = useState<string | null>(null);
   const [shown, setShown] = useState(false);
 

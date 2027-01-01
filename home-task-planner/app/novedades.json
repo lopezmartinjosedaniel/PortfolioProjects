@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.111.0",
+    "cambios": [
+      "Usa Hogarín en el móvil y en la tablet a la vez como la misma persona: en tu fila de Hogar › «Tus dispositivos» › «Añadir otro dispositivo», escanea el QR desde el otro dispositivo. Vale 10 minutos y una sola vez.",
+      "Lo que marques cuenta una vez, y los avisos llegan a todos tus dispositivos.",
+      "En «Tus dispositivos» ves cuándo se conectó cada uno y puedes quitar el que ya no uses."
+    ]
+  },
+  {
     "version": "0.110.0",
     "cambios": [
       "En tablets y plegables abiertos, Hogarín gira con la pantalla: se puede usar en horizontal. En el móvil sigue en vertical.",

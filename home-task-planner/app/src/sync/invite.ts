@@ -12,6 +12,19 @@ export function inviteLink(token: string): string {
   return `${DOWNLOAD_PAGE}#t=${token}`;
 }
 
+/**
+ * Enlace para añadir otro dispositivo de la misma persona (0.111, MD1): el mismo, con «d=1»
+ * para que la app no pida nombre. El servidor sabe igualmente de qué tipo es la invitación.
+ */
+export function deviceInviteLink(token: string): string {
+  return `${DOWNLOAD_PAGE}#t=${token}&d=1`;
+}
+
+/** Si el enlace o el QR son de «Añadir otro dispositivo». */
+export function isDeviceInvite(text: string): boolean {
+  return /[?&#]t=[0-9a-f]{32}\b/i.test(text) && /[?&#]d=1\b/.test(text);
+}
+
 /** El mismo enlace para abrir la app directamente (lo usa la página). */
 export function appInviteLink(token: string): string {
   return `hogarin://unirse?t=${token}`;

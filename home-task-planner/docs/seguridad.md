@@ -407,6 +407,25 @@ Revisado sin cambios:
 - **Funciones de Edge.** Comprueban la sesión.
 - **CI.** Todas las acciones fijadas por commit y con permisos mínimos.
 
+## Decimoctava fase (0.111): varios dispositivos por persona
+
+Revisión propia de «Tus dispositivos» (lienzo de UX 35, MD1 A), que cambia quién es quién en el
+servidor. Cada dispositivo tiene su propio usuario anónimo; `members.user_id` sigue siendo el
+principal y los demás van en `member_devices`.
+
+| #   | Riesgo revisado                                                                        | Cómo queda                                                                                                                                                                                                                 |
+| --- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 63  | Que alguien de fuera use un dispositivo para entrar como otra persona                  | La invitación de dispositivo solo la crea la propia persona (`create_device_invite` usa `my_member`), vale 10 minutos y una vez, y se guarda con su SHA-256 como las demás. Como mucho 5 dispositivos además del principal |
+| 64  | Comprobaciones que miraban `members.user_id = auth.uid()` y dejarían fuera a la tablet | Todas pasan por `is_me` y `my_member` (17 funciones revisadas, ninguna política de tabla lo usaba). La migración comprueba las más sensibles en `schema_status`                                                            |
+| 65  | Leer o cambiar la lista de dispositivos de otra persona                                | `member_devices` y `device_info` tienen RLS sin políticas y sin permisos: solo se usan con `my_devices` y `remove_device`, que solo dejan ver y quitar los propios. Pruebas: nadie quita dispositivos ajenos               |
+| 66  | Que una tablet cambie el código de recuperación y deje sin él al móvil                 | El código sigue siendo del principal: `set_recovery` desde otro dispositivo no cambia nada (sin error, para las versiones anteriores de la app)                                                                            |
+| 67  | Quitar el principal y quedarse sin ninguno                                             | El principal solo se quita desde otro dispositivo de la persona, que pasa a ser el principal. Sus tokens de avisos se borran                                                                                               |
+| 68  | Avisos al dispositivo que hizo el cambio o a dispositivos de otro hogar                | `push_targets` excluye todos los dispositivos de quien avisa y solo mira tokens de personas del hogar                                                                                                                      |
+| 69  | «Borrar mis datos» desde una tablet                                                    | Borra a la persona entera (como desde el móvil) y quita todos sus dispositivos                                                                                                                                             |
+
+El identificador de sesión de la tablet solo lo recibe ella en su propia fila; las demás personas
+siguen viendo el del principal (riesgo aceptado de la 0.88).
+
 ## Cobertura
 
 Repaso por las categorías de OWASP MASVS (app móvil) y OWASP API Security Top 10 (servidor), con
