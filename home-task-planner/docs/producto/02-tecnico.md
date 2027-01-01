@@ -1,6 +1,6 @@
 # Documento técnico — Hogarín
 
-_Versión del producto: 0.109.0 · enero de 2027._
+_Versión del producto: 0.110.0 · enero de 2027._
 
 Componentes, modelo de datos, interfaces del servidor y **diagramas de secuencia** de los
 flujos principales. La visión general y las decisiones están en el

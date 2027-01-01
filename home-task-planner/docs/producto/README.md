@@ -1,6 +1,6 @@
 # Documentación del producto — Hogarín
 
-_Versión del producto: 0.109.0 · enero de 2027._
+_Versión del producto: 0.110.0 · enero de 2027._
 
 Documentación de referencia de Hogarín, la app Android para repartir y llevar las tareas de casa.
 Describe el producto tal como está hoy; el histórico versión a versión sigue en `docs/`.

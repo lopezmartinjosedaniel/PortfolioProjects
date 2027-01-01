@@ -21,6 +21,7 @@ import { TrophyToast } from '@/ui/TrophyToast';
 import { Confetti } from '@/ui/Confetti';
 import { CostumeBridge } from '@/ui/CostumeBridge';
 import { centeredStyle, useLayoutClass } from '@/ui/layout';
+import { OrientationBridge } from '@/ui/OrientationBridge';
 import { colors, isDark } from '@/ui/theme';
 
 // Modo calma (0.99, QE2): se lee una vez al abrir.
@@ -56,6 +57,7 @@ export default function RootLayout() {
       <BackupBridge />
       <WidgetBridge />
       <UpdateBridge />
+      <OrientationBridge />
       <AchievementWatcher />
       <CostumeBridge />
       <Stack
@@ -105,7 +107,15 @@ export default function RootLayout() {
         <Stack.Screen name="estadisticas" options={{ title: 'Estadísticas' }} />
         <Stack.Screen name="analisis" options={{ title: 'Análisis de uso' }} />
         <Stack.Screen name="tu-ano" options={{ headerShown: false, title: 'Tu año en casa' }} />
-        <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
+        <Stack.Screen
+          name="ajustes"
+          options={{
+            title: 'Ajustes',
+            // En dos paneles con la tablet en horizontal (0.110, PL2 A): a todo el ancho.
+            contentStyle:
+              layout === 'expanded' ? { backgroundColor: colors.background } : undefined,
+          }}
+        />
         <Stack.Screen name="ayuda" options={{ title: 'Pregúntale a Hogarín' }} />
         <Stack.Screen name="guias" options={{ title: 'Cómo se hace' }} />
         <Stack.Screen name="ideas" options={{ title: 'Ideas para tu casa' }} />
