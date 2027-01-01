@@ -2,7 +2,8 @@
   {
     "version": "0.105.4",
     "cambios": [
-      "Arreglado: después de ampliar un widget de Hogarín, no se podía volver a hacer pequeño. Ahora los tres se pueden reducir otra vez a una fila de alto; si es muy baja, la cifra y Hogarín se encogen para que todo quepa."
+      "Arreglado: después de ampliar un widget de Hogarín, no se podía volver a hacer pequeño. Ahora los tres se pueden reducir otra vez a una fila de alto; si es muy baja, la cifra y Hogarín se encogen para que todo quepa.",
+      "Con esto terminan los disfraces de fiesta de la 0.105: cada adorno en su sitio, con el contorno de Hogarín y moviéndose con su cara, y la guirnalda en los tres widgets."
     ]
   },
   {
