@@ -27,7 +27,7 @@ defaults:
 jobs:
   ios:
     name: Compilar para iOS (simulador, sin firmar)
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -41,17 +41,13 @@ jobs:
       # Sin scripts de instalación, como en Android (0.88.1).
       - run: npm ci --ignore-scripts
       - name: Xcode para Expo SDK 58
-        # La de por defecto (16.4) es antigua para Expo SDK 58, y con la 26.3 el Swift de
-        # expo-modules-jsi 58.0.24 no compila («sending 'slot' risks causing data races»).
-        # Se busca la 26.2 y, si no está, la 26.1 o la 26.0.
+        # Expo SDK 58 compila expo-modules-jsi con Swift 6.4 (Xcode 27): con Xcode 26 falla con
+        # «sending 'slot' risks causing data races». Se usa el Xcode 27 más reciente de la imagen.
         working-directory: .
         run: |
           ls -d /Applications/Xcode_*.app
-          for v in 26.2 26.1 26.0; do
-            XCODE=$(ls -d /Applications/Xcode_${v}*.app 2>/dev/null | sort -V | tail -1)
-            [ -n "$XCODE" ] && break
-          done
-          if [ -z "$XCODE" ]; then echo "::error::No hay Xcode 26.0-26.2 en la imagen"; exit 1; fi
+          XCODE=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XCODE" ]; then echo "::error::No hay Xcode 27 en la imagen"; exit 1; fi
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
       - name: Generar proyecto iOS (prebuild)
