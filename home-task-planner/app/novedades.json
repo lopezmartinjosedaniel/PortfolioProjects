@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.106.1",
+    "cambios": [
+      "Revisión de seguridad: dependencias al día (sin vulnerabilidades conocidas) y dos ajustes en el servidor. Nada cambia en cómo usas la app."
+    ]
+  },
+  {
     "version": "0.106.0",
     "cambios": [
       "Cada herramienta, donde la buscas: «¿Viene alguien?» (Visitas) está en Calendario, junto a las ausencias, y se abre en el día que elijas.",

@@ -635,6 +635,13 @@ select pg_temp.check(not exists (
   'todas las funciones del dueño acaban su search_path en pg_temp');
 select pg_temp.check(not exists (
   select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.prokind = 'f' and p.proconfig is null
+    and p.prorettype <> 'trigger'::regtype
+    and not exists (select 1 from pg_depend d join pg_extension e on e.oid = d.refobjid
+      where d.objid = p.oid and d.deptype = 'e')),
+  'todas las funciones fijan su search_path (seguridad 13)');
+select pg_temp.check(not exists (
+  select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')),
   'ninguna función se puede llamar sin sesión');
 select pg_temp.check(not exists (
