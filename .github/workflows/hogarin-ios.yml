@@ -41,13 +41,12 @@ jobs:
       # Sin scripts de instalación, como en Android (0.88.1).
       - run: npm ci --ignore-scripts
       - name: Xcode para Expo SDK 58
-        # Expo SDK 58 compila expo-modules-jsi con Swift 6.4 (Xcode 27): con Xcode 26 falla con
-        # «sending 'slot' risks causing data races». Se usa el Xcode 27 más reciente de la imagen.
+        # El Xcode más reciente de la imagen (Expo SDK 58 apunta a Xcode 27, que aún no está).
         working-directory: .
         run: |
           ls -d /Applications/Xcode_*.app
-          XCODE=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
-          if [ -z "$XCODE" ]; then echo "::error::No hay Xcode 27 en la imagen"; exit 1; fi
+          XCODE=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XCODE" ]; then echo "::error::No hay Xcode 26 o posterior en la imagen"; exit 1; fi
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
       - name: Generar proyecto iOS (prebuild)
@@ -62,9 +61,11 @@ jobs:
         run: |
           WS=$(ls -d ios/*.xcworkspace | head -1)
           SCHEME=$(basename "$WS" .xcworkspace)
+          # Swift en modo 5: con Xcode 26, expo-modules-jsi 58.0.24 en modo 6 falla con «sending
+          # 'slot' risks causing data races» (en modo 5 es un aviso). Quitarlo con Xcode 27.
           if ! xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/xcodebuild.log" 2>&1; then
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO SWIFT_VERSION=5.0 build > "$RUNNER_TEMP/xcodebuild.log" 2>&1; then
             # Solo los errores y lo que falló, sin las miles de líneas de variables.
             grep -E "error:|\*\* BUILD FAILED|The following build commands failed" -A3 "$RUNNER_TEMP/xcodebuild.log" | head -n 150
             exit 1
