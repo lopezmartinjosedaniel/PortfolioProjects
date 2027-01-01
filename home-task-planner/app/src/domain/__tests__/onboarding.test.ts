@@ -6,6 +6,8 @@ import {
   PETS,
   planPreview,
   planRooms,
+  CUSTOM_ROOM_TASKS,
+  customRoomName,
 } from '../onboarding';
 
 describe('bienvenida en 4 pasos (0.69)', () => {
@@ -65,5 +67,23 @@ describe('primeros pasos', () => {
   it('invitar o, si te has unido, mirar el reparto', () => {
     expect(firstSteps({ joined: false, done: none })[2].label).toBe('Invita a quien vive contigo');
     expect(firstSteps({ joined: true, done: none })[2].label).toBe('Mira el reparto');
+  });
+});
+
+describe('habitaciones propias en el alta (0.109, tablero 55, PA1 A)', () => {
+  it('entran en el plan como «otra» con quitar el polvo y aspirar', () => {
+    const plan = planRooms({ cocina: 1 }, [], 'normal', 2, ['Estudio']);
+    const room = plan.find((r) => r.name === 'Estudio')!;
+    expect(room.type).toBe('otra');
+    expect(room.tasks.map((t) => t.title)).toEqual(CUSTOM_ROOM_TASKS.map((t) => t.title));
+    expect(planPreview(plan, 2).tasks).toBe(
+      planPreview(planRooms({ cocina: 1 }, [], 'normal', 2), 2).tasks + 2,
+    );
+  });
+
+  it('el nombre se limpia y no puede repetir otra habitación', () => {
+    expect(customRoomName('  Garaje   grande ', ['Cocina'])).toBe('Garaje grande');
+    expect(customRoomName('cocina', ['Cocina'])).toBeNull();
+    expect(customRoomName('   ', [])).toBeNull();
   });
 });

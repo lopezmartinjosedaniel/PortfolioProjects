@@ -132,6 +132,7 @@ export function planRooms(
   extras: Extra[],
   strictness: Strictness,
   people: number,
+  custom: readonly string[] = [],
 ): PlannedRoom[] {
   const crowd = people >= 3;
   const adjust = (type: RoomType, t: TaskTemplate): TaskTemplate => {
@@ -148,6 +149,10 @@ export function planRooms(
         tasks: tpl.tasks.map((t) => adjust(type, t)),
       });
     }
+  }
+  // Habitaciones propias (0.109, tablero 55, PA1 A): con sus dos tareas básicas.
+  for (const name of custom) {
+    rooms.push({ type: 'otra', name, tasks: CUSTOM_ROOM_TASKS.map((t) => adjust('otra', t)) });
   }
   for (const e of EXTRAS.filter((x) => extras.includes(x.value))) {
     let target = e.room ? rooms.find((r) => r.name === e.room) : undefined;
@@ -170,6 +175,26 @@ export function planRooms(
     }
   }
   return rooms;
+}
+
+/** Tareas con las que empieza una habitación propia del alta (se quitan o cambian en el paso 5). */
+export const CUSTOM_ROOM_TASKS: TaskTemplate[] = [
+  { title: 'Quitar el polvo', frequencyDays: 7, intensity: 1 },
+  { title: 'Aspirar', frequencyDays: 7, intensity: 2 },
+];
+
+/** Máximo de habitaciones propias en el alta. */
+export const MAX_CUSTOM_ROOMS = 6;
+
+/**
+ * Nombre de una habitación propia listo para añadir, o null si está vacío o repite el de otra
+ * habitación del plan (sin distinguir mayúsculas ni espacios de más).
+ */
+export function customRoomName(raw: string, taken: readonly string[]): string | null {
+  const name = raw.trim().replace(/\s+/g, ' ');
+  if (!name) return null;
+  const key = name.toLocaleLowerCase('es');
+  return taken.some((t) => t.trim().toLocaleLowerCase('es') === key) ? null : name;
 }
 
 export type PlanPreview = { tasks: number; perDay: number; perPerson: number; people: number };
