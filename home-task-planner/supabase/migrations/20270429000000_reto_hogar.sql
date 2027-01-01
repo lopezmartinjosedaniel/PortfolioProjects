@@ -3,11 +3,26 @@
 --   corto (toda la casa en una semana, cambio de temporada, puesta a punto). Lo puede cambiar
 --   cualquiera del hogar (como task_order); sin textos libres: el progreso se calcula en cada
 --   móvil con los registros. Las versiones anteriores no envían la columna y sync_push no la toca.
+-- · Índices en las claves foráneas de las tablas que crecen (revisión de la 0.107, RN1 B; aviso
+--   0001 de Supabase): al borrar una tarea, una persona o un hogar en cascada no se recorre la
+--   tabla entera.
 
 alter table public.household_settings add column if not exists house_challenge text;
 alter table public.household_settings drop constraint if exists household_settings_house_challenge_size;
 alter table public.household_settings add constraint household_settings_house_challenge_size
   check (house_challenge is null or (length(house_challenge) <= 200 and left(house_challenge, 1) = '{'));
+
+create index if not exists messages_task_id_fk on public.messages (task_id);
+create index if not exists task_requests_task_id_fk on public.task_requests (task_id);
+create index if not exists task_requests_from_member_id_fk on public.task_requests (from_member_id);
+create index if not exists task_requests_to_member_id_fk on public.task_requests (to_member_id);
+create index if not exists task_steps_task_id_fk on public.task_steps (task_id);
+create index if not exists task_skips_task_id_fk on public.task_skips (task_id);
+create index if not exists plan_overrides_task_id_fk on public.plan_overrides (task_id);
+create index if not exists plan_overrides_member_id_fk on public.plan_overrides (member_id);
+create index if not exists expenses_paid_by_fk on public.expenses (paid_by);
+create index if not exists expenses_to_member_id_fk on public.expenses (to_member_id);
+create index if not exists push_tokens_member_id_fk on public.push_tokens (member_id);
 
 create or replace function public.schema_status() returns jsonb
 language sql stable security definer set search_path = public, pg_temp as $$
@@ -234,7 +249,8 @@ language sql stable security definer set search_path = public, pg_temp as $$
         or not has_function_privilege('authenticated', 'public.rls_auto_enable()', 'execute'))),
     ('20270429000000_reto_hogar.sql',
       exists (select 1 from col where t = 'household_settings' and c = 'house_challenge')
-      and exists (select 1 from pg_constraint where conname = 'household_settings_house_challenge_size'))
+      and exists (select 1 from pg_constraint where conname = 'household_settings_house_challenge_size')
+      and to_regclass('public.push_tokens_member_id_fk') is not null)
   )
   select jsonb_build_object(
     -- Versión mínima de la app: las anteriores no entienden lo que hay en el servidor

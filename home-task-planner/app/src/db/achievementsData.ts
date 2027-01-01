@@ -106,6 +106,13 @@ export function achievementsData(db: Db, today: ISODate): AchievementsData {
   return value;
 }
 
+/** El cálculo si ya está hecho para este estado de la base (sin calcular); si no, null. */
+export function cachedAchievements(db: Db, today: ISODate): AchievementsData | null {
+  return cached && cached.db === db && cached.key === `${today}|${writeCount(db)}`
+    ? cached.value
+    : null;
+}
+
 function computeAchievements(db: Db, today: ISODate): AchievementsData {
   // Modo de prueba: no se lee ni se escribe nada del historial, solo se simulan los valores.
   const demo = parseDemo(getLocal(db, ACHIEVEMENTS_DEMO_KEY));

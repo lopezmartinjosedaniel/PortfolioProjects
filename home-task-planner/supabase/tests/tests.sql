@@ -1444,6 +1444,8 @@ select pg_temp.as_user(:ana);
 select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","house_challenge":"{\"id\":\"casa\",\"start\":\"2027-04-29\"}","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-04-29T10:00:00.000Z"}}]');
 select public.sync_push('[{"table":"household_settings","row":{"id":"h1","household_id":"h1","strictness":"normal","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-04-29T11:00:00.000Z"}}]');
 reset role;
+select pg_temp.check((select count(*) = 11 from pg_indexes where schemaname = 'public'
+  and indexname like '%\_fk' escape '\'), 'las claves foráneas de las tablas que crecen tienen índice');
 select pg_temp.check((select house_challenge like '%casa%'
   from public.household_settings where id = 'h1'), 'el reto del hogar se guarda y una versión anterior no lo borra');
 do $$ begin

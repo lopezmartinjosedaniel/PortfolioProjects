@@ -3,7 +3,6 @@ import { useEffect, useMemo } from 'react';
 import {
   ACHIEVEMENTS_DEMO_KEY,
   ACHIEVEMENTS_SEEN_KEY,
-  achievementsData,
   noteAchievementDates,
 } from '@/db/achievementsData';
 import { challengesData } from '@/db/challengesData';
@@ -19,6 +18,7 @@ import { log } from '@/lib/log';
 import { useToday } from '@/lib/useToday';
 
 import { pushTrophies, type Trophy } from './trophies';
+import { useAchievements } from './useAchievements';
 
 export const CHALLENGES_SEEN_KEY = 'retos.vistos';
 /** Reto del hogar ya celebrado en este móvil (0.107, GM3 B). */
@@ -38,12 +38,9 @@ export function AchievementWatcher() {
 
   const lists = todayLists(views);
   const todayClear = lists.overdue.length + lists.today.length === 0;
-  const unlocked = useMemo(
-    () => (me ? unlockedIds(achievementsData(db, today).list) : null),
-    // Se recalcula cuando cambian las tareas o el modo de prueba.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [me?.id, today, views, demo],
-  );
+  // Tras la animación del check (RN3 A): el aviso del trofeo llega un instante después.
+  const achievements = useAchievements(today, [views, demo]);
+  const unlocked = useMemo(() => (me ? unlockedIds(achievements.list) : null), [me, achievements]);
   const challenges = useMemo(
     () => (me ? challengesData(db, today, todayClear) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps

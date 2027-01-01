@@ -380,6 +380,12 @@ gestionar toda la cuenta: solo lo usa ese trabajo, sin código de terceros salvo
   de 200 caracteres como mucho. Las versiones anteriores no la borran (prueba SQL).
 - La vitrina de trofeos, las fechas de los logros y el accesorio de Hogarín se guardan solo en el
   móvil (`local_settings`), no se sincronizan y no llevan datos de personas.
+- Revisión de la 0.107 (RN1 B): la misma migración añade índices a las claves foráneas de las tablas
+  que crecen (mensajes, peticiones, pasos, saltos, cambios del plan, gastos y avisos push; aviso 0001
+  de Supabase). Los demás avisos de Supabase siguen siendo por diseño (tablas sin políticas a las
+  que solo se llega por funciones, acceso anónimo) o se corrigen con `seguridad_13`. Dependencias:
+  parches de Expo 58 y supabase-js (DP1 A), `npm audit` sin vulnerabilidades; las 5 alertas de
+  Dependabot (`glob`, `minimatch`) son de la versión de `main` y ya están corregidas en esta.
 
 ## Decimoséptima fase (0.106.1, sin pasos manuales)
 
