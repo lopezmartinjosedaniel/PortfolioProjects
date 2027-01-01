@@ -5,6 +5,7 @@ import { widgetExpression, type WidgetItem } from '@/db/widgetData';
 import type { Expression } from '@/domain/mascot';
 
 import type { WidgetSize } from '../StatWidgets';
+import { edgeStrip } from '../svg';
 import { ACTION_DONE, compactPad, todayLayout, TodayWidget, widgetLink } from '../TodayWidget';
 
 /** 4×3: cabecera, la siguiente destacada y la lista con todas las acciones. */
@@ -131,9 +132,23 @@ describe('widget Hoy adaptable (0.56)', () => {
   it('elige qué enseñar según el alto', () => {
     expect(todayLayout({ width: 260, height: 70 }).mode).toBe('compact');
     expect(todayLayout({ width: 260, height: 110 }).mode).toBe('compact');
-    expect(todayLayout({ width: 260, height: 140 })).toEqual({ mode: 'summary', extraLine: false });
-    expect(todayLayout({ width: 260, height: 150 })).toEqual({ mode: 'summary', extraLine: true });
-    expect(todayLayout({ width: 260, height: 180 })).toEqual({ mode: 'summary', extraLine: true });
+    expect(todayLayout({ width: 260, height: 140 })).toMatchObject({
+      mode: 'summary',
+      extraLines: 0,
+    });
+    expect(todayLayout({ width: 260, height: 160 })).toMatchObject({
+      mode: 'summary',
+      extraLines: 1,
+    });
+    // El hueco de 4×2 se llena con más filas de una línea (0.105.3, lienzo 50.2 WG5 A).
+    expect(todayLayout({ width: 260, height: 190 })).toMatchObject({
+      mode: 'summary',
+      extraLines: 2,
+    });
+    expect(todayLayout({ width: 260, height: 214 })).toMatchObject({
+      mode: 'summary',
+      extraLines: 3,
+    });
     expect(todayLayout({ width: 260, height: 260 }).mode).toBe('list');
   });
 
@@ -154,17 +169,30 @@ describe('widget Hoy adaptable (0.56)', () => {
     expect(t).toContain('Poner la lavadora');
     expect(t).toContain('+2 más');
     expect(t).not.toContain('Regar las plantas');
+    // Con más alto, más filas: la última lleva «+N más».
+    const tall = tree(four, [], 'happy', { width: 300, height: 190 });
+    expect(tall).toContain('Regar las plantas');
+    expect(tall).toContain('+1 más');
+  });
+
+  it('Hogarín junto a «Hoy» mide 40 dp (0.105.3, lienzo 50.2 WG4 B)', () => {
+    const t = tree(four, [], 'happy', { width: 300, height: 190 });
+    expect(t).toContain('"height":40,"width":40');
   });
 
   it('cada parte cabe en su alto: nada se corta', () => {
     for (const height of [40, 60, 90, 110, 120, 140, 160, 180, 200, 230, 260, 320]) {
-      const { mode, extraLine } = todayLayout({ width: 260, height });
-      const header = 32 + 8;
+      const { mode, extraLines } = todayLayout({ width: 260, height });
+      const header = 40 + 8;
       const featured = 54;
       const used =
         mode === 'compact'
           ? compactPad(height) * 2 + Math.min(36, height - compactPad(height) * 2)
-          : 20 + header + featured + (extraLine ? 8 + 21 : 0) + (mode === 'list' ? 8 + 92 : 0);
+          : 20 +
+            header +
+            featured +
+            (extraLines > 0 ? 8 + extraLines * 21 + (extraLines - 1) * 6 : 0) +
+            (mode === 'list' ? 8 + 92 : 0);
       expect(used).toBeLessThanOrEqual(height);
     }
   });
@@ -205,10 +233,20 @@ describe('franja de fiesta (0.105, WG1 B + D)', () => {
     expect(t).not.toContain('¡Feliz 8M');
   });
 
+  it('la guirnalda va de borde a borde y el saludo, en su línea debajo (0.105.3, WG7 A)', () => {
+    const t = festive({ width: 362, height: 190 });
+    const e = edgeStrip(362, 22, 14);
+    expect(t).toContain(
+      `"height":14,"width":${e.width},"margin":{"top":0,"right":0,"bottom":0,"left":${e.margin}}`,
+    );
+    expect(e.margin).toBeLessThanOrEqual(8);
+    expect(t).toContain('"text":"¡Felices fiestas!"');
+  });
+
   it('en 4×1, guirnalda fina sin saludo: el dibujo sale sin apretar lo demás (0.105.2)', () => {
     const t = festive({ width: 300, height: 70 });
     expect(t).not.toContain('"text":"¡Felices fiestas!"');
-    expect(t).toContain('"height":8,"width":272');
+    expect(t).toContain(`"height":8,"width":${edgeStrip(300, 22, 8).width}`);
     expect(t).toContain('"text":"Hecha"');
   });
 
