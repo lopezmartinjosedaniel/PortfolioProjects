@@ -175,11 +175,11 @@ Hecho en la 0.65.0 (servidor y CI): los puntos 2 y 3 en el servidor (`forget_me(
 
 ### Fase 5 (manual, cuando decidas publicar)
 
-- ~~Región UE de Supabase~~ (hecha: Irlanda, eu-west-1). Aceptar los DPA de Supabase, Firebase y Resend.
-- Clave de firma propia (ya documentada).
+- ~~Región UE de Supabase~~ (hecha: Irlanda, eu-west-1). ~~DPA de Supabase~~: incorporado a sus condiciones de servicio, con copia del DPA y de la TIA guardadas fuera del repositorio (01-01-2027). Quedan los de Firebase y Resend si se activan.
+- ~~Clave de firma propia~~ (hecha el 01-01-2027).
 - ~~URL pública de la política de privacidad y página web para pedir el borrado (Play)~~:
-  hechas en la 0.82 (`…/hogarin/privacidad/` y `…/hogarin/borrar-datos/`); falta poner el
-  contacto en la variable `HOGARIN_CONTACTO`.
+  hechas en la 0.82 (`…/hogarin/privacidad/` y `…/hogarin/borrar-datos/`), con el contacto de
+  `HOGARIN_CONTACTO` desde el 01-01-2027.
 - ~~Formulario de seguridad de los datos de Play~~: respuestas en
   [publicacion/seguridad-de-los-datos.md](publicacion/seguridad-de-los-datos.md).
 - ~~Procedimiento de brechas~~: [publicacion/brechas.md](publicacion/brechas.md).

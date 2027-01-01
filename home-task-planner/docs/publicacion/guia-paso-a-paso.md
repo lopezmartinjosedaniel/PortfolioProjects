@@ -144,13 +144,17 @@ encargo del tratamiento (DPA).
 
 **Supabase (obligatorio):**
 
+Hecho el 01-01-2027. Supabase incorpora su DPA a sus condiciones de servicio, así que no hay que
+firmar nada: «No separate signed DPA is needed». Para tener la copia:
+
 1. En `https://supabase.com/dashboard`, pulsa arriba a la izquierda el nombre de tu
-   **organización** (no el del proyecto).
-2. Pulsa **Settings** y luego **Legal Documents**. Si no aparece, busca «DPA» en la documentación
-   de Supabase: enlaza el formulario.
-3. En **Data Processing Addendum (DPA)**, pulsa para solicitarlo o firmarlo. Se firma en línea:
-   rellena el nombre (el tuyo o el de quien publica), el correo del paso 2 y firma.
-4. Guarda el PDF firmado que te envían.
+   **organización** (no el del proyecto) › **Settings** › **Legal Documents** (apartado
+   «Compliance»).
+2. En **Data Processing Addendum (DPA)**, pulsa **View DPA** y guárdalo en PDF (Ctrl + P o ⌘ + P ›
+   «Guardar como PDF»).
+3. En **Transfer Impact Assessment (TIA)**, pulsa **View TIA in Trust Center** y descárgalo.
+4. Guarda los dos PDF fuera del repositorio y anótalos en el registro de actividades (paso 4).
+   SOC 2, ISO 27001 y HIPAA no hacen falta.
 
 **Firebase (solo si haces el paso 6):** en `https://console.firebase.google.com`, abre el proyecto
 › rueda dentada › **Configuración del proyecto** › pestaña **Privacidad** (o «Privacy»). En
