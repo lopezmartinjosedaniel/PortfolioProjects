@@ -2,7 +2,7 @@
   "expo": {
     "name": "Hogarín",
     "slug": "hogarin",
-    "version": "0.114.0",
+    "version": "0.115.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -67,6 +67,7 @@
         }
       ],
       "./plugins/withBackupRules",
+      "./plugins/withShrinkResources",
       "./plugins/withReleaseSigning",
       "./plugins/withShortcuts",
       "./plugins/withFestiveIcons",

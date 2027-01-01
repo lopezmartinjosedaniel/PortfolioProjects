@@ -890,3 +890,13 @@ Antes: claves VAPID creadas con `node scripts/vapid.mjs`, `VAPID_PUBLIC_KEY` com
 3. Con Hogarín abierta y a la vista, no sale aviso pero el cambio aparece solo.
 4. En el iPhone, sin añadirla a la pantalla de inicio, la tarjeta explica que primero hay que añadirla. Desde el icono, «Activar avisos» y repite el paso 2 con el iPhone bloqueado.
 5. Bloquea los avisos en los ajustes del sitio: la tarjeta explica cómo volver a permitirlos.
+
+### 5.150 · APK más pequeño (0.115, RN2 A)
+
+El APK quita los recursos de Android que nada usa. Instala la 0.115 encima de la anterior y revisa que no falte ninguna imagen:
+
+1. La mascota (Hoy vacío, al terminar lo del día, disfraces) y los iconos de tareas y aparatos.
+2. Los widgets: la vista previa al añadirlos y el contenido ya puestos.
+3. El icono de los avisos en la barra de estado y el icono de la app (también el de fiesta, si hay).
+4. La pantalla de inicio al abrir, en claro y en oscuro.
+5. Las fuentes de títulos (Nunito) en Hoy y en Logros.
