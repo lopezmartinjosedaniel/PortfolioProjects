@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { track } from '@/lib/usage';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
@@ -23,6 +23,8 @@ import {
   MIN_PEOPLE,
   ONBOARDING_APPLIANCES,
   applianceTemplates,
+  customRoomName,
+  MAX_CUSTOM_ROOMS,
   otherNames,
   PETS,
   taskKey,
@@ -39,7 +41,7 @@ import { TOUR_KEY } from '@/domain/tour';
 import { DropInMascot } from '@/ui/DropInMascot';
 import { Toggle } from '@/ui/Toggle';
 import { FIRST_STEPS_KEY } from '@/ui/FirstStepsCard';
-import { Button, Chip, FieldLabel, TextField } from '@/ui/components';
+import { Button, Chip, FieldLabel, MAX_FIELD_LENGTH, TextField } from '@/ui/components';
 import { Logo } from '@/ui/Logo';
 import { colors, fonts, heading, radius, spacing } from '@/ui/theme';
 
@@ -101,8 +103,11 @@ export default function Bienvenida() {
   const [kinds, setKinds] = useState<string[]>([]);
   const [off, setOff] = useState<Set<string>>(() => new Set());
   const [openRoom, setOpenRoom] = useState<string | null>(null);
+  // Habitaciones propias (0.109, tablero 55, PA1 A): nombre libre; null = sin campo abierto.
+  const [custom, setCustom] = useState<string[]>([]);
+  const [draftRoom, setDraftRoom] = useState<string | null>(null);
 
-  const fullPlan = planRooms(counts, extras, strictness, people);
+  const fullPlan = planRooms(counts, extras, strictness, people, custom);
   const plan = withoutOff(fullPlan, off);
   const maintenance = applianceTemplates(kinds);
   const preview = planPreview(
@@ -140,6 +145,14 @@ export default function Bienvenida() {
   };
   const toggleExtra = (e: Extra) =>
     setExtras((x) => (x.includes(e) ? x.filter((v) => v !== e) : [...x, e]));
+
+  const draftName =
+    draftRoom === null ? null : customRoomName(draftRoom, [...fullPlan.map((r) => r.name)]);
+  const addCustom = () => {
+    if (!draftName) return;
+    setCustom((c) => [...c, draftName]);
+    setDraftRoom(null);
+  };
 
   const create = (quick = false) => {
     if (quick) track('bienvenida.rapido');
@@ -384,6 +397,75 @@ export default function Bienvenida() {
             );
           })}
 
+        {step === 2 && (
+          <View style={{ gap: spacing.sm }}>
+            {custom.map((room) => (
+              <View key={room} style={styles.counter}>
+                <Ionicons name="cube-outline" size={22} color={colors.textSecondary} />
+                <Text style={styles.counterName} numberOfLines={1}>
+                  {room}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Quitar ${room}`}
+                  onPress={() => setCustom((c) => c.filter((x) => x !== room))}
+                  hitSlop={4}
+                  style={styles.round}
+                >
+                  <Ionicons name="remove" size={20} color={colors.ink} />
+                </Pressable>
+              </View>
+            ))}
+            {draftRoom !== null ? (
+              <View style={styles.addRow}>
+                <TextInput
+                  accessibilityLabel="Nombre de la habitación"
+                  autoFocus
+                  value={draftRoom}
+                  onChangeText={setDraftRoom}
+                  placeholder="Estudio, garaje, trastero…"
+                  placeholderTextColor={colors.textSecondary}
+                  maxLength={MAX_FIELD_LENGTH}
+                  returnKeyType="done"
+                  onSubmitEditing={() => addCustom()}
+                  style={styles.addInput}
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Añadir esta habitación"
+                  accessibilityState={{ disabled: !draftName }}
+                  disabled={!draftName}
+                  onPress={() => addCustom()}
+                  style={[styles.round, styles.roundGo, !draftName && styles.roundOff]}
+                >
+                  <Ionicons
+                    name="checkmark"
+                    size={22}
+                    color={draftName ? colors.surface : colors.disabledText}
+                  />
+                </Pressable>
+              </View>
+            ) : (
+              custom.length < MAX_CUSTOM_ROOMS && (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setDraftRoom('')}
+                  style={styles.addLink}
+                >
+                  <Ionicons name="add" size={20} color={colors.primaryDark} />
+                  <Text style={styles.addLinkText}>Otra habitación</Text>
+                </Pressable>
+              )
+            )}
+            {(custom.length > 0 || draftRoom !== null) && (
+              <Text style={styles.hint}>
+                Cada una lleva dos tareas básicas (quitar el polvo y aspirar, cada semana); en el
+                paso 5 las quitas o cambias.
+              </Text>
+            )}
+          </View>
+        )}
+
         {step === 3 && (
           <View style={{ gap: spacing.sm }}>
             <View style={styles.chips}>
@@ -398,7 +480,8 @@ export default function Bienvenida() {
               ))}
             </View>
             <Text style={styles.hint}>
-              La marca, el modelo y la garantía se añaden después en Casa › Mantenimiento.
+              ¿Falta alguno (robot aspirador, piscina…)? Añádelo después en Casa › Mantenimiento ›
+              «Otro aparato». Allí van también la marca, el modelo y la garantía.
             </Text>
             <FieldLabel>¿Algo más que cuidar?</FieldLabel>
           </View>
@@ -643,6 +726,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   roundOff: { borderColor: colors.disabledBg, backgroundColor: colors.disabledBg },
+  roundGo: { backgroundColor: colors.primary, borderColor: colors.primary },
+  addRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  addInput: {
+    flex: 1,
+    minHeight: 48,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    fontSize: 16,
+    color: colors.ink,
+    backgroundColor: colors.surface,
+  },
+  addLink: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48 },
+  addLinkText: { fontSize: 15, fontWeight: '700', color: colors.primaryDark },
   count: { width: 24, textAlign: 'center', fontSize: 17, fontWeight: '700', color: colors.ink },
   option: {
     minHeight: 56,

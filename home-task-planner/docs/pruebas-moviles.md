@@ -833,3 +833,12 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 6. Hogar › Personas: cada persona dice «N min en 14 días» (o «1 h 20 min en 14 días»), que sube al marcar una tarea.
 7. Paso 4 del alta, Mantenimiento y la ficha de un aparato: iconos de línea, no emojis; las mascotas del paso 2, también.
 8. TalkBack: la fila de datos de uso dice «Ayuda a mejorar Hogarín. Datos de uso anónimos, tú decides».
+
+### 5.144 · Habitación propia en el alta y aviso de otro aparato (0.109, lienzo de UX 55, PA1 A y PA2 B)
+
+1. Instalación nueva, paso 3: «+ Otra habitación» abre un campo; escribe «Estudio» y toca ✓. Sale en la lista con «−» para quitarla y «Tu plan» sube 2 tareas.
+2. Escribe el nombre de una habitación que ya está (p. ej. «cocina»): ✓ queda apagado. Con 6 propias, «+ Otra habitación» ya no sale.
+3. Paso 4: debajo de los aparatos, «¿Falta alguno (robot aspirador, piscina…)? Añádelo después en Casa › Mantenimiento › «Otro aparato»».
+4. Paso 5: «Estudio 2 de 2» con «Quitar el polvo» y «Aspirar», cada 7 días; se pueden apagar.
+5. Crea el hogar: en Casa sale «Estudio» con sus tareas, y su primer día está repartido como el resto (5.143).
+6. TalkBack: el campo se lee «Nombre de la habitación», el botón «Añadir esta habitación» y cada propia tiene «Quitar Estudio».
