@@ -19,6 +19,7 @@ _Versión 0.5 · diciembre 2026 · implementa la [especificación funcional](esp
 | Capa                    | Librería                                                                                                                                 |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | Navegación              | Expo Router (pestañas Hoy · Calendario · Rutinas · Habitaciones · Hogar)                                                                 |
+| Orientación             | `expo-screen-orientation` (0.110): vertical en el móvil; en tablets y plegables abiertos gira con la pantalla                            |
 | Base de datos local     | `expo-sqlite` + `drizzle-orm` (consultas reactivas con `useLiveQuery`) + migraciones de Drizzle                                          |
 | Servidor                | `@supabase/supabase-js` (auth anónima, RPC, Realtime)                                                                                    |
 | Avisos y temporizador   | `expo-notifications`: avisos locales programados y notificación fija del temporizador                                                    |

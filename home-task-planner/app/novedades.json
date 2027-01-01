@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.110.0",
+    "cambios": [
+      "En tablets y plegables abiertos, Hogarín gira con la pantalla: se puede usar en horizontal. En el móvil sigue en vertical.",
+      "En pantallas grandes, las pestañas van en una barra a la izquierda.",
+      "Con la tablet en horizontal, Hogar y Ajustes también van en dos paneles: la lista a la izquierda y lo que abres (gastos, reparto, privacidad, copia…) a la derecha."
+    ]
+  },
+  {
     "version": "0.109.0",
     "cambios": [
       "Al crear el hogar puedes añadir habitaciones que no están en la lista (estudio, garaje, trastero…) con «+ Otra habitación». Cada una empieza con quitar el polvo y aspirar cada semana, y las cambias en el último paso.",

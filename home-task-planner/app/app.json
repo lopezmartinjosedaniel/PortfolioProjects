@@ -2,8 +2,8 @@
   "expo": {
     "name": "Hogarín",
     "slug": "hogarin",
-    "version": "0.109.0",
-    "orientation": "portrait",
+    "version": "0.110.0",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "android": {

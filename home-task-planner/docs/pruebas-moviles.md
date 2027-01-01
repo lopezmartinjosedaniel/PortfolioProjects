@@ -842,3 +842,13 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 4. Paso 5: «Estudio 2 de 2» con «Quitar el polvo» y «Aspirar», cada 7 días; se pueden apagar.
 5. Crea el hogar: en Casa sale «Estudio» con sus tareas, y su primer día está repartido como el resto (5.143).
 6. TalkBack: el campo se lee «Nombre de la habitación», el botón «Añadir esta habitación» y cada propia tiene «Quitar Estudio».
+
+### 5.145 · Tablet en horizontal (0.110, lienzo de UX 53, PL2 A)
+
+1. En un móvil, gira el dispositivo: Hogarín se queda en vertical, como siempre.
+2. En una tablet (o un plegable abierto), gírala: la app pasa a horizontal y vuelve a vertical sin perder lo que tenías abierto.
+3. Las pestañas van en una barra estrecha a la izquierda, con el icono y el nombre debajo; la pestaña activa, en su píldora.
+4. En horizontal, Hogar: a la derecha «Elige algo de la lista». Toca «Gastos»: se abre al lado con su título; toca «Ayuda»: cambia sin perder la lista.
+5. Ajustes en horizontal: «Privacidad y tus datos», «Copia de seguridad» o «Comprobar avisos» se abren a la derecha; «Reportar un error» se abre a pantalla completa.
+6. En vertical (tablet), Hogar y Ajustes van en una sola columna centrada y cada opción abre su pantalla como en el móvil.
+7. Hoy en horizontal: el botón «Añadir» con la cara de Hogarín se ve entero, dentro de la lista.

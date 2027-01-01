@@ -26,6 +26,9 @@ import {
   useMascotOn,
 } from '@/db/hooks';
 import { GROUP_APP_NAME } from '@/domain/groupChat';
+import { useLayoutClass } from '@/ui/layout';
+import { RoutePane, usePaneNav } from '@/ui/RoutePane';
+import { TwoPane } from '@/ui/TwoPane';
 import { GroupLinkSheet } from '@/ui/GroupChat';
 import { formatTime } from '@/domain/time';
 import { setWeeklyNotice, WEEKLY_NOTICE_KEY } from '@/lib/weeklyNotice';
@@ -156,6 +159,9 @@ export default function AjustesScreen() {
   const [operator, setOperator] = useState(false);
   // Índice de secciones (PP2 A): dónde empieza cada una dentro del desplazamiento.
   const scroll = useRef<ScrollViewInstance>(null);
+  // Tablet (0.110, PL2 A): las secciones a la izquierda y lo que se abre, a la derecha.
+  const panes = useLayoutClass() === 'expanded';
+  const { route: paneRoute, open } = usePaneNav(panes);
   const [anchors, setAnchors] = useState<Record<string, number>>({});
   const anchor = useCallback(
     (name: string) => (e: LayoutChangeEvent) => {
@@ -220,497 +226,502 @@ export default function AjustesScreen() {
 
   return (
     <View style={styles.safe}>
-      <ScrollView ref={scroll} contentContainerStyle={styles.content}>
-        {/* Índice (0.105, lienzo de UX 46.3, PP2 A): salta a cada sección. */}
-        <View
-          style={styles.index}
-          accessibilityRole="toolbar"
-          accessibilityLabel="Ir a una sección"
-        >
-          {INDEX.filter((n) => anchors[n] !== undefined).map((n) => (
-            <Chip
-              key={n}
-              label={n}
-              selected={false}
-              onPress={() => scroll.current?.scrollTo({ y: Math.max(0, (anchors[n] ?? 0) - 8) })}
-            />
-          ))}
-        </View>
-        <SectionTitle onLayout={anchor('Avisos')}>Avisos</SectionTitle>
-        <Card style={{ gap: spacing.md }}>
-          <View style={styles.row}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <FieldLabel>Hora por defecto</FieldLabel>
-              <Text style={styles.help}>
-                {defaultTime === null
-                  ? 'Solo avisan las tareas con hora propia y las rutinas.'
-                  : `Cada tarea pendiente sin hora propia avisa a las ${formatTime(defaultTime)}.`}
-              </Text>
-            </View>
-            {defaultTime !== null && (
-              <Button
-                label={formatTime(defaultTime)}
-                variant="secondary"
-                onPress={() => pickTime(defaultTime, setDefault)}
-              />
-            )}
-            <Toggle
-              accessibilityLabel="Aviso por defecto"
-              value={defaultTime !== null}
-              onValueChange={(on) => setDefault(on ? 9 * 60 : null)}
-            />
-          </View>
-          <Text style={styles.help}>
-            Una tarea vencida vuelve a avisar cada día (una vez). Puedes fijar otra hora en cada
-            tarea, y las tareas de una rutina usan el aviso de la rutina.
-          </Text>
-          <View style={{ gap: spacing.sm }}>
-            <FieldLabel>Cómo te aviso</FieldLabel>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-              {MODES.map((m) => (
-                <Chip
-                  key={m.value}
-                  label={m.label}
-                  selected={mode === m.value}
-                  onPress={() => setReminderMode(m.value)}
-                />
-              ))}
-            </View>
-            <Text style={styles.help}>{MODE_HELP[mode]}</Text>
-          </View>
-          {mode !== 'each' && (
-            <View style={styles.row}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <FieldLabel>Hora del resumen</FieldLabel>
-                <Text style={styles.help}>
-                  Si no hay nada para hoy, no avisa. Se aparta de tus horas de dormir.
-                </Text>
-              </View>
-              <Button
-                label={formatTime(digestTime)}
-                variant="secondary"
-                onPress={() => pickTime(digestTime, setDigestMinutes)}
-              />
-            </View>
-          )}
-          <View style={styles.row}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <FieldLabel>Resumen semanal</FieldLabel>
-              <Text style={styles.help}>
-                El domingo a las 19:00, lo hecho en la semana y lo que viene.
-              </Text>
-            </View>
-            <Toggle
-              accessibilityLabel="Aviso del resumen semanal"
-              value={weeklyOn}
-              onValueChange={setWeeklyNotice}
-            />
-          </View>
-          <View style={styles.row}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <FieldLabel>Peticiones</FieldLabel>
-              <Text style={styles.help}>Cuando te piden algo o te contestan a lo que pediste.</Text>
-            </View>
-            <Toggle
-              accessibilityLabel="Aviso de las peticiones"
-              value={requestsOn}
-              onValueChange={(on) => setLocal(db, REQUEST_NOTICES_KEY, on ? null : 'off')}
-            />
-          </View>
-          <View style={styles.row}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <FieldLabel>Gracias</FieldLabel>
-              <Text style={styles.help}>
-                Cuando alguien te da las gracias por algo que hiciste.
-              </Text>
-            </View>
-            <Toggle
-              accessibilityLabel="Aviso de las gracias"
-              value={thanksOn}
-              onValueChange={(on) => setLocal(db, THANKS_NOTICES_KEY, on ? null : 'off')}
-            />
-          </View>
-          <View style={styles.row}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <FieldLabel>En la pantalla bloqueada</FieldLabel>
-              <Text style={styles.help}>
-                {LOCK_LEVELS.find((l) => l.value === lockLevel)!.help}
-              </Text>
-            </View>
-            <Button
-              label={lockLevelLabel(lockLevel)}
-              variant="secondary"
-              onPress={() => setLockSheet(true)}
-            />
-          </View>
-        </Card>
-        <OptionSheet<LockLevel>
-          visible={lockSheet}
-          title="En la pantalla bloqueada"
-          options={LOCK_LEVELS.map((l) => ({ value: l.value, label: l.label, hint: l.help }))}
-          value={lockLevel}
-          onPick={(level) => {
-            // Ajuste de este móvil (0.88, PB1–PB5): los avisos pendientes se vuelven a programar.
-            setLocal(db, LOCK_SCREEN_KEY, level === 'all' ? null : level);
-            setLockSheet(false);
-            refreshTimerNotification().catch(() => undefined);
-          }}
-          onClose={() => setLockSheet(false)}
-        />
-
-        <Card style={{ gap: spacing.md }}>
-          <FieldLabel>Permisos de Android</FieldLabel>
-          <Text style={styles.help}>
-            Notificaciones:{' '}
-            <Text style={styles.strong}>
-              {status?.permission === 'granted' ? 'permitidas' : 'sin permiso'}
-            </Text>
-            {'\n'}Hora exacta:{' '}
-            <Text style={styles.strong}>
-              {status?.exact ? 'permitida' : 'no (pueden llegar unos minutos tarde)'}
-            </Text>
-            {'\n'}Avisos programados (próximos 7 días):{' '}
-            <Text style={styles.strong}>{status?.scheduled ?? '—'}</Text>
-          </Text>
-          {status?.permission !== 'granted' && (
-            <Button label="Permitir notificaciones" onPress={allow} />
-          )}
-          {status && !status.exact && (
-            <Button
-              label="Permitir avisos a la hora exacta"
-              variant="secondary"
-              onPress={() =>
-                requestExactAlarmPermission()
-                  .then(refresh)
-                  .catch(() => undefined)
-              }
-            />
-          )}
-          <Button
-            label={testSent ? 'Enviado: llega en 5 segundos' : 'Probar un aviso'}
-            variant="secondary"
-            disabled={testSent}
-            onPress={async () => {
-              await ensureNotificationPermission();
-              await sendTestReminder(5);
-              setTestSent(true);
-              setTimeout(() => setTestSent(false), 6000);
-              refresh();
-            }}
-          />
-          <Button label="Comprobar avisos" onPress={() => router.push('/comprobar-avisos')} />
-          <Text style={styles.help}>
-            Si un aviso no llega con la app cerrada, «Comprobar avisos» mira el permiso, la hora
-            exacta, el ahorro de batería y los tipos de aviso, y te lleva a cada ajuste.
-          </Text>
-          <Button
-            label="Abrir ajustes de la app"
-            variant="secondary"
-            onPress={() => Linking.openSettings()}
-          />
-        </Card>
-
-        <SectionTitle onLayout={anchor('Aspecto')}>Aspecto</SectionTitle>
-        <Card style={{ gap: spacing.md }}>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-            {THEMES.map((t) => (
+      <TwoPane enabled={panes} detail={<RoutePane route={paneRoute} />}>
+        <ScrollView ref={scroll} contentContainerStyle={styles.content}>
+          {/* Índice (0.105, lienzo de UX 46.3, PP2 A): salta a cada sección. */}
+          <View
+            style={styles.index}
+            accessibilityRole="toolbar"
+            accessibilityLabel="Ir a una sección"
+          >
+            {INDEX.filter((n) => anchors[n] !== undefined).map((n) => (
               <Chip
-                key={t.value}
-                label={t.label}
-                selected={theme === t.value}
-                onPress={() => {
-                  setTheme(t.value);
-                  setThemePreference(t.value);
-                }}
+                key={n}
+                label={n}
+                selected={false}
+                onPress={() => scroll.current?.scrollTo({ y: Math.max(0, (anchors[n] ?? 0) - 8) })}
               />
             ))}
           </View>
-          <Text style={styles.help}>
-            «Automático» sigue al móvil (también si cambia solo por la noche). «Negro puro» es el
-            oscuro con fondo negro, para pantallas OLED. Al cambiar, la app se recarga un momento.
-          </Text>
-          {dynamicAvailable && (
-            <View style={{ gap: spacing.sm }}>
-              <FieldLabel>Color</FieldLabel>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-                <Chip
-                  label="Verde de Hogarín"
-                  selected={colorSource === 'hogarin'}
-                  onPress={() => setColorSource('hogarin')}
-                />
-                <Chip
-                  label="Colores del móvil"
-                  selected={colorSource === 'movil'}
-                  onPress={() => setColorSource('movil')}
-                />
-              </View>
-              <Text style={styles.help}>
-                Con «Colores del móvil», los botones, el anillo y las pestañas toman los colores de
-                tu fondo de pantalla. Hogarín, los colores de cada persona y los de las vencidas no
-                cambian.
-              </Text>
-            </View>
-          )}
-          <View style={styles.row}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <FieldLabel>Modo calma</FieldLabel>
-              <Text style={styles.help}>
-                Lo atrasado en ámbar en vez de rojo, sin contar las vencidas ni las aplazadas y con
-                «toca desde el jueves» en lugar de «vencida hace 4 días». Solo en este móvil.
-              </Text>
-            </View>
-            <Toggle
-              accessibilityLabel="Modo calma"
-              value={calm}
-              onValueChange={(on) => setCalm(db, on)}
-            />
-          </View>
-          <View style={styles.row}>
-            {mascotOn && <Mascot expression="wink" size={44} />}
-            <View style={{ flex: 1, gap: 2 }}>
-              <FieldLabel>Hogarín, la mascota</FieldLabel>
-              <Text style={styles.help}>
-                Te acompaña en las listas vacías, las novedades y cuando terminas lo de hoy.
-              </Text>
-            </View>
-            <Toggle
-              accessibilityLabel="Mostrar a Hogarín, la mascota"
-              value={mascotOn}
-              onValueChange={(on) => setLocal(db, MASCOT_KEY, on ? null : 'off')}
-            />
-          </View>
-          {mascotOn && (
-            <View style={[styles.row, { paddingLeft: spacing.lg }]}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityHint="Abre los festivos, las fiestas y el icono de la app"
-                onPress={() => router.push('/fiestas')}
-                style={{ flex: 1, gap: 2 }}
-              >
-                <FieldLabel>Disfraces en fiestas ›</FieldLabel>
+          <SectionTitle onLayout={anchor('Avisos')}>Avisos</SectionTitle>
+          <Card style={{ gap: spacing.md }}>
+            <View style={styles.row}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <FieldLabel>Hora por defecto</FieldLabel>
                 <Text style={styles.help}>
-                  {festiveOn
-                    ? festiveHelp(today, readFestiveSettings(db))
-                    : 'Toca para elegir festivos y fiestas.'}
+                  {defaultTime === null
+                    ? 'Solo avisan las tareas con hora propia y las rutinas.'
+                    : `Cada tarea pendiente sin hora propia avisa a las ${formatTime(defaultTime)}.`}
                 </Text>
-              </Pressable>
+              </View>
+              {defaultTime !== null && (
+                <Button
+                  label={formatTime(defaultTime)}
+                  variant="secondary"
+                  onPress={() => pickTime(defaultTime, setDefault)}
+                />
+              )}
               <Toggle
-                accessibilityLabel="Disfraces de Hogarín en fiestas"
-                value={festiveOn}
-                onValueChange={(on) => {
-                  setLocal(db, FESTIVE_KEY, on ? null : 'off');
-                  // Al encenderlos se ofrece también el icono (IC2 A).
-                  if (on && canSwitchIcon()) router.push('/fiestas');
-                }}
+                accessibilityLabel="Aviso por defecto"
+                value={defaultTime !== null}
+                onValueChange={(on) => setDefault(on ? 9 * 60 : null)}
               />
             </View>
-          )}
-          {mascotOn && (
-            <View style={{ gap: spacing.sm, paddingLeft: spacing.lg }}>
-              <FieldLabel>Color de Hogarín</FieldLabel>
-              <Text style={styles.help}>
-                Solo cambia la mascota, también en el widget. El logo y el icono de la app siguen en
-                verde.
-              </Text>
-              <View style={styles.swatches}>
-                {MASCOT_COLORS.map((c) => {
-                  const on = c.key === mascotColor;
-                  return (
-                    <Pressable
-                      key={c.key}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected: on }}
-                      accessibilityLabel={`Hogarín de color ${c.label.toLowerCase()}`}
-                      onPress={() =>
-                        setLocal(db, MASCOT_COLOR_KEY, c.key === 'verde' ? null : c.key)
-                      }
-                      hitSlop={4}
-                      style={[
-                        styles.swatch,
-                        {
-                          backgroundColor: c.swatch,
-                          borderColor: on ? colors.ink : colors.surface,
-                        },
-                      ]}
-                    />
-                  );
-                })}
+            <Text style={styles.help}>
+              Una tarea vencida vuelve a avisar cada día (una vez). Puedes fijar otra hora en cada
+              tarea, y las tareas de una rutina usan el aviso de la rutina.
+            </Text>
+            <View style={{ gap: spacing.sm }}>
+              <FieldLabel>Cómo te aviso</FieldLabel>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+                {MODES.map((m) => (
+                  <Chip
+                    key={m.value}
+                    label={m.label}
+                    selected={mode === m.value}
+                    onPress={() => setReminderMode(m.value)}
+                  />
+                ))}
               </View>
+              <Text style={styles.help}>{MODE_HELP[mode]}</Text>
             </View>
-          )}
-          <View style={{ gap: spacing.sm }}>
-            <FieldLabel>Widgets en la pantalla de inicio</FieldLabel>
-            <Text style={styles.help}>
-              «Hoy» con tus tareas; «Racha», Hogarín con los días seguidos al día; «Tiempo de hoy»,
-              lo que te queda en minutos. Toca uno para ponerlo.
-            </Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-              {WIDGET_CHOICES.map((w) => (
-                <Chip
-                  key={w.name}
-                  label={w.label}
-                  selected={false}
-                  onPress={() =>
-                    void requestPinWidget({ widgetName: w.name }).catch(() => undefined)
-                  }
+            {mode !== 'each' && (
+              <View style={styles.row}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <FieldLabel>Hora del resumen</FieldLabel>
+                  <Text style={styles.help}>
+                    Si no hay nada para hoy, no avisa. Se aparta de tus horas de dormir.
+                  </Text>
+                </View>
+                <Button
+                  label={formatTime(digestTime)}
+                  variant="secondary"
+                  onPress={() => pickTime(digestTime, setDigestMinutes)}
                 />
-              ))}
+              </View>
+            )}
+            <View style={styles.row}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <FieldLabel>Resumen semanal</FieldLabel>
+                <Text style={styles.help}>
+                  El domingo a las 19:00, lo hecho en la semana y lo que viene.
+                </Text>
+              </View>
+              <Toggle
+                accessibilityLabel="Aviso del resumen semanal"
+                value={weeklyOn}
+                onValueChange={setWeeklyNotice}
+              />
             </View>
-          </View>
-          <View style={{ gap: spacing.sm }}>
-            <FieldLabel>Ficha de Ajustes rápidos</FieldLabel>
-            <Text style={styles.help}>
-              {tile === 'unsupported'
-                ? 'Desliza dos veces desde arriba, toca el lápiz y arrastra «Hogarín» a tus fichas.'
-                : tile === 'added' || tile === 'already'
-                  ? 'Ya la tienes: desliza dos veces desde arriba y toca «Hogarín».'
-                  : 'En el panel de Android, «Hogarín» dice cuántas te quedan hoy y te deja apuntar algo hecho o añadir una tarea sin abrir la app.'}
-            </Text>
-            {tile !== 'unsupported' && tile !== 'added' && tile !== 'already' && (
+            <View style={styles.row}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <FieldLabel>Peticiones</FieldLabel>
+                <Text style={styles.help}>
+                  Cuando te piden algo o te contestan a lo que pediste.
+                </Text>
+              </View>
+              <Toggle
+                accessibilityLabel="Aviso de las peticiones"
+                value={requestsOn}
+                onValueChange={(on) => setLocal(db, REQUEST_NOTICES_KEY, on ? null : 'off')}
+              />
+            </View>
+            <View style={styles.row}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <FieldLabel>Gracias</FieldLabel>
+                <Text style={styles.help}>
+                  Cuando alguien te da las gracias por algo que hiciste.
+                </Text>
+              </View>
+              <Toggle
+                accessibilityLabel="Aviso de las gracias"
+                value={thanksOn}
+                onValueChange={(on) => setLocal(db, THANKS_NOTICES_KEY, on ? null : 'off')}
+              />
+            </View>
+            <View style={styles.row}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <FieldLabel>En la pantalla bloqueada</FieldLabel>
+                <Text style={styles.help}>
+                  {LOCK_LEVELS.find((l) => l.value === lockLevel)!.help}
+                </Text>
+              </View>
               <Button
-                label="Añadir la ficha"
+                label={lockLevelLabel(lockLevel)}
                 variant="secondary"
-                onPress={() => void requestAddTile().then(setTile)}
+                onPress={() => setLockSheet(true)}
+              />
+            </View>
+          </Card>
+          <OptionSheet<LockLevel>
+            visible={lockSheet}
+            title="En la pantalla bloqueada"
+            options={LOCK_LEVELS.map((l) => ({ value: l.value, label: l.label, hint: l.help }))}
+            value={lockLevel}
+            onPick={(level) => {
+              // Ajuste de este móvil (0.88, PB1–PB5): los avisos pendientes se vuelven a programar.
+              setLocal(db, LOCK_SCREEN_KEY, level === 'all' ? null : level);
+              setLockSheet(false);
+              refreshTimerNotification().catch(() => undefined);
+            }}
+            onClose={() => setLockSheet(false)}
+          />
+
+          <Card style={{ gap: spacing.md }}>
+            <FieldLabel>Permisos de Android</FieldLabel>
+            <Text style={styles.help}>
+              Notificaciones:{' '}
+              <Text style={styles.strong}>
+                {status?.permission === 'granted' ? 'permitidas' : 'sin permiso'}
+              </Text>
+              {'\n'}Hora exacta:{' '}
+              <Text style={styles.strong}>
+                {status?.exact ? 'permitida' : 'no (pueden llegar unos minutos tarde)'}
+              </Text>
+              {'\n'}Avisos programados (próximos 7 días):{' '}
+              <Text style={styles.strong}>{status?.scheduled ?? '—'}</Text>
+            </Text>
+            {status?.permission !== 'granted' && (
+              <Button label="Permitir notificaciones" onPress={allow} />
+            )}
+            {status && !status.exact && (
+              <Button
+                label="Permitir avisos a la hora exacta"
+                variant="secondary"
+                onPress={() =>
+                  requestExactAlarmPermission()
+                    .then(refresh)
+                    .catch(() => undefined)
+                }
               />
             )}
-          </View>
-          <View style={{ gap: spacing.sm }}>
-            <FieldLabel>Confeti</FieldLabel>
+            <Button
+              label={testSent ? 'Enviado: llega en 5 segundos' : 'Probar un aviso'}
+              variant="secondary"
+              disabled={testSent}
+              onPress={async () => {
+                await ensureNotificationPermission();
+                await sendTestReminder(5);
+                setTestSent(true);
+                setTimeout(() => setTestSent(false), 6000);
+                refresh();
+              }}
+            />
+            <Button label="Comprobar avisos" onPress={() => open('/comprobar-avisos')} />
             <Text style={styles.help}>
-              Al marcar una tarea, al acabar lo de hoy o una rutina, con cada trofeo (en su metal),
-              con las gracias y en las fiestas. Si tienes «Quitar animaciones» en el móvil, no sale.
+              Si un aviso no llega con la app cerrada, «Comprobar avisos» mira el permiso, la hora
+              exacta, el ahorro de batería y los tipos de aviso, y te lleva a cada ajuste.
             </Text>
+            <Button
+              label="Abrir ajustes de la app"
+              variant="secondary"
+              onPress={() => Linking.openSettings()}
+            />
+          </Card>
+
+          <SectionTitle onLayout={anchor('Aspecto')}>Aspecto</SectionTitle>
+          <Card style={{ gap: spacing.md }}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-              {AMOUNTS.map((a) => (
+              {THEMES.map((t) => (
                 <Chip
-                  key={a}
-                  label={AMOUNT_LABEL[a]}
-                  selected={confettiAmount === a}
-                  onPress={() => setLocal(db, CONFETTI_KEY, a === 'normal' ? null : a)}
+                  key={t.value}
+                  label={t.label}
+                  selected={theme === t.value}
+                  onPress={() => {
+                    setTheme(t.value);
+                    setThemePreference(t.value);
+                  }}
                 />
               ))}
             </View>
-          </View>
-        </Card>
-
-        <SectionTitle onLayout={anchor('Lista de la compra')}>Lista de la compra</SectionTitle>
-        <Card style={{ gap: spacing.md }}>
-          <View style={styles.row}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <FieldLabel>Accesos a Bring!</FieldLabel>
-              <Text style={styles.help}>
-                El carrito de Hoy y el de las tareas de compra («Hacer la compra», «Comprar…») abren
-                Bring!. Si no está instalada, abren su ficha en Google Play.
-              </Text>
-            </View>
-            <Toggle
-              accessibilityLabel="Accesos a Bring!"
-              value={bringOn}
-              onValueChange={(on) => setLocal(db, BRING_SHORTCUT_KEY, on ? null : 'off')}
-            />
-          </View>
-        </Card>
-
-        <SectionTitle onLayout={anchor('Calendario del móvil')}>Calendario del móvil</SectionTitle>
-        <CalendarSettings />
-
-        {shared && (
-          <>
-            <SectionTitle onLayout={anchor('Mensajes del hogar')}>Mensajes del hogar</SectionTitle>
-            <ChatSettings />
-          </>
-        )}
-
-        {shared && (
-          <>
-            <SectionTitle onLayout={anchor('Grupo del hogar')}>Grupo del hogar</SectionTitle>
-            <Card style={{ gap: spacing.md }}>
-              <Text style={styles.help}>
-                {group
-                  ? `Conectado a un grupo de ${GROUP_APP_NAME[group.app]}. El bocadillo de Hoy lo abre y «Enviar al grupo…» comparte tareas. Hogarín no lee ni guarda los mensajes.`
-                  : 'Conecta vuestro grupo de WhatsApp, Telegram o Signal para abrirlo desde Hoy. Hogarín no lee ni guarda los mensajes.'}
-              </Text>
-              <Button
-                label={group ? 'Cambiar o quitar el grupo' : 'Conectar el grupo'}
-                variant="secondary"
-                onPress={() => setGroupSheet(true)}
-              />
-            </Card>
-            <GroupLinkSheet
-              visible={groupSheet}
-              onClose={() => setGroupSheet(false)}
-              current={group}
-            />
-          </>
-        )}
-
-        <SectionTitle onLayout={anchor('Seguridad')}>Seguridad</SectionTitle>
-        <RecoveryCard allowRegenerate />
-        <Button
-          label="Copia de seguridad"
-          variant="secondary"
-          onPress={() => router.push('/copia')}
-        />
-        <Button
-          label="Privacidad y tus datos"
-          variant="secondary"
-          onPress={() => router.push('/privacidad')}
-        />
-        {operator && (
-          <Button
-            label="Análisis de uso (operador)"
-            variant="secondary"
-            onPress={() => router.push('/analisis')}
-          />
-        )}
-
-        <SectionTitle onLayout={anchor('Sincronización')}>Sincronización</SectionTitle>
-        <Card style={{ gap: spacing.sm }}>
-          {sync.configured ? (
-            <>
-              <Text style={styles.help}>{syncText(sync)}</Text>
-              {sync.phase === 'error' && sync.error && <ErrorCard error={sync.error} />}
-              <Button
-                label="Sincronizar ahora"
-                variant="secondary"
-                disabled={sync.phase === 'syncing'}
-                onPress={() => void syncNow()}
-              />
-              {account && (
-                <View style={styles.account}>
-                  <Text style={styles.accountText} selectable numberOfLines={1}>
-                    Id de cuenta: {account}
-                  </Text>
-                  <Button
-                    label="Compartir el id"
-                    variant="secondary"
-                    onPress={() => void Share.share({ message: account })}
+            <Text style={styles.help}>
+              «Automático» sigue al móvil (también si cambia solo por la noche). «Negro puro» es el
+              oscuro con fondo negro, para pantallas OLED. Al cambiar, la app se recarga un momento.
+            </Text>
+            {dynamicAvailable && (
+              <View style={{ gap: spacing.sm }}>
+                <FieldLabel>Color</FieldLabel>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+                  <Chip
+                    label="Verde de Hogarín"
+                    selected={colorSource === 'hogarin'}
+                    onPress={() => setColorSource('hogarin')}
+                  />
+                  <Chip
+                    label="Colores del móvil"
+                    selected={colorSource === 'movil'}
+                    onPress={() => setColorSource('movil')}
                   />
                 </View>
+                <Text style={styles.help}>
+                  Con «Colores del móvil», los botones, el anillo y las pestañas toman los colores
+                  de tu fondo de pantalla. Hogarín, los colores de cada persona y los de las
+                  vencidas no cambian.
+                </Text>
+              </View>
+            )}
+            <View style={styles.row}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <FieldLabel>Modo calma</FieldLabel>
+                <Text style={styles.help}>
+                  Lo atrasado en ámbar en vez de rojo, sin contar las vencidas ni las aplazadas y
+                  con «toca desde el jueves» en lugar de «vencida hace 4 días». Solo en este móvil.
+                </Text>
+              </View>
+              <Toggle
+                accessibilityLabel="Modo calma"
+                value={calm}
+                onValueChange={(on) => setCalm(db, on)}
+              />
+            </View>
+            <View style={styles.row}>
+              {mascotOn && <Mascot expression="wink" size={44} />}
+              <View style={{ flex: 1, gap: 2 }}>
+                <FieldLabel>Hogarín, la mascota</FieldLabel>
+                <Text style={styles.help}>
+                  Te acompaña en las listas vacías, las novedades y cuando terminas lo de hoy.
+                </Text>
+              </View>
+              <Toggle
+                accessibilityLabel="Mostrar a Hogarín, la mascota"
+                value={mascotOn}
+                onValueChange={(on) => setLocal(db, MASCOT_KEY, on ? null : 'off')}
+              />
+            </View>
+            {mascotOn && (
+              <View style={[styles.row, { paddingLeft: spacing.lg }]}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityHint="Abre los festivos, las fiestas y el icono de la app"
+                  onPress={() => open('/fiestas')}
+                  style={{ flex: 1, gap: 2 }}
+                >
+                  <FieldLabel>Disfraces en fiestas ›</FieldLabel>
+                  <Text style={styles.help}>
+                    {festiveOn
+                      ? festiveHelp(today, readFestiveSettings(db))
+                      : 'Toca para elegir festivos y fiestas.'}
+                  </Text>
+                </Pressable>
+                <Toggle
+                  accessibilityLabel="Disfraces de Hogarín en fiestas"
+                  value={festiveOn}
+                  onValueChange={(on) => {
+                    setLocal(db, FESTIVE_KEY, on ? null : 'off');
+                    // Al encenderlos se ofrece también el icono (IC2 A).
+                    if (on && canSwitchIcon()) open('/fiestas');
+                  }}
+                />
+              </View>
+            )}
+            {mascotOn && (
+              <View style={{ gap: spacing.sm, paddingLeft: spacing.lg }}>
+                <FieldLabel>Color de Hogarín</FieldLabel>
+                <Text style={styles.help}>
+                  Solo cambia la mascota, también en el widget. El logo y el icono de la app siguen
+                  en verde.
+                </Text>
+                <View style={styles.swatches}>
+                  {MASCOT_COLORS.map((c) => {
+                    const on = c.key === mascotColor;
+                    return (
+                      <Pressable
+                        key={c.key}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected: on }}
+                        accessibilityLabel={`Hogarín de color ${c.label.toLowerCase()}`}
+                        onPress={() =>
+                          setLocal(db, MASCOT_COLOR_KEY, c.key === 'verde' ? null : c.key)
+                        }
+                        hitSlop={4}
+                        style={[
+                          styles.swatch,
+                          {
+                            backgroundColor: c.swatch,
+                            borderColor: on ? colors.ink : colors.surface,
+                          },
+                        ]}
+                      />
+                    );
+                  })}
+                </View>
+              </View>
+            )}
+            <View style={{ gap: spacing.sm }}>
+              <FieldLabel>Widgets en la pantalla de inicio</FieldLabel>
+              <Text style={styles.help}>
+                «Hoy» con tus tareas; «Racha», Hogarín con los días seguidos al día; «Tiempo de
+                hoy», lo que te queda en minutos. Toca uno para ponerlo.
+              </Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+                {WIDGET_CHOICES.map((w) => (
+                  <Chip
+                    key={w.name}
+                    label={w.label}
+                    selected={false}
+                    onPress={() =>
+                      void requestPinWidget({ widgetName: w.name }).catch(() => undefined)
+                    }
+                  />
+                ))}
+              </View>
+            </View>
+            <View style={{ gap: spacing.sm }}>
+              <FieldLabel>Ficha de Ajustes rápidos</FieldLabel>
+              <Text style={styles.help}>
+                {tile === 'unsupported'
+                  ? 'Desliza dos veces desde arriba, toca el lápiz y arrastra «Hogarín» a tus fichas.'
+                  : tile === 'added' || tile === 'already'
+                    ? 'Ya la tienes: desliza dos veces desde arriba y toca «Hogarín».'
+                    : 'En el panel de Android, «Hogarín» dice cuántas te quedan hoy y te deja apuntar algo hecho o añadir una tarea sin abrir la app.'}
+              </Text>
+              {tile !== 'unsupported' && tile !== 'added' && tile !== 'already' && (
+                <Button
+                  label="Añadir la ficha"
+                  variant="secondary"
+                  onPress={() => void requestAddTile().then(setTile)}
+                />
               )}
+            </View>
+            <View style={{ gap: spacing.sm }}>
+              <FieldLabel>Confeti</FieldLabel>
+              <Text style={styles.help}>
+                Al marcar una tarea, al acabar lo de hoy o una rutina, con cada trofeo (en su
+                metal), con las gracias y en las fiestas. Si tienes «Quitar animaciones» en el
+                móvil, no sale.
+              </Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+                {AMOUNTS.map((a) => (
+                  <Chip
+                    key={a}
+                    label={AMOUNT_LABEL[a]}
+                    selected={confettiAmount === a}
+                    onPress={() => setLocal(db, CONFETTI_KEY, a === 'normal' ? null : a)}
+                  />
+                ))}
+              </View>
+            </View>
+          </Card>
+
+          <SectionTitle onLayout={anchor('Lista de la compra')}>Lista de la compra</SectionTitle>
+          <Card style={{ gap: spacing.md }}>
+            <View style={styles.row}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <FieldLabel>Accesos a Bring!</FieldLabel>
+                <Text style={styles.help}>
+                  El carrito de Hoy y el de las tareas de compra («Hacer la compra», «Comprar…»)
+                  abren Bring!. Si no está instalada, abren su ficha en Google Play.
+                </Text>
+              </View>
+              <Toggle
+                accessibilityLabel="Accesos a Bring!"
+                value={bringOn}
+                onValueChange={(on) => setLocal(db, BRING_SHORTCUT_KEY, on ? null : 'off')}
+              />
+            </View>
+          </Card>
+
+          <SectionTitle onLayout={anchor('Calendario del móvil')}>
+            Calendario del móvil
+          </SectionTitle>
+          <CalendarSettings />
+
+          {shared && (
+            <>
+              <SectionTitle onLayout={anchor('Mensajes del hogar')}>
+                Mensajes del hogar
+              </SectionTitle>
+              <ChatSettings />
             </>
-          ) : (
-            <Text style={styles.help}>
-              Esta versión no tiene servidor configurado: el hogar solo está en este móvil.
-            </Text>
           )}
-        </Card>
 
-        <SectionTitle onLayout={anchor('Ayuda')}>Ayuda</SectionTitle>
-        <Card style={{ gap: spacing.sm }}>
-          {/* Reportar a la vista (0.105, lienzo de UX 46.3, PP1 A). */}
-          <Button label="Reportar un error" onPress={() => router.push('/reportar')} />
-          {/* Ayuda en su pantalla (0.103, lienzo de UX 42, UA3 A): preguntas, tutorial y avisos. */}
+          {shared && (
+            <>
+              <SectionTitle onLayout={anchor('Grupo del hogar')}>Grupo del hogar</SectionTitle>
+              <Card style={{ gap: spacing.md }}>
+                <Text style={styles.help}>
+                  {group
+                    ? `Conectado a un grupo de ${GROUP_APP_NAME[group.app]}. El bocadillo de Hoy lo abre y «Enviar al grupo…» comparte tareas. Hogarín no lee ni guarda los mensajes.`
+                    : 'Conecta vuestro grupo de WhatsApp, Telegram o Signal para abrirlo desde Hoy. Hogarín no lee ni guarda los mensajes.'}
+                </Text>
+                <Button
+                  label={group ? 'Cambiar o quitar el grupo' : 'Conectar el grupo'}
+                  variant="secondary"
+                  onPress={() => setGroupSheet(true)}
+                />
+              </Card>
+              <GroupLinkSheet
+                visible={groupSheet}
+                onClose={() => setGroupSheet(false)}
+                current={group}
+              />
+            </>
+          )}
+
+          <SectionTitle onLayout={anchor('Seguridad')}>Seguridad</SectionTitle>
+          <RecoveryCard allowRegenerate />
+          <Button label="Copia de seguridad" variant="secondary" onPress={() => open('/copia')} />
           <Button
-            label="Ayuda, tutorial y sugerencias"
+            label="Privacidad y tus datos"
             variant="secondary"
-            onPress={() => router.push('/ayuda')}
+            onPress={() => open('/privacidad')}
           />
-        </Card>
+          {operator && (
+            <Button
+              label="Análisis de uso (operador)"
+              variant="secondary"
+              onPress={() => open('/analisis')}
+            />
+          )}
 
-        <SectionTitle onLayout={anchor('Versión')}>Versión</SectionTitle>
-        <VersionCard />
-      </ScrollView>
+          <SectionTitle onLayout={anchor('Sincronización')}>Sincronización</SectionTitle>
+          <Card style={{ gap: spacing.sm }}>
+            {sync.configured ? (
+              <>
+                <Text style={styles.help}>{syncText(sync)}</Text>
+                {sync.phase === 'error' && sync.error && <ErrorCard error={sync.error} />}
+                <Button
+                  label="Sincronizar ahora"
+                  variant="secondary"
+                  disabled={sync.phase === 'syncing'}
+                  onPress={() => void syncNow()}
+                />
+                {account && (
+                  <View style={styles.account}>
+                    <Text style={styles.accountText} selectable numberOfLines={1}>
+                      Id de cuenta: {account}
+                    </Text>
+                    <Button
+                      label="Compartir el id"
+                      variant="secondary"
+                      onPress={() => void Share.share({ message: account })}
+                    />
+                  </View>
+                )}
+              </>
+            ) : (
+              <Text style={styles.help}>
+                Esta versión no tiene servidor configurado: el hogar solo está en este móvil.
+              </Text>
+            )}
+          </Card>
+
+          <SectionTitle onLayout={anchor('Ayuda')}>Ayuda</SectionTitle>
+          <Card style={{ gap: spacing.sm }}>
+            {/* Reportar a la vista (0.105, lienzo de UX 46.3, PP1 A). */}
+            <Button label="Reportar un error" onPress={() => router.push('/reportar')} />
+            {/* Ayuda en su pantalla (0.103, lienzo de UX 42, UA3 A): preguntas, tutorial y avisos. */}
+            <Button
+              label="Ayuda, tutorial y sugerencias"
+              variant="secondary"
+              onPress={() => open('/ayuda')}
+            />
+          </Card>
+
+          <SectionTitle onLayout={anchor('Versión')}>Versión</SectionTitle>
+          <VersionCard />
+        </ScrollView>
+      </TwoPane>
     </View>
   );
 }

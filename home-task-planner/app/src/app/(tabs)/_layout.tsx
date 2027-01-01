@@ -5,7 +5,7 @@ import { View } from 'react-native';
 
 import { useHousehold } from '@/db/hooks';
 import { useInbox } from '@/lib/useInbox';
-import { centeredStyle, tabUsesTwoPanes, useLayoutClass } from '@/ui/layout';
+import { centeredStyle, tabBarOnSide, tabUsesTwoPanes, useLayoutClass } from '@/ui/layout';
 import { useReduceMotion } from '@/ui/motion';
 import { colors } from '@/ui/theme';
 import { TourHost } from '@/ui/TourHost';
@@ -39,9 +39,14 @@ export default function TabsLayout() {
           animation: still ? 'none' : 'shift',
           tabBarActiveTintColor: colors.primaryDark,
           tabBarInactiveTintColor: colors.textSecondary,
+          // Tablet (0.110, PL2 A): la barra va al lado, como un riel.
+          tabBarPosition: tabBarOnSide(layout) ? 'left' : 'bottom',
+          tabBarVariant: tabBarOnSide(layout) ? 'material' : 'uikit',
+          tabBarLabelPosition: tabBarOnSide(layout) ? 'below-icon' : undefined,
           tabBarStyle: {
             backgroundColor: colors.surface,
             borderTopWidth: 0,
+            borderRightWidth: 0,
             elevation: 8,
           },
           tabBarLabelStyle: { fontSize: 12, fontWeight: '600', marginTop: 2 },
