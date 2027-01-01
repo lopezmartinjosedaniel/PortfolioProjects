@@ -303,16 +303,22 @@
           hash.get("t") || new URLSearchParams(location.search).get("t") || "";
         if (!/^[0-9a-f]{32}$/i.test(t)) return;
         t = t.toLowerCase();
+        // «Añadir otro dispositivo» (0.111): la misma persona, sin pedir nombre.
+        var d = hash.get("d") === "1" ? "&d=1" : "";
         var box = document.getElementById("invitacion");
+        if (d)
+          box.querySelector("h2").textContent =
+            "Añade este dispositivo a tu hogar";
         var grouped = t.match(/.{1,4}/g).join(" ");
         document.getElementById("codigo").textContent = grouped;
         var page = location.origin + location.pathname;
         document.getElementById("abrir").href =
           "intent://unirse?t=" +
           t +
+          d +
           "#Intent;scheme=hogarin;package=app.hogarin;" +
           "S.browser_fallback_url=" +
-          encodeURIComponent(page + "#t=" + t + "&instalar") +
+          encodeURIComponent(page + "#t=" + t + d + "&instalar") +
           ";end";
         var copy = document.getElementById("copiar");
         copy.addEventListener("click", function () {

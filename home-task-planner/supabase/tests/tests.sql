@@ -1197,8 +1197,9 @@ select pg_temp.check(coalesce((
   select array_agg(p.proname::text order by p.proname::text)
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute')
-    and not p.proname = any (array['accept_invite', 'add_offline_member', 'create_invite',
-      'current_notice', 'delete_household', 'forget_me', 'is_household_admin', 'is_member',
+    and not p.proname = any (array['accept_invite', 'add_offline_member', 'create_device_invite',
+      'create_invite', 'current_notice', 'delete_household', 'forget_me', 'is_household_admin',
+      'is_member', 'my_devices', 'remove_device', 'set_device_label',
       'is_operator', 'record_usage', 'recover', 'register_household', 'restore_household',
       'schema_status', 'send_feedback', 'set_push_token', 'set_recovery', 'sync_pull', 'sync_pull_page', 'sync_push',
       'server_health', 'usage_errors', 'usage_funnel', 'usage_journeys', 'usage_summary'])), '{}') = '{}',
@@ -1635,6 +1636,110 @@ select pg_temp.check((select public.schema_status() ->> 'min_app' = '0.102.0'),
   'los mensajes no suben la versión mínima');
 reset role;
 reset role;
+reset role;
+-- Varios dispositivos por persona (dispositivos 0.111, lienzo de UX 35, MD1 A).
+\set tab '\'00000000-0000-0000-0000-000000000de1\''
+\set tab2 '\'00000000-0000-0000-0000-000000000de2\''
+\set pau '\'00000000-0000-0000-0000-0000000000c1\''
+select pg_temp.as_user(:eva);
+do $$ begin
+  perform public.create_device_invite('h1');
+  raise exception 'FALLA: quien no es del hogar añade un dispositivo';
+exception when insufficient_privilege then raise notice 'ok · solo alguien del hogar añade un dispositivo';
+end $$;
+select pg_temp.as_user(:ana);
+select public.create_device_invite('h1') as dtoken \gset
+reset role;
+select pg_temp.check((select expires_at < now() + interval '11 minutes' and kind = 'device' and member_id = 'm-ana'
+  from public.invites where token_hash = encode(extensions.digest(:'dtoken', 'sha256'), 'hex')),
+  'la invitación de dispositivo es de la misma persona y dura 10 minutos');
+select pg_temp.as_user(:tab);
+select pg_temp.check(public.accept_invite(:'dtoken', '{"label":"Tablet\nde la cocina"}') = 'h1',
+  'la tablet entra con la invitación de dispositivo');
+select pg_temp.check((select user_id = '00000000-0000-0000-0000-00000000000a' from public.members where id = 'm-ana'),
+  'el dispositivo principal de Ana no cambia');
+select pg_temp.check(public.is_member('h1'), 'la tablet es del hogar');
+select pg_temp.check((select r -> 'row' ->> 'user_id' = '00000000-0000-0000-0000-000000000de1'
+  from public.sync_pull('h1', null) p, jsonb_array_elements(p -> 'rows') r
+  where r ->> 'table' = 'members' and r -> 'row' ->> 'id' = 'm-ana'),
+  'la tablet recibe su persona con su propio usuario');
+select pg_temp.check((select r -> 'row' ->> 'user_id' = '00000000-0000-0000-0000-0000000000c1'
+  from public.sync_pull('h1', null) p, jsonb_array_elements(p -> 'rows') r
+  where r ->> 'table' = 'members' and r -> 'row' ->> 'id' = 'm-pau'),
+  'las demás personas llegan como siempre');
+select public.sync_push('[{"table":"members","row":{"id":"m-ana","household_id":"h1","name":"Ana M.","color":"#2E7D5B","created_at":"2026-12-01T00:00:00.000Z","updated_at":"2027-05-06T10:00:00.000Z"}}]');
+reset role;
+select pg_temp.check((select name = 'Ana M.' from public.members where id = 'm-ana'),
+  'desde la tablet Ana cambia su propia fila');
+select pg_temp.as_user(:tab);
+reset role;
+create temp table rec_antes as select code_hash from public.member_recovery where member_id = 'm-ana';
+select pg_temp.as_user(:tab);
+select public.set_recovery('m-ana', 'ABCDEFGHJKLMNPQRSTUVWXYZ');
+reset role;
+select pg_temp.check((select r.code_hash is not distinct from (select code_hash from rec_antes)
+  from (select 1) x left join public.member_recovery r on r.member_id = 'm-ana'),
+  'la tablet no cambia el código de recuperación (sigue en el principal)');
+select pg_temp.as_user(:tab);
+reset role;
+-- La misma invitación no vale dos veces (otro dispositivo).
+select set_config('hogarin.prueba_token', :'dtoken', false);
+select pg_temp.as_user(:tab2);
+do $$ begin
+  perform public.accept_invite(current_setting('hogarin.prueba_token'), '{}');
+  raise exception 'FALLA: una invitación de dispositivo vale dos veces';
+exception when raise_exception then
+  if sqlerrm like 'FALLA%' then raise; end if;
+  raise notice 'ok · la invitación de dispositivo es de un solo uso';
+end $$;
+-- Avisos: a todos los dispositivos de las demás personas, a ninguno de quien lo hizo.
+select pg_temp.as_user(:ana);
+select public.set_push_token('h1', 'token-movil-ana-000000000000');
+select pg_temp.as_user(:tab);
+select public.set_push_token('h1', 'token-tablet-ana-00000000000');
+select pg_temp.as_user(:pau);
+select public.set_push_token('h1', 'token-movil-pau-000000000000');
+reset role;
+select pg_temp.check((select array_agg(t order by t) = array['token-movil-ana-000000000000', 'token-tablet-ana-00000000000']
+  from public.push_targets('h1', :pau) t), 'un cambio de Pau avisa al móvil y a la tablet de Ana');
+select pg_temp.check((select array_agg(t) = array['token-movil-pau-000000000000']
+  from public.push_targets('h1', :tab) t), 'un cambio desde la tablet no avisa al móvil de Ana');
+-- Lista de dispositivos y quitar.
+select pg_temp.as_user(:ana);
+select public.create_device_invite('h1') as dtoken2 \gset
+select pg_temp.as_user(:tab2);
+select public.accept_invite(:'dtoken2', '{}');
+select pg_temp.as_user(:tab);
+select pg_temp.check((select jsonb_array_length(public.my_devices('h1')) = 3
+  and public.my_devices('h1') -> 0 ->> 'main' = 'true'
+  and (select count(*) = 1 from jsonb_array_elements(public.my_devices('h1')) e
+       where e ->> 'this' = 'true' and e ->> 'label' = 'Tabletde la cocina')),
+  'la lista tiene el principal, la tablet (con su nombre limpio) y el tercero');
+select pg_temp.as_user(:pau);
+do $$ begin
+  perform public.remove_device('h1', '00000000-0000-0000-0000-000000000de2');
+  raise exception 'FALLA: Pau quita un dispositivo de Ana';
+exception when insufficient_privilege then raise notice 'ok · nadie quita dispositivos ajenos';
+end $$;
+select pg_temp.as_user(:ana);
+do $$ begin
+  perform public.remove_device('h1', '00000000-0000-0000-0000-00000000000a');
+  raise exception 'FALLA: el principal se quita a sí mismo';
+exception when invalid_parameter_value then raise notice 'ok · el principal no se quita desde él mismo';
+end $$;
+select public.remove_device('h1', :tab2);
+select pg_temp.as_user(:tab2);
+select pg_temp.check(not public.is_member('h1'), 'un dispositivo quitado pierde el acceso');
+-- Quitar el principal desde la tablet: la tablet pasa a ser el principal.
+select pg_temp.as_user(:tab);
+select public.remove_device('h1', :ana);
+reset role;
+select pg_temp.check((select user_id = '00000000-0000-0000-0000-000000000de1' from public.members where id = 'm-ana')
+  and not exists (select 1 from public.member_devices where member_id = 'm-ana')
+  and not exists (select 1 from public.push_tokens where token = 'token-movil-ana-000000000000'),
+  'al quitar el principal desde la tablet, la tablet pasa a ser el principal');
+select pg_temp.as_user(:ana);
+select pg_temp.check(not public.is_member('h1'), 'el móvil quitado pierde el acceso');
 reset role;
 \o
 \echo 'Todas las pruebas del servidor han pasado'

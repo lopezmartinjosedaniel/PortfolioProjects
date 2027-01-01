@@ -36,12 +36,17 @@ import {
 import {
   acceptInvite,
   addOfflineMemberOnServer,
+  createDeviceInvite,
   createInvite,
+  type Device,
   ensureUserId,
   recover,
   registerHousehold,
   restoreHouseholdOnServer,
+  myDevices,
+  removeDevice,
   serverSchemaStatus,
+  setDeviceLabel,
   setRecovery,
   supabaseTransport,
   syncConfigured,
@@ -293,6 +298,7 @@ async function runOnce() {
       // Aviso de incidente de seguridad, si lo hay (0.66).
       void refreshNotice();
       void flushUsage();
+      void sendDeviceLabel();
     }
     const saved = getSyncState(db);
     setStatus({ phase: 'idle', error: null, lastSyncAt: saved.lastSyncAt, pending: 0 });
@@ -351,10 +357,40 @@ function saveCodeCopy(code: string, member: string) {
   if (getLocal(db, CODE_COPY_KEY) !== raw) setLocal(db, CODE_COPY_KEY, raw);
 }
 
+/**
+ * Varios dispositivos por persona (0.111, lienzo de UX 35, MD1 A): este dispositivo es uno de
+ * más de su persona (la tablet además del móvil). El código de recuperación sigue en el
+ * principal, así que aquí no se crea ni se registra.
+ */
+export const EXTRA_DEVICE_KEY = 'dispositivo.extra';
+/** Nombre de este dispositivo ya enviado al servidor. */
+export const DEVICE_LABEL_KEY = 'dispositivo.nombre';
+
+export function isExtraDevice(): boolean {
+  return getLocal(db, EXTRA_DEVICE_KEY) === '1';
+}
+
+/** Nombre del dispositivo para «Tus dispositivos» (el que tiene en Android). */
+export function deviceLabel(): string | null {
+  const name = Constants.deviceName?.trim();
+  return name ? name.slice(0, 60) : null;
+}
+
+async function sendDeviceLabel() {
+  const label = deviceLabel();
+  if (!label || getLocal(db, DEVICE_LABEL_KEY) === label) return;
+  try {
+    await setDeviceLabel(label);
+    setLocal(db, DEVICE_LABEL_KEY, label);
+  } catch (e) {
+    log.warn('sync', 'No se pudo guardar el nombre del dispositivo', e);
+  }
+}
+
 /** Registra en el servidor el código de recuperación de este móvil, si aún no lo está. */
 async function registerRecoveryCode() {
   const me = getMe(db);
-  if (!me) return;
+  if (!me || isExtraDevice()) return;
   const code = await ensureRecoveryCode();
   if ((await recoveryRegisteredFor()) !== me.id) {
     await setRecovery(me.id, code);
@@ -439,6 +475,7 @@ export async function tryRecoverHousehold(code: string): Promise<boolean> {
     }
     resetLocalData(db);
     setLocal(db, RELINK_KEY, null);
+    setLocal(db, EXTRA_DEVICE_KEY, null);
     await syncOnce(db, supabaseTransport, userId, { householdId: found.household_id });
     await setRecoveryCode(code, found.member_id);
     saveCodeCopy(code, found.member_id);
@@ -467,7 +504,11 @@ export async function inviteToHousehold(memberId: string | null = null): Promise
  * Se une al hogar de una invitación. Lo que hubiera en este móvil se borra: se
  * sustituye por el hogar compartido.
  */
-export async function joinHousehold(token: string, name: string): Promise<void> {
+export async function joinHousehold(
+  token: string,
+  name: string,
+  opts: { device?: boolean } = {},
+): Promise<void> {
   if (running) await running;
   setStatus({ phase: 'syncing' });
   try {
@@ -475,11 +516,17 @@ export async function joinHousehold(token: string, name: string): Promise<void> 
     const now = new Date().toISOString();
     const householdId = await acceptInvite(token, {
       id: newId(),
-      name: name.trim(),
+      name: opts.device ? '' : name.trim(),
       color: MEMBER_COLORS[0],
       created_at: now,
       updated_at: now,
+      // Otro dispositivo de la misma persona (0.111): el servidor lo apunta con su nombre.
+      label: deviceLabel(),
     });
+    // El servidor decide el tipo de invitación; se pregunta por si el código se pegó sin enlace.
+    const extra = await myDevices(householdId)
+      .then((list) => list.some((d) => d.this && !d.main))
+      .catch(() => opts.device === true);
     // Copia restaurada de este mismo hogar (D3): lo que solo tenía la copia se añade después.
     const restored: Snapshot | null =
       getLocal(db, RELINK_KEY) === 'existe' && getHousehold(db)?.id === householdId
@@ -487,10 +534,12 @@ export async function joinHousehold(token: string, name: string): Promise<void> 
         : null;
     resetLocalData(db);
     setLocal(db, RELINK_KEY, null);
+    setLocal(db, EXTRA_DEVICE_KEY, extra ? '1' : null);
     // Persona nueva (o la misma en otro móvil): código nuevo, que se registra al sincronizar.
-    await newRecoveryCode();
+    // Otro dispositivo de la misma persona: ni código nuevo ni color nuevo.
+    if (!extra) await newRecoveryCode();
     await syncOnce(db, supabaseTransport, userId, { householdId });
-    pickDistinctColor();
+    if (!extra) pickDistinctColor();
     if (restored) {
       const added = mergeSnapshot(db, restored, householdId);
       log.info(
@@ -529,4 +578,38 @@ function pickDistinctColor() {
     .set({ color: free, updatedAt: new Date().toISOString() })
     .where(eq(members.id, me.id))
     .run();
+}
+
+/** «Tus dispositivos» (0.111, MD1): los de esta persona, el principal primero. */
+export async function listMyDevices(): Promise<Device[]> {
+  const household = getHousehold(db);
+  if (!household) return [];
+  const list = await myDevices(household.id);
+  // Si otro dispositivo quitó el principal desde aquí, este ya es el principal: vuelve a
+  // tener el código de recuperación.
+  if (isExtraDevice() && list.some((d) => d.this && d.main)) {
+    setLocal(db, EXTRA_DEVICE_KEY, null);
+    void syncNow();
+  }
+  return list;
+}
+
+/** Invitación para añadir otro dispositivo (10 minutos, de un solo uso). */
+export async function inviteMyDevice(): Promise<string> {
+  const household = getHousehold(db);
+  if (!household) throw new Error('No hay hogar');
+  await syncNow();
+  if (getSyncState(db).lastError) throw new Error(getSyncState(db).lastError!);
+  return createDeviceInvite(household.id);
+}
+
+/** Quita un dispositivo propio; si es el principal, este pasa a serlo. */
+export async function removeMyDevice(device: Device): Promise<void> {
+  const household = getHousehold(db);
+  if (!household) return;
+  await removeDevice(household.id, device.id);
+  if (device.main) {
+    setLocal(db, EXTRA_DEVICE_KEY, null);
+    void syncNow();
+  }
 }

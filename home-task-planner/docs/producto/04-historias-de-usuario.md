@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.110.0 · enero de 2027._
+_Versión del producto: 0.111.0 · enero de 2027._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -93,13 +93,18 @@ Como miembro, quiero restaurar mi copia aunque el servidor ya no tenga mi hogar 
 - Si el hogar ya no está en el servidor, se vuelve a crear con lo de la copia; las demás personas vuelven con una invitación de «Nuevo móvil».
 - Si el hogar sigue, pido una invitación de «Nuevo móvil» y al unirme se añade lo que solo tenía la copia.
 
-**HU1.8 ★ · Usar Hogarín en varios dispositivos** — M · pendiente (aprobada, lienzo 35, MD1 A) · ⏳
+**HU1.8 ★ · Usar Hogarín en varios dispositivos** — M · 0.111 (lienzo 35, MD1 A) · ✅
 Como miembro, quiero usar Hogarín en el móvil y en la tablet a la vez como la misma persona.
 
-- Hoy una persona está en un solo dispositivo: «Nuevo móvil» y el código de recuperación la
-  mueven y el anterior pierde el acceso.
-- Propuesta aprobada: «Añadir otro dispositivo» con un QR de un solo uso desde «Lo tuyo», lista
-  de dispositivos con «Quitar», avisos a todos; lo hecho cuenta una sola vez.
+- En «Lo tuyo» › «Tus dispositivos»: «Añadir otro dispositivo» enseña un QR de un solo uso que
+  vale 10 minutos; el otro dispositivo lo escanea al unirse y entra como la misma persona, sin
+  pedir nombre y sin que el primero pierda el acceso. Como mucho 5 además del principal.
+- La lista dice cuál es este, cuál es el principal (el del código de recuperación) y cuándo se
+  conectó cada uno. «Quitar» le quita el acceso; el principal solo se quita desde otro, que pasa
+  a ser el principal.
+- Lo hecho cuenta una sola vez (es la misma persona) y los avisos llegan a todos sus
+  dispositivos, menos al que hizo el cambio.
+- «Nuevo móvil» y el código de recuperación siguen moviendo el dispositivo principal.
 - Sin conexión se reintenta solo al sincronizar.
 
 ## E2 · Bienvenida y sugerencias

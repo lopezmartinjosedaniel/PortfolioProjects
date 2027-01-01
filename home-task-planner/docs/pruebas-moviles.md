@@ -852,3 +852,13 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 5. Ajustes en horizontal: «Privacidad y tus datos», «Copia de seguridad» o «Comprobar avisos» se abren a la derecha; «Reportar un error» se abre a pantalla completa.
 6. En vertical (tablet), Hogar y Ajustes van en una sola columna centrada y cada opción abre su pantalla como en el móvil.
 7. Hoy en horizontal: el botón «Añadir» con la cara de Hogarín se ve entero, dentro de la lista.
+
+### 5.146 · Varios dispositivos por persona (0.111, lienzo de UX 35, MD1 A)
+
+1. En el móvil, Hogar › tu fila › «Tus dispositivos»: sale este móvil como «Este · principal, con el código de recuperación». Toca «Añadir otro dispositivo»: sale un QR y un código.
+2. En una tablet con Hogarín recién instalada, «Me han invitado a un hogar» › «Escanear el QR»: no pide nombre y el botón dice «Añadir este dispositivo». Al tocarlo entra en el hogar como tú, con tus tareas y tu color.
+3. El móvil sigue funcionando. Marca una tarea en la tablet: en el móvil sale hecha por ti (una sola vez). Si otra persona marca una, el aviso llega al móvil y a la tablet; si la marcas tú, no te avisa a ti.
+4. «Tus dispositivos» en los dos: la tablet con su nombre y «Se conectó hoy». Desde el móvil, «Quitar» la tablet: la tablet dice que ya no tiene acceso.
+5. Vuelve a añadirla. Desde la tablet, «Quitar» el móvil: la tablet pasa a ser «principal» y en Ajustes › Copia de seguridad enseña su código de recuperación; el móvil pierde el acceso.
+6. En la tablet (antes de ser principal), Ajustes › Copia de seguridad dice que el código está en el dispositivo principal.
+7. Espera más de 10 minutos con el QR abierto e intenta usarlo: dice que la invitación ha caducado. Úsalo dos veces: la segunda dice que ya se ha usado.

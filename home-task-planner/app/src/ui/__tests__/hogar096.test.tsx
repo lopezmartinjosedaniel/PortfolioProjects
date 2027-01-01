@@ -5,7 +5,10 @@ import Tu from '@/app/tu';
 
 const mockPush = jest.fn();
 jest.mock('@/db/client', () => ({ db: {} }));
-jest.mock('expo-router', () => ({ router: { push: (...a: unknown[]) => mockPush(...a) } }));
+jest.mock('expo-router', () => ({
+  router: { push: (...a: unknown[]) => mockPush(...a) },
+  useFocusEffect: () => undefined,
+}));
 jest.mock('@/lib/useToday', () => ({ useToday: () => '2026-12-28' }));
 jest.mock('@/ui/AchievementBadges', () => ({ AchievementBadges: () => null }));
 

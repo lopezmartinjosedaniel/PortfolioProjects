@@ -13,7 +13,7 @@ jest.mock('@/lib/secrets', () => ({
   ensureRecoveryCode: () => Promise.resolve('ABCDEFGHJKMNPQRSTVWX'),
   newRecoveryCode: jest.fn(),
 }));
-jest.mock('@/sync/manager', () => ({ syncNow: jest.fn() }));
+jest.mock('@/sync/manager', () => ({ syncNow: jest.fn(), isExtraDevice: () => false }));
 
 describe('código de recuperación (0.72)', () => {
   beforeEach(() => {

@@ -11,7 +11,7 @@ import { useHousehold } from '@/db/hooks';
 import { setLocal } from '@/db/personalRepo';
 import { TOUR_KEY } from '@/domain/tour';
 import { joinHousehold } from '@/sync/manager';
-import { formatInviteCode, parseInvite } from '@/sync/invite';
+import { formatInviteCode, isDeviceInvite, parseInvite } from '@/sync/invite';
 import { syncConfigured } from '@/sync/supabase';
 import { Button, Card, TextField } from '@/ui/components';
 import { ErrorCard } from '@/ui/ErrorCard';
@@ -20,7 +20,7 @@ import { alertSheet } from '@/ui/confirm';
 
 /** Unirse a un hogar con el enlace, el QR o el código de una invitación. */
 export default function Unirse() {
-  const params = useLocalSearchParams<{ t?: string }>();
+  const params = useLocalSearchParams<{ t?: string; d?: string }>();
   const { household } = useHousehold();
   const [code, setCode] = useState(params.t ?? '');
   const [name, setName] = useState('');
@@ -30,7 +30,9 @@ export default function Unirse() {
   const [permission, requestPermission] = useCameraPermissions();
 
   const token = parseInvite(code);
-  const canJoin = token !== null && name.trim().length > 0 && !busy;
+  // Otro dispositivo de la misma persona (0.111, MD1): sin nombre, entras como tú.
+  const device = isDeviceInvite(code) || (params.d === '1' && token !== null && token === params.t);
+  const canJoin = token !== null && (device || name.trim().length > 0) && !busy;
 
   if (!syncConfigured) {
     return (
@@ -55,7 +57,7 @@ export default function Unirse() {
     setBusy(true);
     setError(null);
     try {
-      await joinHousehold(token, name);
+      await joinHousehold(token, name, { device });
       // Hogar nuevo en este móvil: el tutorial sale aunque ya se viera con otro hogar (0.42.1).
       setLocal(db, TOUR_KEY, null);
       if (router.canDismiss()) router.dismissAll();
@@ -123,18 +125,32 @@ export default function Unirse() {
           {token ? `Código: ${formatInviteCode(token)}` : 'Ese código no es válido.'}
         </Text>
       )}
-      <TextField
-        label="Tu nombre"
-        value={name}
-        onChangeText={setName}
-        placeholder="Por ejemplo, Luis"
-      />
+      {device ? (
+        <Text style={styles.help}>
+          Es un código para añadir este dispositivo: entrarás como la misma persona que en el otro,
+          sin perderlo.
+        </Text>
+      ) : (
+        <TextField
+          label="Tu nombre"
+          value={name}
+          onChangeText={setName}
+          placeholder="Por ejemplo, Luis"
+        />
+      )}
 
       {error && <ErrorCard error={error} />}
       {busy ? (
-        <ChimneyLoader label="Uniéndote al hogar" showLabel />
+        <ChimneyLoader
+          label={device ? 'Añadiendo este dispositivo' : 'Uniéndote al hogar'}
+          showLabel
+        />
       ) : (
-        <Button label="Unirme al hogar" onPress={confirm} disabled={!canJoin} />
+        <Button
+          label={device ? 'Añadir este dispositivo' : 'Unirme al hogar'}
+          onPress={confirm}
+          disabled={!canJoin}
+        />
       )}
     </ScrollView>
   );
