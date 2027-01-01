@@ -1,6 +1,6 @@
 # Historias de usuario — Hogarín
 
-_Versión del producto: 0.112.0 · enero de 2027._
+_Versión del producto: 0.113.0 · enero de 2027._
 
 Backlog del producto organizado por **épicas** (los módulos del
 [documento funcional](03-funcional.md)). Cada historia lleva prioridad (MoSCoW), la versión en
@@ -118,6 +118,19 @@ Como miembro sin Android (ordenador o iPhone), quiero usar Hogarín en el navega
   Primeros pasos quedan tres.
 - Dado un navegador que no puede guardar la base de datos (modo privado o muy antiguo), cuando se
   abre, entonces explica qué navegadores sirven.
+
+**HU1.10 · Usar Hogarín en el iPhone** — S · 0.113 (lienzo 53, PL5 B y PL6 A) · ✅ (web)
+Como miembro con iPhone o iPad, quiero usar Hogarín como una app.
+
+- La página de descarga reconoce el iPhone y el iPad: esconde el APK, pone «Usar en el navegador»
+  como botón principal y explica cómo añadirla a la pantalla de inicio.
+- Dado Safari sin la web en la pantalla de inicio, cuando abro Hoy, entonces una tarjeta explica
+  cómo añadirla y por qué (Safari borra los datos de las webs que no se abren en una semana);
+  «Entendido» la quita.
+- La app nativa de iOS se compila en las máquinas macOS de GitHub Actions (simulador, sin
+  firmar), para tenerla lista. Repartirla por TestFlight necesita la cuenta de Apple (99 $ al
+  año) y se hará cuando haya quien la pruebe. Los avisos en el iPhone llegarán con los avisos
+  web (PL7 A).
 
 ## E2 · Bienvenida y sugerencias
 

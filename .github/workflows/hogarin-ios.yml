@@ -1,0 +1,58 @@
+name: Hogarín · iOS (compila)
+
+# 0.113 (tablero 53, PL6 A): la app nativa de iOS se compila en las máquinas macOS de GitHub
+# Actions, gratis en repositorios públicos. Por ahora solo para el simulador y sin firmar: el
+# iPhone usa la web instalada (PL5 B) y la firma con la cuenta de Apple (TestFlight) llegará
+# cuando haya quien la pruebe. Se lanza a mano o cuando cambia lo que afecta a iOS.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/hogarin-ios.yml'
+      - 'home-task-planner/app/app.json'
+      - 'home-task-planner/app/package.json'
+      - 'home-task-planner/app/package-lock.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hogarin-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: home-task-planner/app
+
+jobs:
+  ios:
+    name: Compilar para iOS (simulador, sin firmar)
+    runs-on: macos-15
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: home-task-planner/app/package-lock.json
+      # Sin scripts de instalación, como en Android (0.88.1).
+      - run: npm ci --ignore-scripts
+      - name: Generar proyecto iOS (prebuild)
+        env:
+          CI: 1
+          EXPO_NO_TELEMETRY: 1
+        run: npx expo prebuild --platform ios --no-install
+      - name: Dependencias nativas (CocoaPods)
+        run: cd ios && pod install
+      - name: Compilar (Release, simulador, sin firma)
+        # Release para que también se empaquete el JavaScript de iOS.
+        run: |
+          WS=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          set -o pipefail
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tail -n 200

@@ -872,3 +872,11 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 5. En el iPhone (Safari), abre «Usar en el navegador» y «Compartir › Añadir a pantalla de inicio»: se abre como app, con el icono de Hogarín.
 6. Escribe a mano una dirección interna (…/hogarin/app/ayuda): abre la Ayuda. Una inventada fuera de la app dice que no existe.
 7. En una ventana privada de Firefox o un navegador antiguo: explica que ese navegador no puede abrir Hogarín.
+
+### 5.148 · iPhone con la web (0.113, lienzo de UX 53, PL5 B)
+
+1. En el iPhone, abre la página de descarga en Safari: no sale «Descargar para Android»; sale «Usar en el navegador» como botón principal y los pasos «En el iPhone o el iPad».
+2. Toca «Usar en el navegador» y crea un hogar. En Hoy sale «Añade Hogarín a la pantalla de inicio»; «Entendido» la quita y no vuelve.
+3. Compartir › «Añadir a pantalla de inicio». Ábrela desde el icono: se ve a pantalla completa, sin la barra de Safari, y la tarjeta no sale.
+4. Lo mismo en un iPad (que se presenta como un Mac): también reconoce que es un iPad.
+5. Una semana sin abrirla desde el icono: los datos siguen ahí.

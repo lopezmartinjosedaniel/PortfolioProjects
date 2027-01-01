@@ -439,6 +439,13 @@ de descarga.
 | 73  | Sin almacén cifrado en el navegador        | El código de recuperación y la sesión van en el almacenamiento local de la web, que solo lee este origen. Riesgo aceptado (abajo)                                                                                                            |
 | 74  | Claves en la web                           | Solo la URL y la clave pública de Supabase, como en el APK; el servidor aplica las mismas reglas. Ningún secreto se compila en la web                                                                                                        |
 
+### iOS (0.113)
+
+- **Compilación en macOS** (`hogarin-ios.yml`): solo permiso de lectura, acciones fijadas por
+  commit, sin secretos ni firma y sin scripts de instalación. No publica nada.
+- **Web en el iPhone**: la misma que en el navegador (decimonovena fase). Al abrirse pide al
+  navegador que no borre sus datos (`navigator.storage.persist`).
+
 ## Cobertura
 
 Repaso por las categorías de OWASP MASVS (app móvil) y OWASP API Security Top 10 (servidor), con

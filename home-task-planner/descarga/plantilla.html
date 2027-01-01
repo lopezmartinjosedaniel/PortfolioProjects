@@ -165,6 +165,9 @@
         border: 2px solid var(--primary);
         background: var(--soft);
       }
+      [hidden] {
+        display: none !important;
+      }
       .invite[hidden] {
         display: none;
       }
@@ -264,6 +267,20 @@
         En el ordenador o en el iPhone, sin instalar nada. Sin widgets ni
         avisos.
       </p>
+      <section class="ios" id="ios" hidden>
+        <h2>En el iPhone o el iPad</h2>
+        <ol>
+          <li>Toca <strong>Usar en el navegador</strong>, en Safari.</li>
+          <li>
+            Toca <strong>Compartir</strong> y luego
+            <strong>Añadir a pantalla de inicio</strong>.
+          </li>
+          <li>
+            Abre Hogarín desde su icono. Así Safari no borra tus datos si pasas
+            unos días sin entrar.
+          </li>
+        </ol>
+      </section>
 
       <section>
         <h2>Cómo instalarla</h2>
@@ -312,6 +329,18 @@
       {{HUELLA}}
     </main>
     <script>
+      // iPhone y iPad (0.113, tablero 53, PL5 B): no instalan el APK; la web va primero, con los
+      // pasos para ponerla en la pantalla de inicio.
+      (function () {
+        var ua = navigator.userAgent;
+        var apple =
+          /iPhone|iPad|iPod/.test(ua) ||
+          (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+        if (!apple) return;
+        document.getElementById("ios").hidden = false;
+        document.getElementById("descargar").hidden = true;
+        document.getElementById("web").className = "download";
+      })();
       // Invitación (…/hogarin/#t=<token>; antes de la 0.88, ?t=): la enseña arriba con el código
       // y un botón que abre la app. Tras «#», el token no llega al servidor.
       (function () {

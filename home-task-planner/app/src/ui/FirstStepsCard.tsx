@@ -1,4 +1,3 @@
-import { IS_WEB } from '@/lib/platform';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -6,6 +5,7 @@ import { AppState, Linking, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { db } from '@/db/client';
 import { useLocalSetting } from '@/db/hooks';
+import { IS_WEB } from '@/lib/platform';
 import { setUsageConsent, track, USAGE_CONSENT_KEY } from '@/lib/usage';
 import { setLocal } from '@/db/personalRepo';
 import { firstSteps, type FirstStepKey } from '@/domain/firstSteps';

@@ -1,6 +1,6 @@
 # Documento funcional — Hogarín
 
-_Versión del producto: 0.112.0 · enero de 2027._
+_Versión del producto: 0.113.0 · enero de 2027._
 
 Qué hace Hogarín, para quién, con qué reglas y en qué pantallas. Las historias de usuario con sus
 criterios de aceptación están en [04-historias-de-usuario.md](04-historias-de-usuario.md) y el
@@ -199,6 +199,10 @@ En el navegador (0.112, lienzo de UX 53, PL3 A y PL4 A): la misma app en
 `…github.io/PortfolioProjects/hogarin/app/`, enlazada desde la página de descarga. En pantallas
 anchas se ve como en la tablet. No tiene widgets, avisos, calendario del móvil ni ficha de Ajustes
 rápidos, y Ajustes no los enseña; Primeros pasos son tres.
+
+En el iPhone y el iPad (0.113, PL5 B): la página de descarga lleva a la web y explica cómo ponerla
+en la pantalla de inicio; en Safari sin instalar, Hoy lo recuerda una vez. La app nativa de iOS
+solo se compila, para el simulador (PL6 A).
 
 Entradas externas: widgets, avisos (con acciones), enlace de invitación, accesos directos de
 Android («Añadir tarea», «Tengo 15 minutos», «Lo urgente»).
