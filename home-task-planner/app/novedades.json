@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.115.0",
+    "cambios": ["La app ocupa un poco menos: quitamos de dentro lo que no se usa."]
+  },
+  {
     "version": "0.114.0",
     "cambios": [
       "Avisos en el navegador: en Ajustes › «Avisos en este navegador», Hogarín te avisa cuando alguien del hogar marca o cambia algo, aunque la tengas cerrada.",

@@ -334,6 +334,24 @@ jobs:
           exit 1
       - name: Renombrar APK
         run: cp android/app/build/outputs/apk/release/app-release.apk hogarin.apk
+      - name: Imágenes de la app dentro del APK (RN2 A)
+        # 0.115: el APK quita los recursos que nada usa (plugins/withShrinkResources.js). Las
+        # imágenes del JavaScript se cargan por su nombre: si alguna faltara, la app la
+        # enseñaría en blanco. Falla si falta alguna de las que copió el empaquetado.
+        run: |
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$aapt2" dump resources hogarin.apk > "$RUNNER_TEMP/recursos.txt"
+          faltan=""; total=0
+          for f in $(find android/app/build/generated/res -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.webp' -o -name '*.gif' \) 2>/dev/null); do
+            tipo=$(basename "$(dirname "$f")" | cut -d- -f1)
+            nombre=$(basename "$f"); nombre="${nombre%%.*}"
+            total=$((total + 1))
+            grep -q "resource .* $tipo/$nombre\b" "$RUNNER_TEMP/recursos.txt" || faltan="$faltan $tipo/$nombre"
+          done
+          if [ "$total" -eq 0 ]; then echo "::error::No se encontraron las imágenes del empaquetado"; exit 1; fi
+          if [ -n "$faltan" ]; then echo "::error::Faltan en el APK:$faltan"; exit 1; fi
+          echo "Las $total imágenes de la app están en el APK."
+          ls -l hogarin.apk | awk '{ printf "Tamaño del APK: %.1f MB\n", $5 / 1048576 }'
       - name: Páginas de 16 KB (requisito de Google Play)
         # 0.90.5: Play exige que las bibliotecas nativas funcionen con páginas de memoria de 16 KB
         # (Android 15+). Por ahora solo avisa: si sale el aviso, hay que actualizar la biblioteca
