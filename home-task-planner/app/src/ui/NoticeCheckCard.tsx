@@ -13,7 +13,14 @@ import { TipCard } from './TipCard';
  * Tarjeta de Hoy (0.89, QA2.2): si algo impide que lleguen los avisos (sin permiso o con ahorro
  * de batería), lo dice una vez. Vuelve a salir solo si cambia el problema.
  */
-export function NoticeCheckCard({ mascot }: { mascot: boolean }) {
+export function NoticeCheckCard({
+  mascot,
+  onVisible,
+}: {
+  mascot: boolean;
+  /** Si se enseña o no: Hoy deja «Primeros pasos» para después (0.108, tablero 54, RV2 A). */
+  onVisible?: (visible: boolean) => void;
+}) {
   const me = useMe();
   const shown = useLocalSetting(CHECK_SHOWN_KEY);
   const remindersOn = me?.defaultReminderMinutes != null;
@@ -27,7 +34,12 @@ export function NoticeCheckCard({ mascot }: { mascot: boolean }) {
       alive = false;
     };
   }, [remindersOn]);
-  if (!problems || problems === shown) return null;
+  const visible = !!problems && problems !== shown;
+  useEffect(() => {
+    onVisible?.(visible);
+    return () => onVisible?.(false);
+  }, [visible, onVisible]);
+  if (!visible || !problems) return null;
   const permission = problems.includes('permission');
   return (
     <TipCard

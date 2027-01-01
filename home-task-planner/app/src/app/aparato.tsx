@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -41,9 +42,14 @@ export default function Aparato() {
 
   return (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Text style={styles.kicker}>
-        {kindOf(appliance.kind).icon} {appliance.name}
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Ionicons
+          name={kindOf(appliance.kind).icon as keyof typeof Ionicons.glyphMap}
+          size={16}
+          color={colors.textSecondary}
+        />
+        <Text style={styles.kicker}>{appliance.name}</Text>
+      </View>
       {appliance.warrantyUntil && (
         <Text style={[styles.help, warranty === 'soon' && styles.warn]}>
           {warranty === 'over'

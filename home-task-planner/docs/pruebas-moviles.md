@@ -176,11 +176,11 @@ Cómo usarla:
 - [ ] **5.38** Hogar › Ausencias: elige tu nombre, «Días sueltos» y marca tres días no seguidos, uno en el mes siguiente (usa la flecha); quita uno y añade. Luego «Del… al…»: toca el día 20 y después el 16, y añade como «Todo el hogar». En Calendario › Mes, toca un día futuro y «Apuntar ausencia o vacaciones».
   - **Debe pasar:** los días marcados se rellenan en verde y debajo se resumen («2 ene, 5 ene y 3 feb»). Al añadir salen en la lista como tramos separados y en el calendario llevan una barra gris. En «Del… al…», tras el primer toque el botón dice «Falta el último día»; con el segundo se marcan del 16 al 20. Volver a marcar días ya apuntados dice «Esos días ya están apuntados». Desde el Calendario se abre con ese día ya marcado y en su mes.
 - [ ] **5.39** Hogar › Personas con alguien sin móvil, con la letra del sistema normal y al máximo.
-  - **Debe pasar:** el nombre y sus líneas («puntos de carga», «Sin móvil · la gestiona un admin») ocupan todo el ancho sin partirse palabra a palabra; «Darle la app» y «Sacar» van debajo, a la misma altura y alineados con el texto.
+  - **Debe pasar:** el nombre y sus líneas («N min en 14 días», «Sin móvil · la gestiona un admin») ocupan todo el ancho sin partirse palabra a palabra; «Darle la app» y «Sacar» van debajo, a la misma altura y alineados con el texto.
 - [ ] **5.40** Abre «Orden: …» en Hoy y desliza la hoja hacia abajo poco a poco y suéltala; repite hasta más de un tercio; luego un gesto rápido corto. Prueba también aplazar, el «⋯» de una fila, una confirmación (borrar un gasto) y un gasto nuevo (desde el título).
   - **Debe pasar:** todas llevan un asa gris arriba. La hoja sigue al dedo; si se suelta pronto vuelve a su sitio, y si se baja más de un tercio o con un gesto rápido se cierra sin elegir nada. Arrastrar empezando sobre una opción no la elige. En el gasto, la lista sigue haciendo scroll.
 - [ ] **5.41** En un hogar de dos, marca una tarea que le toca a la otra persona. En el aviso pulsa «Cambiar» y elige a la otra persona; luego «Deshacer». Márcala otra vez y, en su ficha, «Cambiar quién la hizo» › «Ambos». Mira Hoy › «Hechas hoy» y Reparto de la semana.
-  - **Debe pasar:** el aviso dice «hecha por ti» con «Cambiar» y «Deshacer»; tras elegir, dice «hecha por Luis» y «Deshacer» quita la tarea hecha. En la ficha sale «Hecha hoy por ti y Luis». En «Hechas hoy» la fila dice quién la hizo. Los puntos de carga de Hogar › Personas cambian según quién la hizo. En un hogar de una persona no sale «Cambiar».
+  - **Debe pasar:** el aviso dice «hecha por ti» con «Cambiar» y «Deshacer»; tras elegir, dice «hecha por Luis» y «Deshacer» quita la tarea hecha. En la ficha sale «Hecha hoy por ti y Luis». En «Hechas hoy» la fila dice quién la hizo. Los minutos de 14 días de Hogar › Personas cambian según quién la hizo. En un hogar de una persona no sale «Cambiar».
 - [ ] **5.42** En Cocina, escribe en «Añadir tarea…» «sacar basura» (ya existe «Sacar la basura»); créala igual. En el formulario (+), escribe «Fregar plato» en Cocina y luego elige Baño. Vuelve a Hoy. Pulsa «Revisar», mira la pareja y elige «Quedarse con «Sacar la basura»». Crea otra repetida y pulsa «No son la misma».
   - **Debe pasar:** mientras escribes sale «Ya existe «Sacar la basura» en Cocina.» sin impedir crearla; en el formulario el aviso tiene «Ver» y desaparece al cambiar a Baño. En Hoy sale «¿Tarea repetida?». Al fusionar queda una sola, con el historial de las dos (Calendario) y sin duplicar en Rutinas. «No son la misma» quita el aviso y no vuelve.
 
@@ -822,3 +822,14 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 8. Confeti: al recibir unas gracias con la app abierta, corazones; con un logro (modo de prueba, «+»), estrellas de platino. Ajustes › Aspecto › Confeti: Nada no saca nada, Mucho saca más. Quien lo tenía apagado ve «Nada» marcado.
 9. Vuestra historia: los hitos del hogar con su fecha, el último arriba y «Creasteis el hogar» al final.
 10. TalkBack: la racha dice los días de la semana; cada copa, anillo y medalla dice su número y su metal.
+
+### 5.143 · Primer día más ligero y una tarjeta a la vez (0.108, lienzo de UX 54, RV1–RV4)
+
+1. Instalación nueva, alta con lo que sale por defecto: el plan dice «~75 min al día» y Hoy, el primer día, pide parecido (no más de 4 horas). Las diarias están hoy; las semanales salen repartidas en los próximos días (Calendario) y las mensuales en las próximas 4 semanas.
+2. Casa el primer día: no todas las habitaciones salen en naranja con «N para hoy».
+3. Hoy el primer día, con los avisos sin permiso: solo sale la tarjeta de los avisos encima de la lista y la primera tarea se ve sin bajar. Al tocar «Ahora no», sale «Primeros pasos».
+4. «Primeros pasos»: la última fila es «Ayuda a mejorar Hogarín»; al tocarla, una hoja con «Sí, vale» y «No, gracias». Al elegir, la fila desaparece y Ajustes › Privacidad lo refleja.
+5. El consejo «Más rápido, deslizando» sale solo después de marcar la primera tarea.
+6. Hogar › Personas: cada persona dice «N min en 14 días» (o «1 h 20 min en 14 días»), que sube al marcar una tarea.
+7. Paso 4 del alta, Mantenimiento y la ficha de un aparato: iconos de línea, no emojis; las mascotas del paso 2, también.
+8. TalkBack: la fila de datos de uso dice «Ayuda a mejorar Hogarín. Datos de uso anónimos, tú decides».

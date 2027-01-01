@@ -1,5 +1,5 @@
 import { eligibleAmong } from '@/domain/eligible';
-import { and, eq, gt, gte, isNull, max, or } from 'drizzle-orm';
+import { and, eq, gt, gte, isNull, lte, max, or } from 'drizzle-orm';
 
 import {
   awayDays,
@@ -160,9 +160,36 @@ export function currentLoads(db: Db, today: ISODate, windowDays: number = LOAD_W
 }
 
 /**
+ * Minutos hechos por cada persona en los últimos días (0.108, tablero 54, RV3 A): lo que Hogar ›
+ * Personas enseña en lugar de los «puntos de carga». Una tarea hecha entre varias cuenta entera
+ * para cada una.
+ */
+export function recentMinutes(
+  db: Db,
+  today: ISODate,
+  days: number = LOAD_WINDOW_DAYS,
+): Map<string, number> {
+  const rows = db
+    .select({ minutes: completions.minutes, memberId: completionMembers.memberId })
+    .from(completions)
+    .innerJoin(completionMembers, eq(completionMembers.completionId, completions.id))
+    .where(
+      and(
+        isNull(completions.deletedAt),
+        gte(completions.doneOn, addDays(today, -(days - 1))),
+        lte(completions.doneOn, today),
+      ),
+    )
+    .all();
+  const out = new Map<string, number>();
+  for (const r of rows) out.set(r.memberId, (out.get(r.memberId) ?? 0) + (r.minutes ?? 0));
+  return out;
+}
+
+/**
  * Días hechos que cuentan para decidir (0.86, lienzo de UX 24, RV4): los últimos 7, más lo
  * asignado para los 7 siguientes, igual al hacer una tarea, en el ajuste diario y en
- * «Recalcular reparto». Los puntos de carga que se enseñan siguen siendo de 14 días.
+ * «Recalcular reparto». Lo que se enseña en Hogar son los minutos de 14 días (`recentMinutes`).
  */
 export const DECISION_DONE_DAYS = 7;
 

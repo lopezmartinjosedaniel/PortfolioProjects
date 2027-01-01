@@ -52,6 +52,7 @@ export const PETS: Extra[] = ['perro', 'gato', 'mascota'];
 export const EXTRAS: {
   value: Extra;
   label: string;
+  /** Icono de línea de la app (Ionicons), no emoji (0.108, tablero 54, RV4 A). */
   icon: string;
   adds: string;
   /** Habitación propia (con su nombre) o null: van a una de las elegidas. */
@@ -61,7 +62,7 @@ export const EXTRAS: {
   {
     value: 'perro',
     label: 'Perro',
-    icon: '🐕',
+    icon: 'paw-outline',
     adds: 'Paseos, cepillar, pienso y agua',
     room: 'Mascotas',
     tasks: [
@@ -73,7 +74,7 @@ export const EXTRAS: {
   {
     value: 'gato',
     label: 'Gato',
-    icon: '🐈',
+    icon: 'paw-outline',
     adds: 'Arenero, pienso y agua',
     room: 'Mascotas',
     tasks: [
@@ -84,7 +85,7 @@ export const EXTRAS: {
   {
     value: 'mascota',
     label: 'Otra mascota',
-    icon: '🐾',
+    icon: 'paw-outline',
     adds: 'Comida y agua, y limpiar su espacio',
     room: 'Mascotas',
     tasks: [
@@ -95,7 +96,7 @@ export const EXTRAS: {
   {
     value: 'plantas',
     label: 'Plantas',
-    icon: '🪴',
+    icon: 'leaf-outline',
     adds: 'Regar y abonar',
     room: null,
     tasks: [
@@ -106,7 +107,7 @@ export const EXTRAS: {
   {
     value: 'coche',
     label: 'Coche',
-    icon: '🚗',
+    icon: 'car-outline',
     adds: 'Lavar y revisar',
     room: 'Coche',
     tasks: [

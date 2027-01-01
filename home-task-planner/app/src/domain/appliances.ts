@@ -12,6 +12,7 @@ export type ApplianceTask = { title: string; frequencyDays: number; minutes: num
 export type ApplianceKind = {
   id: string;
   name: string;
+  /** Icono de línea de la app (Ionicons), no emoji (0.108, tablero 54, RV4 A). */
   icon: string;
   /** Tipos de habitación donde suele estar, por orden. */
   rooms: string[];
@@ -22,7 +23,7 @@ export const APPLIANCE_CATALOG: ApplianceKind[] = [
   {
     id: 'caldera',
     name: 'Caldera',
-    icon: '🔥',
+    icon: 'flame-outline',
     rooms: ['lavadero', 'cocina', 'terraza'],
     tasks: [
       { title: 'Revisión de la caldera', frequencyDays: 365, minutes: 60 },
@@ -32,7 +33,7 @@ export const APPLIANCE_CATALOG: ApplianceKind[] = [
   {
     id: 'aire',
     name: 'Aire acondicionado',
-    icon: '❄️',
+    icon: 'snow-outline',
     rooms: ['salon', 'dormitorio'],
     tasks: [
       { title: 'Limpiar los filtros del aire', frequencyDays: 30, minutes: 15 },
@@ -42,7 +43,7 @@ export const APPLIANCE_CATALOG: ApplianceKind[] = [
   {
     id: 'lavavajillas',
     name: 'Lavavajillas',
-    icon: '🍽️',
+    icon: 'restaurant-outline',
     rooms: ['cocina'],
     tasks: [
       { title: 'Limpiar el filtro del lavavajillas', frequencyDays: 30, minutes: 10 },
@@ -52,7 +53,7 @@ export const APPLIANCE_CATALOG: ApplianceKind[] = [
   {
     id: 'lavadora',
     name: 'Lavadora',
-    icon: '🫧',
+    icon: 'shirt-outline',
     rooms: ['lavadero', 'cocina', 'bano'],
     tasks: [
       { title: 'Limpiar el filtro de la lavadora', frequencyDays: 30, minutes: 10 },
@@ -63,7 +64,7 @@ export const APPLIANCE_CATALOG: ApplianceKind[] = [
   {
     id: 'secadora',
     name: 'Secadora',
-    icon: '🌀',
+    icon: 'reload-circle-outline',
     rooms: ['lavadero', 'cocina', 'bano'],
     tasks: [
       { title: 'Limpiar el filtro de pelusa', frequencyDays: 7, minutes: 3 },
@@ -73,7 +74,7 @@ export const APPLIANCE_CATALOG: ApplianceKind[] = [
   {
     id: 'nevera',
     name: 'Nevera',
-    icon: '🧊',
+    icon: 'cube-outline',
     rooms: ['cocina'],
     tasks: [
       { title: 'Limpiar la rejilla de detrás de la nevera', frequencyDays: 180, minutes: 20 },
@@ -83,49 +84,49 @@ export const APPLIANCE_CATALOG: ApplianceKind[] = [
   {
     id: 'campana',
     name: 'Campana',
-    icon: '💨',
+    icon: 'cloud-outline',
     rooms: ['cocina'],
     tasks: [{ title: 'Limpiar los filtros de la campana', frequencyDays: 30, minutes: 15 }],
   },
   {
     id: 'horno',
     name: 'Horno',
-    icon: '♨️',
+    icon: 'pizza-outline',
     rooms: ['cocina'],
     tasks: [{ title: 'Limpiar el horno', frequencyDays: 30, minutes: 30 }],
   },
   {
     id: 'cafetera',
     name: 'Cafetera',
-    icon: '☕',
+    icon: 'cafe-outline',
     rooms: ['cocina'],
     tasks: [{ title: 'Descalcificar la cafetera', frequencyDays: 30, minutes: 15 }],
   },
   {
     id: 'termo',
     name: 'Termo',
-    icon: '🚿',
+    icon: 'thermometer-outline',
     rooms: ['lavadero', 'bano', 'cocina'],
     tasks: [{ title: 'Revisar y purgar el termo', frequencyDays: 365, minutes: 20 }],
   },
   {
     id: 'purificador',
     name: 'Purificador de agua',
-    icon: '💧',
+    icon: 'water-outline',
     rooms: ['cocina'],
     tasks: [{ title: 'Cambiar los filtros del purificador', frequencyDays: 180, minutes: 20 }],
   },
   {
     id: 'humo',
     name: 'Detectores de humo',
-    icon: '🚨',
+    icon: 'warning-outline',
     rooms: ['entrada', 'salon', 'cocina'],
     tasks: [
       { title: 'Probar los detectores de humo', frequencyDays: 30, minutes: 2 },
       { title: 'Cambiar las pilas de los detectores', frequencyDays: 365, minutes: 10 },
     ],
   },
-  { id: 'otro', name: 'Otro aparato', icon: '🔧', rooms: [], tasks: [] },
+  { id: 'otro', name: 'Otro aparato', icon: 'construct-outline', rooms: [], tasks: [] },
 ];
 
 export const kindOf = (id: string): ApplianceKind =>

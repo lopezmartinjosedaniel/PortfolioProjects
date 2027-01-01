@@ -390,6 +390,8 @@ export default function HoyScreen() {
   // «Añadir» con texto arriba del todo; al bajar se recoge en el círculo (0.59).
   const [fabExtended, setFabExtended] = useState(true);
   const [fabHidden, setFabHidden] = useState(false);
+  // Una tarjeta a la vez (0.108, tablero 54, RV2 A): con el aviso de permisos, «Primeros pasos» espera.
+  const [noticeOn, setNoticeOn] = useState(false);
   const lastY = useRef(0);
   // Lo que el tutorial resalta en Hoy (0.43); la lista se sube para que se vea.
   const toTop = () => scrollRef.current?.scrollTo({ y: 0, animated: false });
@@ -692,9 +694,12 @@ export default function HoyScreen() {
   // «Primeros pasos» (0.69) ya incluye la rutina y el widget: sin sus consejos sueltos.
   const firstStepsState = useLocalSetting(FIRST_STEPS_KEY);
   const firstStepsOn = firstStepsState === 'nuevo' || firstStepsState === 'unido';
+  // Los consejos de gestos y de la rayita salen al marcar la primera tarea (RV2 A).
+  const anyDone = views.some((v) => v.lastDone !== null);
+  const tipsReady = !!firstRowId && anyDone;
   const anyTip =
     firstStepsOn ||
-    (!!firstRowId && (swipeTip.show || barTip.show)) ||
+    (tipsReady && (swipeTip.show || barTip.show)) ||
     (needsProfile && profileTip.show) ||
     (hasWidget === false && widgetTip.show);
   const coach =
@@ -989,7 +994,7 @@ export default function HoyScreen() {
             ))}
             <NoticeCard />
             <RecreatedCard />
-            {!touring && <NoticeCheckCard mascot={mascot} />}
+            {!touring && <NoticeCheckCard mascot={mascot} onVisible={setNoticeOn} />}
             {!touring && shared && <PresenceCard today={today} />}
             {!touring && me && showCatchUpCard(catchUpList.length, catchUpDismissed, today) && (
               <TipCard
@@ -1015,16 +1020,16 @@ export default function HoyScreen() {
               />
             )}
             <UpdateCards />
-            {!touring && (
+            {!touring && !noticeOn && (
               <FirstStepsCard
-                anyDone={views.some((v) => v.lastDone !== null)}
+                anyDone={anyDone}
                 alone={people.length <= 1}
                 hasWidget={hasWidget !== false}
                 hasProfile={!needsProfile}
                 onPinWidget={() => void pinWidget()}
               />
             )}
-            {!touring && <YearReviewCard hasHistory={views.some((v) => v.lastDone !== null)} />}
+            {!touring && <YearReviewCard hasHistory={anyDone} />}
             {!touring && dupPairs.length > 0 && (
               <TipCard
                 mascot={mascot}
@@ -1049,7 +1054,7 @@ export default function HoyScreen() {
               />
             )}
             <LostAccessCard />
-            {!touring && firstRowId && swipeTip.show ? (
+            {!touring && tipsReady && swipeTip.show ? (
               <TipCard
                 mascot={mascot}
                 expression="wink"
@@ -1057,7 +1062,7 @@ export default function HoyScreen() {
                 body="Desliza una tarea a la derecha para marcarla y a la izquierda para aplazarla. El cronómetro está en «⋯»."
                 onDismiss={swipeTip.dismiss}
               />
-            ) : !touring && firstRowId && barTip.show ? (
+            ) : !touring && tipsReady && barTip.show ? (
               <TipCard
                 mascot={mascot}
                 expression="thinking"
