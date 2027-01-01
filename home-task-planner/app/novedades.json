@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.108.0",
+    "cambios": [
+      "Un primer día más ligero: al crear el hogar, las tareas ya no tocan todas a la vez. Las diarias empiezan hoy y las demás se reparten por su primera semana o su primer mes, con los días equilibrados.",
+      "Hoy, el primer día, enseña una tarjeta a la vez y la lista se ve sin bajar. El consejo de deslizar sale después de marcar la primera tarea.",
+      "La pregunta de datos de uso es una fila más de «Primeros pasos».",
+      "Hogar › Personas dice los minutos de cada persona en los últimos 14 días, en lugar de «puntos de carga».",
+      "Aparatos, mascotas y plantas con los mismos iconos de línea que el resto de la app."
+    ]
+  },
+  {
     "version": "0.107.1",
     "cambios": [
       "Logros: los nombres largos de las medallas («Horas cuidando la casa») ya se leen enteros.",

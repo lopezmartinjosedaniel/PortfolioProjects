@@ -46,6 +46,7 @@ export function FirstStepsCard({
   const consent = useLocalSetting(USAGE_CONSENT_KEY);
   const [notify, setNotify] = useState(false);
   const [asking, setAsking] = useState(false);
+  const [askingUsage, setAskingUsage] = useState(false);
 
   useEffect(() => {
     const check = () =>
@@ -178,26 +179,50 @@ export function FirstStepsCard({
         </Pressable>
       ))}
       {consent === null && (
-        <View style={styles.consent}>
-          <Text style={styles.label}>¿Ayudas a mejorar Hogarín?</Text>
-          <Text style={styles.help}>
+        // Una fila más, no un bloque con botones (0.108, tablero 54, RV2 A).
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Ayuda a mejorar Hogarín. Datos de uso anónimos, tú decides"
+          onPress={() => setAskingUsage(true)}
+          style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
+        >
+          <Ionicons name="bar-chart-outline" size={22} color={colors.control} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.label} numberOfLines={1}>
+              Ayuda a mejorar Hogarín
+            </Text>
+            <Text style={styles.help}>Datos de uso anónimos, tú decides</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+        </Pressable>
+      )}
+      <BottomSheet visible={askingUsage} onClose={() => setAskingUsage(false)}>
+        <View style={{ gap: spacing.md }}>
+          <Mascot size={56} expression="happy" />
+          <Text style={styles.sheetTitle} accessibilityRole="header">
+            ¿Ayudas a mejorar Hogarín?
+          </Text>
+          <Text style={styles.sheetBody}>
             Datos de uso anónimos: pantallas, acciones y errores, sin nombres ni tareas. Se borran a
             los 90 días y lo puedes quitar en Privacidad.
           </Text>
-          <View style={styles.consentActions}>
-            <View style={{ flex: 1 }}>
-              <Button label="Sí, vale" onPress={() => setUsageConsent(db, true)} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Button
-                label="No, gracias"
-                variant="secondary"
-                onPress={() => setUsageConsent(db, false)}
-              />
-            </View>
-          </View>
+          <Button
+            label="Sí, vale"
+            onPress={() => {
+              setAskingUsage(false);
+              setUsageConsent(db, true);
+            }}
+          />
+          <Button
+            label="No, gracias"
+            variant="secondary"
+            onPress={() => {
+              setAskingUsage(false);
+              setUsageConsent(db, false);
+            }}
+          />
         </View>
-      )}
+      </BottomSheet>
       <BottomSheet visible={asking} onClose={() => setAsking(false)}>
         <View style={{ gap: spacing.md }}>
           <Mascot size={56} expression="happy" />
@@ -259,14 +284,6 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   doneText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.heroText },
-  consent: {
-    gap: 4,
-    borderTopWidth: 1,
-    borderTopColor: colors.divider,
-    paddingTop: spacing.sm,
-    marginTop: 4,
-  },
-  consentActions: { flexDirection: 'row', gap: spacing.sm, marginTop: 4 },
   sheetTitle: { fontSize: heading(22), fontFamily: fonts.heading, color: colors.ink },
   sheetBody: { fontSize: 15, lineHeight: 22, color: colors.inkMuted },
 });
