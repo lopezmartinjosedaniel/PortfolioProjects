@@ -40,11 +40,18 @@ jobs:
           cache-dependency-path: home-task-planner/app/package-lock.json
       # Sin scripts de instalación, como en Android (0.88.1).
       - run: npm ci --ignore-scripts
-      - name: Xcode más reciente de la máquina
-        # La imagen trae varias versiones y la de por defecto puede ser antigua para Expo SDK 58.
+      - name: Xcode para Expo SDK 58
+        # La de por defecto (16.4) es antigua para Expo SDK 58, y con la 26.3 el Swift de
+        # expo-modules-jsi 58.0.24 no compila («sending 'slot' risks causing data races»).
+        # Se busca la 26.2 y, si no está, la 26.1 o la 26.0.
         working-directory: .
         run: |
-          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          ls -d /Applications/Xcode_*.app
+          for v in 26.2 26.1 26.0; do
+            XCODE=$(ls -d /Applications/Xcode_${v}*.app 2>/dev/null | sort -V | tail -1)
+            [ -n "$XCODE" ] && break
+          done
+          if [ -z "$XCODE" ]; then echo "::error::No hay Xcode 26.0-26.2 en la imagen"; exit 1; fi
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
       - name: Generar proyecto iOS (prebuild)
