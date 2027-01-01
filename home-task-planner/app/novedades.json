@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.107.1",
+    "cambios": [
+      "Logros: los nombres largos de las medallas («Horas cuidando la casa») ya se leen enteros.",
+      "La app va un poco más ágil al marcar una tarea: los logros se calculan justo después del check."
+    ]
+  },
+  {
     "version": "0.107.0",
     "cambios": [
       "Logros del hogar, rehechos: la racha con los días de esta semana, lo siguiente que está a punto de caer, los retos en tres anillos (hoy bronce, semana plata, mes oro) y los logros como medallas de platino. Toca cualquiera para ver sus niveles, con la fecha de cada uno.",
