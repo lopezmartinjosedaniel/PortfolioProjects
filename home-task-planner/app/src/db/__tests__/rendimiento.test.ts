@@ -211,7 +211,8 @@ describe('rendimiento con tres años de historial (D8)', () => {
       ),
     );
     // Sin caché (otro día cada vez) y con caché (lo que piden a la vez Hoy, logros y widget).
-    let shift = 0;
+    // Desde mañana: el de hoy ya está en la caché (lo pidió el widget) y daría 0 ms.
+    let shift = 1;
     times['logros (calcular)'] = time(() => achievementsData(db, addDays(TODAY, shift++)));
     achievementsData(db, TODAY);
     times['logros (repetido, caché)'] = time(() => achievementsData(db, TODAY));
