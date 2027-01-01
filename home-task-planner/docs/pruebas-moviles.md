@@ -711,7 +711,7 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 
 1. Editar tarea › «Temporada · Todo el año ›» (bajo Frecuencia): elige abr–sep (fuera de ese tiempo). Sale «Solo toca de abril a septiembre…»; guarda. La tarea desaparece de Hoy; en Casa dice «Fuera de temporada · vuelve en abril» y el calendario la pone el 1 de abril. En el otro móvil del hogar, también.
 2. En la ficha, «Pausar»: desaparece de Hoy y Casa dice «En pausa». «Reactivar»: vuelve a Hoy para hoy, sin salir como vencida.
-3. Ajustes › Mi día › Tope diario: 30 min, con más de 30 min para hoy. Hoy avisa «Hoy te tocan ~N min, más que tu tope de 30». «Así está bien» lo quita hasta mañana. «Pasar lo que sobra» lista qué se mueve y a qué día; «Mover N tareas» las aplaza; lo vencido y lo diario no se mueve.
+3. Hogar › Juntos › Tope diario (hasta la 0.106, Ajustes › Mi día): 30 min, con más de 30 min para hoy. Hoy avisa «Hoy te tocan ~N min, más que tu tope de 30». «Así está bien» lo quita hasta mañana. «Pasar lo que sobra» lista qué se mueve y a qué día; «Mover N tareas» las aplaza; lo vencido y lo diario no se mueve.
 4. Mantén pulsado el icono: sale «Temporizador». Sin uno en marcha, deja elegir una tarea de hoy y empieza a contar.
 5. Ajustes › Avisos › Peticiones: apágalo; desde otro móvil pide algo: no llega aviso (sí sale en Peticiones).
 
@@ -808,3 +808,4 @@ Hace falta aplicar `20270401000000_mensajes.sql` en el servidor (la app avisa si
 4. Hogar: «Juntos» con «Reparto de la semana» (si hay más de una persona) y «Bajar el ritmo»; «Dinero» con «Gastos», «N sin coste» si falta algún coste y el saldo del mes («Sam te debe…», «Debes… a…» o «Cuentas al día»), que coincide con el de la pantalla de Gastos.
 5. La ficha de una tarea con guía sigue teniendo «¿Cómo se hace?», y Ayuda › «Cómo se hace cada tarea» abre todas las guías.
 6. TalkBack: cada fila lee el nombre, el aviso o el valor y para qué sirve.
+7. (0.106.1) Hogar › Juntos: «Tope diario» debajo de «Reparto de la semana», con el valor («Sin tope» o «N min»); al tocarlo se elige y Hoy avisa con el tope nuevo. Ajustes ya no tiene «Mi día».

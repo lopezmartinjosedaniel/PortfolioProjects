@@ -933,7 +933,7 @@ lo nuevo sale al final.
 Como miembro, quiero ponerme un tope de minutos al día y que Hoy me avise si me toca más, para
 repartir lo que sobra en días más ligeros.
 
-- Ajustes › Mi día › Tope diario (de este móvil). Hoy: «Hoy te tocan ~110 min, más que tu tope
+- Hogar › Juntos › Tope diario (de este móvil; hasta la 0.106 estaba en Ajustes › Mi día). Hoy: «Hoy te tocan ~110 min, más que tu tope
   de 60» con «Pasar lo que sobra» y «Así está bien» (no vuelve a avisar ese día).
 - «Pasar lo que sobra» propone mover lo que menos urge al día con menos carga mía, sin pasar de
   su siguiente vez (nada vence por esto). No se mueve nada hasta «Mover N tareas». Lo vencido, lo
