@@ -221,6 +221,24 @@ export function toggleCollapsed(value: string | null, key: string): string | nul
   return set.size ? [...set].join(',') : null;
 }
 
+/** Clave plegada de un día dentro de Aplazadas. */
+export const postponedDayKey = (day: ISODate) => `pday:${day}`;
+
+/**
+ * Pliega o abre un día de Aplazadas y, de paso, olvida los días que ya pasaron, para que la
+ * lista guardada no crezca sin fin.
+ */
+export function toggleDayCollapsed(
+  value: string | null,
+  day: ISODate,
+  today: ISODate,
+): string | null {
+  const kept = [...parseCollapsed(value)].filter(
+    (k) => !k.startsWith('pday:') || k.slice(5) > today,
+  );
+  return toggleCollapsed(kept.join(',') || null, postponedDayKey(day));
+}
+
 /**
  * Aplazadas (0.37.1): las que alguien aplazó a un día posterior y aún no se han hecho, de
  * la que vuelve antes a la que vuelve después. Fuera de Hoy hasta ese día, pero a la vista.

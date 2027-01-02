@@ -900,3 +900,11 @@ El APK quita los recursos de Android que nada usa. Instala la 0.115 encima de la
 3. El icono de los avisos en la barra de estado y el icono de la app (también el de fiesta, si hay).
 4. La pantalla de inicio al abrir, en claro y en oscuro.
 5. Las fuentes de títulos (Nunito) en Hoy y en Logros.
+
+### 5.151 · Días plegables en Aplazadas (0.115.1)
+
+Con tareas aplazadas a dos días distintos:
+
+1. En Hoy, toca el subtítulo de un día de «Aplazadas» (p. ej. «El martes · 1»): sus tareas se ocultan y la flecha apunta abajo. Vuelve a tocarlo: reaparecen.
+2. Pliega un día, cierra la app y ábrela: sigue plegado.
+3. TalkBack lee «El martes, 1, botón, contraído/expandido».

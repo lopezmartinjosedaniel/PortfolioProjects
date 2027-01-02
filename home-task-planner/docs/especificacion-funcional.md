@@ -187,7 +187,7 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 - Tamaño de las filas en Hoy › Ver › «Tamaño de las filas»: **Cómoda** (la de antes: hasta tres líneas, barra de urgencia y «…»), **Compacta** (por defecto: título en una línea y datos en otra, unos 56 dp) o **Mínima** (una línea con el título y los minutos, unos 44 dp). Se guarda en el móvil y vale en Hoy, en la lista de cada habitación y en el día del calendario.
 - En compacta y mínima: la urgencia es una franja de color a la izquierda (la vencida conserva el «!» del título); el estado («Se la has pedido a Luis», «Toca mañana» en una habitación) va al principio de la línea de datos; «una vez, sin fecha» se abrevia «puntual» y desaparece el «~». La persona asignada es una inicial pequeña al principio de los datos (en mínima, a la derecha) y no sale en un hogar de una persona. No hay «…»: el menú de la tarea sale con una pulsación larga y sigue en las acciones de TalkBack; deslizar sigue marcando o aplazando. El círculo se dibuja más pequeño pero mantiene 48 dp de zona táctil.
-- Aplazadas agrupadas por el día al que vuelven, con subtítulos «Mañana · 3», «5 ene · 1»…; la fila ya no repite «Aplazada hasta…».
+- Aplazadas agrupadas por el día al que vuelven, con subtítulos «Mañana · 3», «5 ene · 1»…; la fila ya no repite «Aplazada hasta…». Cada día se pliega tocando su subtítulo (0.115.1); los días ya pasados se olvidan.
 - Las secciones plegadas de Hoy (Vencidas, Para hoy, Aplazadas, Hechas hoy) se juntan en una fila de chips arriba; tocar uno la despliega. Las abiertas llevan una cabecera más baja.
 - El botón de Hogarín se aparta hacia abajo al bajar por la lista y vuelve al subir un poco o al llegar arriba (en todas las densidades).
 

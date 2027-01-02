@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.115.1",
+    "cambios": ["En Hoy, cada día de «Aplazadas» se puede plegar tocando su título."]
+  },
+  {
     "version": "0.115.0",
     "cambios": ["La app ocupa un poco menos: quitamos de dentro lo que no se usa."]
   },
