@@ -3,7 +3,7 @@
     "version": "0.116.0",
     "cambios": [
       "Calendario › Mes enseña todas las tareas del mes, agrupadas por día; toca una para cambiarla de día.",
-      "La pantalla de arranque también va sin ojos, como el icono."
+      "La pantalla de arranque también va sin ojos, como el icono, y ya no se corta en Android 12 o posterior."
     ]
   },
   {

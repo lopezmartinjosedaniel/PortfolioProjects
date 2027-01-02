@@ -917,4 +917,4 @@ Con tareas previstas en varios días del mes:
 2. Toca una tarea prevista: se abre «Planificar»; cámbiala de día y vuelve: aparece en el día nuevo.
 3. Toca un día plegado en la cuadrícula: su grupo se abre. Pliega un día abierto, cierra la app y ábrela: sigue plegado.
 4. Elige una persona en «Ver las tareas de»: solo salen sus tareas.
-5. En la pantalla de arranque, el logo ya no tiene ojos (claro y oscuro).
+5. En la pantalla de arranque, el logo ya no tiene ojos (claro y oscuro) y se ve entero, sin recortar el tejado ni el nombre, en un móvil con Android 12 o posterior.
