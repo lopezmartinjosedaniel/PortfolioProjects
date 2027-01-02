@@ -1,7 +1,10 @@
 [
   {
     "version": "0.115.1",
-    "cambios": ["En Hoy, cada día de «Aplazadas» se puede plegar tocando su título."]
+    "cambios": [
+      "En Hoy, cada día de «Aplazadas» se puede plegar tocando su título.",
+      "Icono más limpio: la casa y el ✓, sin ojos."
+    ]
   },
   {
     "version": "0.115.0",

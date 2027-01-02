@@ -49,10 +49,11 @@ function splash(mark, text) {
 }
 
 const OUT = {
-  'icon.png': svg({ size: 1024, bg: GREEN, fill: 0.62, body: paint(logo.eyes, '#FFFFFF') }),
+  // Sin ojos, igual que el monocromo (02-01-2027): el icono es la casa y el ✓; los ojos quedan para la mascota.
+  'icon.png': svg({ size: 1024, bg: GREEN, fill: 0.62, body: paint(logo.mono, '#FFFFFF') }),
   'android-icon-background.png': svg({ size: 1024, bg: GREEN, fill: 0.62 }),
   // Zona segura del icono adaptable: el círculo central de 66/108. El logo llega al 56/108.
-  'android-icon-foreground.png': svg({ size: 1024, bg: null, fill: 40 / 108, body: paint(logo.eyes, '#FFFFFF') }),
+  'android-icon-foreground.png': svg({ size: 1024, bg: null, fill: 40 / 108, body: paint(logo.mono, '#FFFFFF') }),
   'android-icon-monochrome.png': svg({ size: 1024, bg: null, fill: 40 / 108, body: paint(logo.mono, '#FFFFFF') }),
   'splash-icon.png': splash('#FFFFFF', '#FFFFFF'),
   'splash-icon-dark.png': splash(LEAF, '#E7ECEA'),
