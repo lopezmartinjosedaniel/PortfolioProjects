@@ -44,12 +44,12 @@ function svg({ size, bg, fill, body }) {
 function splash(mark, text) {
   const h = 230;
   return `<div style="width:1024px;height:1024px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px">
-    ${svg({ size: 520, bg: null, fill: 0.92, body: paint(logo.eyes, mark) })}
+    ${svg({ size: 520, bg: null, fill: 0.92, body: paint(logo.mono, mark) })}
     ${paint(logo.word, text).replace('<svg ', `<svg width="${Math.round(h * logo.ratio)}" height="${h}" `)}</div>`;
 }
 
 const OUT = {
-  // Sin ojos, igual que el monocromo (02-01-2027): el icono es la casa y el ✓; los ojos quedan para la mascota.
+  // Sin ojos, igual que el monocromo (02-01-2027; también el arranque): el icono es la casa y el ✓; los ojos quedan para la mascota.
   'icon.png': svg({ size: 1024, bg: GREEN, fill: 0.62, body: paint(logo.mono, '#FFFFFF') }),
   'android-icon-background.png': svg({ size: 1024, bg: GREEN, fill: 0.62 }),
   // Zona segura del icono adaptable: el círculo central de 66/108. El logo llega al 56/108.

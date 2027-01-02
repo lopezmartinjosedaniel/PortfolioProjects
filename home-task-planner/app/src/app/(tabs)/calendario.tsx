@@ -1,7 +1,8 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { printWeek } from '@/lib/printWeek';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { tabUsesTwoPanes, useLayoutClass } from '@/ui/layout';
@@ -31,7 +32,8 @@ import {
   weekDays,
   type ISOMonth,
 } from '@/domain/calendar';
-import { addDays, type ISODate } from '@/domain/dates';
+import { addDays, formatLongDate, formatShortDay, type ISODate } from '@/domain/dates';
+import { monthDayOpen, openMonthDay, toggleMonthDay } from '@/domain/monthList';
 import { forecastMinutes, forecastTasks, routinesOn } from '@/domain/forecast';
 import { splitMinutes } from '@/domain/stats';
 import { useToday } from '@/lib/useToday';
@@ -246,6 +248,65 @@ export default function CalendarioScreen() {
       />
     </>
   );
+  // «Todo el mes» (0.116, lienzo de UX 56, CM1 B): las tareas de cada día, plegables, para
+  // replanificar sin pasar a Semana.
+  const monthCount = (d: ISODate) =>
+    (d <= today ? doneOn(d).length : 0) +
+    (d >= today ? plannedOn(d).length + routinesFor(d).length : 0);
+  const monthList = monthDays.filter((d) => monthCount(d) > 0);
+  const monthTotal = monthList.reduce((n, d) => n + monthCount(d), 0);
+  const selectMonthDay = (d: ISODate) => {
+    setMonthDay(d);
+    setLocal(db, WEEK_COLLAPSED_KEY, openMonthDay(collapsedSetting, d, today));
+  };
+  const monthAll = monthList.length > 0 && (
+    <View style={{ gap: spacing.xs }}>
+      <Text style={styles.section} accessibilityRole="header">
+        Todo el mes · {monthTotal} {monthTotal === 1 ? 'tarea' : 'tareas'}
+      </Text>
+      {monthList.map((d) => {
+        const open = monthDayOpen(d, today, collapsed);
+        const label = `${formatShortDay(d)} · ${monthCount(d)}${d === today ? ' · hoy' : ''}`;
+        return (
+          <View key={d} style={{ gap: spacing.sm }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: open }}
+              accessibilityLabel={`${formatLongDate(d)}, ${monthCount(d)}`}
+              accessibilityHint={open ? 'Ocultar' : 'Mostrar'}
+              onPress={() =>
+                setLocal(db, WEEK_COLLAPSED_KEY, toggleMonthDay(collapsedSetting, d, today))
+              }
+              hitSlop={{ top: 6, bottom: 6 }}
+              style={styles.monthDayHeader}
+            >
+              <Text style={[styles.monthDayLabel, d === monthDay && { color: colors.primary }]}>
+                {label}
+              </Text>
+              <Ionicons
+                name={open ? 'chevron-up' : 'chevron-down'}
+                size={16}
+                color={colors.primaryDark}
+              />
+            </Pressable>
+            {open && (
+              <DayDetail
+                bare
+                day={d}
+                today={today}
+                done={doneOn(d)}
+                planned={plannedOn(d)}
+                routines={routinesFor(d)}
+                views={viewMap}
+                people={people}
+                density={density}
+              />
+            )}
+          </View>
+        );
+      })}
+    </View>
+  );
   const monthDayPanel = (
     <>
       {monthDay && monthOf(monthDay) === month && (
@@ -261,6 +322,7 @@ export default function CalendarioScreen() {
           {absenceButton(monthDay)}
         </DaySummary>
       )}
+      {monthAll}
     </>
   );
 
@@ -406,7 +468,7 @@ export default function CalendarioScreen() {
                 selected={monthDay}
                 doneMinutes={(d) => sumMinutes(doneOn(d))}
                 forecastMinutes={(d) => sumMinutes(plannedOn(d))}
-                onSelect={setMonthDay}
+                onSelect={selectMonthDay}
                 away={awayOn}
               />
               {!panes && monthDayPanel}
@@ -470,5 +532,14 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
     textTransform: 'uppercase',
     color: colors.textSecondary,
+  },
+  monthDayHeader: { flexDirection: 'row', alignItems: 'center', minHeight: 32 },
+  monthDayLabel: {
+    flex: 1,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    color: colors.primaryDark,
   },
 });

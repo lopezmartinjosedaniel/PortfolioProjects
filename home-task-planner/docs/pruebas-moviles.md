@@ -908,3 +908,13 @@ Con tareas aplazadas a dos días distintos:
 1. En Hoy, toca el subtítulo de un día de «Aplazadas» (p. ej. «El martes · 1»): sus tareas se ocultan y la flecha apunta abajo. Vuelve a tocarlo: reaparecen.
 2. Pliega un día, cierra la app y ábrela: sigue plegado.
 3. TalkBack lee «El martes, 1, botón, contraído/expandido».
+
+### 5.152 · Todo el mes en Calendario (0.116)
+
+Con tareas previstas en varios días del mes:
+
+1. Calendario › Mes: debajo de la cuadrícula sale «Todo el mes · N tareas», con un subtítulo por día. Los 7 días desde hoy salen abiertos; los demás, plegados.
+2. Toca una tarea prevista: se abre «Planificar»; cámbiala de día y vuelve: aparece en el día nuevo.
+3. Toca un día plegado en la cuadrícula: su grupo se abre. Pliega un día abierto, cierra la app y ábrela: sigue plegado.
+4. Elige una persona en «Ver las tareas de»: solo salen sus tareas.
+5. En la pantalla de arranque, el logo ya no tiene ojos (claro y oscuro).

@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.116.0",
+    "cambios": [
+      "Calendario › Mes enseña todas las tareas del mes, agrupadas por día; toca una para cambiarla de día.",
+      "La pantalla de arranque también va sin ojos, como el icono."
+    ]
+  },
+  {
     "version": "0.115.1",
     "cambios": [
       "En Hoy, cada día de «Aplazadas» se puede plegar tocando su título.",

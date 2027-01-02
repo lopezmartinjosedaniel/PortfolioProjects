@@ -173,5 +173,5 @@ tareas. Las siete quedaron aprobadas con la demo del lienzo de UX (sección 12) 
 en la app desde la 0.74.
 
 **Cambio (02-01-2027, 0.115.1):** el icono de la app (y el de la web) pierde los ojos y es igual
-que el monocromo: la casa y el ✓ con trazo grueso. Los ojos quedan en el logo del arranque y en la
-mascota.
+que el monocromo: la casa y el ✓ con trazo grueso. Desde la 0.116 la pantalla de arranque también va sin
+ojos; los ojos quedan solo en la mascota.
