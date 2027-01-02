@@ -187,7 +187,7 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 
 - Tamaño de las filas en Hoy › Ver › «Tamaño de las filas»: **Cómoda** (la de antes: hasta tres líneas, barra de urgencia y «…»), **Compacta** (por defecto: título en una línea y datos en otra, unos 56 dp) o **Mínima** (una línea con el título y los minutos, unos 44 dp). Se guarda en el móvil y vale en Hoy, en la lista de cada habitación y en el día del calendario.
 - En compacta y mínima: la urgencia es una franja de color a la izquierda (la vencida conserva el «!» del título); el estado («Se la has pedido a Luis», «Toca mañana» en una habitación) va al principio de la línea de datos; «una vez, sin fecha» se abrevia «puntual» y desaparece el «~». La persona asignada es una inicial pequeña al principio de los datos (en mínima, a la derecha) y no sale en un hogar de una persona. No hay «…»: el menú de la tarea sale con una pulsación larga y sigue en las acciones de TalkBack; deslizar sigue marcando o aplazando. El círculo se dibuja más pequeño pero mantiene 48 dp de zona táctil.
-- Aplazadas agrupadas por el día al que vuelven, con subtítulos «Mañana · 3», «5 ene · 1»…; la fila ya no repite «Aplazada hasta…».
+- Aplazadas agrupadas por el día al que vuelven, con subtítulos «Mañana · 3», «5 ene · 1»…; la fila ya no repite «Aplazada hasta…». Cada día se pliega tocando su subtítulo (0.115.1); los días ya pasados se olvidan.
 - Las secciones plegadas de Hoy (Vencidas, Para hoy, Aplazadas, Hechas hoy) se juntan en una fila de chips arriba; tocar uno la despliega. Las abiertas llevan una cabecera más baja.
 - El botón de Hogarín se aparta hacia abajo al bajar por la lista y vuelve al subir un poco o al llegar arriba (en todas las densidades).
 
@@ -254,6 +254,8 @@ Cada miembro lo rellena en su dispositivo (≤ 2 min, se puede saltar):
 **Quitar aplazamiento desde Hoy (0.51.0).** En la sección «Aplazadas» de Hoy, el menú «⋯» (y las acciones de TalkBack) de cada tarea ofrece «Quitar aplazamiento», que la devuelve a cuando le tocaba (si ya ha pasado, a Vencidas o Para hoy), con «Deshacer» en el aviso, y «Cambiar el día» (la hoja de aplazar).
 
 **Apartados plegables en Calendario › Semana (0.52.0).** En el detalle del día, «Hecho» y «Queda»/«Previsto» son plegables: el título muestra siempre el número de tareas y los minutos, y el estado plegado se guarda en el dispositivo (clave local `calendario.collapsed`) y se mantiene al cambiar de día.
+
+**«Todo el mes» en Calendario › Mes (0.116, lienzo de UX 56, CM1 B).** Debajo de la cuadrícula (o en el panel derecho en tablet), «Todo el mes · N tareas»: cada día del mes con algo tiene un subtítulo («jue 14 · 3»), plegable, y debajo las mismas filas que el día en Semana (lo hecho hasta hoy; lo previsto y las rutinas de hoy en adelante). Tocar una tarea prevista abre «Planificar» para cambiarla de día, hora o persona; una hecha, su registro. Por defecto se abren los 7 días desde hoy y se pliegan los demás; lo que se toca se guarda como excepción en `calendario.collapsed` (claves `mday:AAAA-MM-DD`, olvidadas a los 62 días). Tocar un día en la cuadrícula lo abre. Respeta el filtro de persona.
 
 **Widget «Racha» en 2×1 (0.53.0).** El widget de racha ocupa por defecto 2×1 celdas (mínimo 110×40 dp, redimensionable): llama y número con la frase debajo a la izquierda, y Hogarín (con su disfraz si toca) en un círculo a la derecha. El widget «Tiempo de hoy» pasa a 3×1 (mínimo 40 dp de alto) con menos relleno (14×6 dp), para que el texto ocupe el widget sin franjas vacías.
 

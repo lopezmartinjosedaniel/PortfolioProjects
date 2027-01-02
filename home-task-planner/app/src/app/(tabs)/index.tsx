@@ -62,6 +62,8 @@ import {
   TODAY_SORT_KEY,
   TODAY_SORTS,
   toggleCollapsed,
+  toggleDayCollapsed,
+  postponedDayKey,
 } from '@/db/todaySort';
 import { DENSITY_KEY, groupByDay, parseDensity } from '@/domain/density';
 import { GROUP_APP_NAME, GROUP_CARD_DISMISSED_KEY } from '@/domain/groupChat';
@@ -1314,14 +1316,38 @@ export default function HoyScreen() {
                 chip={tight}
               >
                 {tight
-                  ? groupByDay(postponed, today).map((d) => (
-                      <View key={d.day} style={{ gap: spacing.sm }}>
-                        <Text style={styles.dayGroup} accessibilityRole="header">
-                          {d.label} · {d.items.length}
-                        </Text>
-                        {d.items.map(row)}
-                      </View>
-                    ))
+                  ? groupByDay(postponed, today).map((d) => {
+                      const shut = collapsed.has(postponedDayKey(d.day));
+                      return (
+                        <View key={d.day} style={{ gap: spacing.sm }}>
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityState={{ expanded: !shut }}
+                            accessibilityLabel={`${d.label}, ${d.items.length}`}
+                            accessibilityHint={shut ? 'Mostrar' : 'Ocultar'}
+                            onPress={() =>
+                              setLocal(
+                                db,
+                                TODAY_COLLAPSED_KEY,
+                                toggleDayCollapsed(collapsedSetting, d.day, today),
+                              )
+                            }
+                            hitSlop={{ top: 8, bottom: 8 }}
+                            style={styles.dayGroupHeader}
+                          >
+                            <Text style={[styles.dayGroup, { flex: 1 }]}>
+                              {d.label} · {d.items.length}
+                            </Text>
+                            <Ionicons
+                              name={shut ? 'chevron-down' : 'chevron-up'}
+                              size={16}
+                              color={colors.primaryDark}
+                            />
+                          </Pressable>
+                          {!shut && d.items.map(row)}
+                        </View>
+                      );
+                    })
                   : postponed.map(row)}
               </CollapsibleSection>
             )}
@@ -1526,13 +1552,18 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   orderLinkText: { fontSize: 14, fontWeight: '700', color: colors.primaryDark },
+  dayGroupHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 32,
+    marginTop: spacing.xs,
+  },
   dayGroup: {
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 0.8,
     textTransform: 'uppercase',
     color: colors.primaryDark,
-    marginTop: spacing.xs,
   },
   header: { flexDirection: 'row', alignItems: 'center' },
   headerMascot: { width: 36, height: 36, marginRight: spacing.sm },

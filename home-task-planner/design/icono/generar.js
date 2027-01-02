@@ -40,19 +40,26 @@ function svg({ size, bg, fill, body }) {
     ${body ?? ''}</svg>`;
 }
 
-/** Arranque: el símbolo y debajo el nombre con el ✓ en la í (LG3), en un cuadrado transparente. */
+/**
+ * Arranque: el símbolo y debajo el nombre con el ✓ en la í (LG3), en un cuadrado transparente.
+ * Desde Android 12 el sistema recorta el icono del arranque a un círculo de 2/3 del cuadrado
+ * (0.116.1): todo va escalado por SPLASH_SCALE para quedar dentro, con margen.
+ */
+const SPLASH_SCALE = 0.6;
 function splash(mark, text) {
-  const h = 230;
-  return `<div style="width:1024px;height:1024px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px">
-    ${svg({ size: 520, bg: null, fill: 0.92, body: paint(logo.eyes, mark) })}
+  const k = SPLASH_SCALE;
+  const h = Math.round(230 * k);
+  return `<div style="width:1024px;height:1024px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${Math.round(24 * k)}px">
+    ${svg({ size: Math.round(520 * k), bg: null, fill: 0.92, body: paint(logo.mono, mark) })}
     ${paint(logo.word, text).replace('<svg ', `<svg width="${Math.round(h * logo.ratio)}" height="${h}" `)}</div>`;
 }
 
 const OUT = {
-  'icon.png': svg({ size: 1024, bg: GREEN, fill: 0.62, body: paint(logo.eyes, '#FFFFFF') }),
+  // Sin ojos, igual que el monocromo (02-01-2027; también el arranque): el icono es la casa y el ✓; los ojos quedan para la mascota.
+  'icon.png': svg({ size: 1024, bg: GREEN, fill: 0.62, body: paint(logo.mono, '#FFFFFF') }),
   'android-icon-background.png': svg({ size: 1024, bg: GREEN, fill: 0.62 }),
   // Zona segura del icono adaptable: el círculo central de 66/108. El logo llega al 56/108.
-  'android-icon-foreground.png': svg({ size: 1024, bg: null, fill: 40 / 108, body: paint(logo.eyes, '#FFFFFF') }),
+  'android-icon-foreground.png': svg({ size: 1024, bg: null, fill: 40 / 108, body: paint(logo.mono, '#FFFFFF') }),
   'android-icon-monochrome.png': svg({ size: 1024, bg: null, fill: 40 / 108, body: paint(logo.mono, '#FFFFFF') }),
   'splash-icon.png': splash('#FFFFFF', '#FFFFFF'),
   'splash-icon-dark.png': splash(LEAF, '#E7ECEA'),

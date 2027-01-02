@@ -2,7 +2,7 @@
   "expo": {
     "name": "Hogarín",
     "slug": "hogarin",
-    "version": "0.115.0",
+    "version": "0.116.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -119,7 +119,7 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 220,
+          "imageWidth": 300,
           "resizeMode": "contain",
           "backgroundColor": "#2E7D5B",
           "dark": {

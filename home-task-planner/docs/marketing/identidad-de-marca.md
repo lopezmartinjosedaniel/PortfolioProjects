@@ -171,3 +171,7 @@ verde con línea blanca, LG5 icono de avisos sin ojos y con trazo grueso, MS2 co
 grueso en pequeño), MS3 brazos siempre, MS4 verde por defecto y elegible, MS5 las cinco poses de
 tareas. Las siete quedaron aprobadas con la demo del lienzo de UX (sección 12) y la identidad está
 en la app desde la 0.74.
+
+**Cambio (02-01-2027, 0.115.1):** el icono de la app (y el de la web) pierde los ojos y es igual
+que el monocromo: la casa y el ✓ con trazo grueso. Desde la 0.116 la pantalla de arranque también va sin
+ojos; los ojos quedan solo en la mascota.

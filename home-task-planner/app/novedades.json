@@ -1,5 +1,19 @@
 [
   {
+    "version": "0.116.0",
+    "cambios": [
+      "Calendario › Mes enseña todas las tareas del mes, agrupadas por día; toca una para cambiarla de día.",
+      "La pantalla de arranque también va sin ojos, como el icono, y ya no se corta en Android 12 o posterior."
+    ]
+  },
+  {
+    "version": "0.115.1",
+    "cambios": [
+      "En Hoy, cada día de «Aplazadas» se puede plegar tocando su título.",
+      "Icono más limpio: la casa y el ✓, sin ojos."
+    ]
+  },
+  {
     "version": "0.115.0",
     "cambios": ["La app ocupa un poco menos: quitamos de dentro lo que no se usa."]
   },

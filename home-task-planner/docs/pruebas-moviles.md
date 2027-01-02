@@ -900,3 +900,21 @@ El APK quita los recursos de Android que nada usa. Instala la 0.115 encima de la
 3. El icono de los avisos en la barra de estado y el icono de la app (también el de fiesta, si hay).
 4. La pantalla de inicio al abrir, en claro y en oscuro.
 5. Las fuentes de títulos (Nunito) en Hoy y en Logros.
+
+### 5.151 · Días plegables en Aplazadas (0.115.1)
+
+Con tareas aplazadas a dos días distintos:
+
+1. En Hoy, toca el subtítulo de un día de «Aplazadas» (p. ej. «El martes · 1»): sus tareas se ocultan y la flecha apunta abajo. Vuelve a tocarlo: reaparecen.
+2. Pliega un día, cierra la app y ábrela: sigue plegado.
+3. TalkBack lee «El martes, 1, botón, contraído/expandido».
+
+### 5.152 · Todo el mes en Calendario (0.116)
+
+Con tareas previstas en varios días del mes:
+
+1. Calendario › Mes: debajo de la cuadrícula sale «Todo el mes · N tareas», con un subtítulo por día. Los 7 días desde hoy salen abiertos; los demás, plegados.
+2. Toca una tarea prevista: se abre «Planificar»; cámbiala de día y vuelve: aparece en el día nuevo.
+3. Toca un día plegado en la cuadrícula: su grupo se abre. Pliega un día abierto, cierra la app y ábrela: sigue plegado.
+4. Elige una persona en «Ver las tareas de»: solo salen sus tareas.
+5. En la pantalla de arranque, el logo ya no tiene ojos (claro y oscuro) y se ve entero, sin recortar el tejado ni el nombre, en un móvil con Android 12 o posterior.

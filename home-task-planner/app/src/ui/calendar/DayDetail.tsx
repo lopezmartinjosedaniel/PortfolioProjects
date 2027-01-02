@@ -27,6 +27,8 @@ type Props = {
   /** Apartados plegados ('done', 'planned') y cómo cambiarlos (0.51). */
   collapsed?: ReadonlySet<string>;
   onToggle?: (key: string) => void;
+  /** Solo las filas, sin título, apartados ni botones: para «Todo el mes» (0.116, CM1 B). */
+  bare?: boolean;
 };
 
 function localTime(iso: string): string {
@@ -46,6 +48,7 @@ export function DayDetail({
   collapsed,
   onToggle,
   density = 'comoda',
+  bare = false,
 }: Props) {
   // Compacta y mínima (0.77, DE7): cada registro en sus dos líneas, sin saltos.
   const comfy = density === 'comoda';
@@ -55,6 +58,121 @@ export function DayDetail({
     return p ? { name: p.name, color: p.color } : null;
   };
   const showPlanned = day >= today;
+  const doneRows = (
+    <>
+      {done.map((r) => {
+        const who: (Assignee | null)[] = r.isJoint ? ['joint'] : r.memberIds.map(person);
+        return (
+          <Pressable
+            key={r.id}
+            accessibilityRole="button"
+            accessibilityLabel={`${r.title}, ${r.minutes} minutos`}
+            accessibilityHint="Corregir quién la hizo o los minutos, o borrarla"
+            onPress={() => router.push({ pathname: '/registro', params: { id: r.id, date: day } })}
+            style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
+          >
+            <Text style={styles.time}>{localTime(r.completedAt)}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.title} numberOfLines={comfy ? undefined : 1}>
+                {r.title}
+              </Text>
+              <Text style={styles.meta} numberOfLines={comfy ? undefined : 1}>
+                {r.roomName} · {r.minutes} min{r.timed ? ' cronometrados' : ' (estimado)'}
+              </Text>
+            </View>
+            {r.timed && (
+              <Ionicons name="stopwatch-outline" size={16} color={colors.textSecondary} />
+            )}
+            {shared && who.map((w, i) => w && <MemberBadge key={i} who={w} />)}
+          </Pressable>
+        );
+      })}
+    </>
+  );
+  const plannedRows = (
+    <>
+      {routines.map((r) => (
+        <Pressable
+          key={r.id}
+          accessibilityRole="button"
+          onPress={() => router.push({ pathname: '/rutina/[id]', params: { id: r.id } })}
+          style={[styles.row, styles.routine]}
+        >
+          <Text style={styles.time}>
+            {r.timeMinutes !== null ? formatTime(r.timeMinutes) : '—'}
+          </Text>
+          <Ionicons name="repeat" size={16} color={colors.primaryDark} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.title} numberOfLines={comfy ? undefined : 1}>
+              {r.name}
+            </Text>
+            <Text style={styles.meta} numberOfLines={comfy ? undefined : 1}>
+              Rutina · {r.tasks.length} {r.tasks.length === 1 ? 'tarea' : 'tareas'}
+            </Text>
+          </View>
+        </Pressable>
+      ))}
+      {planned.length === 0 && routines.length === 0 && (
+        <Text style={styles.empty}>Nada previsto.</Text>
+      )}
+      {planned.map((o) => {
+        const v = views.get(o.taskId);
+        if (!v) return null;
+        const who: Assignee | null =
+          o.who.kind === 'joint'
+            ? 'joint'
+            : o.who.kind === 'member'
+              ? person(o.who.memberId)
+              : null;
+        return (
+          <Pressable
+            key={`${o.taskId}-${o.date}`}
+            accessibilityRole="button"
+            accessibilityLabel={`Planificar ${v.title}`}
+            onPress={() =>
+              router.push({ pathname: '/planificar', params: { task: v.id, date: day } })
+            }
+            style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
+          >
+            <Text style={styles.time}>
+              {o.timeMinutes !== null ? formatTime(o.timeMinutes) : '—'}
+            </Text>
+            {o.pinned && (
+              <Ionicons
+                name="pin"
+                size={15}
+                color={colors.primaryDark}
+                accessibilityLabel="Planificada"
+              />
+            )}
+            <View style={{ flex: 1 }}>
+              <Text style={styles.title} numberOfLines={comfy ? undefined : 1}>
+                {v.title}
+              </Text>
+              <Text
+                style={[styles.meta, o.overdue && { color: colors.danger }]}
+                numberOfLines={comfy ? undefined : 1}
+              >
+                {o.overdue ? 'Vencida · ' : ''}
+                {v.roomName} · ~{o.estMinutes} min
+                {shared && o.who.kind === 'rotation' ? ' · por rotación' : ''}
+              </Text>
+            </View>
+            {shared && who && <MemberBadge who={who} />}
+          </Pressable>
+        );
+      })}
+    </>
+  );
+
+  if (bare) {
+    return (
+      <View style={{ gap: spacing.sm }}>
+        {day <= today && done.length > 0 && doneRows}
+        {showPlanned && plannedRows}
+      </View>
+    );
+  }
 
   return (
     <View style={{ gap: spacing.md }}>
@@ -71,35 +189,7 @@ export function DayDetail({
           onToggle={() => onToggle?.('done')}
         >
           {done.length === 0 && <Text style={styles.empty}>Nada registrado.</Text>}
-          {done.map((r) => {
-            const who: (Assignee | null)[] = r.isJoint ? ['joint'] : r.memberIds.map(person);
-            return (
-              <Pressable
-                key={r.id}
-                accessibilityRole="button"
-                accessibilityLabel={`${r.title}, ${r.minutes} minutos`}
-                accessibilityHint="Corregir quién la hizo o los minutos, o borrarla"
-                onPress={() =>
-                  router.push({ pathname: '/registro', params: { id: r.id, date: day } })
-                }
-                style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
-              >
-                <Text style={styles.time}>{localTime(r.completedAt)}</Text>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.title} numberOfLines={comfy ? undefined : 1}>
-                    {r.title}
-                  </Text>
-                  <Text style={styles.meta} numberOfLines={comfy ? undefined : 1}>
-                    {r.roomName} · {r.minutes} min{r.timed ? ' cronometrados' : ' (estimado)'}
-                  </Text>
-                </View>
-                {r.timed && (
-                  <Ionicons name="stopwatch-outline" size={16} color={colors.textSecondary} />
-                )}
-                {shared && who.map((w, i) => w && <MemberBadge key={i} who={w} />)}
-              </Pressable>
-            );
-          })}
+          {doneRows}
           <Button
             label="+ Apuntar algo que se hizo"
             variant="secondary"
@@ -116,77 +206,7 @@ export function DayDetail({
           collapsed={collapsed?.has('planned') ?? false}
           onToggle={() => onToggle?.('planned')}
         >
-          {routines.map((r) => (
-            <Pressable
-              key={r.id}
-              accessibilityRole="button"
-              onPress={() => router.push({ pathname: '/rutina/[id]', params: { id: r.id } })}
-              style={[styles.row, styles.routine]}
-            >
-              <Text style={styles.time}>
-                {r.timeMinutes !== null ? formatTime(r.timeMinutes) : '—'}
-              </Text>
-              <Ionicons name="repeat" size={16} color={colors.primaryDark} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.title} numberOfLines={comfy ? undefined : 1}>
-                  {r.name}
-                </Text>
-                <Text style={styles.meta} numberOfLines={comfy ? undefined : 1}>
-                  Rutina · {r.tasks.length} {r.tasks.length === 1 ? 'tarea' : 'tareas'}
-                </Text>
-              </View>
-            </Pressable>
-          ))}
-          {planned.length === 0 && routines.length === 0 && (
-            <Text style={styles.empty}>Nada previsto.</Text>
-          )}
-          {planned.map((o) => {
-            const v = views.get(o.taskId);
-            if (!v) return null;
-            const who: Assignee | null =
-              o.who.kind === 'joint'
-                ? 'joint'
-                : o.who.kind === 'member'
-                  ? person(o.who.memberId)
-                  : null;
-            return (
-              <Pressable
-                key={`${o.taskId}-${o.date}`}
-                accessibilityRole="button"
-                accessibilityLabel={`Planificar ${v.title}`}
-                onPress={() =>
-                  router.push({ pathname: '/planificar', params: { task: v.id, date: day } })
-                }
-                style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
-              >
-                <Text style={styles.time}>
-                  {o.timeMinutes !== null ? formatTime(o.timeMinutes) : '—'}
-                </Text>
-                {o.pinned && (
-                  <Ionicons
-                    name="pin"
-                    size={15}
-                    color={colors.primaryDark}
-                    accessibilityLabel="Planificada"
-                  />
-                )}
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.title} numberOfLines={comfy ? undefined : 1}>
-                    {v.title}
-                  </Text>
-                  <Text
-                    style={[styles.meta, o.overdue && { color: colors.danger }]}
-                    numberOfLines={comfy ? undefined : 1}
-                  >
-                    {o.overdue ? 'Vencida · ' : ''}
-                    {v.roomName} · ~{o.estMinutes} min
-                    {shared && o.who.kind === 'rotation' ? ' · por rotación' : ''}
-                  </Text>
-                </View>
-                {shared && who && <MemberBadge who={who} />}
-              </Pressable>
-            );
-          })}
+          {plannedRows}
           <Button
             label="+ Planificar aquí"
             variant="secondary"

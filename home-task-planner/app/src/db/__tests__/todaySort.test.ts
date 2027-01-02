@@ -7,6 +7,7 @@ import {
   postponedTasks,
   todayPersonValue,
   toggleCollapsed,
+  toggleDayCollapsed,
 } from '../todaySort';
 import type { TaskView } from '../views';
 
@@ -171,5 +172,22 @@ describe('aplazadas', () => {
       t('hecha', { postponedUntil: '2026-12-18', doneTodayId: 'c1' }),
     ];
     expect(postponedTasks(views, '2026-12-16').map((v) => v.id)).toEqual(['manana', 'lejos']);
+  });
+});
+
+describe('días plegables de Aplazadas', () => {
+  it('pliega y abre un día sin tocar las secciones', () => {
+    const v = toggleDayCollapsed('done', '2027-01-05', '2027-01-02');
+    expect(parseCollapsed(v)).toEqual(new Set(['done', 'pday:2027-01-05']));
+    expect(toggleDayCollapsed(v, '2027-01-05', '2027-01-02')).toBe('done');
+  });
+
+  it('olvida los días que ya pasaron', () => {
+    const v = toggleDayCollapsed(
+      'pday:2027-01-01,pday:2027-01-02,pday:2027-01-09',
+      '2027-01-16',
+      '2027-01-02',
+    );
+    expect(parseCollapsed(v)).toEqual(new Set(['pday:2027-01-09', 'pday:2027-01-16']));
   });
 });
